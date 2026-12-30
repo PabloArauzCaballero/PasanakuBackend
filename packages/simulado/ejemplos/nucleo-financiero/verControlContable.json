@@ -1,0 +1,75 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verControlContable",
+  "metodo": "get",
+  "ruta": "/contabilidad/control-diario",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "control": {
+          "corridoEn": "2026-01-15T10:30:00Z",
+          "comparaciones": 1,
+          "distintas": 1,
+          "sinDato": 1,
+          "resultados": [
+            {
+              "comparacion": "MASA",
+              "clave": "clave",
+              "moneda": "BOB",
+              "segunLibro": "4.44",
+              "segunOrigen": "4.44",
+              "fechaDelOrigen": "2026-01-15",
+              "resultado": "IGUAL",
+              "confirmada": true
+            }
+          ]
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "control": {
+          "corridoEn": "2026-01-15T10:30:00Z",
+          "comparaciones": 0,
+          "distintas": 0,
+          "sinDato": 0,
+          "resultados": []
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "control": {
+          "corridoEn": "2026-01-15T10:30:00Z",
+          "comparaciones": 1,
+          "distintas": 1,
+          "sinDato": 1,
+          "resultados": [
+            {
+              "comparacion": "MASA",
+              "clave": "clave",
+              "moneda": "BOB",
+              "segunLibro": "4.44",
+              "segunOrigen": "4.44",
+              "fechaDelOrigen": "2026-01-15",
+              "resultado": "IGUAL",
+              "confirmada": true
+            }
+          ]
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU230-05",
+        "mensaje": "Cursor incompleto",
+        "detalle": {},
+        "trazaId": "traza-verControlContable-rechazo"
+      }
+    }
+  }
+}

@@ -21,7 +21,7 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft;
 import bo.aportaya.cumplimiento.aplicacion.OficioConRespuesta;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
-import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -45,6 +46,16 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @PruebaWeb({UifController.class, CumplimientoController.class, CribadosController.class})
 @Import(AccionesDeCumplimientoWeb.class)
 class PermisosDeCumplimientoWebTest {
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas salidas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.web.CribadosDePersonasWeb personasWeb;
+
     private static final UUID ID = UUID.fromString("c9000000-0000-4000-8000-000000000095");
     private static final String OFICIO =
             """
@@ -86,6 +97,9 @@ class PermisosDeCumplimientoWebTest {
     private CU55GestionarIncidente cu55;
 
     @MockitoBean
+    private AfectadosPorIncidenteWeb afectados;
+
+    @MockitoBean
     private ConsultarBandejasLft bandejas;
 
     @MockitoBean
@@ -101,7 +115,7 @@ class PermisosDeCumplimientoWebTest {
     private CU143ConsultarCribado consultar;
 
     @MockitoBean
-    private CU143ResolverCribado resolver;
+    private CU143DecidirCoincidencia decidir;
 
     private static MockHttpServletRequestBuilder escribir(String ruta, String cuerpo) {
         return post(ruta)
@@ -123,7 +137,7 @@ class PermisosDeCumplimientoWebTest {
         String resolucion = "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\"}";
         rechaza(() -> get("/cribados/" + ID), "OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER");
         rechaza(() -> escribir("/cribados/" + ID + "/resolucion", resolucion), "OFICIAL_CUMPLIMIENTO", "CRIBADO_VER");
-        verifyNoInteractions(cribar, consultar, resolver);
+        verifyNoInteractions(cribar, consultar, decidir);
     }
 
     @Test
@@ -198,10 +212,11 @@ class PermisosDeCumplimientoWebTest {
     void notificarTitulares() throws Exception {
         String ruta = "/cumplimiento/seguridad/incidentes/" + ID + "/notificaciones";
         rechaza(() -> escribir(ruta, ""), "RESPONSABLE_SEGURIDAD", "RESPONSABLE_RIESGOS");
-        verifyNoInteractions(cu55);
+        verifyNoInteractions(afectados);
+        when(afectados.cerrar(ID)).thenReturn(ResponseEntity.noContent().build());
 
         mvc.perform(escribir(ruta, "").with(Sesiones.como("INCIDENTE_TITULARES_NOTIFICAR")))
                 .andExpect(status().isNoContent());
-        verify(cu55).notificarTitulares(eq(ID), any());
+        verify(afectados).cerrar(ID);
     }
 }

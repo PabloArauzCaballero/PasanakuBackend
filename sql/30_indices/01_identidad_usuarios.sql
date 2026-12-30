@@ -111,6 +111,15 @@ CREATE INDEX IF NOT EXISTS ix_solicitud_cambio_rol_rol_id
 CREATE INDEX IF NOT EXISTS ix_solicitud_cambio_rol_propuesta_por
   ON identidad.solicitud_cambio_rol (propuesta_por);
 
+CREATE INDEX IF NOT EXISTS ix_excepcion_segregacion_usuario_id
+  ON identidad.excepcion_segregacion (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_excepcion_segregacion_rol_id
+  ON identidad.excepcion_segregacion (rol_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_de_acceso_codigo
+  ON identidad.decision_de_acceso (codigo);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_servicio_usuario_id
   ON identidad.cuenta_servicio (usuario_id);
 
@@ -165,6 +174,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_expediente_medida_cuenta_clave_idempotencia
 CREATE INDEX IF NOT EXISTS ix_evidencia_medida_cuenta_expediente_medida_cuenta_id
   ON identidad.evidencia_medida_cuenta (expediente_medida_cuenta_id);
 
+CREATE INDEX IF NOT EXISTS ix_texto_de_medida_cuenta_expediente_medida_cuenta_id
+  ON identidad.texto_de_medida_cuenta (expediente_medida_cuenta_id);
+
+CREATE INDEX IF NOT EXISTS ix_hecho_del_aviso_de_medida_expediente_medida_cuenta_id
+  ON identidad.hecho_del_aviso_de_medida (expediente_medida_cuenta_id);
+
 CREATE INDEX IF NOT EXISTS ix_historial_estado_medida_cuenta_expediente_medida_cuenta_id
   ON identidad.historial_estado_medida_cuenta (expediente_medida_cuenta_id);
 
@@ -217,3 +232,40 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_token_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_clave_idempotencia
   ON identidad.solicitud_recuperacion_acceso (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_usuario_id
+  ON identidad.recuperacion_asistida (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_correo_nuevo
+  ON identidad.recuperacion_asistida (correo_nuevo);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_huella_identificador
+  ON identidad.recuperacion_asistida (huella_identificador);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_huella_dispositivo
+  ON identidad.recuperacion_asistida (huella_dispositivo);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_recuperacion_asistida_hash_credencial'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_recuperacion_asistida_hash_credencial;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_hash_credencial
+  ON identidad.recuperacion_asistida (hash_credencial);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_recuperacion_asistida_token_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_recuperacion_asistida_token_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_token_id
+  ON identidad.recuperacion_asistida (token_id);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_ip_origen
+  ON identidad.recuperacion_asistida (ip_origen);

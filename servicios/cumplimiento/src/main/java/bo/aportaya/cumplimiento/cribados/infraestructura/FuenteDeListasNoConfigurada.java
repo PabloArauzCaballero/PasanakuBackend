@@ -15,4 +15,9 @@ public final class FuenteDeListasNoConfigurada implements FuenteDeListas {
         throw new ListasNoDisponibles(
                 "No hay fuente de listas restrictivas configurada en este entorno (A2-11): el cribado falla cerrado");
     }
+
+    @Override
+    public boolean configurada() {
+        return false;
+    }
 }

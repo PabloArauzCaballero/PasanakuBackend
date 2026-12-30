@@ -37,8 +37,9 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | HECHO |
-| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS |
-| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
+| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS (2026-12-27: sembradas las filas 7 y 8, 17 pares; `CU08ParesIncompatiblesTest` y `SegregacionDeFuncionesTest` PASS y siembra dos veces con salida 0. Faltan las filas 1 a 5: BLOQUEADO por D-1 y D-2, lo destraba el dueño) |
+| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | A MEDIAS (2026-12-27: `RISK_MANAGER`, `COMPLIANCE_MANAGER`, `COMPLIANCE_ANALYST`, `AUDITOR_READONLY` y `SUPPORT_AGENT` no se ofrecen ni se dan; `CU08DuplicadosSinAsignarTest` y `RolesControllerWebTest` PASS. `ADMIN_PLATAFORMA` sigue ofrecido porque tiene permisos que `SUPER_ADMIN` no: BLOQUEADO por D-1. La siembra de arranque todavía los admite: se decide en H4.S1.M3) |
+| H1.S1.M9 | Cargo `DIRECCION` para aprobar metas de tableros | Solo él tiene `TABLERO_META_APROBAR`; sin dinero ni personas | `integrationTest` con la semilla real | HECHO (2026-12-27: `CargoDireccionRepositorioTest` PASS) |
 | H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
 | H1.S1.M5 | `MARKETING` crea campañas y `MARKETING_MANAGER` las aprueba | Ninguno tiene los dos permisos | `SegregacionDeFuncionesTest` | HECHO |
 
@@ -50,12 +51,12 @@ superadministradores sin el sí del usuario.
 | H1.S2.M1 | Consulta de conflictos ya existentes | Lista los casos sin escribir nada | correrla sobre datos con un conflicto sembrado | HECHO |
 | H1.S2.M2 | Disparador en la base | La base rechaza cada caso del kill-test | `integrationTest` con rol real | HECHO |
 | H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | HECHO |
-| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO |
+| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | HECHO (2026-12-27: tabla `excepcion_segregacion`, `par_incompatible.admite_excepcion` para las filas 7 y 8, disparador R-SEG-21 y 5 endpoints. Identidad: `test` 361, `webTest` 282, `integrationTest` 774 con los 5 de `CU08ExcepcionTemporalTest`, `contractTest` 26, sin fallos; después `--tests` de excepciones y `RolesControllerWebTest` PASS. `aplicar.sql` y siembra dos veces sobre una base con datos, salida 0. La pantalla es M5) |
 | H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | HECHO |
 | H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
 | H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
 | H1.S2.M9 | Medir un aviso no frena el hecho | Con la métrica rota, el acto ocurre | `CU134ControlesDeLecturaTest` y `MetricasPorInstanciaBarridoTest` | HECHO |
-| H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO |
+| H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO (depende de H1.S2.M4) |
 
 ### H1.S3 — Puertas por permiso
 **CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** TODO
@@ -64,7 +65,7 @@ superadministradores sin el sí del usuario.
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
-| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS (2026-12-27: fuera de identidad y conversaciones quedan 23 líneas de 47, cada una con su motivo en `rutas-por-rol.txt`; 16 rutas esperan [filas de siembra](../2026-12-27-cierre-roles/filas-de-semilla-lote-a.md). Las 11 retiradas piden `BACKOFFICE` y siguen en 410. `comun-pruebas` 73+98+11 y web/integración de cumplimiento, grupos, notificaciones, organizador y transparencia sin fallos) |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
@@ -79,7 +80,7 @@ superadministradores sin el sí del usuario.
 | H1.S3.M15 | Auditar no escribe: generar un estado financiero es solo de Contabilidad | Los dos auditores reciben 403 al generar y pueden encontrar los generados | `ErpControllerWebTest` y el listado de E14 | HECHO (`-h23`, unida al listado de E14) |
 | H1.S3.M16 | Errores de quien llama que salían como 500, y tutoriales para todo el personal | Sin archivo 400, formato no disponible 406; siete cargos guardan su avance | `FormatosDelPedidoWebTest`, `TutorialesWebTest` y pedido real | HECHO |
 | H1.S3.M17 | Asignar un rol sin permisos lo avisa (`MERCHANT_OPERATIONS` sigue sin ninguno, D6) | El aviso aparece solo con ese rol | `ng test` y capturas miradas | HECHO |
-| H1.S3.M18 | `SUPPORT_MANAGER` | Atiende y edita respuestas guardadas; no toca dinero | siembra y `contractTest` | BLOQUEADO (espera que #983 de E5 entre a `dev`: el permiso `TICKET_ATENDER` nace ahí) |
+| H1.S3.M18 | `SUPPORT_MANAGER` | Atiende y edita respuestas guardadas; no toca dinero | siembra y `contractTest` | HECHO (`8d68b9499f`; siembra ×2, `:servicios:identidad:contractTest` y `webTest` en verde, `matriz-de-roles.spec.ts`) |
 | H1.S3.M19 | Generar cuotas a mano: se repite sin duplicar, pide un motivo y queda registrado (PRODUCCIÓN) | Dos pedidos dejan las mismas cuotas y dos filas en la bitácora; sin motivo, 400 | `CU21CalendarioTest` y `CalendarioWebTest` | HECHO (`-h29`) |
 | H1.S3.M20 | Una sola bandeja para lo que espera a otra persona, con rechazo y motivo | Seis clases; tres anchos y dos temas; sin permiso, la sección no aparece | `visual-segunda-persona.e2e.ts` y capturas miradas | HECHO |
 | H1.S3.M21 | Un pedido viejo de cambio de administrador no revive | Tras ir y volver, no se lista ni se aprueba, tampoco en la base | `CU68SustitucionRechazadaTest` | HECHO |
@@ -111,18 +112,18 @@ superadministradores sin el sí del usuario.
 | H2.S1.M6 | Tope de búsquedas por persona | Pasado el tope responde 429 | `integrationTest` | HECHO |
 | H2.S1.M7 | Las fotos de identidad las abre solo Cumplimiento, con motivo; la administración ve al titular ofuscado (condición 116) | Con los permisos sembrados, los demás cargos reciben 403 | `QuienVeElDocumentoWebTest` y `CU02MotivoDeLecturaTest` | HECHO |
 | H2.S1.M8 | La bitácora de eventos no muestra ni guarda documentos, cuentas, teléfonos ni correos | Se tapan al leer y al escribir; la fila guardada no cambia | `CUBitacoraDeAccesosTest` y corrida real de los que escriben | HECHO |
-| H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | BLOQUEADO (DECISION_REQUIRED: lo confirma el usuario; código listo en -h19, sin integrar) |
+| H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | HECHO (2026-12-29, decisión 6 del dueño: `kyc` 3.0.0; `QuienVeElDocumentoWebTest` y `AutorizacionNegativaTest` en verde) |
 | H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | HECHO |
-| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
+| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | HECHO (2026-12-27: `POST /identidad/participantes/exportaciones`, mismo permiso y mismo tope horario que la búsqueda; `CU134DescargaDelPadronTest` con `svc_identidad` y `DescargaDelPadronWebTest` PASS en la corrida completa de `identidad`) |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
-| H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
+| H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | HECHO (2026-12-27: filtro por estado, páginas por cursor y descarga; `padron.spec.ts` PASS y `visual-padron.e2e.ts` con servidor simulado, 4 estados × 3 anchos × 2 temas, capturas miradas) |
 
 ### H2.S2 — Revelar
 **CA:** ver un dato pide permiso, motivo y segundo factor, vence y avisa. **DoD:** pruebas. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | TODO |
+| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | HECHO (2026-12-27: `venceEn` a los 15 min, D-3 provisorio; `CU134VencimientoDeRevelacionTest` con reloj fijo y `revelar-y-proponer.spec.ts` PASS. Sin captura del aviso en pantalla) |
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.
@@ -147,11 +148,12 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO |
+| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO (no entró antes del corte. Hallazgo: ningún código de producción escribe `usuario.ultimo_acceso_en`; la última actividad sale de `identidad.sesion`. La constancia de revisión pide tabla nueva) |
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
-| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | TODO |
+| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | A MEDIAS (2026-12-27: el comodín invita solo a los 14 roles raíz, los duplicados no se siembran y repetir no crea a nadie; `ListaDeSiembraTest` y `CU197SiembraTest` PASS. No se corrió con correo local. D-7, una persona por rol en producción, lo decide el dueño) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
 | H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
+| H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | TODO (no entró antes del corte: la vía de dos personas puede reusar `solicitud_cambio_rol` con un tipo nuevo, que es cambio de esquema) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

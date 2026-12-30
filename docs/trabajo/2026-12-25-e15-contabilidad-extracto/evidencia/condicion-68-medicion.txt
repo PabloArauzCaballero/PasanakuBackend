@@ -1,0 +1,4 @@
+Condicion 68 · medicion con 1.000.001 lineas en el mayor, 500.000 por cuenta · PostgreSQL 16 en contenedor, 2026-12-25
+Hoy (fn_ctb_recalcular_saldo suma toda la cuenta), un asiento de dos lineas: 372 · 362 · 458 · 401 · 376 ms
+Sumando solo la linea nueva, mismo asiento:                                 1,5 · 0,7 · 0,7 · 0,6 · 0,5 ms
+Control: comparar el saldo de todas las cuentas contra el mayor: 231 ms, 0 diferencias

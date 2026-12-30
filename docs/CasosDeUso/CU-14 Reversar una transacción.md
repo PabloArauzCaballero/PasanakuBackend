@@ -63,6 +63,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
 | 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-01`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
+| 2f | Se reversa (con el interruptor encendido) una cuota pagada con QR y la persona no tiene billetera activa, o la cuota no está en el mayor | `AP-CU14-14`; no se mueve nada |
 | 2g | El movimiento ya se devolvió por otra vía, entero o en parte | `AP-CU14-01`, al pedir y al autorizar; entre todas las vías no vuelve más de lo que se movió (`R-BIL-51`) |
 | 2h | Quien pide o quien autoriza tiene una billetera en la transacción, propia, de su negocio o de su grupo | `AP-CU14-08`; nada se mueve (`R-BIL-46`) |
 | 2i | No se puede comprobar si el negocio o el grupo de la transacción es suyo | `AP-CU14-09`; nada se mueve |
@@ -83,6 +84,8 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
 `listarReversosPendientes` (3.13.0): lo que espera la segunda firma, con el asiento que saldría y por qué quien mira no puede autorizar. No autoriza nada: al firmar se comprueba todo otra vez.
+
+`listarSolicitudesDeReverso` (3.32.0, `CONTABILIDAD_LIBRO_LEER`): todo reverso pedido en cualquier estado, con quién lo pidió, quién lo resolvió, su cuota y la transacción que devolvió la plata. Los de antes de [[solicitud_reverso]] salen sin solicitante. Deja rastro de lectura. Se pide desde la operación del libro (`verOperacionContable` trae `reverso`, con su impedimento si hoy no se puede) con `REVERSO_SOLICITAR`, que pide y no autoriza ni rechaza lo ajeno. Desde 3.57.0 `REVERSO_AUTORIZAR` autoriza o rechaza y ya no pide: ningún rol sembrado lleva los dos.
 
 ```ts
 export const EntradaCU14 = z.object({
@@ -349,4 +352,4 @@ Entonces el aviso a aportes dice qué pago se devolvió
 
 ## Ver también
 
-[[CU-13 Retener y liberar saldo]] (reversa lo que ejecuta una retención con destino) · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[Restricciones]]
+[[CU-13 Retener y liberar saldo]] (reversa lo que ejecuta una retención con destino) · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-245 Cerrar una restitución pendiente]] · [[Restricciones]]

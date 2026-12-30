@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.aplicacion.CasoDeOrigen;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -174,7 +175,8 @@ public class PagoRepositorio {
         return Dinero.de(total, moneda);
     }
 
-    /** R8-23 · precondicion EN la escritura (96.3.2): solo si el pago sigue vigente; vacio si quedo REVERSADO. */
+    /** R8-23 · precondicion EN la escritura (96.3.2): solo si el pago sigue vigente; vacio si quedo REVERSADO.
+     * {@code origen} es el caso desde el que se pidio (R-BIL-58), o {@code null}. */
     public Optional<UUID> solicitarReembolso(
             DSLContext dsl,
             UUID pagoId,
@@ -182,7 +184,8 @@ public class PagoRepositorio {
             String motivo,
             UUID solicitadoPor,
             String claveIdempotencia,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            CasoDeOrigen.Origen origen) {
 
         UUID id = UUID.randomUUID();
         // SQL-SEGURO: literal de texto (bloque triple-comillas), `?` con bind real, sin entrada interpolada.
@@ -190,8 +193,9 @@ public class PagoRepositorio {
         int filas = dsl.execute(
                 """
                 INSERT INTO aportes.reembolso
-                    (id, pago_id, monto, moneda, motivo, estado, solicitado_por, clave_idempotencia, fecha_solicitud)
-                SELECT ?, pago.id, ?, ?, ?, 'SOLICITADO', ?, ?, ?::timestamptz
+                    (id, pago_id, monto, moneda, motivo, estado, solicitado_por, clave_idempotencia, fecha_solicitud,
+                     origen_clase, origen_id)
+                SELECT ?, pago.id, ?, ?, ?, 'SOLICITADO', ?, ?, ?::timestamptz, ?, ?::uuid
                   FROM aportes.pago
                  WHERE pago.id = ?
                    AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
@@ -205,12 +209,15 @@ public class PagoRepositorio {
                 solicitadoPor,
                 claveIdempotencia,
                 ahora,
+                origen == null ? null : origen.clase(),
+                origen == null ? null : origen.id(),
                 pagoId);
         return filas == 1 ? Optional.of(id) : Optional.empty();
     }
 
     /**
-     * Aprueba y ejecuta. El {@code WHERE estado = 'SOLICITADO'} decide la carrera: dos
+     * Aprueba: queda {@code APROBADO}, en camino, hasta que el libro confirme que movio la plata. El {@code WHERE estado =
+     * 'SOLICITADO'} decide la carrera: dos
      * aprobaciones simultaneas no devuelven la plata dos veces. R8-23: y el pago tiene que seguir vigente
      * ({@code ACREDITADO}/{@code CONCILIADO}); sobre un pago {@code REVERSADO} ni con reversa no aplicada (R8-27), nada.
      */
@@ -220,7 +227,7 @@ public class PagoRepositorio {
                         """
                         INSERT INTO aportes.historial_estado_reembolso
                             (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
-                        SELECT gen_random_uuid(), r.id, 'SOLICITADO', 'EJECUTADO', ?, ?::timestamptz
+                        SELECT gen_random_uuid(), r.id, 'SOLICITADO', 'APROBADO', ?, ?::timestamptz
                           FROM aportes.reembolso r
                           JOIN aportes.pago ON pago.id = r.pago_id
                          WHERE r.id = ?

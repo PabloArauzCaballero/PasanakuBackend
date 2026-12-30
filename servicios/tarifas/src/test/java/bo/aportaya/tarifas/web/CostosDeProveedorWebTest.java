@@ -38,6 +38,9 @@ class CostosDeProveedorWebTest {
     private ParametrosWeb parametrosWeb;
 
     @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
+    @MockitoBean
     private ConsultarCostosDeProveedor costos;
 
     @MockitoBean
@@ -51,6 +54,9 @@ class CostosDeProveedorWebTest {
 
     @MockitoBean
     private CU35CerrarLiquidacion cu35;
+
+    @MockitoBean
+    private PropuestasWeb propuestasWeb;
 
     @MockitoBean
     private CU36ResolverPrecio cu36;
@@ -83,6 +89,9 @@ class CostosDeProveedorWebTest {
     @Test
     @DisplayName("autorizacion · 403 con el permiso de publicar tarifario")
     void sinPermiso() throws Exception {
+        mvc.perform(get("/tarifas/costos-de-proveedor?periodo=2026-09")
+                        .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
         mvc.perform(get("/tarifas/costos-de-proveedor?periodo=2026-09")
                         .with(Sesiones.como("COMERCIAL", "TARIFARIO_PUBLICAR")))
                 .andExpect(status().isForbidden());

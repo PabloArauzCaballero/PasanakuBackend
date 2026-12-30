@@ -1,10 +1,13 @@
 package bo.aportaya.nucleofinanciero.socios;
 
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConfirmacionDeCuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
@@ -12,10 +15,10 @@ import bo.aportaya.nucleofinanciero.socios.infraestructura.HuellaDeCuenta;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -29,11 +32,22 @@ abstract class BaseDeCuentaDelNegocio extends BaseDeSocios {
 
     RepresentacionDoble representacion;
     DatosDelSocioDoble datosDelSocio;
-    /** Doble del step-up de identidad (regla 65): valida si tiene el prefijo y no se uso antes (un solo uso). */
-    final Set<String> evidenciasUsadas = ConcurrentHashMap.newKeySet();
+    /** Doble del step-up de identidad (regla 65): vale si tiene el prefijo; que sea de un solo uso lo decide la base. */
+    final SegundoFactor stepUpDoble = new SegundoFactor() {
+        @Override
+        public boolean verificado(UUID usuario, String evidencia) {
+            return evidencia.startsWith("step-up-sintetico-valido-");
+        }
 
-    final SegundoFactor stepUpDoble = (usuario, evidencia) ->
-            evidencia.startsWith("step-up-sintetico-valido-") && evidenciasUsadas.add(evidencia);
+        @Override
+        public Optional<Evidencia> evidenciaPara(UUID usuario, String evidencia, LigaduraDeRetiro ligadura) {
+            return verificado(usuario, evidencia)
+                    ? Optional.of(new Evidencia(
+                            Optional.of(UUID.nameUUIDFromBytes(evidencia.getBytes(StandardCharsets.UTF_8)))))
+                    : Optional.empty();
+        }
+    };
+
     CU149CuentaDelNegocioDeSocio cuentaCU;
     UUID socio;
     ContextoSesion operador;
@@ -57,7 +71,8 @@ abstract class BaseDeCuentaDelNegocio extends BaseDeSocios {
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 datosDelSocio,
-                stepUpDoble,
+                new ConfirmacionDeCuentaDelNegocio(
+                        stepUpDoble, new EvidenciaMfaConsumidaRepositorio(), Reloj.delSistema()),
                 new CuentaDelNegocioRepositorio(),
                 new HuellaDeCuenta(pimienta),
                 new RegistroDeIdempotencia(),

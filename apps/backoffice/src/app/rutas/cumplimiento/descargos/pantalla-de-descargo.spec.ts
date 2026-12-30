@@ -30,6 +30,17 @@ describe('PantallaDeDescargo · P-12 consultarExpediente + resolverDescargo', ()
     expect(el(fixture).querySelector('textarea')).toBeNull()
   })
 
+  it.each([
+    ['con reemplazo enlaza al expediente anulado', 'b3000000-0000-4000-8000-000000000010'],
+    ['sin reemplazo no hay enlace', null],
+  ])('reemplazo: %s', async (_caso, anterior) => {
+    const { fixture, http } = abrir()
+    http.expectOne(LECTURA).flush(expediente({ reemplazaA: anterior }))
+    await asentar(fixture)
+    const enlace = Array.from(el(fixture).querySelectorAll('a')).find((a) => a.textContent?.trim() === T.detalle.reemplazaA)
+    expect(enlace?.getAttribute('href') ?? null).toBe(anterior && `/cumplimiento/descargos/${anterior}`)
+  })
+
   it('con datos: muestra el estado corriente, el argumento y la evidencia por referencia, y ofrece resolver', async () => {
     const { fixture, http } = abrir()
     http.expectOne(LECTURA).flush(expediente())
@@ -40,7 +51,7 @@ describe('PantallaDeDescargo · P-12 consultarExpediente + resolverDescargo', ()
     expect(t).toContain('Ya pagué, adjunto el comprobante')
     expect(t).toContain('comprobante-0001')
     expect(t).toContain('Registro del sistema: Recordatorios acusados')
-    expect(t).toContain('500.00 BOB')
+    expect(t).toContain('Bs 500,00')
     expect(el(fixture).querySelector('textarea')).toBeTruthy()
   })
 

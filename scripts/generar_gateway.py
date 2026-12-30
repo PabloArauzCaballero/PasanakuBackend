@@ -502,6 +502,15 @@ def _bloqueo_solo_test(ruta: dict) -> dict:
     }
 
 
+# Armar un PDF puede llevar hasta 60 s en el servicio (PdfDeDocumento.TIEMPO_MAXIMO): con los 15 s de siempre el borde
+# cortaba antes y la persona veia un error de algo que el servidor iba a entregar. Kong lo declara por service, pero deja
+# cambiarlo en la peticion: la route lleva su pre-function, que reemplaza a la global y por eso repite lo que aquella hace.
+RUTAS_LARGAS = {"nucleo_financiero": ["/extractos"]}
+TIMEOUT_LARGO_MS = 75000
+# En produccion inyectar.lua admite este codigo por huella (HUELLA_ESPERA_LARGA): si cambia, cambia alla tambien.
+ESPERA_LARGA = f"kong.service.set_timeouts(3000, {TIMEOUT_LARGO_MS}, {TIMEOUT_LARGO_MS})"
+
+
 def configuracion(entorno: str) -> dict:
     if entorno not in dict(SALIDAS):
         raise ValueError(f"entorno desconocido: {entorno}")
@@ -534,6 +543,11 @@ def configuracion(entorno: str) -> dict:
         for prefijo in sorted(set(PREFIJOS[servicio]) | set(sensibles)):
             sensible = prefijo in sensibles
             plugins = [_jwt()] + ([_limite_sensible()] if sensible else [])
+            if prefijo in RUTAS_LARGAS.get(servicio, []):
+                plugins.append({"name": "pre-function", "config": {"access": [
+                    VALIDAR_X_REQUEST_ID,
+                    ESPERA_LARGA,
+                ]}})
             routes.append({
                 "name": f"{host}--{_slug(prefijo)}",
                 "paths": [_regex_prefijo(prefijo)],

@@ -136,7 +136,7 @@ class BilleteraControllerWebTest {
     @DisplayName("Tres operaciones, tres permisos — y ninguno sirve para el otro")
     class SeparacionDePermisos {
         @Test
-        @DisplayName("reversar exige REVERSO_AUTORIZAR: operar la billetera no alcanza")
+        @DisplayName("pedir un reverso exige REVERSO_SOLICITAR: operar la billetera no alcanza")
         void reversarNoSeHaceConElPermisoDeOperar() throws Exception {
             mvc.perform(
                             post("/billetera/reversos")
@@ -205,17 +205,14 @@ class BilleteraControllerWebTest {
         }
 
         @Test
-        @DisplayName("con REVERSO_AUTORIZAR, solicitar el reverso pasa y responde 201 sin mover saldo")
+        @DisplayName("con REVERSO_SOLICITAR, solicitar el reverso pasa y responde 201 sin mover saldo")
         void solicitarConSuPermiso() throws Exception {
             when(cu14.solicitar(any(), any(), any()))
                     .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(TRANSACCION, "SOLICITADA"));
             mvc.perform(
                             post("/billetera/reversos")
                                     .with(Sesiones.enSesion(
-                                            Sesiones.USUARIO,
-                                            UUID.randomUUID(),
-                                            "ADMIN_PLATAFORMA",
-                                            "REVERSO_AUTORIZAR"))
+                                            Sesiones.USUARIO, UUID.randomUUID(), "CONTABILIDAD", "REVERSO_SOLICITAR"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(

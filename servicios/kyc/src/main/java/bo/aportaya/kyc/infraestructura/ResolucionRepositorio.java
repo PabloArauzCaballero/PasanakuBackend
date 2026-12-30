@@ -3,6 +3,7 @@ package bo.aportaya.kyc.infraestructura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -19,7 +20,12 @@ import org.springframework.stereotype.Repository;
 public class ResolucionRepositorio {
 
     /** Lo que la decision escribio: es lo que necesita el aviso a identidad, sin datos de personas. */
-    public record Resolucion(UUID verificacionId, UUID usuarioId, String estado, String nivelSolicitado) {}
+    public record Resolucion(
+            UUID verificacionId,
+            UUID usuarioId,
+            String estado,
+            String nivelSolicitado,
+            Optional<OffsetDateTime> primeraAprobacion) {}
 
     public Resolucion resolver(
             DSLContext dsl, UUID verificacionId, String estado, String motivo, UUID revisor, OffsetDateTime ahora) {
@@ -47,6 +53,16 @@ public class ResolucionRepositorio {
                 "UPDATE kyc.documento_identidad SET estado = ? WHERE usuario_id = ? AND estado = 'EN_REVISION'",
                 "APROBADA".equals(estado) ? "APROBADA" : "RECHAZADA",
                 usuarioId);
-        return new Resolucion(verificacionId, usuarioId, estado, fila.get("nivel_solicitado", String.class));
+        // Con la decision ya escrita: en la primera aprobacion es esta misma, y en una renovacion la que ya tenia.
+        var primera = dsl.fetchOne(
+                        "SELECT min(resuelta_en) FROM kyc.verificacion_kyc WHERE usuario_id = ? AND estado = 'APROBADA'",
+                        usuarioId)
+                .get(0, OffsetDateTime.class);
+        return new Resolucion(
+                verificacionId,
+                usuarioId,
+                estado,
+                fila.get("nivel_solicitado", String.class),
+                Optional.ofNullable(primera));
     }
 }

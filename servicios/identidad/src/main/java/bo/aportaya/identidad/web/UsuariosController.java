@@ -23,7 +23,10 @@ import bo.aportaya.identidad.web.generado.modelo.SolicitudVerificacionCorreo;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioEncontrado;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoConfirmada;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoSolicitada;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
@@ -59,6 +62,7 @@ public class UsuariosController extends PerfilController {
     private final SesionDeLaPeticion sesion;
     private final HttpServletRequest peticion;
     private final String pimienta;
+    private final HuellasDeDocumento huellas;
 
     public UsuariosController(
             CU01RegistrarUsuario cu01,
@@ -73,6 +77,7 @@ public class UsuariosController extends PerfilController {
             SesionDeLaPeticion sesion,
             HttpServletRequest peticion,
             @Value("${aportaya.seguridad.pimienta}") String pimienta,
+            @Value("${aportaya.seguridad.clave-huella-documento:}") String claveDeHuella,
             EmitirTokenDeAlta tokenDeAlta) {
         super(consumo, sesion, peticion, miPerfil, tokenDeAlta);
         this.cu01 = cu01;
@@ -85,26 +90,28 @@ public class UsuariosController extends PerfilController {
         this.sesion = sesion;
         this.peticion = peticion;
         this.pimienta = pimienta;
+        this.huellas = new HuellasDeDocumento(claveDeHuella);
     }
 
-    /** @deprecated el telefono viaja en la query; usar {@link #buscarUsuarioPorTelefono} hasta que grupos migre. */
+    /** Retirada: el telefono viajaba en la URL (90.2.2). No mira lo que llego. */
     @Deprecated
     @Override
     @Permiso("SERVICIO_GRUPOS")
-    public ResponseEntity<UsuarioEncontrado> buscarPorTelefono(String telefono) {
+    public ResponseEntity<Void> buscarPorTelefono() {
+        throw new OperacionRetirada(
+                CodigoError.de(69, 21), "Esta consulta se retiro: el telefono va en el cuerpo de la busqueda nueva.");
+    }
+
+    /** Con el telefono en el cuerpo: una URL queda en logs y proxies (90.2.2). */
+    @Override
+    @Permiso("SERVICIO_GRUPOS")
+    public ResponseEntity<UsuarioEncontrado> buscarUsuarioPorTelefono(EntradaBusquedaPorTelefono cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-69", "busqueda");
-        var encontrado = busqueda.ejecutar(telefono, sesion.actual(), OrigenDeLaPeticion.ip());
+        var encontrado = busqueda.ejecutar(cuerpo.getTelefono(), sesion.actual(), OrigenDeLaPeticion.ip());
         var respuesta = new UsuarioEncontrado();
         respuesta.setExiste(encontrado.isPresent());
         encontrado.ifPresent(respuesta::setUsuarioId);
         return ResponseEntity.ok(respuesta);
-    }
-
-    /** La misma pregunta, con el telefono en el cuerpo: una URL queda en logs y proxies (90.2.2). */
-    @Override
-    @Permiso("SERVICIO_GRUPOS")
-    public ResponseEntity<UsuarioEncontrado> buscarUsuarioPorTelefono(EntradaBusquedaPorTelefono cuerpo) {
-        return buscarPorTelefono(cuerpo.getTelefono());
     }
 
     @Override
@@ -162,7 +169,7 @@ public class UsuariosController extends PerfilController {
     @Publico("CU-01: el alta ocurre antes de que exista la sesion")
     public ResponseEntity<SalidaRegistro> registrarUsuario(UUID idempotencyKey, EntradaRegistro cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-01", "alta");
-        var salida = cu01.ejecutar(MapeoDelAlta.mapear(cuerpo, pimienta, ip(), agente()), contextoDelAlta());
+        var salida = cu01.ejecutar(MapeoDelAlta.mapear(cuerpo, pimienta, huellas, ip(), agente()), contextoDelAlta());
         var paraLasFotos = tokenDeAlta.emitir(salida.usuarioId());
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(new SalidaRegistro(

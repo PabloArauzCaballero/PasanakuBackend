@@ -13,7 +13,7 @@ const cum = (ruta: string, texto: string, icono: NombreDeIcono): Pantalla => ({ 
 export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
   ruta: 'cumplimiento',
   texto: 'Cumplimiento',
-  prefijos: ['/cumplimiento'],
+  prefijos: ['/cumplimiento', '/acceso/recuperaciones-asistidas'],
   pantallas: [
     {
       // P-25 (B-59): la cuenta destino la decide el mismo permiso que la cola de identidad; se agrupa para no pasar
@@ -21,9 +21,14 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/verificaciones',
       texto: 'Verificaciones',
       icono: 'verificado',
-      grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco'), cum('negocios', 'Negocios', 'banco')],
+      grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco'), cum('coincidencias', 'Coincidencias de negocios', 'escudo'), cum('negocios', 'Negocios', 'banco')],
     },
-    cum('alertas', 'Alertas de monitoreo', 'alerta'),
+    {
+      ruta: '/cumplimiento/alertas',
+      texto: 'Alertas y coincidencias',
+      icono: 'alerta',
+      grupo: [cum('alertas', 'Alertas de monitoreo', 'alerta'), cum('cribados', 'Coincidencias con listas', 'persona')],
+    },
     cum('casos', 'Casos de investigación', 'carpeta'),
     {
       // P-12: los descargos se agrupan con los bloqueos (dos decisiones con consecuencias sobre personas) para no pasar
@@ -31,7 +36,7 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/bloqueos',
       texto: 'Bloqueos y descargos',
       icono: 'candado',
-      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza'), cum('apelaciones', 'Apelaciones por resolver', 'balanza'), cum('descargos/sin-aviso', 'Expedientes sin aviso', 'campana')],
+      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza'), cum('apelaciones', 'Apelaciones por resolver', 'balanza'), cum('descargos/sin-aviso', 'Expedientes sin aviso', 'campana'), cum('descargos/anulaciones', 'Anulaciones por confirmar', 'balanza')],
     },
     {
       ruta: '/cumplimiento/uif/reportes',
@@ -50,6 +55,10 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
         cum('continuidad', 'Pruebas de continuidad', 'actividad'),
         cum('seguridad/incidentes', 'Incidentes de seguridad', 'candado'),
         cum('participantes', 'Participantes', 'persona'),
+        // E17: la verifica soporte, que no tiene Configuración; va junto a la búsqueda de personas.
+        { ruta: '/acceso/recuperaciones-asistidas', texto: 'Recuperar cuentas de personas', icono: 'llave', requiere: [{ permisos: ['RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR'] }] },
+        // CU-07: acá, junto a las personas, para no pasar de ocho pestañas.
+        cum('derechos', 'Derechos sobre datos', 'escudo'),
       ],
     },
   ],

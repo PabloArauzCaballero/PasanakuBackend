@@ -74,4 +74,13 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
         assertThat(pasado.json().path("mensaje").asText()).doesNotContain("437");
         assertThat(salida.getAll()).contains("AP-CU40-02").doesNotContain("437.29", "438.31");
     }
+
+    @Test
+    @DisplayName("rechaza · sin saldo que alcance, lo que tiene la persona tampoco queda en la bitacora")
+    void sinRastroDelSaldo(CapturedOutput salida) {
+        var pasado = mandar("9431.27");
+
+        assertThat(pasado.codigo()).as(pasado.crudo()).isEqualTo("AP-CU12-01");
+        assertThat(salida.getAll()).contains("AP-CU12-01").doesNotContain("quedan", "9431.27");
+    }
 }

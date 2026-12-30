@@ -52,6 +52,9 @@ class TarifariosListadoWebTest {
     private ParametrosWeb parametrosWeb;
 
     @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
+    @MockitoBean
     private bo.aportaya.tarifas.aplicacion.ConsultarCostosDeProveedor consultarCostos;
 
     @MockitoBean
@@ -65,6 +68,9 @@ class TarifariosListadoWebTest {
 
     @MockitoBean
     private CU35CerrarLiquidacion cu35;
+
+    @MockitoBean
+    private PropuestasWeb propuestasWeb;
 
     @MockitoBean
     private CU36ResolverPrecio cu36;

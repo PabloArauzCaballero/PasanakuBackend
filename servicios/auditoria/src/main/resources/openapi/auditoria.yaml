@@ -9,10 +9,22 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.0.1
+  version: 3.0.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.0.0 (2026-12-29) · CU-07. INCOMPATIBLE: `ejercerDerechos` pasa de `DATOS_SENSIBLES_LEER` a `DERECHOS_DATOS_ATENDER` y cambia
+    de conducta: ya no resuelve nada al abrir, el pedido queda RECIBIDA hasta que alguien lo atiende (`ultimaActividad` pasa a ser
+    opcional). Ademas, la persona pide y sigue sus derechos (`pedirMiDerecho`, `listarMisDerechos`) y Cumplimiento los atiende
+    (`listarDerechos`, `consultarDerecho`, `responderDerecho` y las tres de un borrado, que confirma otra persona). Aprobar un
+    borrado nace apagado (`BORRADO_DE_DATOS_HABILITADO`): 422 AP-CU07-08.
+
+    2.0.0 (2026-12-29) · INCOMPATIBLE (96.4.1): en la bitacora, `secuencia` y `hashRegistro` dejan de ser
+    obligatorios y solo viajan con `BITACORA_RESERVADA_LEER`; las filas reservadas no se entregan sin ese permiso.
+    Motivo: con la secuencia o los hash se podia contar lo reservado. Unico consumidor: el backoffice, que cambia
+    en el mismo PR.
 
 servers:
   - url: /api/v1
@@ -33,24 +45,87 @@ servers:
   #         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
 paths:
+  /auditoria/mis-derechos:
+    get:
+      operationId: listarMisDerechos    # CU-07
+      summary: Mis pedidos sobre mis datos personales, con su plazo y su respuesta
+      description: >-
+        Los ultimos 50 de quien tiene la sesion, del mas nuevo al mas viejo, y lo que la ley obliga a conservar aunque pida borrar.
+      responses:
+        '200':
+          description: Mis pedidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MisDerechos' }
+        '403':
+          description: La sesion no es de una persona usuaria
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: pedirMiDerecho    # CU-07
+      summary: Pedir ver, corregir, llevarme, oponerme o borrar mis datos
+      description: >-
+        El titular sale del token. El pedido queda abierto hasta que alguien lo contesta; repetir la clave devuelve el mismo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMiDerecho' }
+      responses:
+        '201':
+          description: Pedido abierto (o el mismo, si es un reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiDerecho' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-04 YA_HAY_UNA_ABIERTA
+        '403':
+          description: La sesion no es de una persona usuaria
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /auditoria/derechos:
+    get:
+      operationId: listarDerechos    # CU-07
+      summary: Los pedidos sobre datos personales, primero el que vence antes
+      description: >-
+        No trae lo que escribio la persona ni quien es: para eso se abre la solicitud, y queda registrado. Cursor (vencimiento, id).
+      parameters:
+        - { name: abiertas, in: query, required: false, schema: { type: boolean, default: true } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Una pagina de la cola
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDerechos' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # sin codigos propios
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: ejercerDerechos            # CU-07
-      summary: Atiende un derecho del titular sobre sus datos personales
+      summary: Abrir el pedido de una persona que lo hizo por otro canal
       description: >-
-        Acceso, rectificacion, oposicion, portabilidad y cancelacion. El plazo legal
-        se calcula al abrir y SE GUARDA: recalcularlo al consultar lo haria moverse
-        solo, y basta que alguien declare un feriado despues para que el vencimiento
-        cambie sin que nadie lo decida.
-
-        La cancelacion NO elige entre el derecho y la obligacion de conservar: reparte.
-        Borra lo que ya vencio, seudonimiza lo que la ley obliga a guardar, y devuelve
-        la lista de lo que quedo con su base legal. Responder «no se puede borrar
-        nada» seria mentirle al titular; borrar todo seria un incumplimiento.
-
-        Por eso el estado puede ser PARCIAL: decir ATENDIDA sobre una solicitud que no
-        se cumplio entera es la forma mas rapida de que el reclamo vuelva con la razon
-        del otro lado.
+        Lo carga quien atiende, despues de verificar quien pide. El plazo se calcula al abrir y SE GUARDA. Ningun pedido se resuelve al
+        abrirlo: queda RECIBIDA hasta que alguien lo atiende.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -60,14 +135,149 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaDerechos' }
       responses:
         '201':
-          description: Solicitud abierta, con su plazo y su desenlace
+          description: Solicitud abierta, con su plazo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDerechos' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU07-01 IDENTIDAD_NO_VERIFICADA · AP-CU07-02 RELACION_VIGENTE
-          # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-04 REQUERIMIENTO_ABIERTO
+          # AP-CU07-04 YA_HAY_UNA_ABIERTA
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /auditoria/derechos/{solicitudId}:
+    get:
+      operationId: consultarDerecho    # CU-07
+      summary: Abrir una solicitud para atenderla
+      description: Queda registrado quien la abrio y de quien es.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La solicitud
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleDeDerecho' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /auditoria/derechos/{solicitudId}/respuesta:
+    post:
+      operationId: responderDerecho    # CU-07
+      summary: Contestar y cerrar una solicitud
+      description: La persona lee la respuesta en la app. Un pedido de borrar solo se puede rechazar por aca.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaDeDerecho' }
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-07 RESPUESTA_NO_CORRESPONDE
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /auditoria/derechos/{solicitudId}/borrado:
+    post:
+      operationId: proponerBorradoDeDatos    # CU-07
+      summary: Proponer que se borren los datos (primera firma)
+      description: Queda en proceso hasta que OTRA persona lo confirma o lo descarta.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBorradoDeDatos' }
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-07 RESPUESTA_NO_CORRESPONDE
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /auditoria/derechos/{solicitudId}/borrado/confirmacion:
+    post:
+      operationId: confirmarBorradoDeDatos    # CU-07
+      summary: Confirmar el borrado propuesto (otra persona)
+      description: Deja listo el plan. La solicitud sigue EN_PROCESO hasta que conste que se ejecuto.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-08 BORRADO_APAGADO · AP-CU07-09 YA_TIENE_BORRADO
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /auditoria/derechos/{solicitudId}/borrado/descarte:
+    post:
+      operationId: descartarBorradoDeDatos    # CU-07
+      summary: Descartar el borrado propuesto (otra persona)
+      description: La solicitud sigue abierta.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -82,6 +292,8 @@ paths:
         Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto
         (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer.
         Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.
+        Hay filas que ademas piden BITACORA_RESERVADA_LEER: sin el, no vienen, no se cuentan y por id responden 404; en
+        las demas no viajan `secuencia` ni los hash de la cadena.
       parameters:
         - name: entidad
           in: query
@@ -147,7 +359,7 @@ paths:
         '403':
           description: Sin permiso AUDITORIA_LEER
         '404':
-          description: Evento de bitacora no encontrado
+          description: Evento de bitacora no encontrado, o que pide BITACORA_RESERVADA_LEER y quien pregunta no lo tiene
 
   /auditoria/catalogos:
     get:
@@ -454,7 +666,7 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '404':
           description: AP-CU190-03 ERROR_INEXISTENTE
           content:
@@ -509,7 +721,7 @@ paths:
       summary: Los errores agrupados de la app y las webs, del mas reciente al mas viejo
       description: >-
         Orden determinista: ultimaVezEn descendente y despues id. sesiones cuenta las que todavia estan dentro del plazo
-        de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeErrorDeCliente' } }
         - { name: superficie, in: query, required: false, schema: { $ref: '#/components/schemas/SuperficieDeCliente' } }
@@ -526,7 +738,7 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
     post:
       operationId: registrarErrorDeCliente       # CU-189
       tags: [erroresDeCliente]
@@ -550,6 +762,61 @@ paths:
           description: El cuerpo supera 8 KB o no declara su largo
         '429':
           description: Demasiados errores en un minuto; Retry-After dice cuanto esperar
+
+  /plataforma/colas-muertas:
+    get:
+      operationId: listarColasMuertas             # CU-191
+      tags: [colasMuertas]
+      summary: Los mensajes que ningun consumidor pudo procesar, con su motivo en palabras y sin el cuerpo
+      responses:
+        '200':
+          description: La bandeja. Con `disponible` en falso la cola no respondio y la lista va vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BandejaDeColasMuertas' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+
+  /plataforma/colas-muertas/{topico}/reprocesos:
+    post:
+      operationId: reprocesarColaMuerta           # CU-191
+      tags: [colasMuertas]
+      summary: Vuelve a entregar lo pendiente de un topico; repetirlo no duplica el efecto
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: topico
+          in: path
+          required: true
+          schema: { type: string, maxLength: 150, pattern: '^aportaya\.[a-z_]+\.[a-z_]+$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReprocesarCola' }
+      responses:
+        '200':
+          description: Cuantos se volvieron a entregar y cuantos quedaron apartados por el tope
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoDeReproceso' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+        '409':
+          description: AP-CU191-01 NADA_QUE_REPROCESAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU191-02 COLA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /plataforma/incidentes:
     post:
@@ -754,6 +1021,72 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reportes/exportaciones/{exportacionId}/archivo:
+    post:
+      operationId: entregarArchivoDeExportacion   # CU-58
+      summary: Entrega el archivo de una exportacion vigente y cuenta la descarga
+      description: >-
+        Mismas condiciones que la autorizacion de descarga (solicitante, vencimiento,
+        tope), mas el permiso de la definicion. El archivo se arma de nuevo y solo se
+        entrega si su huella coincide con la de la ejecucion. Un reporte cuyo archivo va
+        cifrado todavia no se entrega por aca.
+      parameters:
+        - name: exportacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: El archivo, en el formato de la exportacion
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU58-05 · AP-CU58-06 · AP-CU58-08 ARCHIVO_NO_DISPONIBLE · AP-CU58-09 RESULTADO_CAMBIADO
+        '503':
+          description: Ya se esta generando otro PDF (AP-CU58-10); reintentar en unos segundos
+
+  /indicadores/archivo:
+    get:
+      operationId: descargarTableroEnArchivo   # CU-98
+      summary: El tablero del periodo como planilla o PDF, con lo mismo que muestra la pantalla
+      description: >-
+        Aplica el mismo permiso, las mismas areas y la misma regla de publicacion que
+        /indicadores: lo que en pantalla sale oculto, en el archivo sale sin numero y
+        con su motivo.
+      parameters:
+        - name: periodo
+          in: query
+          required: true
+          schema: { type: string }
+        - name: formato
+          in: query
+          required: true
+          schema: { type: string, enum: [CSV, PDF] }
+      responses:
+        '200':
+          description: El archivo, en el formato pedido
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: La sesion no tiene permiso de ningun tablero
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU98-01 PERIODO_INVALIDO · AP-CU98-07 NO_ENTRA_EN_PDF
+        '503':
+          description: Ya se esta generando otro PDF (AP-CU98-06); reintentar en unos segundos
+
   /indicadores:
     get:
       operationId: publicarTablero           # CU-98
@@ -811,9 +1144,9 @@ paths:
           # AP-CU98-05 INDICADOR_DUPLICADO
         '403':
           description: >-
-            Sin AUDITORIA_LEER ni ningun permiso de tablero. Con un permiso de tablero solo
-            vuelven sus familias (TABLERO_FINANCIERO_VER: FINANZAS y RIESGO;
-            TABLERO_COMERCIAL_VER: NEGOCIO; TABLERO_SISTEMAS_VER: OPERACION): el filtro es del servidor.
+            Sin AUDITORIA_LEER ni ningun permiso de tablero. Solo vuelven las areas del permiso de tablero
+            (1.1.0: AUDITORIA_LEER ya no abre ninguna; los cargos de Direccion y Auditoria ven todas): el filtro
+            es del servidor.
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -826,8 +1159,7 @@ paths:
         entrega a Prometheus. No es un indicador del catalogo de CU-98: es el desglose que acompaña al tablero de
         sistemas. La ruta es la PLANTILLA (/grupos/{id}), nunca la URL con identificadores. Orden determinista:
         solicitudes descendente, despues servicio, metodo y ruta. `fuenteDisponible: false` significa que
-        Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER
-        o AUDITORIA_LEER.
+        Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER.
       parameters:
         - name: limite
           in: query
@@ -840,7 +1172,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEndpointsDelDia' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -854,7 +1186,7 @@ paths:
         tipicamente 503 OUT_OF_SERVICE) o CAIDO (no respondio a tiempo o rechazo la conexion). El resultado se reusa
         10 s: abrir la pantalla muchas veces no multiplica las consultas. Ademas, auditoria mide el readiness una vez
         por minuto y devuelve por servicio la disponibilidad de los ultimos 30 dias, el presupuesto de error restante
-        contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: La salud consultada
@@ -862,7 +1194,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaSaludDeServicios' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -875,7 +1207,7 @@ paths:
         OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de
         base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de
         consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id).
-        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[a-z][a-z0-9-]*$' } }
       responses:
@@ -889,7 +1221,7 @@ paths:
         '404':
           description: El servicio no esta en el catalogo
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -902,7 +1234,7 @@ paths:
         en su outbox ahora, la edad del mas viejo tomado, y cuantas publicaciones salieron bien y mal en las ultimas 24 h
         (increase, aproximado por la extrapolacion de Prometheus). auditoria no lee el esquema de ningun servicio (regla
         98.1). fuenteDisponible false significa que Prometheus no respondio: no se sabe, distinto de una lista vacia.
-        Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: El outbox por servicio
@@ -910,7 +1242,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaOutboxPorServicio' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -921,7 +1253,7 @@ paths:
       description: >-
         Lee auditoria.incidente_operativo. Orden determinista: detectadoEn descendente y despues id. Paginado por
         numero de pagina. No devuelve impacto_monetario: la tabla no guarda su moneda (regla 91.1.2) y un importe sin
-        moneda no se publica. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        moneda no se publica. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' } }
         - { name: severidad, in: query, required: false, schema: { $ref: '#/components/schemas/SeveridadDeIncidenteOperativo' } }
@@ -936,7 +1268,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -947,7 +1279,7 @@ paths:
       summary: Los despliegues registrados de los ultimos dias, del mas reciente al mas viejo
       description: >-
         Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es
-        de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: dias, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
         - { name: servicio, in: query, required: false, schema: { type: string, minLength: 1, maxLength: 60 } }
@@ -960,7 +1292,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -972,7 +1304,7 @@ paths:
       description: >-
         Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion
         probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se
-        probo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        probo. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
       responses:
@@ -984,7 +1316,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1004,7 +1336,7 @@ paths:
         sensibilidad de cada columna. Lo genera scripts/catalogo_de_datos.py; no se calcula en la peticion. Vive bajo /indicadores, junto al
         desglose de sistemas, porque es parte del tablero de sistemas y el gateway ya enruta ese prefijo a auditoria.
         Describe el esquema completo de la base, por eso NO es un archivo estatico del backoffice: exige
-        TABLERO_SISTEMAS_VER o AUDITORIA_LEER. No contiene datos de personas, solo la estructura.
+        TABLERO_SISTEMAS_VER. No contiene datos de personas, solo la estructura.
       responses:
         '200':
           description: El catalogo vigente
@@ -1012,7 +1344,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CatalogoDeDatos' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1024,7 +1356,7 @@ paths:
         Lo que la pantalla muestra antes de la primera tabla: cuantas tablas, columnas y relaciones hay, cada
         esquema con su servicio dueño y sus cifras, cuantas tablas hay por estado y por revision de su ficha
         (CU-130), los modulos del modelo y las politicas de retencion que se pueden asignar. Sin columnas ni
-        narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: El resumen vigente
@@ -1032,7 +1364,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ResumenDelCatalogo' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1046,7 +1378,7 @@ paths:
         de pagina y no por cursor a proposito: el catalogo es un recurso estatico del servicio (cambia con el
         despliegue, no con los datos), asi que una pagina no se corre entre dos pedidos. `q` busca sin acentos ni
         mayusculas en el nombre de la tabla, sus columnas, el esquema y lo que la ficha dice que es. Exige
-        TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        TABLERO_SISTEMAS_VER.
       parameters:
         - { name: q, in: query, required: false, schema: { type: string, maxLength: 80 } }
         - { name: esquema, in: query, required: false, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
@@ -1066,7 +1398,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1077,7 +1409,7 @@ paths:
       description: >-
         La tabla con sus columnas (y la revision de cada una, CU-131), sus relaciones salientes y entrantes con
         cardinalidad, restriccion y accion al borrar tal como las aplica la base, su narrativa de negocio y de
-        sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: esquema, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
         - { name: tabla, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
@@ -1090,7 +1422,7 @@ paths:
         '404':
           description: La tabla no esta en el catalogo
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1170,6 +1502,132 @@ paths:
               schema: { $ref: '#/components/schemas/IndicadoresDisponibles' }
         '403':
           description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/metas:
+    get:
+      operationId: listarMetas  # CU-98
+      summary: Las metas propuestas y aprobadas de los indicadores que quien pregunta puede ver
+      description: >-
+        Del periodo mas nuevo al mas viejo.
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMetas' }
+        '403':
+          description: Sin permiso de tablero
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: proponerMeta  # CU-98
+      summary: Propone la meta de un indicador para un periodo que no empezo
+      description: >-
+        Proponer otra vez cambia la propuesta pendiente. 422 AP-CU98-08 el periodo ya empezo, AP-CU98-09 indicador que no
+        existe o no puede ver. 409 AP-CU98-12 ya esta aprobada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMeta' }
+      responses:
+        '200':
+          description: La propuesta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Meta' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '409':
+          description: La meta ya esta aprobada
+        '403':
+          description: Sin el permiso para proponer
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/metas/{metaId}/aprobacion:
+    post:
+      operationId: aprobarMeta  # CU-98
+      summary: Aprueba una meta propuesta por otra persona
+      description: >-
+        403 AP-CU98-11 quien la propuso no la aprueba. 404 AP-CU98-10. 409 AP-CU98-13 cambio despues de leerla, AP-CU98-12
+        ya la aprobo otra persona. 422 AP-CU98-08 el periodo ya empezo.
+      parameters:
+        - { name: metaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAprobacionDeMeta' }
+      responses:
+        '200':
+          description: La meta aprobada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Meta' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '409':
+          description: Cambio o ya estaba aprobada
+        '404':
+          description: No existe
+        '403':
+          description: Sin permiso, o es quien la propuso
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/avisos:
+    get:
+      operationId: listarAvisosDeUmbral  # CU-98
+      summary: Los umbrales propios, con el ultimo aviso que salio de cada uno
+      description: >-
+        Solo los de quien pregunta, y de indicadores que todavia puede ver.
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAvisosDeUmbral' }
+        '403':
+          description: Sin permiso de tablero
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/avisos/{codigo}:
+    put:
+      operationId: configurarAvisoDeUmbral  # CU-98
+      summary: Fija o cambia el umbral propio de un indicador
+      description: >-
+        Uno por persona e indicador; repetirlo deja lo mismo. Se mira contra el ultimo valor mensual que ven las areas, y
+        avisa como maximo una vez por dia. 422 AP-CU98-09.
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[A-Z0-9_]+$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvisoDeUmbral' }
+      responses:
+        '200':
+          description: El umbral
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvisoDeUmbral' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso de tablero
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1361,9 +1819,44 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    BandejaDeColasMuertas:
+      type: object
+      required: [disponible, mensajes, recortada, ultimosPorParticion]
+      properties:
+        disponible: { type: boolean }
+        mensajes:
+          type: array
+          maxItems: 2000
+          items: { $ref: '#/components/schemas/MensajeSinProcesar' }
+        recortada: { type: boolean, description: No se miro toda la cola, por cantidad por particion o por tiempo }
+        ultimosPorParticion: { type: integer, format: int32, minimum: 0, description: Cuantos se leen por particion }
+    MensajeSinProcesar:
+      type: object
+      required: [topico, particion, posicion, motivo, cayo, reprocesos, situacion]
+      properties:
+        topico: { type: string }
+        particion: { type: integer, format: int32 }
+        posicion: { type: integer, format: int64 }
+        eventoId: { type: [string, 'null'] }
+        motivo: { type: string, description: La clase del error dicha en palabras, nunca su mensaje }
+        cayo: { type: string, format: date-time }
+        reprocesos: { type: integer, format: int32 }
+        situacion: { type: string, enum: [PENDIENTE, ESTACIONADO] }
+    EntradaReprocesarCola:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    ResultadoDeReproceso:
+      type: object
+      required: [republicados, estacionados]
+      properties:
+        republicados: { type: integer, format: int32 }
+        estacionados: { type: integer, format: int32 }
     GranularidadDeTablero: { type: string, enum: [DIA, MES, ANIO] }
     FormaDeTarjeta: { type: string, enum: [CIFRA, LINEA, BARRAS, TABLA] }
-    AreaDeTablero: { type: string, enum: [FINANCIERO, COMERCIAL, SISTEMAS] }
+    AreaDeTablero: { type: string, enum: [FINANCIERO, CONTABILIDAD, RIESGOS, CUMPLIMIENTO, OPERACIONES, SOPORTE, MARKETING, COMERCIAL, SISTEMAS] }
     EntradaTarjeta:
       type: object
       additionalProperties: false
@@ -1388,6 +1881,78 @@ components:
         granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
         tarjetas: { type: array, minItems: 1, maxItems: 24, items: { $ref: '#/components/schemas/EntradaTarjeta' } }
         version: { type: integer, minimum: 1, maximum: 2147483646 }
+    EntradaMeta:
+      type: object
+      additionalProperties: false
+      required: [codigo, unidad, periodo, valor]
+      properties:
+        codigo: { type: string, maxLength: 40, pattern: '^[A-Z0-9_]+$' }
+        unidad: { type: string, maxLength: 15, pattern: '^[A-Z0-9_]+$' }
+        periodo: { type: string, maxLength: 10, pattern: '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' }
+        valor: { type: string, pattern: '^-?[0-9]{1,12}([.][0-9]{1,4})?$' }
+    EntradaAprobacionDeMeta:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483646 }
+    Meta:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, unidad, periodo, valor, aprobada, propia, version, propuestaEn]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        unidad: { type: string }
+        periodo: { type: string }
+        valor: { type: string }
+        aprobada: { type: boolean }
+        propia: { type: boolean, description: La propuso quien pregunta; no puede aprobarla }
+        version: { type: integer }
+        propuestaEn: { type: string, format: date-time }
+        aprobadaEn: { type: string, format: date-time }
+    PaginaDeMetas:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Meta' } }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer }
+    SentidoDeUmbral:
+      type: string
+      enum: [SOBRE, BAJO]
+    EntradaAvisoDeUmbral:
+      type: object
+      additionalProperties: false
+      required: [unidad, sentido, umbral, activo]
+      properties:
+        unidad: { type: string, maxLength: 15, pattern: '^[A-Z0-9_]+$' }
+        sentido: { $ref: '#/components/schemas/SentidoDeUmbral' }
+        umbral: { type: string, pattern: '^-?[0-9]{1,12}([.][0-9]{1,4})?$' }
+        activo: { type: boolean }
+    AvisoDeUmbral:
+      type: object
+      additionalProperties: false
+      required: [codigo, unidad, sentido, umbral, activo]
+      properties:
+        codigo: { type: string }
+        unidad: { type: string }
+        sentido: { $ref: '#/components/schemas/SentidoDeUmbral' }
+        umbral: { type: string }
+        activo: { type: boolean }
+        ultimoAvisoDia: { type: string, format: date }
+        ultimoAvisoPeriodo: { type: string }
+    PaginaDeAvisosDeUmbral:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AvisoDeUmbral' } }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer }
     EntradaCompartirTablero:
       type: object
       additionalProperties: false
@@ -1947,10 +2512,131 @@ components:
         hashResultado: { type: string }
         iniciadaEn: { type: string, format: date-time }
         finalizadaEn: { type: string, format: date-time }
+    EntradaMiDerecho:
+      type: object
+      additionalProperties: false
+      required: [tipo, descripcion]
+      properties:
+        tipo: { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        descripcion: { type: string, minLength: 10, maxLength: 400, pattern: '^\s*\S[\s\S]*\S\s*$' }
+    MiDerecho:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, tipo, descripcion, estado, recibidaEn, respondemosHasta, borradoAprobado]
+      properties:
+        solicitudId:      { type: string, format: uuid }
+        tipo:             { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        descripcion:      { type: string }
+        estado:           { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        recibidaEn:       { type: string, format: date-time }
+        respondemosHasta: { type: string, format: date-time, description: Compromiso de AportaYa. }
+        borradoAprobado:  { type: boolean, description: El borrado se aprobo y todavia no consta que se haya hecho. }
+        respuesta:        { type: [string, 'null'] }
+        atendidaEn:       { type: [string, 'null'], format: date-time }
+    MisDerechos:
+      type: object
+      additionalProperties: false
+      required: [diasHabilesDePlazo, pedidos, seConserva]
+      properties:
+        diasHabilesDePlazo: { type: integer, minimum: 1 }
+        pedidos:    { type: array, maxItems: 50, items: { $ref: '#/components/schemas/MiDerecho' } }
+        seConserva: { type: array, items: { $ref: '#/components/schemas/DatoQueSeConserva' } }
+    DatoQueSeConserva:
+      type: object
+      additionalProperties: false
+      required: [que, anios, bases]
+      properties:
+        que:   { type: string }
+        anios: { type: integer, minimum: 0, description: Hasta cuantos años se guarda. }
+        bases: { type: array, items: { type: string } }
+    FilaDeDerecho:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, titularEnmascarado, tipo, estado, recibidaEn, vence, esperaConfirmacion, borradoAprobado]
+      properties:
+        solicitudId:        { type: string, format: uuid }
+        titularEnmascarado: { type: string }
+        tipo:               { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        estado:             { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        recibidaEn:         { type: string, format: date-time }
+        vence:              { type: string, format: date-time }
+        esperaConfirmacion: { type: boolean, description: Alguien propuso el borrado y falta la segunda firma. }
+        borradoAprobado:    { type: boolean }
+    PaginaDeDerechos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/FilaDeDerecho' } }
+        proximoDespuesDe:   { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    DetalleDeDerecho:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, titularId, tipo, descripcion, estado, recibidaEn, vence, esPropia, propuestoPorVos, esperaConfirmacion, borradoAprobado, retenidoPorLey, respuestasPosibles, borradoHabilitado]
+      properties:
+        solicitudId:     { type: string, format: uuid }
+        titularId:       { type: string, format: uuid }
+        tipo:            { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        descripcion:     { type: string }
+        estado:          { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        recibidaEn:      { type: string, format: date-time }
+        vence:           { type: string, format: date-time }
+        respuesta:       { type: [string, 'null'] }
+        atendidaEn:      { type: [string, 'null'], format: date-time }
+        esPropia:        { type: boolean, description: La pidio quien mira y no la puede atender. }
+        propuestoPorVos: { type: boolean, description: Quien mira propuso el borrado y no lo puede confirmar. }
+        esperaConfirmacion: { type: boolean, description: Hay un borrado propuesto que falta confirmar. A quien lo pidio no se le dice. }
+        borradoAprobado: { type: boolean }
+        borradoHabilitado: { type: boolean, description: "Si el ambiente permite confirmar un borrado." }
+        notaInterna:     { type: [string, 'null'], description: 'Lo que dejo escrito quien contesto. Nunca se le muestra a quien pidio.' }
+        respuestasPosibles:
+          type: array
+          description: Lo que se le puede contestar a ese pedido. Vacio si esta cerrado o es de quien mira.
+          items: { $ref: '#/components/schemas/RespuestaPosible' }
+        motivoDelBorrado: { type: [string, 'null'] }
+        ultimaActividad: { type: [string, 'null'], format: date }
+        retenidoPorLey:
+          type: array
+          description: Lo que quedaria guardado con la fecha propuesta, con su base legal.
+          items: { type: string }
+    DerechoAtendido:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, estado, borradoAprobado]
+      properties:
+        solicitudId:     { type: string, format: uuid }
+        estado:          { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        borradoAprobado: { type: boolean }
+    EntradaRespuestaDeDerecho:
+      type: object
+      additionalProperties: false
+      required: [respuesta]
+      properties:
+        respuesta:
+          type: string
+          description: Una de `respuestasPosibles`. El texto que lee la persona es fijo; nadie lo escribe.
+          enum: [CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO, YA_ESTABA_ASI, POR_LEY, CUENTA_CON_PENDIENTES, NO_ES_SOBRE_DATOS]
+        notaInterna: { type: [string, 'null'], maxLength: 2000, description: La persona nunca la ve. }
+    RespuestaPosible:
+      type: object
+      additionalProperties: false
+      required: [respuesta, resultado, texto]
+      properties:
+        respuesta: { type: string, enum: [CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO, YA_ESTABA_ASI, POR_LEY, CUENTA_CON_PENDIENTES, NO_ES_SOBRE_DATOS] }
+        resultado: { type: string, enum: [ATENDIDA, PARCIAL, RECHAZADA] }
+        texto: { type: string, description: Lo que va a leer la persona, tal cual. }
+    EntradaBorradoDeDatos:
+      type: object
+      additionalProperties: false
+      required: [ultimaActividad, motivo]
+      properties:
+        ultimaActividad: { type: string, format: date, description: Desde cuando corre la conservacion legal. }
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^\s*\S[\s\S]*\S\s*$' }
     EntradaDerechos:
       type: object
       additionalProperties: false
-      required: [usuarioId, tipo, descripcion, ultimaActividad]
+      required: [usuarioId, tipo, descripcion]
       properties:
         usuarioId: { type: string, format: uuid }
         tipo:
@@ -2216,10 +2902,13 @@ components:
     EventoBitacora:
       type: object
       additionalProperties: false
-      required: [id, secuencia, entidad, entidadId, accion, origen, correlationId, hashRegistro, fechaHora]
+      description: >-
+        Los controles reservados de Cumplimiento vienen sin actor, valores ni motivo, y con entidadId y correlationId en ceros,
+        para cualquier permiso; tampoco aparecen al filtrar por actor.
+      required: [id, entidad, entidadId, accion, origen, correlationId, fechaHora]
       properties:
         id: { type: string, format: uuid }
-        secuencia: { type: integer, format: int64 }
+        secuencia: { type: integer, format: int64, description: Solo con BITACORA_RESERVADA_LEER. }
         entidad: { type: string }
         entidadId: { type: string, format: uuid }
         accion: { type: string }
@@ -2233,8 +2922,8 @@ components:
         valorNuevo: { type: object }
         camposModificados: { type: string }
         motivo: { type: string }
-        hashRegistro: { type: string }
-        hashAnterior: { type: string }
+        hashRegistro: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
+        hashAnterior: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
         fechaHora: { type: string, format: date-time }
 
     CatalogoOperativoResumen:

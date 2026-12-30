@@ -89,7 +89,8 @@ class PlataformaDeMensajeriaWebTest {
         when(mensajeria.eventosDeEntrega(eq(50), any()))
                 .thenReturn(List.of(new PlataformaDeMensajeria.EventoDeEntrega(
                         ID, "SMSB", "SMS", "ENTREGADO", t, t, Optional.empty())));
-        mvc.perform(get("/notificaciones/webhooks-recibidos").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/notificaciones/webhooks-recibidos")
+                        .with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].tipoEvento").value("ENTREGADO"))
                 .andExpect(jsonPath("$[0].codigoError").doesNotExist())
@@ -99,6 +100,10 @@ class PlataformaDeMensajeriaWebTest {
     @Test
     @DisplayName("invalido y autorizacion · limite 0 es 400; con un permiso de grupos es 403; nunca se consulta")
     void rechazos() throws Exception {
+        mvc.perform(get("/notificaciones/proveedores").with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/notificaciones/webhooks-recibidos").with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
         mvc.perform(get("/notificaciones/webhooks-recibidos?limite=0")
                         .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isBadRequest());
@@ -117,6 +122,12 @@ class PlataformaDeMensajeriaWebTest {
                 .header("Idempotency-Key", UUID.randomUUID().toString())
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content(cuerpo);
+    }
+
+    @Test
+    @DisplayName("proveedores · el cargo sin el permiso de proponer no propone un cambio: 403")
+    void proponerSinElPermisoEsProhibido() throws Exception {
+        mvc.perform(con(CAMBIO, "{}").with(Sesiones.como("ADMIN_PLATAFORMA"))).andExpect(status().isForbidden());
     }
 
     @Test
@@ -174,7 +185,7 @@ class PlataformaDeMensajeriaWebTest {
                 CUERPO.replace("APAGAR", "BORRAR"),
                 CUERPO.replace("\"motivo\"", "\"prioridad\":101,\"motivo\""),
                 CUERPO.replace("\"motivo\"", "\"aprobadoPor\":\"" + ID + "\",\"motivo\""))) {
-            mvc.perform(con(CAMBIO, malo).with(Sesiones.como("ADMIN_PLATAFORMA")))
+            mvc.perform(con(CAMBIO, malo).with(Sesiones.como("ADMIN_PLATAFORMA", "PROVEEDOR_MENSAJERIA_PROPONER")))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(gobernarProveedores);

@@ -70,6 +70,17 @@ CREATE INDEX IF NOT EXISTS ix_retencion_saldo_expira_en
 CREATE INDEX IF NOT EXISTS ix_retencion_saldo_socio_comercial_id
   ON nucleo_financiero.retencion_saldo (socio_comercial_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_retencion_saldo_reclamo_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_retencion_saldo_reclamo_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_retencion_saldo_reclamo_id
+  ON nucleo_financiero.retencion_saldo (reclamo_id);
+
 CREATE INDEX IF NOT EXISTS ix_reverso_transaccion_transaccion_original_id
   ON nucleo_financiero.reverso_transaccion (transaccion_original_id);
 
@@ -100,6 +111,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_reverso_transaccion_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_clave_idempotencia
   ON nucleo_financiero.solicitud_reverso (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_acto_de_restitucion_reverso_transaccion_id
+  ON nucleo_financiero.acto_de_restitucion (reverso_transaccion_id);
+
+CREATE INDEX IF NOT EXISTS ix_acto_de_restitucion_corrige_id
+  ON nucleo_financiero.acto_de_restitucion (corrige_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_acto_de_restitucion_clave_idempotencia
+  ON nucleo_financiero.acto_de_restitucion (clave_idempotencia);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuota_de_restitucion_numero_acto_id
+  ON nucleo_financiero.cuota_de_restitucion (numero, acto_id);
 
 CREATE INDEX IF NOT EXISTS ix_instrumento_fondeo_usuario_id
   ON nucleo_financiero.instrumento_fondeo (usuario_id);
@@ -328,3 +351,9 @@ DO $nnd$ BEGIN
 END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_qr_transferencia_transaccion_id
   ON nucleo_financiero.qr_transferencia (transaccion_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_salidas_de_persona_origen_usuario_id
+  ON nucleo_financiero.salidas_de_persona (origen, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_salidas_de_persona_usuario_id
+  ON nucleo_financiero.salidas_de_persona (usuario_id);

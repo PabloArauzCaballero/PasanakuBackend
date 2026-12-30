@@ -180,7 +180,7 @@ class GruposInicioYEtapaWebTest {
 
         @BeforeEach
         void organizadorHabilitadoEnMedia() {
-            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+            when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("BASICO"));
             when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("600.00"));
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "0.00"));
         }

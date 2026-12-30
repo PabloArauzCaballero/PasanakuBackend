@@ -53,6 +53,8 @@ normas: [Gobernanza del grupo, debido proceso]
 | 3a | El participante que sale en un reemplazo vota | Su voto pondera por sus cupos como el de cualquiera (ya no hay tipos con parte interesada) |
 | 5a | Vence el plazo sin quórum | `RECHAZADO_POR_QUORUM`. El acto no se ejecuta y se puede volver a proponer una sola vez |
 | 5b | El efecto falla al ejecutarse | La transacción revierte: el acuerdo no queda aprobado sin su efecto |
+| 1b | Quien la propuso se arrepiente | La cancela solo si todavía nadie votó. Quien administra el grupo no puede cancelar una ajena |
+| 1c | Soporte o Riesgos detectan un abuso | La detienen con un motivo aunque tenga votos: queda `CANCELADO`, no se aplica nada y no se reabre. Se guarda el motivo, quién y cuándo (`R-GRP-25`) y se avisa a todo el grupo, sin el motivo ni nombres |
 | 1a | Ya hay un acuerdo abierto del mismo tipo sobre el mismo objeto | Rechazo: no se vota dos veces lo mismo en paralelo |
 
 ## Postcondiciones
@@ -94,6 +96,8 @@ export const ErroresCU63 = {
   DISOLUCION_NO_DISPONIBLE: 'AP-CU63-07',  // interruptor apagado: no se propone ni se vota
   VOTACION_YA_TERMINADA:    'AP-CU63-08',  // no se puede cancelar
   TRASPASO_NO_DISPONIBLE:   'AP-CU63-09',  // interruptor apagado: no se propone ni se vota
+  VOTACION_CON_VOTOS:       'AP-CU63-10',  // con un voto ya no se cancela
+  VOTACION_NO_SE_PUEDE_FRENAR: 'AP-CU63-11',  // ya había terminado
 } as const
 ```
 
@@ -108,6 +112,8 @@ export const ErroresCU63 = {
 | `DISOLUCION_NO_DISPONIBLE` | El interruptor `REEMPLAZO_Y_DISOLUCION_HABILITADO` está apagado (así viene): la disolución no se propone ni se vota |
 | `VOTACION_YA_TERMINADA` | Se quiso cancelar una votación que ya no está abierta |
 | `TRASPASO_NO_DISPONIBLE` | El interruptor `TRASPASO_DE_CUPO_HABILITADO` está apagado (así viene): el traspaso no se propone ni se vota |
+| `VOTACION_CON_VOTOS` | Quien la propuso la quiso cancelar cuando ya había un voto: sigue hasta terminar o vencer |
+| `VOTACION_NO_SE_PUEDE_FRENAR` | Soporte o Riesgos la quisieron detener cuando ya había terminado |
 
 ## Descomposición atómica
 
@@ -118,7 +124,8 @@ export const ErroresCU63 = {
 | Molécula | `AcuerdoRepositorio` · `VotoRepositorio` | Persistencia |
 | Molécula | `EjecutorDeAcuerdo` | Despacha al efecto según `tipo` |
 | Organismo | `CU63ResolverAcuerdo` | Transacción: computa, resuelve y ejecuta |
-| Página | `POST /acuerdos` · `POST /acuerdos/:id/votos` | |
+| Organismo | `FrenarVotacion` | Transacción: cierra, guarda la constancia y avisa |
+| Página | `POST /acuerdos` · `POST /acuerdos/:id/votos` · `GET /acuerdos/votaciones` · `POST /acuerdos/:id/freno` | |
 
 ## Eventos, trabajos y permisos
 
@@ -127,13 +134,16 @@ export const ErroresCU63 = {
 | `acuerdo.propuesto` | Notificación al grupo con plazo | `PARTICIPANTE` |
 | `acuerdo.voto_emitido` | Actualización del tablero del grupo | `PARTICIPANTE` |
 | `acuerdo.resuelto` | Ejecución del efecto + notificación con el detalle | — |
+| `grupos.votacion_frenada` | Aviso a cada integrante, sin el motivo | `VOTACION_FRENAR` |
 | — | Trabajo programado que cierra la votación al vencer el plazo | — |
 
 ## Interfaz
 
 - **App:** *Grupo → Decisiones*: tarjeta por acuerdo con la propuesta, el plazo, el
-  avance del quórum y los botones de voto. El resultado muestra quién votó qué.
-- **Backoffice:** auditoría de acuerdos por grupo, con el efecto ejecutado.
+  avance del quórum y los botones de voto. El resultado muestra quién votó qué. A quien
+  la pidió le dice, antes de confirmar su voto, que con un voto ya no se cancela.
+- **Backoffice:** auditoría de acuerdos por grupo, con el efecto ejecutado. *Soporte →
+  Votaciones*: buscar por el nombre o el código del grupo y detener una con su motivo.
 
 ## Restricciones aplicables
 
@@ -170,6 +180,30 @@ Entonces la votacion NO se cierra
 Dado un acuerdo en el que ni con todo el peso que falta a favor se alcanza el quorum
 Cuando entra un voto
 Entonces se cierra RECHAZADO
+
+Dada una votación abierta que ya tiene votos
+Cuando Soporte o Riesgos la frenan con un motivo
+Entonces queda CANCELADO, sin aplicar nada, con el motivo, quién y cuándo
+
+Dada una votación frenada
+Cuando se avisa al grupo
+Entonces cada integrante recibe un solo aviso, sin el motivo ni nombres
+
+Dada una votación frenada
+Cuando el evento sale hacia notificaciones
+Entonces lleva exactamente los campos del pacto
+
+Dadas dos propuestas sobre la misma persona a la vez
+Cuando ninguna ve a la otra
+Entonces queda una votación y la otra recibe AP-CU63-02
+
+Dada una votación abierta sobre una persona
+Cuando se propone otra
+Entonces se puede sobre otra persona, y sobre la misma recién cuando la anterior termina
+
+Dada una votación de un grupo
+Cuando Soporte la busca por nombre, código o identificador
+Entonces la encuentra, y ya frenada solo si pide todas
 ```
 
 ## Ver también

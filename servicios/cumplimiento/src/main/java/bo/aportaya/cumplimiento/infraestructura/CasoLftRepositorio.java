@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -121,11 +122,29 @@ public class CasoLftRepositorio {
 
     public record Caso(UUID id, UUID usuarioId, UUID analistaId, String estado, OffsetDateTime plazoLimite) {}
 
+    /** Se pregunta como sistema: un caso que quien opera no puede ver (R-UIF-26) igual tiene que contar. */
     public boolean hayCasoAbiertoDe(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetchCount(
-                        DSL.table(DSL.name("cumplimiento", "caso_investigacion_lft")),
-                        DSL.field("usuario_id", UUID.class).eq(usuarioId),
-                        DSL.field("cerrado_en").isNull())
+        return Datos.comoSistema(
+                        dsl,
+                        () -> dsl.fetchCount(
+                                DSL.table(DSL.name("cumplimiento", "caso_investigacion_lft")),
+                                DSL.field("usuario_id", UUID.class).eq(usuarioId),
+                                DSL.field("cerrado_en").isNull()))
                 > 0;
+    }
+
+    /**
+     * Si Cumplimiento esta revisando a esa persona: un caso abierto o las salidas detenidas. Se pregunta como sistema, y en una
+     * sola consulta: ni quien opera ni la demora distinguen cual de las dos es.
+     */
+    public boolean enRevision(DSLContext dsl, UUID usuarioId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM cumplimiento.caso_investigacion_lft WHERE usuario_id = ? AND cerrado_en IS NULL)
+                            OR EXISTS (SELECT 1 FROM cumplimiento.freno_de_salidas WHERE usuario_id = ? AND liberado_en IS NULL)
+                        """,
+                        usuarioId,
+                        usuarioId)
+                .get(0, Boolean.class));
     }
 }

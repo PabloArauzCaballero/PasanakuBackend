@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.CodigoDeRespaldo;
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -40,6 +41,21 @@ final class DesafioConRespaldo implements DesafioDeFactor {
     }
 
     @Override
+    public Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return base.emitirParaIngresar(usuarioId, tipoDeFactor, destino, ip);
+    }
+
+    @Override
+    public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return base.emitir(usuarioId, tipoDeFactor, destino, ip);
+    }
+
+    @Override
+    public Emision emitirPorCorreo(UUID usuarioId, String destino, OperacionAConfirmar operacion, boolean deDinero) {
+        return base.emitirPorCorreo(usuarioId, destino, operacion, deDinero);
+    }
+
+    @Override
     public boolean entregaPorCorreoConfirmada(UUID usuarioId) {
         return base.entregaPorCorreoConfirmada(usuarioId);
     }
@@ -51,5 +67,12 @@ final class DesafioConRespaldo implements DesafioDeFactor {
             return respaldos.gastar(dsl, usuarioId, valorPresentado, correlacion, ahora);
         }
         return base.validar(usuarioId, tipoDeFactor, valorPresentado);
+    }
+
+    /** Una operacion no admite codigos de respaldo. */
+    @Override
+    public boolean validarPara(
+            OperacionAConfirmar operacion, UUID usuarioId, String tipoDeFactor, String valorPresentado) {
+        return base.validarPara(operacion, usuarioId, tipoDeFactor, valorPresentado);
     }
 }

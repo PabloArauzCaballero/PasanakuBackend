@@ -83,7 +83,7 @@ class PdfDeDocumentoTest {
                         "Titular: Ñandú Peña Güiraldes",
                         "Descripción",
                         "Movimiento 1",
-                        "-1250,00",
+                        "-1.250,00",
                         "Total BOB: -110,50",
                         "Página 1 de 1");
     }
@@ -195,6 +195,14 @@ class PdfDeDocumentoTest {
         assertThat(t.replaceAll("[^x]", "")).hasSizeGreaterThanOrEqualTo(200);
     }
 
+    @Test
+    @DisplayName("un emoji se quita, sin dejar un «?» ni un doble espacio")
+    void emoji() throws IOException {
+        String t = texto(escribir(extracto(), f -> f.accept(List.of("Regalo \uD83C\uDF81 listo", "1.00"))), 1);
+
+        assertThat(t).contains("Regalo listo").doesNotContain("?");
+    }
+
     @ParameterizedTest
     @DisplayName("límite: emoji, saltos, texto vacío e invisibles no rompen el documento ni invierten la lectura")
     @ValueSource(strings = {"Regalo \uD83C\uDF81 listo", "a\r\nb\tc", "", "\u202E00.001", "中文"})
@@ -210,7 +218,7 @@ class PdfDeDocumentoTest {
         var angosta = List.of(new Columna("D", Tipo.TEXTO, 9), new Columna("I", Tipo.NUMERO, 1));
         var d = new Documento("T", List.of(), angosta, List.of());
         assertThat(texto(escribir(d, f -> f.accept(List.of("x", "-1234567890.50"))), 1))
-                .contains("-1234567890,50");
+                .contains("-1.234.567.890,50");
         assertThatThrownBy(() -> escribir(d, f -> f.accept(List.of("x", "9".repeat(40)))))
                 .hasMessage("El numero de la celda 2 de la fila 1 no entra en su columna.");
     }

@@ -43,11 +43,11 @@ describe('ingreso · primer autenticador y código de respaldo', () => {
     return b
   }
   const pulsar = (texto: string) => { boton(texto).click(); fixture.detectChanges() }
-  const credencial = (codigo: string) => {
+  const credencial = (codigo: string, detalle?: Record<string, unknown>) => {
     escribir('input[autocomplete="username"]', 'operador@example.test')
     escribir('input[type="password"]', 'clave-sintetica')
     enviar()
-    http.expectOne(`${GW}/sesiones`).flush({ codigo }, RECHAZO)
+    http.expectOne(`${GW}/sesiones`).flush({ codigo, detalle }, RECHAZO)
     fixture.detectChanges()
   }
   const llegarAlQr = () => {
@@ -113,6 +113,12 @@ describe('ingreso · primer autenticador y código de respaldo', () => {
   it('error: si el correo no salió lo dice y se queda en la credencial', () => {
     credencial('AP-CU04-15')
     expect(el.querySelector('ap-alerta')?.textContent).toContain('No pudimos enviarte el correo')
+    expect(el.querySelector('input[type="password"]')).not.toBeNull()
+  })
+
+  it('error: si falta esperar para otro código, dice desde cuándo', () => {
+    credencial('AP-CU04-15', { desde: '2026-12-28T04:05:20Z' })
+    expect(el.querySelector('ap-alerta')?.textContent).toContain('a partir del 28 dic 2026, 00:06 (La Paz)')
     expect(el.querySelector('input[type="password"]')).not.toBeNull()
   })
 

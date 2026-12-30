@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { Fecha, formatearFecha } from '@aportaya/ui/fecha/fecha'
+import { Fecha } from '@aportaya/ui/fecha/fecha'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { Tono } from '@aportaya/ui/tono/tono'
 import type { ErrorTraducido } from '../../../nucleo/errores'
@@ -17,8 +17,8 @@ import { NO_DISPONIBLE } from '../dominio/listado'
 import { textosConfiguracion } from '../textos'
 import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
 import { FormularioNuevaVersion } from './nueva-version/formulario-nueva-version'
-import type { SalidaNuevaVersion } from './nueva-version/modelo'
 import { textosNuevaVersion } from './nueva-version/textos'
+import { PropuestasPendientes } from './propuestas/propuestas-pendientes'
 
 const t = textosConfiguracion.tarifario
 const ESTADOS: Record<string, string> = t.estados
@@ -53,7 +53,7 @@ const TONO: Record<TarifarioEnLista['estado'], Tono> = { VIGENTE: 'ok', EN_PREAV
 /**
  * CU-34 · Historial del tarifario (carril L4). Con `TARIFARIO_PUBLICAR`, cada versión EN_PREAVISO ofrece «Poner en
  * vigencia» (`ponerTarifarioVigente`): el servidor decide si el preaviso se cumplió. La fila VIGENTE ofrece «Nueva versión»
- * (carril L9, `publicarTarifario`): crea la siguiente en preaviso; ninguna versión se edita ni se borra en sitio.
+ * (carril L9, `proponerTarifario`, TARIFARIO_PROPONER): propone la siguiente, que rige solo si otra persona la publica; ninguna versión se edita ni se borra en sitio.
  * Listado por cursor del servidor (vigencia descendente): el estado viaja como `estados`; el buscador y la
  * moneda filtran la página cargada. `simulacion.deltaIngresoEstimado` viaja SIN moneda: se muestra como texto, no como
  * importe. Un campo opcional ausente se dice «no disponible».
@@ -61,14 +61,15 @@ const TONO: Record<TarifarioEnLista['estado'], Tono> = { VIGENTE: 'ok', EN_PREAV
 @Component({
   selector: 'ap-pantalla-de-tarifario',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, Fecha, FormularioNuevaVersion, TablaPorCursor],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, Fecha, FormularioNuevaVersion, PropuestasPendientes, TablaPorCursor],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Configuración" [titulo]="t.titulo" [descripcion]="t.proposito" />
-      <ap-alerta tono="info">{{ puedeActivar() ? tn.ayudaDeAcciones : comun.soloLectura }}</ap-alerta>
+      <ap-alerta tono="info">{{ puedeActuar() ? tn.ayudaDeAcciones : comun.soloLectura }}</ap-alerta>
       @if (puesto(); as p) { <ap-alerta tono="ok">{{ p }}</ap-alerta> }
       @if (error(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
-      @if (base(); as b) { <ap-formulario-nueva-version [base]="b" (publicada)="alPublicar(b, $event)" (cerrar)="base.set(null)" /> }
+      @if (base(); as b) { <ap-formulario-nueva-version [base]="b" (publicada)="alProponer(b)" (cerrar)="base.set(null)" /> }
+      @if (veLasPropuestas()) { <ap-propuestas-pendientes (publicada)="listado.recargar()" /> }
       <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay versiones del tarifario. Cargá la primera para que los cobros tengan una tarifa vigente." [columnas]="columnas()" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="versiones" [textoVacio]="t.vacio" ayudaDeBusqueda="Busca por código o nombre en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-r let-columna="columna">
           @switch (columna.clave) {
@@ -77,10 +78,10 @@ const TONO: Record<TarifarioEnLista['estado'], Tono> = { VIGENTE: 'ok', EN_PREAV
             @case ('vigenteHasta') { @if (r.vigenteHasta) { <ap-fecha [iso]="r.vigenteHasta" /> } @else { {{ noDisponible }} } }
             @case ('simulacion') { {{ simulacion(r) }} }
             @case ('accion') {
-              @if (r.estado === 'VIGENTE') {
+              @if (r.estado === 'VIGENTE' && puedeProponer()) {
                 <ap-boton variante="secundario" tamano="sm" [deshabilitado]="!!base()" (pulsado)="abrir(r)">{{ tn.abrir }}</ap-boton>
               }
-              @if (r.estado === 'EN_PREAVISO') {
+              @if (r.estado === 'EN_PREAVISO' && puedeActivar()) {
                 <ap-boton variante="secundario" tamano="sm" [deshabilitado]="activando()" (pulsado)="pedirConfirmacion(r)">{{ t.ponerVigente }}</ap-boton>
               }
             }
@@ -127,11 +128,15 @@ export class PantallaDeTarifario {
     filtros: [{ nombre: 'moneda', etiqueta: 'Moneda', valor: (r) => r.monedaBase }],
   })
   private readonly sesion = inject(Sesion)
+  private readonly bandeja = viewChild(PropuestasPendientes)
   private readonly ponerVigente = crearPonerVigente()
   /** El mismo permiso que exige `tarifas` (`@Permiso("TARIFARIO_PUBLICAR")`); el servidor vuelve a decidir igual. */
   protected readonly puedeActivar = computed(() => this.sesion.puede('TARIFARIO_PUBLICAR'))
+  protected readonly puedeProponer = computed(() => this.sesion.puede('TARIFARIO_PROPONER'))
+  protected readonly puedeActuar = computed(() => this.puedeActivar() || this.puedeProponer())
+  protected readonly veLasPropuestas = computed(() => this.puedeActuar() || this.sesion.puede('TARIFARIO_CONSULTAR') || this.sesion.puede('AUDITORIA_LEER'))
   protected readonly columnas = computed<Columna<TarifarioEnLista>[]>(() =>
-    this.puedeActivar() ? [...COLUMNAS, { clave: 'accion' as keyof TarifarioEnLista, titulo: 'Acción', fijaDerecha: true }] : COLUMNAS,
+    this.puedeActuar() ? [...COLUMNAS, { clave: 'accion' as keyof TarifarioEnLista, titulo: 'Acción', fijaDerecha: true }] : COLUMNAS,
   )
   protected readonly elegido = signal<TarifarioEnLista | null>(null)
   protected readonly confirmando = signal(false)
@@ -147,10 +152,10 @@ export class PantallaDeTarifario {
     this.base.set(r)
   }
 
-  protected alPublicar(b: TarifarioEnLista, s: SalidaNuevaVersion): void {
+  protected alProponer(b: TarifarioEnLista): void {
     this.base.set(null)
-    this.puesto.set(this.tn.publicada(b.codigo, s.version, formatearFecha(s.entraEnVigencia, false)))
-    this.listado.recargar()
+    this.puesto.set(this.tn.propuesta(b.codigo))
+    this.bandeja()?.cargar()
   }
 
   protected pedirConfirmacion(r: TarifarioEnLista): void {

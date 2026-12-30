@@ -52,6 +52,15 @@ CREATE INDEX IF NOT EXISTS ix_version_parametro_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_version_parametro_clave_idempotencia
   ON tarifas.version_parametro (clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_cotizacion_manual_fecha
+  ON tarifas.cotizacion_manual (fecha);
+
+CREATE INDEX IF NOT EXISTS ix_cotizacion_manual_estado
+  ON tarifas.cotizacion_manual (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_manual_clave_idempotencia
+  ON tarifas.cotizacion_manual (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_parametro_congelado_grupo_grupo_id
   ON tarifas.parametro_congelado_grupo (grupo_id);
 
@@ -60,6 +69,23 @@ CREATE INDEX IF NOT EXISTS ix_simulacion_tarifa_tarifario_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cambio_tarifario_tarifario_nuevo_id
   ON tarifas.cambio_tarifario (tarifario_nuevo_id);
+
+CREATE INDEX IF NOT EXISTS ix_propuesta_tarifario_tarifario_base_id
+  ON tarifas.propuesta_tarifario (tarifario_base_id);
+
+CREATE INDEX IF NOT EXISTS ix_propuesta_tarifario_estado
+  ON tarifas.propuesta_tarifario (estado);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_propuesta_tarifario_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_propuesta_tarifario_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_tarifario_clave_idempotencia
+  ON tarifas.propuesta_tarifario (clave_idempotencia);
 
 CREATE INDEX IF NOT EXISTS ix_cotizacion_comision_concepto_tarifa_id
   ON tarifas.cotizacion_comision (concepto_tarifa_id);

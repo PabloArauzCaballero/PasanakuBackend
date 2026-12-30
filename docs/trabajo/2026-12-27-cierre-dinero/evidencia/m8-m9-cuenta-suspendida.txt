@@ -1,0 +1,4 @@
+M8 y M9 · cuenta suspendida (e4 H1.S2.M5 y M6) · 2026-12-27
+flutter test test/cuenta_suspendida test/pasanaku test/widget/soporte test/navegacion test/unidad: 1159 verdes, 0 rojas.
+Sin el cambio (no leer pagoEnProceso, ofrecer soporte aunque esté cerrado, dejar la foto): 3 rojas de 16.
+Capturas miradas: 360, 768 y 1280 px, claro y oscuro (proceso-cuenta, proceso-cuota). No se versionan.

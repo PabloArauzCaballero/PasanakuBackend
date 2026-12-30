@@ -32,7 +32,7 @@ import org.junit.jupiter.api.AfterEach;
  */
 abstract class BaseDeCompensacion extends BaseDeAportes {
 
-    protected static final String FALLA = "SALDO_INSUFICIENTE";
+    protected static final String FALLA = "DEBITO_NO_APLICADO";
 
     protected CU21CompensarAporte compensarCU() {
         return compensarCon(new AuditoriaRepositorio());

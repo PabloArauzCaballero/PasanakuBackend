@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
  * los casos de rechazo. El rechazo se traduce DESPUES del commit para que el intento fallido quede escrito.
  */
 @RestController
-public class CuentaController extends RutasDeClaveOlvidada {
+public class CuentaController extends RutasDeRecuperacionAsistida {
 
     static final String MENSAJE_DEL_PEDIDO =
             "Si el correo corresponde a un operador activo, otra persona de seguridad va a revisar tu pedido."
@@ -173,7 +173,7 @@ public class CuentaController extends RutasDeClaveOlvidada {
 
     private InvitacionesDeCuenta.Origen origen() {
         return new InvitacionesDeCuenta.Origen(
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                 new Traza(bo.aportaya.plataforma.web.traza.Traza.actual()));
     }

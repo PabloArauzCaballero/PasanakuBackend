@@ -53,6 +53,36 @@ class ConsumidorDelCierreDeAportesKafkaTest {
     }
 
     @Test
+    @DisplayName("pacto · limite: el aporte cerrado sin motivo es el de siempre, y con motivo se respeta")
+    void motivoDelCierre() throws IOException {
+        var pacto = pacto("aporte-cerrado");
+        var sin = ((ObjectNode) pacto.path("ejemplo").deepCopy());
+        assertThat(ConsumidorDelCierreDeAportesKafka.cerrado(registro(pacto, sin.toString()))
+                        .motivo())
+                .isEqualTo("APORTE_YA_DEVUELTO");
+        sin.put("motivo", "APORTE_EN_RESTITUCION");
+        assertThat(ConsumidorDelCierreDeAportesKafka.cerrado(registro(pacto, sin.toString()))
+                        .motivo())
+                .isEqualTo("APORTE_EN_RESTITUCION");
+    }
+
+    @Test
+    @DisplayName("pacto · correcto: entiende la confirmacion del libro, y sin un campo exigido la rechaza")
+    void aplicado() throws IOException {
+        var pacto = pacto("reembolso-aplicado");
+        var leido = ConsumidorDelCierreDeAportesKafka.aplicado(
+                registro(pacto, pacto.path("ejemplo").toString()));
+        assertThat(leido.reembolsoId())
+                .hasToString(pacto.path("ejemplo").path("reembolsoId").asText());
+        for (JsonNode campo : pacto.path("consumidorExige")) {
+            var sin = ((ObjectNode) pacto.path("ejemplo").deepCopy()).without(campo.asText());
+            assertThatThrownBy(() -> ConsumidorDelCierreDeAportesKafka.aplicado(registro(pacto, sin.toString())))
+                    .as(campo.asText())
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
     @DisplayName("pacto · invalido: sin un campo exigido, sin cabeceras o ilegible se rechaza, no se ignora")
     void invalido() throws IOException {
         var pacto = pacto("reembolso-rechazado");

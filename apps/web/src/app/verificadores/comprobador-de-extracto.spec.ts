@@ -96,6 +96,15 @@ describe('ComprobadorDeExtracto', () => {
     expect(fixture.nativeElement.querySelector('input[type=file]')).toBeNull()
   })
 
+  it('dice que el código no vence', async () => {
+    abrir()
+    await escribir(CODIGO)
+    await responder({ autentico: true, emitidoEn: '2026-12-01T13:30:00Z', desde: '2026-11-01', hasta: '2026-11-30', huellaDelArchivo: 'a' })
+
+    expect(fixture.nativeElement.textContent).toContain('El código no vence')
+    http.verify()
+  })
+
   it('distingue el archivo original del modificado sin mandarlo a ningún lado', async () => {
     abrir()
     await escribir(CODIGO)
@@ -104,6 +113,17 @@ describe('ComprobadorDeExtracto', () => {
     await elegir('saldo 100', 'El archivo es el original')
     await elegir('saldo 900', 'Este archivo no es el que emitimos')
     http.verify()
+  })
+
+  it('suelta el archivo apenas lo tomó: no queda elegido en la página', async () => {
+    abrir()
+    await escribir(CODIGO)
+    await responder({ autentico: true, emitidoEn: '2026-09-09T14:30:00Z', desde: '2026-08-01', hasta: '2026-08-31', huellaDelArchivo: 'x' })
+    const entrada = fixture.nativeElement.querySelector('input[type=file]') as HTMLInputElement
+    const escrito: string[] = []
+    Object.defineProperty(entrada, 'value', { configurable: true, set: (v: string) => escrito.push(v), get: () => '' })
+    await elegir('%PDF-otro', 'no es el que emitimos')
+    expect(escrito).toEqual([''])
   })
 
   it('el código del QR se consulta solo y sale de la dirección', async () => {

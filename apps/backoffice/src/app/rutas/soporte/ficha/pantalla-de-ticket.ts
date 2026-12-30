@@ -16,12 +16,16 @@ import { Vencimiento } from '../bandeja/vencimiento'
 import { AvisosDeSoporte } from '../dominio/avisos-de-soporte'
 import { equipoDeSoporte } from '../dominio/equipo'
 import { fichaDeTicket } from '../dominio/ficha'
-import { TEXTO_MAXIMO, traducir, type Prioridad } from '../dominio/cu161-tickets'
+import { TEXTO_MAXIMO, traducir, type Prioridad, type Resolucion } from '../dominio/cu161-tickets'
 import { CATEGORIAS, ESTADOS, PRIORIDADES, REFERENCIAS, textosDeSoporte } from '../textos'
 import { AvisoDeSuspension } from './aviso-de-suspension'
+import type { MonedaDeStepUp } from '../../sistemas/dominio/paso-de-seguridad-v2'
 import { DialogoDeActo, type Acto, type DatosDelActo } from './dialogo-de-acto'
+import { ElegirRespuesta } from './elegir-respuesta'
+import { EncuestaDelTicket } from './encuesta-del-ticket'
 import { HiloDelTicket } from './hilo-del-ticket'
 import { PanelInterno } from './panel-interno'
+import { ReclamoDeEntrega } from './reclamo-de-entrega'
 import { Redactor } from './redactor'
 
 const MINUTO = 60_000
@@ -33,7 +37,7 @@ const MINUTO = 60_000
 @Component({
   selector: 'ap-pantalla-de-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, Icono, PanelInterno, Redactor, RouterLink, Tarjeta, Vencimiento],
+  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, ElegirRespuesta, EncuestaDelTicket, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, Icono, PanelInterno, ReclamoDeEntrega, Redactor, RouterLink, Tarjeta, Vencimiento],
   providers: [AvisosDeSoporte],
   templateUrl: './pantalla-de-ticket.html',
   styleUrl: './pantalla-de-ticket.css',
@@ -57,13 +61,28 @@ export class PantallaDeTicket {
   protected readonly categoria = computed(() => CATEGORIAS[this.ficha.ticket()?.categoria ?? 'OTRO'])
   protected readonly referencia = computed(() => REFERENCIAS[this.ficha.ticket()?.referencia?.tipo ?? 'MOVIMIENTO'])
   /** La ficha de la persona vive en Cumplimiento y pide su propio permiso y su justificación (CU-134). */
+  /** CU-162: confirma quien ya autoriza devoluciones; el servidor lo vuelve a exigir. */
+  protected readonly puedeConfirmar = computed(() => this.sesion.puede('RECLAMO_DE_ENTREGA_CONFIRMAR'))
+  /** Sin TICKET_ATENDER la ficha es de lectura: quien solo confirma un reclamo no actúa sobre el ticket. */
+  protected readonly atiende = computed(() => this.sesion.puede('TICKET_ATENDER'))
   protected readonly puedeVerPersona = computed(() => this.sesion.puede('PARTICIPANTES_LEER'))
   /** Por qué no se puede responder; vacío si se puede. */
   protected readonly impedimento = computed(() => {
     const t = this.ficha.ticket()
     if (!t || t.estado === 'CERRADO') return this.t.cerrado
+    if (!this.atiende()) return this.t.soloLectura
     if (t.asignadoAMi) return ''
     return t.operador ? this.t.deOtro(t.operador.alias) : this.t.sinTomar
+  })
+  /** Con un reclamo de entrega abierto el ticket no se pausa ni se cierra: primero se decide (CU-162). */
+  protected readonly reclamoAbierto = computed(() => {
+    const estado = this.ficha.ticket()?.reclamoDeEntrega?.estado
+    return estado === 'ESPERANDO_CLIENTE' || estado === 'EN_REVISION'
+  })
+  /** CU-162 · lo que firma el segundo factor de quien confirma: ese reclamo y ese importe. */
+  protected readonly atadura = computed(() => {
+    const r = this.ficha.ticket()?.reclamoDeEntrega
+    return r ? { acto: 'CONFIRMAR_RECLAMO_DE_ENTREGA' as const, recurso: r.reclamoId, monto: r.monto, moneda: r.moneda as MonedaDeStepUp } : null
   })
   /** Lo último lo dijo la persona: ponerla a esperar exige contestarle (el servidor lo vuelve a exigir). */
   protected readonly debeRespuesta = computed(() => this.ficha.mensajes().at(-1)?.lado !== 'SOPORTE')
@@ -82,6 +101,12 @@ export class PantallaDeTicket {
         return this.ficha.cambiarEstado('ESPERANDO_PERSONA', d.texto)
       case 'cerrar':
         return this.ficha.cambiarEstado('CERRADO')
+      case 'NEGOCIO':
+      case 'CLIENTE':
+        return this.ficha.resolverReclamo(acto, d.texto)
+      case 'CONFIRMAR':
+      case 'RECHAZAR':
+        return this.ficha.confirmarReclamo(acto, this.ficha.ticket()!.propuestaDeResolucion!.resolucion as Resolucion, d.texto, d.evidenciaMfa)
     }
   }
 
@@ -94,7 +119,8 @@ export class PantallaDeTicket {
       if (n.ticketId === this.ticketId() && n.version > this.ficha.version()) void this.ficha.refrescar()
     })
     this.avisos.conectado.pipe(takeUntilDestroyed()).subscribe(() => void this.ficha.refrescar())
-    this.avisos.iniciar()
+    // El aviso en vivo es de quien atiende: sin ese permiso el servidor no da el boleto.
+    if (this.sesion.puede('TICKET_ATENDER')) this.avisos.iniciar()
     const reloj = setInterval(() => this.ahora.set(Date.now()), MINUTO)
     inject(DestroyRef).onDestroy(() => clearInterval(reloj))
   }
@@ -105,6 +131,13 @@ export class PantallaDeTicket {
   }
 
   protected readonly retomar = () => this.ficha.cambiarEstado('EN_ATENCION')
+
+  protected usarRespuesta(texto: string): void {
+    const junto = [this.respuesta().trim(), texto].filter(Boolean).join('\n\n')
+    const entra = junto.length <= TEXTO_MAXIMO
+    this.fallo.set(entra ? null : textosDeSoporte.respuestas.noEntra)
+    if (entra) this.respuesta.set(junto)
+  }
 
   protected abrir(acto: Acto): void {
     this.fallo.set(null)

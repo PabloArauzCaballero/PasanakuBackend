@@ -107,12 +107,18 @@ de operar publicidad, no solo el ingreso que genera.
 | `tercero_comercial` | Un proveedor o cliente comercial: a quién la empresa le compra o le vende fuera del circuito del pasanaku. |
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
-| `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
+| `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo, y si por su importe hacía falta otra firma. Una sola por factura. |
+| `segunda_aprobacion_factura` | La otra firma de una compra grande: una persona distinta de todas las demás. |
+| `tope_de_compra` | Desde qué importe una compra lleva dos aprobaciones, y desde qué día rige. |
+| `resolucion_de_tope` | Quién confirmó o descartó un cambio del tope: otra persona que quien lo propuso. |
+| `cuenta_de_proveedor` | La cuenta bancaria donde cobra un proveedor. El número va cifrado y se muestra enmascarado; cambiarla es agregar otra. |
+| `resolucion_de_cuenta_de_proveedor` | Quién confirmó o descartó esa cuenta: otra persona que quien la propuso. Dice desde cuándo se le puede pagar. |
 | `anulacion_de_documento` | Quién pidió anular una factura, un pago, una cuenta por cobrar o un cobro, y por qué. El documento no se toca. |
 | `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
 | `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |
 | `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
-| `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
+| `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante y, si fue transferencia, la cuenta del proveedor vigente ese día. |
+| `archivo_de_factura` | El papel que respalda una factura: dónde quedó guardado, su huella, quién lo subió y cuándo. No se cambia ni se borra. |
 
 **Por qué debe existir, y por qué no es lo mismo que lo que ya existe**:
 `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03).
@@ -138,6 +144,10 @@ no superan lo aprobado (`R-CTB-13`).
 `aprobacion_factura_proveedor` es una fila aparte porque la factura no se edita: quien la
 carga no la aprueba (`R-CTB-15`). `factura_proveedor.aprobada_por` queda solo para las
 facturas anteriores a esa tabla.
+
+Desde el importe de `tope_de_compra`, la factura lleva además una `segunda_aprobacion_factura`
+(`R-CTB-55`). Si hace falta queda escrito al dar la primera (`exige_segunda`): cambiar el tope
+después no altera las que ya están en curso. Hasta la segunda no se paga ni se asienta.
 
 `reconfirmacion_de_autor` es la salida para lo que se cargó antes de guardar quién lo cargaba:
 una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo.
@@ -168,6 +178,8 @@ completar. El enlace es una fila nueva.
 | --- | --- |
 | `cuenta_por_cobrar` | Un cobro pendiente a un tercero, de origen polimórfico. |
 | `cobro_cuenta_por_cobrar` | El ingreso que la cancela. |
+| `nota_de_credito` | Lo que se le baja a una cuenta por cobrar porque se facturó de más. Su identificador es el de la corrección que la pidió: la misma no entra dos veces. La cuenta no se toca. |
+| `correccion_de_publicidad` | Que publicidad corrigió una factura, anotado apenas llega. Mientras no tenga su `nota_de_credito`, la cuenta de esa factura no se cobra. |
 
 **Por qué debe existir**: hasta este módulo, todo lo que la plataforma cobra
 pasa por la billetera de un `participante` (módulo 03/10). Pero la

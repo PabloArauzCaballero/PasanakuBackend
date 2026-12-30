@@ -2,7 +2,10 @@ package bo.aportaya.auditoria.web;
 
 import bo.aportaya.auditoria.aplicacion.CU58DescargarExportacion;
 import bo.aportaya.auditoria.aplicacion.CU58EjecutarReporte;
+import bo.aportaya.auditoria.aplicacion.CU58EntregarArchivo;
 import bo.aportaya.auditoria.aplicacion.ConsultarHistorialDeReportes;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
+import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.web.generado.ReportesApi;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaReporte;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeDefinicionesDeReporte;
@@ -14,7 +17,12 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -71,7 +79,12 @@ public class ReportesController implements ReportesApi {
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-58", "historial");
         var p = historial.ejecuciones(
-                estados, Optional.ofNullable(antesDe), Optional.ofNullable(antesDeId), limite, sesion.actual());
+                estados,
+                Optional.ofNullable(antesDe),
+                Optional.ofNullable(antesDeId),
+                limite,
+                sesion.actual(),
+                sesion.permisos());
         var salida = new PaginaDeEjecucionesDeReporte();
         salida.setItems(p.items().stream().map(MapeoDeReportes::ejecucion).toList());
         salida.setProximoAntesDe(p.proximo().orElse(null));
@@ -124,5 +137,39 @@ public class ReportesController implements ReportesApi {
         Traza.marcarCasoDeUso("CU-58", String.valueOf(exportacionId));
         descargas.ejecutar(exportacionId, sesion.actual());
         return ResponseEntity.noContent().build();
+    }
+
+    private ObjectProvider<CU58EntregarArchivo> entrega;
+    private Set<String> cargosQueVenTodo = Set.of();
+    private Set<String> cargosQueVenElLibro = Set.of();
+
+    /** Por setter: las pruebas que montan este controlador quedan como estaban. */
+    @Autowired
+    void conEntrega(
+            ObjectProvider<CU58EntregarArchivo> entrega,
+            @Value("${aportaya.indicadores.cargos-que-ven-todo}") Set<String> todo,
+            @Value("${aportaya.indicadores.cargos-que-ven-el-libro}") Set<String> libro) {
+        this.entrega = entrega;
+        this.cargosQueVenTodo = Set.copyOf(todo);
+        this.cargosQueVenElLibro = Set.copyOf(libro);
+    }
+
+    @Override
+    @Permiso("AUDITORIA_LEER")
+    public ResponseEntity<Resource> entregarArchivoDeExportacion(UUID exportacionId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-58", String.valueOf(exportacionId));
+        var contexto = sesion.actual();
+        var permisos = sesion.permisos();
+        var salida = entrega.getObject()
+                .ejecutar(
+                        exportacionId,
+                        new CU58EntregarArchivo.Quien(
+                                contexto,
+                                permisos,
+                                AreasVisibles.para(contexto.rol(), permisos, cargosQueVenTodo),
+                                AreasVisibles.tieneCargo(contexto.rol(), permisos, cargosQueVenElLibro)
+                                        ? Publico.LIBRO
+                                        : Publico.AREAS));
+        return RespuestaDeArchivo.de(salida.archivo(), salida.formato(), "reporte-" + exportacionId);
     }
 }

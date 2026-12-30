@@ -8,28 +8,36 @@
       "estado": 200,
       "cuerpo": {
         "campo": "TELEFONO",
-        "valor": "valor"
+        "valor": "valor",
+        "venceEn": "2026-01-15T10:45:00Z",
+        "vigenciaSegundos": 900
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "campo": "TELEFONO",
-        "valor": "valor"
+        "valor": "valor",
+        "venceEn": "2026-01-15T10:45:00Z",
+        "vigenciaSegundos": 900
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
         "campo": "TELEFONO",
-        "valor": "valor"
+        "valor": "valor",
+        "venceEn": "2026-01-15T10:45:00Z",
+        "vigenciaSegundos": 900
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
         "campo": "TELEFONO",
-        "valor": "valor"
+        "valor": "valor",
+        "venceEn": "2026-01-15T10:45:00Z",
+        "vigenciaSegundos": 900
       }
     },
     "intermitente": {

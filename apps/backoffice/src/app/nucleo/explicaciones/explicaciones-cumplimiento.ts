@@ -60,6 +60,12 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
       negocio:
         'Envío de informes oficiales a la Unidad de Investigaciones Financieras. Cumple el mandato de la ley de informar mensualmente las operaciones que superan los topes legales, manteniendo a AportaYa como una entidad financiera tecnológica transparente y regulada.',
     },
+    '/cumplimiento/cribados': {
+      sistemas:
+        'Coincidencias de personas con las listas de control (CU-06) y el interruptor del control. Con qué coincide no se guarda: se compara al abrir el detalle. Dos personas distintas deciden y devuelven las salidas; la base lo comprueba y cada lectura deja rastro.',
+      negocio:
+        'Muestra a quién hay que revisar porque se parece a alguien de una lista, y permite decidir si es la misma persona. Es información reservada: nunca se le comenta a la persona.',
+    },
     '/cumplimiento/uif/operaciones': {
       sistemas:
         'Formularios generados por operación (CU-41 y CU-42) y control independiente de los que faltan. Las operaciones llegan del libro de billetera por evento y una puesta al día recupera las que no llegaron. Cada página deja rastro de lectura por persona.',
@@ -101,6 +107,18 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
         'Gestión de incidentes de seguridad de la información según norma ISO/IEC 27001. Clasifica incidentes por impacto (confidencialidad, integridad, disponibilidad), documenta la contención y genera el informe post-mortem obligatorio.',
       negocio:
         'La defensa contra ciberataques. Si se detecta un intento de hackeo, robo de contraseñas o actividad no autorizada, este módulo guía la respuesta del equipo para bloquear la amenaza, proteger las cuentas de los usuarios y avisar si fuera necesario.',
+    },
+    '/cumplimiento/derechos': {
+      sistemas:
+        'Cola de pedidos sobre datos personales (CU-07), ordenada por vencimiento. No trae la identidad ni el texto del pedido: abrir uno deja rastro en el registro de acceso a datos. Exige permiso `DERECHOS_DATOS_ATENDER`.',
+      negocio:
+        'Acá llegan las personas que quieren ver, corregir, llevarse o borrar sus datos, o que no quieren que se usen para algo. Cada pedido tiene un plazo y la persona lee la respuesta en la app.',
+    },
+    '/cumplimiento/derechos/[solicitudId]': {
+      sistemas:
+        'Detalle y resolución de un pedido (CU-07). Un borrado exige dos firmas de personas distintas (R-SEG-23) y no se cierra sin constancia de ejecución. Lo que la ley obliga a conservar sale de la política de retención.',
+      negocio:
+        'Donde se responde un pedido. Para borrar datos hacen falta dos personas: una lo propone después de revisar que no haya saldo ni deudas, y otra lo confirma. Hay cosas que la ley obliga a guardar, y se le dice a la persona cuáles.',
     },
     '/cumplimiento/reclamos/[reclamoId]': {
       sistemas:

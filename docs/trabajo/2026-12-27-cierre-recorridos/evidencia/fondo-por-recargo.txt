@@ -1,0 +1,8 @@
+Billetera del fondo del grupo alimentada por un recargo real · septima cbd97b840f · stack entero · 2026-12-27
+precondiciones SINTETICAS (base descartable): fecha de vencimiento y de gracia de dos cuotas movidas al pasado;
+  trabajo de recargos adelantado a cada minuto (ajuste del arnes); cobertura de la segunda cuota escrita por SQL; limites de billetera ampliados.
+caso 1 · cuota NO cubierta por el fondo: el trabajo crea RECARGO_MORA 80.00; la persona lo paga con saldo (201, repetido 200 mismo pagoId);
+  evento con fondoNoAlcanzo=true -> va a la billetera del grupo (quienes esperaron): GRUPO 80.00, sin billetera de fondo
+caso 2 · cuota cubierta: RECARGO_MORA 80.00; pago 201, repetido 200 mismo pagoId
+  billeteras del grupo despues: FONDO_GRUPO 80.00 (se abrio en el consumo) · GRUPO 80.00
+no cubierto: la devolucion de ESE saldo (fondo-devuelto.txt la prueba con saldo sembrado; este grupo no tiene fondo en garantia)

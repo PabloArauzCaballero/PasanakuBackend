@@ -2,15 +2,18 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetirosPendientes;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetirosPendientes.Espera;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarTitularDeRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLiberacionDeRetiros;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosPendientes;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroPendiente;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaLiberacionDeRetiros;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.TitularDeRetiroPendiente;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,19 +22,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 /** CU-11 / CU-149 · los retiros que esperan, para Tesoreria. Por setter, como el libro de asientos. */
-abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
+abstract class RutasDeRetirosPendientes extends RutasDeRestituciones {
 
     private SesionDeLaPeticion sesionDePendientes;
     private ObjectProvider<ConsultarRetirosPendientes> pendientes;
     private ObjectProvider<LiberarRetiros> liberaciones;
     private CuatroOjos firma;
+    private ObjectProvider<ConsultarTitularDeRetiro> titulares;
+    private HttpServletRequest peticionDeTitular;
 
     @Autowired
     void conRetirosPendientes(
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarRetirosPendientes> pendientes,
             ObjectProvider<LiberarRetiros> liberaciones,
-            CuatroOjos firma) {
+            CuatroOjos firma,
+            ObjectProvider<ConsultarTitularDeRetiro> titulares,
+            HttpServletRequest peticion) {
+        this.titulares = titulares;
+        this.peticionDeTitular = peticion;
         this.liberaciones = liberaciones;
         this.firma = firma;
         this.sesionDePendientes = sesion;
@@ -57,6 +66,17 @@ abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
             salida.setProximoDespuesDe(u.solicitadoEn());
             salida.setProximoDespuesDeId(u.ordenId());
         });
+        return ResponseEntity.ok(salida);
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<TitularDeRetiroPendiente> consultarTitularDeRetiroPendiente(UUID ordenId) {
+        Traza.marcarCasoDeUso("CU-149", "titular");
+        var salida = new TitularDeRetiroPendiente();
+        salida.setOrdenId(ordenId);
+        salida.setTitular(
+                titulares.getObject().ver(ordenId, peticionDeTitular.getRemoteAddr(), sesionDePendientes.actual()));
         return ResponseEntity.ok(salida);
     }
 
@@ -106,6 +126,7 @@ abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
         salida.setLiberacion(
                 RetiroPendiente.LiberacionEnum.fromValue(e.liberacion().name()));
         r.noAntesDe().ifPresent(salida::setNoAntesDe);
+        salida.setPropuestaPropia(e.propuestaPropia());
         return salida;
     }
 }

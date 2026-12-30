@@ -36,7 +36,7 @@ describe('PantallaDeParametrosFinancieros · L10 cuatro ojos visible [UI con API
     http = TestBed.inject(HttpTestingController)
   }
 
-  beforeEach(() => preparar(['TARIFARIO_ADMINISTRAR']))
+  beforeEach(() => preparar(['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR']))
 
   async function montar(lista: ParametroFinanciero[] = [PARAMETRO]): Promise<ComponentFixture<PantallaDeParametrosFinancieros>> {
     const fixture = TestBed.createComponent(PantallaDeParametrosFinancieros)
@@ -146,5 +146,15 @@ describe('PantallaDeParametrosFinancieros · L10 cuatro ojos visible [UI con API
     expect(texto(f)).toContain('Estás en modo consulta')
     expect(texto(f)).not.toContain('Pendientes de mi aprobación')
     expect(botones(f, 'Proponer cambio')).toHaveLength(0)
+  })
+
+  it('límite: quien solo propone ve «Proponer cambio» y no decide ni lo ajeno', async () => {
+    TestBed.resetTestingModule()
+    preparar(['TARIFARIO_ADMINISTRAR'])
+    const fixture = await montar()
+    const textos = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).map((b) => b.textContent?.trim())
+    expect(textos).toContain('Proponer cambio')
+    expect(textos).not.toContain('Aprobar')
+    expect(textos).not.toContain('Rechazar')
   })
 })

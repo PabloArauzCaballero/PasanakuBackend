@@ -8,9 +8,9 @@ clase: RegistroOperacionRelevante
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Objeto de valor
 clave_primaria: [id]
-columnas: 25
+columnas: 26
 fk_salientes: 6
-fk_entrantes: 1
+fk_entrantes: 2
 append_only: true
 ---
 
@@ -38,6 +38,7 @@ append_only: true
 | `moneda` | CHAR(3) | — | no | — |
 | `monto_acumulado_ventana` | DECIMAL(16,2) | — | no | — |
 | `tipo_cambio_aplicado` | DECIMAL(12,6) | — | no | — |
+| `cotizacion_id` | UUID | — | sí | NULL |
 | `monto_equivalente_usd` | DECIMAL(16,2) | IDX | no | IDX |
 | `umbral_aplicado_usd` | DECIMAL(16,2) | — | no | — |
 | `origen_declarado` | VARCHAR(300) | — | sí | NULL |
@@ -77,11 +78,12 @@ append_only: true
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
+| [[formulario_medido_de_nuevo_uif]] | `registro_operacion_id` | 12 | [[formulario_medido_de_nuevo_uif.registro_operacion_id → registro_operacion_relevante]] |
 | [[registro_operacion_relevante]] | `operacion_inicio_ventana_id` | 12 | [[registro_operacion_relevante.operacion_inicio_ventana_id → registro_operacion_relevante]] |
 
 ## Entidades vecinas
 
-[[declaracion_origen_fondos]] · [[registro_operacion_relevante]] · [[reporte_regulatorio]] · [[transaccion_billetera]] · [[umbral_reporte_uif]] · [[usuario]]
+[[declaracion_origen_fondos]] · [[formulario_medido_de_nuevo_uif]] · [[registro_operacion_relevante]] · [[reporte_regulatorio]] · [[transaccion_billetera]] · [[umbral_reporte_uif]] · [[usuario]]
 
 ## Notas del modelo
 

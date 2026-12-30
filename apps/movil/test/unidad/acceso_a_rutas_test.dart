@@ -25,6 +25,7 @@ void main() {
     '/pasanaku/repartos',
     '/pasanaku/mi-puntaje',
     '/pasanaku/obligaciones/demo/aportar',
+    '/pasanaku/reclamos',
     '/pasanaku/reclamos/nuevo',
     '/pasanaku/escanear',
     '/identidad/dispositivos',
@@ -33,9 +34,13 @@ void main() {
     '/identidad/contrasena',
     '/identidad/avisos',
     '/identidad/baja',
+    '/identidad/recuperacion',
+    '/identidad/mis-datos',
+    '/identidad/mis-datos/pedir',
     '/soporte/ayuda',
     '/soporte/tickets',
     '/soporte/tickets/nuevo',
+    '/soporte/tickets/nuevo/seguridad',
     '/soporte/tickets/demo',
     '/sesion/verificacion',
   ];
@@ -44,6 +49,7 @@ void main() {
     '/tour',
     '/ingreso',
     '/ingreso/clave-olvidada',
+    '/ingreso/recuperar-con-ayuda',
     '/registro',
   ];
   const publicas = [
@@ -63,7 +69,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(49));
+      expect(rutas, hasLength(55));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

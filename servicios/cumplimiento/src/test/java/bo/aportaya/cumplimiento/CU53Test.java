@@ -21,9 +21,11 @@ class CU53Test extends BaseDeCumplimiento {
     private UUID usuario;
     private String punto;
     private ContextoSesion ctx;
+    private ContextoSesion atiende;
 
     @BeforeEach
     void escenario() {
+        atiende = quienAtiende();
         usuario = fixtura.usuario();
         punto = "APP-" + UUID.randomUUID().toString().substring(0, 8);
         gobiernoFixtura.puntoDeReclamo(punto, "APP", true);
@@ -43,8 +45,9 @@ class CU53Test extends BaseDeCumplimiento {
                         "Me cobraron una comision que no figura en el tarifario publicado.",
                         "APP"),
                 ctx));
-        transaccion.execute(t -> reclamoCU.responder(
-                new EntradaRespuesta(salida.reclamoId(), "DESFAVORABLE", "El cobro esta en el tarifario", null), ctx));
+        transaccion.execute(t -> respuestaCU.responder(
+                new EntradaRespuesta(salida.reclamoId(), "DESFAVORABLE", "El cobro esta en el tarifario", null),
+                atiende));
         return salida.reclamoId();
     }
 
@@ -84,7 +87,7 @@ class CU53Test extends BaseDeCumplimiento {
         assertThatThrownBy(() -> transaccion.execute(t -> instanciaCU.resolver(
                         new EntradaResolucion(
                                 elevacion.instanciaId(), "Se ordena devolver", new BigDecimal("18.00"), null),
-                        ctx)))
+                        atiende)))
                 .hasMessageContaining("es un papel");
 
         UUID transaccionDelResarcimiento = UUID.randomUUID();
@@ -94,7 +97,7 @@ class CU53Test extends BaseDeCumplimiento {
                         "Se ordena devolver",
                         new BigDecimal("18.00"),
                         transaccionDelResarcimiento),
-                ctx));
+                atiende));
 
         assertThat(resuelta.montoResarcido()).isEqualByComparingTo("18.00");
         assertThat(contar(
@@ -212,7 +215,7 @@ class CU53Test extends BaseDeCumplimiento {
         // Una resolucion sin resarcimiento cierra sin transaccion asociada: no hay plata
         // que mover, y exigirla seria inventar una deuda.
         var resuelta = transaccion.execute(t -> instanciaCU.resolver(
-                new EntradaResolucion(elevacion.instanciaId(), "Se confirma lo actuado", null, null), ctx));
+                new EntradaResolucion(elevacion.instanciaId(), "Se confirma lo actuado", null, null), atiende));
 
         assertThat(resuelta.montoResarcido()).isNull();
         assertThat(contar(
@@ -232,8 +235,8 @@ class CU53Test extends BaseDeCumplimiento {
                 t -> instanciaCU.elevar(new EntradaInstancia(reclamo, "REGULADOR", "EXP-2026-8", true), ctx));
         var resolucion = new EntradaResolucion(elevacion.instanciaId(), "Se confirma lo actuado", null, null);
 
-        transaccion.execute(t -> instanciaCU.resolver(resolucion, ctx));
-        assertThatThrownBy(() -> transaccion.execute(t -> instanciaCU.resolver(resolucion, ctx)))
+        transaccion.execute(t -> instanciaCU.resolver(resolucion, atiende));
+        assertThatThrownBy(() -> transaccion.execute(t -> instanciaCU.resolver(resolucion, atiende)))
                 .hasMessageContaining("ya fue resuelta");
         assertThat(contar(
                         """

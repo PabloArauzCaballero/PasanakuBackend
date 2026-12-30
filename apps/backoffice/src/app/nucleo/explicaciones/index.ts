@@ -1,3 +1,4 @@
+import { moduloEnlacesExplicacion } from './explicaciones-enlaces'
 import { moduloTableroExplicacion } from './explicaciones-tablero'
 import { moduloOperacionExplicacion } from './explicaciones-operacion'
 import { moduloCumplimientoExplicacion } from './explicaciones-cumplimiento'
@@ -25,6 +26,7 @@ export const modulosExplicaciones: readonly ExplicacionDeModulo[] = [
   moduloSistemasExplicacion,
   moduloContabilidadExplicacion,
   moduloPublicidadExplicacion,
+  moduloEnlacesExplicacion,
   moduloConfiguracionExplicacion,
   moduloAyudaExplicacion,
 ]

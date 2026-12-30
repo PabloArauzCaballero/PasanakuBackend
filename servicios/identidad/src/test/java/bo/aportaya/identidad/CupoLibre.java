@@ -7,7 +7,7 @@ import java.util.UUID;
 public final class CupoLibre implements CupoDeCorreos {
 
     @Override
-    public Lugar paraIngresar(UUID usuarioId) {
+    public Lugar paraIngresar(UUID usuarioId, String ip) {
         return Lugar.reservado(UUID.randomUUID());
     }
 

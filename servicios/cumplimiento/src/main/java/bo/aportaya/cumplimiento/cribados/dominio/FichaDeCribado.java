@@ -9,10 +9,12 @@ import java.util.UUID;
  */
 public record FichaDeCribado(
         UUID cribadoId,
+        String tipo,
         UUID referenciaId,
         String resultado,
         int coincidencias,
         String versionesListas,
         boolean listasSimuladas,
         OffsetDateTime resueltoEn,
-        OffsetDateTime creadoEn) {}
+        OffsetDateTime creadoEn,
+        OffsetDateTime liberadoEn) {}

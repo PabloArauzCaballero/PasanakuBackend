@@ -42,6 +42,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/referencia_personal.sql
 \ir 10_tablas/01_identidad_usuarios/rol.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_cambio_rol.sql
+\ir 10_tablas/01_identidad_usuarios/excepcion_segregacion.sql
+\ir 10_tablas/01_identidad_usuarios/decision_de_acceso.sql
 \ir 10_tablas/01_identidad_usuarios/cuenta_servicio.sql
 \ir 10_tablas/01_identidad_usuarios/permiso.sql
 \ir 10_tablas/01_identidad_usuarios/par_incompatible.sql
@@ -56,6 +58,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/politica_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/expediente_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_medida_cuenta.sql
+\ir 10_tablas/01_identidad_usuarios/texto_de_medida_cuenta.sql
+\ir 10_tablas/01_identidad_usuarios/hecho_del_aviso_de_medida.sql
 \ir 10_tablas/01_identidad_usuarios/historial_estado_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/apelacion_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_step_up_consumida.sql
@@ -63,6 +67,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/tope_de_consulta.sql
 \ir 10_tablas/01_identidad_usuarios/envio_de_correo.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_recuperacion_acceso.sql
+\ir 10_tablas/01_identidad_usuarios/recuperacion_asistida.sql
 --    módulo 02 — Grupos, Cupos, Turnos y Gobernanza
 \ir 10_tablas/02_grupos_turnos/grupo.sql
 \ir 10_tablas/02_grupos_turnos/alta_grupo.sql
@@ -91,6 +96,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/02_grupos_turnos/propuesta_postulacion.sql
 \ir 10_tablas/02_grupos_turnos/acuerdo.sql
 \ir 10_tablas/02_grupos_turnos/voto_participante.sql
+\ir 10_tablas/02_grupos_turnos/freno_acuerdo.sql
 --    módulo 03 — Aportes, Pagos QR y Conciliación
 \ir 10_tablas/03_aportes_pagos_qr/politica_mora.sql
 \ir 10_tablas/03_aportes_pagos_qr/obligacion_aporte.sql
@@ -102,6 +108,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/qr_cobro.sql
 \ir 10_tablas/03_aportes_pagos_qr/enlace_pago_rapido.sql
 \ir 10_tablas/03_aportes_pagos_qr/intento_pago.sql
+\ir 10_tablas/03_aportes_pagos_qr/clave_de_pago_cerrada.sql
 \ir 10_tablas/03_aportes_pagos_qr/pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/constancia_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/reembolso.sql
@@ -123,6 +130,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/movimiento_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/hecho_contable_recibido.sql
 \ir 10_tablas/03_aportes_pagos_qr/control_saldo_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/control_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/resultado_control_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/caso_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/paso_caso_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/cierre_diario.sql
 --    módulo 04 — Entregas de Fondo
 \ir 10_tablas/04_entregas_fondo/entrega_fondo.sql
@@ -140,6 +151,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/04_entregas_fondo/pedido_refondeo.sql
 \ir 10_tablas/04_entregas_fondo/turno_del_grupo.sql
 \ir 10_tablas/04_entregas_fondo/verificacion_cuenta_destino.sql
+\ir 10_tablas/04_entregas_fondo/pagos_a_persona.sql
 --    módulo 05 — Notificaciones y Comunicaciones
 \ir 10_tablas/05_notificaciones/evento_notificable.sql
 \ir 10_tablas/05_notificaciones/plantilla_mensaje.sql
@@ -204,6 +216,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
+\ir 10_tablas/08_garantia_incumplimiento/propuesta_de_anulacion.sql
+\ir 10_tablas/08_garantia_incumplimiento/decision_de_anulacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/constancia_aviso_expediente.sql
 \ir 10_tablas/08_garantia_incumplimiento/acceso_de_persona.sql
 \ir 10_tablas/08_garantia_incumplimiento/aviso_de_mora.sql
@@ -246,6 +260,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/tablero.sql
 \ir 10_tablas/09_auditoria_reportes/tarjeta_de_tablero.sql
 \ir 10_tablas/09_auditoria_reportes/area_de_tablero.sql
+\ir 10_tablas/09_auditoria_reportes/meta_de_indicador.sql
+\ir 10_tablas/09_auditoria_reportes/aviso_de_umbral.sql
+\ir 10_tablas/09_auditoria_reportes/aviso_emitido.sql
+\ir 10_tablas/09_auditoria_reportes/indicador_en_curso.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_sin_valor.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/catalogo_operativo.sql
@@ -268,12 +286,15 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/retencion_saldo.sql
 \ir 10_tablas/10_billetera_custodia/reverso_transaccion.sql
 \ir 10_tablas/10_billetera_custodia/solicitud_reverso.sql
+\ir 10_tablas/10_billetera_custodia/acto_de_restitucion.sql
+\ir 10_tablas/10_billetera_custodia/cuota_de_restitucion.sql
 \ir 10_tablas/10_billetera_custodia/instrumento_fondeo.sql
 \ir 10_tablas/10_billetera_custodia/evidencia_mfa_consumida.sql
 \ir 10_tablas/10_billetera_custodia/orden_recarga.sql
 \ir 10_tablas/10_billetera_custodia/orden_retiro.sql
 \ir 10_tablas/10_billetera_custodia/reparto_del_cierre.sql
 \ir 10_tablas/10_billetera_custodia/cierre_de_grupo.sql
+\ir 10_tablas/10_billetera_custodia/clave_cerrada.sql
 \ir 10_tablas/10_billetera_custodia/devolucion_de_movimiento.sql
 \ir 10_tablas/10_billetera_custodia/transferencia_p2p.sql
 \ir 10_tablas/10_billetera_custodia/cuenta_custodia.sql
@@ -293,6 +314,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/recarga_sin_acreditar.sql
 \ir 10_tablas/10_billetera_custodia/resolucion_recarga_sin_acreditar.sql
 \ir 10_tablas/10_billetera_custodia/qr_transferencia.sql
+\ir 10_tablas/10_billetera_custodia/salidas_de_persona.sql
 --    módulo 11 — Tarifas, Comisiones, Impuestos y Facturación
 \ir 10_tablas/11_tarifas_comisiones/catalogo_hecho_generador.sql
 \ir 10_tablas/11_tarifas_comisiones/tarifario.sql
@@ -304,9 +326,11 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/11_tarifas_comisiones/tarifa_congelada_grupo.sql
 \ir 10_tablas/11_tarifas_comisiones/parametro_financiero.sql
 \ir 10_tablas/11_tarifas_comisiones/version_parametro.sql
+\ir 10_tablas/11_tarifas_comisiones/cotizacion_manual.sql
 \ir 10_tablas/11_tarifas_comisiones/parametro_congelado_grupo.sql
 \ir 10_tablas/11_tarifas_comisiones/simulacion_tarifa.sql
 \ir 10_tablas/11_tarifas_comisiones/cambio_tarifario.sql
+\ir 10_tablas/11_tarifas_comisiones/propuesta_tarifario.sql
 \ir 10_tablas/11_tarifas_comisiones/cotizacion_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/devengo_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/cargo_comision.sql
@@ -341,8 +365,11 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/umbral_reporte_uif.sql
 \ir 10_tablas/12_cumplimiento_asfi/registro_operacion_relevante.sql
 \ir 10_tablas/12_cumplimiento_asfi/operacion_evaluada_uif.sql
+\ir 10_tablas/12_cumplimiento_asfi/medicion_corregida_uif.sql
+\ir 10_tablas/12_cumplimiento_asfi/formulario_medido_de_nuevo_uif.sql
 \ir 10_tablas/12_cumplimiento_asfi/catalogo_reporte_regulatorio.sql
 \ir 10_tablas/12_cumplimiento_asfi/reporte_regulatorio.sql
+\ir 10_tablas/12_cumplimiento_asfi/registro_en_reporte.sql
 \ir 10_tablas/12_cumplimiento_asfi/envio_regulatorio.sql
 \ir 10_tablas/12_cumplimiento_asfi/observacion_regulatoria.sql
 \ir 10_tablas/12_cumplimiento_asfi/requerimiento_autoridad.sql
@@ -352,6 +379,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/punto_reclamo.sql
 \ir 10_tablas/12_cumplimiento_asfi/reclamo_cliente.sql
 \ir 10_tablas/12_cumplimiento_asfi/instancia_reclamo.sql
+\ir 10_tablas/12_cumplimiento_asfi/tarea_de_reclamo.sql
 \ir 10_tablas/12_cumplimiento_asfi/evento_riesgo_operativo.sql
 \ir 10_tablas/12_cumplimiento_asfi/control_interno.sql
 \ir 10_tablas/12_cumplimiento_asfi/prueba_control.sql
@@ -368,6 +396,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/designacion_regulatoria.sql
 \ir 10_tablas/12_cumplimiento_asfi/activo_informacion.sql
 \ir 10_tablas/12_cumplimiento_asfi/incidente_seguridad.sql
+\ir 10_tablas/12_cumplimiento_asfi/lista_afectados_incidente.sql
+\ir 10_tablas/12_cumplimiento_asfi/titular_afectado.sql
+\ir 10_tablas/12_cumplimiento_asfi/estimacion_afectados_incidente.sql
+\ir 10_tablas/12_cumplimiento_asfi/cierre_aviso_incidente.sql
 \ir 10_tablas/12_cumplimiento_asfi/plan_continuidad.sql
 \ir 10_tablas/12_cumplimiento_asfi/prueba_continuidad.sql
 \ir 10_tablas/12_cumplimiento_asfi/contrato_tercero.sql
@@ -378,6 +410,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/lista_restrictiva_externa.sql
 \ir 10_tablas/12_cumplimiento_asfi/coincidencia_lista.sql
 \ir 10_tablas/12_cumplimiento_asfi/cribado_contraparte.sql
+\ir 10_tablas/12_cumplimiento_asfi/persona_por_cribar.sql
+\ir 10_tablas/12_cumplimiento_asfi/freno_de_salidas.sql
+\ir 10_tablas/12_cumplimiento_asfi/control_de_personas.sql
+\ir 10_tablas/12_cumplimiento_asfi/recorrido_de_lista.sql
 --    módulo 13 — Contabilidad Financiera y ERP
 \ir 10_tablas/13_contabilidad_erp/ejercicio_fiscal.sql
 \ir 10_tablas/13_contabilidad_erp/periodo_contable.sql
@@ -391,6 +427,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/pago_a_proveedor.sql
 \ir 10_tablas/13_contabilidad_erp/cuenta_por_cobrar.sql
 \ir 10_tablas/13_contabilidad_erp/cobro_cuenta_por_cobrar.sql
+\ir 10_tablas/13_contabilidad_erp/nota_de_credito.sql
+\ir 10_tablas/13_contabilidad_erp/correccion_de_publicidad.sql
 \ir 10_tablas/13_contabilidad_erp/categoria_activo_fijo.sql
 \ir 10_tablas/13_contabilidad_erp/activo_fijo.sql
 \ir 10_tablas/13_contabilidad_erp/depreciacion_activo.sql
@@ -398,6 +436,12 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/linea_plantilla_asiento.sql
 \ir 10_tablas/13_contabilidad_erp/estado_financiero_generado.sql
 \ir 10_tablas/13_contabilidad_erp/aprobacion_factura_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/segunda_aprobacion_factura.sql
+\ir 10_tablas/13_contabilidad_erp/tope_de_compra.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_tope.sql
+\ir 10_tablas/13_contabilidad_erp/cuenta_de_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_cuenta_de_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/archivo_de_factura.sql
 \ir 10_tablas/13_contabilidad_erp/reconfirmacion_de_autor.sql
 \ir 10_tablas/13_contabilidad_erp/anulacion_de_documento.sql
 \ir 10_tablas/13_contabilidad_erp/resolucion_de_anulacion.sql
@@ -422,6 +466,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/permiso_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
+\ir 10_tablas/14_publicidad_campanas/representante_legal_anterior.sql
+\ir 10_tablas/14_publicidad_campanas/coincidencia_por_aclarar.sql
+\ir 10_tablas/14_publicidad_campanas/cribado_de_socio.sql
 \ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql
 \ir 10_tablas/14_publicidad_campanas/paquete_socio.sql
 \ir 10_tablas/14_publicidad_campanas/paquete_socio_categoria.sql
@@ -430,6 +477,12 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/documento_socio_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/importacion_catalogo.sql
 \ir 10_tablas/14_publicidad_campanas/fila_importacion_catalogo.sql
+\ir 10_tablas/14_publicidad_campanas/enlace_corto.sql
+\ir 10_tablas/14_publicidad_campanas/propuesta_destino_enlace.sql
+\ir 10_tablas/14_publicidad_campanas/historial_enlace.sql
+\ir 10_tablas/14_publicidad_campanas/pagina_enlaces.sql
+\ir 10_tablas/14_publicidad_campanas/version_pagina_enlaces.sql
+\ir 10_tablas/14_publicidad_campanas/apertura_diaria.sql
 \ir 10_tablas/14_publicidad_campanas/termino_sentimiento.sql
 \ir 10_tablas/14_publicidad_campanas/categoria_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/resena_compra.sql
@@ -443,6 +496,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/conversion_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/factura_publicidad.sql
 \ir 10_tablas/14_publicidad_campanas/linea_factura_publicidad.sql
+\ir 10_tablas/14_publicidad_campanas/nota_credito_publicidad.sql
+\ir 10_tablas/14_publicidad_campanas/cobro_de_factura_publicidad.sql
 --    módulo 15 — Inversiones voluntarias
 \ir 10_tablas/15_inversiones/producto_inversion.sql
 \ir 10_tablas/15_inversiones/version_condiciones.sql
@@ -480,6 +535,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/17_conversaciones/nota_ticket.sql
 \ir 10_tablas/17_conversaciones/evento_ticket.sql
 \ir 10_tablas/17_conversaciones/adjunto_ticket.sql
+\ir 10_tablas/17_conversaciones/encuesta_ticket.sql
+\ir 10_tablas/17_conversaciones/respuesta_guardada.sql
+\ir 10_tablas/17_conversaciones/version_respuesta_guardada.sql
+\ir 10_tablas/17_conversaciones/reclamo_entrega.sql
 \ir 10_tablas/17_conversaciones/operador_soporte.sql
 
 -- 2b) Infraestructura de mensajería por esquema (ADR-027)

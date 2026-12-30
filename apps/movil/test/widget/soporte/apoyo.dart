@@ -4,14 +4,17 @@ import 'dart:typed_data';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/dominio/puertos/camara.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/camara_identidad.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mis_reclamos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_reclamo.dart';
 import 'package:aportaya_movil/pantallas/soporte/rutas.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/api_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/avisos_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/fallo_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/proveedores.dart';
+import 'package:aportaya_movil/pantallas/soporte/tickets/reclamo_de_entrega.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/ticket.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -24,10 +27,9 @@ import '../../comun.dart';
 
 const idTicket = '00000000-0000-4000-8000-0000000000a1';
 const idMovimiento = '00000000-0000-4000-8000-0000000000c1';
-const sinRed = FalloDeSoporte(
-  'Sin conexión. Probá de nuevo.',
-  sinConexion: true,
-);
+
+/// Lo que la app dice de verdad sin señal: el doble no inventa otro texto.
+final sinRed = FalloDeSoporte(ErrorDeRed().mensaje, sinConexion: true);
 
 Ticket ticketDePrueba({
   String id = idTicket,
@@ -36,6 +38,9 @@ Ticket ticketDePrueba({
   int noLeidos = 0,
   int ultima = 1,
   String? referencia,
+  ReclamoDeEntrega? reclamo,
+  int? puntaje,
+  bool sePuedeCalificar = false,
 }) => Ticket(
   id: id,
   codigo: 'SOP-ABCD2345',
@@ -46,6 +51,23 @@ Ticket ticketDePrueba({
   noLeidos: noLeidos,
   ultimoMovimientoEn: '2026-12-21T13:00:00Z',
   referenciaTipo: referencia,
+  reclamo: reclamo,
+  puntaje: puntaje,
+  sePuedeCalificar: sePuedeCalificar,
+);
+
+ReclamoDeEntrega reclamoDeEntrega({
+  String estado = 'ESPERANDO_CLIENTE',
+  String? resolucion,
+}) => ReclamoDeEntrega(
+  motivo:
+      'Le entregué el pedido en la puerta de su casa y no me mostró el código.',
+  monto: '150.00',
+  moneda: 'BOB',
+  estado: estado,
+  // 03:59:59 UTC es el último segundo del día anterior en La Paz.
+  venceRespuestaEn: '2026-12-29T03:59:59Z',
+  resolucion: resolucion,
 );
 
 MensajeDeTicket mensajeDePrueba(
@@ -203,6 +225,15 @@ class ApiFalsa implements ApiDeSoporte {
   }
 
   @override
+  Future<Ticket> calificar(String id, int puntaje, {String? comentario}) async {
+    await _paso('calificar $puntaje ${comentario ?? '-'}');
+    return ticket = ticketDePrueba(
+      estado: EstadoDeTicket.cerrado,
+      puntaje: puntaje,
+    );
+  }
+
+  @override
   Future<String> emitirBoleto() async => 'boleto';
 }
 
@@ -248,6 +279,10 @@ Widget montarSoporte(
         GoRoute(
           path: '/pasanaku/reclamos/nuevo',
           builder: (_, _) => const PantallaReclamo(),
+        ),
+        GoRoute(
+          path: '/pasanaku/reclamos',
+          builder: (_, _) => const PantallaMisReclamos(),
         ),
       ],
     ),

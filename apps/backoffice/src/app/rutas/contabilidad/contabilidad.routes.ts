@@ -74,6 +74,20 @@ export const rutasContabilidad: Routes = [
     canMatch: [leeElLibro],
   },
   {
+    // CU-14 · CU-19: lo pedido, lo hecho y lo rechazado. Autorizar está en `/operacion/por-autorizar`.
+    path: 'devoluciones',
+    loadComponent: () => import('./devoluciones/pantalla-de-devoluciones').then((m) => m.PantallaDeDevoluciones),
+    title: 'Devoluciones · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    // CU-245: mirarlas, con el libro o con TESORERIA_OPERAR; registrar y autorizar, solo con el segundo.
+    path: 'restituciones',
+    loadComponent: () => import('./restituciones/pantalla-de-restituciones').then((m) => m.PantallaDeRestituciones),
+    title: 'Restituciones · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',
@@ -83,13 +97,20 @@ export const rutasContabilidad: Routes = [
     path: 'compras',
     loadComponent: () => import('./compras/pantalla-de-compras').then((m) => m.PantallaDeCompras),
     title: 'Compras y cuentas por pagar · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')],
   },
   {
     path: 'cobros',
     loadComponent: () => import('./cobros/pantalla-de-cobros').then((m) => m.PantallaDeCobros),
     title: 'Cuentas por cobrar · AportaYa',
     canMatch: [requierePermiso('CONTABILIDAD_ERP_COBRAR')],
+  },
+  {
+    // CU-230: la lee quien lee el libro (`AUDITORIA_LEER`) o el rol CONTABILIDAD, lo mismo que exige `nucleo-financiero`.
+    path: 'diferencias',
+    loadComponent: () => import('./diferencias/pantalla-de-diferencias').then((m) => m.PantallaDeDiferencias),
+    title: 'Diferencias del libro · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
     path: 'activos/:periodoVigenteId',

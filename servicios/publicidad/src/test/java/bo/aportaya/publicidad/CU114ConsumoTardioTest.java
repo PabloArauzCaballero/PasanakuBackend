@@ -181,7 +181,7 @@ class CU114ConsumoTardioTest extends EscenarioDeLiquidacion {
 
         var metricas = new SimpleMeterRegistry();
         comoServicio(() -> {
-            new ControlDiarioDeLiquidaciones(consulta, metricas).correr();
+            new ControlDiarioDeLiquidaciones(consulta, metricas, 24).correr();
             return null;
         });
         for (String hallazgo : List.of(

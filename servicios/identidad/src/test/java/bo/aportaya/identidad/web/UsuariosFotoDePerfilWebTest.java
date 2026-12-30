@@ -42,7 +42,10 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class UsuariosFotoDePerfilWebTest {
 
     private static final String RUTA = "/usuarios/yo/foto-de-perfil";
@@ -52,6 +55,9 @@ class UsuariosFotoDePerfilWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
 
     @MockitoBean
     private CU07FotoDePerfil fotoDePerfil;

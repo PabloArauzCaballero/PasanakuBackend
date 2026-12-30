@@ -49,6 +49,7 @@
 #   AP-CU95-04  PRIORIDAD_DUPLICADA    · aca: disparador no admitido
 #   AP-CU95-05  SIMULACION_REQUERIDA   · aca: regla sin condicion escrita
 #   AP-CU95-06  ORGANIZADOR_SUSPENDIDO · aca: prioridad ya ocupada entre las activas
+#   AP-CU95-07  MISMA_PERSONA          · quien definio la regla no la enciende, o no consta quien la definio (R-ORG-09)
 #
 # CU-96 · Programar y ejecutar una tarea automatizada
 #   AP-CU96-01  TAREA_DUPLICADA        · la tarea no existe
@@ -215,7 +216,8 @@ paths:
       description: >-
         Se revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el
         mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la
-        base devuelva las filas.
+        base devuelva las filas. La enciende otra persona que quien la definio (R-ORG-09): si es
+        la misma, 422 AP-CU95-07 y la regla sigue apagada.
       parameters:
         - name: reglaId
           in: path

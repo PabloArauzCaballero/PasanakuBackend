@@ -42,7 +42,9 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
                         new FeriadosRepositorio(),
                         new CalendarioDeObligacionesRepositorio(),
                         new ObligacionRepositorio(),
-                        new Outbox("aportes")),
+                        new Outbox("aportes"),
+                        new bo.aportaya.aportes.infraestructura.AuditoriaRepositorio(),
+                        bo.aportaya.plataforma.dominio.Reloj.delSistema()),
                 new java.math.BigDecimal("100.00"));
     }
 

@@ -15,6 +15,9 @@
     "pagoId": "uuid del pago de aportes que esa transaccion aplico",
     "grupoId": "uuid del grupo que termino"
   },
+  "camposOpcionales": {
+    "motivo": "APORTE_EN_RESTITUCION si la cuota no vuelve con el reparto porque su devolucion quedo pendiente (CU-245); ausente en los demas casos"
+  },
   "consumidorExige": [
     "pagoId"
   ],

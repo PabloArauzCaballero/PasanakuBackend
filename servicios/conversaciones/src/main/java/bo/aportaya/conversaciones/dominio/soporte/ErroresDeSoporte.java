@@ -69,6 +69,16 @@ public final class ErroresDeSoporte {
         return new ErrorDeNegocio(CodigoError.de(160, 8), "Ese identificador ya se uso en otro ticket.");
     }
 
+    public static Conflicto yaCalificado() {
+        return new Conflicto(CodigoError.de(160, 10), "Ya calificaste esta atencion.");
+    }
+
+    public static Conflicto noCalificable() {
+        return new Conflicto(
+                CodigoError.de(160, 11),
+                "Vas a poder calificar la atencion cuando te contesten y el ticket se cierre.");
+    }
+
     public static Conflicto yaTomado() {
         return new Conflicto(CodigoError.de(161, 1), "Otro operador ya tomo este ticket.");
     }
@@ -80,6 +90,57 @@ public final class ErroresDeSoporte {
 
     public static Conflicto transicionNoAdmitida() {
         return new Conflicto(CodigoError.de(161, 3), "El estado actual del ticket no admite ese cambio.");
+    }
+
+    public static Conflicto clienteEnPlazo() {
+        return new Conflicto(
+                CodigoError.de(162, 1),
+                "El cliente todavia esta a tiempo de contestar. Espera su respuesta o su plazo.");
+    }
+
+    public static Conflicto reclamoTerminado() {
+        return new Conflicto(CodigoError.de(162, 2), "Este reclamo de entrega ya termino.");
+    }
+
+    public static Conflicto resuelveUnaParte() {
+        return new Conflicto(CodigoError.de(162, 3), "Sos parte de ese negocio: lo tiene que resolver otra persona.");
+    }
+
+    public static Conflicto reclamoSinResolver() {
+        return new Conflicto(CodigoError.de(162, 4), "Este ticket tiene un reclamo de entrega sin resolver.");
+    }
+
+    public static Conflicto propuestaPendiente() {
+        return new Conflicto(
+                CodigoError.de(162, 5), "Ya hay una resolucion propuesta: falta que otra persona la confirme.");
+    }
+
+    public static Conflicto sinEsaPropuesta() {
+        return new Conflicto(CodigoError.de(162, 6), "Esa propuesta ya no esta pendiente. Volve a mirar el ticket.");
+    }
+
+    public static Conflicto confirmaOtraPersona() {
+        return new Conflicto(CodigoError.de(162, 7), "La propusiste vos: la tiene que confirmar otra persona.");
+    }
+
+    /** Falta la evidencia o no sirve para esta persona, este reclamo y este importe. */
+    public static ErrorDeNegocio sinSegundoFactor() {
+        return new ErrorDeNegocio(
+                CodigoError.de(162, 10), "Confirma con tu segundo factor para autorizar este movimiento.");
+    }
+
+    public static Conflicto tituloRepetido() {
+        return new Conflicto(CodigoError.de(161, 5), "Ya hay una respuesta guardada con ese titulo.");
+    }
+
+    public static Conflicto respuestaCambiada() {
+        return new Conflicto(
+                CodigoError.de(161, 6), "Otra persona cambio o archivo esta respuesta mientras la editabas.");
+    }
+
+    public static Conflicto demasiadasRespuestas() {
+        return new Conflicto(
+                CodigoError.de(161, 7), "Ya no entran mas respuestas guardadas. Archiva las que no se usen.");
     }
 
     public static ErrorDeNegocio operadorNoDisponible() {

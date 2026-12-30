@@ -5,6 +5,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -116,8 +117,8 @@ public class CU12TransferirSaldo {
                 throw new ErrorDeNegocio(
                         CodigoError.de(12, 3), "La billetera de destino esta " + destino.estado() + ".");
             }
-            if (!origen.operativa()) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 3), "La billetera de origen esta " + origen.estado() + ".");
+            if (!SalidaDeDinero.puedeSacar(origen)) {
+                throw new ErrorDeNegocio(CodigoError.de(12, 3), SalidaDeDinero.NO_DISPONIBLE);
             }
 
             // AP-CU12-05: la politica de la cuenta manda.
@@ -139,7 +140,8 @@ public class CU12TransferirSaldo {
             // El asiento PRIMERO: la transaccion nace enlazada, y por ese enlace CU-14 escribe despues el
             // contra-asiento.
             UUID transaccionId = UUID.randomUUID();
-            UUID asientoId = Datos.comoSistema(dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto(), ctx));
+            UUID asientoId = Datos.comoSistema(
+                    dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto(), origen.id(), destino.id(), ctx));
             libro.registrarVinculada(
                     dsl,
                     transaccionId,

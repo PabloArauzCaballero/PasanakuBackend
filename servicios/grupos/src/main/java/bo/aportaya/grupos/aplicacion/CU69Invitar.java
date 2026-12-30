@@ -2,6 +2,7 @@ package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.dominio.InvitacionAdmisible;
 import bo.aportaya.grupos.dominio.InvitacionRegistrada;
+import bo.aportaya.grupos.dominio.InvitacionVigente;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitacion;
 import bo.aportaya.grupos.infraestructura.InvitacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -16,6 +17,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -242,6 +244,14 @@ public class CU69Invitar {
             exigirQueAdministre(dsl, grupoId, ctx);
             return null;
         });
+    }
+
+    /** Las invitaciones vivas que quien pregunta puede anular: las suyas, y solo si administra ese grupo. */
+    @Transactional(readOnly = true)
+    public List<InvitacionVigente> pendientes(UUID grupoId, int limite, ContextoSesion ctx) {
+        comprobarAdministrador(grupoId, ctx);
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> invitaciones.vigentesDe(dsl, grupoId, ctx.usuarioId(), ahora, limite));
     }
 
     private void exigirQueAdministre(org.jooq.DSLContext dsl, UUID grupoId, ContextoSesion ctx) {

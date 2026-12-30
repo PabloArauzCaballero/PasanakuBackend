@@ -65,7 +65,7 @@ class CupoDeSociosRepositorioTest extends BaseDeAccesoDeOperador {
     private void losDemasSiguen() {
         assertThat(elCupo().paraConfirmarDinero(persona()).hay()).as("dinero").isTrue();
         assertThat(recuperar(persona())).as("recuperar la clave").isTrue();
-        assertThat(elCupo().paraIngresar(persona()).hay()).as("ingreso").isTrue();
+        assertThat(elCupo().paraIngresar(persona(), null).hay()).as("ingreso").isTrue();
     }
 
     @Test
@@ -82,7 +82,7 @@ class CupoDeSociosRepositorioTest extends BaseDeAccesoDeOperador {
                 .isEqualTo(Motivo.PARTE);
         losDemasSiguen();
         UUID operador = operadorSinAutenticador(TelefonosDePrueba.unico());
-        assertThat(elCupo().paraIngresar(operador).hay()).as("personal").isTrue();
+        assertThat(elCupo().paraIngresar(operador, null).hay()).as("personal").isTrue();
         assertThat(elCupo().paraInvitar(operador).hay())
                 .as("invitacion del personal")
                 .isTrue();
@@ -148,7 +148,7 @@ class CupoDeSociosRepositorioTest extends BaseDeAccesoDeOperador {
         assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo WHERE parte = 'DINERO'"))
                 .isEqualTo(EL_REAL.de(Parte.DINERO));
         assertThat(recuperar(persona())).isTrue();
-        assertThat(elCupo().paraIngresar(persona()).hay()).isTrue();
+        assertThat(elCupo().paraIngresar(persona(), null).hay()).isTrue();
     }
 
     @Test
@@ -160,14 +160,14 @@ class CupoDeSociosRepositorioTest extends BaseDeAccesoDeOperador {
             elCupo().paraInvitarDeSocio(cadaDiez(n), UUID.randomUUID());
             elCupo().paraInvitar(cadaDiez(n));
             recuperar(cadaDiez(n));
-            elCupo().paraIngresar(cadaDiez(n));
+            elCupo().paraIngresar(cadaDiez(n), null);
         }
         for (int i = 0; i < 30; i++) {
             UUID otra = persona();
             elCupo().paraInvitar(otra);
             elCupo().paraInvitarDeSocio(otra, UUID.randomUUID());
             recuperar(otra);
-            elCupo().paraIngresar(otra);
+            elCupo().paraIngresar(otra, null);
         }
         UUID nadie = persona();
         assertThat(elCupo().paraInvitar(nadie).hay()).as("personal").isFalse();
@@ -175,7 +175,7 @@ class CupoDeSociosRepositorioTest extends BaseDeAccesoDeOperador {
                 .as("negocios")
                 .isFalse();
         assertThat(recuperar(nadie)).as("recuperar").isFalse();
-        assertThat(elCupo().paraIngresar(nadie).hay()).as("ingreso").isFalse();
+        assertThat(elCupo().paraIngresar(nadie, null).hay()).as("ingreso").isFalse();
 
         int salieron = 0;
         for (int i = 0; i < 25; i++) {

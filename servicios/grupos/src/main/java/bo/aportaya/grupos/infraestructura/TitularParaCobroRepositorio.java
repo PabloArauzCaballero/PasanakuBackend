@@ -12,7 +12,7 @@ public final class TitularParaCobroRepositorio {
     private TitularParaCobroRepositorio() {}
 
     /**
-     * Vacio si no existe, si el periodo es de otro grupo o si la persona ya no participa. El periodo sigue la regla de
+     * Vacio si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa. El periodo sigue la regla de
      * {@link ConsultasRepositorio#periodoAdmitePago}: solo el CANCELADO no admite el pago. Ademas, un grupo CANCELADO no se cobra solo
      * aunque su periodo haya quedado abierto; a mano sigue igual.
      */
@@ -27,7 +27,7 @@ public final class TitularParaCobroRepositorio {
                         """,
                         participanteId,
                         periodoId,
-                        EstadoDeParticipante.VINCULADOS.stream().map(Enum::name).toArray(String[]::new))
+                        EstadoDeParticipante.COBRABLES.stream().map(Enum::name).toArray(String[]::new))
                 .map(f -> new TitularParaCobro(
                         f.get("usuario_id", UUID.class),
                         f.get("abierto", Boolean.class),

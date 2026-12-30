@@ -509,6 +509,14 @@ package "Gobernanza del Grupo" {
     --
     + esValido(): Boolean
   }
+
+  class FrenoAcuerdo {
+    - id: UUID
+    - acuerdoId: UUID
+    - motivo: String
+    - frenadoPor: UUID
+    - frenadoEn: DateTime
+  }
 }
 
 ' ---------- Relaciones ----------
@@ -1028,6 +1036,15 @@ entity "voto_participante" as voto {
   emitido_en : TIMESTAMPTZ
 }
 
+entity "freno_acuerdo" as frenoac {
+  * id : UUID <<PK>>
+  --
+  # acuerdo_id : UUID <<FK, UQ>>
+  motivo : VARCHAR(500)
+  frenado_por : UUID
+  frenado_en : TIMESTAMPTZ
+}
+
 grupo ||--|| cfg : "configura"
 grupo ||--o{ regl : "rige por"
 grupo ||--o{ histgr : "transiciona"
@@ -1050,6 +1067,7 @@ periodo ||--o{ turno : "define"
 cupo ||--o{ turno : "cobra en"
 grupo ||--o{ caltur : "congela la calificacion al iniciar"
 acuerdo ||--o{ voto : "recibe"
+acuerdo ||--o| frenoac : "se frena con"
 propu ||--o{ propost : ""
 postul ||--o{ propost : ""
 criterio ||--o{ propu : "puntua"

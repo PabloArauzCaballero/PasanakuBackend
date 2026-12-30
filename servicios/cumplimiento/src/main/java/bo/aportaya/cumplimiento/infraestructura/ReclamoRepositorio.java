@@ -38,6 +38,7 @@ public class ReclamoRepositorio {
                         DSL.field("estado", String.class),
                         DSL.field("resultado", String.class),
                         DSL.field("monto_reclamado", BigDecimal.class),
+                        DSL.field("moneda", String.class),
                         DSL.field("fecha_ingreso", OffsetDateTime.class),
                         DSL.field("plazo_respuesta", OffsetDateTime.class),
                         DSL.field("plazo_prorrogado_hasta", OffsetDateTime.class),
@@ -50,6 +51,7 @@ public class ReclamoRepositorio {
                         f.get("estado", String.class),
                         f.get("resultado", String.class),
                         f.get("monto_reclamado", BigDecimal.class),
+                        f.get("moneda", String.class),
                         f.get("fecha_ingreso", OffsetDateTime.class),
                         f.get("plazo_respuesta", OffsetDateTime.class),
                         f.get("plazo_prorrogado_hasta", OffsetDateTime.class),
@@ -86,6 +88,8 @@ public class ReclamoRepositorio {
      * <p>{@code devolucionId} no es opcional cuando el resultado es FAVORABLE y habia
      * monto: {@code ck_reclamo_reparacion} lo rechaza (R-CON-04). Darle la razon a
      * alguien y no devolverle la plata es darsela de mentira.
+     *
+     * <p>Nadie cierra su propio reclamo: la condicion va en la escritura.
      */
     public boolean cerrar(
             DSLContext dsl,
@@ -105,7 +109,8 @@ public class ReclamoRepositorio {
                         .set(DSL.field("fecha_respuesta", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class)
                                 .eq(reclamoId)
-                                .and(DSL.field("estado", String.class).ne("CERRADO")))
+                                .and(DSL.field("estado", String.class).ne("CERRADO"))
+                                .and(DSL.field("usuario_id", UUID.class).ne(responsableId)))
                         .execute()
                 == 1;
     }
@@ -142,7 +147,12 @@ public class ReclamoRepositorio {
     }
 
     public boolean resolverInstancia(
-            DSLContext dsl, UUID instanciaId, String resolucion, BigDecimal montoResarcido, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID instanciaId,
+            UUID quienResuelve,
+            String resolucion,
+            BigDecimal montoResarcido,
+            OffsetDateTime ahora) {
 
         return dsl.update(DSL.table(DSL.name("cumplimiento", "instancia_reclamo")))
                         .set(DSL.field("estado", String.class), "RESUELTA")
@@ -151,9 +161,20 @@ public class ReclamoRepositorio {
                         .set(DSL.field("fecha_resolucion", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class)
                                 .eq(instanciaId)
-                                .and(DSL.field("estado", String.class).in("PRESENTADA", "EN_TRAMITE")))
+                                .and(DSL.field("estado", String.class).in("PRESENTADA", "EN_TRAMITE"))
+                                .and(DSL.condition(
+                                        "NOT EXISTS (SELECT 1 FROM cumplimiento.reclamo_cliente r"
+                                                + " WHERE r.id = instancia_reclamo.reclamo_id AND r.usuario_id = ?)",
+                                        quienResuelve)))
                         .execute()
                 == 1;
+    }
+
+    /** Si la instancia es de un reclamo de esa persona: solo para explicar el rechazo. */
+    public boolean instanciaDeSuPropioReclamo(DSLContext dsl, UUID instanciaId, UUID persona) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from("cumplimiento.instancia_reclamo i JOIN cumplimiento.reclamo_cliente r ON r.id = i.reclamo_id")
+                .where(DSL.condition("i.id = ? AND r.usuario_id = ?", instanciaId, persona)));
     }
 
     /** Reclamos cuyo plazo vencio sin respuesta: lo que el control diario escala. */
@@ -164,6 +185,7 @@ public class ReclamoRepositorio {
                         DSL.field("estado", String.class),
                         DSL.field("resultado", String.class),
                         DSL.field("monto_reclamado", BigDecimal.class),
+                        DSL.field("moneda", String.class),
                         DSL.field("fecha_ingreso", OffsetDateTime.class),
                         DSL.field("plazo_respuesta", OffsetDateTime.class),
                         DSL.field("plazo_prorrogado_hasta", OffsetDateTime.class),
@@ -181,6 +203,7 @@ public class ReclamoRepositorio {
                         f.get("estado", String.class),
                         f.get("resultado", String.class),
                         f.get("monto_reclamado", BigDecimal.class),
+                        f.get("moneda", String.class),
                         f.get("fecha_ingreso", OffsetDateTime.class),
                         f.get("plazo_respuesta", OffsetDateTime.class),
                         f.get("plazo_prorrogado_hasta", OffsetDateTime.class),
@@ -242,6 +265,7 @@ public class ReclamoRepositorio {
             String estado,
             String resultado,
             BigDecimal montoReclamado,
+            String moneda,
             OffsetDateTime fechaIngreso,
             OffsetDateTime plazoRespuesta,
             OffsetDateTime plazoProrrogadoHasta,

@@ -218,7 +218,7 @@ public class CU04Autenticar {
         }
         if (superAdmin) {
             var rechazo = new TripleFactorSuperAdmin(desafio, correos)
-                    .verificar(dsl, usuario, entrada, enrolado, dispositivo.confiable());
+                    .verificar(dsl, usuario, entrada, enrolado, dispositivo.confiable(), ahora);
             if (rechazo.isPresent()) {
                 return cierre.cerrarContando(dsl, intentoId, usuario, entrada, politica, ahora, rechazo.get());
             }
@@ -252,19 +252,10 @@ public class CU04Autenticar {
             }
         } else if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
-                factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null)));
-                if (desafio.entregaPorCorreoConfirmada(usuario)) {
-                    return cierre.cerrar(
-                            dsl,
-                            intentoId,
-                            "FACTOR_REQUERIDO",
-                            ResultadoDeAutenticacion.factorEnviadoPorCorreo(dispositivo.confiable()));
-                }
-                return cierre.cerrar(
-                        dsl,
-                        intentoId,
-                        "FACTOR_REQUERIDO",
-                        ResultadoDeAutenticacion.faltaSegundoFactor(dispositivo.confiable()));
+                var emision = factor.map(
+                        t -> desafio.emitirParaIngresar(usuario, t, correoDeAcceso.orElse(null), entrada.ip()));
+                var respuesta = CierreDeIntento.trasPedirElCodigo(emision, dispositivo.confiable(), ahora);
+                return cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", respuesta);
             }
             String valor = entrada.factorPresentado().get();
             boolean valido = (perfil.esOperador() || !estadoDelFreno.sinMasCodigos())

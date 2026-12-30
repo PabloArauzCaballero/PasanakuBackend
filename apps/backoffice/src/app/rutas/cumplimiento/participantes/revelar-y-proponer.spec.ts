@@ -1,6 +1,6 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Sesion } from '../../../nucleo/sesion';
 import { estabilizar, pulsar, texto } from '../../sistemas/compartido/pruebas.apoyo';
 import {
@@ -11,6 +11,8 @@ import {
 import { configurarPruebas, GW, USUARIO, dialogo, escribir } from './acciones.pruebas';
 import { ProponerMedida } from './proponer-medida';
 import { RevelarDato } from './revelar-dato';
+
+const HECHOS = 'El 3 de noviembre hubo ingresos desde un equipo que no habías usado antes.';
 
 describe('CU-134 · revelar un dato y proponer una medida', () => {
   let http: HttpTestingController;
@@ -39,9 +41,23 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
       justificacion: 'Ticket SOP-0001 de prueba',
       evidenciaMfa: EVIDENCIA_DE_PRUEBA,
     });
-    req.flush({ campo: 'TELEFONO', valor: '+59170000001' });
-    await estabilizar(f);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    req.flush({
+      campo: 'TELEFONO',
+      valor: '+59170000001',
+      venceEn: '2026-12-27T14:15:00Z',
+      vigenciaSegundos: 900,
+    });
+    TestBed.tick();
     expect(texto(el.querySelector('ap-alerta'))).toContain('+59170000001');
+    vi.advanceTimersByTime(899_000);
+    TestBed.tick();
+    expect(el.textContent).toContain('+59170000001');
+    vi.advanceTimersByTime(1_000);
+    TestBed.tick();
+    vi.useRealTimers();
+    expect(el.textContent).not.toContain('+59170000001');
+    expect(el.textContent).toContain('La revelación venció');
   });
 
   it('revelar: sin DATOS_SENSIBLES_LEER no hay botón', async () => {
@@ -67,6 +83,9 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
     radio.click();
     escribir(d, 'Motivo', 'Movimientos inusuales confirmados por el equipo de riesgo.');
     escribir(d, 'Evidencia', 'Ticket RIE-0001 sintético');
+    d.querySelector<HTMLInputElement>('input[type="radio"][value="NINGUNA"]')!.click();
+    await estabilizar(f);
+    escribir(d, 'Hechos para la persona', HECHOS);
     await estabilizar(f);
     pulsar(d, 'Proponer');
     const req = http.expectOne(`${GW}/identidad/participantes/${USUARIO}/medidas`);
@@ -76,6 +95,7 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
       cautelar: false,
       motivo: 'Movimientos inusuales confirmados por el equipo de riesgo.',
       evidencias: [{ descripcion: 'Ticket RIE-0001 sintético' }],
+      hechosParaLaPersona: { relacionConCumplimiento: 'NINGUNA', texto: HECHOS },
     });
     expect(req.request.headers.has('Idempotency-Key')).toBe(true);
     req.flush(

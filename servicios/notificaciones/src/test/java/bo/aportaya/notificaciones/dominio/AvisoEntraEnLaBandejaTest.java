@@ -34,7 +34,7 @@ class AvisoEntraEnLaBandejaTest {
         for (String importe : new String[] {"monto", "saldo", "deuda", "monto_mora", "monto_cuota"}) {
             MAS_LARGO.put(importe, IMPORTE);
         }
-        for (String fecha : new String[] {"fecha", "fecha_hora", "fecha_limite"}) {
+        for (String fecha : new String[] {"fecha", "fecha_hora", "fecha_limite", "desde"}) {
             MAS_LARGO.put(fecha, DIA_Y_HORA);
         }
         for (String dia :
@@ -46,13 +46,21 @@ class AvisoEntraEnLaBandejaTest {
         }
         MAS_LARGO.put("turno", "11, 12 y 13");
         MAS_LARGO.put("grupo", "g".repeat(120)); // grupo.nombre VARCHAR(120)
+        MAS_LARGO.put("que", "terminar el grupo antes de tiempo"); // LecturaDelGrupo.votacionFrenada
         MAS_LARGO.put("codigo", "c".repeat(20)); // registro_incumplimiento.codigo_expediente VARCHAR(20)
         MAS_LARGO.put("comprobante", "u".repeat(36));
+        MAS_LARGO.put("vigencia", "hasta el " + DIA_Y_HORA); // LecturaDeResoluciones.restringida, el mas largo
         // LecturaDeExpedientes.asunto, el mas largo de sus casos.
         MAS_LARGO.put("asunto", "un hecho en tu pasanaku que tenemos que revisar, por " + IMPORTE);
         MAS_LARGO.put("respuesta", "r".repeat(150)); // LecturaDeCompras: una frase fija por resultado
         MAS_LARGO.put("cuenta", "****" + "9".repeat(8));
         MAS_LARGO.put("que_corregir", "q".repeat(80)); // LecturaDeRechazos.queCorregir, una frase fija por motivo
+        // LecturaDeAfectados: todos los tipos juntos y las frases mas largas.
+        MAS_LARGO.put(
+                "datos",
+                "nombre, contacto, documento, fotos de verificación, cuenta bancaria, movimientos y contraseña");
+        MAS_LARGO.put("desde", "no sabemos desde cuándo");
+        MAS_LARGO.put("que_hacer", "Desconfiá de quien te llame o escriba pidiendo códigos o claves.");
         for (String texto : new String[] {
             "ciudad",
             "concepto",

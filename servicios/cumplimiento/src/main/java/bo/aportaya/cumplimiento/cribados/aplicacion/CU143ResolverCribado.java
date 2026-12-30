@@ -1,8 +1,10 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio.Causa;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -45,14 +47,24 @@ public class CU143ResolverCribado {
     private final CribadosRepositorio cribados;
     private final BitacoraDeCribados bitacora;
     private final Outbox outbox;
+    private final FrenoDeSalidas freno;
+    private final CU03DeclararPep pep;
     private final Reloj reloj;
 
     public CU143ResolverCribado(
-            Datos datos, CribadosRepositorio cribados, BitacoraDeCribados bitacora, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            CribadosRepositorio cribados,
+            BitacoraDeCribados bitacora,
+            Outbox outbox,
+            FrenoDeSalidas freno,
+            CU03DeclararPep pep,
+            Reloj reloj) {
         this.datos = datos;
         this.cribados = cribados;
         this.bitacora = bitacora;
         this.outbox = outbox;
+        this.freno = freno;
+        this.pep = pep;
         this.reloj = reloj;
     }
 
@@ -65,9 +77,20 @@ public class CU143ResolverCribado {
         }
     }
 
+    /** 409 si ya se resolvio o si nunca tuvo una coincidencia. */
+    static void exigirPendiente(FichaDeCribado f) {
+        if (RESUELTOS.contains(f.resultado())) {
+            throw new Conflicto(YA_RESUELTO, "Esa coincidencia ya fue resuelta: se resuelve una sola vez.");
+        }
+        if (!"COINCIDENCIA_POTENCIAL".equals(f.resultado())) {
+            throw new Conflicto(NADA_QUE_RESOLVER, "Ese cribado no tiene coincidencias que resolver.");
+        }
+    }
+
     /** @return vacio si el cribado no existe (404) */
     @Transactional
-    public Optional<FichaDeCribado> ejecutar(UUID cribadoId, String decision, String fundamento, ContextoSesion ctx) {
+    public Optional<FichaDeCribado> ejecutar(
+            UUID cribadoId, String decision, String fundamento, String evidencia, ContextoSesion ctx) {
         if (!DECISIONES.contains(decision)) {
             throw new IllegalArgumentException("decision fuera del contrato");
         }
@@ -77,7 +100,7 @@ public class CU143ResolverCribado {
             if (actual.isEmpty()) {
                 return Optional.<FichaDeCribado>empty();
             }
-            if (!cribados.resolver(dsl, cribadoId, decision, ctx.usuarioId(), ahora)) {
+            if (!cribados.resolver(dsl, cribadoId, decision, fundamento, ctx.usuarioId(), ahora)) {
                 FichaDeCribado ahoraEsta = cribados.porId(dsl, cribadoId).orElseThrow();
                 if (RESUELTOS.contains(ahoraEsta.resultado())) {
                     boolean mismoPedido = decision.equals(ahoraEsta.resultado())
@@ -87,23 +110,36 @@ public class CU143ResolverCribado {
                     if (mismoPedido) {
                         return Optional.of(ahoraEsta);
                     }
-                    throw new Conflicto(YA_RESUELTO, "Esa coincidencia ya fue resuelta: se resuelve una sola vez.");
                 }
-                throw new Conflicto(NADA_QUE_RESOLVER, "Ese cribado no tiene coincidencias que resolver.");
+                exigirPendiente(ahoraEsta);
             }
             FichaDeCribado resuelto = cribados.porId(dsl, cribadoId).orElseThrow();
-            bitacora.resolucion(dsl, cribadoId, decision, fundamento, ctx, ahora);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.cribado_resuelto",
-                            "cribado_contraparte",
-                            cribadoId,
-                            Map.of(
-                                    "cribadoId", cribadoId.toString(),
-                                    "referenciaId", resuelto.referenciaId().toString(),
-                                    "resultado", resuelto.resultado()),
-                            BitacoraDeCribados.correlacion(ctx)));
+            bitacora.resolucion(dsl, cribadoId, decision, fundamento, evidencia, ctx, ahora);
+            if ("PERSONA_JURIDICA".equals(resuelto.tipo())) {
+                // Solo publicidad lo escucha, y solo por sus socios.
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "cumplimiento.cribado_resuelto",
+                                "cribado_contraparte",
+                                cribadoId,
+                                Map.of(
+                                        "cribadoId", cribadoId.toString(),
+                                        "referenciaId", resuelto.referenciaId().toString(),
+                                        "resultado", resuelto.resultado(),
+                                        "resueltoPor", ctx.usuarioId().toString()),
+                                BitacoraDeCribados.correlacion(ctx)));
+            }
+            if ("PERSONA_NATURAL".equals(resuelto.tipo()) && "CONFIRMADA".equals(decision)) {
+                // Confirmada, no saca dinero aunque la coincidencia no fuera fuerte, y se abre la investigacion.
+                freno.poner(
+                        dsl,
+                        resuelto.referenciaId(),
+                        Causa.COINCIDENCIA,
+                        cribadoId,
+                        BitacoraDeCribados.correlacion(ctx));
+                pep.alConfirmarseCoincidencia(resuelto.referenciaId(), cribadoId, "el cribado " + cribadoId, ctx);
+            }
             return Optional.of(resuelto);
         });
     }

@@ -42,6 +42,7 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
     }
 
     private void reversar(UUID original) {
+        var pide = operador();
         var pedida = conRolReal(() -> reversoCU.solicitar(
                 new EntradaReverso(
                         UUID.randomUUID().toString(),
@@ -89,6 +90,13 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                             .as(nombre + " " + m.tipo())
                             .isEqualTo(SituacionContable.ASENTADA));
         });
+        // El reembolso se abre con su propio identificador, y no con el de la cuota que devolvio.
+        assertThat(de(ClaseDeOperacion.REEMBOLSO, reembolso.reembolsoId()))
+                .singleElement()
+                .satisfies(m -> {
+                    assertThat(m.transaccionId()).isEqualTo(reales.get("reembolso"));
+                    assertThat(m.situacion()).isEqualTo(SituacionContable.ASENTADA);
+                });
         assertThat(de(ClaseDeOperacion.ENTREGA, entregaId)).singleElement().satisfies(m -> assertThat(m.situacion())
                 .isEqualTo(SituacionContable.ASENTADA));
     }

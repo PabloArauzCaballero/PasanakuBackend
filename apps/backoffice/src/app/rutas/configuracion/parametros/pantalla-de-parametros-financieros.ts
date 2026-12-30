@@ -68,6 +68,7 @@ export class PantallaDeParametrosFinancieros implements OnInit {
   protected readonly operadores = crearNombresDeOperadores(textosConfiguracion.parametros)
   private readonly sesion = inject(Sesion)
   protected readonly puedeAdministrar = () => this.sesion.puede('TARIFARIO_ADMINISTRAR')
+  protected readonly puedeDecidir = () => this.sesion.puede('TARIFARIO_PARAMETRO_DECIDIR')
   private readonly ahora = signal(new Date())
   protected readonly bandeja = computed(() => repartirPropuestas(this.parametros(), this.sesion.sujeto()))
   protected readonly revision = crearRevisionDePropuestas({ ...textosCuatroOjos, aprobada: textosConfiguracion.parametros.aprobada }, () => this.sesion.sujeto(), (aviso, v) => {

@@ -163,10 +163,10 @@
 | H6.S1.M9 | La operación adjunta al ticket se confirma con su servicio dueño | si no contesta, se abre igual y el operador ve «sin verificar» | `*OperacionesDeLaPersona*`, `*CU160*`, `ng test` | HECHO |
 | H6.S1.M10 | Aviso de ticket por vencer (equipo) y «te respondieron» (persona) | un aviso por hecho, sin contenido | integración en `conversaciones` y `notificaciones` | HECHO |
 | H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | HECHO |
-| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`), con sus pruebas; el contrato es `publicidad.miembro_de_socio_actualizado` {socioId, usuarioId, rol, activo, version} | integración con Kafka y `svc_conversaciones`, cuando entre su PR | TODO |
+| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`), con sus pruebas; el contrato es `publicidad.miembro_de_socio_actualizado` {socioId, usuarioId, rol, activo, version} | integración con Kafka y `svc_conversaciones`, cuando entre su PR | HECHO (`bbc5a9872f`; `CU155AccesoQueSeQuitaKafkaTest` 3/3 y `CU155CambioSinAplicarKafkaTest` 6/6, Kafka real, 2026-12-27) |
 | H6.S1.M3 | Revocar corta el chat abierto | no le llega el mensaje siguiente y el socket cierra con 4403; el acceso devuelto recupera lo perdido | `*CU155RevocarMiembroEnVivoTest*` (acceso y réplica reales; la fila la escribe la fixtura en lugar de E7) | HECHO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
-| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | HECHO |
+| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | A MEDIAS (hecha en `89a323fefb`, en su rama; **no está** en la base de cierre de roles) |
 | H6.S1.M11 | Lectura adelantada de R3 y T2: rol real en la prueba de avisos, bandeja además del push, tope total al confirmar la operación, rutas de tickets en el inventario de capturas | quien no tiene push se entera igual; cuatro lecturas lentas no se suman | integración de `notificaciones`, `*OperacionesDeLaPersona*`, `inventario_test.dart` | HECHO |
 | H6.S1.M12 | Los avisos de soporte cruzan por Kafka entre los dos servicios | el evento real llega a la bandeja | recorrido con los dos servicios | HECHO |
 
@@ -198,7 +198,7 @@
 | H7.S2.M2 | App: el hilo explica el reclamo, el plazo y que no se puede cancelar | se ve y se puede contestar | `flutter test test/widget/soporte` | HECHO |
 | H7.S2.M3 | Capturas miradas | tres anchos, dos temas | guiones de capturas | HECHO |
 | H7.S2.M4 | Regresión y reporte | todo en verde | suites y gates | HECHO |
-| H7.S2.M5 | Conectar con `publicidad` y el núcleo reales | el caso completo, con el dinero | recorrido con los tres servicios, cuando existan los eventos de E3 y la congelación de E11 | TODO |
+| H7.S2.M5 | Conectar con `publicidad` y el núcleo reales | el caso completo, con el dinero | recorrido con los tres servicios, cuando existan los eventos de E3 y la congelación de E11 | TODO (2026-12-27: no corrió; `dev` 84c61c883 no tiene los eventos de E3 ni la congelación de E11) |
 | H7.S2.M6 | «¿No fuiste vos?» abre un ticket de seguridad con el tema elegido | ruta fija `/soporte/tickets/nuevo/seguridad` | `flutter test test/widget/soporte` | HECHO |
 
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |
@@ -217,7 +217,7 @@
 | H8.S1.M2 | `calificarMiTicket` | solo cerrado y contestado; repetir no cambia nada; ajeno 404 | `*CU160CalificarAtencionTest*` | HECHO |
 | H8.S1.M3 | `listarRespuestasGuardadas`, `guardarRespuesta`, `archivarRespuesta` | título único, versión y tope | `*CU161RespuestasGuardadasTest*` | HECHO |
 | H8.S1.M5 | Permiso propio para cambiarlas e historial de versiones | un agente recibe 403; cada cambio deja una fila y el reintento no | `*CU161RespuestasGuardadasTest*`, `*RespuestasWebTest*` | HECHO |
-| H8.S1.M6 | El permiso sembrado y asignado a una jefatura | con la semilla real, la jefatura entra y el agente no | recorrido con la semilla de E13 | TODO |
+| H8.S1.M6 | El permiso sembrado y asignado a una jefatura | con la semilla real, la jefatura entra y el agente no | recorrido con la semilla de E13 | HECHO (`8d68b9499f`; `RespuestasConLaSemillaWebTest`: con la semilla real la jefatura entra y el agente recibe 403) |
 | H8.S1.M4 | Matriz negativa por HTTP | 401 y 403 en cada operación | `*RespuestasWebTest*` | HECHO |
 
 ### H8.S2 — Pantallas
@@ -230,9 +230,28 @@
 | H8.S2.M3 | App: encuesta en el ticket cerrado | sin estrellas no manda; si falla, lo escrito sigue | `flutter test test/widget/soporte` | HECHO |
 | H8.S2.M4 | Capturas miradas | tres anchos, dos temas | guiones de capturas | HECHO |
 
+## H9 — El reclamo de entrega lo decide una persona y lo confirma otra (lote D, 2026-12-27)
+**CA:** Dado un reclamo abierto, cuando quien atiende propone a quién le corresponde el dinero, entonces no se publica nada hasta
+que otra persona, con un permiso que ya autoriza devoluciones, lo confirma; y nada dice «pagado» antes del pago.
+**DoD:** suites de `conversaciones` y `publicidad`, `ng test`, `flutter test` de soporte, aplicar el esquema dos veces.
+**Decidido por el dueño (lo transmite la orquestadora, 2026-12-27):** va antes de conectar `publicidad`. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Propuesta, confirmación y rechazo en `conversaciones`, con la precondición en la escritura y en la base | quien propone no confirma; un agente común recibe 403 | `*CU162*`, `*ReclamoDeEntregaWebTest*` | HECHO — `conversaciones`: 64 unitarias, 149 web, 280 de integración, 0 fallas |
+| H9.S1.M2 | Backoffice: propuesta pendiente, confirmar y rechazar; app y backoffice sin «se le paga» | se ve quién falta; ningún texto afirma un pago | `ng test`, `flutter test test/widget/soporte` | HECHO — `ng test` soporte 46/46; `flutter test test/widget/soporte` 79/79 |
+| H9.S1.M3 | `publicidad` abre el reclamo (congela en el núcleo y publica) | sin congelación no sale evento; repetir no abre otro | `*ReclamoDeEntrega*` de `publicidad` | HECHO — contra el doble del núcleo: `publicidad` 195 unitarias, 235 web, 601 de integración, 0 fallas |
+| H9.S1.M4 | `publicidad` consume la resolución una vez y la ejecuta en el núcleo | el mismo mensaje dos veces mueve una vez | `*ReclamoDeEntrega*` de `publicidad` | HECHO — misma corrida; `CU162ReclamoDeCompraTest` prueba la decisión duplicada y el núcleo caído |
+| H9.S1.M5 | Confirmar pide el segundo factor atado al reclamo y su importe | sin paso, o de otro reclamo u otro monto, se rechaza | `*SegundoFactorDeReclamo*`, `*CU162*`, `ng test` soporte | HECHO — `conversaciones`: 64 unitarias, 149 web, 280 de integración, 1 de memoria, 0 fallas |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | E3 cambia `conversaciones` a la vez | conflictos | archivos y tablas nuevas; en los compartidos, solo agregados |
 | Una nota interna llega a la persona | fuga grave | tabla aparte, sin evento con contenido, prueba dedicada |
 | Horario y SLA sin definir | promesa falsa | parámetros de prueba declarados; la app no promete hora exacta |
+
+SIMULACION-65 (solo H7.S2.M5, 2026-12-27): contrato `publicidad.reclamo_de_entrega_*` contra un doble en `conversaciones`,
+`CU162*` 11/11 — aceptado: abre y resuelve; limite: evento dos veces, fuera de orden, dos resoluciones a la vez; invalido:
+evento ilegible o incompleto y 409 ([salida](../2026-12-27-cierre-recorridos/evidencia/dobles.txt)). El doble no mueve dinero:
+el recorrido con los tres servicios sigue sin hacer.

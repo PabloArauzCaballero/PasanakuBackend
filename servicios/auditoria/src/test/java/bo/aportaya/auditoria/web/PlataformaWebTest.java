@@ -56,6 +56,9 @@ class PlataformaWebTest {
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.CU190AtenderErroresDeClientes cu190;
 
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191;
+
     private static final IncidenteOperativo DETECTADO = new IncidenteOperativo(
             ID,
             "INC-20261212-AB12",
@@ -111,6 +114,17 @@ class PlataformaWebTest {
     }
 
     @Test
+    @DisplayName("invalido · con el permiso de auditoria solo, despliegues y respaldos responden 403")
+    void auditoriaNoAbreSistemas() throws Exception {
+        for (String ruta : new String[] {"/plataforma/despliegues", "/plataforma/respaldos"}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ruta)
+                            .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(consultar);
+    }
+
+    @Test
     @DisplayName("correcto · listados con TABLERO_SISTEMAS_VER: forma del contrato, opcionales ausentes")
     void listados() throws Exception {
         var t = OffsetDateTime.parse("2026-12-12T10:00:00Z");
@@ -136,7 +150,7 @@ class PlataformaWebTest {
         when(consultar.respaldos(anyInt(), any()))
                 .thenReturn(List.of(new RespaldoHecho(
                         ID, "despliegue", "r.dump", 10L, "f".repeat(64), "EXITOSO", t, Optional.empty())));
-        mvc.perform(get("/plataforma/respaldos").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/plataforma/respaldos").with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].tamanoBytes").value(10))
                 .andExpect(jsonPath("$.items[0].ultimaRestauracionProbadaEn").doesNotExist());

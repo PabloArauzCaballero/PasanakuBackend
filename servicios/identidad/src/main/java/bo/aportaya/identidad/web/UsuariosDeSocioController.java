@@ -64,9 +64,10 @@ public class UsuariosDeSocioController implements UsuariosDeSocioApi {
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
-    public ResponseEntity<SalidaInvitacionDeSocio> reenviarInvitacionDeSocio(UUID usuarioId, UUID idempotencyKey) {
+    public ResponseEntity<SalidaInvitacionDeSocio> reenviarInvitacionDeSocio(
+            UUID usuarioId, UUID idempotencyKey, UUID socioComercialId) {
         return invitaciones
-                .reenviar(idempotencyKey, usuarioId, sesion.actual())
+                .reenviar(idempotencyKey, usuarioId, socioComercialId, sesion.actual())
                 .map(i -> ResponseEntity.ok(salida(i)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

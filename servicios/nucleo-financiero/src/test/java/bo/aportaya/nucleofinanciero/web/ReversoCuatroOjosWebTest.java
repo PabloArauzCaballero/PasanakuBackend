@@ -56,7 +56,7 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
     @DisplayName("un autorizador en el cuerpo se rechaza como campo no declarado (400) y no se registra nada")
     void autorizadorEnElCuerpo() throws Exception {
         mvc.perform(post("/billetera/reversos")
-                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "SOPORTE", "REVERSO_AUTORIZAR"))
+                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "SOPORTE", "REVERSO_SOLICITAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO.replace("\"tipo\"", "\"autorizadaPor\":\"" + AUTORIZA + "\",\n \"tipo\"")))
@@ -154,6 +154,36 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
         verify(rechazarReverso).rechazar(eq(SOLICITUD), any(), any(), any());
     }
 
+    @Test
+    @DisplayName(
+            "rechazar con REVERSO_SOLICITAR: la propia 200; la ajena 403 AP-SEG-01 y no se toca; quien autoriza, la ajena 200")
+    void retirarLaPropia() throws Exception {
+        var ruta = "/billetera/reversos/{id}/rechazo";
+        String cuerpo = "{\"motivo\":\"La pedi por error sobre otro cobro.\"}";
+        pendienteDe(PIDE);
+
+        mvc.perform(post(ruta, SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        org.mockito.Mockito.verifyNoInteractions(rechazarReverso);
+
+        mvc.perform(post(ruta, SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("RECHAZADA"));
+        mvc.perform(post(ruta, SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_AUTORIZAR")))
+                .andExpect(status().isOk());
+        verify(rechazarReverso, org.mockito.Mockito.times(2)).rechazar(eq(SOLICITUD), any(), any(), any());
+    }
+
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes pendientes;
 
@@ -172,6 +202,57 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
                 .thenReturn(new bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes.Pagina(
                         java.util.List.of(), false));
         mvc.perform(get(ruta).with(conPermiso))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+    }
+
+    @Test
+    @DisplayName(
+            "pedir: con REVERSO_SOLICITAR 201; ese permiso no autoriza (403), y quien solo autoriza o solo lee no pide (403)")
+    void pedirSinPoderAutorizar() throws Exception {
+        when(cu14.solicitar(any(), any(), any()))
+                .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(SOLICITUD, "SOLICITADA"));
+        var contador = Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR");
+        var pedido = post("/billetera/reversos")
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CUERPO);
+
+        mvc.perform(pedido.with(contador)).andExpect(status().isCreated());
+
+        autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR"))
+                .andExpect(status().isForbidden());
+        for (String ajeno : new String[] {"CONTABILIDAD_LIBRO_LEER", "REVERSO_AUTORIZAR"}) {
+            mvc.perform(post("/billetera/reversos")
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(CUERPO)
+                            .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", ajeno)))
+                    .andExpect(status().isForbidden());
+        }
+        verify(cu14, never()).autorizar(any(), any(), any());
+        verify(cu14).solicitar(any(), any(), any());
+    }
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.SolicitudesDeReverso solicitudes;
+
+    @Test
+    @DisplayName(
+            "solicitudes: con el permiso del libro 200; sin permiso 403, sin token 401 y con un limite fuera de rango 400")
+    void solicitudes() throws Exception {
+        var ruta = "/billetera/reversos";
+        var contador = Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "CONTABILIDAD_LIBRO_LEER");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "REVERSO_AUTORIZAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ruta + "?limite=101").with(contador)).andExpect(status().isBadRequest());
+        verifyNoInteractions(solicitudes);
+
+        when(solicitudes.listar(any(), any(), any(), eq(25), any(), any()))
+                .thenReturn(new bo.aportaya.nucleofinanciero.aplicacion.SolicitudesDeReverso.Pagina(
+                        java.util.List.of(), false));
+        mvc.perform(get(ruta).with(contador))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isEmpty());
     }

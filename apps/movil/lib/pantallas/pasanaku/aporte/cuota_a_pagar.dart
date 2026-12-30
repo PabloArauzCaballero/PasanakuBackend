@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -74,7 +75,24 @@ class _Cuota extends StatelessWidget {
               : TextosDelAporte.vence(Fecha.formatearDia(o.vence)),
           style: Tipo.cuerpo.copyWith(color: Tokens.of(context).text),
         ),
-        if (!o.pagada && o.admitePago) ...[
+        if (o.devolucionEnCamino case final d?) ...[
+          const SizedBox(height: Espacio.s3),
+          Alerta(
+            titulo: TextosDelAporte.devolucionEnCamino(
+              formatearMonto(monto: d.monto, moneda: d.moneda),
+            ),
+            detalle: TextosDelAporte.devolucionEnCaminoDetalle,
+            tono: Tono.info,
+          ),
+        ],
+        if (o.pagoEnProceso) ...[
+          const SizedBox(height: Espacio.s3),
+          const Alerta(
+            titulo: TextosDelAporte.enProceso,
+            detalle: TextosDelAporte.enProcesoDetalle,
+            tono: Tono.info,
+          ),
+        ] else if (!o.pagada && o.admitePago) ...[
           const SizedBox(height: Espacio.s3),
           SaldoDeLaCuota(estado: saldo),
         ],

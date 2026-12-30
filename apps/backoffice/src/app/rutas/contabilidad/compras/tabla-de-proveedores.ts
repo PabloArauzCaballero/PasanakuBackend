@@ -1,14 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { Icono } from '@aportaya/ui/icono/icono'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { Sesion } from '../../../nucleo/sesion'
 import { cargadorDeProveedores, type Proveedor, type SalidaDeAlta } from '../dominio/cu102-altas'
 import { crearListadoPorCursor, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { textosContabilidad } from '../textos'
+import { CuentasDeProveedor } from './cuentas-de-proveedor'
 import { NuevoProveedor } from './nuevo-proveedor'
 
 const t = textosContabilidad.altas
@@ -34,7 +37,7 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-proveedores',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, ChipEstado, Fecha, NuevoProveedor, TablaPorCursor],
+  imports: [AccionesDeFila, Alerta, Boton, ChipEstado, CuentasDeProveedor, Fecha, Icono, NuevoProveedor, TablaPorCursor],
   template: `
     @if (puede()) { <div class="alta"><ap-boton variante="primario" (pulsado)="nuevo.set(true)">Nuevo proveedor</ap-boton></div> }
     @if (alta(); as a) { <ap-alerta [tono]="a.yaExistia ? 'aviso' : 'ok'" [titulo]="a.yaExistia ? 'Ya estaba registrado' : 'Proveedor dado de alta'">{{ a.yaExistia ? t.yaExistia(a.razonSocial ?? '') : t.proveedorCreado(a.razonSocial ?? '') }}</ap-alerta> }
@@ -48,7 +51,13 @@ const EXPORTABLES = [
           @default { <span class="texto">{{ p.razonSocial }}</span> }
         }
       </ng-template>
+      <ng-template #acciones let-p>
+        <ap-acciones-de-fila [fila]="p.razonSocial">
+          <button type="button" apAccionDeFila [attr.aria-label]="'Cuenta bancaria de ' + p.razonSocial" (click)="conCuentas.set(p)"><ap-icono nombre="moneda" tamano="s4" /><span>Cuenta bancaria</span></button>
+        </ap-acciones-de-fila>
+      </ng-template>
     </ap-tabla-por-cursor>
+    @if (conCuentas(); as p) { <ap-cuentas-de-proveedor [terceroId]="p.terceroId" [nombre]="p.razonSocial" (cerrada)="conCuentas.set(null)" /> }
     @if (nuevo()) { <ap-nuevo-proveedor (creado)="alCrear($event)" (cerrado)="nuevo.set(false)" /> }
   `,
   styles: `
@@ -68,6 +77,7 @@ export class TablaDeProveedores {
   private readonly sesion = inject(Sesion)
   protected readonly puede = computed(() => this.sesion.puede('CONTABILIDAD_ERP_COMPRAS'))
   protected readonly nuevo = signal(false)
+  protected readonly conCuentas = signal<Proveedor | null>(null)
   protected readonly alta = signal<SalidaDeAlta | null>(null)
   protected readonly listado = crearListadoPorCursor<Proveedor>({
     cargador: cargadorDeProveedores(),

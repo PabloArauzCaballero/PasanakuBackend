@@ -1,0 +1,29 @@
+{
+  "servicio": "auditoria",
+  "operacion": "descargarTableroEnArchivo",
+  "metodo": "get",
+  "ruta": "/indicadores/archivo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU98-01",
+        "mensaje": "Periodo invalido",
+        "detalle": {},
+        "trazaId": "traza-descargarTableroEnArchivo-rechazo"
+      }
+    }
+  }
+}

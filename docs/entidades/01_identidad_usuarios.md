@@ -307,6 +307,30 @@ vale para siempre.
 
 *Fuente: GU-16 (decisión de Pablo, P-9), CU-135.*
 
+### `ExcepcionSegregacion` / `excepcion_segregacion`
+
+**Qué es.** El pedido de que una persona reúna por un plazo corto un rol que completa un par incompatible que admite excepción.
+
+**Para qué sirve (negocio).** Cubrir una ausencia o una urgencia sin apagar la segregación de funciones: lo pide una persona, lo aprueba otra y vence solo.
+
+**Por qué debe existir.** Sin esta fila, la única salida ante una urgencia sería tocar los accesos a mano, sin plazo ni segunda firma.
+
+**A nivel de sistema.** Quien aprueba no es quien pidió ni quien recibe, y el plazo no pasa de 24 horas (valor provisorio, D-4). La base solo deja escribir la asignación que forma el par si hay una fila `APROBADA` y vigente para esa persona y ese rol, y la asignación no dura más que ella. Los pares con `admite_excepcion = false` no se juntan nunca.
+
+*Fuente: ADR-095, E13 H1.S2.M4.*
+
+### `DecisionDeAcceso` / `decision_de_acceso`
+
+**Qué es.** La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.
+
+**Para qué sirve (negocio).** Que una tarea quitada a un cargo no vuelva sola con la siguiente siembra, aunque después falte gente en el cargo que la recibió.
+
+**Por qué debe existir.** La siembra vuelve a declarar las concesiones en cada corrida; sin recordar que la decisión se aplicó, las devolvería.
+
+**A nivel de sistema.** La escribe solo la siembra, una fila por decisión. Con la fila puesta, la base ignora la concesión que la siembra intente reponer y rechaza cualquier otra. No se borra: deshacer una decisión es un procedimiento manual de `docs/operacion`.
+
+*Fuente: decisión del dueño, 2026-12-27.*
+
 ### `CuentaServicio` / `cuenta_servicio`
 
 **Qué es.** El gobierno de una identidad de servicio: la cuenta de usuario que porta un rol `SERVICIO_*`, con su vencimiento, el momento en que se rotó su credencial por última vez y, si se revocó, quién y por qué.
@@ -338,7 +362,7 @@ vale para siempre.
 
 **Por qué debe existir.** El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias.
 
-**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
+**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. El código lleva en `proposito_operacion` y `huella_operacion` para qué se pidió, y confirma solo eso. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
 
 *Fuente: F1.L4.M16/M17, CU-04; `servicios/identidad/.../DesafiosDeStepUpRepositorio.java`.*
 
@@ -852,6 +876,18 @@ puede explicar un score calculado con una versión anterior del modelo de scorin
 
 *Fuente: CU-09 §10-§11; ADR-038 §4-§5; `docs/Restricciones.md` R-SEG-16.*
 
+### `RecuperacionAsistida` / `recuperacion_asistida`
+
+**Qué es.** El expediente con el que una persona que perdió el teléfono o el correo recupera su cuenta: qué correo nuevo confirmó, qué fotos mandó, quién verificó su identidad, quién lo aprobó y hasta cuándo dura la espera.
+
+**Para qué sirve (negocio).** Que perder el teléfono no sea perder la plata, y que decir «perdí el teléfono» no alcance para quedarse con la cuenta de otra persona. Alguien del equipo compara las fotos con el expediente de identidad, otra persona aprueba, y durante la espera la dueña recibe el aviso por sus canales de siempre y puede frenarlo.
+
+**Por qué debe existir.** El autoservicio pide un teléfono conocido y el correo verificado. Quien perdió uno de los dos no tiene cómo probar quién es sin una revisión humana, y esa revisión necesita quedar escrita con sus dos firmas.
+
+**A nivel de sistema.** Una fila por pedido, exista o no la cuenta: `usuario_id` queda vacío si no coincide con ninguna, para que la respuesta y el recorrido sean los mismos. `estado` recorre CORREO_POR_CONFIRMAR → FOTOS_PENDIENTES → EN_REVISION → VERIFICADA → APROBADA → EMITIDA → COMPLETADA (o RECHAZADA / FRENADA / VENCIDA). `hash_codigo` y `hash_credencial` llevan pepper; los planos no se guardan. Las fotos son claves del almacén privado; `fotos_subidas` pone tope a cuántas se aceptan y `fotos_de_baja_en` dice cuándo se dieron de baja: al vencer el pedido, o pasado el plazo de conservación si terminó de otra forma. `perdio_autenticador` lo declara quien pide y lo ven las dos personas que firman: al completar, el autenticador anterior deja de servir. `en_vivo_desde` marca que el pedido ya se frenó dos veces desde una sesión de la cuenta: desde ahí solo lo resuelven dos personas que comprueban la identidad en vivo, cada una con su marca (`verificada_en_vivo`, `aprobada_en_vivo`); ese pedido no vence solo (salvo `en_vivo_heredado`: nació con la exigencia por otro anterior y nadie de la cuenta lo tocó), y `escalada_en` dice cuándo se avisó por última vez a quien supervisa que sigue sin resolver. La salida de plata se retiene solo mientras un pedido tiene la identidad comprobada por el equipo; `retenida_desde`, `retenida_segundos` y `retenida_hasta` llevan la cuenta para el tope por cuenta. Rechazar uno en vivo cierra la vía sin sesión para esa cuenta hasta que alguien la ve y la reabre (`canal_reabierto_en`, `canal_reabierto_por`). `huella_identificador` y `huella_dispositivo` son HMAC y solo sirven para los topes. `token_id` apunta al código que sale al correo nuevo.
+
+*Fuente: CU-09 §4b; ADR-099 §7; `docs/Restricciones.md` R-SEG-30.*
+
 ---
 
 ### `UsuarioInterno` / `usuario_interno`
@@ -920,6 +956,33 @@ proceso que demostrar (regla 91.4).
 - `entrega_liberada_en`: cuándo se liberó la entrega retenida.
 - `fundamento_liberacion_entrega`: por qué se liberó la entrega retenida; al menos 20 caracteres.
 - `clave_idempotencia`: el mismo pedido reenviado devuelve el mismo expediente.
+
+### `TextoDeMedidaCuenta` / `texto_de_medida_cuenta`
+
+**Qué es.** Lo que se le dice a la persona sobre la medida de su cuenta: los hechos de los que se tiene que defender y, si se confirma, las razones para poder apelar.
+
+**Para qué sirve (negocio).** Que la persona pueda defenderse sin ver el expediente interno. Un analista lo escribe sabiendo que lo va a leer ella, y otra persona lo revisa antes de avisarle.
+
+**Por qué debe existir.** El motivo, las evidencias y el fundamento son notas de trabajo: pueden nombrar a terceros. Mostrarlos expone a otros; no mostrar nada deja a la persona sin defensa.
+
+**A nivel de sistema.** Una fila por texto. Un texto revisado no se edita: una aclaración es otra fila, con su revisión y su aviso, y el plazo de descargo vuelve a empezar. Si el caso tiene relación con Cumplimiento o no se sabe, `texto` queda vacío y la persona lee un texto neutro, el mismo que en un caso sin clasificar.
+
+*Fuente: CU-134; `servicios/identidad/.../TextosParaLaPersona.java`.*
+
+### `HechoDelAvisoDeMedida` / `hecho_del_aviso_de_medida`
+
+**Qué es.** Lo que pasó con cada aviso de una medida: se mostró en la bandeja, el correo se aceptó o el correo se rechazó.
+
+**Para qué sirve (negocio).** El plazo para defenderse corre desde que la persona fue avisada. Esta tabla prueba cómo y cuándo pasó, y si después un correo volvió.
+
+**Por qué debe existir.** Sin el hecho guardado, un plazo vencido no se puede sostener ante un reclamo.
+
+**A nivel de sistema.** La escribe `notificaciones` por la API, una fila por mensaje y hecho; no se edita ni se borra. Cuál de los avisos valió queda en `expediente_medida_cuenta.avisada_por`.
+
+- `mensaje_id`: identificador del envío en `notificaciones`.
+- `fuente`: de dónde salió un rechazo: el proveedor no lo aceptó, o volvió después.
+
+*Fuente: CU-134; `servicios/identidad/.../CU134AvisarMedida.java`.*
 
 ### `EvidenciaMedidaCuenta` / `evidencia_medida_cuenta`
 

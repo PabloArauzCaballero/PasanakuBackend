@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
+import { montoComoSeVe } from '../../operacion/comun/como-se-ve'
 import { referenciasDelDescargo, type VistaDeExpediente } from './dominio/descargos'
 import { textosDescargos } from './textos'
 
@@ -17,12 +19,15 @@ const dia = (iso: string | null | undefined) => (iso ? formatearFecha(iso) : nul
 @Component({
   selector: 'ap-ficha-del-expediente',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipEstado, SeccionClaveValor],
+  imports: [ChipEstado, RouterLink, SeccionClaveValor],
   styleUrl: './descargos.css',
   template: `
     <section class="tarjeta" aria-labelledby="t-expediente">
       <h2 id="t-expediente">{{ t.expediente }}</h2>
       <ap-seccion-clave-valor [titulo]="expediente().codigoExpediente" [items]="datos()" />
+      @if (expediente().reemplazaA; as anterior) {
+        <p><a [routerLink]="['/cumplimiento/descargos', anterior]">{{ t.reemplazaA }}</a></p>
+      }
     </section>
     @if (expediente().descargo; as d) {
       <section class="tarjeta" aria-labelledby="t-argumento">
@@ -69,7 +74,7 @@ export class FichaDelExpediente {
       { etiqueta: c.tipo, valor: nombre(textosDescargos.tipos, e.tipo) },
       { etiqueta: c.severidad, valor: nombre(textosDescargos.severidades, e.severidad) },
       { etiqueta: c.estado, valor: nombre(textosDescargos.estadosDelExpediente, e.estado) },
-      { etiqueta: c.monto, valor: `${e.montoInvolucrado.monto} ${e.montoInvolucrado.moneda}` },
+      { etiqueta: c.monto, valor: montoComoSeVe(e.montoInvolucrado) },
       { etiqueta: c.diasMora, valor: e.diasMoraAlDetectar },
       { etiqueta: c.reincidencia, valor: e.numeroReincidencia },
       { etiqueta: c.notificado, valor: dia(e.notificadoEn) },

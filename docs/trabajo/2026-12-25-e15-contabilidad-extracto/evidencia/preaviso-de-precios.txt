@@ -1,0 +1,9 @@
+Aviso de un precio nuevo · condicion 137, segunda parte · rama -h16 (31273f079), sobre dev 664cf6a3c · 2026-12-25
+Antes: publicar anotaba la fecha del aviso y a cuantos se aviso; si el envio fallaba, el preaviso corria igual.
+Ahora: los dias corren desde notificaciones.aviso_de_tarifario_guardado, que llega cuando el aviso quedo guardado para la ultima
+persona. Sin eso, R-TAR-08 no deja que el precio entre en vigencia. La vigencia solo se corre para mas tarde.
+Pruebas de tarifas: 437, 0 fallas.
+  sin aviso no rige aunque pasen los dias · segundo aviso, sin efecto · 0 avisados, a medias, fecha imposible: rechazado
+Se cambio una asercion: CU34TarifariosTest esperaba 340 avisados recien publicado; ahora 0 y sin fecha. Era el defecto.
+Antes de desplegar: despliegue/diagnosticos/tarifarios_con_aviso_sin_constancia.sql. Las dos mitades salen juntas.
+NO probado: los dos servicios juntos con Kafka; falta la mitad de E12.

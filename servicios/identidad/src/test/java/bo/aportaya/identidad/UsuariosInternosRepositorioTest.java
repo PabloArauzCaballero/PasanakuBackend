@@ -107,11 +107,11 @@ class UsuariosInternosRepositorioTest {
                 .isEqualTo(0L);
     }
 
-    private List<UsuarioInternoResumen> listar(UUID operador, String rol, String texto) {
+    private List<UsuarioInternoResumen> listar(UUID operador, String rol) {
         return tx.execute(s -> TransaccionesDePrueba.comoOperador(
                 dsl,
                 operador,
-                d -> repositorio.listar(d, new FiltroDeUsuariosInternos(null, rol, texto, 50, null, null), AHORA)));
+                d -> repositorio.listar(d, new FiltroDeUsuariosInternos(null, rol, 50, null, null), AHORA)));
     }
 
     @Test
@@ -124,15 +124,10 @@ class UsuariosInternosRepositorioTest {
         UsuarioInternoDetalle detalle = tx.execute(s -> TransaccionesDePrueba.comoOperador(
                 dsl, otorgante, d -> repositorio.crear(d, entrada(sufijo, rol), otorgante, AHORA)));
 
-        var lista = listar(otorgante, rol, null);
+        var lista = listar(otorgante, rol);
 
         assertThat(lista).hasSize(1);
         assertThat(lista.get(0).getUsuarioId()).isEqualTo(detalle.getUsuarioId());
-        // ADR-095: por el correo ya no se encuentra a nadie; por el codigo publico, si.
-        var porCorreo = listar(otorgante, null, "prueba." + sufijo);
-        var porCodigo = listar(otorgante, null, lista.get(0).getCodigoPublico());
-        assertThat(porCorreo).isEmpty();
-        assertThat(porCodigo).hasSize(1);
     }
 
     @Test

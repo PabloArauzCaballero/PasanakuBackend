@@ -64,7 +64,7 @@ class TipoDeCambioRepositorioTest extends BaseDeTipoDeCambio {
     @DisplayName("Inválido · ya hay otra cotizacion distinta para esa fecha: no se pisa y se alerta")
     void noPisaUnaDistinta() {
         dslFixtura.execute(
-                "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 7.000000, 'MANUAL', now())",
+                "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 7.000000, 'BCB', 'https://bcb.test/portada', now())",
                 hoy);
 
         assertThatThrownBy(() -> cargaDeHoy("12,10").cargar(traza()))

@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -17,54 +18,65 @@ import java.util.UUID;
  */
 public final class CodigosEnMemoria implements CodigosDeDesafio {
 
-    private record Fila(UUID id, String codigo, Instant expira, Instant entregadoEn) {}
+    private record Fila(UUID id, OperacionAConfirmar operacion, String codigo, Instant expira, Instant entregadoEn) {}
 
-    private final Map<UUID, Fila> vivos = new HashMap<>();
+    /** Los de entrar y los de confirmar van por separado, como en la base. */
+    private record Lado(UUID usuarioId, boolean ingreso) {
+        static Lado de(UUID usuarioId, OperacionAConfirmar operacion) {
+            return new Lado(usuarioId, operacion.esIngreso());
+        }
+    }
+
+    private final Map<Lado, Fila> vivos = new HashMap<>();
     /** Cuando salio el ultimo que se presento mal: ese tambien hace esperar. */
-    private final Map<UUID, Instant> errados = new HashMap<>();
+    private final Map<Lado, Instant> errados = new HashMap<>();
 
     @Override
-    public UUID guardar(UUID usuarioId, String codigo, Instant ahora, Duration vigencia) {
+    public UUID guardar(
+            UUID usuarioId, OperacionAConfirmar operacion, String codigo, Instant ahora, Duration vigencia) {
         UUID id = UUID.randomUUID();
-        vivos.put(usuarioId, new Fila(id, codigo, ahora.plus(vigencia), null));
+        vivos.put(Lado.de(usuarioId, operacion), new Fila(id, operacion, codigo, ahora.plus(vigencia), null));
         return id;
     }
 
     @Override
-    public void marcarEntregado(UUID usuarioId, Instant ahora) {
-        vivos.computeIfPresent(usuarioId, (u, f) -> new Fila(f.id(), f.codigo(), f.expira(), ahora));
+    public void marcarEntregado(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
+        vivos.computeIfPresent(
+                Lado.de(usuarioId, operacion),
+                (u, f) -> new Fila(f.id(), f.operacion(), f.codigo(), f.expira(), ahora));
     }
 
     @Override
-    public void descartar(UUID usuarioId, Instant ahora) {
-        vivos.remove(usuarioId);
+    public void descartar(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
+        vivos.remove(Lado.de(usuarioId, operacion));
     }
 
     @Override
-    public boolean entregado(UUID usuarioId, Instant ahora) {
-        var f = vivos.get(usuarioId);
-        return f != null && f.entregadoEn() != null && ahora.isBefore(f.expira());
+    public boolean entregado(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
+        var f = vivos.get(Lado.de(usuarioId, operacion));
+        return f != null && f.operacion().equals(operacion) && f.entregadoEn() != null && ahora.isBefore(f.expira());
     }
 
     @Override
-    public boolean consumir(UUID usuarioId, String presentado, Instant ahora) {
-        var f = vivos.remove(usuarioId);
-        if (f == null || !ahora.isBefore(f.expira())) {
+    public boolean consumir(UUID usuarioId, OperacionAConfirmar operacion, String presentado, Instant ahora) {
+        var f = vivos.get(Lado.de(usuarioId, operacion));
+        if (f == null || !f.operacion().equals(operacion) || !ahora.isBefore(f.expira())) {
             return false;
         }
+        vivos.remove(Lado.de(usuarioId, operacion));
         boolean coincide = MessageDigest.isEqual(
                 f.codigo().getBytes(StandardCharsets.UTF_8),
                 (presentado == null ? "" : presentado).getBytes(StandardCharsets.UTF_8));
         if (!coincide && f.entregadoEn() != null) {
-            errados.put(usuarioId, f.entregadoEn());
+            errados.put(Lado.de(usuarioId, operacion), f.entregadoEn());
         }
         return coincide;
     }
 
     @Override
-    public Optional<Instant> ultimoSinUsar(UUID usuarioId) {
-        return Optional.ofNullable(vivos.get(usuarioId))
+    public Optional<Instant> ultimoSinUsar(UUID usuarioId, OperacionAConfirmar operacion) {
+        return Optional.ofNullable(vivos.get(Lado.de(usuarioId, operacion)))
                 .map(Fila::entregadoEn)
-                .or(() -> Optional.ofNullable(errados.get(usuarioId)));
+                .or(() -> Optional.ofNullable(errados.get(Lado.de(usuarioId, operacion))));
     }
 }

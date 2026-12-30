@@ -60,6 +60,7 @@ abstract class BaseDeTarifas {
     protected static CU33DevolverComision devolucionCU;
     protected static CU34PublicarTarifario tarifarioCU;
     protected static CU35CerrarLiquidacion liquidacionCU;
+    protected static bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario propuestaCU;
     protected static CU36ResolverPrecio precioCU;
 
     @BeforeAll
@@ -82,6 +83,7 @@ abstract class BaseDeTarifas {
         var cotizaciones = new CotizacionRepositorio();
         var devengos = new DevengoRepositorio();
         var devoluciones = new DevolucionRepositorio();
+        var impuestosDeLaComision = new bo.aportaya.tarifas.aplicacion.ImpuestosDeLaComision(tarifarios, devengos);
 
         cotizacionCU = new CU30CotizarComision(
                 datos,
@@ -101,6 +103,7 @@ abstract class BaseDeTarifas {
                 devengos,
                 cotizaciones,
                 tarifarios,
+                impuestosDeLaComision,
                 outbox,
                 Reloj.delSistema(),
                 INTENTOS_ANTES_DE_INCOBRABLE,
@@ -110,6 +113,7 @@ abstract class BaseDeTarifas {
                 new FacturaRepositorio(),
                 devengos,
                 servicioFiscal,
+                impuestosDeLaComision,
                 outbox,
                 Reloj.delSistema(),
                 NIT_EMISOR,
@@ -130,7 +134,14 @@ abstract class BaseDeTarifas {
                         .formatted(
                                 Integer.toHexString(facturaId.hashCode()).toUpperCase(java.util.Locale.ROOT),
                                 momento.toInstant().toEpochMilli()));
-        tarifarioCU = new CU34PublicarTarifario(datos, new CambioTarifarioRepositorio(), outbox, Reloj.delSistema());
+        tarifarioCU =
+                new CU34PublicarTarifario(datos, new CambioTarifarioRepositorio(), outbox, Reloj.delSistema(), false);
+        propuestaCU = new bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario(
+                datos,
+                new bo.aportaya.tarifas.infraestructura.PropuestaDeTarifarioRepositorio(),
+                new CambioTarifarioRepositorio(),
+                tarifarioCU,
+                Reloj.delSistema());
         liquidacionCU = new CU35CerrarLiquidacion(datos, new LiquidacionRepositorio(), outbox, Reloj.delSistema());
         precioCU = new CU36ResolverPrecio(datos, new SegmentoRepositorio(), outbox);
     }
@@ -157,6 +168,11 @@ abstract class BaseDeTarifas {
     protected ContextoSesion contextoDe(UUID usuarioId) {
         return ContextoSesion.de(
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    /** Quien pone en marcha lo que otra persona dejo listo (R-TAR-30). */
+    protected ContextoSesion otraPersona() {
+        return contextoDe(fixtura.usuario());
     }
 
     protected int contar(String consulta, Object... parametros) {

@@ -11,7 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
-import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -45,13 +46,22 @@ class CribadosRepresentanteWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
     private CU143CribarContraparte cribar;
 
     @MockitoBean
     private CU143ConsultarCribado consultar;
 
     @MockitoBean
-    private CU143ResolverCribado resolver;
+    private CU143DecidirCoincidencia decidir;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas control;
+
+    @MockitoBean
+    private LiberarSalidas liberar;
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {
         return post("/cribados")
@@ -66,13 +76,15 @@ class CribadosRepresentanteWebTest {
         when(cribar.ejecutar(eq(UUID.fromString(CLAVE)), any(), any()))
                 .thenReturn(new FichaDeCribado(
                         UUID.randomUUID(),
+                        "PERSONA_JURIDICA",
                         SOCIO,
                         "SIN_COINCIDENCIA",
                         0,
                         "DOBLE",
                         true,
                         null,
-                        OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC)));
+                        OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC),
+                        null));
         mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"Maria Sintetica Rojas\","
                                 + "\"representanteDocumento\":\"7654321\"}")
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))

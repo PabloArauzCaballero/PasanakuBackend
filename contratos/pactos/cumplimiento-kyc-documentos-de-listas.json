@@ -1,0 +1,126 @@
+{
+  "consumidor": "cumplimiento",
+  "productor": "kyc",
+  "version": 1,
+  "estado": "VIGENTE (condicion 125). Consumidor: DocumentosEnKycPorHttp (cumplimiento), probado por FuentesDelCribadoPactoContratoTest contra un servidor HTTP que responde este archivo. Productor: compararDocumentosDeListas y consultarDocumentosSinComparar (kyc), probados por DocumentosDeListasPactoWebTest con el controlador real.",
+  "descripcion": "Cumplimiento manda los documentos de las listas y kyc contesta que personas los tienen. El documento de una persona nunca sale de kyc. No poder comparar es 503, nunca «sin coincidencias».",
+  "identidades": {
+    "SERVICIO_CUMPLIMIENTO": "Authorization: Bearer <credencial de servicio de cumplimiento, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "coinciden",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/coincidencias",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "documentos": [
+            {
+              "numero": "1234567",
+              "extension": "LP"
+            },
+            {
+              "numero": "7654321"
+            }
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "coincidencias": [
+            {
+              "posicion": 0,
+              "usuarioId": "e1250000-0000-4000-8000-000000000011",
+              "comparacion": "IGUAL"
+            },
+            {
+              "posicion": 1,
+              "usuarioId": "e1250000-0000-4000-8000-000000000012",
+              "comparacion": "MISMO_NUMERO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ninguna",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/coincidencias",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "documentos": [
+            {
+              "numero": "5555555",
+              "complemento": "1A"
+            }
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "coincidencias": []
+        }
+      }
+    },
+    {
+      "id": "sin-comparar",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/sin-comparar",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "usuarioIds": [
+            "e1250000-0000-4000-8000-000000000011",
+            "e1250000-0000-4000-8000-000000000012"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "usuarioIds": [
+            "e1250000-0000-4000-8000-000000000012"
+          ]
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/coincidencias",
+        "identidad": "SERVICIO_ENTREGAS",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "documentos": [
+            {
+              "numero": "1234567"
+            }
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "ejemplo": {
+          "codigo": "AP-SEG-01",
+          "mensaje": "No tenes acceso a este recurso."
+        }
+      }
+    }
+  ]
+}

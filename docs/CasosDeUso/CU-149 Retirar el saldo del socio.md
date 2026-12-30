@@ -54,7 +54,7 @@ normas: [Regla 91.3.3 (cuenta verificada y enfriamiento), Regla 91.1.4 (idempote
 | 1b | Verifica la cuenta el mismo operador que la registró | 403 `AP-CU149-04` |
 | 1c | El titular declarado no es la razón social con el NIT del socio | 422 `AP-CU149-05` |
 | 1d | La misma cuenta ya es de otro socio | 409 `AP-CU11-04` (R-BIL-35) |
-| 1e | El `ADMIN` del socio registra o cambia la cuenta sin step-up, o con una evidencia usada, ajena o vencida | 422 `AP-CU11-02` / `AP-CU11-07`; la cuenta no cambia (regla 91.3.3) |
+| 1e | El `ADMIN` del socio registra o cambia la cuenta sin step-up, o con una evidencia usada, ajena, vencida o pedida para otra cuenta, otro negocio u otro acto | 422 `AP-CU11-02` / `AP-CU11-07`; la cuenta no cambia (regla 91.3.3) |
 | 4b | Dentro de las 72 h de enfriamiento | 422 `AP-CU11-03` |
 | 4c | Sin evidencia de step-up, o usada, ajena, vencida o pedida para otro importe, destino o clave | 422 `AP-CU11-02` / `AP-CU11-07` |
 | 4d | Monto mayor que el disponible | 422 `AP-CU11-01` |
@@ -166,6 +166,10 @@ Entonces recibe 403 AP-CU149-02
 Dado el ADMIN del socio con la cuenta del negocio ya verificada
 Cuando la cambia sin evidencia de step-up
 Entonces recibe 422 AP-CU11-02 y la cuenta registrada sigue siendo la anterior
+
+Dado un retiro de negocio con la primera firma puesta
+Cuando lo consulta quien la puso y después otra persona de Tesorería
+Entonces solo quien firmó ve la propuesta como propia
 ```
 
 ## Ver también

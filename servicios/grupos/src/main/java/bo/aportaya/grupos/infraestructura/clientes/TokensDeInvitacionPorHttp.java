@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitacion;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.TokenInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -102,10 +103,10 @@ final class TokensDeInvitacionPorHttp {
                     .body(Validacion.class));
             return resultado != null && resultado.valido();
         } catch (RuntimeException noSePudoValidar) {
-            // Denegar por omision: sin respuesta de identidad el enlace no vale. Pero que se VEA que no se pudo
-            // validar: de otro modo una caida entre servicios es indistinguible de «enlace vencido».
             BITACORA.warn("identidad no pudo validar el enlace de invitacion: {}", queFallo(noSePudoValidar));
-            return false;
+            // El unico «no vale» pactado es 200 con valido=false. Un error de cualquier estado (401, 403, 429, 5xx)
+            // no dice nada del enlace: no se entra, pero se puede reintentar con el mismo.
+            throw AdmisionSinConfirmar.alEntrar();
         }
     }
 

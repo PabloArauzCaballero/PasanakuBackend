@@ -172,6 +172,9 @@ void main() {
       );
       expect(esRechazoDefinitivo(con(422, 'AP-CU10-02')), isTrue);
       expect(esRechazoDefinitivo(con(400, 'AP-VAL-01')), isTrue);
+      // De esa billetera no sale dinero por ahora: retirar, y apartar para gastar.
+      expect(esRechazoDefinitivo(con(422, 'AP-CU11-22')), isTrue);
+      expect(esRechazoDefinitivo(con(422, 'AP-CU13-20')), isTrue);
       expect(esRechazoDefinitivo(con(409, 'AP-CU141-01')), isTrue);
       for (final sinCodigo in [400, 404, 409, 422]) {
         expect(esRechazoDefinitivo(con(sinCodigo)), isFalse);
@@ -199,6 +202,13 @@ void main() {
 
       expect(claves.claveDe('cu12-pago', contenido: '100.00'), pago);
       expect(claves.claveDe('cu20-crear-grupo'), isNot(grupo));
+    },
+  );
+
+  test(
+    'AP-CU00-06, la clave cerrada, suelta la clave: no traba a la persona',
+    () {
+      expect(codigosDeRechazoDefinitivo, contains('AP-CU00-06'));
     },
   );
 

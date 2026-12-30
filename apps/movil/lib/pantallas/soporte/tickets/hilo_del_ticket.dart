@@ -5,47 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'api_de_soporte.dart';
+import 'estado_del_hilo.dart';
 import 'fallo_de_soporte.dart';
 import 'proveedores.dart';
 import 'ticket.dart';
 
-class EstadoDelHiloDeSoporte {
-  const EstadoDelHiloDeSoporte(
-    this.ticket,
-    this.mensajes, {
-    this.hayAnteriores = false,
-  });
-  final Ticket ticket;
-
-  /// En orden de secuencia, sin repetidos.
-  final List<MensajeDeTicket> mensajes;
-  final bool hayAnteriores;
-
-  /// La última **sin huecos**: desde ahí se pide lo nuevo. Si se agregó el mensaje
-  /// propio y soporte había escrito en el medio, el hueco se vuelve a pedir.
-  int get ultima {
-    if (mensajes.isEmpty) return 0;
-    var s = mensajes.first.secuencia;
-    for (final m in mensajes.skip(1)) {
-      if (m.secuencia != s + 1) break;
-      s++;
-    }
-    return s;
-  }
-
-  EstadoDelHiloDeSoporte con(
-    Iterable<MensajeDeTicket> nuevos, {
-    Ticket? ticket,
-    bool? hayAnteriores,
-  }) {
-    final porSecuencia = {
-      for (final m in [...mensajes, ...nuevos]) m.secuencia: m,
-    };
-    return EstadoDelHiloDeSoporte(ticket ?? this.ticket, [
-      for (final s in porSecuencia.keys.toList()..sort()) porSecuencia[s]!,
-    ], hayAnteriores: hayAnteriores ?? this.hayAnteriores);
-  }
-}
+export 'estado_del_hilo.dart';
 
 /// CU-160 · El hilo de un ticket propio. El aviso en vivo solo dice que hay algo nuevo:
 /// se pide desde la última secuencia conocida, así un corte no deja huecos.
@@ -179,6 +144,17 @@ class HiloDelTicket extends AsyncNotifier<EstadoDelHiloDeSoporte> {
 
   Future<void> cerrar() async {
     final t = await _api.cerrar(id);
+    if (ref.mounted) state = AsyncData(state.value!.con(const [], ticket: t));
+  }
+
+  /// Repetir la misma calificación no cambia nada: el servidor devuelve la que quedó.
+  Future<void> calificar(int puntaje, String comentario) async {
+    final c = comentario.trim();
+    final t = await _api.calificar(
+      id,
+      puntaje,
+      comentario: c.isEmpty ? null : c,
+    );
     if (ref.mounted) state = AsyncData(state.value!.con(const [], ticket: t));
   }
 

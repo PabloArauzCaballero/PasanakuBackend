@@ -48,6 +48,7 @@ public class CU09ConfirmarClaveOlvidada {
     private final PersonaQueRecuperaRepositorio frenos;
     private final ClaveOlvidadaRepositorio codigos;
     private final RastroDeClaveOlvidada rastro;
+    private final CodigoDeRecuperacionAsistida asistida;
     private final Ids ids;
     private final Reloj reloj;
     private final TurnosDeCalculo turnos;
@@ -66,6 +67,7 @@ public class CU09ConfirmarClaveOlvidada {
             PersonaQueRecuperaRepositorio personas,
             ClaveOlvidadaRepositorio codigos,
             RastroDeClaveOlvidada rastro,
+            CodigoDeRecuperacionAsistida asistida,
             Ids ids,
             Reloj reloj,
             TurnosDeCalculo turnos,
@@ -85,6 +87,7 @@ public class CU09ConfirmarClaveOlvidada {
         this.frenos = personas;
         this.codigos = codigos;
         this.rastro = rastro;
+        this.asistida = asistida;
         this.ids = ids;
         this.reloj = reloj;
         this.turnos = turnos;
@@ -113,11 +116,17 @@ public class CU09ConfirmarClaveOlvidada {
         try {
             ContextoSesion ctx = ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, origen.traza());
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            var alTerminar = new java.util.concurrent.atomic.AtomicReference<CodigoDeRecuperacionAsistida.Cierre>();
             // El turno se pide antes de la transaccion y no incluye la espera del piso.
-            return turnos.con(
+            Resultado resultado = turnos.con(
                     TurnosDeCalculo.Quien.PERSONA,
                     1,
-                    () -> enTransaccion(ctx, dsl -> confirmarEn(dsl, entrada, origen, ahora)));
+                    () -> enTransaccion(ctx, dsl -> confirmarEn(dsl, entrada, origen, ahora, alTerminar)));
+            // Recien con el cambio confirmado en la base (regla 96.3.4).
+            if (alTerminar.get() != null) {
+                asistida.avisarAlAnterior(alTerminar.get());
+            }
+            return resultado;
         } finally {
             piso.completar(inicio);
         }
@@ -129,7 +138,11 @@ public class CU09ConfirmarClaveOlvidada {
     }
 
     private Resultado confirmarEn(
-            DSLContext dsl, Entrada entrada, InvitacionesDeCuenta.Origen origen, OffsetDateTime ahora) {
+            DSLContext dsl,
+            Entrada entrada,
+            InvitacionesDeCuenta.Origen origen,
+            OffsetDateTime ahora,
+            java.util.concurrent.atomic.AtomicReference<CodigoDeRecuperacionAsistida.Cierre> alTerminar) {
         Optional<UUID> duenia = codigos.personaDe(dsl, entrada.pedidoId());
         if (duenia.isEmpty()) {
             return rechazo(codigoInvalido());
@@ -160,6 +173,12 @@ public class CU09ConfirmarClaveOlvidada {
             return rechazo(debil);
         }
 
+        // Si el codigo salio de una recuperacion asistida, el correo nuevo pasa a ser el de la cuenta en este mismo
+        // acto.
+        var cierre = asistida.completar(dsl, emitido.id(), usuario, ahora);
+        if (!cierre.sirve()) {
+            return rechazo(codigoInvalido());
+        }
         credenciales.fijarClave(
                 dsl, usuario, hasheador.hashear(entrada.claveNueva().toCharArray()), hasheador.parametros(), ahora);
         int cerradas = credenciales.cerrarSesiones(
@@ -169,6 +188,7 @@ public class CU09ConfirmarClaveOlvidada {
         frenos.levantarFrenoPorIntentos(dsl, usuario, ahora);
         anotar(dsl, emitido, "VALIDO", origen, ahora);
         rastro.registrar(dsl, usuario, cerradas, UUID.fromString(origen.traza().id()), ahora);
+        alTerminar.set(cierre);
         return new Resultado(cerradas, ahora.plus(espera), null);
     }
 
@@ -209,7 +229,7 @@ public class CU09ConfirmarClaveOlvidada {
     }
 
     /** Un solo texto: no distingue errado, vencido, usado ni un pedido que nunca existio. */
-    static ErrorDeNegocio codigoInvalido() {
+    public static ErrorDeNegocio codigoInvalido() {
         return new ErrorDeNegocio(
                 CodigoError.de(9, 4), "Ese codigo no es correcto o ya no sirve. Revisalo o pedi uno nuevo.");
     }

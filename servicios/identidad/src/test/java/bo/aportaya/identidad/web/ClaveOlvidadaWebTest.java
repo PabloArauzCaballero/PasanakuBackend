@@ -51,6 +51,12 @@ class ClaveOlvidadaWebTest {
     private CambiarClaveDeCuenta cambioDeClave;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09RecuperarConAyuda recuperarConAyuda;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida frenarRecuperacion;
+
+    @MockitoBean
     private CU09PedirClaveOlvidada pedirClaveOlvidada;
 
     @MockitoBean

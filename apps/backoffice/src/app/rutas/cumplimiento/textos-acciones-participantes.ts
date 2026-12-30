@@ -9,6 +9,8 @@ export const textosAcciones = {
       'Verás el dato completo una sola vez en esta pantalla. La lectura queda registrada con tu justificación.',
     motivo: 'Por qué necesitás verlo',
     revelado: (campo: string) => `${campo} completo`,
+    seBorra: (minutos: number) => `Se oculta en ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}.`,
+    vencido: 'La revelación venció. Si lo necesitás, pedilo de nuevo.',
   },
   decidir: {
     confirmar: 'Confirmar medida',
@@ -44,7 +46,7 @@ export const textosAcciones = {
     medida: 'Medida',
     cautelar: 'Aplicar ya, antes del descargo (solo cuenta comprometida o fraude con evidencia)',
     motivo: 'Motivo',
-    ayudaMotivo: 'Entre 30 y 500 caracteres. La persona lo verá en su aviso.',
+    ayudaMotivo: 'Nota interna, entre 30 y 500 caracteres. La persona no la lee.',
     evidencia: 'Evidencia',
     ayudaEvidencia: 'Describí la evidencia principal (ticket, registro o hallazgo).',
     errorMotivo: 'Escribí el motivo, con al menos 30 caracteres.',

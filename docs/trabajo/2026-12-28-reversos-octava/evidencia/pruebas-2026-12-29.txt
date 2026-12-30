@@ -1,0 +1,25 @@
+Corridas del 2026-12-29, sin Docker. Base sintetica pasanaku_1215 (127.0.0.1:5433). Conteo de los XML.
+
+                        test      webTest   testBarrido  contractTest
+aportes                 137/0     180/0     4/0          6/3 (Docker)
+auditoria               144/0     184/0     2/0          1/1 (Docker)
+nucleo-financiero       321/0     261/0     4/0          47/1 (Docker)
+(pruebas/fallos)        spotlessCheck de los tres: sin fallas
+notificaciones          test testBarrido spotlessCheck: BUILD SUCCESSFUL; integracion 21/21 sin Docker
+
+integrationTest con APORTAYA_TEST_DB_URL
+  aportes             581 pruebas, 39 fallos: 9 sin Docker y 30 por contexto Spring que no levanta por lo mismo
+  auditoria           236 pruebas, 15 fallos, ninguno fuera de Docker o contexto
+  nucleo-financiero  1387 pruebas, 390 fallos: 389 Docker o contexto; 1 CU50Test.compensa (solo, base limpia: verde)
+  nucleo CU14 CU192 CU245 indicadores   281 pruebas, 205 verdes, 76 sin Docker
+
+CU19ListadoTest
+  antes                expected: "EJECUTADO" but was: "APROBADO"
+  prueba corregida     but was empty (resueltoPor, CU19ListadoTest.java:180)
+  con el arreglo       tests=2 failures=0 errors=0
+
+aplicar.sql / sembrar.sql / aplicar.sql   exit 0; pg_dump -s --no-comments sin diferencias (los comentarios si cambian:
+                                          la semilla 24 los reescribe y aplicar.sql vuelve a los base)
+regenerar.sh --rapido                     Todo al dia
+verificar_*.py                            0 todos (verificar_frontend pide antes node packages/tokens/scripts/a-css.mjs)
+test_*.py                                 0 todos; test_entradas con org.gradle.parallel=false y sin cache

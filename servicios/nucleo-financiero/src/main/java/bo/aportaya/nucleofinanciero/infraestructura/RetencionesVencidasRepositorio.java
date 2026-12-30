@@ -13,7 +13,8 @@ public class RetencionesVencidasRepositorio {
 
     /**
      * Las que vuelven solas, de la mas vieja a la mas nueva: por su motivo, y si la billetera no esta congelada ni bloqueada. Nunca
-     * la de un retiro (la cierra su orden, R-BIL-38) ni una cuya entrega ya se confirmo (solo se paga).
+     * la de un retiro (la cierra su orden, R-BIL-38), ni una cuya entrega ya se confirmo (solo se paga), ni la de una compra en
+     * reclamo (decide soporte, R-BIL-40).
      */
     public List<Vencida> siguientes(
             DSLContext dsl, Corte corte, List<String> motivos, Optional<Vencida> despuesDe, int limite) {
@@ -24,7 +25,7 @@ public class RetencionesVencidasRepositorio {
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = r.cuenta_billetera_id
                          WHERE r.estado = 'VIGENTE' AND r.expira_en < CASE r.motivo WHEN 'COMPRA_A_ALIADO'
                                                  THEN CAST(? AS timestamptz) ELSE CAST(? AS timestamptz) END
-                           AND NOT r.ejecucion_pendiente
+                           AND NOT r.ejecucion_pendiente AND r.reclamo_id IS NULL
                            AND r.referencia_tipo IS DISTINCT FROM 'ORDEN_RETIRO'
                            AND r.motivo = ANY(?::text[]) AND c.estado NOT IN ('CONGELADA', 'BLOQUEADA_AUTORIDAD')
                            AND (CAST(? AS timestamptz) IS NULL
@@ -59,7 +60,7 @@ public class RetencionesVencidasRepositorio {
                          WHERE r.id = ?
                            AND r.estado = 'VIGENTE' AND r.expira_en < CASE r.motivo WHEN 'COMPRA_A_ALIADO'
                                                  THEN CAST(? AS timestamptz) ELSE CAST(? AS timestamptz) END
-                           AND NOT r.ejecucion_pendiente
+                           AND NOT r.ejecucion_pendiente AND r.reclamo_id IS NULL
                            AND r.referencia_tipo IS DISTINCT FROM 'ORDEN_RETIRO'
                            AND r.motivo = ANY(?::text[]) AND c.estado NOT IN ('CONGELADA', 'BLOQUEADA_AUTORIDAD')
                            FOR UPDATE OF r SKIP LOCKED
@@ -74,7 +75,8 @@ public class RetencionesVencidasRepositorio {
     public Atrasadas contar(DSLContext dsl, Corte corte, List<String> motivos) {
         var f = dsl.fetchSingle(
                 """
-                SELECT count(*) FILTER (WHERE r.motivo = ANY(?::text[]) AND c.estado NOT IN ('CONGELADA', 'BLOQUEADA_AUTORIDAD')) AS solas,
+                SELECT count(*) FILTER (WHERE r.motivo = ANY(?::text[]) AND c.estado NOT IN ('CONGELADA', 'BLOQUEADA_AUTORIDAD')
+                                         AND r.reclamo_id IS NULL) AS solas,
                        count(*) AS todas
                   FROM nucleo_financiero.retencion_saldo r
                   JOIN nucleo_financiero.cuenta_billetera c ON c.id = r.cuenta_billetera_id
@@ -100,7 +102,7 @@ public class RetencionesVencidasRepositorio {
 
     /**
      * @param sinLiberar ya debian haber vuelto solas
-     * @param porMirar vencidas que espera una persona: por su motivo o por el estado de la billetera
+     * @param porMirar vencidas que espera una persona: por su motivo, por el estado de la billetera o por un reclamo abierto
      */
     public record Atrasadas(long sinLiberar, long porMirar) {}
 }

@@ -341,7 +341,10 @@ package "Monitoreo y reporte de operaciones" {
     - conceptoOperacion: String
     - monto: Decimal
     - moneda: String
-    - tipoCambioAplicado: Decimal
+    - tipoCambioAplicado: Decimal <<bolivianos por dolar>>
+    - cotizacionId: UUID <<la fila del catalogo con que se midio>>
+    - cotizacionFecha: Date
+    - cotizacionFuente: String <<BCB | MANUAL>>
     - montoEquivalenteUsd: Decimal
     - fechaOperacion: Date <<dia de La Paz>>
     - ocurridaEn: DateTime
@@ -353,7 +356,31 @@ package "Monitoreo y reporte de operaciones" {
     + estaPendiente(): Boolean
   }
 
+  class MedicionCorregidaUif <<E>> {
+    - id: UUID
+    - transaccionId: UUID <<por valor: la transaccion del libro (M10)>>
+    - usuarioId: UUID
+    - cotizacionAnteriorId: UUID
+    - cambioAnterior: Decimal
+    - usdAnterior: Decimal
+    - medidaAnteriorEn: DateTime
+    - cotizacionNuevaId: UUID
+    - cambioNuevo: Decimal
+    - usdNuevo: Decimal
+    - corregidaEn: DateTime
+  }
+
+  class FormularioMedidoDeNuevoUif <<E>> {
+    - id: UUID
+    - registroOperacionId: UUID
+    - ventanaDesde: Date
+    - usdMedido: Decimal
+    - alcanza: Boolean <<si con la medida corregida sigue alcanzando>>
+    - medidoEn: DateTime
+  }
+
   UmbralReporteUif "1" o-- "0..*" RegistroOperacionRelevante
+  RegistroOperacionRelevante "1" o-- "0..*" FormularioMedidoDeNuevoUif
 
   ReglaMonitoreoLft "1" o-- "0..*" AlertaMonitoreoLft
   CasoInvestigacionLft "1" o-- "0..*" AlertaMonitoreoLft
@@ -807,6 +834,60 @@ package "Gobierno, licencia, seguridad y continuidad" {
     + plazoReporteVencido(): Boolean
   }
 
+  class ListaAfectadosIncidente {
+    - id: UUID
+    - incidenteSeguridadId: UUID
+    - estado: String <<CARGADA | CONFIRMADA | DESCARTADA>>
+    - cantidad: Integer
+    - tiposDeDato: String
+    - datosDesde: Date
+    - cargadaPor: UUID
+    - cargadaEn: DateTime
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+  }
+
+  class TitularAfectado {
+    - id: UUID
+    - listaAfectadosIncidenteId: UUID
+    - incidenteSeguridadId: UUID
+    - usuarioId: UUID
+    - descartado: Boolean
+    - avisadoEn: DateTime
+    - avisadoAManoEn: DateTime
+    - avisadoAManoPor: UUID
+    - avisadoAManoMedio: String <<LLAMADA | EN_PERSONA | CARTA>>
+  }
+
+  class EstimacionAfectadosIncidente {
+    - id: UUID
+    - incidenteSeguridadId: UUID
+    - numero: Integer
+    - anterior: Integer
+    - cantidad: Integer
+    - motivo: String
+    - estado: String <<PEDIDA | APLICADA | DESCARTADA>>
+    - pedidaPor: UUID
+    - pedidaEn: DateTime
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+  }
+
+  class CierreAvisoIncidente {
+    - id: UUID
+    - incidenteSeguridadId: UUID
+    - estado: String <<PEDIDO | CONFIRMADO | DESCARTADO | SIN_EFECTO>>
+    - declarados: Integer
+    - afectados: Integer
+    - avisados: Integer
+    - sinAvisar: Integer
+    - motivo: String
+    - pedidoPor: UUID
+    - pedidoEn: DateTime
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+  }
+
   class PlanContinuidad {
     - id: UUID
     - procesoCritico: String
@@ -877,6 +958,10 @@ package "Gobierno, licencia, seguridad y continuidad" {
   ContratoTercero "1" o-- "0..*" EvaluacionTercero
   ContratoTercero "1" o-- "0..*" ActivoInformacion
   IncidenteSeguridad "1" o-- "0..1" EventoRiesgoOperativo
+  IncidenteSeguridad "1" *-- "0..*" ListaAfectadosIncidente
+  ListaAfectadosIncidente "1" *-- "1..*" TitularAfectado
+  IncidenteSeguridad "1" *-- "0..*" CierreAvisoIncidente
+  IncidenteSeguridad "1" *-- "0..*" EstimacionAfectadosIncidente
 }
 
 note bottom of LicenciaRegulatoria
@@ -1010,21 +1095,65 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     + revisar(decision, nota)
   }
 
+  class PersonaPorCribar <<AR>> {
+    - id: UUID
+    - usuarioId: UUID <<por valor: la persona (M1)>>
+    - verificacionId: UUID <<por valor: la verificacion aprobada (M16)>>
+    - pedidoEn: DateTime
+    - cribadaEn: DateTime
+  }
+
+  class ControlDePersonas <<AR>> {
+    - id: UUID
+    - encendido: boolean
+    - exigido: boolean
+    - modo: String <<SOLO_CUENTA | APLICA>>
+  }
+
+  class FrenoDeSalidas <<AR>> {
+    - id: UUID
+    - usuarioId: UUID <<por valor: la persona (M1)>>
+    - causa: String <<COINCIDENCIA | CONTROL_DE_ALTA>>
+    - origenId: UUID <<por valor: la espera o el cribado que lo puso>>
+    - puestoEn: DateTime
+    - liberadoPor: UUID <<nulo si lo libero el sistema>>
+    - liberadoEn: DateTime
+    --
+    + estaVigente(): Boolean
+  }
+
+  class RecorridoDeLista <<AR>> {
+    - id: UUID
+    - versionesListas: String
+    - ultimoUsuarioId: UUID <<hasta donde llego>>
+    - personas: Integer
+    - empezadoEn: DateTime
+    - terminadoEn: DateTime
+    --
+    + estaTerminado(): Boolean
+  }
+
   class CribadoContraparte <<AR>> {
     - id: UUID
-    - tipoContraparte: String <<PERSONA_JURIDICA | PERSONA_NATURAL>>
+    - tipoContraparte: String <<BENEFICIARIO_FINAL | PERSONA_JURIDICA | PERSONA_NATURAL>>
     - referenciaId: UUID <<por valor: el socio comercial (M14)>>
     - usuarioId: UUID <<el representante, si es persona natural>>
-    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA | DESCARTE_VIGENTE>>
     - coincidencias: Integer
+    - fuerza: String <<A_REVISAR | FUERTE>>
+    - documentoComparado: Boolean <<si es una persona: si se pudo comparar su documento>>
     - versionesListas: String <<que versiones de listas se consultaron>>
     - solicitadoPor: String <<servicio que lo pidio>>
     - resueltoPor: UUID
     - resueltoEn: DateTime
     - claveIdempotencia: String
     - creadoEn: DateTime
+    - liberadoPor: UUID
+    - liberadoEn: DateTime
+    - motivoLiberacion: String
     --
     + resolver(oficial, decision)
+    + liberar(oficial, motivo)
   }
 
   ReglaCumplimiento "1" *-- "0..*" AlertaCumplimiento
@@ -1332,6 +1461,7 @@ entity "registro_operacion_relevante" as opreleva {
   moneda : CHAR(3)
   monto_acumulado_ventana : DECIMAL(16,2)
   tipo_cambio_aplicado : DECIMAL(12,6)
+  cotizacion_id : UUID <<NULL>>
   monto_equivalente_usd : DECIMAL(16,2) <<IDX>>
   umbral_aplicado_usd : DECIMAL(16,2)
   origen_declarado : VARCHAR(300) <<NULL>>
@@ -1354,6 +1484,9 @@ entity "operacion_evaluada_uif" as opevaluif {
   monto : DECIMAL(16,2) <<CK: > 0>>
   moneda : CHAR(3)
   tipo_cambio_aplicado : DECIMAL(12,6) <<NULL>>
+  cotizacion_id : UUID <<NULL, IDX>>
+  cotizacion_fecha : DATE <<NULL>>
+  cotizacion_fuente : VARCHAR(15) <<NULL>>
   monto_equivalente_usd : DECIMAL(16,2) <<NULL>>
   fecha_operacion : DATE <<IDX>>
   ocurrida_en : TIMESTAMPTZ
@@ -1369,6 +1502,37 @@ note bottom of opevaluif
   otra base, repetir sin duplicar y comparar lo que debia
   reportarse con lo reportado (CU-41, CU-42).
   La persona no la ve: cae en la politica reservada.
+end note
+
+entity "medicion_corregida_uif" as medcorr {
+  * id : UUID <<PK>>
+  --
+  transaccion_id : UUID <<UQ+cotizacion_anterior_id>>
+  cotizacion_anterior_id : UUID
+  usuario_id : UUID <<IDX>>
+  cambio_anterior : DECIMAL(12,6) <<CK: > 0>>
+  usd_anterior : DECIMAL(16,2) <<CK: >= 0>>
+  medida_anterior_en : TIMESTAMPTZ
+  cotizacion_nueva_id : UUID
+  cambio_nuevo : DECIMAL(12,6) <<CK: > 0>>
+  usd_nuevo : DECIMAL(16,2) <<CK: >= 0>>
+  corregida_en : TIMESTAMPTZ <<IDX>>
+}
+
+entity "formulario_medido_de_nuevo_uif" as formnuevo {
+  * id : UUID <<PK>>
+  --
+  # registro_operacion_id : UUID <<FK, IDX>>
+  ventana_desde : DATE <<NULL>>
+  usd_medido : DECIMAL(16,2) <<CK: >= 0>>
+  alcanza : BOOLEAN
+  medido_en : TIMESTAMPTZ <<IDX>>
+}
+
+note bottom of medcorr
+  Append-only (R-UIF-23): la medida vieja y la nueva, una al
+  lado de la otra. El formulario ya generado no se toca; lo que
+  da con la medida nueva queda en formulario_medido_de_nuevo_uif.
 end note
 
 entity "catalogo_reporte_regulatorio" as catreg {
@@ -1393,6 +1557,7 @@ entity "reporte_regulatorio" as repreg {
   # revisado_por : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   periodo : VARCHAR(10)
+  formulario : VARCHAR(10) <<NULL>>
   fecha_corte : DATE
   estado : VARCHAR(15) <<CK, IDX>>
   cantidad_registros : INTEGER
@@ -1404,6 +1569,20 @@ entity "reporte_regulatorio" as repreg {
   fecha_limite : DATE <<IDX>>
   generado_en : TIMESTAMPTZ <<NULL>>
 }
+
+entity "registro_en_reporte" as regenrep {
+  * id : UUID <<PK>>
+  --
+  # reporte_regulatorio_id : UUID <<FK, IDX>>
+  # registro_operacion_id : UUID <<FK, IDX>>
+  incluido_en : TIMESTAMPTZ
+}
+
+note bottom of regenrep
+  Que registros entraron en cada reporte, escrito al generarlo.
+  Append-only. Lo que nace despues para un mes ya reportado no
+  esta en ninguno, y el control lo muestra (R-UIF-24).
+end note
 
 entity "envio_regulatorio" as envreg {
   * id : UUID <<PK>>
@@ -1553,6 +1732,27 @@ entity "instancia_reclamo" as instrec {
   resolucion : TEXT <<NULL>>
   fecha_resolucion : TIMESTAMPTZ <<NULL>>
   monto_resarcido : DECIMAL(14,2) <<NULL>>
+}
+
+entity "tarea_de_reclamo" as tareareclamo {
+  * id : UUID <<PK>>
+  --
+  # reclamo_id : UUID <<FK, IDX>>
+  origen_clase : VARCHAR(15) <<CK>>
+  origen_id : UUID
+  motivo : VARCHAR(30)
+  retirada : BOOLEAN
+  rechazada_por : UUID
+  rechazada_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ <<IDX>>
+  estado : VARCHAR(15) <<CK>>
+  tomada_por : UUID <<NULL>>
+  tomada_en : TIMESTAMPTZ <<NULL>>
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  decision : VARCHAR(30) <<CK, NULL>>
+  nota : VARCHAR(500) <<NULL>>
+  avisada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "evento_riesgo_operativo" as evriesgo {
@@ -1802,6 +2002,64 @@ entity "incidente_seguridad" as incseg {
   leccion_aprendida : TEXT <<NULL>>
 }
 
+entity "lista_afectados_incidente" as listaafec {
+  * id : UUID <<PK>>
+  --
+  # incidente_seguridad_id : UUID <<FK, IDX>>
+  estado : VARCHAR(10) <<CK>>
+  cantidad : INTEGER
+  tipos_de_dato : VARCHAR(120)
+  datos_desde : DATE <<NULL>>
+  # cargada_por : UUID <<FK, M1>>
+  cargada_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<FK, NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "titular_afectado" as titafec {
+  * id : UUID <<PK>>
+  --
+  # lista_afectados_incidente_id : UUID <<FK, IDX>>
+  # incidente_seguridad_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, IDX, M1>>
+  descartado : BOOLEAN
+  avisado_en : TIMESTAMPTZ <<NULL>>
+  avisado_a_mano_en : TIMESTAMPTZ <<NULL>>
+  # avisado_a_mano_por : UUID <<FK, NULL, M1>>
+  avisado_a_mano_medio : VARCHAR(12) <<NULL, CK>>
+}
+
+entity "estimacion_afectados_incidente" as estimaafec {
+  * id : UUID <<PK>>
+  --
+  # incidente_seguridad_id : UUID <<FK, IDX>>
+  numero : INTEGER
+  anterior : INTEGER
+  cantidad : INTEGER
+  motivo : VARCHAR(500)
+  estado : VARCHAR(10) <<CK>>
+  # pedida_por : UUID <<FK, M1>>
+  pedida_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<FK, NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "cierre_aviso_incidente" as cierreaviso {
+  * id : UUID <<PK>>
+  --
+  # incidente_seguridad_id : UUID <<FK, IDX>>
+  estado : VARCHAR(10) <<CK>>
+  declarados : INTEGER
+  afectados : INTEGER
+  avisados : INTEGER
+  sin_avisar : INTEGER
+  motivo : VARCHAR(500)
+  # pedido_por : UUID <<FK, M1>>
+  pedido_en : TIMESTAMPTZ
+  # resuelto_por : UUID <<FK, NULL, M1>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "plan_continuidad" as plancont {
   * id : UUID <<PK>>
   --
@@ -1874,10 +2132,15 @@ politica ||--o{ plancont : "define"
 plancont ||--o{ pruebacont : "se prueba con"
 activo ||--o{ incseg : "sufre"
 incseg }o--o| evriesgo : "puede escalar a"
+incseg ||--o{ listaafec : "afecta a"
+listaafec ||--|{ titafec : "nombra a"
+incseg ||--o{ cierreaviso : "se cierra con"
+incseg ||--o{ estimaafec : "se reestima con"
 tercero ||--o{ evaltercero : "se evalua en"
 tercero ||--o{ activo : "custodia"
 umbraluif ||--o{ opreleva : "clasifica"
 opreleva |o--o{ opreleva : "inicia ventana de"
+opreleva ||--o{ formnuevo : "se midio de nuevo en"
 
 matrizlft ||--o{ factorlft : "evalua"
 matrizlft ||--o{ califriesgo : "puntua"
@@ -1890,10 +2153,13 @@ casolft ||--o{ alertalft : "agrupa"
 opreleva }o--o| repreg : "se reporta en"
 catreg ||--o{ repreg : "define"
 repreg ||--o{ envreg : "se envia en"
+repreg ||--o{ regenrep : "incluye"
+opreleva ||--o{ regenrep : "entra en"
 envreg ||--o{ obsreg : "recibe"
 contadh ||--o{ aceptcont : "se acepta en"
 ptoreclamo ||--o{ reclamo : "recibe"
 reclamo ||--o{ instrec : "se eleva a"
+reclamo ||--o{ tareareclamo : "deja pendiente"
 control ||--o{ pruebactrl : "se prueba con"
 evriesgo ||--o{ planriesgo : "remedia con"
 hallazgo ||--o{ planriesgo : "remedia con"
@@ -2070,21 +2336,106 @@ entity "cribado_contraparte" as cribcon {
   # usuario_id : UUID <<FK, NULL, IDX>>
   resultado : VARCHAR(25) <<CK, IDX>>
   coincidencias : SMALLINT <<CK: >= 0>>
+  fuerza : VARCHAR(10) <<CK, NULL>>
+  documento_comparado : BOOLEAN <<NULL>>
+  huella_coincidencias : VARCHAR(64) <<NULL>>
+  # decision_previa_id : UUID <<FK, NULL>>
   versiones_listas : VARCHAR(200)
   listas_simuladas : BOOLEAN <<NULL>>
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>
+  fundamento : VARCHAR(1000) <<NULL>>
   clave_idempotencia : VARCHAR(100) <<UQ>>
   creado_en : TIMESTAMPTZ
+  # liberado_por : UUID <<FK, NULL>>
+  liberado_en : TIMESTAMPTZ <<NULL>>
+  motivo_liberacion : VARCHAR(1000) <<NULL>>
 }
 
 note bottom of cribcon
   MKT Ola 2 (CU-143, D11): cribado de una contraparte
-  (socio comercial y su representante) contra las listas.
+  (socio comercial y su representante), de una persona o
+  de un beneficiario final contra las listas.
   No guarda nombres ni documentos: solo el resultado y
   que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
   la resuelve un oficial de cumplimiento (R-UIF-14).
+  DESCARTE_VIGENTE: rige un descarte anterior
+  (decision_previa_id), R-UIF-27.
+  huella_coincidencias: resumen con clave de lo comparado; no
+  permite saber con quien coincidio.
+end note
+
+entity "persona_por_cribar" as persporcrib {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  verificacion_id : UUID <<UQ>>
+  pedido_en : TIMESTAMPTZ
+  cribada_en : TIMESTAMPTZ <<NULL, IDX>>
+  ya_operaba : BOOLEAN
+}
+
+note bottom of persporcrib
+  Una fila por verificacion de identidad aprobada: la persona
+  espera su cribado. Se anota al llegar el aviso y se resuelve
+  aparte, asi una dependencia caida no pierde a nadie.
+end note
+
+entity "freno_de_salidas" as frenosal {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  causa : VARCHAR(20) <<CK>>
+  origen_id : UUID <<UQ, polimorfica>>
+  puesto_en : TIMESTAMPTZ
+  # liberado_por : UUID <<FK, NULL>>
+  liberado_en : TIMESTAMPTZ <<NULL, IDX>>
+}
+
+note bottom of frenosal
+  Mientras una persona tenga un freno sin liberado_en, no saca
+  dinero; lo que le entra, entra. El de alta lo libera el
+  sistema al cribarla sin coincidencias; el de una coincidencia,
+  una persona distinta de quien la descarto (R-UIF-29).
+  Reservado: la persona no lo ve ni se le dice.
+end note
+
+entity "control_de_personas" as controlper {
+  * id : UUID <<PK>>
+  --
+  encendido : BOOLEAN
+  exigido : BOOLEAN
+  modo : VARCHAR(12) <<CK>>
+  encendido_desde : TIMESTAMPTZ <<NULL>>
+  # propuesto_por : UUID <<FK, NULL>>
+  propuesto_en : TIMESTAMPTZ <<NULL>>
+  # aprobado_por : UUID <<FK, NULL>>
+  aprobado_en : TIMESTAMPTZ <<NULL>>
+  actualizado_en : TIMESTAMPTZ
+}
+
+note bottom of controlper
+  Si se criba a las personas y con que efecto. Una sola fila.
+  SOLO_CUENTA: a quien ya operaba no se lo frena; se ve cuantos
+  coinciden. APLICA exige dos personas y no vuelve atras
+  (R-UIF-28). exigido: ambiente donde no puede estar apagado.
+end note
+
+entity "recorrido_de_lista" as recorlista {
+  * id : UUID <<PK>>
+  --
+  versiones_listas : VARCHAR(200) <<UQ>>
+  ultimo_usuario_id : UUID <<NULL>>
+  personas : INTEGER <<CK: >= 0>>
+  empezado_en : TIMESTAMPTZ
+  terminado_en : TIMESTAMPTZ <<NULL>>
+}
+
+note bottom of recorlista
+  El avance de volver a cribar a todas las personas con una
+  version de listas. Retoma desde ultimo_usuario_id. Sin
+  terminado_en, el recorrido esta a medias (ALR-08).
 end note
 
 note bottom of alertcump

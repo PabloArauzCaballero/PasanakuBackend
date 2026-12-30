@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.aplicacion;
 
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.CriterioDeEmparejamiento;
 import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -49,6 +50,7 @@ final class PrecondicionesDePostulacion {
                             "montoQueLaLevanta",
                             entrada.montoQueLevantaLaRestriccion().toString()));
         }
+        if (entrada.admisionSinConfirmar()) throw AdmisionSinConfirmar.alEntrar();
         if (!entrada.kycSuficiente()) {
             throw new ErrorDeNegocio(CodigoError.de(68, 2), "Necesitas elevar tu nivel de verificacion.");
         }

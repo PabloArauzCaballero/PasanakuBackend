@@ -34,6 +34,9 @@ CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_usuario_consultor_id
 CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_usuario_afectado_id
   ON comun.registro_acceso_datos (usuario_afectado_id);
 
+CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_socio_afectado_id
+  ON comun.registro_acceso_datos (socio_afectado_id);
+
 CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_fecha_hora
   ON comun.registro_acceso_datos (fecha_hora);
 
@@ -105,6 +108,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tarjeta_de_tablero_codigo_tablero_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_area_de_tablero_area_tablero_id
   ON auditoria.area_de_tablero (area, tablero_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_meta_de_indicador_unidad_periodo_codigo
+  ON auditoria.meta_de_indicador (unidad, periodo, codigo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_umbral_codigo_persona_id
+  ON auditoria.aviso_de_umbral (codigo, persona_id);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_de_umbral_persona_id
+  ON auditoria.aviso_de_umbral (persona_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_emitido_dia_aviso_de_umbral_id
+  ON auditoria.aviso_emitido (dia, aviso_de_umbral_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_en_curso_unidad_periodo_codigo
+  ON auditoria.indicador_en_curso (unidad, periodo, codigo);
+
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -139,6 +157,17 @@ CREATE INDEX IF NOT EXISTS ix_solicitud_datos_personales_estado
 
 CREATE INDEX IF NOT EXISTS ix_solicitud_datos_personales_fecha_limite_legal
   ON auditoria.solicitud_datos_personales (fecha_limite_legal);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'auditoria' AND c.relname = 'uq_solicitud_datos_personales_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX auditoria.uq_solicitud_datos_personales_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_datos_personales_clave_idempotencia
+  ON auditoria.solicitud_datos_personales (clave_idempotencia);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_proceso_anonimizacion_usuario_id
   ON auditoria.proceso_anonimizacion (usuario_id);

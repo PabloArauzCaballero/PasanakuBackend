@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.FrenarVotacion;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.plataforma.pruebas.web.ContextoWebDePrueba;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -71,6 +72,9 @@ class AcuerdosControllerWebTest {
 
     @MockitoBean
     private Consultas consultas;
+
+    @MockitoBean
+    private FrenarVotacion frenar;
 
     private org.springframework.test.web.servlet.ResultActions proponer(String cuerpo) throws Exception {
         return mvc.perform(post("/acuerdos")

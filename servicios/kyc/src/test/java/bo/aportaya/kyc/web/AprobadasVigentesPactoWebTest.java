@@ -37,6 +37,9 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(KycController.class)
 class AprobadasVigentesPactoWebTest {
 
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas comparacionDeListas;
+
     private static final String PACTO = "contratos/pactos/identidad-kyc-aprobadas-vigentes.json";
     private static final UUID APROBADA = UUID.fromString("f1650000-0000-4000-8000-000000000101");
     private static final UUID EN_REVISION = UUID.fromString("f1650000-0000-4000-8000-000000000102");
@@ -46,6 +49,12 @@ class AprobadasVigentesPactoWebTest {
 
     @Autowired
     private ObjectMapper json;
+
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.ControlDeHuellas controlDeHuellas;
+
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumento comparacion;
 
     @MockitoBean
     private DocumentosDelAlta documentos;

@@ -28,13 +28,29 @@ spring:
 
 aportaya:
   esquema: cumplimiento
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
+  # Idempotency-Key persistida (filtro de plataforma): sin esto la clave se descartaba y un pedido de datos repetido salia
+  # otra vez (E7, CU-143).
+  idempotencia:
+    persistida: true
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # R-CON-10: antes de cerrar un reclamo a favor se comprueba su devolucion con quien la registra.
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # Quien intervino en el expediente de un negocio, para los cuatro ojos de una coincidencia (E7, CU-143).
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    # Condicion 125: a quien se le pregunta que personas tienen un documento de las listas.
+    kyc: ${URL_KYC:http://kyc:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
@@ -78,6 +94,12 @@ aportaya:
     dias-habiles-de-respuesta: 5
     maximo-dias-de-prorroga: 10
     dias-para-elevar: 30
+    # VALOR DE PRUEBA, sin sustento legal: cuanto tiene Cumplimiento para tomar un reclamo cuya devolucion se rechazo. Lo fija Legal.
+    dias-habiles-de-tarea: 2
+    # VALOR DE PRUEBA: con cuanta anticipacion se avisa que un reclamo sin contestar esta por vencer.
+    aviso-antes-de-vencer: P1D
+    tope-por-corrida: 200
+    cron-de-vigilancia: "0 */15 * * * *"
   continuidad:
     dias-para-regularizar: 30
   desvio:
@@ -112,6 +134,9 @@ cumplimiento:
     dias-de-regularizacion: 15
     # Cuantos incidentes escala una corrida.
     tope-por-corrida: 200
+    # Pasado este tiempo sin constancia del aviso, la persona afectada se muestra como «no le llego». Supuesto
+    # operativo a confirmar con Cumplimiento: no es un plazo legal.
+    espera-del-aviso: PT24H
   revision:
     # Cada cuanto se revisa a una persona de riesgo alto. Es calibracion del m
     # odelo, y se mueve cuando el regulador o los datos lo piden.
@@ -124,6 +149,10 @@ cumplimiento:
     margen: PT15M
     por-pagina: 200
     paginas-por-corrida: 50
+    cotizacion:
+      # Con cuantos dias de atraso sirve la ultima cotizacion (condicion 102). Pasados, la operacion queda pendiente de medir.
+      # PROVISORIO hasta que lo fije Cumplimiento.
+      vigencia-dias: ${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}
     # Cuantos dias hacia atras revisa el control de la pantalla: un mes y la ventana mas larga (igual que ALR-07).
     dias-de-control: 35
   caso-lft:
@@ -138,6 +167,19 @@ cumplimiento:
     # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
     # cuentan siempre.
     umbral-similitud: 0.9
+    # Condicion 125: cribar personas en el alta y con cada lista nueva. Nace apagado. Encenderlo exige listas, la cuenta de
+    # servicio de cumplimiento y las rutas de identidad y kyc: con
+    # ellas ausentes nadie se cribaria y toda alta quedaria sin poder sacar dinero. Es obligatorio encenderlo antes de PRODUCCION.
+    personas:
+      habilitado: ${CRIBADO_PERSONAS_HABILITADO:false}
+    # R-UIF-27: la clave del resumen de cada coincidencia; sale del almacen de secretos. Los parametros los define Cumplimiento.
+    huella:
+      clave: ${CRIBADO_HUELLA_CLAVE:}
+    # Cada cuanto se criba a quien todavia no se comparo con las listas vigentes, y de a cuantos.
+    recorrido:
+      cada: PT2M
+      por-tanda: 200
+      tandas-por-corrida: 50
     # DOBLE DECLARADO de FuenteDeListas (regla 65, ambiguedad A2-11) hasta importar los datasets de las listas desde
     # su fuente (regla 97.5.3). Lo que coteje contra el doble queda marcado en `versiones_listas` con esta version.
     doble:
@@ -147,7 +189,7 @@ cumplimiento:
       habilitado: ${CRIBADO_LISTAS_SIMULADAS:false}
       # false = las listas no estan disponibles: el cribado falla cerrado (503) y no se registra.
       disponible: ${CRIBADO_DOBLE_DISPONIBLE:true}
-      # Registros SINTETICOS (nunca personas ni empresas reales), «nombre|nit» separados por «;». Sirven para
+      # Registros SINTETICOS (nunca personas ni empresas reales), «nombre|documento|nacimiento» (los dos últimos opcionales) separados por «;». Sirven para
       # ejercitar la coincidencia en TEST; vacio = ninguna coincidencia posible.
       registros: ${CRIBADO_DOBLE_REGISTROS:Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}
       # Nombre inventado que hace de fuente caida (503): permite probarla sin apagar nada. Vacio = ninguno.

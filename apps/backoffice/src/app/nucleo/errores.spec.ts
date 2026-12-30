@@ -50,3 +50,12 @@ describe('mensajeDe · decisión del expediente', () => {
     expect(mensajeDe(undefined, 501)).toBe('Algo salió mal de nuestro lado. Probá de nuevo en un momento.')
   })
 })
+
+describe('errores · un código por correo que todavía no se puede mandar', () => {
+  it('dice desde cuándo pedir otro, en hora de La Paz; sin ese dato, el mensaje de siempre', () => {
+    for (const codigo of ['AP-CU04-15', 'AP-CU04-17']) {
+      expect(mensajeDe(codigo, 422, { desde: '2026-12-28T04:05:20.123Z' })).toBe('Por ahora no podemos mandarte otro código. Volvé a pedirlo a partir del 28 dic 2026, 00:06 (La Paz).')
+      expect(mensajeDe(codigo, 422, {})).not.toContain('a partir del')
+    }
+  })
+})

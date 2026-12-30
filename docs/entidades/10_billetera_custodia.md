@@ -272,6 +272,26 @@ ejecutado, siempre con su autorizador, como exige `R-SEG-04`.
 de la compra retenida: con eso «por liberar» del portal del socio sale de las retenciones vigentes y
 no de una suma sobre las compras (regla 91.1.5).
 
+### `ActoDeRestitucion` / `acto_de_restitucion`
+
+**Qué es.** Cada paso para cerrar un reverso que no se pudo hacer porque la plata ya se había gastado: lo recuperado, un acuerdo en pagos, cada pago, la pérdida que asume la empresa o la corrección de uno de esos.
+
+**Para qué sirve (negocio).** Que una deuda así no quede abierta para siempre, que se vea cuánto falta y que nadie la cierre solo (CU-245).
+
+**Por qué debe existir.** El [[reverso_transaccion]] dice que no se movió plata; no dice qué pasó después, quién lo decidió ni con qué constancia.
+
+**A nivel de sistema.** `R-BIL-62`: lo pide una persona y lo autoriza otra, ninguna de las dos participó en el reverso ni tiene una billetera en la operación; hay un solo pedido vivo por reverso y lo resuelto no se edita. `R-BIL-63`: no se registra más de lo que falta. Un acto que mueve el libro guarda su `asiento_id`. No descuenta ni acredita ninguna billetera.
+
+### `CuotaDeRestitucion` / `cuota_de_restitucion`
+
+**Qué es.** Cada pago prometido en un acuerdo: cuándo y cuánto.
+
+**Para qué sirve (negocio).** Saber si el acuerdo va al día. Mientras va al día, no suena la alarma; si se atrasa, vuelve a sonar.
+
+**Por qué debe existir.** Sin fechas, un acuerdo apagaría la alarma para siempre.
+
+**A nivel de sistema.** Se escribe con el acuerdo y no cambia. Las cuotas suman exactamente lo que faltaba al pedirlo (`R-BIL-63`).
+
 ### `InstrumentoFondeo` / `instrumento_fondeo`
 
 **Qué es.** El medio por el que entra o sale plata: cuenta bancaria, tarjeta, QR,
@@ -327,6 +347,20 @@ dueño, Tesorería lo ve.
 Sin guardarlo, esa plata quedaría en el grupo sin que nadie lo supiera.
 
 **A nivel de sistema.** Una fila por grupo (`R-BIL-52`). Un trabajo la vuelve a mirar cuando se mueve la billetera del grupo.
+
+---
+
+### `ClaveCerrada` / `clave_cerrada`
+
+**Qué es.** La constancia de que un pedido de retirar, transferir o pagar no se hizo y ya no se puede hacer.
+
+**Para qué sirve (negocio).** Quien no recibió respuesta pregunta y le contestan algo definitivo. Sin esto, «no se hizo» podía dejar de ser
+cierto un minuto después, cuando el pedido demorado llegaba, y la persona ya había pedido otro.
+
+**Por qué debe existir.** No alcanza con buscar y no encontrar: hay que impedir que aparezca después.
+
+**A nivel de sistema.** Una por clave (`R-BIL-60`). Se anota con el mismo candado que toma la operación, y un disparador impide que entre una
+operación con la clave cerrada. No guarda importes ni cuentas de destino. No se edita, no se borra ni se purga.
 
 ---
 
@@ -722,6 +756,18 @@ decidido: no hay acción para eso.
 **A nivel de sistema.** `modalidad` ∈ ESTATICO/DINAMICO; `estado` ∈ VIGENTE/USADO/ANULADO. El pago es una transferencia común (CU-12) en la misma transacción que marca el QR como usado (`transaccion_id`). No es un QR bancario: ese es el de `orden_cobro`.
 
 *Fuente: CU-12; `servicios/nucleo-financiero/.../QrInterno.java`.*
+
+### `SalidasDePersona` / `salidas_de_persona`
+
+**Qué es.** Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.
+
+**Para qué sirve (negocio).** Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra.
+
+**Por qué debe existir.** `nucleo-financiero` no consulta a otro servicio en cada operación, y el aviso puede llegar antes de que la billetera exista. Es de la persona, no de la cuenta.
+
+**A nivel de sistema.** Una fila por persona y por servicio que decide (`origen`); puede si ninguno lo impide, y sin fila, puede. `plazo_decidido_en` es la hora con que se avisó por última vez a quienes cuentan plazos: siempre crece para una persona. Solo se aplica una decisión posterior a la guardada (`decidida_en`). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.
+
+*Fuente: CU-11, CU-12, CU-13; `servicios/nucleo-financiero/.../SalidasDePersonaRepositorio.java`.*
 
 ### `RespuestaIdempotente` / `respuesta_idempotente`
 

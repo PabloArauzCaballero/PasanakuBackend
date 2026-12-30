@@ -45,6 +45,7 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
   /// Registrar, ver o cambiar la cuenta. Esta pantalla queda debajo, así que al volver el monto
   /// sigue escrito; la cuenta se vuelve a leer porque pudo cambiar.
   Future<void> _irAMiCuenta() async {
+    AvisoDeRetiroIgual.quitar(ref);
     await context.push(rutaMiCuentaDeCobro);
     if (!mounted) return;
     _releerCuenta();
@@ -52,13 +53,16 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
     if (mounted) _cambioElRetiro();
   }
 
-  Future<void> _cotizar() => ref
-      .read(cotizarRetiroProvider.notifier)
-      .cotizar(
-        cuentaId: widget.cuentaId,
-        monto: _monto!,
-        instrumentoDestinoId: _destino,
-      );
+  Future<void> _cotizar() async {
+    AvisoDeRetiroIgual.quitar(ref);
+    await ref
+        .read(cotizarRetiroProvider.notifier)
+        .cotizar(
+          cuentaId: widget.cuentaId,
+          monto: _monto!,
+          instrumentoDestinoId: _destino,
+        );
+  }
 
   /// Lleva el panel del código a la vista. Con movimiento reducido no hay desplazamiento animado.
   void _mostrarElPanel() {
@@ -127,10 +131,7 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
 
   void _cambioElMonto(String? monto) {
     setState(() => _monto = monto);
-    // Con otro importe, ese aviso ya no habla de lo que está en pantalla.
-    if (AvisoDeRetiroIgual.es(ref.read(retirarSaldoProvider).error)) {
-      ref.invalidate(retirarSaldoProvider);
-    }
+    AvisoDeRetiroIgual.quitar(ref);
     _cambioElRetiro();
   }
 

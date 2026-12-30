@@ -86,7 +86,7 @@ void main() {
                 saldoDisponiblePosterior: _bob('100.00'),
                 saldoRetenidoPosterior: _bob('0.00'),
                 glosa: 'Recarga de prueba',
-                registradoEn: DateTime(2026, 9, 12, 10),
+                registradoEn: DateTime.utc(2026, 9, 12, 14),
               ),
             ],
           ),
@@ -94,7 +94,7 @@ void main() {
       ],
     );
     expect(find.text('Saldo al cierre del período'), findsWidgets);
-    expect(find.text('Compartir certificado de saldo'), findsOneWidget);
+    expect(find.text('Compartir resumen de saldo'), findsOneWidget);
     expect(find.text('Detalle del período'), findsOneWidget);
     expect(find.text('12 sep 2026'), findsOneWidget);
     expect(find.text('Recarga de prueba'), findsOneWidget);

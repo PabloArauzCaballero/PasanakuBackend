@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · erp",
-    "description": "# AportaYa · erp\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**41 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · erp\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**51 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -693,7 +693,7 @@
           ],
           "variable": []
         },
-        "description": "## CU-102 · Da de alta un tercero comercial\n\nExige CONTABILIDAD_ERP_COMPRAS. Reintentar con el mismo documento devuelve el tercero que ya hay; con otro tipo devuelve AP-CU102-02.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `darDeAltaTercero` |\n| **Ruta** | `POST /api/v1/erp/terceros` |\n| **Permiso** | `CONTABILIDAD_ERP_COMPRAS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-102 · Da de alta un tercero comercial\n\nExige CONTABILIDAD_ERP_COMPRAS. Reintentar con el mismo documento devuelve el tercero que ya hay; con otro tipo devuelve AP-CU102-02. Un documento sin letras ni numeros devuelve AP-CU102-09.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `darDeAltaTercero` |\n| **Ruta** | `POST /api/v1/erp/terceros` |\n| **Permiso** | `CONTABILIDAD_ERP_COMPRAS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tipo\": \"PROVEEDOR\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"numeroDocumento\": \"numeroDocumento-de-prueba\",\n  \"email\": \"email-de-prueba\",\n  \"cuentaContableId\": \"{{cuentaContableId}}\"\n}",
@@ -713,6 +713,271 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarCuentasDeProveedor · CU-102 · Las cuentas bancarias de un proveedor, de la mas nueva a la mas vieja",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/terceros/:terceroId/cuentas",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "terceros",
+            ":terceroId",
+            "cuentas"
+          ],
+          "variable": [
+            {
+              "key": "terceroId",
+              "value": "{{terceroId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-102 · Las cuentas bancarias de un proveedor, de la mas nueva a la mas vieja\n\nExige CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Del numero solo salen sus ultimos cuatro digitos.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `listarCuentasDeProveedor` |\n| **Ruta** | `GET /api/v1/erp/terceros/{terceroId}/cuentas` |\n| **Permiso** | `CONTABILIDAD_ERP_COMPRAS` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "proponerCuentaDeProveedor · CU-102 · Propone la cuenta donde cobra un proveedor, que confirma otra persona",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/terceros/:terceroId/cuentas",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "terceros",
+            ":terceroId",
+            "cuentas"
+          ],
+          "variable": [
+            {
+              "key": "terceroId",
+              "value": "{{terceroId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-102 · Propone la cuenta donde cobra un proveedor, que confirma otra persona\n\nExige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. El numero se guarda cifrado y no se devuelve. Una sola propuesta a la vez por proveedor (422 AP-CU102-11).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `proponerCuentaDeProveedor` |\n| **Ruta** | `POST /api/v1/erp/terceros/{terceroId}/cuentas` |\n| **Permiso** | `CONTABILIDAD_ERP_COMPRAS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entidadFinanciera\": \"entidadFinanciera-de-prueba\",\n  \"tipoCuenta\": \"CORRIENTE\",\n  \"numeroCuenta\": \"111111\",\n  \"moneda\": \"BOB\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [201, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolverCuentaDeProveedor · CU-102 · Confirma o descarta la cuenta propuesta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/terceros/:terceroId/cuentas/:cuentaId/resolucion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "terceros",
+            ":terceroId",
+            "cuentas",
+            ":cuentaId",
+            "resolucion"
+          ],
+          "variable": [
+            {
+              "key": "terceroId",
+              "value": "{{terceroId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "cuentaId",
+              "value": "{{cuentaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-102 · Confirma o descarta la cuenta propuesta\n\nExige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. No la confirma quien la propuso (422 AP-CU102-12). Confirmada, reemplaza a la anterior, y al proveedor no se le paga hasta `pagableDesde` (422 AP-CU103-17).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `resolverCuentaDeProveedor` |\n| **Ruta** | `POST /api/v1/erp/terceros/{terceroId}/cuentas/{cuentaId}/resolucion` |\n| **Permiso** | `CONTABILIDAD_ERP_COMPRAS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resultado\": \"CONFIRMADA\",\n  \"numeroCuenta\": \"111111\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [204, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1137,7 +1402,7 @@
         "description": "## CU-210 · Pide anular un pago a proveedor, con su motivo\n\nExige CONTABILIDAD_ERP_PAGAR. No la anula todavia: la confirma otra persona. Mientras espera, el pago sigue contando como pagado. El documento no se borra (R-CTB-18).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `pedirAnulacionDePago` |\n| **Ruta** | `POST /api/v1/erp/pagos-a-proveedores/{pagoId}/anulacion` |\n| **Permiso** | `CONTABILIDAD_ERP_PAGAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\"\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\",\n  \"sinOtraPersona\": true\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2223,7 +2488,7 @@
             }
           ]
         },
-        "description": "## Las cuentas por pagar, de la emision mas reciente a la mas antigua\n\nMonto, pagado y saldo pendiente con su moneda, vencimiento y estado; lo pagado, el saldo y el estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Quien solo tiene CONTABILIDAD_ERP_PAGAR ve las aprobadas y las pagadas: ni las que esperan aprobacion ni las anuladas. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `listarFacturasDeProveedor` |\n| **Ruta** | `GET /api/v1/erp/facturas-de-proveedor` |\n| **Permiso** | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |\n| **Respuestas** | `200`, `422`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU103-06` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las cuentas por pagar, de la emision mas reciente a la mas antigua\n\nMonto, pagado y saldo pendiente con su moneda, vencimiento y estado; lo pagado, el saldo y el estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_REPORTES o CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Quien solo tiene CONTABILIDAD_ERP_PAGAR ve las aprobadas y las pagadas: ni las que esperan aprobacion ni las anuladas. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `listarFacturasDeProveedor` |\n| **Ruta** | `GET /api/v1/erp/facturas-de-proveedor` |\n| **Permiso** | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |\n| **Respuestas** | `200`, `422`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU103-06` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2301,7 +2566,7 @@
         "description": "## CU-103 · Registra la factura del proveedor\n\nExige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La factura nace REGISTRADA y la aprueba despues otra persona (aprobarFacturaDeProveedor, R-CTB-15). Por ahora, solo en BOB. Si el mes de la emision ya cerro, conserva su fecha y cuenta en el primer mes abierto; si no hay ninguno, 422 AP-CU103-12.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `registrarFacturaDeProveedor` |\n| **Ruta** | `POST /api/v1/erp/facturas-de-proveedor` |\n| **Permiso** | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"terceroComercialId\": \"{{terceroComercialId}}\",\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"aprobar\": true\n}",
+          "raw": "{\n  \"terceroComercialId\": \"{{terceroComercialId}}\",\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"ivaDeclarado\": \"1.11\",\n  \"aprobar\": true\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2397,6 +2662,560 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "aprobarOtraVezFacturaDeProveedor · CU-103 · La segunda aprobacion de una compra que llega al tope",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/facturas-de-proveedor/:facturaId/segunda-aprobacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "facturas-de-proveedor",
+            ":facturaId",
+            "segunda-aprobacion"
+          ],
+          "variable": [
+            {
+              "key": "facturaId",
+              "value": "{{facturaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-103 · La segunda aprobacion de una compra que llega al tope\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va al libro (R-CTB-55). Si la misma persona la repite, devuelve la factura como esta, sin hacer nada mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `aprobarOtraVezFacturaDeProveedor` |\n| **Ruta** | `POST /api/v1/erp/facturas-de-proveedor/{facturaId}/segunda-aprobacion` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarArchivosDeFactura · CU-212 · Los archivos de una factura, del primero al ultimo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/facturas-de-proveedor/:facturaId/archivos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "facturas-de-proveedor",
+            ":facturaId",
+            "archivos"
+          ],
+          "variable": [
+            {
+              "key": "facturaId",
+              "value": "{{facturaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-212 · Los archivos de una factura, del primero al ultimo\n\nExige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `listarArchivosDeFactura` |\n| **Ruta** | `GET /api/v1/erp/facturas-de-proveedor/{facturaId}/archivos` |\n| **Permiso** | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "subirArchivoDeFactura · CU-212 · Sube el archivo de una factura",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/facturas-de-proveedor/:facturaId/archivos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "facturas-de-proveedor",
+            ":facturaId",
+            "archivos"
+          ],
+          "variable": [
+            {
+              "key": "facturaId",
+              "value": "{{facturaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-212 · Sube el archivo de una factura\n\nExige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. PDF, JPG o PNG de hasta 8 MB; el tipo se decide por los primeros bytes (422 AP-CU212-02). Hasta cinco por factura (422 AP-CU212-03) y ninguno en una anulada (422 AP-CU212-01). El mismo archivo subido dos veces queda una vez. No se cambia ni se borra (R-CTB-58).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `subirArchivoDeFactura` |\n| **Ruta** | `POST /api/v1/erp/facturas-de-proveedor/{facturaId}/archivos` |\n| **Permiso** | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [201, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "descargarArchivoDeFactura · CU-212 · Descarga un archivo de la factura",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/facturas-de-proveedor/:facturaId/archivos/:archivoId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "facturas-de-proveedor",
+            ":facturaId",
+            "archivos",
+            ":archivoId"
+          ],
+          "variable": [
+            {
+              "key": "facturaId",
+              "value": "{{facturaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "archivoId",
+              "value": "{{archivoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-212 · Descarga un archivo de la factura\n\nExige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Deja rastro de quien lo descargo. Si lo guardado ya no da su huella no se entrega (422 AP-CU212-04).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `descargarArchivoDeFactura` |\n| **Ruta** | `GET /api/v1/erp/facturas-de-proveedor/{facturaId}/archivos/{archivoId}` |\n| **Permiso** | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |\n| **Respuestas** | `200`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarTopesDeCompra · CU-211 · Desde que importe una compra lleva dos aprobaciones, y los ultimos cambios",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/topes-de-compra",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "topes-de-compra"
+          ],
+          "variable": []
+        },
+        "description": "## CU-211 · Desde que importe una compra lleva dos aprobaciones, y los ultimos cambios\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE, CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `consultarTopesDeCompra` |\n| **Ruta** | `GET /api/v1/erp/topes-de-compra` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "proponerTopeDeCompra · CU-211 · Propone un tope nuevo, que confirma otra persona",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/topes-de-compra",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "topes-de-compra"
+          ],
+          "variable": []
+        },
+        "description": "## CU-211 · Propone un tope nuevo, que confirma otra persona\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio esperando a la vez (422 AP-CU211-02). Si hay uno PROGRAMADO se manda su id en `cancelaTopeId`: al confirmarse este, aquel queda CANCELADO. Si no coincide con el que hay, 422 AP-CU211-05.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `proponerTopeDeCompra` |\n| **Ruta** | `POST /api/v1/erp/topes-de-compra` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"cancelaTopeId\": \"{{cancelaTopeId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolverTopeDeCompra · CU-211 · Confirma o descarta un tope propuesto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/erp/topes-de-compra/:topeId/resolucion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "erp",
+            "topes-de-compra",
+            ":topeId",
+            "resolucion"
+          ],
+          "variable": [
+            {
+              "key": "topeId",
+              "value": "{{topeId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## CU-211 · Confirma o descarta un tope propuesto\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03), ni nadie si lo programado cambio desde entonces (422 AP-CU211-05): se descarta y se propone de nuevo.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `resolverTopeDeCompra` |\n| **Ruta** | `POST /api/v1/erp/topes-de-compra/{topeId}/resolucion` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resultado\": \"CONFIRMADO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [204, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2546,7 +3365,7 @@
         "description": "## CU-103 · Paga, total o parcialmente, una factura aprobada\n\nExige CONTABILIDAD_ERP_PAGAR. Quien autoriza el pago es el sujeto autenticado (token), no un dato del cuerpo: el cuerpo no lleva `autorizadoPor` y, si lo trae, se rechaza con 400. Quien aprobo la factura no puede autorizar su pago (R-CTB-05). Idempotente (R-CTB-11): la misma `Idempotency-Key` sobre la misma factura con el mismo pago devuelve la respuesta del original sin registrar otro pago; con la misma clave y otro pago responde 422 AP-CU103-05.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `pagarFacturaDeProveedor` |\n| **Ruta** | `POST /api/v1/erp/facturas-de-proveedor/{facturaId}/pagos` |\n| **Permiso** | `CONTABILIDAD_ERP_PAGAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\"\n}",
+          "raw": "{\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n  \"corrigeAlAnulado\": true\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -3562,7 +4381,15 @@
       "value": ""
     },
     {
+      "key": "archivoId",
+      "value": ""
+    },
+    {
       "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "cancelaTopeId",
       "value": ""
     },
     {
@@ -3666,7 +4493,15 @@
       "value": ""
     },
     {
+      "key": "terceroId",
+      "value": ""
+    },
+    {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "topeId",
       "value": ""
     }
   ]

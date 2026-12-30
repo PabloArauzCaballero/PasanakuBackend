@@ -1,0 +1,118 @@
+Cierre de mes del PR #1029 (629b55b72) unido en una copia temporal con E15 -h3 (9d2923c58).
+$ ./gradlew :servicios:erp:integrationTest --tests '*CU100*'
+34 pruebas, 1 falla. CU100UnionTest: 3 de 3 en verde.
+La que falla es «rechaza por R-CTB-20», de E15: lee el libro con el rol de erp y la base lo niega. Es de la prueba; E15 la cambia.
+
+Lo que demuestra:
+- Un asiento automático nuevo y uno viejo sin período suman los dos en su mes: 125,00.
+- Un asiento cuyo mes no existe: el cierre se rechaza con AP-CU100-10 y el mes sigue ABIERTO. Al abrir el mes que falta, los dos cierran: 40,00 y 0,00.
+- Un asiento que llega con su mes cerrado va al siguiente, 7,00, y lo sellado no cambia, 10,00.
+
+Límite: la base, los permisos y los disparadores son los reales. La lectura del libro repite la consulta de E15 dentro de la
+prueba; no pasa por su clase ni por la red. E15 corre los cierres de los dos lados antes de pedir turno.
+
+La prueba usada; pasa a la rama cuando entre la de E15:
+package bo.aportaya.erp;
+
+import static org.assertj.core.api.Assertions.*;
+
+import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
+import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
+import bo.aportaya.erp.dominio.LibroContable;
+import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.*;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.math.BigDecimal;
+import java.util.*;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.*;
+
+/** #1029 + E15 -h3 unidas: ningun asiento sin periodo queda fuera del total sin que el cierre se rechace. */
+class CU100UnionTest extends BaseDeErp {
+    private static final java.util.concurrent.atomic.AtomicInteger ANIO = new java.util.concurrent.atomic.AtomicInteger(1950);
+    final int anio = ANIO.incrementAndGet();
+    final ContextoSesion ctx = contextoDe(fixtura.usuario());
+    final UUID caja = fixtura.cuenta("1101-U" + anio, "ACTIVO", "DEUDORA");
+    final UUID ingreso = fixtura.cuenta("4101-U" + anio, "INGRESO", "ACREEDORA");
+
+    /** El libro de ensayo con la condicion EXACTA de LibroDelPeriodoRepositorio.delPeriodo (E15 -h3), leida con el rol del libro. */
+    final LibroContable real = new LibroContable() {
+        public Optional<SaldosDelPeriodo> saldosDelPeriodo(UUID p) {
+            var t = DSL.using(ComoElServicio.conRol("svc_nucleo_financiero"), SQLDialect.POSTGRES)
+                    .fetch("""
+                    SELECT m.moneda, sum(m.debe) d, sum(m.haber) h FROM nucleo_financiero.movimiento_contable m
+                      JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id
+                     WHERE (a.periodo_contable_id = ? OR (a.periodo_contable_id IS NULL AND aportes.fn_ctb_periodo_de(a.fecha) = ?))
+                     GROUP BY m.moneda""", p, p)
+                    .map(f -> new Total(f.get(0, String.class).strip(), f.get("d", BigDecimal.class), f.get("h", BigDecimal.class)));
+            return Optional.of(new SaldosDelPeriodo(t, List.of()));
+        }
+        public Optional<Map<UUID, Boolean>> cuentasDeMovimiento(Collection<UUID> c) { return Optional.empty(); }
+    };
+
+    SalidaOError cerrar(UUID periodo) {
+        var cu = new CU100AbrirCerrarPeriodo(new Datos(dsl), new PeriodoRepositorio(), real, new Outbox("erp"), DESPUES_DE_TODO, transaccion.getTransactionManager());
+        try { return new SalidaOError(cu.cerrarPeriodo(new EntradaCierre(periodo, "c"), ctx).totalDebe(), null); }
+        catch (ErrorDeNegocio e) { return new SalidaOError(null, e.codigo().valor()); }
+    }
+    record SalidaOError(BigDecimal total, String codigo) {}
+
+    UUID ejercicio(int... meses) {
+        UUID ej = UUID.randomUUID();
+        dslFixtura.execute("INSERT INTO erp.ejercicio_fiscal(id,anio,fecha_inicio,fecha_fin,estado) VALUES (?,?,make_date(?,1,1),make_date(?,12,31),'ABIERTO')", ej, anio, anio, anio);
+        for (int m : meses) mes(ej, m);
+        return ej;
+    }
+    UUID mes(UUID ej, int m) {
+        UUID id = UUID.randomUUID();
+        dslFixtura.execute("INSERT INTO erp.periodo_contable(id,ejercicio_fiscal_id,mes,fecha_inicio,fecha_fin,estado) VALUES (?,?,?,make_date(?,?,1),(make_date(?,?,1)+interval '1 month -1 day')::date,'ABIERTO')", id, ej, m, anio, m, anio, m);
+        return id;
+    }
+    UUID delMes(UUID ej, int m) { return dslFixtura.fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id=? AND mes=?", ej, m).get(0, UUID.class); }
+
+    /** Como nace hoy un asiento automatico: el rol del libro, sin periodo. */
+    void automatico(org.jooq.DSLContext d, int m, String monto) {
+        UUID id = UUID.randomUUID();
+        d.transaction(c -> {
+            var t = DSL.using(c);
+            t.execute("INSERT INTO nucleo_financiero.asiento_contable(id,numero,fecha,glosa,origen_tipo,origen_id,estado,registrado_por) VALUES (?,?,make_timestamptz(?,?,15,12,0,0,'America/La_Paz'),'auto','AJUSTE',gen_random_uuid(),'CONFIRMADO',?)", id, 80_000_000L + new Random().nextInt(9_000_000), anio, m, ctx.usuarioId());
+            t.execute("INSERT INTO nucleo_financiero.movimiento_contable(id,asiento_id,cuenta_id,debe,haber,descripcion) VALUES (gen_random_uuid(),?,?,?::numeric,0,'d'),(gen_random_uuid(),?,?,0,?::numeric,'h')", id, caja, monto, id, ingreso, monto);
+        });
+    }
+    /** Uno de antes de la regla: quedo sin periodo de verdad. */
+    void deAntes(int m, String monto) {
+        dslFixtura.execute("ALTER TABLE nucleo_financiero.asiento_contable DISABLE TRIGGER tg_asiento_periodo_abierto");
+        try { automatico(DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES), m, monto); }
+        finally { dslFixtura.execute("ALTER TABLE nucleo_financiero.asiento_contable ENABLE TRIGGER tg_asiento_periodo_abierto"); }
+    }
+    org.jooq.DSLContext elLibro() { return DSL.using(ComoElServicio.conRol("svc_nucleo_financiero"), SQLDialect.POSTGRES); }
+
+    @Test void nuevoYDeAntesSeSuman() {
+        UUID ej = ejercicio(1, 2);
+        automatico(elLibro(), 1, "100.00");
+        deAntes(1, "25.00");
+        assertThat(contar("SELECT count(*)::int FROM nucleo_financiero.asiento_contable WHERE periodo_contable_id IS NULL AND extract(year from fecha)=?", anio)).isEqualTo(1);
+        assertThat(cerrar(delMes(ej, 1)).total()).isEqualByComparingTo("125.00");
+    }
+    @Test void sinSuMesSeRechaza() {
+        UUID ej = ejercicio(2);
+        automatico(elLibro(), 1, "40.00");
+        UUID feb = delMes(ej, 2);
+        assertThat(cerrar(feb).codigo()).isEqualTo("AP-CU100-10");
+        assertThat(dslFixtura.fetchOne("SELECT estado FROM erp.periodo_contable WHERE id=?", feb).get(0)).isEqualTo("ABIERTO");
+        UUID ene = mes(ej, 1);
+        assertThat(cerrar(ene).total()).isEqualByComparingTo("40.00");
+        assertThat(cerrar(feb).total()).isEqualByComparingTo("0.00");
+    }
+    @Test void llegaConElMesCerrado() {
+        UUID ej = ejercicio(1, 2);
+        automatico(elLibro(), 1, "10.00");
+        assertThat(cerrar(delMes(ej, 1)).total()).isEqualByComparingTo("10.00");
+        automatico(elLibro(), 1, "7.00");
+        assertThat(real.saldosDelPeriodo(delMes(ej, 1)).orElseThrow().totales().get(0).debe()).isEqualByComparingTo("10.00");
+        assertThat(cerrar(delMes(ej, 2)).total()).isEqualByComparingTo("7.00");
+    }
+}

@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -19,6 +20,7 @@ import bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.CanjearInvitacion;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -29,6 +31,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -160,7 +164,17 @@ class GruposEnlaceDelGrupoWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Pasanaku del barrio"))
                 .andExpect(jsonPath("$.montoAporte").value("500.00"))
-                .andExpect(jsonPath("$.cuposLibres").value(2));
+                .andExpect(jsonPath("$.cuposLibres").value(2))
+                .andExpect(jsonPath("$.yaPediste").value(false));
+
+        // 288 · con un pedido suyo esperando, la app lo dice en vez de ofrecer pedir de nuevo.
+        when(enlaces.pendienteDe(eq(GRUPO), any())).thenReturn(Optional.of(UUID.randomUUID()));
+        mvc.perform(post("/grupos/enlace-del-grupo/consultar")
+                        .with(Sesiones.como("PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"" + CODIGO + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.yaPediste").value(true));
     }
 
     @Test
@@ -172,7 +186,7 @@ class GruposEnlaceDelGrupoWebTest {
                 .thenReturn(Optional.of(new PoliticaDelGrupo("BASICO", 0, new BigDecimal("0.600"), 1)));
         when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
         when(afuera.reputacion(any())).thenReturn(new HechosDeOtrosServicios.Reputacion(false, BigDecimal.ZERO));
-        when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+        when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("BASICO"));
         var rosa = new HechosDeOtrosServicios.Contacto("Rosa Quispe", "+59170000001", "rosa@correo.test");
         when(afuera.contactoDeLaSesion()).thenReturn(Optional.of(rosa));
         when(enlaces.solicitar(eq(CODIGO), any(), eq(rosa), any()))
@@ -184,5 +198,36 @@ class GruposEnlaceDelGrupoWebTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.solicitudId").value(solicitud.toString()))
                 .andExpect(jsonPath("$.estado").value("PENDIENTE"));
+    }
+
+    @ParameterizedTest(name = "no contesta {0}")
+    @ValueSource(strings = {"garantia", "identidad"})
+    @DisplayName(
+            "CU-68 · 503: si garantia o identidad no contesta, el pedido llega sin confirmar y se puede reintentar")
+    void sinConfirmar(String caido) throws Exception {
+        when(enlaces.grupoDe(eq(CODIGO), any())).thenReturn(GRUPO);
+        when(consultas.politicaDelGrupo(any(), any()))
+                .thenReturn(Optional.of(new PoliticaDelGrupo("BASICO", 0, new BigDecimal("0.600"), 1)));
+        when(afuera.restriccion(any()))
+                .thenReturn(
+                        "garantia".equals(caido)
+                                ? HechosDeOtrosServicios.Restriccion.sinConfirmar()
+                                : new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
+        when(afuera.reputacion(any())).thenReturn(new HechosDeOtrosServicios.Reputacion(false, BigDecimal.ZERO));
+        when(afuera.nivelDeKycSiResponde(any()))
+                .thenReturn("identidad".equals(caido) ? Optional.empty() : Optional.of("BASICO"));
+        when(enlaces.solicitar(
+                        eq(CODIGO),
+                        argThat(e -> e.admisionSinConfirmar() && !e.tieneRestriccionVigente()),
+                        any(),
+                        any()))
+                .thenThrow(AdmisionSinConfirmar.alEntrar());
+        mvc.perform(post("/grupos/enlace-del-grupo/solicitudes")
+                        .with(Sesiones.como("PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"" + CODIGO + "\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "60"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU68-21"));
     }
 }

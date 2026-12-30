@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.ComprobanteQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.EntradaPagoQr;
+import bo.aportaya.nucleofinanciero.dominio.DescripcionDeMovimiento;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
@@ -10,6 +11,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio.Qr;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -157,8 +159,8 @@ public class PagarANegocioPorQr {
 
         UUID persona = entrada.cuentaOrigenId();
         var patas = new ArrayList<Pata>();
-        patas.add(Pata.debito(persona, importe, "Pago en un negocio"));
-        patas.add(Pata.credito(qr.cuentaId(), alNegocio, "Cobro por QR en el local"));
+        patas.add(Pata.debito(persona, importe, DescripcionDeMovimiento.PAGO_EN_UN_NEGOCIO));
+        patas.add(Pata.credito(qr.cuentaId(), alNegocio, DescripcionDeMovimiento.COBRO_EN_EL_LOCAL));
         var involucradas = new ArrayList<>(List.of(persona, qr.cuentaId()));
         if (!comisionCobrada.esCero()) {
             UUID ingresos = sistema.ingresosDePlataforma(dsl, importe.moneda())
@@ -215,8 +217,8 @@ public class PagarANegocioPorQr {
                 // BOLA: pagar con una billetera ajena no se autoriza con el permiso de la ruta.
                 .filter(c -> ctx.usuarioId().equals(c.usuarioId()))
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "La billetera de origen no es tuya."));
-        if (!origen.operativa()) {
-            throw new ErrorDeNegocio(CodigoError.de(12, 3), "Tu billetera esta " + origen.estado() + ": no paga.");
+        if (!SalidaDeDinero.puedeSacar(origen)) {
+            throw new ErrorDeNegocio(CodigoError.de(12, 3), SalidaDeDinero.NO_DISPONIBLE);
         }
         if (importe.moneda() != origen.moneda()) {
             throw new ErrorDeNegocio(CodigoError.de(12, 2), "Tu billetera no es en la moneda del cobro.");

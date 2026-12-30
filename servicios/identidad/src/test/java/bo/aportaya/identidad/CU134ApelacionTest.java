@@ -67,7 +67,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
         transaccion.execute(e -> medidas.apelar(
                 id, "No fui yo: adjunto la denuncia policial del robo del telefono.", como(participante)));
 
-        var revocada = transaccion.execute(e -> medidas.resolver(
+        var revocada = transaccion.execute(e -> apelaciones.resolver(
                 id,
                 "ACEPTADA",
                 "La evidencia del afectado acredita el robo del telefono en la fecha de los hechos.",
@@ -83,6 +83,10 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
                                 .eq("identidad.medida_cuenta_revocada")
                                 .and(DSL.field("agregado_id").eq(id))))
                 .isEqualTo(1);
+        assertThat(dsl.fetchValue(
+                        "SELECT payload->>'resultado' FROM identidad.evento_dominio WHERE tipo = 'identidad.medida_cuenta_decidida' AND agregado_id = ?",
+                        id))
+                .isEqualTo("CONFIRMADA");
         assertThat(revocada.lineaDeTiempo())
                 .extracting(RegistroDeMedida.Hito::estado)
                 .contains("CAUTELAR", "EN_DESCARGO", "DECIDIDA", "EN_APELACION", "REVOCADA");
@@ -166,7 +170,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
                 medidas.apelar(id, "Pido revision: la evidencia es de otra cuenta, no de la mia.", como(participante)));
 
         assertThatThrownBy(() -> transaccion.execute(
-                        e -> medidas.resolver(id, "RECHAZADA", "x".repeat(60), EVIDENCIA, como(responsable))))
+                        e -> apelaciones.resolver(id, "RECHAZADA", "x".repeat(60), EVIDENCIA, como(responsable))))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU134-08"));

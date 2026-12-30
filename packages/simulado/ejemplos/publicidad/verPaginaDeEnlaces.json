@@ -1,0 +1,179 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPaginaDeEnlaces",
+  "metodo": "get",
+  "ruta": "/paginas-de-enlaces/{paginaId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "paginaId": "a6fe8e31-67c9-4c6b-8137-f25a0ec80a9c",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "borrador": [
+          {
+            "tipo": "TITULO",
+            "texto": "texto",
+            "destino": "destino"
+          }
+        ],
+        "version": 1,
+        "publicada": {
+          "versionId": "7ea59d22-2276-450e-8cd3-c82ca11bf230",
+          "numero": 1,
+          "estado": "PENDIENTE",
+          "via": "LISTA_PERMITIDA",
+          "restauradaDe": 1,
+          "bloques": [
+            {
+              "tipo": "TITULO",
+              "texto": "texto",
+              "destino": "destino"
+            }
+          ],
+          "propuestaPor": "fbd99bb5-fcb5-432d-876c-d898f88edee2",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "bdc92bcf-9025-4c33-8dec-a7fc4deeb802",
+          "resueltaEn": "2026-01-15T10:30:00Z",
+          "motivoDecision": "motivoDecision",
+          "esPropia": true
+        },
+        "pendiente": {
+          "versionId": "f9911cc1-992c-4547-80bd-298692bd5208",
+          "numero": 1,
+          "estado": "PENDIENTE",
+          "via": "LISTA_PERMITIDA",
+          "restauradaDe": 1,
+          "bloques": [
+            {
+              "tipo": "TITULO",
+              "texto": "texto",
+              "destino": "destino"
+            }
+          ],
+          "propuestaPor": "5dbcb7ac-b795-4ca8-8a29-eb0415521454",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "7da3b2b4-c2dd-4d64-8f7e-efd040811018",
+          "resueltaEn": "2026-01-15T10:30:00Z",
+          "motivoDecision": "motivoDecision",
+          "esPropia": true
+        },
+        "urlPublica": "urlPublica",
+        "creadoPor": "8de194d1-662d-46cb-8bcc-821af40eab9c",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "paginaId": "a6fe8e31-67c9-4c6b-8137-f25a0ec80a9c",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "borrador": [],
+        "version": 0,
+        "publicada": {
+          "versionId": "7ea59d22-2276-450e-8cd3-c82ca11bf230",
+          "numero": 0,
+          "estado": "PENDIENTE",
+          "via": "LISTA_PERMITIDA",
+          "restauradaDe": 0,
+          "bloques": [],
+          "propuestaPor": "fbd99bb5-fcb5-432d-876c-d898f88edee2",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "bdc92bcf-9025-4c33-8dec-a7fc4deeb802",
+          "resueltaEn": "2026-01-15T10:30:00Z",
+          "motivoDecision": "motivoDecision",
+          "esPropia": false
+        },
+        "pendiente": {
+          "versionId": "f9911cc1-992c-4547-80bd-298692bd5208",
+          "numero": 0,
+          "estado": "PENDIENTE",
+          "via": "LISTA_PERMITIDA",
+          "restauradaDe": 0,
+          "bloques": [],
+          "propuestaPor": "5dbcb7ac-b795-4ca8-8a29-eb0415521454",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "7da3b2b4-c2dd-4d64-8f7e-efd040811018",
+          "resueltaEn": "2026-01-15T10:30:00Z",
+          "motivoDecision": "motivoDecision",
+          "esPropia": false
+        },
+        "urlPublica": "urlPublica",
+        "creadoPor": "8de194d1-662d-46cb-8bcc-821af40eab9c",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "paginaId": "a6fe8e31-67c9-4c6b-8137-f25a0ec80a9c",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "borrador": [
+          {
+            "tipo": "TITULO",
+            "texto": "texto",
+            "destino": "destino"
+          }
+        ],
+        "version": 1,
+        "publicada": {
+          "versionId": "7ea59d22-2276-450e-8cd3-c82ca11bf230",
+          "numero": 1,
+          "estado": "PENDIENTE",
+          "via": "LISTA_PERMITIDA",
+          "restauradaDe": 1,
+          "bloques": [
+            {
+              "tipo": "TITULO",
+              "texto": "texto",
+              "destino": "destino"
+            }
+          ],
+          "propuestaPor": "fbd99bb5-fcb5-432d-876c-d898f88edee2",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "bdc92bcf-9025-4c33-8dec-a7fc4deeb802",
+          "resueltaEn": "2026-01-15T10:30:00Z",
+          "motivoDecision": "motivoDecision",
+          "esPropia": true
+        },
+        "pendiente": {
+          "versionId": "f9911cc1-992c-4547-80bd-298692bd5208",
+          "numero": 1,
+          "estado": "PENDIENTE",
+          "via": "LISTA_PERMITIDA",
+          "restauradaDe": 1,
+          "bloques": [
+            {
+              "tipo": "TITULO",
+              "texto": "texto",
+              "destino": "destino"
+            }
+          ],
+          "propuestaPor": "5dbcb7ac-b795-4ca8-8a29-eb0415521454",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "7da3b2b4-c2dd-4d64-8f7e-efd040811018",
+          "resueltaEn": "2026-01-15T10:30:00Z",
+          "motivoDecision": "motivoDecision",
+          "esPropia": true
+        },
+        "urlPublica": "urlPublica",
+        "creadoPor": "8de194d1-662d-46cb-8bcc-821af40eab9c",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU186-09",
+        "mensaje": "Pagina no encontrada",
+        "detalle": {},
+        "trazaId": "traza-verPaginaDeEnlaces-rechazo"
+      }
+    }
+  }
+}

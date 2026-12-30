@@ -28,9 +28,6 @@ class LecturaDeMovimientosTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Path RAIZ =
             Path.of("").toAbsolutePath().resolve("../..").normalize();
-    private static final Path DOBLE_DE_COMPRAS =
-            Path.of("src/test/resources/pactos-en-camino/publicidad-notificaciones-compra-actualizada.json");
-
     private static final Path DOBLE_DE_VENTA_EN_LOCAL =
             Path.of("src/test/resources/pactos-en-camino/publicidad-notificaciones-venta-en-local.json");
 
@@ -70,7 +67,7 @@ class LecturaDeMovimientosTest {
         return cuerpos;
     }
 
-    private static void sePuedenEscribir(Movimiento m) throws IOException {
+    static void sePuedenEscribir(Movimiento m) throws IOException {
         var plantillas = plantillas();
         for (var aviso : m.avisos()) {
             assertThat(AvisoEnPantallaBloqueada.de(aviso.tipo()))
@@ -97,6 +94,7 @@ class LecturaDeMovimientosTest {
         "entregas-notificaciones-cuenta-destino-revision-pedida, titularId",
         "aportes-notificaciones-aporte-compensado, usuarioId",
         "aportes-notificaciones-aporte-revertido, usuarioId",
+        "aportes-notificaciones-recargo-generado, usuarioId",
         "entregas-notificaciones-entrega-en-espera, usuarioId",
         "entregas-notificaciones-desembolso-ordenado, usuarioId",
         "entregas-notificaciones-desembolso-rechazado, usuarioId",
@@ -114,16 +112,18 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
-    @DisplayName("pacto de compras (doble declarado): todos sus hechos avisan a alguien con plantillas que existen")
+    @DisplayName("pacto de compras: cada hecho con aviso se puede escribir; uno desconocido se rechaza")
     void pactoDeCompras() throws IOException {
-        JsonNode pacto = json(DOBLE_DE_COMPRAS);
-        for (JsonNode hecho : pacto.path("hechos")) {
-            ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
-            cuerpo.set("hecho", hecho);
-            var movimiento = leer(pacto.path("topico").asText(), cuerpo);
-            assertThat(movimiento.avisos()).as(hecho.asText()).isNotEmpty();
+        JsonNode pacto = pacto("publicidad-notificaciones-compra-actualizada");
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+        for (var it = pacto.path("hechos").fieldNames(); it.hasNext(); ) {
+            String hecho = it.next();
+            var movimiento = leer(pacto.path("topico").asText(), cuerpo.put("hecho", hecho));
+            assertThat(movimiento.avisos()).as(hecho).isNotEmpty();
             sePuedenEscribir(movimiento);
         }
+        assertThatThrownBy(() -> leer(pacto.path("topico").asText(), cuerpo.put("hecho", "OTRO")))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -187,10 +187,9 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
-    @DisplayName("pacto de la cuenta de un negocio (doble declarado): avisa a cada uno, sin numero de cuenta")
+    @DisplayName("pacto de la cuenta de un negocio: avisa a cada uno, sin numero de cuenta")
     void pactoDeCuentaDelNegocio() throws IOException {
-        JsonNode pacto = json(Path.of(
-                "src/test/resources/pactos-en-camino/publicidad-notificaciones-cuenta-de-negocio-cambiada.json"));
+        JsonNode pacto = pacto("publicidad-notificaciones-cuenta-de-negocio-cambiada");
 
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 
@@ -210,9 +209,11 @@ class LecturaDeMovimientosTest {
         "publicidad-notificaciones-reclamo-de-entrega-abierto, 1",
         "publicidad-notificaciones-reclamo-de-entrega-terminado, 3"
     })
-    @DisplayName("pactos en camino (dobles declarados): cada ejemplo avisa a quien le toca, con plantillas que existen")
+    @DisplayName(
+            "pactos (definitivo, o doble declarado si no llego): cada ejemplo avisa a quien le toca, con plantillas que existen")
     void pactosEnCamino(String nombre, int personas) throws IOException {
-        JsonNode pacto = json(Path.of("src/test/resources/pactos-en-camino/" + nombre + ".json"));
+        var doble = Path.of("src/test/resources/pactos-en-camino/" + nombre + ".json");
+        JsonNode pacto = Files.exists(doble) ? json(doble) : pacto(nombre);
 
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 
@@ -237,8 +238,7 @@ class LecturaDeMovimientosTest {
     @DisplayName(
             "reparto: la devolucion a quien se retiro tiene su texto, y un tipo desconocido va a la cola de fallos")
     void tiposDeReparto() throws IOException {
-        JsonNode doble = json(
-                Path.of("src/test/resources/pactos-en-camino/nucleo-financiero-notificaciones-reparto-pagado.json"));
+        JsonNode doble = pacto("nucleo-financiero-notificaciones-reparto-pagado");
         ObjectNode cuerpo = doble.path("ejemplo").deepCopy();
         cuerpo.put("tipo", "DEVOLUCION");
         var movimiento = leer(doble.path("topico").asText(), cuerpo);

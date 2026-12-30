@@ -170,6 +170,19 @@ public class DevengoRepositorio {
         return id;
     }
 
+    /** El IVA que quedo anotado al devengar; vacio si ese devengo no lo tiene. */
+    public Optional<BigDecimal> ivaAnotado(DSLContext dsl, UUID devengoId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT sum(c.monto_impuesto) FROM tarifas.calculo_impuesto c
+                          JOIN catalogo.impuesto i ON i.id = c.impuesto_id
+                         WHERE c.devengo_id = ? AND i.codigo = 'IVA'
+                        HAVING count(*) > 0
+                        """,
+                        devengoId)
+                .map(f -> f.get(0, BigDecimal.class));
+    }
+
     public void registrarImpuesto(
             DSLContext dsl,
             UUID devengoId,
@@ -200,8 +213,24 @@ public class DevengoRepositorio {
                 DSL.field("monto_comision", BigDecimal.class),
                 DSL.field("monto_total", BigDecimal.class),
                 DSL.field("moneda", String.class),
-                DSL.field("estado", String.class),
-                DSL.field("periodo_contable", String.class));
+                estadoCorriente(),
+                DSL.field("periodo_contable", String.class),
+                DSL.field("fecha_devengo", OffsetDateTime.class));
+    }
+
+    /**
+     * La fila del devengo es de solo agregar: su estado corriente sale de lo que cuelga de ella, no de un {@code UPDATE}.
+     * Cobrado lo dice su cargo {@code COBRADO}; devuelto por completo, la suma de sus devoluciones {@code EJECUTADA}.
+     */
+    private org.jooq.Field<String> estadoCorriente() {
+        return DSL.field(
+                        "CASE WHEN estado IN ('DEVENGADO','COBRADO') AND EXISTS (SELECT 1 FROM tarifas.cargo_comision k"
+                                + " WHERE k.devengo_id = devengo_comision.id AND k.estado = 'COBRADO')"
+                                + " THEN CASE WHEN (SELECT COALESCE(SUM(v.monto_devuelto), 0) FROM tarifas.devolucion_comision v"
+                                + " WHERE v.devengo_id = devengo_comision.id AND v.estado = 'EJECUTADA') >= monto_total"
+                                + " THEN 'DEVUELTO' ELSE 'COBRADO' END ELSE estado END",
+                        String.class)
+                .as("estado");
     }
 
     private Devengo aDevengo(org.jooq.Record f) {
@@ -213,7 +242,8 @@ public class DevengoRepositorio {
                 Dinero.de(f.get("monto_comision", BigDecimal.class), moneda),
                 Dinero.de(f.get("monto_total", BigDecimal.class), moneda),
                 f.get("estado", String.class),
-                f.get("periodo_contable", String.class));
+                f.get("periodo_contable", String.class),
+                f.get("fecha_devengo", OffsetDateTime.class));
     }
 
     public record Devengo(
@@ -223,5 +253,6 @@ public class DevengoRepositorio {
             Dinero montoComision,
             Dinero montoTotal,
             String estado,
-            String periodoContable) {}
+            String periodoContable,
+            OffsetDateTime devengadoEn) {}
 }

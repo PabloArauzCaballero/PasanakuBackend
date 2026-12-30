@@ -1,0 +1,25 @@
+$ yarn lint; yarn test:front; flutter analyze; playwright; verificar_*.py  (número = código de salida)
+diseno 0
+lint 0
+front 0
+analyze 0
+e2e-libro 0
+ok scripts/verificar_boveda.py
+ok scripts/verificar_carriles.py
+ok scripts/verificar_contratos_limites.py
+ok scripts/verificar_criterios.py
+ok scripts/verificar_estados_frontend.py
+ok scripts/verificar_eventos_sin_oyente.py
+ok scripts/verificar_frontend.py
+ok scripts/verificar_identidad_local.py
+ok scripts/verificar_maqueta.py
+ok scripts/verificar_matriz_negativa.py
+ok scripts/verificar_narrativas.py
+ok scripts/verificar_porcentajes.py
+ok scripts/verificar_pruebas_web.py
+ok scripts/verificar_rol_real.py
+ok scripts/verificar_rutas_frontend.py
+ok scripts/verificar_seguridad.py
+FIN
+$ playwright test e2e/devoluciones.e2e.ts
+  31 passed (1.5m)

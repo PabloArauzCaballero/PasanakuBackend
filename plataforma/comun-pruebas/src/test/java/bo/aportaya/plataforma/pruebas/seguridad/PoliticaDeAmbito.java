@@ -71,7 +71,7 @@ final class PoliticaDeAmbito {
                     Ambito.control(
                             "servicios/garantia/src/main/java/bo/aportaya/garantia/web/CobranzaController.java",
                             "usuarioId.equals\\(sesion.actual\\(\\).usuarioId\\(\\)\\)",
-                            "consulta lo suyo; consultar a otro exige GRUPO_ADMINISTRAR")),
+                            "cada persona consulta solo lo suyo, con cualquier rol")),
             Map.entry(
                     "consultarNivelKyc",
                     Ambito.control(

@@ -16,6 +16,7 @@ import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
+import bo.aportaya.aportes.aplicacion.ListarReembolsos;
 import bo.aportaya.aportes.aplicacion.ReembolsosPendientes;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -129,5 +130,63 @@ class ReembolsosPorAutorizarWebTest {
                         .header("Idempotency-Key", UUID.randomUUID()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU19-09"));
+    }
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver porDevolver;
+
+    @Test
+    @DisplayName(
+            "por devolver: Tesoreria y Auditoria ven importe y cursor; participante 403, sin token 401, cursor a medias 400")
+    void porDevolver() throws Exception {
+        var ruta = "/pagos/reembolsos/por-devolver";
+        var id = UUID.fromString("00000000-0000-4000-8000-0000000000bb");
+        var tesoreria = Sesiones.como("TESORERIA", "TESORERIA_OPERAR");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        for (String malo : new String[] {"?limite=101", "?despuesDeId=" + id}) {
+            mvc.perform(get(ruta + malo).with(tesoreria)).andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(porDevolver);
+
+        var hora = java.time.OffsetDateTime.parse("2026-12-25T10:00:00Z");
+        var fila = new bo.aportaya.aportes.dominio.PorDevolver(
+                id, id, "QR_INTEROPERABLE", new java.math.BigDecimal("200.00"), "BOB", "DUPLICADO", hora);
+        when(porDevolver.listar(isNull(), isNull(), eq(25), any()))
+                .thenReturn(new bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver.Pagina(List.of(fila), true));
+        for (var quien : List.of(tesoreria, Sesiones.como("AUDITOR", "AUDITORIA_LEER"))) {
+            mvc.perform(get(ruta).with(quien))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[0].monto.monto").value("200.00"))
+                    .andExpect(jsonPath("$.proximoDespuesDeId").value(id.toString()));
+        }
+    }
+
+    @MockitoBean
+    private ListarReembolsos reembolsos;
+
+    @Test
+    @DisplayName("listado: con el permiso del libro 200; sin el 403, sin token 401; limite, estado o cursor malos 400")
+    void listado() throws Exception {
+        var ruta = "/pagos/reembolsos";
+        var contador = Sesiones.como("BACKOFFICE", "CONTABILIDAD_LIBRO_LEER");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        for (String permiso : new String[] {"REVERSO_AUTORIZAR", "AUDITORIA_LEER"}) {
+            mvc.perform(get(ruta).with(Sesiones.como("BACKOFFICE", permiso))).andExpect(status().isForbidden());
+        }
+        mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        for (String malo :
+                new String[] {"?limite=101", "?limite=0", "?estado=INVENTADO", "?antesDe=2026-12-25T10:00:00Z"}) {
+            mvc.perform(get(ruta + malo).with(contador)).andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(reembolsos);
+
+        when(reembolsos.listar(eq("RECHAZADO"), isNull(), isNull(), eq(25), any(), any()))
+                .thenReturn(new ListarReembolsos.Pagina(List.of(), false));
+        mvc.perform(get(ruta + "?estado=RECHAZADO").with(contador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
     }
 }

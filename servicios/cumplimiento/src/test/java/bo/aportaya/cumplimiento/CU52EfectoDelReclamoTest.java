@@ -34,10 +34,12 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
     private UUID usuario;
     private String punto;
     private ContextoSesion ctx;
+    private ContextoSesion atiende;
     private ConsultarEfectoDelReclamo efectos;
 
     @BeforeEach
     void escenario() {
+        atiende = quienAtiende();
         usuario = fixtura.usuario();
         punto = "APP-" + UUID.randomUUID().toString().substring(0, 8);
         gobiernoFixtura.puntoDeReclamo(punto, "APP", true);
@@ -63,8 +65,8 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
     }
 
     private void responder(UUID reclamo, String resultado) {
-        transaccion.execute(t ->
-                reclamoCU.responder(new EntradaRespuesta(reclamo, resultado, "Respuesta de la entidad", null), ctx));
+        transaccion.execute(t -> respuestaCU.responder(
+                new EntradaRespuesta(reclamo, resultado, "Respuesta de la entidad", null), atiende));
     }
 
     private ConsultarEfectoDelReclamo.Resultado efecto(Optional<String> producto) {
@@ -130,7 +132,7 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
 
         // Resuelto sin resarcimiento: la instancia confirmo y ya no queda nada abierto.
         transaccion.execute(t -> instanciaCU.resolver(
-                new EntradaResolucion(elevadaSinMonto.instanciaId(), "Se confirma la respuesta", null, null), ctx));
+                new EntradaResolucion(elevadaSinMonto.instanciaId(), "Se confirma la respuesta", null, null), atiende));
         var resuelto = efecto(Optional.empty());
         assertThat(resuelto.bloqueaDeudaEjecutable()).isFalse();
         assertThat(resuelto.bloqueaSancionFirme()).isFalse();
@@ -146,7 +148,7 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
                         "Se ordena devolver",
                         new BigDecimal("18.00"),
                         UUID.randomUUID()),
-                ctx));
+                atiende));
 
         var resarcido = efecto(Optional.empty());
         assertThat(resarcido.bloqueaDeudaEjecutable()).isTrue();

@@ -2,6 +2,8 @@ package bo.aportaya.aportes.infraestructura;
 
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
@@ -26,6 +28,26 @@ public class PersonasDeAportesRepositorio {
                                     WHERE c.usuario_pagador_id IS NOT NULL) v
                             ORDER BY v.participante_id, v.orden)
             """;
+
+    /** La misma regla de {@code QUIEN}, mirando solo las cuotas de UN participante: se llama una vez por recargo. */
+    private static final String QUIEN_DE_LA_CUOTA =
+            """
+            SELECT v.usuario_id
+              FROM (SELECT participante_id FROM aportes.obligacion_aporte WHERE id = ?) la
+              CROSS JOIN LATERAL (
+                   (SELECT o.titular_usuario_id AS usuario_id, 1 AS orden FROM aportes.obligacion_aporte o
+                     WHERE o.participante_id = la.participante_id AND o.titular_usuario_id IS NOT NULL LIMIT 1)
+                   UNION ALL
+                   (SELECT c.usuario_pagador_id, 2 FROM aportes.obligacion_aporte o
+                      JOIN aportes.orden_cobro c ON c.obligacion_id = o.id
+                     WHERE o.participante_id = la.participante_id AND c.usuario_pagador_id IS NOT NULL LIMIT 1)) v
+             ORDER BY v.orden LIMIT 1
+            """;
+
+    /** De quien es una cuota. Vacio si no se pudo identificar: a esa no se le avisa, no se adivina. */
+    public Optional<UUID> deLaCuota(DSLContext dsl, UUID obligacionId) {
+        return dsl.resultQuery(QUIEN_DE_LA_CUOTA, obligacionId).fetchOptional(0, UUID.class);
+    }
 
     /** En la tasa de mora: las que no pagaron a tiempo, y como tope las que tenian algo que pagar. */
     public PersonasDetras deLaTasaDeMora(DSLContext dsl, LocalDate desde, LocalDate hasta) {

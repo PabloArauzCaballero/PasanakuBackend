@@ -56,14 +56,18 @@ APPEND_ONLY = {
     "evento_reputacion", "registro_sellado", "bitacora_evento",
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
     "historial_estado_incumplimiento", "registro_incumplimiento",
+    "propuesta_de_anulacion", "decision_de_anulacion",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision",
     "registro_operacion_relevante", "evento_riesgo_operativo",
+    "medicion_corregida_uif", "formulario_medido_de_nuevo_uif",
     "acta_comite",
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
     "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
     "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
+    "segunda_aprobacion_factura", "tope_de_compra", "resolucion_de_tope", "archivo_de_factura", "nota_de_credito", "correccion_de_publicidad",
+    "cuenta_de_proveedor", "resolucion_de_cuenta_de_proveedor",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
@@ -116,6 +120,7 @@ OVERRIDES = {
     "transaccion_id": "transaccion_billetera",
     "transaccion_origen_id": "transaccion_billetera",
     "transaccion_original_id": "transaccion_billetera",
+    "acto_id": "acto_de_restitucion",
     "transaccion_reverso_id": "transaccion_billetera",
     "cuenta_billetera_origen_id": "cuenta_billetera",
     "cuenta_billetera_destino_id": "cuenta_billetera",
@@ -124,7 +129,7 @@ OVERRIDES = {
     "limite_id": "limite_operativo_billetera",
     # --- M11: tarifas y comisiones ---
     "hecho_generador_id": "catalogo_hecho_generador",
-    "tarifario_anterior_id": "tarifario", "tarifario_nuevo_id": "tarifario",
+    "tarifario_anterior_id": "tarifario", "tarifario_nuevo_id": "tarifario", "tarifario_base_id": "tarifario",
     "segmento_id": "segmento_comercial",
     "cotizacion_id": "cotizacion_comision",
     "devengo_id": "devengo_comision",
@@ -145,6 +150,7 @@ OVERRIDES = {
     "control_id": "control_interno",
     "umbral_reporte_id": "umbral_reporte_uif",
     "operacion_inicio_ventana_id": "registro_operacion_relevante",
+    "registro_operacion_id": "registro_operacion_relevante",
     "declaracion_origen_fondos_id": "declaracion_origen_fondos",
     "propietario_id": "usuario", "custodio_id": "usuario",
     "responsable_id": "usuario", "analista_id": "usuario",
@@ -160,6 +166,7 @@ OVERRIDES = {
 }
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    ("10", "corrige_id"): "acto_de_restitucion", ("11", "corrige_id"): "cotizacion_manual",
     # (H5.S1.M3: el override de `kyc_reforzado_id` se fue con la tabla diligencia_reforzada_comprobada.)
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
@@ -176,6 +183,7 @@ POR_MODULO = {
     ("14", "categoria_id"): "categoria_comercial",
     # MKT Ola 2 (CU-143): mismo mapa que modelo.py.
     ("14", "representante_legal_id"): "usuario",
+    ("14", "representante_id"): "usuario",
 }
 # columnas de actor -> usuario
 ACTOR_A_USUARIO = re.compile(

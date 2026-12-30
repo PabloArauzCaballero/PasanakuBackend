@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -13,7 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -38,7 +42,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * MKT Ola 2 · CU-143 (lado cumplimiento): el contrato HTTP completo de {@link CribadosController} (L3.H2.M3).
- *
  * <p>Matriz de autorizacion negativa (regla 80.2.3): sin sesion 401; una persona (operador, participante) no criba ni
  * consulta; el servicio que pidio el cribado NO lo resuelve (BFLA); el oficial no criba. Con el permiso correcto:
  * 201/200 con respuesta minima (sin nombre, sin NIT, sin fundamento), 409 AP-CU143-10/-11, 404, 503 con
@@ -53,11 +56,15 @@ class CribadosControllerWebTest {
     private static final UUID CRIBADO = UUID.fromString("00000000-0000-4000-8000-0000000000cc");
     private static final String CUERPO = "{\"tipoContraparte\":\"PERSONA_JURIDICA\",\"referenciaId\":\"" + SOCIO
             + "\",\"razonSocial\":\"Socio Sintetico SRL\",\"nit\":\"1234567\"}";
-    private static final String RESOLUCION = "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\"}";
+    private static final String RESOLUCION =
+            "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}";
     private static final OffsetDateTime CREADO = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
 
     @MockitoBean
     private CU143CribarContraparte cribar;
@@ -66,11 +73,16 @@ class CribadosControllerWebTest {
     private CU143ConsultarCribado consultar;
 
     @MockitoBean
-    private CU143ResolverCribado resolver;
+    private CU143DecidirCoincidencia decidir;
+
+    @MockitoBean
+    private ControlDePersonas control;
+
+    @MockitoBean
+    private LiberarSalidas liberar;
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
-        return new FichaDeCribado(
-                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO);
+        return FichasDeCribado.deSocio(CRIBADO, SOCIO, resultado, coincidencias, resuelto, CREADO);
     }
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {
@@ -92,10 +104,8 @@ class CribadosControllerWebTest {
     }
 
     private void sinTocarCasosDeUso() {
-        verifyNoInteractions(cribar, consultar, resolver);
+        verifyNoInteractions(cribar, consultar, decidir);
     }
-
-    // ---- autorizacion
 
     @Test
     @DisplayName("sin sesion: cribar, consultar y resolver responden 401")
@@ -126,22 +136,6 @@ class CribadosControllerWebTest {
             mvc.perform(consultarCribado().with(sesion)).andExpect(status().isForbidden());
             mvc.perform(resolverCon(RESOLUCION).with(sesion)).andExpect(status().isForbidden());
         }
-        sinTocarCasosDeUso();
-    }
-
-    @Test
-    @DisplayName("BFLA: SERVICIO_PUBLICIDAD no resuelve (no puede declararse limpio): 403")
-    void publicidadNoResuelve() throws Exception {
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
-                .andExpect(status().isForbidden());
-        sinTocarCasosDeUso();
-    }
-
-    @Test
-    @DisplayName("el oficial de cumplimiento no pide cribados (los pide publicidad): 403")
-    void oficialNoCriba() throws Exception {
-        mvc.perform(cribarCon(CUERPO).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
-                .andExpect(status().isForbidden());
         sinTocarCasosDeUso();
     }
 
@@ -199,7 +193,8 @@ class CribadosControllerWebTest {
     @Test
     @DisplayName("consultar: publicidad y el oficial leen 200; inexistente 404")
     void consultar() throws Exception {
-        when(consultar.ejecutar(eq(CRIBADO), any())).thenReturn(Optional.of(ficha("SIN_COINCIDENCIA", 0, null)));
+        when(consultar.ejecutar(eq(CRIBADO), anyBoolean(), any()))
+                .thenReturn(Optional.of(ficha("SIN_COINCIDENCIA", 0, null)));
 
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isOk())
@@ -207,7 +202,7 @@ class CribadosControllerWebTest {
         mvc.perform(consultarCribado().with(Sesiones.como("CRIBADO_VER"))).andExpect(status().isOk());
 
         Mockito.reset(consultar);
-        when(consultar.ejecutar(any(), any())).thenReturn(Optional.empty());
+        when(consultar.ejecutar(any(), anyBoolean(), any())).thenReturn(Optional.empty());
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isNotFound());
     }
@@ -215,7 +210,7 @@ class CribadosControllerWebTest {
     @Test
     @DisplayName("el oficial resuelve: 200 con DESCARTADA y resueltoEn; el fundamento no vuelve en la respuesta")
     void resolver200() throws Exception {
-        when(resolver.ejecutar(eq(CRIBADO), eq("DESCARTADA"), any(), any()))
+        when(decidir.resolver(eq(CRIBADO), eq("DESCARTADA"), any(), any(), any()))
                 .thenReturn(Optional.of(ficha("DESCARTADA", 1, CREADO.plusHours(1))));
 
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
@@ -231,7 +226,7 @@ class CribadosControllerWebTest {
         CU143ResolverCribado.Conflicto yaResuelto = Mockito.mock(CU143ResolverCribado.Conflicto.class);
         when(yaResuelto.codigo()).thenReturn(bo.aportaya.plataforma.dominio.CodigoError.de(143, 10));
         when(yaResuelto.getMessage()).thenReturn("Esa coincidencia ya fue resuelta.");
-        when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(yaResuelto);
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(yaResuelto);
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-10"));
@@ -239,14 +234,14 @@ class CribadosControllerWebTest {
         CU143ResolverCribado.Conflicto nada = Mockito.mock(CU143ResolverCribado.Conflicto.class);
         when(nada.codigo()).thenReturn(bo.aportaya.plataforma.dominio.CodigoError.de(143, 11));
         when(nada.getMessage()).thenReturn("Ese cribado no tiene coincidencias que resolver.");
-        Mockito.reset(resolver);
-        when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(nada);
+        Mockito.reset(decidir);
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(nada);
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-11"));
 
-        Mockito.reset(resolver);
-        when(resolver.ejecutar(any(), any(), any(), any())).thenReturn(Optional.empty());
+        Mockito.reset(decidir);
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isNotFound());
     }
@@ -256,7 +251,8 @@ class CribadosControllerWebTest {
             "resolucion fuera del contrato (decision SIN_COINCIDENCIA, fundamento corto, sin Idempotency-Key): 400 sin resolver")
     void resolverEntradaInvalida() throws Exception {
         var oficial = Sesiones.como("CRIBADO_RESOLVER");
-        mvc.perform(resolverCon("{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\"}")
+        mvc.perform(resolverCon(
+                                "{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}")
                         .with(oficial))
                 .andExpect(status().isBadRequest());
         mvc.perform(resolverCon("{\"decision\":\"DESCARTADA\",\"fundamento\":\"corto\"}")
@@ -274,6 +270,7 @@ class CribadosControllerWebTest {
 
     static Stream<Arguments> rolesInternos() {
         return Stream.of(
+                Arguments.of("OFICIAL_CUMPLIMIENTO", new String[] {"CUMPLIMIENTO_REPORTAR"}),
                 Arguments.of("ADMIN_PLATAFORMA", new String[] {"ACCESOS_ADMINISTRAR", "AUDITORIA_LEER", "BACKOFFICE"}),
                 Arguments.of("SUPERVISOR_CUMPLIMIENTO", new String[] {"BLOQUEO_AUTORIDAD_LEVANTAR", "AUDITORIA_LEER"}),
                 Arguments.of(
@@ -288,7 +285,7 @@ class CribadosControllerWebTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("rolesInternos")
-    @DisplayName("R0-H13 · un rol interno que no es el oficial no criba, no consulta y no resuelve: 403")
+    @DisplayName("R0-H13 · sin el permiso, ningun rol interno criba, consulta ni resuelve, tampoco el del cargo: 403")
     void rolInternoNo(String rol, String[] permisos) throws Exception {
         var sesion = Sesiones.como(rol, permisos);
         mvc.perform(cribarCon(CUERPO).with(sesion)).andExpect(status().isForbidden());

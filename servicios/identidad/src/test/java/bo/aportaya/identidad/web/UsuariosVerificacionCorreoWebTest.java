@@ -27,13 +27,19 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Verificacion del correo previa al alta (movida desde UsuariosControllerWebTest, sin cambios de aserciones). */
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class UsuariosVerificacionCorreoWebTest {
 
     private static final String CLAVE = "dddddddd-0000-4000-8000-0000000000ff";
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.ConsumirInvitacion consumirInvitacion;

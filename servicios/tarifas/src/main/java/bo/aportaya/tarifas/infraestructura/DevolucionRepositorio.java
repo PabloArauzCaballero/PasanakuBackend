@@ -216,6 +216,7 @@ public class DevolucionRepositorio {
                         DSL.field("estado_fiscal", String.class),
                         DSL.field("lote_envio_sin_id", UUID.class),
                         DSL.field("monto_total", BigDecimal.class),
+                        DSL.field("monto_iva", BigDecimal.class),
                         DSL.field("moneda", String.class))
                 .from(DSL.table(DSL.name("tarifas", "factura_electronica")))
                 .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
@@ -225,8 +226,9 @@ public class DevolucionRepositorio {
                         f.get("estado_fiscal", String.class),
                         f.get("lote_envio_sin_id", UUID.class),
                         Dinero.de(
-                                f.get("monto_total", BigDecimal.class),
-                                Moneda.valueOf(f.get("moneda", String.class))))));
+                                f.get("monto_total", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))),
+                        Dinero.de(
+                                f.get("monto_iva", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))))));
     }
 
     public UUID emitirNotaDeCredito(
@@ -235,6 +237,7 @@ public class DevolucionRepositorio {
             UUID devolucionId,
             String motivo,
             Dinero monto,
+            Dinero montoIva,
             String cuf,
             OffsetDateTime ahora) {
 
@@ -246,6 +249,7 @@ public class DevolucionRepositorio {
                 .set(DSL.field("tipo", String.class), "CREDITO")
                 .set(DSL.field("motivo", String.class), motivo)
                 .set(DSL.field("monto", BigDecimal.class), monto.monto())
+                .set(DSL.field("monto_iva", BigDecimal.class), montoIva.monto())
                 .set(DSL.field("cuf", String.class), cuf)
                 .set(DSL.field("fecha_emision", OffsetDateTime.class), ahora)
                 .set(DSL.field("estado_fiscal", String.class), "VALIDADA")
@@ -253,5 +257,6 @@ public class DevolucionRepositorio {
         return id;
     }
 
-    public record Factura(UUID id, String cuf, String estadoFiscal, UUID loteEnvioId, Dinero montoTotal) {}
+    public record Factura(
+            UUID id, String cuf, String estadoFiscal, UUID loteEnvioId, Dinero montoTotal, Dinero montoIva) {}
 }

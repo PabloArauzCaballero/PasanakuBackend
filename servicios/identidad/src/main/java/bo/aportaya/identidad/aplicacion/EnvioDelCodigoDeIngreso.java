@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
+import bo.aportaya.identidad.infraestructura.CandadoDePersona;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -61,7 +62,7 @@ public class EnvioDelCodigoDeIngreso {
         this.ejecutor = ejecutor;
     }
 
-    void enviar(UUID usuario, String tipoDeFactor, String destino, String traza) {
+    void enviar(UUID usuario, String tipoDeFactor, String destino, String ip, String traza) {
         DespuesDelCommit.ejecutar(
                 "codigo del ingreso",
                 () -> ejecutor.execute(() -> turnos.con(
@@ -69,6 +70,10 @@ public class EnvioDelCodigoDeIngreso {
                         1,
                         () -> transaccion.execute(t -> datos.conContexto(
                                 ContextoSesion.deSistema(EntradaAutenticacion.PROCESO_INGRESO, new Traza(traza)),
-                                dsl -> desafio.emitir(usuario, tipoDeFactor, destino))))));
+                                dsl -> {
+                                    // Este correo sale despues del pedido, que ya solto el candado: se vuelve a tomar.
+                                    CandadoDePersona.tomar(dsl, usuario);
+                                    return desafio.emitir(usuario, tipoDeFactor, destino, ip);
+                                })))));
     }
 }

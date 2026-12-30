@@ -28,7 +28,8 @@ final class MapeoDeAnulaciones {
                                 .motivo(a.motivo())
                                 .caso(a.caso().map(Enum::name).orElse(null))
                                 .solicitadaEn(a.solicitadaEn())
-                                .pedidaPorLaSesion(a.pedidaPorLaSesion()))
+                                .pedidaPorLaSesion(a.pedidaPorLaSesion())
+                                .sinOtraPersona(a.sinOtraPersona()))
                         .toList())
                 .hayMas(pagina.hayMas());
     }
@@ -44,7 +45,10 @@ final class MapeoDeAnulaciones {
                                 .fechaPago(p.fecha())
                                 .estado(PagoDeFactura.EstadoEnum.fromValue(p.estado()))
                                 .asientoContableId(p.asientoContableId().orElse(null))
-                                .anulacionSinAsentar(p.anulacionSinAsentar()))
+                                .anulacionSinAsentar(p.anulacionSinAsentar())
+                                .reemplazaA(p.reemplazaA().orElse(null))
+                                .porReemplazar(p.porReemplazar())
+                                .registradoPorLaSesion(p.registradoPorLaSesion()))
                         .toList());
     }
 

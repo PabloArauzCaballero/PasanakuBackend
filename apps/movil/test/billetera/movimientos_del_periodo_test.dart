@@ -18,16 +18,20 @@ MovimientoBilletera _mov(
   registradoEn: cuando,
 );
 
+/// La hora de La Paz (UTC-4) como instante, sea cual sea el reloj del equipo (CU-15).
+DateTime _laPaz(int anio, int mes, int dia, int hora, [int minuto = 0]) =>
+    DateTime.utc(anio, mes, dia, hora + 4, minuto);
+
 void main() {
   final desde = DateTime(2026, 9, 1);
   final hasta = DateTime(2026, 9, 30);
   final todos = [
-    _mov('a', DateTime(2026, 9, 1, 0, 0)), // borde: primer instante
-    _mov('b', DateTime(2026, 9, 30, 23, 59)), // borde: último minuto
-    _mov('c', DateTime(2026, 8, 31, 23, 59)), // fuera: un minuto antes
-    _mov('d', DateTime(2026, 10, 1, 0, 0)), // fuera: primer instante después
-    _mov('e', DateTime(2026, 9, 15, 9), credito: false),
-    _mov('f', DateTime(2026, 9, 15, 18)),
+    _mov('a', _laPaz(2026, 9, 1, 0, 0)), // borde: primer instante
+    _mov('b', _laPaz(2026, 9, 30, 23, 59)), // borde: último minuto
+    _mov('c', _laPaz(2026, 8, 31, 23, 59)), // fuera: un minuto antes
+    _mov('d', _laPaz(2026, 10, 1, 0, 0)), // fuera: primer instante después
+    _mov('e', _laPaz(2026, 9, 15, 9), credito: false),
+    _mov('f', _laPaz(2026, 9, 15, 18)),
   ];
 
   test('correcto: agrupa por día, del más nuevo al más viejo', () {
@@ -91,6 +95,37 @@ void main() {
         isFalse,
         reason: 'ya llegó más atrás que el inicio del período',
       );
+    },
+  );
+
+  test(
+    'límite: el corte dentro del primer día avisa; el último minuto antes no',
+    () {
+      bool corta(DateTime masViejo) => lecturaPudoQuedarCorta(
+        [
+          MovimientoBilletera(
+            id: 'v',
+            sentido: MovimientoBilleteraSentidoEnum.CREDITO,
+            monto: Dinero(monto: '1.00', moneda: DineroMonedaEnum.BOB),
+            saldoDisponiblePosterior: Dinero(
+              monto: '1.00',
+              moneda: DineroMonedaEnum.BOB,
+            ),
+            saldoRetenidoPosterior: Dinero(
+              monto: '0.00',
+              moneda: DineroMonedaEnum.BOB,
+            ),
+            glosa: 'v',
+            registradoEn: masViejo,
+          ),
+        ],
+        limite: 1,
+        desde: DateTime(2026, 9, 1),
+      );
+      // La medianoche de Bolivia del 1 de septiembre son las 04:00 UTC.
+      expect(corta(DateTime.utc(2026, 9, 1, 15)), isTrue);
+      expect(corta(DateTime.utc(2026, 9, 1, 4, 0, 1)), isTrue);
+      expect(corta(DateTime.utc(2026, 9, 1, 3, 59)), isFalse);
     },
   );
 }

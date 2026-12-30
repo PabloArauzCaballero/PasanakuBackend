@@ -10,13 +10,18 @@ import java.util.UUID;
  * restringir mientras el caso no se resuelve es castigar a alguien que esta discutiendo ese cobro.
  *
  * <p><b>Regla del consumidor:</b> todo lo que no sea una respuesta entendible del servicio FRENA. "No se pudo saber
- * si hay un reclamo" jamas se lee como "no hay reclamo".
+ * si hay un reclamo" jamas se lee como "no hay reclamo", ni
+ * tampoco como "lo hay" (condicion 182): se frena diciendo lo que paso, para que quien opera reintente.
  */
 public interface EfectoDeReclamos {
 
     enum Decision {
+        /** Cumplimiento dijo que ningun reclamo lo impide. */
         PROCEDE,
-        FRENA
+        /** Cumplimiento dijo que hay un reclamo que lo impide. */
+        FRENA,
+        /** No contesto algo entendible: frena igual, pero nadie afirma que haya un reclamo. */
+        NO_SE_SUPO
     }
 
     Decision sobreLaDeudaDe(UUID usuarioId);

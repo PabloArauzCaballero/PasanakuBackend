@@ -1,0 +1,22 @@
+$ ./gradlew integrationTest contractTest sagaTest check (nucleo-financiero, aportes, identidad, auditoria)
+BUILD SUCCESSFUL in 12m 52s
+rc=0
+nucleo-financiero contractTest 23 fallos 0 salteadas 0 2026-12-25T22:01:37.994Z
+nucleo-financiero integrationTest 7 fallos 1 salteadas 0 2026-12-25T22:15:53.738Z
+nucleo-financiero test 198 fallos 0 salteadas 0 2026-12-25T22:00:22.425Z
+nucleo-financiero testBarrido 4 fallos 0 salteadas 0 2026-12-25T22:00:34.141Z
+nucleo-financiero webTest 209 fallos 0 salteadas 0 2026-12-25T21:59:50.469Z
+aportes contractTest 6 fallos 0 salteadas 0 2026-12-25T22:05:44.773Z
+aportes integrationTest 2 fallos 1 salteadas 0 2026-12-25T22:16:13.894Z
+aportes test 132 fallos 0 salteadas 0 2026-12-25T21:59:58.184Z
+aportes testBarrido 4 fallos 0 salteadas 0 2026-12-25T22:00:19.770Z
+aportes webTest 157 fallos 0 salteadas 0 2026-12-25T21:59:22.122Z
+identidad contractTest 22 fallos 0 salteadas 0 2026-12-25T22:05:50.733Z
+identidad integrationTest 552 fallos 0 salteadas 0 2026-12-25T22:05:28.550Z
+identidad test 285 fallos 0 salteadas 0 2026-12-25T21:59:01.393Z
+identidad testBarrido 3 fallos 0 salteadas 0 2026-12-25T22:00:26.358Z
+identidad webTest 248 fallos 0 salteadas 0 2026-12-25T22:00:21.193Z
+auditoria integrationTest 122 fallos 0 salteadas 0 2026-12-25T22:06:45.578Z
+auditoria test 93 fallos 0 salteadas 0 2026-12-25T21:58:31.406Z
+auditoria testBarrido 2 fallos 0 salteadas 0 2026-12-25T21:59:45.756Z
+auditoria webTest 101 fallos 0 salteadas 0 2026-12-25T21:59:36.463Z

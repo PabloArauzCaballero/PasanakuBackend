@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto';
 import { Boton } from '@aportaya/ui/boton/boton';
 import type { ExpedienteDeMedida } from 'clientes/angular/identidad/model/expedienteDeMedida';
 import type { Observable } from 'rxjs';
@@ -21,6 +22,8 @@ import {
   puedeResolver,
 } from '../dominio/cu134-acciones';
 import { textosAcciones } from '../textos-acciones-participantes';
+import { textosDeMedida } from '../textos-de-medida';
+import { razonesDeDecision } from './razones-de-decision';
 
 const T = textosAcciones;
 
@@ -36,6 +39,7 @@ type Acto = {
   /** Qué firma el segundo factor (step-up v2): el acto sobre este expediente. */
   atadura: AtaduraSinMonto;
   accion: (evidencia: string, motivo: string) => Observable<unknown>;
+  conRazones?: boolean;
 };
 
 /**
@@ -46,12 +50,12 @@ type Acto = {
 @Component({
   selector: 'ap-acciones-de-medida',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, DialogoDeActo],
+  imports: [AreaDeTexto, Boton, DialogoDeActo],
   template: `
     @if (botones().length) {
       <div class="acciones">
         @for (b of botones(); track b.texto) {
-          <ap-boton tamano="sm" (pulsado)="acto.set(b.acto)">{{ b.texto }}</ap-boton>
+          <ap-boton tamano="sm" (pulsado)="abrir(b.acto)">{{ b.texto }}</ap-boton>
         }
       </div>
     }
@@ -66,10 +70,20 @@ type Acto = {
         [maximoDeMotivo]="a.maximo"
         [accion]="a.accion"
         [atadura]="a.atadura"
+        [valido]="!a.conRazones || razones.validas()"
         [abierto]="true"
         (abiertoChange)="!$event && acto.set(null)"
         (completado)="cambio.emit()"
-      />
+      >
+        @if (a.conRazones && razones.seEscriben()) {
+          <ap-area-de-texto
+            [etiqueta]="tm.razones"
+            [ayuda]="razones.ayuda()"
+            [maximo]="2000"
+            [(valor)]="razones.texto"
+          />
+        }
+      </ap-dialogo-de-acto>
     }
   `,
   styles: `
@@ -88,6 +102,8 @@ export class AccionesDeMedida {
   private readonly sesion = inject(Sesion);
   private readonly api = accionesDeParticipantes();
   protected readonly acto = signal<Acto | null>(null);
+  protected readonly tm = textosDeMedida;
+  protected readonly razones = razonesDeDecision();
 
   protected readonly botones = computed(() => {
     const m = this.medida();
@@ -125,6 +141,11 @@ export class AccionesDeMedida {
     return lista;
   });
 
+  protected abrir(acto: Acto): void {
+    if (acto.conRazones) this.razones.cargar(this.medida().expedienteId);
+    this.acto.set(acto);
+  }
+
   private decision(id: string, resultado: 'CONFIRMADA' | 'DESESTIMADA'): Acto {
     const confirma = resultado === 'CONFIRMADA';
     return {
@@ -135,8 +156,16 @@ export class AccionesDeMedida {
       minimo: 50,
       maximo: 4000,
       destructivo: confirma,
+      conRazones: confirma,
       atadura: { acto: 'DECIDIR_MEDIDA', recurso: id },
-      accion: (evidencia, motivo) => this.api.decidir(id, resultado, motivo, evidencia),
+      accion: (evidencia, motivo) =>
+        this.api.decidir(
+          id,
+          resultado,
+          motivo,
+          evidencia,
+          confirma ? this.razones.paraEnviar() : undefined,
+        ),
     };
   }
 

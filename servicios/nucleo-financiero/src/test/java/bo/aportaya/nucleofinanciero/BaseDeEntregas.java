@@ -96,6 +96,7 @@ abstract class BaseDeEntregas extends BaseDeAportes {
                 registrar,
                 new AsientoRepositorio(),
                 new CuentaContableRepositorio(),
+                ReversosDePrueba.destinoDelReembolso(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }

@@ -82,6 +82,9 @@ aportaya:
     tarifas: ${URL_TARIFAS:http://tarifas:8080}   # H3.S8.M3: la comision de Pasanaku sobre la cuota (cotizarComision)
     # H3.S1.M5: el saldo del pozo se lee del mayor, que es de nucleo-financiero (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # R-BIL-58: de quien es el caso desde el que se pide un reembolso.
+    cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
+    conversaciones: ${URL_CONVERSACIONES:http://conversaciones:8080}
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   comisiones:
     # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
@@ -118,7 +121,7 @@ aportaya:
     # Lo que el titular tiene para disputar un cargo. Es politica comercial, no un
     # numero del codigo (invariante 10).
     plazo-de-disputa: P7D
-    # Reembolsar pagos que no salieron de la billetera (AP-CU19-20).
+    # Reembolsar pagos que no salieron de la billetera (AP-CU19-20). Encenderlo suma solo el QR.
     otros-canales:
       habilitado: ${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false}
   proveedores:

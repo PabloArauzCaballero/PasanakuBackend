@@ -7,7 +7,9 @@ import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.FeriadosDeMedidas;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
+import bo.aportaya.identidad.infraestructura.TextosDeMedidaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -18,7 +20,6 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -37,6 +38,7 @@ final class EfectosDeMedida {
     private final EvidenciaDeStepUp evidencias;
     private final Outbox outbox;
     private final Datos datos;
+    final TextosDeMedidaRepositorio textos = new TextosDeMedidaRepositorio();
 
     EfectosDeMedida(
             MedidasDeCuentaRepositorio medidas,
@@ -129,9 +131,8 @@ final class EfectosDeMedida {
 
     /** El plazo de la segunda instancia corre desde la recepcion, en dias habiles de La Paz (A-3). */
     OffsetDateTime limiteResolucionApelacion(DSLContext dsl, Expediente e, OffsetDateTime ahora) {
-        OffsetDateTime recepcionLocal = ahora.atZoneSameInstant(Reloj.ZONA).toOffsetDateTime();
         int dias = diasResolucionApelacion(dsl, e, ahora);
-        return PlazosDeMedida.limiteResolucionApelacion(recepcionLocal, dias, calendario(dsl, recepcionLocal));
+        return PlazosDeMedida.limiteResolucionApelacion(ahora, dias, calendario(dsl, ahora));
     }
 
     private int diasResolucionApelacion(DSLContext dsl, Expediente e, OffsetDateTime ahora) {
@@ -168,6 +169,7 @@ final class EfectosDeMedida {
      * lo inventado y lo que no se le aviso responden igual, abiertos o cerrados, y no se bloquea ninguna fila ajena.
      */
     Expediente suyo(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        // esDeLaTitular ya exige que la medida este aplicada o avisada: antes de eso, para ella no existe.
         if (!medidas.esDeLaTitular(dsl, id, ctx.usuarioId())) {
             throw noExiste();
         }
@@ -175,9 +177,8 @@ final class EfectosDeMedida {
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
-        Set<java.time.LocalDate> no =
-                medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
-        return no::contains;
+        // El dia es el de La Paz, el mismo desde el que cuenta el plazo.
+        return FeriadosDeMedidas.desde(dsl, desde.atZoneSameInstant(Reloj.ZONA).toLocalDate());
     }
 
     /** La titular lee la version sin notas internas, tambien si trabaja en la casa. */
@@ -194,7 +195,8 @@ final class EfectosDeMedida {
                 e,
                 medidas.lineaDeTiempo(dsl, id),
                 medidas.apelacion(dsl, id),
-                medidas.estadoDeCuenta(dsl, e.usuarioId()).orElse("ACTIVO"));
+                medidas.estadoDeCuenta(dsl, e.usuarioId()).orElse("ACTIVO"),
+                textos.de(dsl, id));
     }
 
     void emitir(DSLContext dsl, String tipo, UUID expedienteId, UUID usuarioId, ContextoSesion ctx) {
@@ -205,6 +207,18 @@ final class EfectosDeMedida {
                         "expediente_medida_cuenta",
                         expedienteId,
                         Map.of("usuarioId", usuarioId.toString()),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
+    /** Con el resultado: a quien se le desestimo no se le puede avisar que hubo una medida. */
+    void emitirDecision(DSLContext dsl, Expediente e, String resultado, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "identidad.medida_cuenta_decidida",
+                        "expediente_medida_cuenta",
+                        e.id(),
+                        Map.of("usuarioId", e.usuarioId().toString(), "resultado", resultado),
                         UUID.fromString(ctx.traza().id())));
     }
 

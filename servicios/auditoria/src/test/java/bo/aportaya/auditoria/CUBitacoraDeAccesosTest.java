@@ -94,7 +94,8 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                                 null,
                                 null,
                                 contexto(),
-                                "10.0.0.8"));
+                                "10.0.0.8",
+                                false));
 
         assertThat(pagina.getItems())
                 .anySatisfy(e -> assertThat(e.getEntidadId()).isEqualTo(usuario));
@@ -121,7 +122,7 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
 
         var leido = transaccion.execute(
                 t -> new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper())
-                        .buscarPorId(id, contexto(), "10.0.0.8")
+                        .buscarPorId(id, contexto(), "10.0.0.8", false)
                         .orElseThrow());
 
         assertThat(leido.getMotivo()).isEqualTo("Llamo del •••");
@@ -144,7 +145,17 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
         var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
 
         transaccion.execute(t -> consulta.listar(
-                "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), "10.0.0.8"));
+                "usuario_interno",
+                "CAMBIO_PERMISOS",
+                actor,
+                null,
+                null,
+                100,
+                null,
+                null,
+                contexto(),
+                "10.0.0.8",
+                false));
 
         // dos eventos del mismo actor: una sola fila (una por persona listada)
         assertThat((Long) dslFixtura.fetchValue(
@@ -154,7 +165,70 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                 .isEqualTo(1L);
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(t -> consulta.listar(
-                        "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), null)))
+                        "usuario_interno",
+                        "CAMBIO_PERMISOS",
+                        actor,
+                        null,
+                        null,
+                        100,
+                        null,
+                        null,
+                        contexto(),
+                        null,
+                        false)))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName(
+            "reserva: un control sobre personas se ve sin quien, sobre que ni por que, y no aparece filtrando por actor")
+    void loReservado() {
+        UUID actor = fixtura.usuarioConId(UUID.randomUUID());
+        for (String entidad : java.util.List.of("cribado_contraparte", "freno_de_salidas", "control_de_personas")) {
+            UUID evento = UUID.randomUUID();
+            dslFixtura.execute(
+                    """
+                    INSERT INTO comun.bitacora_evento
+                        (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id, valor_nuevo, motivo,
+                         fecha_hora)
+                    VALUES (?, ?, gen_random_uuid(), 'CAMBIO_ESTADO', ?, 'BACKOFFICE', 'PANEL_ADMIN', gen_random_uuid(),
+                            '{"fundamento":"texto reservado"}', 'motivo reservado', now())
+                    """,
+                    evento,
+                    entidad,
+                    actor);
+            var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
+            var pagina = transaccion.execute(t ->
+                    consulta.listar(entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", true));
+            var enLista = pagina.getItems().stream()
+                    .filter(e -> evento.equals(e.getId()))
+                    .findFirst()
+                    .orElseThrow();
+            var porId = transaccion
+                    .execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8", true))
+                    .orElseThrow();
+            for (var fila : java.util.List.of(enLista, porId)) {
+                assertThat(fila.getHashRegistro()).isNotBlank();
+                assertThat(fila.getEntidadId()).isEqualTo(new UUID(0, 0));
+                assertThat(fila.getCorrelationId()).isEqualTo(new UUID(0, 0));
+                assertThat(fila.getActorUsuarioId()).isNull();
+                assertThat(fila.getActorRol()).isNull();
+                assertThat(fila.getValorNuevo()).isNull();
+                assertThat(fila.getMotivo()).isNull();
+            }
+            assertThat(transaccion
+                            .execute(t -> consulta.listar(
+                                    null, null, actor, null, null, 100, null, null, contexto(), "10.0.0.8", true))
+                            .getItems())
+                    .isEmpty();
+            // Sin el permiso de lo reservado la fila no aparece, aunque quien la escribio no le haya puesto la marca.
+            assertThat(transaccion
+                            .execute(t -> consulta.listar(
+                                    entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", false))
+                            .getItems())
+                    .isEmpty();
+            var sinPermiso = transaccion.execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8", false));
+            assertThat(sinPermiso).isEmpty();
+        }
     }
 }

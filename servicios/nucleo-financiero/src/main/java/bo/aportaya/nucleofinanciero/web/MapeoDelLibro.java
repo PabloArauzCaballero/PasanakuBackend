@@ -71,6 +71,7 @@ final class MapeoDelLibro {
                     linea.setDebe(importe(l.debe()));
                     linea.setHaber(importe(l.haber()));
                     linea.setMoneda(LineaDelMayor.MonedaEnum.fromValue(l.moneda()));
+                    l.auxiliarId().ifPresent(linea::setBilleteraId);
                     return linea;
                 })
                 .toList());

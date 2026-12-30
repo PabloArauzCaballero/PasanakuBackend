@@ -42,6 +42,10 @@ aportaya:
   identidad:
     # CU-01: la edad para abrir una cuenta. Se puede pedir mas; por debajo de 18 el servicio no arranca (R-SEG-31).
     edad-minima: ${IDENTIDAD_EDAD_MINIMA:18}
+    medidas:
+      # CU-134: si un correo aceptado alcanza para dar por avisada a la persona. En false hasta que se informen los que
+      # vuelven y lo confirmen Cumplimiento y Legal: mientras tanto vale solo el aviso mostrado en su bandeja.
+      correo-alcanza: ${IDENTIDAD_MEDIDAS_CORREO_ALCANZA:false}
     # F1.L4.M13: el alta y el codigo de correo tardan lo mismo exista o no la cuenta (el piso de la respuesta), y quien
     # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
     sin-enumeracion:
@@ -120,6 +124,9 @@ aportaya:
     # Fuera de la base a proposito: filtrar la tabla de credenciales no alcanza si
     # la pimienta no esta ahi. Si falta la variable, el proceso NO levanta.
     pimienta: ${SEGURIDAD_PIMIENTA}
+    # Condicion 125: la MISMA clave que kyc, para que el documento del alta se pueda comparar con las listas (32 caracteres o mas; una
+    # corta no arranca). Falta la variable: no arranca. Vacia es una ausencia declarada: el alta funciona igual y ese documento queda sin comparar.
+    clave-huella-documento: ${DOCUMENTO_HUELLA_CLAVE}
   mfa:
     # F1.S3.M2: llaves con que se cifra el secreto TOTP (factor_mfa.secreto_cifrado), por
     # version ("1:<llave>,2:<llave>"). OBLIGATORIAS y sin valor por omision: si faltan, el
@@ -198,9 +205,11 @@ aportaya:
       recuperacion:
         total: ${IDENTIDAD_CORREO_RECUPERACION:15}
         por-persona: ${IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA:3}
+        por-red: ${IDENTIDAD_CORREO_RECUPERACION_POR_RED:6}
       ingreso:
         total: ${IDENTIDAD_CORREO_INGRESO:20}
         por-persona: ${IDENTIDAD_CORREO_INGRESO_POR_PERSONA:4}
+        por-red: ${IDENTIDAD_CORREO_INGRESO_POR_RED:8}
       dinero:                          # el codigo que confirma una operacion; quien tiene autenticador no lo usa
         total: ${IDENTIDAD_CORREO_DINERO:200}
         por-persona: ${IDENTIDAD_CORREO_DINERO_POR_PERSONA:10}

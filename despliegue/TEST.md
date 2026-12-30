@@ -454,7 +454,7 @@ backoffice, arriba de las fotos.
 **Todo lo decide una persona.** No hay proveedor biométrico, ni puntaje, ni regla que
 apruebe sola: el alta abre la verificación en `EN_REVISION` y lo único que la resuelve es
 `POST /identidad/verificaciones/{id}/decision`, que exige el permiso
-`VERIFICACION_RESOLVER` y guarda en `revisada_por` quién decidió. Rechazar sin motivo no
+`VERIFICACION_RESOLVER` junto con `DOCUMENTO_IDENTIDAD_VER` (decide solo quien puede ver el documento) y guarda en `revisada_por` quién decidió. Rechazar sin motivo no
 se admite. Eso es exactamente lo que hace útil al corpus: cada expediente queda con una
 etiqueta puesta por alguien con nombre.
 
@@ -649,6 +649,8 @@ openssl rand -hex 32     # 64 caracteres hex; el servicio exige al menos 32
 | `IDENTIDAD_STEP_UP_V1_HASTA` (ISO-8601 con zona, p. ej. `2026-12-15T00:00:00Z`) — desde REV-13 B7 (2026-12-02); la fecha la decide Pablo (P-18), runbook `docs/operacion/step-up-gobierno-identidad.md` | `identidad` | **no arranca** (ausente: «Could not resolve placeholder 'IDENTIDAD_STEP_UP_V1_HASTA'»; vacía o sin zona: «aportaya.step-up.gobierno.v1-hasta es obligatoria» / «no es una fecha ISO-8601 con zona») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Antes de este cambio el compose no la declaraba y TEST corría con el valor por omisión del repositorio: **cargarla en Coolify antes de promover** |
 | `ENTREGAS_LLAVE_CIFRADO_CUENTAS` — desde F1.L2.M07 (2026-11-21) | `entregas` | **no arranca** (`CU18RegistrarCuentaDestino`: «llave-cifrado-cuentas falta o es igual a la pimienta»; si falta la variable, Spring no resuelve el placeholder) | contenedor de entregas en `restarting`; `/api/v1/entregas`, `/desembolsos` y `/cuentas-bancarias` dan 503. Tiene que ser **distinta** de `SEGURIDAD_PIMIENTA`. Las cuentas registradas antes quedaron cifradas con la pimienta (datos sintéticos, P-14): hoy no las descifra nadie |
 | `INVITACIONES_CLAVE` | `identidad` | arranca (UP) pero **toda invitacion falla en runtime** con 500: `SecretoDeInvitacion.firmar` lanza `IllegalStateException` si la clave tiene menos de 32 caracteres | readiness verde: el problema solo aparece al emitir/validar/consumir una invitacion |
+| `DOCUMENTO_HUELLA_CLAVE` (32 caracteres o más, la **misma** en los dos) | `identidad` y `kyc` | arrancan, pero no se puede contestar si alguien es dueño de un negocio (condición 190) y **nadie puede firmar por un negocio con dueños declarados**. Además, cada documento que se cargue mientras falte queda sin huella para siempre, porque el número no se guarda: conviene ponerla antes de desplegar. Si tiene menos de 32 caracteres, **no arrancan** | `kyc` contesta 503 `AP-CU143-17` y `publicidad`, 503 `AP-CU143-08` |
+| `CRIBADO_HUELLA_CLAVE` (32 caracteres o más) | `cumplimiento` | arranca; sin ella cambia cómo se revisan las coincidencias (los parámetros los define Cumplimiento) |
 
 **Cuenta de servicio de `grupos` (F1.L4.M19, dec11 lote8).** Desde M19 `grupos` busca a una persona por teléfono
 preguntándole a `identidad` con su propia cuenta de servicio (rol `SERVICIO_GRUPOS`); sin esa credencial **la búsqueda por
@@ -883,6 +885,18 @@ ensaya con `despliegue/host/pruebas/probar_vuelta_atras_con_apartados.sh`.
 No es producción ni se le parece: una réplica por servicio, sin respaldo
 automático de la base y con el segundo factor de desarrollo encendido.
 
+## Antes de desplegar CU-19 al saldo: reembolsos ejecutados sin devolver (obligatorio)
+
+Antes del despliegue, en la base del entorno (TEST o producción), con el rol dueño:
+
+```bash
+psql -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql
+```
+
+**Si devuelve alguna fila, no se despliega** hasta que dos personas la hayan resuelto una por una (qué se le debe a quién y por qué
+vía). No hay reemisión automática, y no se corrige a mano en la base. Se anota el resultado, sin importes ni identificadores en el
+repositorio.
+
 ## Antes de promover a `test`: variables obligatorias
 
 `nucleo-financiero` no arranca sin `SALDO_MAXIMO_BILLETERA_BOB` y `SALDO_MAXIMO_BILLETERA_USD` (falla cerrado, a propósito). El 2026-12-10
@@ -951,6 +965,8 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
 | `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | `erp` (`ConsumidorDeFacturasDePublicidadKafka`, CU-114) | no | `false` | `true`: cada factura de publicidad abre su cuenta por cobrar. Exige el plazo de abajo. Los eventos `factura_publicidad_generada` anteriores a esta versión no traen moneda y se rechazan (cola muerta); no debería haber ninguno: con el rol real la liquidación leía consumo cero y no emitía factura. Antes de encender, comprobá que `publicidad.factura_publicidad` esté vacía |
 | `ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO` | `erp` | sí, si lo anterior es `true` | — | Días hasta el vencimiento. **Lo decide Contabilidad**; sin él, encendido, `erp` no arranca |
+| `ERP_LLAVE_CIFRADO_CUENTAS` | `erp` (`CU102CuentaDeProveedor`) | no | — | Secreto de 32 caracteres o más, uno por entorno. Cifra las cuentas bancarias de los proveedores. Vacía: no se cargan ni se confirman cuentas (503) y el resto anda; más corta, `erp` no arranca. **No se cambia ni se pierde**: lo ya cifrado se lee solo con ella |
+| `ERP_ESPERA_CUENTA_PROVEEDOR` | `erp` | no | — | Cuánto se espera antes de pagarle a un proveedor en su cuenta nueva, como duración (`PT24H`). **Lo decide Contabilidad**; vacía, no se confirman cuentas |
 | `NOTIFICACIONES_CAMPANAS_HABILITADO` | `notificaciones` (`EnvioDeCampanas`, CU-181) | no | `false` | `true`: salen los avisos comerciales aprobados, solo a quien tiene permiso vigente (ADR-086) |
 | `PUBLICIDAD_PUBLICOS_POR_COMPRAS` | `publicidad` (`CU183GestionarAnuncio`) | no | `false` | `true`: se puede elegir el público de un anuncio por historial de compras. **Lo confirma Legal** (ADR-087) |
 | `NOTIFICACIONES_CONSULTAS_HABILITADO` | `notificaciones` (`ConfiguracionDeConsultas`) | no | `false`; `true` junto con las campañas | `false`: antes de mandar no se puede confirmar el permiso con `identidad` y **no sale ninguna campaña** (esperan, no se pierden) |
@@ -961,7 +977,7 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
 | `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
-| `<SERVICIO>_ARCHIVOS_USUARIO` y `_CLAVE` | `kyc`, `identidad`, `conversaciones` y `publicidad` | **sí** (`_CLAVE`) | las crea `despliegue/host/cuentas-del-almacen.sh crear <archivo>` | **no se despliega**, y fuera de `local` y `test` el servicio no arranca, tampoco si la cuenta alcanza la carpeta de otro |
+| `<SERVICIO>_ARCHIVOS_USUARIO` y `_CLAVE` | `kyc`, `identidad`, `conversaciones`, `publicidad` y `erp` | **sí** (`_CLAVE`) | las crea `despliegue/host/cuentas-del-almacen.sh crear <archivo>` | **no se despliega**, y fuera de `local` y `test` el servicio no arranca, tampoco si la cuenta alcanza la carpeta de otro |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
 
 **Todo interruptor de sí o no que declara un `application.yml` vale exactamente `true` o `false`** (hoy, todos los del compose). Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
@@ -969,19 +985,22 @@ arranca** y nombra la variable (`InterruptoresEstrictos`). Antes, según quién 
 apagada en silencio. Al arrancar, cada servicio deja en su log el valor efectivo: `interruptor <propiedad>=<valor>`.
 
 **Cuentas del almacén de archivos, antes de desplegar** (ADR-034, regla 8). `ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` siguen siendo la cuenta
-principal del almacén: la usa su contenedor y ya ningún servicio. Las ocho variables nuevas son
+principal del almacén: la usa su contenedor y ya ningún servicio. Las diez variables nuevas son
 `KYC_ARCHIVOS_USUARIO`, `KYC_ARCHIVOS_CLAVE`, `IDENTIDAD_ARCHIVOS_USUARIO`, `IDENTIDAD_ARCHIVOS_CLAVE`,
-`CONVERSACIONES_ARCHIVOS_USUARIO`, `CONVERSACIONES_ARCHIVOS_CLAVE`, `PUBLICIDAD_ARCHIVOS_USUARIO` y `PUBLICIDAD_ARCHIVOS_CLAVE`.
+`CONVERSACIONES_ARCHIVOS_USUARIO`, `CONVERSACIONES_ARCHIVOS_CLAVE`, `PUBLICIDAD_ARCHIVOS_USUARIO`, `PUBLICIDAD_ARCHIVOS_CLAVE`, `ERP_ARCHIVOS_USUARIO` y `ERP_ARCHIVOS_CLAVE`.
 Primero se instala en el servidor el `reconstruir-si-cambio.sh` de este código, que es el que frena si falta alguna. Después, con el
 almacén andando y **antes** de que el código nuevo llegue a la rama que se despliega:
 
 ```bash
 A=$(mktemp -d)/cuentas.env
-bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cuatro líneas «bien»; no corta nada
+bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cinco líneas «bien»; no corta nada
 bash despliegue/host/cuentas-del-almacen.sh comprobar "$A"    # tiene que decir SEGUIR
 ```
 
-Cargar en Coolify las ocho variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Si `crear` se corta a la mitad, se
+Si el servidor ya tenía las cuatro primeras, el archivo tiene que llegar con sus ocho valores de Coolify: `crear` suma la de `erp` y no toca
+las otras.
+
+Cargar en Coolify las diez variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Si `crear` se corta a la mitad, se
 corre otra vez **con el mismo archivo** y termina. Los archivos ya guardados no se
 mueven. Para volver atrás alcanza con el código anterior, que usa la cuenta principal. Lo que ya corre sigue con la
 cuenta principal hasta que se lo reemplaza, así que durante el cambio las dos versiones leen y guardan. Con perfil `local` o `test`
@@ -1000,7 +1019,7 @@ bash despliegue/host/cuentas-del-almacen.sh rotar "$N"        # si se corta, rep
 bash despliegue/host/cuentas-del-almacen.sh comprobar "$N"    # SEGUIR
 ```
 
-1. Anotar en el gestor de claves los ocho valores que Coolify tiene hoy: son la vuelta atrás. Cargar los nuevos y desplegar.
+1. Anotar en el gestor de claves los diez valores que Coolify tiene hoy: son la vuelta atrás. Cargar los nuevos y desplegar.
 2. Con todo desplegado y andando, `cuentas-del-almacen.sh retirar "$N"` apaga las de antes. Si un contenedor en marcha todavía usa una,
    para y no apaga ninguna. Si la clave pudo quedar expuesta, no dejar este paso para después. Recién entonces, `shred -u "$N"`.
 3. **Vuelta atrás.** Antes de `retirar`: volver a cargar los valores de antes y desplegar. Después: primero
@@ -1011,7 +1030,7 @@ bash despliegue/host/cuentas-del-almacen.sh comprobar "$N"    # SEGUIR
 4. `retirar` mira los contenedores en marcha de este servidor. Uno **detenido**, o en otra máquina, que todavía tenga una cuenta de antes
    no se ve, y después no puede entrar al almacén. Antes de correrlo, revisar con `docker ps -a` que no quede ninguno por volver a prender.
 
-Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas y las ocho del almacén con las
+Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas y las diez del almacén con las
 que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al
 cargarla, la corrida siguiente despliega sola. Un despliegue a mano desde Coolify **no** pasa por este control.
 

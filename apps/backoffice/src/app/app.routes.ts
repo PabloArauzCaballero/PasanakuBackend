@@ -2,6 +2,7 @@ import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
 import { requiereAlguno, requierePermiso, requiereSesion } from './nucleo/permisos'
 import { PERMISOS_DE_TABLERO } from './rutas/tablero/propios/permisos-de-tablero'
+import { AREAS_PROPIAS, PERMISO_DE_TODOS_LOS_TABLEROS } from './rutas/tablero/dominio/areas-propias'
 import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
 import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo'
 
@@ -10,9 +11,8 @@ import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo
  * carril de pantallas llena el `<dominio>.routes.ts` de su directorio y este archivo no
  * cambia. La prueba `enchufe-de-rutas.spec.ts` lo verifica agregando una ruta.
  *
- * Todo cuelga de `ShellFinanciero` (menú + cabecera). `sistemas` reutiliza el mismo
- * shell hasta que `B5` (F8.D) dibuje `layout/sistemas/` — ese directorio ya existe,
- * vacío, y cambiarlo no toca este archivo.
+ * Todo cuelga de `ShellFinanciero` (menú + cabecera). `sistemas` reutiliza ese shell hasta que
+ * `B5` (F8.D) dibuje `layout/sistemas/` (ya existe, vacío; cambiarlo no toca este archivo).
  */
 export const routes: Routes = [
   // L2 · With a session but without a confirmed TOTP: outside the shell, nothing else is reachable until it is confirmed.
@@ -64,6 +64,21 @@ export const routes: Routes = [
         loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
         data: { tipo: 'financiero' },
         title: 'Tablero financiero · AportaYa',
+      },
+      // Los tableros de las demás áreas: una sola pantalla, con los indicadores que el servidor diga.
+      ...Object.entries(AREAS_PROPIAS).map(([area, a]) => ({
+        path: `tablero/${area}`,
+        canMatch: [requiereAlguno(a.permiso, PERMISO_DE_TODOS_LOS_TABLEROS)],
+        loadComponent: () => import('./rutas/tablero/tablero-de-area').then((m) => m.TableroDeArea),
+        data: { area },
+        title: `${a.titulo} · AportaYa`,
+      })),
+      {
+        // CU-98 · metas y umbrales propios; qué indicadores ve cada uno y quién propone o aprueba lo decide el servidor.
+        path: 'tablero/metas',
+        canMatch: [requiereAlguno(...PERMISOS_DE_TABLERO)],
+        loadComponent: () => import('./rutas/tablero/metas/metas-y-avisos').then((m) => m.MetasYAvisos),
+        title: 'Metas y avisos · AportaYa',
       },
       // CU-240 · los tableros que arma cada persona. `nuevo` va antes que `:id`.
       {
@@ -126,7 +141,8 @@ export const routes: Routes = [
       {
         // CU-161 (ADR-075): los tickets que las personas abren desde la app.
         path: 'soporte',
-        canMatch: [requierePermiso('ver:soporte')],
+        // CU-162: quien confirma un reclamo entra por el enlace a la ficha, sin atender tickets.
+        canMatch: [requiereAlguno('ver:soporte', 'RECLAMO_DE_ENTREGA_CONFIRMAR')],
         loadChildren: () => import('./rutas/soporte/soporte.routes').then((m) => m.rutasSoporte),
       },
       {
@@ -164,6 +180,12 @@ export const routes: Routes = [
         path: 'publicidad',
         canMatch: [requierePermiso('ver:publicidad')],
         loadChildren: () => import('./rutas/publicidad/publicidad.routes').then((m) => m.rutasPublicidad),
+      },
+      {
+        // CU-185 · enlaces cortos con QR: los administra comercial, sin ser de sistemas.
+        path: 'enlaces',
+        canMatch: [requierePermiso('ver:enlaces')],
+        loadChildren: () => import('./rutas/enlaces/enlaces.routes').then((m) => m.rutasEnlaces),
       },
       { path: 'acceso', loadChildren: () => import('./rutas/acceso/acceso.routes').then((m) => m.rutasAcceso) },
       { path: 'perfil', loadChildren: () => import('./rutas/perfil/perfil.routes').then((m) => m.rutasPerfil) },

@@ -37,7 +37,7 @@ export function movimiento(n: number, cambios: Partial<Record<keyof MovimientoCo
   } as unknown as MovimientoContable
 }
 
-export async function abrir(url: string, permisos: string[] = LECTOR): Promise<{ http: HttpTestingController; h: RouterTestingHarness; el: () => HTMLElement; asentar: () => Promise<void> }> {
+export async function abrir(url: string, permisos: string[] = LECTOR, sujeto: string | null = null): Promise<{ http: HttpTestingController; h: RouterTestingHarness; el: () => HTMLElement; asentar: () => Promise<void> }> {
   if (!Element.prototype.scrollTo) Element.prototype.scrollTo = () => {}
   const { rutasContabilidad } = await import('../contabilidad.routes')
   TestBed.configureTestingModule({
@@ -49,7 +49,7 @@ export async function abrir(url: string, permisos: string[] = LECTOR): Promise<{
       { provide: GATEWAY, useValue: 'http://gw/api/v1' },
     ],
   })
-  TestBed.inject(Sesion).abrir('t', permisos, 'operador')
+  TestBed.inject(Sesion).abrir('t', permisos, 'operador', sujeto)
   const h = await RouterTestingHarness.create()
   await h.navigateByUrl(url)
   const asentar = async () => {

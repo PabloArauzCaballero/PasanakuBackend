@@ -12,7 +12,7 @@ from typing import Callable
 
 import lib
 from lib import Cuenta, Informe, clave, dinero, esperar, psql, uno
-from mundo import Elenco, Grupo, armar_elenco, capacidad_de_respaldo, con_billeteras, sembrar_grupo
+from mundo import Elenco, Grupo, armar_elenco, con_billeteras, sembrar_grupo
 
 D = Decimal
 INF = Informe("integracion-real")
@@ -20,7 +20,7 @@ INF = Informe("integracion-real")
 
 def obligaciones(g: Grupo, k: int, e: Elenco) -> dict[str, str]:
     """Genera el calendario del periodo k por HTTP (aportes pregunta a grupos) y devuelve {codigo de persona: obligacionId}."""
-    r = e.admin.post(f"/aportes/periodos/{g.periodos[k - 1]}/obligaciones")
+    r = e.admin.post(f"/aportes/periodos/{g.periodos[k - 1]}/obligaciones", {"motivo": "Recorrido de integracion"})
     assert r.estado in (200, 201), f"generar obligaciones: {r}"
     filas = psql("""SELECT i.codigo_publico, o.id FROM aportes.obligacion_aporte o
                       JOIN grupos.participante p ON p.id = o.participante_id JOIN identidad.usuario i ON i.id = p.usuario_id
@@ -61,7 +61,6 @@ def preparar(participantes: int = 3, abiertos: int = 1, periodos: int = 1, saldo
     e = armar_elenco(participantes)
     con_billeteras(e, saldo)
     g = sembrar_grupo(e, "1500.00", periodos, abiertos)
-    capacidad_de_respaldo(e.admin.id)
     return e, g
 
 

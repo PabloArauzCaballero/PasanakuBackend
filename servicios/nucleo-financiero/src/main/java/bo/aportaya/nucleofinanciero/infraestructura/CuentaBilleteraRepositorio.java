@@ -37,9 +37,7 @@ public class CuentaBilleteraRepositorio {
     }
 
     /**
-     * La cuenta, **bloqueada** para la operacion.
-     *
-     * <p>{@code FOR UPDATE} y no una lectura suelta: dos operaciones sobre la misma billetera tienen que serializarse, o
+     * La cuenta, **bloqueada** para la operacion: {@code FOR UPDATE} y no una lectura suelta: dos operaciones sobre la misma billetera tienen que serializarse, o
      * las dos leen el mismo saldo y las dos pasan.
      */
     public Optional<Cuenta> bloquear(DSLContext dsl, UUID cuentaId) {
@@ -260,19 +258,21 @@ public class CuentaBilleteraRepositorio {
     public record SaldosDelLibro(Dinero disponible, Dinero retenido) {}
 
     private static Cuenta mapear(DSLContext dsl, Record fila) {
-        Moneda moneda = Moneda.valueOf(fila.get("moneda", String.class));
         UUID id = fila.get("id", UUID.class);
-        SaldosDelLibro libro = delLibro(dsl, id, moneda);
+        SaldosDelLibro libro = delLibro(dsl, id, Moneda.valueOf(fila.get("moneda", String.class)));
+        UUID usuarioId = fila.get("usuario_id", UUID.class);
         return new Cuenta(
                 id,
-                fila.get("usuario_id", UUID.class),
-                moneda,
+                usuarioId,
+                libro.disponible().moneda(),
                 fila.get("estado", String.class),
                 fila.get("nivel_debida_diligencia", String.class),
                 libro.disponible(),
                 libro.retenido(),
                 fila.get("permite_saldo_negativo", Boolean.class),
-                fila.get("version", Integer.class));
+                fila.get("version", Integer.class),
+                SalidasDePersonaRepositorio.habilitadas(dsl, usuarioId),
+                SalidasDePersonaRepositorio.cuotaHabilitada(dsl, usuarioId));
     }
 
     public record Cuenta(
@@ -284,14 +284,14 @@ public class CuentaBilleteraRepositorio {
             Dinero disponible,
             Dinero retenido,
             boolean permiteNegativo,
-            int version) {
-
-        /** De quien es la plata, para los eventos: la billetera de un socio comercial no tiene usuario. */
+            int version,
+            boolean salidasHabilitadas,
+            boolean cuotaHabilitada) {
+        /** De quien es la plata, para los eventos (un socio comercial no tiene usuario). */
         public String titularTipo() {
             return usuarioId == null ? "NEGOCIO" : "PERSONA";
         }
 
-        /** Solo una cuenta activa opera. El resto —cerrada, limitada— no. */
         public boolean operativa() {
             return "ACTIVA".equals(estado);
         }

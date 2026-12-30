@@ -1,3 +1,4 @@
+import { vistasDeDevoluciones } from './explicaciones-devoluciones'
 import type { ExplicacionDeModulo } from './tipos'
 
 /**
@@ -48,6 +49,7 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La lista de lo que hay que resolver antes de cerrar el mes: plata que se movió sin asiento, asientos que no cuadran y entregas pagadas que no llegaron al libro.',
     },
+    ...vistasDeDevoluciones,
     '/contabilidad/presupuesto': {
       sistemas:
         'Control presupuestario por centro de costo (CU-101): compara el presupuesto asignado contra lo devengado y pagado en tiempo real. Exige permiso `CONTABILIDAD_ERP_PRESUPUESTO` y alerta sobre desvíos mayores al 5%.',
@@ -65,6 +67,12 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
         'Gestión de cuentas por cobrar y facturación electrónica oficial (CU-104). Devenga las comisiones por uso de plataforma, emite la factura con código de control tributario QR y concilia los abonos recibidos.',
       negocio:
         'La facturación formal de nuestros servicios. Asegura que por cada comisión cobrada por el uso de la billetera o la administración de pasanaku, el usuario reciba su factura electrónica oficial y válida para impuestos.',
+    },
+    '/contabilidad/diferencias': {
+      sistemas:
+        'Control diario del libro (CU-230): `GET /contabilidad/control-diario` y `GET /contabilidad/casos` de nucleo-financiero. Compara el mayor con las billeteras y con la última conciliación de custodia, dos veces por madrugada; lo que difiere en las dos abre un caso. Quien lo explica no puede cerrarlo, y no se cierra mientras el control siga dando distinto. Lo avisa ALR-73.',
+      negocio:
+        'Dice si el libro contable coincide con el dinero de las personas, los grupos, los negocios y el banco. Cuando no coincide, una persona explica qué pasó y otra revisa y cierra el caso.',
     },
     '/contabilidad/activos/[periodoVigenteId]': {
       sistemas:

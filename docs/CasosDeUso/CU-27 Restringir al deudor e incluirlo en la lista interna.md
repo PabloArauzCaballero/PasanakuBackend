@@ -114,6 +114,8 @@ export const ErroresCU27 = {
   NIVEL_DESPROPORCIONADO:'AP-CU27-05',
   APLICA_EL_RESTRINGIDO: 'AP-CU27-06',
   RECLAMO_EN_CURSO:       'AP-CU27-07',
+  INCUMPLIMIENTO_NO_FIRME:'AP-CU27-08',
+  RECLAMO_SIN_CONFIRMAR:  'AP-CU27-09',
 } as const
 ```
 
@@ -125,7 +127,9 @@ export const ErroresCU27 = {
 | `MISMO_OPERADOR` | Quien levanta es quien aplicó (`R-SEG-04`) |
 | `NIVEL_DESPROPORCIONADO` | El nivel pedido excede el que la política asigna a esa causa |
 | `APLICA_EL_RESTRINGIDO` | Quien aplica la restriccion es el propio restringido (`R-SEG-04`) |
-| `RECLAMO_EN_CURSO` | La persona tiene un reclamo que frena la deuda ejecutable, o cumplimiento no contesto algo entendible: una restriccion no queda firme sobre una deuda en reclamo (H13.S1.M6, regla 91.4). `garantia` pregunta con su cuenta de servicio (`RECLAMO_FRENO_LEER`) y recibe solo sí o no |
+| `RECLAMO_EN_CURSO` | La persona tiene un reclamo que frena la deuda ejecutable: una restriccion no queda firme sobre una deuda en reclamo (H13.S1.M6, regla 91.4). `garantia` pregunta con su cuenta de servicio (`RECLAMO_FRENO_LEER`) y recibe solo sí o no |
+| `INCUMPLIMIENTO_NO_FIRME` | (422, `AP-CU27-08`) El expediente sigue en plazo de descargo o apelación: no se sanciona antes de que esté FIRME |
+| `RECLAMO_SIN_CONFIRMAR` | (503, `AP-CU27-09`) `cumplimiento` no contestó algo entendible: no se sabe si hay un reclamo. No se aplica la restricción y se puede reintentar |
 
 ## Descomposición atómica
 
@@ -142,8 +146,8 @@ export const ErroresCU27 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `restriccion.aplicada` | Notificación con motivo y monto para levantarla | `COBRANZA_GESTIONAR` |
-| `restriccion.levantada` | Notificación y rehabilitación inmediata | Automático al saldar |
+| `restriccion.aplicada` (`garantia.usuario_restringido`) | Aviso por la app, el teléfono y el correo: quedó limitada, hasta cuándo y que pagar sigue abierto. Ni el motivo escrito ni el monto van en el aviso: se ven en la app, en «Tus casos». Pacto `garantia-notificaciones-usuario-restringido` | `COBRANZA_GESTIONAR` |
+| `restriccion.levantada` (`garantia.restriccion_levantada`) | Aviso y rehabilitación inmediata. Si llega antes que el de restringida, ese ya no sale. Pacto `garantia-notificaciones-restriccion-levantada` | Automático al saldar |
 | — | Trabajo diario que vence restricciones cumplidas y revisa saldos cero | — |
 
 ## Interfaz

@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 161
+total_casos: 171
 fecha: 2026-08-14
 ---
 
@@ -141,6 +141,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | --- | --- | --- | --- |
 | [[CU-50 Conciliar la custodia y verificar el encaje]] | Prueba diaria de respaldo | Sistema · Tesorería | ASFI · BCB |
 | [[CU-51 Ejecutar el cierre diario]] | Cuadre de la operación del día | Contabilidad | Contabilidad |
+| [[CU-230 Controlar el libro contable todos los días]] | Que un asiento que falta se vea esa misma noche | Sistema · Contabilidad | NIIF · control interno |
 | [[CU-52 Atender un reclamo en plazo]] | 5 días hábiles, prórroga a 10 | Punto de Reclamo | ASFI Libro 4 Título I |
 | [[CU-53 Elevar un reclamo a segunda instancia]] | Central de reclamos del supervisor | Cliente · Legal | ASFI |
 | [[CU-54 Registrar un evento de riesgo operativo]] | Base de pérdidas y plan de acción | Riesgos | ASFI Libro 3 Título V |
@@ -214,6 +215,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-192 Controlar que toda operación con plata tenga su asiento]] | De la operación a su asiento y vuelta; lo que falta y lo que no cuadra | Contabilidad · Auditoría · Tesorería | Ley 393 · Regla 91.1.5 |
 | [[CU-193 Exportar el libro de asientos]] | Lo filtrado, con tope, totales y rastro | Contabilidad · Auditoría | Ley 393 · Regla 90.2.7 |
 | [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
+| [[CU-211 Fijar el tope de la segunda aprobación]] | Desde qué importe una compra lleva otra firma, cambiado entre dos personas | Dirección | Código de Comercio |
+| [[CU-212 Guardar el archivo de una factura]] | El papel que respalda una compra, junto a su factura y sin poder cambiarse | Contabilidad, Tesorería, Auditoría | Código de Comercio |
 
 ### Publicidad y campañas
 
@@ -242,6 +245,10 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-167 Entregar una compra con un código de un solo uso]] | Quien compró muestra un código y el negocio cobra | Participante · Socio comercial · Sistema | Regla 91.3 · NIST SP 800-63B-4 |
 | [[CU-168 Administrar las sucursales del socio]] | Dónde atiende el negocio y dónde se retira | Socio comercial · Participante | RFC 7946 · Regla 90.1.3 |
 | [[CU-169 Guardar publicaciones de la tienda]] | Lo que la persona guardó, solo para ella | Participante | Regla 90.2 |
+| [[CU-185 Crear y administrar un enlace corto con su QR]] | Enlace corto con QR, destino editable, pausa y vencimiento; lo de afuera de la lista lo aprueba otra persona | Operador de publicidad · Aprobador · Público | OWASP redirecciones · RFC 9110 |
+| [[CU-186 Armar y publicar una pagina de enlaces]] | Página de bloques con borrador, versiones inmutables y aprobación por otra persona | Operador de publicidad · Aprobador · Público | OWASP redirecciones y XSS |
+| [[CU-187 Ver las aperturas de enlaces y paginas]] | Vistas, clics y escaneos por día, sin guardar quién abrió | Operador de publicidad · Aprobador | Minimización de datos |
+| [[CU-188 Abrir un enlace en la app, en la web o en la tienda]] | El enlace abre la app; sin ella, web o tienda | Público | App Links · Universal Links |
 
 ### Conversaciones del marketplace
 
@@ -257,6 +264,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 | [[CU-160 Pedir ayuda y conversar con soporte]] | Abrir un ticket desde Ayuda o desde un movimiento y seguirlo en vivo | Participante | ADR-075 · Regla 90.1.3 |
 | [[CU-161 Atender los tickets de soporte]] | Bandeja con vencimientos, tomar, reasignar, notas internas e historial | Soporte | ADR-075 · Regla 90.2.7 |
+| [[CU-162 Resolver el reclamo de entrega de un negocio]] | Escuchar al cliente y decidir a quién le corresponde el dinero retenido de una compra | Soporte | ADR-075 · Regla 91.4 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
 | [[CU-180 Armar y aprobar un aviso comercial al teléfono]] | Escribir, probar y aprobar entre dos personas | Operador · Aprobador de publicidad | Regla 90.2.8 |
 | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |
@@ -265,6 +273,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-184 Leer mis avisos]] | La bandeja propia: lo que se avisó, aunque el teléfono no haya sonado | Participante | Regla 90.1 |
 | [[CU-189 Registrar un error de la app o de las webs]] | Error agrupado, sin datos de la persona | Sistema | Regla 90.2 |
 | [[CU-190 Atender los errores de la app y de las webs]] | Error con estado vigente y bitácora de cada cambio | Sistemas | Regla 96.3 |
+| [[CU-191 Atender los mensajes que nadie pudo procesar]] | Lo pendiente entregado una vez, con rastro | Sistemas | Regla 98.3 |
 | [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
 | [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
 | [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |
@@ -272,6 +281,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-215 Repartir lo que queda al terminar el grupo]] | Cada uno recibe lo que le falta, desde el libro | Sistema, Tesorería | ASFI Consumidor Financiero |
 | [[CU-240 Armar un tablero propio]] | Juntar en una pantalla los indicadores que cada persona ya puede ver | Backoffice | ADR-098 |
 | [[CU-241 Compartir un tablero con un área]] | Compartir el armado, nunca el permiso | Backoffice | ADR-098 |
+| [[CU-245 Cerrar una restitución pendiente]] | Recuperada, acordada en pagos o asumida: dos personas, constancia y asiento | Tesorería · Contabilidad | ASFI riesgo operativo |
 
 ### Inversiones voluntarias
 

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS comun.bitacora_evento (
   valor_nuevo                        JSONB,
   campos_modificados                 VARCHAR(400),
   motivo                             VARCHAR(300),
+  reservada                          BOOLEAN DEFAULT FALSE NOT NULL,
   grupo_id                           UUID,
   hash_registro                      VARCHAR(64) NOT NULL,
   hash_anterior                      VARCHAR(64) NOT NULL,

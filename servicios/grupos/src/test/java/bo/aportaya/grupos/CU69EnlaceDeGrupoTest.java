@@ -12,9 +12,11 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -132,8 +134,30 @@ class CU69EnlaceDeGrupoTest extends BaseDeCU68 {
         var dos = transaccion.execute(s -> enlaces.solicitar(g.codigo(), entrada(true), ROSA, contexto()));
 
         assertThat(dos.solicitudId()).isEqualTo(uno.solicitudId());
+        Optional<UUID> suyo = transaccion.execute(s -> enlaces.pendienteDe(uno.grupoId(), contexto()));
+        assertThat(suyo).as("al abrir el enlace se sabe que ya pidio").contains(uno.solicitudId());
+        Optional<UUID> deOtra = transaccion.execute(s -> enlaces.pendienteDe(uno.grupoId(), organizador));
+        assertThat(deOtra).as("el pedido de otra persona no se cuenta").isEmpty();
         assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id = ?", grupo))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Dado que no se puede comprobar si hay una restricción · Cuando alguien pide entrar a un grupo · "
+            + "Entonces no entra, recibe AP-CU68-21 para reintentar y no se le atribuye ninguna restricción")
+    void rechazaSinConfirmarLaRestriccion() {
+        var g = transaccion.execute(s -> enlaces.generar(grupo, organizador));
+        assertThatThrownBy(() -> transaccion.execute(
+                        s -> enlaces.solicitar(g.codigo(), entradaSinConfirmar(), ROSA, contexto())))
+                .isInstanceOfSatisfying(
+                        ServicioNoDisponible.class, e -> assertThat(e.codigo()).hasToString("AP-CU68-21"))
+                .hasMessageNotContaining("restriccion");
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id = ?", grupo))
+                .isZero();
+
+        var hecha = transaccion.execute(s -> enlaces.solicitar(g.codigo(), entrada(true), ROSA, contexto()));
+        var otraVez = transaccion.execute(s -> enlaces.solicitar(g.codigo(), entradaSinConfirmar(), ROSA, contexto()));
+        assertThat(otraVez.solicitudId()).isEqualTo(hecha.solicitudId());
     }
 
     @Test
@@ -230,6 +254,12 @@ class CU69EnlaceDeGrupoTest extends BaseDeCU68 {
         return dslFixtura
                 .fetchOne("SELECT estado FROM grupos.enlace_grupo WHERE id = ?", enlaceId)
                 .get(0, String.class);
+    }
+
+    private CU68Postular.EntradaPostulacion entradaSinConfirmar() {
+        return new CU68Postular.EntradaPostulacion(
+                grupo, (short) 1, null, false, null, true, 50, 0, uno(), uno(), uno(), uno(), false, false, false,
+                true);
     }
 
     private CU68Postular.EntradaPostulacion entrada(boolean kyc) {

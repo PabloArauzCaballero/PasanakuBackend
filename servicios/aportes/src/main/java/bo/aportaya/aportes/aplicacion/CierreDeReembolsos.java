@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jooq.DSLContext;
 
 /**
@@ -57,7 +58,9 @@ final class CierreDeReembolsos {
 
     /** Los aprobados de ese pago que el libro no hizo ni va a hacer: la cuota recupera lo que habian descontado. */
     List<Reembolso> deshacerAprobados(DSLContext dsl, Obligacion cuota, UUID pagoId, String motivo, UUID correlacion) {
-        return cierres.enEstado(dsl, pagoId, "EJECUTADO").stream()
+        return Stream.concat(
+                        cierres.enEstado(dsl, pagoId, "APROBADO").stream(),
+                        cierres.enEstado(dsl, pagoId, "EJECUTADO").stream())
                 .map(id -> pagos.verReembolso(dsl, id).orElseThrow())
                 .filter(r -> deshacer(dsl, obligaciones.ver(dsl, cuota.id()).orElseThrow(), r, motivo, correlacion))
                 .toList();
@@ -65,7 +68,8 @@ final class CierreDeReembolsos {
 
     /** @return {@code false} si ese reembolso ya no estaba aprobado. */
     boolean deshacer(DSLContext dsl, Obligacion cuota, Reembolso reembolso, String motivo, UUID correlacion) {
-        if (!rechazar(dsl, reembolso.id(), "EJECUTADO", motivo, correlacion)) {
+        if (!rechazar(dsl, reembolso.id(), "APROBADO", motivo, correlacion)
+                && !rechazar(dsl, reembolso.id(), "EJECUTADO", motivo, correlacion)) {
             return false;
         }
         var pagado = cuota.saldo().pagado().mas(reembolso.monto());
@@ -87,6 +91,26 @@ final class CierreDeReembolsos {
                 ahora())) {
             throw new IllegalStateException("La cuota " + cuota.id() + " cambio bajo el candado: se reintenta.");
         }
+        return true;
+    }
+
+    /** El libro aviso que movio la plata. {@code false} si ese reembolso ya no estaba en camino. */
+    boolean confirmar(DSLContext dsl, UUID reembolsoId, UUID correlacion) {
+        if (!cierres.confirmar(dsl, reembolsoId, ahora())) {
+            return false;
+        }
+        auditoria.registrar(
+                dsl,
+                "reembolso",
+                reembolsoId,
+                "CAMBIO_ESTADO",
+                null,
+                "SISTEMA",
+                correlacion,
+                "{\"estado\":\"APROBADO\"}",
+                "{\"estado\":\"EJECUTADO\"}",
+                "Confirmado por el libro",
+                ahora());
         return true;
     }
 
@@ -145,8 +169,9 @@ final class CierreDeReembolsos {
         return switch (motivo) {
             case ATENDIDO_POR_LA_REVERSA -> "Atendido por el reverso de la cuota";
             case "APORTE_YA_DEVUELTO" -> "Esa plata ya se devolvio por otra via";
+            case "APORTE_EN_RESTITUCION" -> "La devolucion de esa cuota esta pendiente: todavia no se pago";
             case "REEMBOLSO_REVERSADO" -> "Se reverso el reembolso";
-            case "SALDO_INSUFICIENTE" -> "El pago no llego a debitarse";
+            case "SALDO_INSUFICIENTE", "DEBITO_NO_APLICADO" -> "El pago no llego a debitarse";
             default -> "Se cerro sin devolver nada";
         };
     }

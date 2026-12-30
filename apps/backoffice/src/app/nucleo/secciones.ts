@@ -36,9 +36,13 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'RECARGA_ACREDITAR',
     'CUSTODIA_CONCILIAR',
     'CIERRE_DIARIO_EJECUTAR',
+    'TESORERIA',
+    'TESORERIA_OPERAR',
+    'CONTABILIDAD',
   ],
   // CU-161 (ADR-075): los tickets de soporte. Un permiso propio: atenderlos no da reclamos ni billeteras, ni al revés.
-  'ver:soporte': ['TICKET_ATENDER'],
+  // CU-63: detener una votación también la abre Riesgos, que no atiende tickets. Cada pantalla vuelve a exigir el suyo.
+  'ver:soporte': ['TICKET_ATENDER', 'VOTACION_FRENAR'],
   // Verificación de identidad, alertas, casos, actas, habilitación de organizadores.
   // Carril B · L2: las colas de UIF, requerimientos, actas, continuidad, riesgo e incidentes (CU-43/45/94/56/54/55) las abre el
   // ROL del plan §3 (oficial, riesgos, seguridad, auditor), no AUDITORIA_LEER: ese permiso lo tienen casi todos los roles y le
@@ -52,10 +56,15 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     // CU-17 (pedido de L1): la bandeja de bloqueos por orden de autoridad la abren los mismos dos permisos que su listado.
     'BLOQUEO_AUTORIDAD_REGISTRAR',
     'BLOQUEO_AUTORIDAD_LEVANTAR',
+    // CU-07: atender los pedidos sobre datos personales.
+    'DERECHOS_DATOS_ATENDER',
     // CU-134: el directorio y la ficha del participante.
     'PARTICIPANTES_LEER',
     'CUMPLIMIENTO_REPORTAR',
     'OPERACIONES_RELEVANTES_VER',
+    // CU-06 y CU-143: el cribado contra listas.
+    'CRIBADO_VER',
+    'CRIBADO_RESOLVER',
     'OFICIAL_CUMPLIMIENTO',
     'RESPONSABLE_RIESGOS',
     'RESPONSABLE_SEGURIDAD',
@@ -77,16 +86,19 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CONTABILIDAD_ERP_COMPRAS',
     'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR',
     'CONTABILIDAD_ERP_PAGAR',
+    'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE',
     'CONTABILIDAD_ERP_COBRAR',
     'CONTABILIDAD_ERP_ACTIVOS_FIJOS',
     'CONTABILIDAD_ERP_REPORTES',
   ],
   // `CONVERSACIONES_MODERAR` (CU-158): las denuncias del chat se resuelven desde esta sección; quien solo tiene ese permiso también la abre.
+  // CU-185: administrar enlaces y aprobar destinos son permisos distintos; con cualquiera de los dos se entra a mirarlos.
+  'ver:enlaces': ['ENLACES_GESTIONAR', 'ENLACES_APROBAR'],
   'ver:publicidad': ['PUBLICIDAD_ADMINISTRAR', 'PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR', 'CONVERSACIONES_MODERAR', 'PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR'],
   // Tarifario, mensajería y reportes: `listarTarifarios` pide TARIFARIO_PUBLICAR o AUDITORIA_LEER (tarifas.yaml); los listados de
   // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y quien tiene AUDITORIA_LEER, que es lo que
   // el servidor pide para ver y correr reportes (2026-12-25: once roles podían y no llegaban); `TARIFARIO_ADMINISTRAR` abre la sección solo para CU-132.
-  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_ADMINISTRAR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
+  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
 }
 
 /**

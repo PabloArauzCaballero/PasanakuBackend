@@ -7,8 +7,12 @@ CREATE TABLE IF NOT EXISTS auditoria.area_de_tablero (
   tablero_id                         UUID NOT NULL,
   area                               VARCHAR(20) NOT NULL,
   CONSTRAINT pk_area_de_tablero PRIMARY KEY (id),
-  CONSTRAINT ck_area_de_tablero_area CHECK (area IN ('COMERCIAL', 'FINANCIERO', 'SISTEMAS'))
+  CONSTRAINT ck_area_de_tablero_area CHECK (area IN ('COMERCIAL', 'CONTABILIDAD', 'CUMPLIMIENTO', 'FINANCIERO', 'MARKETING', 'OPERACIONES', 'RIESGOS', 'SISTEMAS', 'SOPORTE'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE auditoria.area_de_tablero DROP CONSTRAINT IF EXISTS ck_area_de_tablero_area;
+ALTER TABLE auditoria.area_de_tablero ADD CONSTRAINT ck_area_de_tablero_area CHECK (area IN ('COMERCIAL', 'CONTABILIDAD', 'CUMPLIMIENTO', 'FINANCIERO', 'MARKETING', 'OPERACIONES', 'RIESGOS', 'SISTEMAS', 'SOPORTE'));
 
 COMMENT ON TABLE auditoria.area_de_tablero IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Con qué área se comparte un tablero.';
 COMMENT ON COLUMN auditoria.area_de_tablero.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

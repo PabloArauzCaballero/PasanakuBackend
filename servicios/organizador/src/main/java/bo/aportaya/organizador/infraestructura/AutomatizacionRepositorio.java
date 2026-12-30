@@ -41,7 +41,8 @@ public class AutomatizacionRepositorio {
             String accion,
             boolean requiereConfirmacionHumana,
             int prioridad,
-            boolean activa) {
+            boolean activa,
+            UUID definidaPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("organizador", "regla_automatizacion")))
@@ -55,8 +56,22 @@ public class AutomatizacionRepositorio {
                 .set(DSL.field("requiere_confirmacion_humana", Boolean.class), requiereConfirmacionHumana)
                 .set(DSL.field("prioridad", Short.class), (short) prioridad)
                 .set(DSL.field("activa", Boolean.class), activa)
+                .set(DSL.field("definida_por", UUID.class), definidaPor)
                 .execute();
         return id;
+    }
+
+    /** Enciende la regla y anota quien lo hizo, en la misma escritura (R-ORG-09). */
+    public boolean encender(DSLContext dsl, UUID id, UUID persona, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("organizador", "regla_automatizacion")))
+                        .set(DSL.field("activa", Boolean.class), true)
+                        .set(DSL.field("activada_por", UUID.class), persona)
+                        .set(DSL.field("activada_en", OffsetDateTime.class), ahora)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("activa", Boolean.class).isFalse()))
+                        .execute()
+                == 1;
     }
 
     public Optional<Regla> verRegla(DSLContext dsl, UUID id) {
@@ -67,7 +82,8 @@ public class AutomatizacionRepositorio {
                         DSL.field("disparador", String.class),
                         DSL.field("requiere_confirmacion_humana", Boolean.class),
                         DSL.field("prioridad", Short.class),
-                        DSL.field("activa", Boolean.class))
+                        DSL.field("activa", Boolean.class),
+                        DSL.field("definida_por", UUID.class))
                 .from(DSL.table(DSL.name("organizador", "regla_automatizacion")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOptional(f -> new Regla(
@@ -77,7 +93,8 @@ public class AutomatizacionRepositorio {
                         f.get("disparador", String.class),
                         f.get("requiere_confirmacion_humana", Boolean.class),
                         f.get("prioridad", Short.class),
-                        f.get("activa", Boolean.class)));
+                        f.get("activa", Boolean.class),
+                        f.get("definida_por", UUID.class)));
     }
 
     /** La tarea de una clave, si ya existe. Es la barrera de R-ORG-07. */
@@ -198,7 +215,8 @@ public class AutomatizacionRepositorio {
             String disparador,
             boolean requiereConfirmacionHumana,
             int prioridad,
-            boolean activa) {}
+            boolean activa,
+            UUID definidaPor) {}
 
     public record Tarea(
             UUID id, UUID reglaId, UUID grupoId, String tipo, String estado, int intentos, String claveIdempotencia) {}

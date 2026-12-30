@@ -5,10 +5,10 @@ import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.PedidoDeCreacion;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.PedidoDeEdicion;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Resultado;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Solicitud;
+import bo.aportaya.identidad.aplicacion.ExcepcionesDeSegregacion;
 import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.SolicitudPendiente;
 import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
-import bo.aportaya.identidad.web.generado.RolesApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeCreacionDeRol;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeEdicionDeRol;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeResolucionDeRol;
@@ -29,17 +29,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class RolesController implements RolesApi {
+public class RolesController extends RutasDeExcepciones {
 
     private final GestionarUsuariosInternos casoDeUso;
     private final CU135GobernarRoles gobierno;
-    private final SesionDeLaPeticion sesion;
 
     public RolesController(
-            GestionarUsuariosInternos casoDeUso, CU135GobernarRoles gobierno, SesionDeLaPeticion sesion) {
+            GestionarUsuariosInternos casoDeUso,
+            CU135GobernarRoles gobierno,
+            ExcepcionesDeSegregacion excepciones,
+            SesionDeLaPeticion sesion) {
+        super(excepciones, sesion);
         this.casoDeUso = casoDeUso;
         this.gobierno = gobierno;
-        this.sesion = sesion;
     }
 
     @Override
@@ -50,8 +52,10 @@ public class RolesController implements RolesApi {
         List<RolCatalogo> roles = casoDeUso.listarRoles(ctx);
         if (Boolean.TRUE.equals(asignablesAPersonalInterno)) {
             // GU-13: el selector de roles de un operador no ofrece los de participante, grupo, anunciante ni servicio.
+            var duplicados = casoDeUso.rolesDuplicados(ctx);
             roles = roles.stream()
                     .filter(rol -> RolesParaPersonalInterno.admite(rol.getCodigo(), rol.getAmbito()))
+                    .filter(rol -> !duplicados.contains(rol.getCodigo()))
                     .toList();
         }
         return ResponseEntity.ok(roles);

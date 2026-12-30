@@ -192,7 +192,8 @@ class CU34RechazosTest extends BaseDeTarifas {
         var salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "INCREMENTO", 30, "ACTA-1"), b.ctx()));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("preaviso");
         assertThat(rechazaLaBase("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = '%s'"
@@ -217,7 +218,8 @@ class CU34RechazosTest extends BaseDeTarifas {
         UUID nueva = salida.tarifarioNuevoId();
         fixtura.corregir(nueva, () -> dslFixtura.execute(deLaNueva, false, nueva));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona())))
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU34-08"))
                 .hasMessageContaining("ENTREGA-");
@@ -226,7 +228,7 @@ class CU34RechazosTest extends BaseDeTarifas {
         assertThat(contar(rige, salida.tarifarioNuevoId())).isZero();
 
         fixtura.corregir(nueva, () -> dslFixtura.execute(deLaNueva, true, nueva));
-        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona()));
         assertThat(contar(rige, salida.tarifarioNuevoId())).isEqualTo(1);
     }
 
@@ -245,7 +247,7 @@ class CU34RechazosTest extends BaseDeTarifas {
         assertThat(contar(rige, b.tarifarioId())).isEqualTo(1);
 
         fixtura.corregir(tres, () -> dslFixtura.execute(deLaNueva, true, tres));
-        transaccion.execute(t -> tarifarioCU.ponerVigente(tres, b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(tres, otraPersona()));
         assertThat(contar(rige, tres)).isEqualTo(1);
         assertThat(contar(rige, b.tarifarioId())).isZero();
         assertThat(alEntrar(dos, b)).isEqualTo("AP-CU34-07");
@@ -260,7 +262,7 @@ class CU34RechazosTest extends BaseDeTarifas {
 
     private String alEntrar(UUID version, Base b) {
         var error = org.assertj.core.api.Assertions.catchThrowableOfType(
-                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, b.ctx())));
+                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, otraPersona())));
         return error.codigo().valor();
     }
 }

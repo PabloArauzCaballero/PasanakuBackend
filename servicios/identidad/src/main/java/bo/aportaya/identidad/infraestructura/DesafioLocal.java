@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
 import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos;
@@ -11,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +35,8 @@ import org.springframework.stereotype.Component;
  * <p>El factor {@code CORREO} es el unico que sale del proceso: se entrega con el mismo {@link CorreoDeVerificacion} que
  * confirma el correo en el alta (Gmail en TEST). Si el proveedor falla, el desafio se descarta y el ingreso sigue
  * respondiendo normalmente: no queda un codigo vivo que nadie recibio, y volver a ingresar lo pide de nuevo.
+ *
+ * <p>Cada codigo es de UNA operacion ({@link OperacionAConfirmar}; el del ingreso, de {@code INGRESO}) y sirve solo para ella.
  */
 @Component
 public class DesafioLocal implements DesafioDeFactor {
@@ -59,11 +63,11 @@ public class DesafioLocal implements DesafioDeFactor {
 
     @Override
     public UUID emitir(UUID usuarioId, String tipoDeFactor) {
-        return guardar(usuarioId, "%06d".formatted(azar.nextInt(1_000_000)));
+        return guardar(usuarioId, OperacionAConfirmar.INGRESO, "%06d".formatted(azar.nextInt(1_000_000)));
     }
 
-    private UUID guardar(UUID usuarioId, String codigo) {
-        UUID id = codigos.guardar(usuarioId, codigo, reloj.ahora(), VIGENCIA);
+    private UUID guardar(UUID usuarioId, OperacionAConfirmar operacion, String codigo) {
+        UUID id = codigos.guardar(usuarioId, operacion, codigo, reloj.ahora(), VIGENCIA);
         // El valor NUNCA se registra. Un codigo en el log es un codigo filtrado.
         BITACORA.info("desafio {} emitido para el usuario {} ({} digitos)", id, usuarioId, DIGITOS);
         return id;
@@ -71,73 +75,107 @@ public class DesafioLocal implements DesafioDeFactor {
 
     @Override
     public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino) {
+        return emitir(usuarioId, tipoDeFactor, destino, null);
+    }
+
+    @Override
+    public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
         if (!CORREO.equals(tipoDeFactor)) {
             return emitir(usuarioId, tipoDeFactor);
         }
-        // El ingreso no dice si el codigo salio: lo pregunta aparte (entregaPorCorreoConfirmada).
-        return Optional.ofNullable(mandar(usuarioId, destino, () -> cupo.paraIngresar(usuarioId))
-                        .id())
+        return Optional.ofNullable(
+                        emitirParaIngresar(usuarioId, tipoDeFactor, destino, ip).id())
                 .orElseGet(UUID::randomUUID);
     }
 
     @Override
-    public Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
+    public Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        if (!CORREO.equals(tipoDeFactor)) {
+            return DesafioDeFactor.super.emitirParaIngresar(usuarioId, tipoDeFactor, destino, ip);
+        }
         return mandar(
                 usuarioId,
+                OperacionAConfirmar.INGRESO,
+                () -> cupo.paraIngresar(usuarioId, ip),
                 destino,
-                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId));
+                codigo -> correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA));
     }
 
-    private Emision mandar(UUID usuarioId, String destino, Supplier<Lugar> pedirLugar) {
+    @Override
+    public Emision emitirPorCorreo(UUID usuarioId, String destino, OperacionAConfirmar operacion, boolean deDinero) {
+        return mandar(
+                usuarioId,
+                operacion,
+                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId, null),
+                destino,
+                codigo -> correo.enviarCodigoParaConfirmar(destino, codigo, VIGENCIA, operacion.proposito()));
+    }
+
+    private Emision mandar(
+            UUID usuarioId,
+            OperacionAConfirmar operacion,
+            Supplier<Lugar> pedirLugar,
+            String destino,
+            Consumer<String> entregar) {
         Instant ahora = reloj.ahora();
         if (destino == null || destino.isBlank()) {
             BITACORA.warn("codigo por correo sin destino para el usuario {}: no se envio", usuarioId);
             return Emision.noSalio(ahora);
         }
         // Un minuto entre un correo y el siguiente, salvo que el codigo se haya usado bien: errarlo no compra otro
-        // correo. El que esta vivo sigue sirviendo y no se cambia por uno que no va a llegar.
-        Optional<Instant> proximo = codigos.ultimoSinUsar(usuarioId)
+        // correo, ni pasar de una operacion a otra. Entrar y confirmar esperan cada uno lo suyo. El que esta vivo sigue
+        // sirviendo para la suya y no se cambia por uno que no va a llegar.
+        Optional<Instant> proximo = codigos.ultimoSinUsar(usuarioId, operacion)
                 .map(ultimo -> ultimo.plus(ENTRE_ENVIOS))
                 .filter(ahora::isBefore);
         if (proximo.isPresent()) {
-            return elQueHaya(usuarioId, ahora, proximo.get());
+            return elQueHaya(usuarioId, operacion, ahora, proximo.get());
         }
         Lugar lugar = pedirLugar.get();
         if (!lugar.hay()) {
             BITACORA.warn("codigo por correo sin lugar en el cupo ({}) para el usuario {}", lugar.motivo(), usuarioId);
-            return elQueHaya(usuarioId, ahora, lugar.desde().toInstant());
+            return elQueHaya(usuarioId, operacion, ahora, lugar.desde().toInstant());
         }
         String codigo = "%06d".formatted(azar.nextInt(1_000_000));
-        UUID id = guardar(usuarioId, codigo);
+        UUID id = guardar(usuarioId, operacion, codigo);
         try {
-            correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA);
+            entregar.accept(codigo);
         } catch (RuntimeException fallo) {
             // Solo el tipo de la falla: el mensaje del proveedor puede traer el destino.
             cupo.devolver(lugar.reserva(), fallo);
-            codigos.descartar(usuarioId, reloj.ahora());
+            codigos.descartar(usuarioId, operacion, reloj.ahora());
             BITACORA.warn(
                     "desafio {} por correo no se pudo enviar ({})",
                     id,
                     fallo.getClass().getSimpleName());
             return Emision.noSalio(ahora);
         }
-        codigos.marcarEntregado(usuarioId, reloj.ahora());
+        codigos.marcarEntregado(usuarioId, operacion, reloj.ahora());
         return Emision.salio(id);
     }
 
-    private Emision elQueHaya(UUID usuarioId, Instant ahora, Instant desde) {
-        return codigos.entregado(usuarioId, ahora) ? Emision.salio(UUID.randomUUID()) : Emision.noSalio(desde);
+    /** El codigo vivo, solo si es de esta misma operacion; si no hay, o es de otra, desde cuando se puede pedir. */
+    private Emision elQueHaya(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora, Instant desde) {
+        return codigos.entregado(usuarioId, operacion, ahora)
+                ? Emision.salio(UUID.randomUUID())
+                : Emision.noSalio(desde);
     }
 
     @Override
     public boolean entregaPorCorreoConfirmada(UUID usuarioId) {
-        return codigos.entregado(usuarioId, reloj.ahora());
+        return codigos.entregado(usuarioId, OperacionAConfirmar.INGRESO, reloj.ahora());
     }
 
     @Override
     public boolean validar(UUID usuarioId, String tipoDeFactor, String valorPresentado) {
+        return validarPara(OperacionAConfirmar.INGRESO, usuarioId, tipoDeFactor, valorPresentado);
+    }
+
+    @Override
+    public boolean validarPara(
+            OperacionAConfirmar operacion, UUID usuarioId, String tipoDeFactor, String valorPresentado) {
         // Un solo uso: aceptado o no, el desafio se consume. Reintentar sobre el mismo codigo es exactamente lo que la
         // fuerza bruta necesita.
-        return codigos.consumir(usuarioId, valorPresentado, reloj.ahora());
+        return codigos.consumir(usuarioId, operacion, valorPresentado, reloj.ahora());
     }
 }

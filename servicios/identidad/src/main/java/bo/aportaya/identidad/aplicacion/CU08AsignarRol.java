@@ -3,9 +3,12 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.dominio.AmbitoDeRol;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
+import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.ClaseDeRol;
+import bo.aportaya.identidad.infraestructura.ExcepcionesRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -41,6 +44,7 @@ public class CU08AsignarRol {
     private final GobiernoDeAccesosRepositorio gobierno;
     private final BitacoraDeAccesos bitacora;
     private final Reloj reloj;
+    private final ExcepcionesRepositorio excepciones = new ExcepcionesRepositorio();
 
     public CU08AsignarRol(
             Datos datos, AccesosRepositorio accesos, AccesoRepositorio factores, AvisoDeAcceso aviso, Reloj reloj) {
@@ -69,7 +73,9 @@ public class CU08AsignarRol {
                 throw new ErrorDeNegocio(CodigoError.de(8, 2), "Un rol de grupo necesita decir de que grupo se trata.");
             }
 
-            Set<String> resultantes = exigirSinConflicto(dsl, entrada.usuarioId(), entrada.rolId(), ahora);
+            exigirRolQueSeSigueDando(dsl, entrada.rolId(), ambitoDelRol);
+            Set<String> resultantes =
+                    exigirSinConflicto(dsl, entrada.usuarioId(), entrada.rolId(), entrada.vigenteHasta(), ahora);
 
             UUID asignacionId = escribir(dsl, entrada, ctx, ahora);
 
@@ -109,17 +115,37 @@ public class CU08AsignarRol {
         }
     }
 
+    /** Un rol duplicado ya no se da por ningun camino; el que ya lo tiene lo conserva. */
+    void exigirRolQueSeSigueDando(DSLContext dsl, UUID rolId, String ambito) {
+        String codigo = gobierno.codigoDelRol(dsl, rolId).orElse("");
+        if (RolesParaPersonalInterno.admite(codigo, ambito)
+                && RolesParaPersonalInterno.esDuplicado(ClaseDeRol.de(dsl, rolId))) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "El rol " + codigo + " es un duplicado y ya no se asigna; usa el rol de tu area");
+        }
+    }
+
     /** Los permisos que la persona reuniria con ese rol; rechaza si completan un par incompatible (R-SEG-04). */
     Set<String> exigirSinConflicto(DSLContext dsl, UUID usuarioId, UUID rolId, OffsetDateTime ahora) {
+        return exigirSinConflicto(dsl, usuarioId, rolId, Optional.empty(), ahora);
+    }
+
+    /** Igual, salvo que otra persona haya aprobado una excepcion vigente que cubra ese plazo (R-SEG-21). */
+    private Set<String> exigirSinConflicto(
+            DSLContext dsl, UUID usuarioId, UUID rolId, Optional<OffsetDateTime> hasta, OffsetDateTime ahora) {
+        Set<String> delRol = accesos.permisosDelRol(dsl, rolId);
         Set<String> resultantes = new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, usuarioId), ahora));
-        resultantes.addAll(accesos.permisosDelRol(dsl, rolId));
-        SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
-                .ifPresent(par -> {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(8, 3),
-                            "Nadie autoriza y ejecuta la misma operacion.",
-                            Map.of("parIncompatible", par));
-                });
+        resultantes.addAll(delRol);
+        var conflictos = SegregacionDeFunciones.conflictos(resultantes, accesos.paresIncompatibles(dsl));
+        boolean cubierto = SegregacionDeFunciones.admitenExcepcion(conflictos, delRol)
+                && hasta.filter(h -> excepciones.cubre(dsl, usuarioId, rolId, h, ahora))
+                        .isPresent();
+        if (!conflictos.isEmpty() && !cubierto) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(8, 3),
+                    "Nadie autoriza y ejecuta la misma operacion.",
+                    Map.of("parIncompatible", conflictos.getFirst().toString()));
+        }
         return resultantes;
     }
 

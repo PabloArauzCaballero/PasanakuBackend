@@ -21,7 +21,7 @@ export type ErroresNuevaVersion = Partial<Record<CampoNuevaVersion, string>>
 export const TIPOS_DE_CAMBIO = ['INCREMENTO', 'REDUCCION', 'NUEVO_CONCEPTO', 'ELIMINACION'] as const
 export type TipoDeCambio = (typeof TIPOS_DE_CAMBIO)[number]
 
-/** Request body of `publicarTarifario`, exactly the contract's whitelist (additionalProperties: false). */
+/** Request body of `proponerTarifario`, exactly the contract's whitelist (additionalProperties: false). */
 export type EntradaNuevaVersion = {
   tarifarioBaseId: string
   nombre: string
@@ -35,16 +35,6 @@ export type EntradaNuevaVersion = {
   deltaIngresoEstimado?: string
   moneda?: 'BOB' | 'USD'
   usuariosImpactados?: number
-}
-
-/** Response of `publicarTarifario` (`SalidaPublicacion`). */
-export type SalidaNuevaVersion = {
-  tarifarioNuevoId: string
-  cambioId: string
-  version: number
-  estado: 'BORRADOR' | 'EN_PREAVISO' | 'VIGENTE'
-  entraEnVigencia: string
-  requierePreaviso: boolean
 }
 
 export const borradorVacio = (): BorradorNuevaVersion => ({

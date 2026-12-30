@@ -65,13 +65,14 @@ public class GenerarObligacionesDelPeriodo {
             int creadas,
             List<Linea> calendario) {}
 
-    public Salida generar(UUID periodoId, ContextoSesion ctx) {
+    /** @param motivo por que lo pide una persona, si las cuotas nacen solas al abrirse el periodo; queda en la bitacora */
+    public Salida generar(UUID periodoId, String motivo, ContextoSesion ctx) {
         var periodo = grupos.deLosCupos(periodoId)
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(21, 8),
                         "No se pudo confirmar el periodo con grupos: no se generan obligaciones."));
         validar(periodoId, periodo);
-        return registro.registrar(periodo, ctx);
+        return registro.registrarPedido(periodo, motivo, ctx);
     }
 
     /**

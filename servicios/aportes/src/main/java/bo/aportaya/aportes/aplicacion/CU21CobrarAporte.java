@@ -1,12 +1,14 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
+import bo.aportaya.aportes.infraestructura.ClaveDePagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -47,6 +49,7 @@ public class CU21CobrarAporte {
     private final RecargoDeLasVencidas recargos;
     private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
     private final RegistroDelPago registro;
+    private final ClaveDePagoRepositorio claves = new ClaveDePagoRepositorio();
 
     public CU21CobrarAporte(
             Datos datos,
@@ -92,6 +95,11 @@ public class CU21CobrarAporte {
             var repetidoTrasElCandado = repeticion(dsl, entrada);
             if (repetidoTrasElCandado.isPresent()) {
                 return repetidoTrasElCandado.get();
+            }
+            // R-BIL-61 · quien pregunto por esta clave ya sabe que no se hizo: no se puede hacer ahora.
+            if (claves.estaCerrada(dsl, obligacion.id(), entrada.claveIdempotencia())) {
+                throw new ConflictoDeEstado(
+                        CodigoError.de(0, 6), "Ese pago se cerro sin hacerse. Si todavia lo queres, pedilo de nuevo.");
             }
 
             // AP-CU21-01.
@@ -174,25 +182,39 @@ public class CU21CobrarAporte {
         });
     }
 
-    /** El resultado del pago que ya uso esta clave sobre esta obligacion, si lo hay. */
+    /**
+     * El pago que ESTA persona ya hizo con esta clave, sin preguntarle nada a otro servicio: con grupos caido, quien repite
+     * recibe el mismo pago y no un error. El de otra persona no se muestra: sigue el camino de siempre, donde decide grupos.
+     */
+    @Transactional(readOnly = true)
+    public Optional<SalidaCobro> yaPagadoPor(String clave, UUID obligacionId, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx,
+                dsl -> enProceso.loRegistro(dsl, obligacionId, clave, ctx.usuarioId())
+                        ? repeticion(dsl, obligacionId, clave)
+                        : Optional.empty());
+    }
+
     private Optional<SalidaCobro> repeticion(DSLContext dsl, EntradaCobro entrada) {
-        return pagos.porClaveIdempotencia(dsl, entrada.obligacionId(), entrada.claveIdempotencia())
-                .map(pagoId -> {
-                    BITACORA.info(
-                            // Regla 90.2.1: la clave de idempotencia no se loguea; el pago ya la identifica.
-                            "CU-21 · Cobro de aporte reintento idempotente: pago={}, obligacion={}",
-                            pagoId,
-                            entrada.obligacionId());
-                    var pago = pagos.ver(dsl, pagoId).orElseThrow();
-                    var obligacion = obligaciones.ver(dsl, pago.obligacionId()).orElseThrow();
-                    return new SalidaCobro(
-                            pago.id(),
-                            obligacion.id(),
-                            obligacion.estado(),
-                            obligacion.saldo().pendiente(),
-                            false,
-                            pago.estado());
-                });
+        return repeticion(dsl, entrada.obligacionId(), entrada.claveIdempotencia());
+    }
+
+    /** El resultado del pago que ya uso esta clave sobre esta obligacion, si lo hay. */
+    private Optional<SalidaCobro> repeticion(DSLContext dsl, UUID obligacionId, String clave) {
+        return pagos.porClaveIdempotencia(dsl, obligacionId, clave).map(pagoId -> {
+            BITACORA.info(
+                    // Regla 90.2.1: la clave de idempotencia no se loguea; el pago ya la identifica.
+                    "CU-21 · Cobro de aporte reintento idempotente: pago={}, obligacion={}", pagoId, obligacionId);
+            var pago = pagos.ver(dsl, pagoId).orElseThrow();
+            var obligacion = obligaciones.ver(dsl, pago.obligacionId()).orElseThrow();
+            return new SalidaCobro(
+                    pago.id(),
+                    obligacion.id(),
+                    obligacion.estado(),
+                    obligacion.saldo().pendiente(),
+                    false,
+                    pago.estado());
+        });
     }
 
     /**

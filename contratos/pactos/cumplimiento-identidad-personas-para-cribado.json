@@ -1,0 +1,113 @@
+{
+  "consumidor": "cumplimiento",
+  "productor": "identidad",
+  "version": 1,
+  "estado": "VIGENTE (condicion 125). Consumidor: PersonasDeIdentidadPorHttp (cumplimiento), probado por FuentesDelCribadoPactoContratoTest contra un servidor HTTP que responde este archivo. Productor: consultarPersonasParaCribado (identidad), probado por PersonasParaCribadoPactoWebTest con el controlador real.",
+  "descripcion": "Cumplimiento necesita el nombre y la fecha de nacimiento para compararlos con las listas. No los guarda: los pide cada vez, y cada persona devuelta deja su rastro en identidad.",
+  "identidades": {
+    "SERVICIO_CUMPLIMIENTO": "Authorization: Bearer <credencial de servicio de cumplimiento, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "pagina",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/cribado/consulta",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "despuesDe": "e1250000-0000-4000-8000-000000000010",
+          "limite": 2
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "personas": [
+            {
+              "usuarioId": "e1250000-0000-4000-8000-000000000011",
+              "nombreCompleto": "Ana Sintetica",
+              "fechaNacimiento": "1990-01-02"
+            },
+            {
+              "usuarioId": "e1250000-0000-4000-8000-000000000012",
+              "nombreCompleto": "Beto Sintetico"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "por-id",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/cribado/consulta",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "usuarioIds": [
+            "e1250000-0000-4000-8000-000000000012"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "personas": [
+            {
+              "usuarioId": "e1250000-0000-4000-8000-000000000012",
+              "nombreCompleto": "Beto Sintetico"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "id-sin-cuenta",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/cribado/consulta",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "usuarioIds": [
+            "e1250000-0000-4000-8000-000000000099"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "personas": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/cribado/consulta",
+        "identidad": "SERVICIO_ENTREGAS",
+        "cabeceras": [
+          "Authorization"
+        ],
+        "ejemplo": {
+          "limite": 2
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "ejemplo": {
+          "codigo": "AP-SEG-01",
+          "mensaje": "No tenes acceso a este recurso."
+        }
+      }
+    }
+  ]
+}

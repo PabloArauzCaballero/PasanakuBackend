@@ -56,7 +56,7 @@ enum ActoQueMuevePlata {
             monto: m.monto.monto,
             moneda: m.monto.moneda.value,
             cuando: m.registradoEn,
-            glosa: m.glosa,
+            glosa: m.descripcion ?? m.glosa,
           ),
     ],
     retiro => _retiros(j, deshechos: false),

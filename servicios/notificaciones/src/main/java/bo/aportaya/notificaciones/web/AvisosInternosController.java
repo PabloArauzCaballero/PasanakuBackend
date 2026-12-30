@@ -61,7 +61,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA", "TICKET_ATENDER"})
+    @PermisoAlternativo({"TICKET_ATENDER"})
     public ResponseEntity<PaginaDeAvisosInternos> consultarAvisosInternos(Boolean soloNoLeidos, Integer limite) {
         Traza.marcarCasoDeUso("CU-80", "avisos-internos");
         var contexto = sesion.actual();
@@ -72,7 +72,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("AVISO_INTERNO_EMITIR")
     @PermisoAlternativo({"ALARMA_EMITIR"})
     public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-80", "emitir-aviso-interno");
@@ -84,7 +84,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA", "TICKET_ATENDER"})
+    @PermisoAlternativo({"TICKET_ATENDER"})
     public ResponseEntity<AvisoInterno> marcarAvisoLeido(UUID id) {
         Traza.marcarCasoDeUso("CU-80", "marcar-aviso-leido");
         var contexto = sesion.actual();
@@ -96,7 +96,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA", "TICKET_ATENDER"})
+    @PermisoAlternativo({"TICKET_ATENDER"})
     public ResponseEntity<SalidaMarcarTodosLeidos> marcarTodosAvisosLeidos() {
         Traza.marcarCasoDeUso("CU-80", "marcar-todos-avisos-leidos");
         var contexto = sesion.actual();

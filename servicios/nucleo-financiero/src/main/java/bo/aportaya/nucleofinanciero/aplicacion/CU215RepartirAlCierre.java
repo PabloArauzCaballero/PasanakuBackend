@@ -10,7 +10,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +17,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.jooq.DSLContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU215RepartirAlCierre {
 
     public static final String CONSUMIDOR = "nucleo-financiero.reparto-del-cierre";
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU215RepartirAlCierre.class);
 
     /** Las devoluciones van despues de todas las bolsas, y las tardias al final. */
     private static final int DESPUES_DE_LAS_BOLSAS = 100_000;
@@ -258,17 +260,18 @@ public class CU215RepartirAlCierre {
 
     private void cerrar(
             DSLContext dsl, GrupoTerminado g, Retirado r, AporteVigente aporte, Dinero parte, ContextoSesion ctx) {
+        if (aporte.conRestitucion()) {
+            // El cierre no espera por esto: ese aporte se le debe por CU-245, no sale de la billetera del grupo.
+            BITACORA.warn(
+                    "CU-215 · aporte con restitucion (CU-245), no se devuelve en el cierre: grupo={} aporte={}",
+                    g.grupoId(),
+                    aporte.aporteId());
+        }
         devoluciones.cerrar(dsl, aporte.aporteId(), parte, r.solicitudId());
         outbox.emitir(
                 dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_cerrado",
-                        "transaccion_billetera",
-                        aporte.aporteId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "grupoId", g.grupoId().toString()),
-                        UUID.fromString(ctx.traza().id())));
+                AporteCerradoEvento.de(
+                        g.grupoId(), aporte, UUID.fromString(ctx.traza().id())));
     }
 
     private static ContextoSesion sistema(Traza traza) {

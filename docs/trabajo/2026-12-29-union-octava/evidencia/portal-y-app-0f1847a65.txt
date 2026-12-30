@@ -1,0 +1,7 @@
+Corrida en la Mac sobre 0f1847a65 (diez de los once PR). Clientes regenerados: sin diferencias con lo versionado.
+regen 0 · install 0 · tokens 0 · diseno 0 · typecheck 0 · lint 0 · clientes dart 0 · dart analyze 0 · formato 0
+portal test:front: 1 failed | 2818 passed (380 archivos) -> liberacion-de-salidas (corregida la ruta de la pantalla)
+app (pasanaku, widget, unidad, alianzas, billetera): 9 fallas
+  6 de imagen de referencia (se generan en Linux; las decide la integracion continua)
+  2 mi_turno_llego_test: la prueba buscaba «revis» y encontraba «prevista» (corregida)
+  1 codigos_de_grupos_y_chat_test: AP-CU20-10 y AP-CU68-21 sin texto en la app (agregados)

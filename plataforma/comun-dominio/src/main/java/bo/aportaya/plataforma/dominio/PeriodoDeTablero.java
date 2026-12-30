@@ -10,8 +10,9 @@ import java.util.Objects;
 /**
  * Un periodo de tablero (CU-98): {@code AAAA}, {@code AAAA-MM} o {@code AAAA-MM-DD}, con el rango de dias que cubre.
  *
- * <p>Solo se calculan periodos CERRADOS (tableros, ambiguedad A7): la unicidad de {@code indicador_kpi} no deja
- * corregir un valor, asi que el dia de hoy, el mes en curso y el año en curso no se publican hasta terminar.
+ * <p>En {@code indicador_kpi} solo entran periodos CERRADOS (tableros, ambiguedad A7): el dia de hoy, el mes en curso y
+ * el año en curso no tienen valor definitivo hasta terminar. Del mes en curso solo salen cantidades no sensibles,
+ * provisorias y aparte ({@link #mesEnCurso}).
  */
 public record PeriodoDeTablero(String codigo, Periodo rango) {
 
@@ -45,6 +46,12 @@ public record PeriodoDeTablero(String codigo, Periodo rango) {
     public static PeriodoDeTablero anio(int anio) {
         return new PeriodoDeTablero(
                 String.valueOf(anio), Periodo.de(LocalDate.of(anio, 1, 1), LocalDate.of(anio, 12, 31)));
+    }
+
+    /** El mes de {@code hoy}, con el rango cortado en hoy: lo que vence despues todavia no paso. */
+    public static PeriodoDeTablero mesEnCurso(LocalDate hoy) {
+        YearMonth mes = YearMonth.from(hoy);
+        return new PeriodoDeTablero(mes.toString(), Periodo.de(mes.atDay(1), hoy));
     }
 
     /** El periodo inmediatamente anterior, de la misma granularidad: el dia, el mes o el año previo. */

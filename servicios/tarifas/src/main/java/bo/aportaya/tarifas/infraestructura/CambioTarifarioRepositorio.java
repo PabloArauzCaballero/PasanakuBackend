@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.JSONB;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Component;
  * unica forma de responder un reclamo de hace seis meses.
  */
 @Component
-public class CambioTarifarioRepositorio {
+public class CambioTarifarioRepositorio extends AnotacionDeAvisoRepositorio {
 
     public Optional<Tarifario> ver(DSLContext dsl, UUID id) {
         return dsl.select(
@@ -169,6 +168,26 @@ public class CambioTarifarioRepositorio {
                 .get(0, String.class));
     }
 
+    /** Quien lo publico (R-TAR-30): es a quien se compara con quien quiere ponerlo en vigencia. */
+    public UUID publicadoPor(DSLContext dsl, UUID id) {
+        return dsl.select(DSL.field("aprobado_por", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOne(0, UUID.class);
+    }
+
+    /** Pasa a VIGENTE y anota quien lo hizo, en la misma escritura (R-TAR-30). */
+    public boolean ponerVigente(DSLContext dsl, UUID id, String desde, UUID persona) {
+        return dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
+                        .set(DSL.field("estado", String.class), "VIGENTE")
+                        .set(DSL.field("puesto_vigente_por", UUID.class), persona)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("estado", String.class).eq(desde)))
+                        .execute()
+                == 1;
+    }
+
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */
     public void sustituir(DSLContext dsl, UUID id, OffsetDateTime hasta) {
         dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
@@ -203,24 +222,14 @@ public class CambioTarifarioRepositorio {
         return id;
     }
 
-    /** Anota el aviso: la fecha se GUARDA, y es contra ella que corre el preaviso. */
-    public void anotarAviso(DSLContext dsl, UUID cambioId, String canal, int notificados, OffsetDateTime ahora) {
-        dsl.update(DSL.table(DSL.name("tarifas", "cambio_tarifario")))
-                .set(DSL.field("fecha_aviso", OffsetDateTime.class), ahora)
-                .set(DSL.field("canal_aviso", String.class), canal)
-                .set(DSL.field("usuarios_notificados", Integer.class), notificados)
-                .set(DSL.field("publicado_en", OffsetDateTime.class), ahora)
-                .where(DSL.field("id", UUID.class).eq(cambioId))
-                .execute();
-    }
-
     public Optional<Cambio> cambioDe(DSLContext dsl, UUID tarifarioNuevoId) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("tipo_cambio", String.class),
                         DSL.field("requiere_preaviso", Boolean.class),
                         DSL.field("dias_preaviso", Short.class),
-                        DSL.field("fecha_aviso", OffsetDateTime.class))
+                        DSL.field("fecha_aviso", OffsetDateTime.class),
+                        DSL.field("publicado_en", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("tarifas", "cambio_tarifario")))
                 .where(DSL.field("tarifario_nuevo_id", UUID.class).eq(tarifarioNuevoId))
                 .fetchOptional(f -> new Cambio(
@@ -228,7 +237,8 @@ public class CambioTarifarioRepositorio {
                         f.get("tipo_cambio", String.class),
                         f.get("requiere_preaviso", Boolean.class),
                         f.get("dias_preaviso", Short.class),
-                        f.get("fecha_aviso", OffsetDateTime.class)));
+                        f.get("fecha_aviso", OffsetDateTime.class),
+                        f.get("publicado_en", OffsetDateTime.class)));
     }
 
     public UUID guardarSimulacion(
@@ -240,19 +250,8 @@ public class CambioTarifarioRepositorio {
             BigDecimal deltaIngreso,
             int usuariosImpactados,
             OffsetDateTime ahora) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("tarifas", "simulacion_tarifa")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("tarifario_id", UUID.class), tarifarioId)
-                .set(DSL.field("ejecutada_por", UUID.class), ejecutadaPor)
-                .set(DSL.field("escenario", JSONB.class), JSONB.valueOf(escenario))
-                .set(DSL.field("resultado", JSONB.class), JSONB.valueOf(resultado))
-                .set(DSL.field("delta_ingreso_estimado", BigDecimal.class), deltaIngreso)
-                .set(DSL.field("usuarios_impactados", Integer.class), usuariosImpactados)
-                .set(DSL.field("ejecutada_en", OffsetDateTime.class), ahora)
-                .execute();
-        return id;
+        return new GuardarSimulacionDeTarifa()
+                .guardar(dsl, tarifarioId, ejecutadaPor, escenario, resultado, deltaIngreso, usuariosImpactados, ahora);
     }
 
     public record Tarifario(
@@ -265,5 +264,10 @@ public class CambioTarifarioRepositorio {
             OffsetDateTime vigenteDesde) {}
 
     public record Cambio(
-            UUID id, String tipoCambio, boolean requierePreaviso, short diasPreaviso, OffsetDateTime fechaAviso) {}
+            UUID id,
+            String tipoCambio,
+            boolean requierePreaviso,
+            short diasPreaviso,
+            OffsetDateTime fechaAviso,
+            OffsetDateTime publicadoEn) {}
 }

@@ -75,6 +75,8 @@ normas: [ASFI Seguridad de la Información, ISO/IEC 27001 A.5.15-A.5.18, ISO/IEC
 | 4c | **Operador sin TOTP enrolado** | No entra. Si nunca tuvo uno, lo activa desde el ingreso con un código a su correo ([[CU-194 Activar el primer autenticador desde el ingreso]]); si no, `FACTOR_NO_ENROLADO`. También se lo deriva a la **invitación de un solo uso** que recibió en su correo institucional al darse de alta, donde elige su clave y enrola su TOTP sin necesitar una sesión previa ([[CU-09 Cambiar credenciales y solicitar la baja]] §10); si perdió el teléfono, pide la reinscripción del factor, que otra persona de seguridad aprueba (§11). Una asignación de rol sin factor deja al operador afuera, y eso es lo correcto |
 | 4d | Alguien intenta enrolar `SMS` o `WHATSAPP` como factor de un operador | Rechazo `FACTOR_NO_ADMISIBLE`: canales apagados ([[ADR-035 Canales por defecto]]) y expuestos al intercambio de SIM (`R-SEG-10`) |
 | 1b | **Cuenta de servicio** (CU-136) vencida o revocada, con la clave correcta | No entra: `AP-CU04-02` y el intento queda con motivo `CUENTA_DE_SERVICIO_NO_VIGENTE`; quien no es cuenta de servicio no se ve afectado |
+| 6c | Se pide un código por correo para otra operación mientras hay uno vivo | Cada código confirma solo aquello para lo que se pidió, y el de entrar es aparte. Si es la misma operación, sirve el que ya llegó. Si es otra, sale uno nuevo que reemplaza al anterior; si pasó menos de un minuto o se llegó al tope, no sale y se dice desde cuándo pedirlo (`AP-CU04-17`), y el anterior sigue sirviendo para la suya. El minuto de entrar y el de confirmar van aparte: haber entrado recién no demora una confirmación |
+| 6d | El código se pidió en una sesión y se escribe en otra | No sirve: «Ese código ya no sirve. Pedí uno nuevo» (`AP-CU04-04`). Renovar la sesión no la cambia; volver a ingresar, sí |
 | 6b | Acción con `permiso.requiere_mfa` sin desafío vigente | Se pide reautenticación por paso; la vigencia del desafío es corta y está atada a la operación, no a la sesión |
 
 ## Postcondiciones
@@ -125,7 +127,7 @@ export const ErroresCU04 = {
 | `ENROLAMIENTO_REQUERIDO` (`AP-CU04-14`) | Operador sin autenticador, clave correcta: el código para activarlo ya salió a su correo (CU-194) |
 | `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor no aceptó el correo con el código; no cuenta para el bloqueo |
 | `SIN_TURNO_DE_CALCULO` (`AP-CU04-16`, `503`) | Hay más ingresos a la vez de los que el servicio puede calcular: pide probar de nuevo en unos segundos. No se miró la clave: no cuenta como intento ni bloquea. Las cuentas de servicio tienen turnos reservados |
-| `SIN_CODIGO_POR_AHORA` (`AP-CU04-17`) | El código por correo para confirmar un acto no salió: pasó menos de un minuto del anterior, o la persona o esa parte de los correos llegó a su tope de 24 horas. No se hizo nada; dice desde cuándo pedir otro. Con autenticador no pasa |
+| `SIN_CODIGO_POR_AHORA` (`AP-CU04-17`) | El código por correo para confirmar un acto no salió: pasó menos de un minuto del anterior, o la persona o esa parte de los correos llegó a su tope de 24 horas. No se hizo nada; dice desde cuándo pedir otro. Con autenticador no pasa. El correo dice qué acto se está por confirmar, sin cuenta, destino ni importe |
 
 ## Descomposición atómica
 

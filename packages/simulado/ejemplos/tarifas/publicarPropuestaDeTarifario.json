@@ -1,0 +1,70 @@
+{
+  "servicio": "tarifas",
+  "operacion": "publicarPropuestaDeTarifario",
+  "metodo": "post",
+  "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/publicacion",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
+        "version": 1,
+        "estado": "BORRADOR",
+        "entraEnVigencia": "2026-01-15T10:30:00Z",
+        "requierePreaviso": true
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
+        "version": 0,
+        "estado": "BORRADOR",
+        "entraEnVigencia": "2026-01-15T10:30:00Z",
+        "requierePreaviso": false
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
+        "version": 1,
+        "estado": "BORRADOR",
+        "entraEnVigencia": "2026-01-15T10:30:00Z",
+        "requierePreaviso": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
+        "version": 1,
+        "estado": "BORRADOR",
+        "entraEnVigencia": "2026-01-15T10:30:00Z",
+        "requierePreaviso": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU34-01",
+        "mensaje": "Preaviso no cumplido",
+        "detalle": {},
+        "trazaId": "traza-publicarPropuestaDeTarifario-rechazo"
+      }
+    }
+  }
+}

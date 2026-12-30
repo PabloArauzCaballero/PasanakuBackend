@@ -39,7 +39,10 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  */
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class UsuariosAutorizacionNegativaWebTest {
 
     // Sintetico: con la forma de un telefono boliviano, no es de nadie.
@@ -49,6 +52,9 @@ class UsuariosAutorizacionNegativaWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
 
     @MockitoBean
     private ConsumirInvitacion consumirInvitacion;

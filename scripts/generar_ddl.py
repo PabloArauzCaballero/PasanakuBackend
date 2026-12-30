@@ -88,6 +88,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     # 2026-12-25 · ADR-098: FALSE en las filas de antes; ninguna se publica a las areas, porque no contaban personas.
     ("indicador_kpi", "es_saldo"),
     ("indicador_kpi", "solo_libro"),
+    # 2026-12-26 · R-AUD-18: que filas de la bitacora piden otro permiso. FALSE en las de antes: la lectura las reconoce aparte.
+    ("bitacora_evento", "reservada"),
     # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
     ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
@@ -100,9 +102,45 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("orden_cobro", "monto_comision"),
     # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
     ("ticket_atencion", "cuenta_suspendida"),
+    # 2026-12-27 · E13 (H1.S2.M4): si el par admite excepcion temporal. FALSE en los de antes: nunca, hasta que la semilla diga.
+    ("par_incompatible", "admite_excepcion"),
+    # 2026-12-25 · R-UIF-28: quien ya tenia una identidad aprobada al encender el control. FALSE en las de antes: eran altas.
+    ("persona_por_cribar", "ya_operaba"),
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-29 · condicion 155: si esa version del impuesto se calcula por su tipo_calculo. NULL en las de antes: la cuenta de siempre.
+    ("impuesto", "segun_tipo_calculo"),
+    # 2026-12-28 · CU-33: el IVA de la nota de credito, proporcional al de su factura. NULL en las de antes.
+    ("nota_credito_debito", "monto_iva"),
+    # 2026-12-27 · CU-114: erp confirmo que la nota de credito entro. NULL en las de antes: ninguna se aprobo (nace apagado).
+    ("cobro_de_factura_publicidad", "acreditada_en"),
+    # 2026-12-27 · R-BIL-40: el reclamo de entrega de una compra. NULL en las de antes: ninguna tenia uno.
+    ("retencion_saldo", "reclamo_id"),
+    ("retencion_saldo", "reclamo_resuelto_en"),
+    # 2026-12-27 · CU-11/CU-149: leer la cuenta de cobro de un negocio deja rastro con el negocio como afectado.
+    ("registro_acceso_datos", "socio_afectado_id"),
+    # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
+    ("movimiento_contable", "auxiliar_id"),
+    # 2026-12-27 · CU-162: el reclamo de entrega de una compra. NULL en las que no tienen.
+    ("compra_a_aliado", "reclamo_id"),
+    ("compra_a_aliado", "reclamo_motivo"),
+    ("compra_a_aliado", "reclamo_abierto_por"),
+    ("compra_a_aliado", "reclamo_abierto_en"),
+    ("compra_a_aliado", "reclamo_responder_hasta"),
+    ("compra_a_aliado", "reclamo_decision"),
+    ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
+    ("reclamo_entrega", "propuesta_resolucion"),
+    ("reclamo_entrega", "propuesta_motivo"),
+    ("reclamo_entrega", "propuesta_por"),
+    ("reclamo_entrega", "propuesta_en"),
+    # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
+    # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
+    ("rol", "clase_catalogo"),
+    # 2026-12-27 · CU-19: el caso desde el que se pidio el reembolso (R-BIL-58). NULL en los de antes: no se sabe.
+    ("reembolso", "origen_clase"),
+    ("reembolso", "origen_id"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
     ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo
@@ -118,6 +156,10 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "listas_simuladas"),
     ("expediente_kyb_socio", "listas_simuladas"),
     ("beneficiario_final_socio", "listas_simuladas"),
+    # 2026-12-27 · CU-143: la liberacion de una coincidencia confirmada. NULL en los de antes: no habia como liberar.
+    ("cribado_contraparte", "liberado_por"),
+    ("cribado_contraparte", "liberado_en"),
+    ("cribado_contraparte", "motivo_liberacion"),
     # 2026-12-25 · condicion 84: lo ultimo que publicidad dijo de la billetera de un negocio. Version NULL = todavia no se sabe, y
     # entonces se pregunta; frenada_en NULL = puede sacar plata.
     ("cuenta_billetera", "freno_version"),
@@ -141,6 +183,27 @@ COLUMNAS_AGREGADAS = {
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
     # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    # 2026-12-25 · R-TAR-28: cuando dejo de regir una cotizacion corregida. NULL en las vigentes y en las de antes.
+    ("tipo_cambio", "reemplazado_en"),
+    # 2026-12-25 · R-UIF-22: con que cotizacion se midio una operacion en bolivianos. NULL en lo medido antes.
+    ("operacion_evaluada_uif", "cotizacion_id"),
+    ("registro_operacion_relevante", "cotizacion_id"),
+    ("operacion_evaluada_uif", "cotizacion_fecha"),
+    ("operacion_evaluada_uif", "cotizacion_fuente"),
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
+    # 2026-12-25 · CU-07: el pedido de la persona y las dos firmas de un borrado. NULL en las solicitudes de antes.
+    ("solicitud_datos_personales", "clave_idempotencia"),
+    ("solicitud_datos_personales", "ultima_actividad"),
+    ("solicitud_datos_personales", "borrado_propuesto_por"),
+    ("solicitud_datos_personales", "borrado_propuesto_en"),
+    ("solicitud_datos_personales", "borrado_motivo"),
+    ("solicitud_datos_personales", "borrado_confirmado_por"),
+    ("solicitud_datos_personales", "borrado_confirmado_en"),
+    ("solicitud_datos_personales", "respuesta_fija"),
+    ("solicitud_datos_personales", "nota_interna"),
+    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     ("devolucion_comision", "rechazada_por"),
     ("devolucion_comision", "motivo_rechazo"),
@@ -175,6 +238,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
     ("cuenta_por_cobrar", "abierta_por"),
     ("factura_proveedor", "cuenta_gasto_id"),
+    # 2026-12-25 · E14 (condicion 155): el IVA que dice la factura, cargado y no calculado. NULL si no se cargo.
+    ("factura_proveedor", "iva_declarado"),
+    # 2026-12-25 · E14 (R-CTB-55): si al aprobarla hizo falta otra firma. NULL en las de antes: no hizo falta.
+    ("aprobacion_factura_proveedor", "exige_segunda"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
     ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
@@ -187,9 +254,15 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
     ("factura_proveedor", "correccion_de"),
     ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · condicion 125: para comparar el documento sin tener el numero. NULL en los de antes: quedan sin comparar.
+    ("documento_identidad", "huella_numero"),
+    ("documento_identidad", "huella_completa"),
+    ("documento_identidad", "huella_clave"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),
+    # 2026-12-25 · condicion 199 (CU-134): que aviso hizo correr el plazo. NULL en las medidas de antes y en las que esperan.
+    ("expediente_medida_cuenta", "avisada_por"),
     # 2026-12-25 · de que hecho nacio el incidente (alarmas de E6): el mismo hecho no abre dos. NULL en los de antes y en los
     # que abre una persona.
     ("incidente_operativo", "origen_evento"),
@@ -199,6 +272,15 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
     # los del chat del marketplace, que siguen valiendo solo para el chat.
     ("boleto_tiempo_real", "ambito"),
+    # 2026-12-25 · E14 (R-CTB-57): el pago cargado con un dato equivocado que este corrige, y si quien pidio corregirlo dijo que
+    # no habia otra persona. NULL en lo demas y en los de antes.
+    ("pago_a_proveedor", "reemplaza_a"),
+    # 2026-12-27 · a que cuenta del proveedor salio cada transferencia. NULL en efectivo, cheque y en los pagos de antes: no
+    # se guardaba, y no se inventa.
+    ("pago_a_proveedor", "cuenta_de_proveedor_id"),
+    # 2026-12-27 · cuando se cargo la factura (R-CTB-55): la pone la base. NULL en las de antes.
+    ("factura_proveedor", "cargada_en"),
+    ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.
@@ -209,6 +291,19 @@ COLUMNAS_AGREGADAS = {
     # CU-183 · quien la puso en pausa: lo que pauso la plataforma no lo reanuda el anunciante. NULL si no esta en pausa.
     ("campana_publicitaria", "pausada_por"),
     ("pieza_creativa", "subida_por"),
+    # 2026-12-25 · condicion 125: cuanto coincide (FUERTE o A_REVISAR). NULL en los cribados limpios y en los de antes.
+    ("cribado_contraparte", "fuerza"),
+    # 2026-12-25 · condicion 125: si se pudo comparar el documento de la persona. NULL en lo que no es una persona.
+    ("cribado_contraparte", "documento_comparado"),
+    # 2026-12-25 · R-UIF-24: que formulario cubre el reporte. NULL en los de antes: lo dice el codigo de su catalogo.
+    ("reporte_regulatorio", "formulario"),
+    # 2026-12-25 · R-UIF-27: con que coincidio (resumen con clave) y que decision anterior se aplico. NULL en los de antes.
+    ("cribado_contraparte", "huella_coincidencias"),
+    ("cribado_contraparte", "decision_previa_id"),
+    ("cribado_contraparte", "fundamento"),
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -231,6 +326,9 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "pago_revertido_en"),
     # 2026-12-25 · E3 (CU-139): con que codigo fallo el ultimo intento de terminarla. NULL en las de antes: no se guardaba.
     ("compra_a_aliado", "ultimo_error"),
+    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
+    # no es un rescate y en los rescates de antes.
+    ("transaccion_billetera", "orden_inversion_id"),
     # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
     # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
     ("cuenta_billetera", "nivel_desde"),
@@ -240,6 +338,12 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · R-TAR-30 y R-ORG-09 (E13): quien puso en vigencia un tarifario, y quien definio y quien encendio una
+    # regla automatica. NULL en los de antes: nadie lo sabe. Una regla apagada de antes se vuelve a definir.
+    ("tarifario", "puesto_vigente_por"),
+    ("regla_automatizacion", "definida_por"),
+    ("regla_automatizacion", "activada_por"),
+    ("regla_automatizacion", "activada_en"),
     # 2026-12-25 · R-UIF-15 (E13): quien registro un oficio y quien preparo su respuesta. NULL en los de antes: nadie lo sabe.
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),
@@ -436,12 +540,22 @@ COLUMNAS_AGREGADAS = {
     # reconciliacion solo pregunta por esos o por los que cambiaron de cupos, no por todo ABIERTO cada hora.
     ("periodo", "cuotas_confirmadas"),
     ("periodo", "cuotas_confirmadas_en"),
+    # 2026-12-27 · CU-04: para que operacion salio un codigo de segundo factor. NULL en los de antes: no confirman ninguna y se
+    # pide otro. Siguen NULL en los demas tokens.
+    ("token_verificacion", "proposito_operacion"),
+    ("token_verificacion", "huella_operacion"),
 }
 # Importes que ganan decimales: (tabla, columna) -> tipo nuevo. Se cambia solo si la base todavia tiene el de antes, y ampliar
 # no pierde nada. Una vista cuesta 4 decimales; guardada con 2, tres vistas de 0,0040 sumaban cero.
 TIPOS_AMPLIADOS = {
     ("campana_publicitaria", "presupuesto_consumido"): (16, 4),
     ("cuenta_publicitaria", "saldo_consumido_mes"): (16, 4),
+}
+# Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
+LARGOS_AMPLIADOS = {
+    ("hecho_contable_recibido", "hecho"): 30,
+    # El NIT del negocio admite 30 (socio_comercial.numero_documento) y el control lo copia.
+    ("cribado_de_socio", "documento"): 30,
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
@@ -501,6 +615,7 @@ VALORES = {
 
     # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
     ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
+    ("decision_de_anulacion", "decision"): ["CONFIRMADA", "RECHAZADA"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
     ("alerta_cumplimiento", "severidad"): SEVERIDAD,
@@ -508,6 +623,9 @@ VALORES = {
     ("alerta_riesgo", "severidad"): SEVERIDAD,
     ("alerta_temprana", "severidad"): SEVERIDAD,
     ("descuadre_custodia", "severidad"): SEVERIDAD,
+    # quien decide si de una persona puede salir dinero (condicion 125): el servicio, nunca la causa
+    ("salidas_de_persona", "origen"): ["CUMPLIMIENTO", "IDENTIDAD"],
+    ("pagos_a_persona", "origen"): ["CUMPLIMIENTO", "IDENTIDAD"],
     ("desvio_perfil", "severidad"): SEVERIDAD,
     ("hallazgo_auditoria", "severidad"): SEVERIDAD,
     ("incidente_seguridad", "severidad"): SEVERIDAD,
@@ -526,6 +644,11 @@ VALORES = {
 
     # --- reportes a la unidad de inteligencia financiera ---
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
+    # Las mismas de RespuestaFija (auditoria): lo unico que se le contesta a quien pide algo sobre sus datos.
+    ("solicitud_datos_personales", "respuesta_fija"): [
+        "CUMPLIDO", "EN_PARTE_POR_LEY", "EN_PARTE_SIN_RESPALDO", "SIN_RESPALDO", "YA_ESTABA_ASI", "POR_LEY",
+        "CUENTA_CON_PENDIENTES", "NO_ES_SOBRE_DATOS",
+    ],
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
     ("operacion_evaluada_uif", "concepto_operacion"): CONCEPTOS_UIF,
@@ -547,6 +670,7 @@ VALORES = {
     ("requerimiento_autoridad", "estado"):
         ["RECIBIDO", "EN_PROCESO", "RESPONDIDO", "VENCIDO", "ARCHIVADO"],
     ("tipo_cambio", "fuente"): ["BCB", "PROVEEDOR", "MANUAL"],
+    ("cotizacion_manual", "estado"): ["PEDIDA", "AUTORIZADA", "RECHAZADA", "REEMPLAZADA"],
 
     # --- la extension del carnet boliviano -------------------------------------
     # El numero de CI NO es unico por si solo: se repite entre departamentos, y lo
@@ -589,6 +713,7 @@ VALORES = {
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
     ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("clave_cerrada", "recurso"): ["orden_retiro", "transaccion_billetera"],
     ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
     ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO", "ANULADO"],
@@ -674,6 +799,14 @@ VALORES = {
         ["PARTICIPACION_ACCIONARIA", "CONTROL_EFECTIVO", "REPRESENTACION_LEGAL", "OTRO"],
     ("capacitacion_cumplimiento", "modalidad"):
         ["PRESENCIAL", "VIRTUAL", "MIXTA", "AUTOESTUDIO"],
+    ("reembolso", "origen_clase"):
+        ["RECLAMO", "TICKET"],
+    ("tarea_de_reclamo", "origen_clase"):
+        ["COMISION", "REEMBOLSO"],
+    ("tarea_de_reclamo", "estado"):
+        ["PENDIENTE", "TOMADA", "RESUELTA"],
+    ("tarea_de_reclamo", "decision"):
+        ["SE_PIDIO_OTRA", "SE_VOLVIO_A_RESPONDER", "NO_CORRESPONDE"],
     ("instancia_reclamo", "estado"):
         ["PRESENTADA", "EN_TRAMITE", "RESUELTA", "DESISTIDA"],
     ("reclamo_cliente", "canal_ingreso"):
@@ -1016,6 +1149,16 @@ def generar():
                             f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE NUMERIC({prec},{esc});",
                             "  END IF;",
                             "END $$;", ""]
+            for (t_amp, col_amp), largo in LARGOS_AMPLIADOS.items():
+                if t_amp == tabla:
+                    sql += [f"-- Evolucion: texto mas largo (ver LARGOS_AMPLIADOS en generar_ddl.py).",
+                            "DO $$ BEGIN",
+                            "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+                            f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
+                            f"                AND column_name = '{col_amp}' AND character_maximum_length < {largo}) THEN",
+                            f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE VARCHAR({largo});",
+                            "  END IF;",
+                            "END $$;", ""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}
             estrechadas = {ident("ck", tabla, c) for c in CK_ESTRECHADOS.get(tabla, [])}
             for nombre_ck, expr in checks:
@@ -1053,7 +1196,9 @@ def generar():
              "-- saltear si ya está— es lo que hace que un ON DELETE cambiado en el",
              "-- modelo quede corregido al reaplicar.", ""]
         for tabla, col, destino, nulo in sorted(set(fks_mod)):
-            accion = "ON DELETE SET NULL" if nulo else "ON DELETE RESTRICT"
+            # El rastro de lectura es append-only: aunque el afectado pueda ser un negocio, borrar a la persona sigue prohibido.
+            fija = (tabla, col) == ("registro_acceso_datos", "usuario_afectado_id")
+            accion = "ON DELETE SET NULL" if nulo and not fija else "ON DELETE RESTRICT"
             L.append(f"ALTER TABLE {q(tabla)} "
                      f"DROP CONSTRAINT IF EXISTS {ident('fk', tabla, col)};")
             L.append(f"ALTER TABLE {q(tabla)}")
@@ -1487,6 +1632,8 @@ def escribir_permisos_finales():
           "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
           "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
           "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          "-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.",
+          "REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;",
           ""]
     L += _grants_de_borrado()
     L += _revocaciones_de_escritura()

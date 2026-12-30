@@ -180,7 +180,7 @@ class UifControllerWebTest {
         when(tablero.eventos(any(), any(), any(), anyInt(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.empty(), Optional.empty()));
 
-        mvc.perform(get("/cumplimiento/riesgos/eventos").with(Sesiones.como("RESPONSABLE_RIESGOS")))
+        mvc.perform(get("/cumplimiento/riesgos/eventos").with(Sesiones.como("RESPONSABLE_RIESGOS", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].perdidaNeta.monto").value("750.00"))
                 .andExpect(jsonPath("$.items[0].perdidaNeta.moneda").value("BOB"))
@@ -224,6 +224,17 @@ class UifControllerWebTest {
     }
 
     @Test
+    @DisplayName("403: el nombre del cargo solo, sin el permiso, ya no abre las colas")
+    void elCargoSinPermisoNoAbre() throws Exception {
+        for (String cargo : List.of("RESPONSABLE_RIESGOS", "RESPONSABLE_SEGURIDAD", "OFICIAL_CUMPLIMIENTO")) {
+            for (String ruta : RUTAS.subList(2, RUTAS.size())) {
+                mvc.perform(get(ruta).with(Sesiones.como(cargo))).andExpect(status().isForbidden());
+            }
+        }
+        verifyNoInteractions(tablero);
+    }
+
+    @Test
     @DisplayName("401: sin token no hay colas")
     void sinToken() throws Exception {
         for (String ruta : RUTAS) {
@@ -240,7 +251,7 @@ class UifControllerWebTest {
 
         mvc.perform(get("/cumplimiento/seguridad/incidentes")
                         .param("estados", "PERDIDO")
-                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD", "AUDITORIA_LEER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU55-04"));
     }
@@ -248,7 +259,9 @@ class UifControllerWebTest {
     @Test
     @DisplayName("400: limite fuera de 1..100 lo corta el contrato antes del caso de uso")
     void limiteFueraDeRango() throws Exception {
-        mvc.perform(get("/cumplimiento/comites/actas").param("limite", "0").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(get("/cumplimiento/comites/actas")
+                        .param("limite", "0")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(tablero);
     }
@@ -268,4 +281,7 @@ class UifControllerWebTest {
     // Las acciones del backoffice (carril A · H9) cuelgan de los controladores: sin este doble no cargan.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private AfectadosPorIncidenteWeb afectadosPorIncidente;
 }

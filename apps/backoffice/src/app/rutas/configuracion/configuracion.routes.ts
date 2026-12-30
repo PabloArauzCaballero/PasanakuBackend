@@ -16,13 +16,13 @@ export const rutasConfiguracion: Routes = [
     path: 'tarifario',
     loadComponent: () => import('./tarifario/pantalla-de-tarifario').then((m) => m.PantallaDeTarifario),
     title: 'Tarifario · AportaYa',
-    canMatch: [requiereAlgunPermiso('TARIFARIO_PUBLICAR', 'AUDITORIA_LEER')],
+    canMatch: [requiereAlgunPermiso('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'AUDITORIA_LEER')],
   },
   {
     path: 'parametros-financieros',
     loadComponent: () => import('./parametros/pantalla-de-parametros-financieros').then((m) => m.PantallaDeParametrosFinancieros),
     title: 'Parámetros financieros · AportaYa',
-    canMatch: [requiereAlgunPermiso('TARIFARIO_ADMINISTRAR')],
+    canMatch: [requiereAlgunPermiso('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR')],
   },
   {
     path: 'mensajeria',

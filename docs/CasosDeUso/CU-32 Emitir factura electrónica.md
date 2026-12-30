@@ -109,7 +109,7 @@ export const ErroresCU32 = {
 
 ## Restricciones aplicables
 
-`R-TAR-09` · `R-TAR-10` · `R-TAR-13` · `R-AUD-08`
+`R-TAR-09` · `R-TAR-10` · `R-TAR-13` · `R-TAR-32` · `R-AUD-08`
 
 ## Evidencia que deja
 
@@ -131,6 +131,14 @@ Y el evento tiene plazo_registro guardado
 Dado un intento de modificar el monto de una factura validada
 Cuando se ejecuta
 Entonces se rechaza; solo procede anulación y nota de crédito
+
+Dado un devengo ya facturado
+Cuando se inserta otra factura sin anular sin tomar el candado
+Entonces la base la rechaza por unicidad
+
+Dado un devengo devuelto
+Cuando se devolvió por completo o solo en parte
+Entonces se lee DEVUELTO y no se factura, o sigue COBRADO
 ```
 
 ## Ver también

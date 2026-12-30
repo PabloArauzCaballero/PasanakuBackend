@@ -58,7 +58,7 @@ class FixturaDeTarifas {
         return tarifarioBorrador(codigo, monedaBase);
     }
 
-    /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado exige. */
+    /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado y R-TAR-30 exigen. */
     void activar(UUID tarifarioId) {
         dsl.execute(
                 """
@@ -67,9 +67,13 @@ class FixturaDeTarifas {
                        vigente_desde = now() - interval '1 day',
                        publicado_en = now() - interval '1 day',
                        url_publicacion = 'https://aportaya.test/tarifario',
-                       hash_documento = repeat('a', 64)
+                       hash_documento = repeat('a', 64),
+                       aprobado_por = ?,
+                       puesto_vigente_por = ?
                  WHERE id = ?
                 """,
+                usuario(),
+                usuario(),
                 tarifarioId);
     }
 
@@ -239,7 +243,8 @@ class FixturaDeTarifas {
      *
      * <p>Y por eso mismo tampoco se pueden borrar sus hijos: {@code cargo_comision},
      * {@code calculo_impuesto}, {@code cuenta_por_cobrar_comision}, las devoluciones y
-     * las facturas cuelgan de un devengo que sigue ahi.
+     * las facturas cuelgan de un devengo que sigue ahi. Los reclamos tampoco: una devolucion rechazada conserva el suyo
+     * (R-TAR-25).
      */
     void limpiar() {
         // El nombre de la tabla va como IDENTIFICADOR de jOOQ, no concatenado: una
@@ -257,13 +262,13 @@ class FixturaDeTarifas {
             {"grupos", "cupo"},
             {"grupos", "participante"},
             {"grupos", "grupo"},
-            {"cumplimiento", "reclamo_cliente"},
-            {"cumplimiento", "punto_reclamo"},
             {"tarifas", "simulacion_tarifa"},
             {"tarifas", "cambio_tarifario"},
             {"tarifas", "segmento_comercial"},
             {"tarifas", "evento_dominio"},
             {"tarifas", "evento_consumido"},
+            // El detalle del impuesto de cada devengo apunta al catalogo: va antes.
+            {"tarifas", "calculo_impuesto"},
             {"catalogo", "impuesto"}
         }) {
             dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name(tabla[0], tabla[1])))

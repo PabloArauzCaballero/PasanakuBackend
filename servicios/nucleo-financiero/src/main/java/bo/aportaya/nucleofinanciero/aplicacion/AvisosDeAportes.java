@@ -15,11 +15,6 @@ import org.jooq.DSLContext;
 /** Piezas de {@link ConsumoDeAportes} que no son su flujo: el aviso de rechazo y la cuenta del plan de la custodia. */
 final class AvisosDeAportes {
 
-    static final String SALDO_INSUFICIENTE = "SALDO_INSUFICIENTE";
-
-    /** Sin decir por que: un congelamiento por la autoridad no se le revela a nadie. */
-    static final String CUENTA_NO_OPERATIVA = "CUENTA_NO_OPERATIVA";
-
     /** Marca durable por pago ({@code evento_consumido}, id = pagoId): se le contesto que no a {@code aportes}. */
     private static final String MARCA_DE_RECHAZO = "nucleo-financiero.aporte-rechazado";
 
@@ -36,7 +31,7 @@ final class AvisosDeAportes {
                         MARCA_DE_RECHAZO)
                 .isEmpty();
         if (rechazado) {
-            rechazar(outbox, marcas, dsl, aporte, SALDO_INSUFICIENTE, 1);
+            rechazar(outbox, marcas, dsl, aporte);
         }
         return rechazado;
     }
@@ -46,9 +41,10 @@ final class AvisosDeAportes {
      * dinero se hubiera movido, y el contenedor de Kafka terminaba descartando el evento tras agotar los reintentos. El
      * evento queda marcado como consumido (el reproceso no repite el aviso) y {@code aportes} lo compensa de forma
      * idempotente por {@code pagoId}.
+     *
+     * <p>El motivo es UNO solo, falte saldo, la billetera no este operativa o de ahi no pueda salir dinero: queda en la bitacora, que lee mucha gente.
      */
-    static void rechazar(
-            Outbox outbox, Consumidos marcas, DSLContext dsl, AporteCobrado aporte, String motivo, int codigo) {
+    static ConsumoDeAportes.Salida rechazar(Outbox outbox, Consumidos marcas, DSLContext dsl, AporteCobrado aporte) {
         marcas.registrar(dsl, aporte.pagoId(), MARCA_DE_RECHAZO);
         outbox.emitir(
                 dsl,
@@ -62,9 +58,10 @@ final class AvisosDeAportes {
                                 "grupoId", aporte.grupoId().toString(),
                                 "monto", aporte.monto().toString(),
                                 "moneda", aporte.monto().moneda().name(),
-                                "motivo", motivo,
-                                "codigo", CodigoError.de(12, codigo).valor()),
+                                "motivo", "DEBITO_NO_APLICADO",
+                                "codigo", CodigoError.de(12, 1).valor()),
                         aporte.correlationId()));
+        return ConsumoDeAportes.Salida.sinEfecto(ConsumoDeAportes.Resultado.NO_APLICADO);
     }
 
     /** La cuenta del plan a la que apunta la billetera puente de custodia; sin ella no se asienta (AP-CU24-02). */

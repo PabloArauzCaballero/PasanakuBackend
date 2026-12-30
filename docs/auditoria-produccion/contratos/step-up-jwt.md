@@ -69,7 +69,7 @@ evidencia pedida para la entrega A autorizaba la entrega B por otro monto.
 
 | Claim | Valor | Quién lo exige |
 |---|---|---|
-| `aud` | la del servicio que ejecuta el acto: `aportaya-entregas`, `aportaya-nucleo-financiero` o `aportaya-notificaciones` | cada consumidor, la suya |
+| `aud` | la del servicio que ejecuta el acto: `aportaya-entregas`, `aportaya-nucleo-financiero`, `aportaya-garantia` (CU-25, `CONFIRMAR_ANULACION_DE_EXPEDIENTE`) o `aportaya-notificaciones` | cada consumidor, la suya |
 | `proposito` | `ADMIN` | los dos |
 | `acto` | `AUTORIZAR_ENTREGA` · `EMITIR_DESEMBOLSO` · `ANULAR_DESEMBOLSO` (entregas; desde 2.6.0, R10-18; monto = el de la orden) · `VERIFICAR_CUENTA_DESTINO` (entregas, desde 2.8.0, P-25: SIN monto) · `APROBAR_RETIRO` · `RECHAZAR_RETIRO` (núcleo) · `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` (notificaciones, desde identidad 2.40.0: SIN monto) | cada uno el suyo |
 | `recurso` | UUID de la entrega (autorizar, emitir), de la **orden de desembolso** (`ANULAR_DESEMBOLSO`, desde entregas 2.8.0 — REV-13 B6; antes, la entrega: una evidencia atada a la entrega se rechaza con AP-CU28-20), de la **cuenta destino** (`VERIFICAR_CUENTA_DESTINO`), de la huella del pedido (proveedor, acción y prioridad; notificaciones 1.8.0) al proponer o del cambio al aprobar (`CAMBIAR_PROVEEDOR_DE_MENSAJERIA`) o de la orden de retiro (núcleo) | los dos |
@@ -102,8 +102,8 @@ La evidencia que sale lleva un claim más:
 
 `nucleo-financiero` recalcula la huella con el retiro que va a ejecutar y la compara en tiempo constante. Rechaza (sin consumir
 el `jti`, para poder reintentar con la evidencia correcta): otro monto, otro destino, otra cuenta, otra clave, o una evidencia
-sin `ligadura` mientras `aportaya.retiro.exigir-step-up-ligado=true` (por omisión). Una evidencia ligada NO sirve en una ruta
-donde el servidor fija la cuenta y el destino (retiro del socio). Vector fijo y pacto:
+sin `ligadura` mientras `aportaya.retiro.exigir-step-up-ligado=true` (por omisión). En el retiro
+del socio la cuenta y el destino los fija el servidor, y se comparan con los que confirmó el código. Vector fijo y pacto:
 `contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json` (lo leen las pruebas de los dos servicios).
 
 ## v4 — pagar por QR, transferir y comprar (2026-12-25)
@@ -132,6 +132,21 @@ va: sin esto, quien tiene solo la sesión de una persona puede desviarle el cobr
   El número nunca sale en claro. Al elegir la principal es la cuenta, y la clave nombra la principal anterior.
 - `entregas` no guarda los `jti` gastados de este propósito: registrar otra vez la misma cuenta no cambia nada, y la de elegir
   principal deja de valer cuando la principal cambia.
-- `CAMBIO_CUENTA` queda como estaba: no se liga a ninguna cuenta y ningún servicio lo acepta.
+- `CAMBIO_CUENTA` se liga desde la v6.
 
 Orden de despliegue: base (el `CHECK` solo se amplía) → identidad → entregas → app.
+
+## v6 — la cuenta del negocio, y el código en su sesión (2026-12-27)
+
+identidad 3.0.0 y nucleo-financiero 4.0.0.
+
+- `CAMBIO_CUENTA` (`cambio-cuenta-v1`) lleva la `ligadura` obligatoria de v4 y lo verifica `nucleo-financiero` cuando un usuario del socio
+  registra o cambia la cuenta del negocio. `cuentaBilleteraId` es el socio, `monto` va en `0.00`, la clave es la `Idempotency-Key` del pedido
+  y `instrumentoDestinoId` resume el banco y el número (la fórmula está en `registrarCuentaBancariaDeSocio`; el vector, en el pacto). El
+  `jti` se gasta en la misma transacción que guarda la cuenta. Todavía no hay pantalla que lo pida.
+- El portal de negocios pide el código del retiro con su `ligadura`, y `aportaya.socios.retiros.exigir-confirmacion-ligada` queda en `true`
+  en todos los entornos.
+- El código por correo es de la operación **y de la sesión** que lo pidió. Renovar la sesión conserva su identificador, así que no lo
+  cambia; con una sesión nueva se pide otro (`AP-CU04-04`). La evidencia firmada no cambia de forma.
+
+Orden de despliegue: portal de negocios → identidad → nucleo-financiero.

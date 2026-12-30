@@ -4,6 +4,8 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Una línea del asiento: lo que se debita o se acredita de una cuenta, nunca las dos
@@ -14,7 +16,13 @@ import java.util.Objects;
  * un importe sin moneda no se puede sumar con nada (regla 91.1.2). El cuadre se calcula
  * sobre {@code Dinero} en {@link CuadrarPartidas}, por moneda.
  */
-public record Partida(String cuentaCodigo, BigDecimal debe, BigDecimal haber, Moneda moneda) {
+public record Partida(
+        String cuentaCodigo, BigDecimal debe, BigDecimal haber, Moneda moneda, Optional<UUID> auxiliarId) {
+
+    /** Sin auxiliar: la cuenta del plan alcanza para saber de quien es la linea. */
+    public Partida(String cuentaCodigo, BigDecimal debe, BigDecimal haber, Moneda moneda) {
+        this(cuentaCodigo, debe, haber, moneda, Optional.empty());
+    }
 
     /**
      * La forma corta para quien opera en la moneda base del sistema (bolivianos). Existe
@@ -30,6 +38,7 @@ public record Partida(String cuentaCodigo, BigDecimal debe, BigDecimal haber, Mo
         Objects.requireNonNull(debe, "debe");
         Objects.requireNonNull(haber, "haber");
         Objects.requireNonNull(moneda, "moneda");
+        Objects.requireNonNull(auxiliarId, "auxiliarId");
         if (cuentaCodigo.isBlank()) {
             throw new ErrorDeDominio("Una partida sin código de cuenta no se puede resolver");
         }

@@ -59,20 +59,22 @@ public class CU63Acordar {
             // No se vota dos veces lo mismo en paralelo: dos votaciones abiertas
             // sobre el mismo objeto pueden aprobar cosas contradictorias.
             if (acuerdos.hayAcuerdoAbierto(dsl, entrada.grupoId(), tipo.name(), entrada.afectado())) {
-                throw new ErrorDeNegocio(CodigoError.de(63, 2), "Ya hay una votacion abierta sobre lo mismo.");
+                throw yaHayUna();
             }
 
+            // Dos propuestas a la vez pasan las dos esa lectura: la que decide es la base.
             UUID acuerdoId = acuerdos.proponer(
-                    dsl,
-                    entrada.grupoId(),
-                    tipo.name(),
-                    entrada.descripcion(),
-                    entrada.propuestoPor(),
-                    entrada.quorumRequerido(),
-                    entrada.afectado(),
-                    entrada.entrante(),
-                    ahora,
-                    entrada.cierraEn());
+                            dsl,
+                            entrada.grupoId(),
+                            tipo.name(),
+                            entrada.descripcion(),
+                            entrada.propuestoPor(),
+                            entrada.quorumRequerido(),
+                            entrada.afectado(),
+                            entrada.entrante(),
+                            ahora,
+                            entrada.cierraEn())
+                    .orElseThrow(CU63Acordar::yaHayUna);
 
             outbox.emitir(
                     dsl,
@@ -91,6 +93,7 @@ public class CU63Acordar {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            acuerdos.tomar(dsl, acuerdoId);
             var acuerdo = acuerdos.porId(dsl, acuerdoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
 
@@ -165,23 +168,28 @@ public class CU63Acordar {
     }
 
     /**
-     * Cancela una votacion abierta; anda tambien con los interruptores apagados. Solo quien la propuso o quien
-     * administra el grupo. Repetirlo devuelve lo mismo sin volver a emitir.
+     * Cancela una votacion abierta; anda tambien con los interruptores apagados. Solo quien la propuso y mientras nadie
+     * voto: con un voto, la decision ya es del grupo y sigue hasta terminar o vencer (condicion 195). Quien administra
+     * el grupo no baja una ajena. Repetirlo devuelve lo mismo sin volver a emitir.
      */
     @Transactional
-    public String cancelar(UUID acuerdoId, boolean administra, ContextoSesion ctx) {
+    public String cancelar(UUID acuerdoId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            acuerdos.tomar(dsl, acuerdoId);
             var acuerdo = acuerdos.porId(dsl, acuerdoId)
-                    .filter(a -> administra || acuerdos.loPropuso(dsl, acuerdoId, ctx.usuarioId()))
+                    .filter(a -> acuerdos.loPropuso(dsl, acuerdoId, ctx.usuarioId()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
+            if (AcuerdoRepositorio.CANCELADO.equals(acuerdo.estado())) {
+                return AcuerdoRepositorio.CANCELADO;
+            }
+            if ("ABIERTO".equals(acuerdo.estado()) && acuerdos.tieneVotos(dsl, acuerdoId)) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(63, 10), "Ya hay al menos un voto: la votación sigue hasta terminar o vencer.");
+            }
             if (!acuerdos.cancelar(dsl, acuerdoId, ahora)) {
-                return acuerdos.porId(dsl, acuerdoId)
-                        .map(AcuerdoRepositorio.Acuerdo::estado)
-                        .filter(AcuerdoRepositorio.CANCELADO::equals)
-                        .orElseThrow(() -> new ErrorDeNegocio(
-                                CodigoError.de(63, 8), "Esa votación ya terminó: no se puede cancelar."));
+                throw new ErrorDeNegocio(CodigoError.de(63, 8), "Esa votación ya terminó: no se puede cancelar.");
             }
             outbox.emitir(
                     dsl,
@@ -214,7 +222,13 @@ public class CU63Acordar {
         // Quien entra es OTRO participante, y la politica de fila deja ver solo la propia: la lectura va
         // con rol de sistema. Quien llama ya se comprobo que participa del grupo (AcuerdosController).
         return datos.conContexto(
-                ctx, dsl -> Datos.comoSistema(dsl, () -> acuerdos.delGrupo(dsl, grupoId, tipo, estado, afectado)));
+                ctx,
+                dsl -> Datos.comoSistema(
+                        dsl, () -> acuerdos.delGrupo(dsl, grupoId, tipo, estado, afectado, ctx.usuarioId())));
+    }
+
+    private static ErrorDeNegocio yaHayUna() {
+        return new ErrorDeNegocio(CodigoError.de(63, 2), "Ya hay una votacion abierta sobre lo mismo.");
     }
 
     private ComputoResumen resumen(ComputoDeVotacion computo) {

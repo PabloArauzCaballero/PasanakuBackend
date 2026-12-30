@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU193ExportarElLibro;
+import bo.aportaya.nucleofinanciero.aplicacion.CU193ReportesDelLibro;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos.Consulta;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
@@ -34,17 +35,20 @@ abstract class RutasDelLibroDeAsientos extends RutasDelControlContable {
     private ObjectProvider<ConsultarLibroDeAsientos> asientos;
     private ObjectProvider<CU193ExportarElLibro> exportador;
     private ObjectProvider<ConsultarRepartos> repartos;
+    private ObjectProvider<CU193ReportesDelLibro> reportes;
 
     @Autowired
     void conLibroDeAsientos(
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarLibroDeAsientos> asientos,
             ObjectProvider<CU193ExportarElLibro> exportador,
-            ObjectProvider<ConsultarRepartos> repartos) {
+            ObjectProvider<ConsultarRepartos> repartos,
+            ObjectProvider<CU193ReportesDelLibro> reportes) {
         this.sesionDeAsientos = sesion;
         this.asientos = asientos;
         this.exportador = exportador;
         this.repartos = repartos;
+        this.reportes = reportes;
     }
 
     @Override
@@ -92,14 +96,35 @@ abstract class RutasDelLibroDeAsientos extends RutasDelControlContable {
         var consulta =
                 consulta(origenTipo, origenId, desde, hasta, cuentaCodigo, moneda, situacion, tipoDeMovimiento, null);
         var archivo = exportador.getObject().exportar(consulta, OrigenDeLaPeticion.ip(), sesionDeAsientos.actual());
+        return csv("libro-de-asientos", archivo.hash(), archivo.contenido());
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_REPORTES")
+    public ResponseEntity<Resource> exportarSumasYSaldos(LocalDate desde, LocalDate hasta) {
+        Traza.marcarCasoDeUso("CU-193", "sumas-y-saldos");
+        var archivo =
+                reportes.getObject().sumasYSaldos(desde, hasta, OrigenDeLaPeticion.ip(), sesionDeAsientos.actual());
+        return csv("sumas-y-saldos", archivo.hash(), archivo.contenido());
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_REPORTES")
+    public ResponseEntity<Resource> exportarMayor(String cuentaCodigo, LocalDate desde, LocalDate hasta) {
+        Traza.marcarCasoDeUso("CU-193", "mayor");
+        var archivo = reportes.getObject()
+                .mayor(cuentaCodigo, desde, hasta, OrigenDeLaPeticion.ip(), sesionDeAsientos.actual());
+        return csv("mayor", archivo.hash(), archivo.contenido());
+    }
+
+    private static ResponseEntity<Resource> csv(String nombre, String hash, byte[] contenido) {
         return ResponseEntity.ok()
-                .header("X-Hash-Contenido", archivo.hash())
+                .header("X-Hash-Contenido", hash)
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"libro-de-asientos-"
-                                + archivo.hash().substring(0, 8) + ".csv\"")
+                        "attachment; filename=\"" + nombre + "-" + hash.substring(0, 8) + ".csv\"")
                 .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
-                .body(new ByteArrayResource(archivo.contenido()));
+                .body(new ByteArrayResource(contenido));
     }
 
     /** CU-215 · lo que no se pudo pagar de los grupos que terminaron. */

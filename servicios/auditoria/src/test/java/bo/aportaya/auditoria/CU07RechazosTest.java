@@ -27,6 +27,26 @@ class CU07RechazosTest extends BaseDeAuditoria {
     }
 
     @Test
+    @DisplayName("rechaza por R-SEG-23 un borrado con las dos firmas de la misma persona, o con la de quien lo pidio")
+    void rechazaRSEG23() {
+        assertThat(constraintExiste("ck_soldatos_firmas")).isTrue();
+        java.util.UUID titular = fixtura.usuario();
+        java.util.UUID firma = fixtura.usuario();
+        String alta =
+                """
+                INSERT INTO auditoria.solicitud_datos_personales
+                    (usuario_id, tipo, descripcion, estado, fecha_limite_legal, recibida_en, ultima_actividad, borrado_motivo,
+                     borrado_propuesto_por, borrado_propuesto_en, borrado_confirmado_por, borrado_confirmado_en)
+                VALUES ('%s', 'CANCELACION', 'prueba de firmas', 'EN_PROCESO', now(), now(), current_date, 'motivo de prueba',
+                        '%s', now(), '%s', now())
+                """;
+        assertThat(rechazaLaBase(alta.formatted(titular, firma, firma))).contains("ck_soldatos_firmas");
+        assertThat(rechazaLaBase(alta.formatted(titular, titular, firma))).contains("ck_soldatos_firmas");
+        assertThat(rechazaLaBase(alta.formatted(titular, firma, fixtura.usuario())))
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("rechaza por R-AUD-08")
     void rechazaRAUD08() {
         // Nada se depura antes de su fecha de conservacion. Diez anos no son una

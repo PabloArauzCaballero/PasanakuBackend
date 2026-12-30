@@ -70,15 +70,23 @@ public class FacturacionRepositorio {
                         f.get("otra_moneda", Boolean.class)));
     }
 
-    /** Lo ya cobrado, por cuenta y mes de consumo. Una factura de antes de las lineas aporta su total, sin campana. */
+    /**
+     * Lo ya cobrado, por cuenta y mes de consumo. Una factura de antes de las lineas aporta su total, sin campana. Una factura
+     * con nota de credito aprobada Y confirmada por erp aporta cero: su consumo entra en la siguiente (R-PUB-51).
+     */
     public List<Cobro> facturados(DSLContext dsl, UUID cuentaId) {
         return dsl.resultQuery(
                         """
                         SELECT f.cuenta_publicitaria_id AS cuenta_id, an.razon_social_facturacion, f.moneda,
                                f.periodo AS factura, COALESCE(l.periodo_consumo, f.periodo) AS mes,
-                               l.campana_publicitaria_id AS campana_id, COALESCE(l.consumo, f.monto_total) AS consumo,
-                               COALESCE(l.monto, f.monto_total) AS monto
+                               l.campana_publicitaria_id AS campana_id,
+                               CASE WHEN n.id IS NULL THEN COALESCE(l.consumo, f.monto_total) ELSE 0 END AS consumo,
+                               CASE WHEN n.id IS NULL THEN COALESCE(l.monto, f.monto_total) ELSE 0 END AS monto
                           FROM publicidad.factura_publicidad f
+                          LEFT JOIN publicidad.nota_credito_publicidad n
+                                 ON n.factura_publicidad_id = f.id AND n.estado = 'APROBADA'
+                                AND EXISTS (SELECT 1 FROM publicidad.cobro_de_factura_publicidad k
+                                             WHERE k.factura_publicidad_id = f.id AND k.acreditada_en IS NOT NULL)
                           JOIN publicidad.cuenta_publicitaria cta ON cta.id = f.cuenta_publicitaria_id
                           JOIN publicidad.anunciante an ON an.id = cta.anunciante_id
                           LEFT JOIN publicidad.linea_factura_publicidad l ON l.factura_publicidad_id = f.id

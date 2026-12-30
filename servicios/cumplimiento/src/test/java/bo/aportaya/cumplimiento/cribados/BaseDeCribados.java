@@ -1,12 +1,23 @@
 package bo.aportaya.cumplimiento.cribados;
 
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143LiberarCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143PedirDatos;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
+import bo.aportaya.cumplimiento.cribados.infraestructura.ControlDePersonasRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.CasoLftRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DeclaracionPepRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -14,6 +25,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.SufijoUnico;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,16 +49,25 @@ abstract class BaseDeCribados {
     static final AtomicInteger TELEFONO = new AtomicInteger(31_000_000);
 
     static DSLContext dslFixtura;
+    static DSLContext dslServicio;
     static TransactionTemplate transaccion;
     static CU143CribarContraparte cribar;
     static CU143CribarContraparte cribarSinListas;
     static CU143ConsultarCribado consultar;
     static CU143ResolverCribado resolver;
+    static CU143PedirDatos pedirDatos;
+    static CU143LiberarCribado liberar;
+    static LiberarSalidas liberarSalidas;
+    static FrenoDeSalidas freno;
+    static BitacoraDeCribados bitacora;
+    static ControlDePersonasRepositorio control;
+    static FrenosRepositorio frenos;
 
     @BeforeAll
     static void armar() {
         DataSource fuente = ComoElServicio.conRol("svc_cumplimiento");
         DSLContext dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslServicio = dsl;
         dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         Datos datos = new Datos(dsl);
@@ -63,13 +84,53 @@ abstract class BaseDeCribados {
                 new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS, SIN_FUENTE),
                 Reloj.delSistema(),
                 0.9);
-        BitacoraDeCribados bitacora = new BitacoraDeCribados();
+        bitacora = new BitacoraDeCribados();
+        control = new ControlDePersonasRepositorio();
+        controlEncendido(true);
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
-        resolver =
-                new CU143ResolverCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
+        pedirDatos = new CU143PedirDatos(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
+        liberar = new CU143LiberarCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
+        var casos = new CasoLftRepositorio();
+        frenos = new FrenosRepositorio();
+        freno = new FrenoDeSalidas(frenos, new Outbox("cumplimiento"), Reloj.delSistema());
+        resolver = new CU143ResolverCribado(
+                datos,
+                repositorio,
+                bitacora,
+                new Outbox("cumplimiento"),
+                freno,
+                new CU03DeclararPep(
+                        datos,
+                        new DeclaracionPepRepositorio(),
+                        new CalificacionRiesgoRepositorio(),
+                        new DiligenciaRepositorio(),
+                        casos,
+                        Reloj.delSistema(),
+                        6,
+                        30),
+                Reloj.delSistema());
+        liberarSalidas = new LiberarSalidas(datos, repositorio, frenos, freno, bitacora, Reloj.delSistema());
     }
 
     // ---- armado
+
+    /** El control, encendido desde hace un dia; {@code aplica}: ya con el visto de dos personas. */
+    static void controlEncendido(boolean aplica) {
+        dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas DISABLE TRIGGER tg_control_de_personas_modo");
+        dslFixtura.execute("DELETE FROM cumplimiento.control_de_personas");
+        dslFixtura.execute(
+                """
+                INSERT INTO cumplimiento.control_de_personas
+                    (encendido, exigido, modo, encendido_desde, propuesto_por, propuesto_en, aprobado_por, aprobado_en, actualizado_en)
+                VALUES (true, false, ?, now() - interval '1 day', ?::uuid, ?::timestamptz, ?::uuid, ?::timestamptz, now())
+                """,
+                aplica ? "APLICA" : "SOLO_CUENTA",
+                aplica ? usuario() : null,
+                aplica ? OffsetDateTime.now() : null,
+                aplica ? usuario() : null,
+                aplica ? OffsetDateTime.now() : null);
+        dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas ENABLE TRIGGER tg_control_de_personas_modo");
+    }
 
     /** La cuenta de servicio de publicidad: identidad le abre la misma sesion que a un operador. */
     static ContextoSesion publicidad() {
@@ -115,7 +176,8 @@ abstract class BaseDeCribados {
     }
 
     static Optional<FichaDeCribado> resolverCon(UUID cribadoId, String decision, String fundamento, UUID oficial) {
-        return transaccion.execute(t -> resolver.ejecutar(cribadoId, decision, fundamento, oficial(oficial)));
+        return transaccion.execute(t -> resolver.ejecutar(
+                cribadoId, decision, fundamento, "Consulta sintetica del registro", oficial(oficial)));
     }
 
     /** Filas de {@code comun.bitacora_evento} del cribado con esa accion. */
@@ -125,7 +187,7 @@ abstract class BaseDeCribados {
     }
 
     static Optional<FichaDeCribado> leer(UUID cribadoId) {
-        Optional<FichaDeCribado> leida = transaccion.execute(t -> consultar.ejecutar(cribadoId, publicidad()));
+        Optional<FichaDeCribado> leida = transaccion.execute(t -> consultar.ejecutar(cribadoId, true, publicidad()));
         return leida;
     }
 

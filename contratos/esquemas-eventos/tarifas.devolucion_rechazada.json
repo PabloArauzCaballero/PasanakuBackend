@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "tarifas.devolucion_rechazada",
+  "description": "Carga de aportaya.tarifas.devolucion_rechazada. Extraido de: servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU33RechazarDevolucion.java",
+  "type": "object",
+  "properties": {
+    "devolucionId": {
+      "type": "string"
+    },
+    "motivo": {},
+    "rechazadaEn": {
+      "type": "string"
+    },
+    "rechazadaPor": {
+      "type": "string"
+    },
+    "reclamoId": {
+      "type": "string"
+    },
+    "retirada": {}
+  },
+  "required": [
+    "devolucionId",
+    "motivo",
+    "rechazadaEn",
+    "rechazadaPor",
+    "reclamoId",
+    "retirada"
+  ],
+  "additionalProperties": false
+}

@@ -1,61 +1,64 @@
 -- Roles y permisos base del control de accesos (M1), con los de contabilidad ERP (M13) y publicidad (M14).
 -- GENERADO desde infra/seeders/minimos/10-roles-y-permisos.json — no editar a mano.
 
-INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) VALUES
-  ('ADMIN_PLATAFORMA', 'Administrador de plataforma', 'GLOBAL', TRUE, 'SISTEMAS', 'Superadministrador con acceso de bootstrap y soporte a la plataforma'),
-  ('OFICIAL_CUMPLIMIENTO', 'Oficial de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Jefatura de cumplimiento, gestión de casos, ROS y normativas ASFI/UIF'),
-  ('ANALISTA_CUMPLIMIENTO', 'Analista de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Analista de cumplimiento, revisión de expedientes KYC y monitoreo de alertas'),
-  ('AUDITOR_INTERNO', 'Auditor interno', 'GLOBAL', TRUE, 'AUDITORIA', 'Auditor interno con acceso de solo lectura y revisión de trazabilidad'),
-  ('RESPONSABLE_RIESGOS', 'Responsable de gestión de riesgos', 'GLOBAL', TRUE, 'RIESGOS', 'Jefatura de gestión integral de riesgos y scoring de garantías'),
-  ('RESPONSABLE_SEGURIDAD', 'Responsable de seguridad de la información', 'GLOBAL', TRUE, 'SISTEMAS', 'Responsable de seguridad de la información, incidentes y continuidad'),
-  ('SOPORTE', 'Soporte y atención al cliente', 'GLOBAL', TRUE, 'SOPORTE', 'Agente de soporte y atención a incidencias de participantes'),
-  ('PUNTO_RECLAMO', 'Responsable del Punto de Reclamo', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Responsable del Punto de Reclamo ASFI y atención en segunda instancia'),
-  ('TESORERIA', 'Tesorería y conciliación', 'GLOBAL', TRUE, 'FINANZAS', 'Tesorería, conciliación de custodia bancaria y desembolsos'),
-  ('SERVICIO_ENTREGAS', 'Identidad de servicio: entregas (pagos del mercado)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: entregas y liquidación automática'),
-  ('SERVICIO_GRUPOS', 'Identidad de servicio: grupos (lee etapas de reputación)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: grupos consulta la etapa de quien entra a un grupo y, al iniciarlo, la calificacion de cada integrante para fijar el orden de cobro (ADR-059); solo la muestra a su titular'),
-  ('SERVICIO_GARANTIA', 'Identidad de servicio: garantia (lee el recaudo del periodo)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: garantia consulta el recaudo del pozo en aportes (F1.L1.M07), nunca con el token de una persona'),
-  ('SERVICIO_INVERSIONES', 'Identidad de servicio: inversiones (debita y acredita)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: inversiones y fondos voluntarios'),
-  ('SERVICIO_CUMPLIMIENTO', 'Identidad de servicio: cumplimiento (lee consumo de límites)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: cumplimiento consulta el consumo de límites de una billetera en nucleo-financiero (H4.S5.M2), nunca con el token de una persona'),
-  ('SERVICIO_APORTES', 'Identidad de servicio: aportes (saldo del pozo)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: aportes consulta a nucleo-financiero el saldo del pozo de un grupo en el mayor para informar lo confirmado a entregas (H3.S1.M5, regla 91.1.5), nunca con el token de una persona'),
-  ('SERVICIO_ERP', 'Identidad de servicio: erp (lee saldos del libro)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: erp consulta los saldos del periodo y las cuentas contables en nucleo-financiero (H4.S5.M1), nunca con el token de una persona'),
-  ('SERVICIO_TRANSPARENCIA', 'Identidad de servicio: transparencia (hechos del mayor)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: transparencia pregunta a nucleo-financiero los asientos de un grupo en un periodo para sellar el bloque (CU-72, F4.L5.M52) y las excepciones de conciliacion abiertas a aportes, nunca con el token de una persona'),
-  ('SERVICIO_PUBLICIDAD', 'Identidad de servicio: publicidad (estado del organizador)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona'),
-  ('SERVICIO_NOTIFICACIONES', 'Identidad de servicio: notificaciones (permiso de avisos)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona'),
-  ('SERVICIO_ALARMAS', 'Identidad de servicio: evaluador de alarmas', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta'),
-  ('SERVICIO_KYC', 'Identidad de servicio: kyc (titular y correo del alta)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: kyc le pide a identidad el nombre y el contacto del titular de un expediente y comprueba una verificacion de correo del alta (H4.S3.M4), nunca con el token de una persona'),
-  ('SERVICIO_IDENTIDAD', 'Identidad de servicio: identidad (rutas internas de kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: identidad se emite a si misma un token de vida corta, a nombre del proceso de sistema, para llamar a las rutas internas /kyc del alta CU-01 (H4.S3.M4); ninguna cuenta de persona lo porta'),
-  ('SERVICIO_ORGANIZADOR', 'Identidad de servicio: organizador (diligencia en kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: organizador le pregunta a kyc si la verificacion que presenta quien postula (CU-90) existe, esta aprobada y es suya (R-UIF-09, H4.S3.M4), nunca con el token de una persona'),
-  ('CONTABILIDAD', 'Contabilidad', 'GLOBAL', TRUE, 'FINANZAS', 'Jefatura contable, ERP, balances, proveedores y estados financieros'),
-  ('ORGANIZADOR', 'Organizador de grupo', 'GRUPO', TRUE, 'OPERACIONES', 'Organizador de grupo de pasanaku'),
-  ('PARTICIPANTE', 'Participante de grupo', 'GRUPO', TRUE, 'OPERACIONES', 'Participante regular de grupo de pasanaku'),
-  ('OPERADOR_PUBLICIDAD', 'Operador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Operador de pauta publicitaria, campañas y liquidación de convenios'),
-  ('MODERADOR_CONTENIDO', 'Moderador de contenido publicitario', 'GLOBAL', TRUE, 'COMERCIAL', 'Moderador de piezas creativas y pautas comerciales'),
-  ('ANUNCIANTE', 'Anunciante', 'GLOBAL', TRUE, 'COMERCIAL', 'Socio comercial o anunciante externo en la plataforma'),
-  ('COMERCIAL', 'Comercial', 'GLOBAL', TRUE, 'COMERCIAL', 'Ejecutivo comercial para onboarding de empresas y alianzas'),
-  ('INTERNAL_IDENTITY_ADMIN', 'Administrador de identidades internas', 'GLOBAL', TRUE, 'SISTEMAS', 'Administrador de identidad interna'),
-  ('SYSTEMS_ADMIN', 'Administrador técnico de servicios', 'GLOBAL', TRUE, 'SISTEMAS', 'Administrador técnico de sistemas'),
-  ('OPERATIONS_MANAGER', 'Jefatura de operaciones', 'GLOBAL', TRUE, 'OPERACIONES', 'Jefatura de operaciones'),
-  ('OPERATIONS_ANALYST', 'Analista de operaciones para revisión de solicitudes', 'GLOBAL', TRUE, 'OPERACIONES', 'Analista de operaciones'),
-  ('RISK_ANALYST', 'Analista de riesgos', 'GLOBAL', TRUE, 'RIESGOS', 'Analista de riesgos'),
-  ('FRAUD_ANALYST', 'Analista de prevención de fraude', 'GLOBAL', TRUE, 'RIESGOS', 'Analista de prevención de fraude'),
-  ('COLLECTIONS_MANAGER', 'Jefatura de mora', 'GLOBAL', TRUE, 'OPERACIONES', 'Jefatura de mora y cobranzas'),
-  ('COLLECTIONS_AGENT', 'Agente de recuperación de mora', 'GLOBAL', TRUE, 'OPERACIONES', 'Agente de recuperación de mora'),
-  ('DATA_GOVERNANCE_MANAGER', 'Jefatura de gobierno de datos', 'GLOBAL', TRUE, 'SISTEMAS', 'Jefatura de gobierno de datos'),
-  ('DATA_QUALITY_ANALYST', 'Analista de calidad de datos', 'GLOBAL', TRUE, 'SISTEMAS', 'Analista de calidad de datos'),
-  ('QA_ENGINEER', 'Ingeniería de aseguramiento QA', 'GLOBAL', TRUE, 'SISTEMAS', 'Ingeniería de aseguramiento QA'),
-  ('EXECUTIVE_READONLY', 'Acceso ejecutivo solo lectura', 'GLOBAL', TRUE, 'EJECUTIVO', 'Acceso ejecutivo solo lectura'),
-  ('SUPERVISOR_CUMPLIMIENTO', 'Supervisor de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Levanta los bloqueos de saldo por orden de autoridad que registró otra persona; no los registra (P-3, segregación de funciones)'),
-  ('APROBADOR_PUBLICIDAD', 'Aprobador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)'),
-  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona'),
-  ('SUPER_ADMIN', 'Superadministrador ATLAS', 'GLOBAL', TRUE, 'SISTEMAS', 'Acceso total al backend interno; reservado a bootstrap y emergencia auditada'),
-  ('RISK_MANAGER', 'Jefatura de riesgo', 'GLOBAL', TRUE, 'RIESGOS', 'Revisa scoring, políticas de riesgo y overrides controlados'),
-  ('COMPLIANCE_MANAGER', 'Jefatura de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Gobierna KYC, consentimientos, privacidad, auditoría y requerimientos regulatorios'),
-  ('COMPLIANCE_ANALYST', 'Analista de cumplimiento (Atlas)', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Consulta y revisa KYC, consentimientos, privacidad y evidencias'),
-  ('FINANCE_MANAGER', 'Jefatura financiera', 'GLOBAL', TRUE, 'FINANZAS', 'Consulta y administra conciliación, liquidaciones y reportes financieros internos'),
-  ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios'),
-  ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación'),
-  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios')
-ON CONFLICT (codigo) DO NOTHING;
+INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, clase_catalogo) VALUES
+  ('ADMIN_PLATAFORMA', 'Administrador de plataforma', 'GLOBAL', TRUE, 'SISTEMAS', 'Superadministrador con acceso de bootstrap y soporte a la plataforma', NULL),
+  ('OFICIAL_CUMPLIMIENTO', 'Oficial de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Jefatura de cumplimiento, gestión de casos, ROS y normativas ASFI/UIF', 'RAIZ'),
+  ('ANALISTA_CUMPLIMIENTO', 'Analista de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Analista de cumplimiento, revisión de expedientes KYC y monitoreo de alertas', NULL),
+  ('AUDITOR_INTERNO', 'Auditor interno', 'GLOBAL', TRUE, 'AUDITORIA', 'Auditor interno con acceso de solo lectura y revisión de trazabilidad', 'RAIZ'),
+  ('RESPONSABLE_RIESGOS', 'Responsable de gestión de riesgos', 'GLOBAL', TRUE, 'RIESGOS', 'Jefatura de gestión integral de riesgos y scoring de garantías', 'RAIZ'),
+  ('RESPONSABLE_SEGURIDAD', 'Responsable de seguridad de la información', 'GLOBAL', TRUE, 'SISTEMAS', 'Responsable de seguridad de la información, incidentes y continuidad', 'RAIZ'),
+  ('SOPORTE', 'Soporte y atención al cliente', 'GLOBAL', TRUE, 'SOPORTE', 'Agente de soporte y atención a incidencias de participantes', 'RAIZ'),
+  ('PUNTO_RECLAMO', 'Responsable del Punto de Reclamo', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Responsable del Punto de Reclamo ASFI y atención en segunda instancia', NULL),
+  ('TESORERIA', 'Tesorería y conciliación', 'GLOBAL', TRUE, 'FINANZAS', 'Tesorería, conciliación de custodia bancaria y desembolsos', 'RAIZ'),
+  ('SERVICIO_ENTREGAS', 'Identidad de servicio: entregas (pagos del mercado)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: entregas y liquidación automática', NULL),
+  ('SERVICIO_GRUPOS', 'Identidad de servicio: grupos (lee etapas de reputación)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: grupos consulta la etapa de quien entra a un grupo y, al iniciarlo, la calificacion de cada integrante para fijar el orden de cobro (ADR-059); solo la muestra a su titular', NULL),
+  ('SERVICIO_GARANTIA', 'Identidad de servicio: garantia (lee el recaudo del periodo)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: garantia consulta el recaudo del pozo en aportes (F1.L1.M07), nunca con el token de una persona', NULL),
+  ('SERVICIO_INVERSIONES', 'Identidad de servicio: inversiones (debita y acredita)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: inversiones y fondos voluntarios', NULL),
+  ('SERVICIO_CUMPLIMIENTO', 'Identidad de servicio: cumplimiento (lee consumo de límites)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: cumplimiento consulta el consumo de límites de una billetera en nucleo-financiero (H4.S5.M2), nunca con el token de una persona', NULL),
+  ('SERVICIO_APORTES', 'Identidad de servicio: aportes (saldo del pozo)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: aportes consulta a nucleo-financiero el saldo del pozo de un grupo en el mayor para informar lo confirmado a entregas (H3.S1.M5, regla 91.1.5), nunca con el token de una persona', NULL),
+  ('SERVICIO_ERP', 'Identidad de servicio: erp (lee saldos del libro)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: erp consulta los saldos del periodo y las cuentas contables en nucleo-financiero (H4.S5.M1), nunca con el token de una persona', NULL),
+  ('SERVICIO_TRANSPARENCIA', 'Identidad de servicio: transparencia (hechos del mayor)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: transparencia pregunta a nucleo-financiero los asientos de un grupo en un periodo para sellar el bloque (CU-72, F4.L5.M52) y las excepciones de conciliacion abiertas a aportes, nunca con el token de una persona', NULL),
+  ('SERVICIO_PUBLICIDAD', 'Identidad de servicio: publicidad (estado del organizador)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona', NULL),
+  ('SERVICIO_NOTIFICACIONES', 'Identidad de servicio: notificaciones (permiso de avisos)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona', NULL),
+  ('SERVICIO_ALARMAS', 'Identidad de servicio: evaluador de alarmas', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta', NULL),
+  ('SERVICIO_KYC', 'Identidad de servicio: kyc (titular y correo del alta)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: kyc le pide a identidad el nombre y el contacto del titular de un expediente y comprueba una verificacion de correo del alta (H4.S3.M4), nunca con el token de una persona', NULL),
+  ('SERVICIO_IDENTIDAD', 'Identidad de servicio: identidad (rutas internas de kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: identidad se emite a si misma un token de vida corta, a nombre del proceso de sistema, para llamar a las rutas internas /kyc del alta CU-01 (H4.S3.M4); ninguna cuenta de persona lo porta', NULL),
+  ('SERVICIO_ORGANIZADOR', 'Identidad de servicio: organizador (diligencia en kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: organizador le pregunta a kyc si la verificacion que presenta quien postula (CU-90) existe, esta aprobada y es suya (R-UIF-09, H4.S3.M4), nunca con el token de una persona', NULL),
+  ('CONTABILIDAD', 'Contabilidad', 'GLOBAL', TRUE, 'FINANZAS', 'Jefatura contable, ERP, balances, proveedores y estados financieros', 'RAIZ'),
+  ('ORGANIZADOR', 'Organizador de grupo', 'GRUPO', TRUE, 'OPERACIONES', 'Organizador de grupo de pasanaku', NULL),
+  ('PARTICIPANTE', 'Participante de grupo', 'GRUPO', TRUE, 'OPERACIONES', 'Participante regular de grupo de pasanaku', NULL),
+  ('OPERADOR_PUBLICIDAD', 'Operador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Operador de pauta publicitaria, campañas y liquidación de convenios', 'RAIZ'),
+  ('MODERADOR_CONTENIDO', 'Moderador de contenido publicitario', 'GLOBAL', TRUE, 'COMERCIAL', 'Moderador de piezas creativas y pautas comerciales', NULL),
+  ('ANUNCIANTE', 'Anunciante', 'GLOBAL', TRUE, 'COMERCIAL', 'Socio comercial o anunciante externo en la plataforma', NULL),
+  ('COMERCIAL', 'Comercial', 'GLOBAL', TRUE, 'COMERCIAL', 'Ejecutivo comercial para onboarding de empresas y alianzas', 'RAIZ'),
+  ('INTERNAL_IDENTITY_ADMIN', 'Administrador de identidades internas', 'GLOBAL', TRUE, 'SISTEMAS', 'Administrador de identidad interna', 'RAIZ'),
+  ('SYSTEMS_ADMIN', 'Administrador técnico de servicios', 'GLOBAL', TRUE, 'SISTEMAS', 'Administrador técnico de sistemas', 'RAIZ'),
+  ('OPERATIONS_MANAGER', 'Jefatura de operaciones', 'GLOBAL', TRUE, 'OPERACIONES', 'Jefatura de operaciones', 'RAIZ'),
+  ('OPERATIONS_ANALYST', 'Analista de operaciones para revisión de solicitudes', 'GLOBAL', TRUE, 'OPERACIONES', 'Analista de operaciones', NULL),
+  ('RISK_ANALYST', 'Analista de riesgos', 'GLOBAL', TRUE, 'RIESGOS', 'Analista de riesgos', NULL),
+  ('FRAUD_ANALYST', 'Analista de prevención de fraude', 'GLOBAL', TRUE, 'RIESGOS', 'Analista de prevención de fraude', NULL),
+  ('COLLECTIONS_MANAGER', 'Jefatura de mora', 'GLOBAL', TRUE, 'OPERACIONES', 'Jefatura de mora y cobranzas', NULL),
+  ('COLLECTIONS_AGENT', 'Agente de recuperación de mora', 'GLOBAL', TRUE, 'OPERACIONES', 'Agente de recuperación de mora', NULL),
+  ('DATA_GOVERNANCE_MANAGER', 'Jefatura de gobierno de datos', 'GLOBAL', TRUE, 'SISTEMAS', 'Jefatura de gobierno de datos', NULL),
+  ('DATA_QUALITY_ANALYST', 'Analista de calidad de datos', 'GLOBAL', TRUE, 'SISTEMAS', 'Analista de calidad de datos', NULL),
+  ('QA_ENGINEER', 'Ingeniería de aseguramiento QA', 'GLOBAL', TRUE, 'SISTEMAS', 'Ingeniería de aseguramiento QA', NULL),
+  ('EXECUTIVE_READONLY', 'Acceso ejecutivo solo lectura', 'GLOBAL', TRUE, 'EJECUTIVO', 'Acceso ejecutivo solo lectura', 'RAIZ'),
+  ('SUPERVISOR_CUMPLIMIENTO', 'Supervisor de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Levanta los bloqueos de saldo por orden de autoridad que registró otra persona; no los registra (P-3, segregación de funciones)', NULL),
+  ('APROBADOR_PUBLICIDAD', 'Aprobador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)', NULL),
+  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona', NULL),
+  ('SUPER_ADMIN', 'Superadministrador ATLAS', 'GLOBAL', TRUE, 'SISTEMAS', 'Acceso total al backend interno; reservado a bootstrap y emergencia auditada', 'RAIZ'),
+  ('RISK_MANAGER', 'Jefatura de riesgo', 'GLOBAL', TRUE, 'RIESGOS', 'Revisa scoring, políticas de riesgo y overrides controlados', 'DUPLICADO'),
+  ('COMPLIANCE_MANAGER', 'Jefatura de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Gobierna KYC, consentimientos, privacidad, auditoría y requerimientos regulatorios', 'DUPLICADO'),
+  ('COMPLIANCE_ANALYST', 'Analista de cumplimiento (Atlas)', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Consulta y revisa KYC, consentimientos, privacidad y evidencias', 'DUPLICADO'),
+  ('FINANCE_MANAGER', 'Jefatura financiera', 'GLOBAL', TRUE, 'FINANZAS', 'Consulta y administra conciliación, liquidaciones y reportes financieros internos', NULL),
+  ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios', NULL),
+  ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación', 'DUPLICADO'),
+  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
+  ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
+  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas', NULL)
+ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
+  WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
 INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_riesgo, exige_motivo) VALUES
@@ -68,19 +71,25 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CATALOGO_EDITAR', 'Editar catálogos regulatorios', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CATALOGO_DATOS_EDITAR', 'Editar la ficha de gobierno de las tablas del catálogo de datos: estado, revisión, responsable y retención (CU-130)', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'Dar de alta y de baja activos fijos', 'activo_fijo', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE', 'Segunda aprobación de una compra grande y su tope (CU-103, CU-211); lo tiene solo Dirección', 'orden_compra', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_CERRAR', 'Cerrar un período o ejercicio contable', 'periodo_contable', 'CERRAR', TRUE, 'CRITICO', TRUE),
   ('CONTABILIDAD_ERP_COBRAR', 'Registrar cobros de cuentas por cobrar', 'cuenta_por_cobrar', 'GESTIONAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_COMPRAS', 'Dar de alta terceros comerciales y aprobar órdenes de compra', 'orden_compra', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'Registrar y aprobar facturas de proveedor', 'factura_proveedor', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_PAGAR', 'Autorizar el pago de una factura de proveedor', 'pago_a_proveedor', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
+  ('CONTABILIDAD_CASOS_EXPLICAR', 'Explicar una diferencia del libro contra su origen (CU-230)', 'caso_contable', 'EXPLICAR', FALSE, 'ALTO', FALSE),
+  ('CONTABILIDAD_CASOS_RESOLVER', 'Devolver o cerrar un caso de diferencia contable (CU-230)', 'caso_contable', 'RESOLVER', FALSE, 'ALTO', FALSE),
   ('CONTABILIDAD_ERP_PRESUPUESTO', 'Crear y aprobar presupuestos por centro de costo', 'presupuesto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CONTABILIDAD_LIBRO_LEER', 'Leer el libro de asientos y su control (CU-192). No es la bitácora: esa es AUDITORIA_LEER', 'asiento_contable', 'LEER', FALSE, 'MEDIO', FALSE),
   ('CUMPLIMIENTO_ALERTAS', 'Ver y tratar alertas de monitoreo', 'alerta_monitoreo_lft', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CUMPLIMIENTO_CASOS', 'Abrir y consultar casos de investigación; el analista es el operador autenticado', 'caso_investigacion_lft', 'GESTIONAR', FALSE, 'ALTO', TRUE),
   ('CUMPLIMIENTO_CASOS_DECIDIR', 'Decidir un caso LFT como revisor distinto del analista', 'caso_investigacion_lft', 'DECIDIR', FALSE, 'ALTO', TRUE),
+  ('CRIBADO_VER', 'Consultar el cribado de una persona o de una contraparte contra listas (CU-06, CU-143)', 'cribado_contraparte', 'LEER', FALSE, 'ALTO', FALSE),
+  ('CRIBADO_RESOLVER', 'Resolver una coincidencia contra listas de una persona o de una contraparte, y devolver las salidas (CU-06, CU-143)', 'cribado_contraparte', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('OPERACIONES_RELEVANTES_VER', 'Ver los formularios de operaciones y las que faltan medir', 'registro_operacion_relevante', 'LEER', FALSE, 'ALTO', FALSE),
   ('CUMPLIMIENTO_REPORTAR', 'Generar y enviar reportes regulatorios', 'reporte_regulatorio', 'ENVIAR', TRUE, 'CRITICO', TRUE),
   ('DATOS_SENSIBLES_LEER', 'Consultar documentos y cuentas de clientes', 'documento_identidad', 'LEER', TRUE, 'ALTO', TRUE),
+  ('DERECHOS_DATOS_ATENDER', 'Atender los pedidos de las personas sobre sus datos personales', 'solicitud_datos_personales', 'RESOLVER', TRUE, 'ALTO', TRUE),
   ('BLOQUEO_AUTORIDAD_REGISTRAR', 'Registrar un bloqueo de saldo ordenado por una autoridad', 'bloqueo_saldo', 'REGISTRAR', TRUE, 'CRITICO', TRUE),
   ('BLOQUEO_AUTORIDAD_LEVANTAR', 'Levantar un bloqueo de saldo por autoridad (otra persona que quien lo registro)', 'bloqueo_saldo', 'LEVANTAR', TRUE, 'CRITICO', TRUE),
   ('ENTREGA_AUTORIZAR', 'Autorizar una entrega de fondo', 'entrega_fondo', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
@@ -98,10 +107,15 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CONVERSACIONES_MODERAR', 'Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-158, ADR-070)', 'mensaje_chat', 'MODERAR', FALSE, 'ALTO', TRUE),
   ('TICKET_ATENDER', 'Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)', 'ticket_atencion', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('RECLAMO_ATENDER', 'Atender y responder reclamos', 'reclamo_cliente', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('REVERSO_SOLICITAR', 'Pedir el reverso de una transacción desde el libro (CU-14); no autoriza: lo firma otra persona', 'transaccion_billetera', 'SOLICITAR_REVERSO', TRUE, 'ALTO', TRUE),
   ('REVERSO_AUTORIZAR', 'Autorizar el reverso de una transacción', 'transaccion_billetera', 'REVERSAR', TRUE, 'CRITICO', TRUE),
+  ('SEGREGACION_EXCEPCION_APROBAR', 'Aprobar o rechazar la excepcion temporal de segregacion de funciones que pidio otra persona (ADR-095)', 'excepcion_segregacion', 'APROBAR', TRUE, 'CRITICO', TRUE),
   ('SEGURIDAD_ACCESO_RESTABLECER', 'Aprobar el restablecimiento de la credencial de un operador (ADR-038, R-SEG-11)', 'acceso_operador', 'APROBAR', TRUE, 'CRITICO', TRUE),
   ('SEGURIDAD_FACTOR_REINSCRIBIR', 'Dar de baja y volver a enrolar el segundo factor de un operador (ADR-038)', 'factor_mfa', 'EJECUTAR', TRUE, 'CRITICO', TRUE),
   ('TARIFARIO_PUBLICAR', 'Publicar un tarifario nuevo', 'tarifario', 'PUBLICAR', TRUE, 'CRITICO', TRUE),
+  ('TARIFARIO_PROPONER', 'Proponer un tarifario nuevo; lo publica o devuelve otra persona (CU-34, R-TAR-31)', 'tarifario', 'PROPONER', TRUE, 'CRITICO', TRUE),
+  ('TARIFARIO_PARAMETRO_DECIDIR', 'Aprobar o rechazar el valor de un parámetro financiero que propuso otra persona (CU-132)', 'tarifario', 'DECIDIR', TRUE, 'CRITICO', TRUE),
+  ('TARIFARIO_CONSULTAR', 'Consultar tarifarios, propuestas y parámetros financieros, sin cambiarlos', 'tarifario', 'LEER', FALSE, 'BAJO', FALSE),
   ('VERIFICACION_RESOLVER', 'Aprobar o rechazar la verificación de identidad de una persona', 'verificacion_kyc', 'RESOLVER', TRUE, 'ALTO', TRUE),
   ('RECLAMO_VER', 'Ver el rastro de reclamos de una persona y su efecto sobre sanciones y deudas (CU-52)', 'reclamo_cliente', 'LEER', FALSE, 'BAJO', FALSE),
   ('SOLICITUD_INGRESO_VER', 'Ver las solicitudes de ingreso a un grupo escaladas a revision humana (CU-68)', 'solicitud_ingreso', 'LEER', FALSE, 'BAJO', FALSE),
@@ -144,6 +158,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('RECLAMO_FRENO_LEER', 'Saber si un reclamo de una persona frena restringirla por su deuda, solo si o no (servicio a servicio, CU-27 y CU-52)', 'reclamo_cliente', 'LEER', FALSE, 'BAJO', FALSE),
   ('PARTICIPANTES_MEDIDA_VIGENTE_LEER', 'Saber si un participante tiene una medida que retiene su entrega, sin datos de la persona (servicio a servicio, CU-134 D-11)', 'usuario', 'LEER', FALSE, 'BAJO', FALSE),
   ('PARTICIPANTES_LEER', 'Buscar participantes y abrir su ficha enmascarada con justificación (CU-134)', 'usuario', 'LEER', FALSE, 'MEDIO', TRUE),
+  ('PARTICIPANTES_MEDIDA_MOTIVO_LEER', 'Leer el motivo y el fundamento de una medida sobre una cuenta; sin él se ve que la medida existe, su causal y sus plazos (CU-134)', 'expediente_medida_cuenta', 'LEER', FALSE, 'MEDIO', FALSE),
   ('PARTICIPANTES_MEDIDA_PROPONER', 'Proponer una suspensión o un bloqueo cautelar de la cuenta de un participante (CU-134)', 'expediente_medida_cuenta', 'PROPONER', TRUE, 'ALTO', TRUE),
   ('PARTICIPANTES_MEDIDA_DECIDIR', 'Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134)', 'expediente_medida_cuenta', 'DECIDIR', TRUE, 'CRITICO', TRUE),
   ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE),
@@ -163,7 +178,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('TABLERO_SOPORTE_VER', 'Ver el tablero de soporte y reclamos: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_SOPORTE', FALSE, 'BAJO', FALSE),
   ('TABLERO_MARKETING_VER', 'Ver el tablero de marketing, sin datos de personas: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_MARKETING', FALSE, 'BAJO', FALSE),
   ('TABLERO_COMPARTIR', 'Compartir un tablero con los cargos que ya pueden ver sus datos (ADR-098)', 'tablero', 'COMPARTIR', FALSE, 'BAJO', FALSE),
-  ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'MEDIO', TRUE),
+  ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'ALTO', TRUE),
   ('CIERRE_DIARIO_EJECUTAR', 'Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)', 'cierre_diario', 'EJECUTAR', TRUE, 'ALTO', FALSE),
   ('RIESGO_OPERATIVO_REGISTRAR', 'Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)', 'evento_riesgo_operativo', 'REGISTRAR', FALSE, 'MEDIO', TRUE),
   ('RIESGO_ALERTA_RESOLVER', 'Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)', 'alerta_riesgo', 'RESOLVER', FALSE, 'MEDIO', TRUE),
@@ -174,12 +189,11 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('ORGANIZADOR_APELACION_RESOLVER', 'Resolver la apelación de una sanción a un organizador (CU-93)', 'apelacion_sancion_org', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('AUTOMATIZACION_REGLA_DEFINIR', 'Definir una regla que dispara tareas automáticas; no la pone en marcha (CU-95)', 'regla_automatizacion', 'DEFINIR', FALSE, 'ALTO', FALSE),
   ('AUTOMATIZACION_REGLA_ACTIVAR', 'Poner en marcha una regla de tareas automáticas ya definida (CU-95)', 'regla_automatizacion', 'ACTIVAR', FALSE, 'ALTO', FALSE),
-  ('CRIBADO_VER', 'Consultar el cribado de una contraparte contra listas (CU-143)', 'cribado_contraparte', 'LEER', FALSE, 'ALTO', FALSE),
-  ('CRIBADO_RESOLVER', 'Resolver una coincidencia del cribado de una contraparte contra listas (CU-143)', 'cribado_contraparte', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('DILIGENCIA_ELEVAR', 'Elevar la debida diligencia de una persona', 'debida_diligencia', 'ELEVAR', FALSE, 'ALTO', FALSE),
   ('DILIGENCIA_CONFIRMAR', 'Confirmar como segunda persona una debida diligencia elevada', 'debida_diligencia', 'CONFIRMAR', FALSE, 'ALTO', FALSE),
   ('REQUERIMIENTO_AUTORIDAD_VER', 'Ver los requerimientos de una autoridad (CU-45)', 'requerimiento_autoridad', 'LEER', FALSE, 'ALTO', FALSE),
   ('REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'Registrar un requerimiento de una autoridad y preparar su respuesta; otra persona la aprueba (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
+  ('INCIDENTE_AFECTADOS_GESTIONAR', 'Cargar y confirmar a quiénes afectó un incidente de seguridad, y seguir su aviso (CU-55)', 'incidente_seguridad', 'GESTIONAR_AFECTADOS', TRUE, 'CRITICO', FALSE),
   ('INCIDENTE_TITULARES_NOTIFICAR', 'Avisar a las personas afectadas por un incidente de seguridad', 'incidente_seguridad', 'NOTIFICAR_TITULARES', TRUE, 'CRITICO', TRUE),
   ('REQUERIMIENTO_AUTORIDAD_APROBAR', 'Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'APROBAR', TRUE, 'CRITICO', TRUE),
   ('OBLIGACIONES_GENERAR', 'Generar las cuotas de un período para todos los titulares (CU-21)', 'obligacion_aporte', 'GENERAR', TRUE, 'CRITICO', TRUE),
@@ -189,7 +203,21 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
-  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE)
+  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
+  ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('ENLACES_APROBAR', 'Aprobar o rechazar un destino fuera de la lista permitida', 'enlace_corto', 'APROBAR', TRUE, 'ALTO', TRUE),
+  ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('VOTACION_FRENAR', 'Buscar una votación de un grupo y frenarla por abuso, con motivo (CU-63)', 'acuerdo', 'FRENAR', FALSE, 'ALTO', TRUE),
+  ('INCIDENTE_SEGURIDAD_GESTIONAR', 'Registrar un incidente de seguridad y reportarlo al organismo', 'incidente_seguridad', 'GESTIONAR_SEGURIDAD', FALSE, 'ALTO', TRUE),
+  ('AVISO_INTERNO_EMITIR', 'Emitir un aviso interno a una persona o un cargo', 'aviso_interno', 'EMITIR', FALSE, 'MEDIO', FALSE),
+  ('PLANTILLA_MENSAJE_PROPONER', 'Proponer una plantilla de mensaje o una version', 'plantilla_mensaje', 'PROPONER', FALSE, 'MEDIO', FALSE),
+  ('PLANTILLA_MENSAJE_DECIDIR', 'Aprobar o rechazar la version de plantilla que propuso otra persona', 'plantilla_mensaje', 'DECIDIR', FALSE, 'MEDIO', FALSE),
+  ('PROVEEDOR_MENSAJERIA_PROPONER', 'Dar de alta un proveedor de mensajeria y proponer su cambio', 'proveedor_mensajeria', 'PROPONER', FALSE, 'MEDIO', FALSE),
+  ('PROVEEDOR_MENSAJERIA_DECIDIR', 'Aprobar o rechazar el cambio de proveedor que propuso otra persona', 'proveedor_mensajeria', 'DECIDIR', FALSE, 'MEDIO', FALSE),
+  ('REPUTACION_CALCULAR', 'Registrar eventos de reputacion, recalcular puntajes, tomar instantaneas y evaluar insignias', 'reputacion', 'CALCULAR', FALSE, 'MEDIO', TRUE),
+  ('RESENA_MODERAR', 'Moderar una resena', 'resena', 'MODERAR', FALSE, 'MEDIO', FALSE),
+  ('RECLAMO_DE_ENTREGA_CONFIRMAR', 'Confirmar, como segunda persona, el reclamo de una entrega publicitaria', 'reclamo_entrega', 'CONFIRMAR', TRUE, 'ALTO', TRUE),
+  ('BITACORA_RESERVADA_LEER', 'Ver en la bitácora los registros reservados de Cumplimiento', 'bitacora_evento', 'LEER', TRUE, 'ALTO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -202,28 +230,38 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SYSTEMS_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'CADENA_SELLAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PUBLICAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DERECHOS_DATOS_ATENDER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_ALERTAS')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_CASOS')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_REPORTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'OPERACIONES_RELEVANTES_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'DERECHOS_DATOS_ATENDER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'OPERACIONES_RELEVANTES_VER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DATOS_SENSIBLES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BLOQUEO_AUTORIDAD_REGISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DERECHOS_DATOS_ATENDER')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_ALERTAS')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DATOS_SENSIBLES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BLOQUEO_AUTORIDAD_REGISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'ENTREGA_AUTORIZAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'REVERSO_AUTORIZAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'SEGURIDAD_ACCESO_RESTABLECER')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'SEGURIDAD_FACTOR_REINSCRIBIR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'SEGREGACION_EXCEPCION_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'SEGURIDAD_ACCESO_RESTABLECER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'SEGURIDAD_FACTOR_REINSCRIBIR')),
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'ENTREGA_EJECUTAR')),
@@ -375,6 +413,15 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SUPERVISOR_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'APROBADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_APROBAR_CAMPANA')),
   ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'FRAUD_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_MOTIVO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'FRAUD_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
@@ -450,6 +497,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_CASOS_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_APELACION_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DERECHOS_DATOS_ATENDER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_ALERTAS')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DATOS_SENSIBLES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'BLOQUEO_AUTORIDAD_REGISTRAR')),
@@ -471,10 +519,18 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER')),
   ((SELECT id FROM rol WHERE codigo = 'SERVICIO_ALARMAS'), (SELECT id FROM permiso WHERE codigo = 'ALARMA_EMITIR')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_REPORTES')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_EXPLICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_EXPLICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_EXPLICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'REVERSO_SOLICITAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REVERSO_SOLICITAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'REVERSO_SOLICITAR')),
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
@@ -538,15 +594,14 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ORGANIZADOR_APELACION_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUTOMATIZACION_REGLA_DEFINIR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUTOMATIZACION_REGLA_ACTIVAR')),
-  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_VER')),
-  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_ELEVAR')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_CONFIRMAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_VER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_TITULARES_NOTIFICAR')),
-  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_VER')),
-  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_AFECTADOS_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_AFECTADOS_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_AFECTADOS_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_VER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_ELEVAR')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_CONFIRMAR')),
@@ -564,8 +619,53 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'APROBADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TICKET_ATENDER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RESPUESTA_SOPORTE_EDITAR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_SEGURIDAD_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AVISO_INTERNO_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PLANTILLA_MENSAJE_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PLANTILLA_MENSAJE_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_MENSAJERIA_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_MENSAJERIA_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CALCULAR')),
+  ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'RESENA_MODERAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPERVISOR_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
+
+-- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
+UPDATE permiso SET nivel_riesgo = 'ALTO', descripcion = 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)'
+ WHERE codigo = 'TABLERO_META_APROBAR'
+   AND (nivel_riesgo IS DISTINCT FROM 'ALTO' OR descripcion IS DISTINCT FROM 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)');
 
 -- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).
 UPDATE permiso p SET descripcion = v.descripcion
@@ -589,25 +689,117 @@ DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')
    AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
 
--- F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.
-INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)
-SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
+-- F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision. E13 H1.S1.M2 suma las filas 7 (quien paga no cierra los libros) y 8 (quien ejecuta no autoriza el reverso), que ningun rol junta hoy.
+INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo, admite_excepcion)
+SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo, v.excepcion
   FROM (VALUES
-  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),
-  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),
-  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),
-  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),
-  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),
-  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),
-  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),
-  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),
-  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),
-  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),
-  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),
-  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),
-  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),
-  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')
-  ) AS v(a, b, motivo)
+  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).',false),
+  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).',false),
+  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).',false),
+  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).',false),
+  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).',false),
+  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).',false),
+  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).',false),
+  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).',false),
+  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).',false),
+  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).',false),
+  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).',false),
+  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).',false),
+  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).',false),
+  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).',false),
+  ('CONTABILIDAD_ERP_CERRAR','ENTREGA_EJECUTAR','Quien ejecuta entregas no cierra los libros (ADR-095, fila 7).',true),
+  ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).',true),
+  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).',true),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).',false),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).',false),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).',false)
+  ) AS v(a, b, motivo, excepcion)
   JOIN permiso pa ON pa.codigo = v.a
   JOIN permiso pb ON pb.codigo = v.b
-ON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;
+ON CONFLICT (permiso_a_id, permiso_b_id) DO UPDATE SET admite_excepcion = excluded.admite_excepcion;
+
+-- D-1 (decisión del dueño, 2026-12-27): el administrador general ve todo y da accesos, pero no mueve plata ni restablece claves; procesar inversiones, generar obligaciones, dar de alta al proveedor de pago y el pago simulado (cerrado en producción por perfil) pasan a Tesorería y, salvo el simulado, a la jefatura de Finanzas. La primera vez solo se aplica si cada tarea que pierde tiene a otra persona activa; si falta, avisa el cargo y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.
+-- GUARDA D-1
+DO $$
+DECLARE
+  v_falta TEXT[] := '{}';
+BEGIN
+  IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-1') THEN
+    IF (SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()) > 0 THEN
+      RAISE WARNING 'D-1 sigue aplicada y algún cargo quedó bajo su mínimo (ALR-79): hay que nombrar gente. No se devuelve ninguna tarea.';
+    END IF;
+    RETURN;
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo IN ('RESPONSABLE_SEGURIDAD') AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN
+    v_falta := array_append(v_falta, 'Responsable de seguridad de la información (RESPONSABLE_SEGURIDAD), que restablece accesos y nadie decide el suyo: 2 o más');
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo IN ('TESORERIA') AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 1 THEN
+    v_falta := array_append(v_falta, 'Tesorería (TESORERIA): 1 o más');
+  END IF;
+  IF cardinality(v_falta) > 0 THEN
+    RAISE WARNING 'D-1 NO se aplica y todo queda como estaba. Faltan personas activas en: %. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql', array_to_string(v_falta, '; ');
+    RETURN;
+  END IF;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'TESORERIA' AND p.codigo IN ('INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'FINANCE_MANAGER' AND p.codigo IN ('INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR')
+  ON CONFLICT DO NOTHING;
+  DELETE FROM rol_permiso
+   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))
+     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR', 'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR'));
+  INSERT INTO decision_de_acceso (codigo) VALUES ('D-1');
+END
+$$;
+
+-- D-2 (decisión del dueño, 2026-12-28): la jefatura de Finanzas propone el tarifario y sus parámetros y Contabilidad los publica, devuelve o decide; Comercial solo consulta y el administrador general deja de proponer y de publicar. Solo se aplica si hay personas activas en los cargos que reciben la tarea; si faltan, avisa cuáles y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.
+-- GUARDA D-2
+DO $$
+DECLARE
+  v_falta TEXT[] := '{}';
+BEGIN
+  IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-2') THEN
+    RETURN;
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo = 'FINANCE_MANAGER' AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 1 THEN
+    v_falta := array_append(v_falta, 'Jefatura de Finanzas (FINANCE_MANAGER), que propone el tarifario y sus parámetros: 1 o más');
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo = 'CONTABILIDAD' AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN
+    v_falta := array_append(v_falta, 'Contabilidad (CONTABILIDAD), que publica el tarifario y, con otra persona, lo pone en vigencia: 2 o más');
+  END IF;
+  IF cardinality(v_falta) > 0 THEN
+    RAISE WARNING 'D-2 NO se aplica y todo queda como estaba. Faltan personas activas en: %. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql', array_to_string(v_falta, '; ');
+    RETURN;
+  END IF;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'FINANCE_MANAGER' AND p.codigo IN ('TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_CONSULTAR')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'CONTABILIDAD' AND p.codigo IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR')
+  ON CONFLICT DO NOTHING;
+  DELETE FROM rol_permiso
+   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))
+     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'));
+  DELETE FROM rol_permiso
+   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('COMERCIAL'))
+     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'));
+  INSERT INTO decision_de_acceso (codigo) VALUES ('D-2');
+END
+$$;

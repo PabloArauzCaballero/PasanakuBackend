@@ -64,6 +64,9 @@ class CU114FacturaPorKafkaTest {
         registro.add(
                 "spring.kafka.bootstrap-servers", () -> BaseDePrueba.kafka().getBootstrapServers());
         registro.add("ERP_SERVICIO_CLAVE", () -> "");
+        registro.add("ARCHIVOS_URL", () -> "http://localhost:1");
+        registro.add("ARCHIVOS_USUARIO", () -> "prueba");
+        registro.add("ARCHIVOS_CLAVE", () -> "prueba-sin-almacen");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("ERP_FACTURAS_PUBLICIDAD_HABILITADO", () -> "true");
@@ -223,8 +226,69 @@ class CU114FacturaPorKafkaTest {
                 .isZero();
     }
 
+    @Test
+    @DisplayName("La corrección que llega antes que su factura espera su cuenta y le baja el saldo, una sola vez")
+    void correccionAntesQueLaFactura() throws Exception {
+        UUID factura = UUID.randomUUID();
+        UUID ajuste = UUID.randomUUID();
+        String correccion = JSON.writeValueAsString(Map.of(
+                "ajusteId",
+                ajuste.toString(),
+                "facturaPublicidadId",
+                factura.toString(),
+                "monto",
+                "125.50",
+                "moneda",
+                "BOB"));
+        publicar("aportaya.publicidad.factura_publicidad_corregida", UUID.randomUUID(), correccion);
+        facturar(factura);
+        publicar("aportaya.publicidad.factura_publicidad_corregida", UUID.randomUUID(), correccion);
+
+        String notas =
+                "SELECT count(*)::int FROM erp.nota_de_credito n JOIN erp.cuenta_por_cobrar c ON c.id = n.cuenta_por_cobrar_id WHERE n.id = ? AND c.origen_id = ?";
+        esperar("la nota", () -> contar(notas, ajuste, factura) == 1);
+    }
+
+    @Test
+    @DisplayName("Factura, corrección y nueva liquidación por Kafka: el total queda por cobrar una sola vez")
+    void unaSolaVezPorCobrar() throws Exception {
+        UUID vieja = UUID.randomUUID();
+        UUID nueva = UUID.randomUUID();
+        UUID ajuste = UUID.randomUUID();
+        facturar(vieja);
+        esperar("la cuenta vieja", () -> cuentas(vieja) == 1);
+        String correccion = JSON.writeValueAsString(Map.of(
+                "ajusteId",
+                ajuste.toString(),
+                "facturaPublicidadId",
+                vieja.toString(),
+                "monto",
+                "125.50",
+                "moneda",
+                "BOB"));
+        publicar("aportaya.publicidad.factura_publicidad_corregida", UUID.randomUUID(), correccion);
+        publicar("aportaya.publicidad.factura_publicidad_corregida", UUID.randomUUID(), correccion);
+        facturar(nueva);
+        esperar("la cuenta nueva", () -> cuentas(nueva) == 1);
+        esperar("la nota", () -> contar("SELECT count(*)::int FROM erp.nota_de_credito WHERE id = ?", ajuste) == 1);
+        assertThat(contar("SELECT count(*)::int FROM erp.correccion_de_publicidad WHERE id = ?", ajuste))
+                .isEqualTo(1);
+        assertThat(contar(
+                        """
+                        SELECT (sum(c.monto - erp.fn_ctb_saldado('CUENTA_POR_COBRAR', c.id)) * 100)::int
+                          FROM erp.cuenta_por_cobrar c WHERE c.origen_id IN (?, ?)
+                        """,
+                        vieja,
+                        nueva))
+                .isEqualTo(12550);
+    }
+
     private static void publicar(UUID evento, String cuerpo) throws Exception {
-        var r = new ProducerRecord<String, String>(TEMA, UUID.randomUUID().toString(), cuerpo);
+        publicar(TEMA, evento, cuerpo);
+    }
+
+    private static void publicar(String tema, UUID evento, String cuerpo) throws Exception {
+        var r = new ProducerRecord<String, String>(tema, UUID.randomUUID().toString(), cuerpo);
         r.headers().add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         kafka.send(r).get(30, TimeUnit.SECONDS);

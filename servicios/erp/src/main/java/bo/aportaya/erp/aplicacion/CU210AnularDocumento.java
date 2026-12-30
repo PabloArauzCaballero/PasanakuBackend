@@ -4,6 +4,7 @@ import bo.aportaya.erp.infraestructura.AnulacionesRepositorio;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.MovimientoDeDocumento;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pedido;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pendiente;
+import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -38,6 +39,7 @@ public class CU210AnularDocumento {
     private final Reloj reloj;
     private final AnulacionesRepositorio anulaciones = new AnulacionesRepositorio();
     private final PresupuestoRepositorio presupuestos = new PresupuestoRepositorio();
+    private final CobranzasRepositorio cobranzas = new CobranzasRepositorio();
 
     public CU210AnularDocumento(Datos datos, Outbox outbox, Reloj reloj) {
         this.datos = datos;
@@ -56,7 +58,8 @@ public class CU210AnularDocumento {
                                 entrada.documentoId(),
                                 entrada.motivo().strip(),
                                 entrada.caso().map(Enum::name).orElse(null),
-                                entrada.numeroDevolucion().map(String::strip).orElse(null)),
+                                entrada.numeroDevolucion().map(String::strip).orElse(null),
+                                entrada.sinOtraPersona()),
                         ctx.usuarioId(),
                         ahora())));
     }
@@ -80,9 +83,36 @@ public class CU210AnularDocumento {
                     presupuestos.devolver(dsl, documentoId);
                 }
                 informarAlLibro(dsl, tipo, documentoId, anulacionId, ctx);
+                if (tipo == Tipo.CUENTA_POR_COBRAR) {
+                    avisarSiEsDePublicidad(dsl, documentoId, ctx);
+                }
+                if (tipo == Tipo.COBRO) {
+                    avisarSiQuedoSinCobros(dsl, documentoId, ctx);
+                }
             }
             return null;
         }));
+    }
+
+    /** Anulada su cuenta, publicidad puede volver a facturar ese consumo si corrige la factura. */
+    private void avisarSiEsDePublicidad(DSLContext dsl, UUID cuentaId, ContextoSesion ctx) {
+        cobranzas
+                .bloqueada(dsl, cuentaId)
+                .map(CobranzasRepositorio.Cuenta::procedencia)
+                .filter(p -> CuentaPorFacturaDePublicidad.ORIGEN.equals(p.tipo()))
+                .ifPresent(p -> AvisosDeCuentaDePublicidad.cuentaAnulada(outbox, dsl, cuentaId, p.id(), ctx));
+    }
+
+    /** Anulado el ultimo cobro de una factura de publicidad, se avisa; con otros cobros vigentes, no. */
+    private void avisarSiQuedoSinCobros(DSLContext dsl, UUID cobroId, ContextoSesion ctx) {
+        cobranzas
+                .cuentaDelCobro(dsl, cobroId)
+                .flatMap(cuentaId -> cobranzas.bloqueada(dsl, cuentaId))
+                .filter(c -> CuentaPorFacturaDePublicidad.ORIGEN.equals(
+                        c.procedencia().tipo()))
+                .filter(c -> c.montoCobrado().signum() == 0)
+                .ifPresent(c -> AvisosDeCuentaDePublicidad.sinCobros(
+                        outbox, dsl, c.id(), c.procedencia().id(), ctx));
     }
 
     /** El libro asienta el contra-asiento del original. Lo que nunca se informo no tiene asiento que revertir. */
@@ -119,7 +149,7 @@ public class CU210AnularDocumento {
 
     @Transactional(readOnly = true)
     public List<Movimiento> pagosDe(UUID facturaId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> anulaciones.pagosDe(dsl, facturaId)).stream()
+        return datos.conContexto(ctx, dsl -> anulaciones.pagosDe(dsl, facturaId, ctx.usuarioId())).stream()
                 .map(CU210AnularDocumento::fila)
                 .toList();
     }
@@ -142,7 +172,8 @@ public class CU210AnularDocumento {
                 p.motivo(),
                 Optional.ofNullable(p.caso()).map(Caso::valueOf),
                 p.solicitadaEn(),
-                p.pedidaPorLaSesion());
+                p.pedidaPorLaSesion(),
+                p.sinOtraPersona());
     }
 
     private static Movimiento fila(MovimientoDeDocumento p) {
@@ -154,7 +185,10 @@ public class CU210AnularDocumento {
                 p.fecha(),
                 p.estado(),
                 Optional.ofNullable(p.asientoContableId()),
-                p.anulacionSinAsentar());
+                p.anulacionSinAsentar(),
+                Optional.ofNullable(p.reemplazaA()),
+                p.porReemplazar(),
+                p.registradoPorLaSesion());
     }
 
     private OffsetDateTime ahora() {
@@ -185,7 +219,9 @@ public class CU210AnularDocumento {
     public enum Caso {
         DINERO_VOLVIO,
         NUNCA_SALIO,
-        NUNCA_ENTRO
+        NUNCA_ENTRO,
+        /** El dinero salio y el pago se cargo mal: se vuelve a cargar una vez, con el mismo comprobante (R-CTB-57). */
+        DATO_EQUIVOCADO
     }
 
     public enum Resultado {
@@ -194,7 +230,18 @@ public class CU210AnularDocumento {
     }
 
     public record EntradaAnulacion(
-            Tipo tipo, UUID documentoId, String motivo, Optional<Caso> caso, Optional<String> numeroDevolucion) {}
+            Tipo tipo,
+            UUID documentoId,
+            String motivo,
+            Optional<Caso> caso,
+            Optional<String> numeroDevolucion,
+            boolean sinOtraPersona) {
+
+        public EntradaAnulacion(
+                Tipo tipo, UUID documentoId, String motivo, Optional<Caso> caso, Optional<String> numeroDevolucion) {
+            this(tipo, documentoId, motivo, caso, numeroDevolucion, false);
+        }
+    }
 
     public record AnulacionPendiente(
             UUID anulacionId,
@@ -206,7 +253,8 @@ public class CU210AnularDocumento {
             String motivo,
             Optional<Caso> caso,
             OffsetDateTime solicitadaEn,
-            boolean pedidaPorLaSesion) {}
+            boolean pedidaPorLaSesion,
+            boolean sinOtraPersona) {}
 
     public record Pagina(List<AnulacionPendiente> items, boolean hayMas) {}
 
@@ -219,5 +267,8 @@ public class CU210AnularDocumento {
             OffsetDateTime fecha,
             String estado,
             Optional<UUID> asientoContableId,
-            boolean anulacionSinAsentar) {}
+            boolean anulacionSinAsentar,
+            Optional<UUID> reemplazaA,
+            boolean porReemplazar,
+            boolean registradoPorLaSesion) {}
 }

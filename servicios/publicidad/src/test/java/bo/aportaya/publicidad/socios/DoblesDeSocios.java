@@ -4,6 +4,7 @@ import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.publicidad.socios.dominio.DocumentosEnKyc;
 import bo.aportaya.publicidad.socios.dominio.KycDeIdentidad;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -88,6 +89,31 @@ final class DoblesDeSocios {
         }
     }
 
+    /**
+     * kyc {@code compararDocumento}: correcto (los documentos de cada persona, comparados enteros), limite (la persona sin
+     * documento comparable: SIN_COMPARAR) e invalido (no responde, o tarda lo que diga {@link #demora}).
+     */
+    static final class DocumentosDeKyc implements DocumentosEnKyc {
+        final Map<UUID, String> documentos = new HashMap<>();
+        final List<List<String>> pedidos = java.util.Collections.synchronizedList(new ArrayList<>());
+        volatile boolean caido;
+        volatile Runnable demora = () -> {};
+
+        @Override
+        public Optional<Comparacion> comparar(UUID usuarioId, List<String> declarados) {
+            pedidos.add(List.copyOf(declarados));
+            demora.run();
+            if (caido) {
+                return Optional.empty();
+            }
+            String suyo = documentos.get(usuarioId);
+            if (suyo == null) {
+                return Optional.of(Comparacion.SIN_COMPARAR);
+            }
+            return Optional.of(declarados.contains(suyo) ? Comparacion.IGUAL : Comparacion.DISTINTO);
+        }
+    }
+
     static final class Almacen implements AlmacenDelSocio {
         final Map<String, byte[]> objetos = new HashMap<>();
         boolean caido;
@@ -139,6 +165,8 @@ final class DoblesDeSocios {
         final List<UUID> revocados = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean caida;
         String rechazo;
+        /** El nombre y el apellido de una persona puntual; las demas se llaman todas igual. */
+        final Map<UUID, List<String>> nombres = new java.util.concurrent.ConcurrentHashMap<>();
         /** Corre justo antes de contestar una invitacion: para que dos lleguen juntas a la segunda mitad. */
         volatile Runnable antesDeContestar = () -> {};
 
@@ -172,7 +200,7 @@ final class DoblesDeSocios {
         }
 
         @Override
-        public Invitacion reenviar(UUID usuarioId, String clave) {
+        public Invitacion reenviar(UUID usuarioId, UUID socioId, String clave) {
             if (caida) {
                 return Invitacion.noDisponible();
             }
@@ -211,10 +239,11 @@ final class DoblesDeSocios {
         }
 
         private Persona persona(UUID u) {
+            var nombre = nombres.getOrDefault(u, List.of("Prueba Sintetica", "Socios"));
             return new Persona(
                     u,
-                    "Prueba Sintetica",
-                    "Socios",
+                    nombre.get(0),
+                    nombre.get(1),
                     "p***@ejemplo.bo",
                     kyc.niveles.getOrDefault(u, "NINGUNO"),
                     estados.getOrDefault(u, EstadoDeAcceso.ACTIVO),

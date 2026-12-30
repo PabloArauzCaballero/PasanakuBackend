@@ -6,6 +6,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
 import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
 import bo.aportaya.cumplimiento.aplicacion.CU46VerificarAlcance;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
@@ -28,6 +29,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  */
 @PruebaWeb
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
+
+    @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
 
     @MockitoBean
     private OperacionesUifWeb operacionesUif;
@@ -75,6 +82,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    @MockitoBean
+    private CU52ResponderReclamo respuestas;
+
     // Las colas del backoffice (carril A · H9) cuelgan del controlador: sin este doble no carga.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private TableroDeCumplimientoWeb tableroDeCumplimiento;
@@ -82,6 +92,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     // Las acciones del backoffice (carril A · H9) cuelgan de los controladores: sin este doble no cargan.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private AfectadosPorIncidenteWeb afectadosPorIncidente;
 
     // MKT Ola 2 · L3: los casos de uso de CribadosController (su matriz vive en CribadosControllerWebTest).
     @org.springframework.test.context.bean.override.mockito.MockitoBean
@@ -91,5 +104,8 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado cu143Consultar;
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
-    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado cu143Resolver;
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia cu143Decidir;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas liberarSalidas;
 }

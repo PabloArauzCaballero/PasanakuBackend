@@ -604,6 +604,23 @@ al momento de votar.
 
 ---
 
+### `FrenoAcuerdo` / `freno_acuerdo`
+
+**Qué es.** La constancia de que Soporte o Riesgos frenaron una votación por abuso: cuál, por qué, quién y
+cuándo.
+
+**Para qué sirve (negocio).** Una votación con votos no la baja nadie del grupo, ni quien la propuso ni quien
+administra. Si se usa para presionar a alguien, tiene que haber una persona de la plataforma que la detenga,
+con motivo.
+
+**Por qué debe existir.** El estado `CANCELADO` del acuerdo no distingue a quien se arrepintió de un freno.
+Sin esta fila, parar la decisión de un grupo no dejaría responsable.
+
+**A nivel de sistema.** Una fila por acuerdo, que no se edita ni se borra (R-GRP-25). El motivo es interno: la
+lee solo el servicio en nombre del backoffice, y el aviso al grupo no lo dice.
+
+---
+
 ## Resumen: qué se cae si se quita cada bloque
 
 | Bloque | Si no existe… |

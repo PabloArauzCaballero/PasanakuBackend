@@ -33,7 +33,20 @@ normas: [UIF EBR]
    el declarado; el resultado se escribe en [[desvio_perfil]] con
    `desvio_porcentual` y `severidad`.
 3. Se re-cotejan listas restrictivas y se revalida la condición PEP
-   ([[CU-03 Declaración PEP y beneficiario final]]).
+   ([[CU-03 Declaración PEP y beneficiario final]]). El cotejo no espera a la revisión: cada identidad aprobada deja a la
+   persona en [[persona_por_cribar]], y una versión nueva de las listas se aplica a todas y guarda su avance en
+   [[recorrido_de_lista]]. Con una fuente caída la persona sigue en espera; nunca queda por limpia. Mientras se
+   resuelve puede regir un [[freno_de_salidas]], que levantan dos personas (`R-UIF-29`).
+   Nadie ve ni decide lo suyo ni lo de alguien con quien comparte grupo o negocio: para esa persona no existe (`R-UIF-26`).
+   A quien ya operaba cuando se encendió el control solo se lo cuenta, hasta que dos personas deciden aplicarlo
+   ([[control_de_personas]], `R-UIF-28`); la misma persona no puede las dos cosas (409 `AP-CU143-20`), y sin nada que decidir
+   responde 409 `AP-CU143-21`.
+   Con el control apagado se anota igual a quien se aprueba, para no tomar después su renovación por un alta. No se puede
+   encender si `kyc` no informa la primera aprobación de cada persona.
+   El nombre y el nacimiento se piden a `identidad` y no se guardan. El documento no sale de `kyc`: recibe los de las listas y
+   contesta quién coincide; si no puede comparar responde 503 `AP-CU143-17`, que nunca se lee como «sin coincidencias».
+   Una coincidencia ya descartada puede darse por resuelta (`R-UIF-27`; los parámetros los define Cumplimiento); cada vez que se aplica queda
+   anotada con la decisión de la que sale.
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]
    vigente.
 5. Según el resultado:
@@ -112,12 +125,13 @@ export const ErroresCU06 = {
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-UIF-11` · `R-LIM-01` · `R-AUD-04`
+`R-UIF-09` · `R-UIF-11` · `R-UIF-29` · `R-UIF-27` · `R-UIF-28` · `R-UIF-26` · `R-LIM-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[revision_periodica_kyc]] · [[desvio_perfil]] · [[factor_riesgo_evaluado]] ·
-[[calificacion_riesgo_cliente]] · [[expediente_cliente]]
+[[calificacion_riesgo_cliente]] · [[expediente_cliente]] · [[cribado_contraparte]] ·
+[[persona_por_cribar]] · [[freno_de_salidas]] · [[recorrido_de_lista]] · [[control_de_personas]]
 
 ## Criterios de aceptación
 

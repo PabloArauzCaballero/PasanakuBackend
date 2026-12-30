@@ -69,6 +69,11 @@ public class PertenenciaDelParticipante {
         return periodo.map(p -> esDelUsuario(participanteId, p)).orElse(false);
     }
 
+    /** Un periodo de la participacion, para preguntarle a {@code grupos} por ella; vacio si no tiene obligaciones. */
+    Optional<UUID> unPeriodoDe(UUID participanteId, ContextoSesion ctx) {
+        return lectura.execute(t -> datos.conContexto(ctx, dsl -> estados.unPeriodoDe(dsl, participanteId)));
+    }
+
     /** {@code true} si el pago es de una obligacion de la persona de la sesion; un pago inexistente, {@code false}. */
     public boolean pagoEsDelUsuario(UUID pagoId, ContextoSesion ctx) {
         Optional<ObligacionRepositorio.Obligacion> obligacion = lectura.execute(t -> datos.conContexto(

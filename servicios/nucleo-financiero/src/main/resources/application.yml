@@ -161,9 +161,14 @@ aportaya:
       # decida como se confirma con quien pago.
       habilitado: ${REVERSO_DE_PAGO_CON_QR_HABILITADO:false}
     cuota-con-qr:
-      # Lo mismo para una cuota pagada con QR. APAGADO hasta que la persona vuelva a figurar debiendola y se decida si la plata
-      # vuelve a su saldo o a su banco.
+      # Lo mismo para una cuota pagada con QR. La plata vuelve a su saldo (decision 9 del dueno). APAGADO hasta que el dueno lo
+      # encienda.
       habilitado: ${REVERSO_DE_CUOTA_CON_QR_HABILITADO:false}
+  restituciones:
+    asumir-perdida:
+      # CU-245: si dos personas pueden dar por perdido lo que un reverso no pudo devolver, a costa de la empresa. APAGADO en todos los
+      # perfiles hasta que lo decida el dueno. Recuperar y acordar pagos no dependen de esta llave.
+      habilitado: ${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:false}
 
   socios:
     retiros:
@@ -216,6 +221,12 @@ aportaya:
     control-de-saldos:
       # R-CTB-22: compara el saldo guardado de cada cuenta contable con el mayor. Solo lee, salvo su constancia.
       cron: "0 10 4 * * *"
+    control-diario:
+      # CU-230: el libro contra las billeteras y contra el banco. Corre dos veces: una diferencia que sigue en la segunda abre un
+      # caso. La espera separa las dos corridas de una noche de las de dos replicas a la vez.
+      cron: "0 20,50 4 * * *"
+      espera-para-confirmar: PT10M
+      vigencia-de-la-anterior: PT26H
     completar-billeteras:
       # Entregas y coberturas asentadas antes del 2026-12-25 que no movieron la billetera del grupo. APAGADO: mueve saldos que
       # ya existen. Contabilidad sigue antes docs/operacion/completar-billeteras.md.
@@ -341,6 +352,17 @@ aportaya:
       DEDUCCION_COMISION_PLATAFORMA:
         BOB: ${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB:}
         USD: ${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD:}
+      # CU-245 · cerrar una restitucion pendiente. SIN codigo por omision: que cuentas llevan lo recuperado, lo que se le sigue debiendo a
+      # quien esperaba el reverso y la perdida lo dice Contabilidad por escrito. Vacias, ningun acto se puede pedir (AP-CU245-05).
+      RESTITUCION_COBRADA:
+        BOB: ${CUENTA_LOGICA_RESTITUCION_COBRADA_BOB:}
+        USD: ${CUENTA_LOGICA_RESTITUCION_COBRADA_USD:}
+      RESTITUCION_POR_DEVOLVER:
+        BOB: ${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB:}
+        USD: ${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_USD:}
+      RESTITUCION_PERDIDA:
+        BOB: ${CUENTA_LOGICA_RESTITUCION_PERDIDA_BOB:}
+        USD: ${CUENTA_LOGICA_RESTITUCION_PERDIDA_USD:}
       DEDUCCION_COSTO_TRANSFERENCIA:
         BOB: ${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB:}
         USD: ${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD:}

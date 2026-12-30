@@ -4,6 +4,7 @@ import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
@@ -52,7 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU04StepUp {
     private static final Set<String> PROPOSITOS = Stream.concat(
-                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"))
+                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("ADMIN"))
             .collect(Collectors.toUnmodifiableSet());
     private static final Duration VIDA_DEL_DESAFIO = Duration.ofMinutes(5);
     /** Contrato: {@code exp - iat <= PT5M}. Una configuracion mas larga no arranca (regla 90.3.4). */
@@ -182,10 +183,12 @@ public class CU04StepUp {
                         CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         Instant ahora = reloj.ahora();
         EsperaTrasReinscribir.exigirCumplida(datos, accesos, enfriamientoDelFactor, ahora, ctx);
-        // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
-        // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
+        String huella = ligadura.map(LigaduraDeRetiro::huella).orElse(null);
         UUID id = "CORREO".equals(tipo)
-                ? codigos.mandar(ligadura.isPresent(), ctx)
+                ? codigos.mandar(
+                        OperacionAConfirmar.de(proposito, atadura.orElse(null), huella, ctx.sesion()),
+                        ligadura.isPresent(),
+                        ctx)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
         // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
@@ -195,15 +198,7 @@ public class CU04StepUp {
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
                     desafios.abrir(
-                            dsl,
-                            id,
-                            ctx.usuarioId(),
-                            proposito,
-                            tipo,
-                            ahora,
-                            vence,
-                            atadura.orElse(null),
-                            ligadura.map(LigaduraDeRetiro::huella).orElse(null));
+                            dsl, id, ctx.usuarioId(), proposito, tipo, ahora, vence, atadura.orElse(null), huella);
                     return null;
                 }));
         return new Desafio(id, vence, tipo);
@@ -245,7 +240,8 @@ public class CU04StepUp {
         // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
         EsperaTrasRecuperarClave.exigirCumplida(
                 datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
-        if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
+        var operacion = OperacionAConfirmar.de(a.proposito(), a.atadura(), a.huellaDeLigadura(), ctx.sesion());
+        if (!desafio.validarPara(operacion, ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
         var emitida = emisor.emitirEvidencia(

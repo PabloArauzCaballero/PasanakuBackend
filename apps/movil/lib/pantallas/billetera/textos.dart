@@ -147,17 +147,6 @@ abstract final class TextosBilletera {
   static const enviarConMfa = 'Confirmar con tu segundo factor';
   static const factorMfa = 'Código de tu segundo factor';
   static const motivoRecarga = 'Escribí cuánto querés cargar.';
-  static String? motivoTransferencia({
-    required bool hayMonto,
-    required bool hayDestino,
-    required bool hayConcepto,
-  }) => !hayMonto
-      ? 'Escribí cuánto querés transferir.'
-      : !hayDestino
-      ? 'Indicá a quién le transferís.'
-      : !hayConcepto
-      ? 'Escribí un concepto.'
-      : null;
   static const ayudaCuentaDestino = 'La cuenta donde vas a recibir la plata.';
   static String? motivoRetiro({
     required bool hayMonto,
@@ -173,7 +162,7 @@ abstract final class TextosBilletera {
   static const sinExtracto = 'Todavía no generaste ningún extracto.';
   static const elegiUnPeriodo = 'Elegí un período';
   static const sinExtractoDetalle =
-      'Elegí las fechas y te mostramos tu saldo al cierre, cada movimiento y un certificado de saldo para compartir.';
+      'Elegí las fechas y te mostramos tu saldo al cierre, cada movimiento y un resumen para compartir.';
   static const generandoExtracto = 'Generando tu extracto';
   static const sinMovimientosEnElPeriodo =
       'No tuviste movimientos en esas fechas. Probá con otro período.';
@@ -185,13 +174,15 @@ abstract final class TextosBilletera {
   static const detalleDelPeriodo = 'Detalle del período';
   static const sinMovimientosConEseFiltro =
       'No hay movimientos de este tipo en el período. Probá con «Todos».';
+  static const periodoSinCargar =
+      'No cargamos los movimientos de este período: acá solo están tus últimos 100. Bajá el PDF para verlos.';
   static const lecturaCorta =
       'Mostramos tus últimos 100 movimientos; los más viejos del período pueden no aparecer.';
-  static const compartirCertificado = 'Compartir certificado de saldo';
+  static const compartirCertificado = 'Compartir resumen de saldo';
   static const noSePudoCompartir =
       'No pudimos abrir otra app para compartirlo.';
   static String certificado(String periodo, String moneda, String saldo) =>
-      'Certificado de saldo AportaYa\nPeríodo: $periodo\nSaldo al cierre: $moneda $saldo';
+      'Resumen de saldo AportaYa (sin valor de certificado)\nPeríodo: $periodo\nSaldo al cierre: $moneda $saldo';
   static const saldoFinalDelPeriodo = 'Saldo al cierre del período';
   static const movimientosDelPeriodo = 'Movimientos en el período';
 }

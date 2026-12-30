@@ -1,3 +1,5 @@
+import { desdeCuando } from '@aportaya/ui/fecha/fecha'
+
 /**
  * Traducción de `AP-CU<NN>-<nn>` a lenguaje humano, accionable y sin el texto crudo del backend (regla 95.2.3).
  * Un 403/404 dice «no está disponible para tu rol» sin confirmar si el recurso existe. Un 501 (la operación está
@@ -20,6 +22,9 @@ export const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-03': 'Falta el código de tu aplicación de autenticación.',
   'AP-CU04-04': 'Ese código no coincide o ya venció. Esperá el siguiente de tu aplicación y probá de nuevo.',
   'AP-CU04-05': 'Hiciste demasiados intentos. Esperá unos minutos antes de volver a probar.',
+  'AP-CU04-08': 'Ese pedido de código venció o ya se usó. Escribí un código nuevo y probá de nuevo.',
+  'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y probá de nuevo.',
+  'AP-CU04-17': 'Ahora no podemos mandarte el código. Todavía no se hizo nada: probá de nuevo en un minuto.',
   'AP-CU09-02': 'Esa clave no sirve: usá una más larga y que no contenga tu teléfono ni tu documento.',
   'AP-CU09-03': 'Esa clave ya la usaste antes. Elegí una distinta.',
   'AP-CU09-04': 'Este enlace ya no sirve: pudo vencer, haberse usado o no ser válido. Pedí una invitación nueva a quien administra tu negocio.',
@@ -83,7 +88,12 @@ const DE_LA_CLAVE: Readonly<Record<string, string>> = {
   '503 AP-CU00-04': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
 }
 
-export function mensajeDe(codigo: string | undefined, estado: number): string {
+/** El código por correo no salió porque falta esperar: `detalle.desde` dice desde cuándo pedir otro. */
+const FALTA_ESPERAR = new Set(['AP-CU04-15', 'AP-CU04-17'])
+
+export function mensajeDe(codigo: string | undefined, estado: number, detalle?: Record<string, unknown>): string {
+  const desde = codigo && FALTA_ESPERAR.has(codigo) ? desdeCuando(detalle?.['desde']) : null
+  if (desde) return `Por ahora no podemos mandarte otro código. Volvé a pedirlo a partir del ${desde}.`
   const deLaClave = DE_LA_CLAVE[`${estado} ${codigo}`]
   if (deLaClave) return deLaClave
   if (codigo && CATALOGO[codigo]) return CATALOGO[codigo]
@@ -118,5 +128,5 @@ export function sinConfirmar(e: ErrorTraducido): boolean {
 
 /** Para las pruebas: lo mismo que entrega el interceptor a partir de un cuerpo de error del contrato. */
 export function traducir(estado: number, cuerpo?: { codigo?: string; trazaId?: string; detalle?: Record<string, unknown> }): ErrorTraducido {
-  return { mensaje: mensajeDe(cuerpo?.codigo, estado), codigo: cuerpo?.codigo, estado, trazaId: cuerpo?.trazaId, detalle: cuerpo?.detalle, sinConexion: estado === 0 }
+  return { mensaje: mensajeDe(cuerpo?.codigo, estado, cuerpo?.detalle), codigo: cuerpo?.codigo, estado, trazaId: cuerpo?.trazaId, detalle: cuerpo?.detalle, sinConexion: estado === 0 }
 }

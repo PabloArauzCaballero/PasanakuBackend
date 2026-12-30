@@ -51,7 +51,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
  * CU142*Test. Datos SINTETICOS.
  */
 @PruebaWeb(PublicidadController.class)
-class ResenasYSugerenciasWebTest {
+class ResenasYSugerenciasWebTest extends DoblesDeCorreccionDeFactura {
 
     private static final UUID ID = UUID.fromString("e0000000-0000-4000-8000-0000000000a1");
     private static final String CLAVE = "e0000000-0000-4000-8000-0000000000f1";

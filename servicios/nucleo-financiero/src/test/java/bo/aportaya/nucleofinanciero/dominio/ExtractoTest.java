@@ -74,6 +74,13 @@ class ExtractoTest {
         assertThat(descripcion("TRANSFERENCIA_P2P", true, " almuerzo ")).isEqualTo("Transferencia recibida: almuerzo");
         assertThat(descripcion("TRANSFERENCIA_P2P", false, " ")).isEqualTo("Transferencia enviada");
         assertThat(descripcion("TIPO_NUEVO", false, "x")).isEqualTo("Egreso");
+        assertThat(descripcion("TRANSFERENCIA_P2P", false, "\uD83C\uDF89\uD83D\uDE4F"))
+                .isEqualTo("Transferencia enviada");
+        assertThat(descripcion("TRANSFERENCIA_P2P", false, "\u041e\u0431\u0435\u0434"))
+                .as("cirilico: llega a la planilla")
+                .isEqualTo("Transferencia enviada: \u041e\u0431\u0435\u0434");
+        assertThat(descripcion("TRANSFERENCIA_P2P", true, "\u5348\u9910"))
+                .isEqualTo("Transferencia recibida: \u5348\u9910");
     }
 
     @Test

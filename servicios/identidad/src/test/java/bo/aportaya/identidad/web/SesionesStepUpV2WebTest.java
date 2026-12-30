@@ -133,7 +133,7 @@ class SesionesStepUpV2WebTest {
     }
 
     @Test
-    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 26 actos")
+    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 28 actos")
     void participanteNoPideNingunActo() throws Exception {
         String[] entregas = {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"};
         String[] nucleo = {"APROBAR_RETIRO", "RECHAZAR_RETIRO"};
@@ -151,7 +151,7 @@ class SesionesStepUpV2WebTest {
             n += participante("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-identidad\",\"acto\":\"" + acto.name()
                     + "\"" + recurso + "}");
         }
-        assertThat(n).isEqualTo(26);
+        assertThat(n).isEqualTo(28);
         verifyNoInteractions(cu04StepUp);
     }
 
@@ -173,8 +173,7 @@ class SesionesStepUpV2WebTest {
         abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "-1.00", "BOB")).andExpect(status().isBadRequest());
         abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "1500.00", "EUR"))
                 .andExpect(status().isBadRequest());
-        abrir(cuerpo("aportaya-garantia", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
-                .andExpect(status().isBadRequest());
+        abrir(cuerpo("aportaya-grupos", "AUTORIZAR_ENTREGA", "1500.00", "BOB")).andExpect(status().isBadRequest());
         verifyNoInteractions(cu04StepUp);
     }
 
@@ -185,6 +184,9 @@ class SesionesStepUpV2WebTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
         abrir(cuerpo("aportaya-nucleo-financiero", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        abrir(cuerpo("aportaya-garantia", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
         verifyNoInteractions(cu04StepUp);

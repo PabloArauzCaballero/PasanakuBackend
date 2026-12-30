@@ -306,22 +306,26 @@ void main() {
       expect(find.text('Volver a intentar'), findsOneWidget);
     });
 
-    testWidgets('correcto: un 503 conserva el reintento', (tester) async {
-      final (:dio, :adaptador) = dioSimulado();
-      adaptador.onGet(
-        '/aportes/obligaciones/$_id',
-        (s) => s.reply(200, _cuota()),
-      );
-      _conSaldo(adaptador, '900.00');
-      adaptador.onPost(
-        _pago,
-        (s) => s.reply(503, {'codigo': 'AP-SIS-503', 'trazaId': 't'}),
-      );
-      await _abrir(tester, dio);
-      await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 500,00'));
-      await asentar(tester);
-      expect(find.text('Volver a intentar'), findsOneWidget);
-    });
+    testWidgets(
+      'correcto: un 503 deja en duda y ofrece comprobar el mismo pago',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/aportes/obligaciones/$_id',
+          (s) => s.reply(200, _cuota()),
+        );
+        _conSaldo(adaptador, '900.00');
+        adaptador.onPost(
+          _pago,
+          (s) => s.reply(503, {'codigo': 'AP-SIS-503', 'trazaId': 't'}),
+        );
+        await _abrir(tester, dio);
+        await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 500,00'));
+        await asentar(tester);
+        expect(find.text('No sabemos si tu pago salió'), findsOneWidget);
+        expect(find.widgetWithText(Boton, 'Comprobar el pago'), findsOneWidget);
+      },
+    );
   });
 
   test(

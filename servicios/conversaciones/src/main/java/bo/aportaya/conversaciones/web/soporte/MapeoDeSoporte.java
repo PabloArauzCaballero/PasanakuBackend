@@ -1,14 +1,17 @@
 package bo.aportaya.conversaciones.web.soporte;
 
+import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte;
 import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.AtencionDeSoporte;
 import bo.aportaya.conversaciones.web.generado.modelo.CategoriaDeTicket;
+import bo.aportaya.conversaciones.web.generado.modelo.EncuestaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.EstadoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.EventoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.LadoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ListaDeOperadores;
+import bo.aportaya.conversaciones.web.generado.modelo.ListaDeRespuestas;
 import bo.aportaya.conversaciones.web.generado.modelo.MensajeDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.NotaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.OperadorDeSoporte;
@@ -17,10 +20,13 @@ import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeHistorial;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajesDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeNotas;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeTickets;
+import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeVersiones;
 import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ReferenciaDeTicket;
+import bo.aportaya.conversaciones.web.generado.modelo.RespuestaGuardada;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
+import bo.aportaya.conversaciones.web.generado.modelo.VersionDeRespuesta;
 import java.time.DayOfWeek;
 import java.util.List;
 import org.springframework.core.io.Resource;
@@ -45,6 +51,9 @@ public final class MapeoDeSoporte {
         t.setUltimoMovimientoEn(v.ultimoMovimientoEn());
         t.setResueltoEn(v.resueltoEn());
         t.setCerradoEn(v.cerradoEn());
+        t.setReclamoDeEntrega(MapeoDeReclamo.reclamo(v.reclamo()));
+        t.setEncuesta(encuesta(v.encuesta()));
+        t.setSePuedeCalificar(v.sePuedeCalificar());
         return t;
     }
 
@@ -82,7 +91,58 @@ public final class MapeoDeSoporte {
         t.setReferenciaVerificada(v.referenciaVerificada());
         t.setResueltoEn(c.resueltoEn());
         t.setCerradoEn(c.cerradoEn());
+        t.setReclamoDeEntrega(MapeoDeReclamo.reclamo(c.reclamo()));
+        t.setPropuestaDeResolucion(MapeoDeReclamo.propuesta(v.propuesta()));
+        t.setEncuesta(encuesta(c.encuesta()));
         return t;
+    }
+
+    private static EncuestaDeTicket encuesta(VistasDeSoporte.VistaEncuesta v) {
+        if (v == null) {
+            return null;
+        }
+        var e = new EncuestaDeTicket();
+        e.setPuntaje(v.puntaje());
+        e.setComentario(v.comentario());
+        e.setCreadaEn(v.creadaEn());
+        return e;
+    }
+
+    public static RespuestaGuardada respuesta(VistasDeSoporte.VistaRespuesta v) {
+        var r = new RespuestaGuardada();
+        r.setRespuestaId(v.id());
+        r.setTitulo(v.titulo());
+        r.setTexto(v.texto());
+        r.setCategoria(v.categoria() == null ? null : CategoriaDeTicket.fromValue(v.categoria()));
+        r.setVersion(v.version());
+        r.setActualizadaPor(operador(v.autor()));
+        r.setActualizadaEn(v.actualizadaEn());
+        return r;
+    }
+
+    public static ListaDeRespuestas respuestas(List<VistasDeSoporte.VistaRespuesta> v) {
+        var salida = new ListaDeRespuestas();
+        salida.setElementos(v.stream().map(MapeoDeSoporte::respuesta).toList());
+        return salida;
+    }
+
+    public static PaginaDeVersiones versiones(CU161RespuestasGuardadas.PaginaDeVersiones p) {
+        var salida = new PaginaDeVersiones();
+        salida.setElementos(p.elementos().stream().map(MapeoDeSoporte::version).toList());
+        salida.setHayMas(p.hayMas());
+        return salida;
+    }
+
+    private static VersionDeRespuesta version(VistasDeSoporte.VistaVersion v) {
+        var r = new VersionDeRespuesta();
+        r.setVersion(v.version());
+        r.setTitulo(v.titulo());
+        r.setTexto(v.texto());
+        r.setCategoria(v.categoria() == null ? null : CategoriaDeTicket.fromValue(v.categoria()));
+        r.setActiva(v.activa());
+        r.setAutor(operador(v.autor()));
+        r.setOcurridoEn(v.ocurridoEn());
+        return r;
     }
 
     public static PaginaDeBandeja bandeja(VistasDeSoporte.Pagina<VistasDeSoporte.VistaEnAtencion> p) {

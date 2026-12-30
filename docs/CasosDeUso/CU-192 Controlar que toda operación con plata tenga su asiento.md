@@ -62,6 +62,8 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
 `GET /contabilidad/control`, `GET /contabilidad/control/movimientos-por-revisar` y
 `GET /contabilidad/control/asientos-que-no-cuadran`.
 
+La clase `REEMBOLSO` (3.32.0) abre un reembolso con su propio identificador. `reverso` dice qué movimiento se puede pedir reversar y, si hoy no se puede, por qué ([[CU-14 Reversar una transacción]]).
+
 ```ts
 export const ErroresCU192 = {
   PERIODO_NO_VALIDO: 'AP-CU192-01',

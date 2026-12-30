@@ -1,0 +1,30 @@
+Salida de plata de un negocio frenado. Pruebas de nucleo-financiero (PostgreSQL real; retiros encendidos solo dentro de la prueba;
+cumplimiento y publicidad son dobles). No es el recorrido con la pila completa.
+
+CU149DespachoDeNegocioTest pruebas 10 omitidas 0 fallas 0 errores 0
+  - rechaza · un lote con uno que no espera liberacion no libera ninguno; frenado, ni liberado sale
+  - rechaza · sin liberar no sale aunque se lo mande por fuera de la lista del despacho
+  - cuadre · al arrancar se sabe cuantos esperan firmas y cuantos salen solos; apagado, nada
+  - rechaza · frenado o con la cuenta en enfriamiento no sale; cuando se puede, sale en la corrida siguiente
+  - rechaza · la base no admite que la misma persona ponga las dos firmas
+  - rechaza · apagado, al que quedó en camino sin que el banco lo conozca se le pregunta y no se lo manda
+  - rechaza · quien pidio el retiro no pone ninguna de las dos firmas, tampoco en la base
+  - cuadre · en pruebas el ADMIN lo termina: pagado, sale del libro del negocio una sola vez; VENTAS y otro negocio, no
+  - compensa · el retiro de un negocio sale solo; con los retiros de negocio apagados, espera
+  - rechaza · lo pedido antes de encender el despacho, o sin fecha de encendido, no sale solo: hacen falta dos personas
+CU149NegocioFrenadoTest pruebas 10 omitidas 0 fallas 0 errores 0
+  - compensa · el freno se mira antes de cada envío, también al reintentar: no se manda hasta liberarlo
+  - reintento · vale la versión más alta: el aviso repetido, el tardío y la respuesta vieja no cambian nada
+  - compensa · un retiro pedido antes del freno no se manda; espera y sale al liberarlo
+  - concurrencia · una réplica la ve AUTORIZADA, otra la pone en camino y se cae, y llega el freno: la primera no la manda
+  - cuadre · lo que cobra mientras está en revisión entra al libro y queda retenido hasta liberarlo
+  - Dado un negocio con su cuenta en revisión y 1000.00 de ventas · Cuando el ADMIN intenta retirar · Entonces recibe 409 AP-CU149-06, no se retiene nada y el libro no cambia · Y al liberarlo puede retirar todo
+  - rechaza · el aviso no llegó pero publicidad dice que está frenado; si no contesta, tampoco sale
+  - concurrencia · otra réplica cierra la orden justo antes del envío: no se vuelve a pedir
+  - concurrencia · el freno y el despacho a la vez: o se mandó antes del freno, o no se manda
+  - rechaza · lo último anotado es «libre» pero publicidad no contesta: no sale ni el pedido ni lo ya pedido
+FrenoPorHttpTest pruebas 4 omitidas 0 fallas 0 errores 0
+  - limite: sin credencial de servicio no se pregunta y no se sabe
+  - correcto: frenado y libre, con su version y el token de servicio; version 0 es que nunca lo hubo
+  - invalido: 404, 403, 500, otro negocio, un campo que falta o una demora no son una respuesta
+  - limite: publicidad todavia no puede confirmar un negocio; ese no sale, y el circuito sigue cerrado para los demas

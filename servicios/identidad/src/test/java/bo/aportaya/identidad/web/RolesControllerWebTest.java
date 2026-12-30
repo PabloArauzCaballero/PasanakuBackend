@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -26,6 +28,9 @@ class RolesControllerWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ExcepcionesDeSegregacion excepciones;
 
     @MockitoBean
     private GestionarUsuariosInternos casoDeUso;
@@ -53,10 +58,17 @@ class RolesControllerWebTest {
     }
 
     @Test
-    @DisplayName("GU-13 · con asignablesAPersonalInterno=true no vienen los de participante, grupo, anunciante ni"
-            + " servicio")
+    @DisplayName("GU-13 · con asignablesAPersonalInterno=true no vienen los de participante, grupo, anunciante,"
+            + " servicio ni los duplicados")
     void soloLosAsignablesAPersonalInterno() throws Exception {
         when(casoDeUso.listarRoles(any())).thenReturn(catalogoMezclado());
+        when(casoDeUso.rolesDuplicados(any()))
+                .thenReturn(java.util.Set.of(
+                        "RISK_MANAGER",
+                        "COMPLIANCE_MANAGER",
+                        "COMPLIANCE_ANALYST",
+                        "AUDITOR_READONLY",
+                        "SUPPORT_AGENT"));
 
         mvc.perform(get("/roles")
                         .param("asignablesAPersonalInterno", "true")
@@ -74,7 +86,7 @@ class RolesControllerWebTest {
 
         mvc.perform(get("/roles").with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "ROLES_INTERNOS_LEER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(7));
+                .andExpect(jsonPath("$.length()").value(8));
     }
 
     @Test
@@ -85,6 +97,24 @@ class RolesControllerWebTest {
         verifyNoInteractions(casoDeUso);
     }
 
+    @Test
+    @DisplayName("ADR-095 · sin SEGREGACION_EXCEPCION_APROBAR no se aprueba ni se rechaza la excepcion de otro: 403")
+    void sinPermisoNoResuelveExcepciones() throws Exception {
+        String cuerpo = "{\"motivo\":\"Revisado con el area\",\"evidenciaMfa\":\"" + "e".repeat(40) + "\"}";
+        UUID excepcionId = UUID.randomUUID();
+        mvc.perform(post("/roles/excepciones/{excepcionId}/aprobacion", excepcionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo)
+                        .with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "ACCESOS_ADMINISTRAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/roles/excepciones/{excepcionId}/rechazo", excepcionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo)
+                        .with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "ACCESOS_ADMINISTRAR")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(excepciones);
+    }
+
     private static List<RolCatalogo> catalogoMezclado() {
         return List.of(
                 rol("TESORERIA", "GLOBAL"),
@@ -93,6 +123,7 @@ class RolesControllerWebTest {
                 rol("ANUNCIANTE", "GLOBAL"),
                 rol("SERVICIO_ENTREGAS", "GLOBAL"),
                 rol("SUPERVISOR_CUMPLIMIENTO", "GLOBAL"),
+                rol("SUPPORT_AGENT", "GLOBAL"),
                 rol("COMITE_DE_GRUPO", "GRUPO"));
     }
 

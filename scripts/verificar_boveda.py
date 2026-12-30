@@ -8,7 +8,7 @@ Devuelve 1 si algo falla, para poder usarlo como gate del CI. No toca ningun
 archivo: solo lee y compara. Complementa a generar_boveda.py (que valida el
 modelo contra los .puml) y a la prueba de humo (que valida la base real).
 """
-import re, pathlib, collections, sys
+import ast, re, pathlib, collections, sys
 
 # Estos informes se imprimen con acentos, flechas y el punto medio. En Windows la
 # consola entrega stdout en cp1252 y el gate muere con UnicodeEncodeError antes de
@@ -314,6 +314,26 @@ check(not desfasadas,
       'ninguna cifra desfasada en los planes ' + str(sorted(set(desfasadas))[:6] or ''))
 print('          cifras vigentes: ' +
       ' · '.join(f'{v} {k}' for k, v in CIFRAS.items()))
+
+# Dos ramas que agregan la misma clave a un mapa del modelo se unen sin choque de texto y Python se queda con la ultima, callado:
+# una clave foranea termina apuntando a la tabla de otra (paso con `corrige_id`, 2026-12-29).
+def claves_pisadas(texto):
+    pisadas = []
+    for nodo in ast.walk(ast.parse(texto)):
+        if isinstance(nodo, ast.Dict):
+            vistas = {}
+            for clave, valor in zip(nodo.keys, nodo.values):
+                if clave is None:
+                    continue
+                k, v = ast.dump(clave), ast.dump(valor)
+                if vistas.setdefault(k, v) != v:
+                    pisadas.append(ast.unparse(clave))
+    return pisadas
+
+
+for mapa in ('modelo.py', 'generar_boveda.py', 'generar_ddl.py', 'generar_compose.py'):
+    pisadas = claves_pisadas((R / 'scripts' / mapa).read_text(encoding='utf-8'))
+    check(not pisadas, f'{mapa}: ninguna clave repetida con otro valor {pisadas or ""}')
 
 print(f'\n{"TODO OK" if not fallas else str(len(fallas)) + " FALLAS"}')
 sys.exit(1 if fallas else 0)

@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.dominio.VentanaDeAcumulacion.Medida;
 import bo.aportaya.cumplimiento.dominio.VentanaDeAcumulacion.Operacion;
@@ -74,5 +75,12 @@ class VentanaDeAcumulacionTest {
         var m = VentanaDeAcumulacion.medir(List.of(op(0, "5000"), op(1, "10")), Map.of(), 3, o -> Optional.empty());
         espera(m.get(1), "5000", 0);
         assertThat(medir(Map.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("invalido: una lista que no viene por fecha se rechaza, no se mide mal")
+    void desordenada() {
+        assertThatThrownBy(() -> medir(Map.of(), op(1, "500"), op(0, "530"), op(2, "500")))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

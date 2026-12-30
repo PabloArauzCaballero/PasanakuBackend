@@ -211,6 +211,10 @@ Dado saldo insuficiente sin pozo de por medio
 Cuando ordena mas de lo que tiene
 Entonces AP-CU121-04, no AP-CU121-05
 
+Dada una billetera de la que no sale dinero
+Cuando ordena
+Entonces la orden termina rechazada, no se reintenta y el saldo sigue igual
+
 Dada una cuenta de otra persona
 Cuando se la usa para invertir
 Entonces AP-CU121-04: no se puede usar (objeto propio, no solo rol)

@@ -84,6 +84,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/ingreso/clave-olvidada',
     sesion: _anonima,
   ),
+  PantallaDeCaptura(
+    'entrada',
+    'recuperar-con-ayuda',
+    '/ingreso/recuperar-con-ayuda',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
@@ -260,6 +266,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/obligaciones/$_obligacion/aportar',
     patron: '/pasanaku/obligaciones/:obligacionId/aportar',
   ),
+  PantallaDeCaptura('grupos', 'mis-reclamos', '/pasanaku/reclamos'),
   PantallaDeCaptura('grupos', 'reclamo-nuevo', '/pasanaku/reclamos/nuevo'),
   PantallaDeCaptura('grupos', 'escanear', '/pasanaku/escanear'),
   PantallaDeCaptura(
@@ -287,6 +294,9 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
   PantallaDeCaptura('perfil', 'avisos', '/identidad/avisos'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
+  PantallaDeCaptura('perfil', 'recuperacion', '/identidad/recuperacion'),
+  PantallaDeCaptura('perfil', 'mis-datos', '/identidad/mis-datos'),
+  PantallaDeCaptura('perfil', 'pedir-derecho', '/identidad/mis-datos/pedir'),
   PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda
   PantallaDeCaptura('sistema', 'notificaciones', '/notificaciones/bandeja'),
@@ -353,6 +363,13 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
 
 /// Rutas registradas que NO se fotografían, con su motivo.
 const rutasExcluidas = <String, String>{
+  // CU-188: resuelve el enlace corto y sigue de largo a la pantalla que corresponda.
+  '/enlace/:via/:codigo':
+      'Resuelve el enlace y redirige; sin capturas todavia: sus estados se prueban en test/enlaces/pantalla_enlace_corto_test.dart',
+  '/cuenta/suspendida':
+      'Tiene sus propias capturas: cuenta_suspendida_capturas_test.dart.',
+  r'$rutaDeCuentaSuspendida/:expedienteId/${tipo.name}':
+      'Tiene sus propias capturas: cuenta_suspendida_capturas_test.dart.',
   '/pasanaku/expedientes':
       'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
   r'$rutaDeMisExpedientes/:expedienteId':
@@ -377,5 +394,7 @@ const rutasExcluidas = <String, String>{
   // ADR-075: soporte tiene su propia matriz (anchos × temas × estados) en test/capturas/soporte_capturas_test.dart.
   '/soporte/tickets': 'Capturada en soporte_capturas_test (mis tickets)',
   '/soporte/tickets/nuevo': 'Capturada en soporte_capturas_test (pedir ayuda)',
+  '/soporte/tickets/nuevo/seguridad':
+      'El mismo formulario de /soporte/tickets/nuevo con el tema elegido',
   '/soporte/tickets/:ticketId': 'Capturada en soporte_capturas_test (el hilo)',
 };

@@ -31,6 +31,7 @@ final class LecturaDeMovimientos {
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
     static final String RECARGA_RECHAZADA = "aportaya.nucleo_financiero.recarga_rechazada";
     static final String RECARGA_SIN_ACREDITAR = "aportaya.nucleo_financiero.recarga_sin_acreditar";
+    static final String RECARGO_GENERADO = "aportaya.aportes.recargo_generado";
     static final String RECARGO_ANULADO = "aportaya.aportes.recargo_anulado";
     static final String RECARGO_POR_DEVOLVER = "aportaya.aportes.recargo_por_devolver";
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
@@ -39,6 +40,7 @@ final class LecturaDeMovimientos {
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String CUENTA_EN_REVISION = "aportaya.entregas.cuenta_destino_revision_pedida";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
+    static final String COBRO_SIN_CUENTA = "aportaya.entregas.cobro_sin_cuenta";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
@@ -52,9 +54,11 @@ final class LecturaDeMovimientos {
     static final String PAGO_AUTOMATICO_CAMBIADO = "aportaya.aportes.pago_automatico_cambiado";
     static final String PAGO_SIN_APLICAR = "aportaya.aportes.pago_sin_aplicar";
     static final String PAGO_RESUELTO = "aportaya.aportes.pago_sin_aplicar_resuelto";
+    static final String REEMBOLSO_ATENDIDO = "aportaya.aportes.reembolso_atendido_por_reversa";
     static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
     static final String REPARTO = "aportaya.nucleo_financiero.reparto_pagado";
     static final String TURNOS = "aportaya.grupos.turnos_asignados";
+    static final String VOTACION_FRENADA = "aportaya.grupos.votacion_frenada";
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -77,6 +81,7 @@ final class LecturaDeMovimientos {
                     case RECARGA_RECHAZADA -> LecturaDeRechazos.recarga(cuerpo, agregado);
                     case RECARGA_SIN_ACREDITAR ->
                         deDinero("RECARGA_SIN_ACREDITAR", "usuarioId", "ordenId", cuerpo, agregado);
+                    case RECARGO_GENERADO -> deDinero("MORA_APLICADA", "usuarioId", null, cuerpo, agregado);
                     case RECARGO_ANULADO -> deDinero("RECARGO_ANULADO", "usuarioId", "obligacionId", cuerpo, agregado);
                     case RECARGO_POR_DEVOLVER ->
                         deDinero("RECARGO_POR_DEVOLVER", "usuarioId", "obligacionId", cuerpo, agregado);
@@ -118,8 +123,12 @@ final class LecturaDeMovimientos {
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
                     case ENTREGA_EN_ESPERA -> aSuPersona("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
+                    // A quien pago, nunca a quien pidio el reembolso: puede ser alguien de soporte.
+                    case REEMBOLSO_ATENDIDO -> aSuPersona("REEMBOLSO_ATENDIDO_POR_REVERSA", cuerpo);
+                    case COBRO_SIN_CUENTA -> LecturaDelCobro.sinCuenta(cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
                     case TURNOS -> LecturaDelGrupo.turnos(cuerpo);
+                    case VOTACION_FRENADA -> LecturaDelGrupo.votacionFrenada(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
         Instant ocurridoEn = ocurridoEn(registro);

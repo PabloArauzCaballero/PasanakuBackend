@@ -236,6 +236,8 @@ package "Tokens de Verificacion y Credenciales" {
     # dispositivoId: UUID <<opcional, ata el token al dispositivo>>
     # correlationId: UUID <<traza el flujo completo>>
     # claveIdempotencia: String <<unica, evita doble emision>>
+    # propositoOperacion: String <<para que se pidio; solo SEGUNDO_FACTOR>>
+    # huellaOperacion: String <<SHA-256 de la operacion que confirma>>
     --
     + {abstract} generarValor(): String
     + {abstract} ttlPorDefecto(): Integer
@@ -945,6 +947,8 @@ entity "token_verificacion" as token {
   clicks : SMALLINT <<NULL, subtipo ENLACE>>
   familia_id : UUID <<NULL, subtipo REFRESCO>>
   rotado_de_id : UUID <<FK, NULL, subtipo REFRESCO>>
+  proposito_operacion : VARCHAR(35) <<NULL, subtipo OTP>>
+  huella_operacion : VARCHAR(64) <<NULL, subtipo OTP>>
 }
 
 entity "intento_validacion_token" as intok {
@@ -1074,6 +1078,7 @@ entity "rol" as rol {
   departamento : VARCHAR(60) <<NULL>>
   descripcion : VARCHAR(255) <<NULL>>
   es_sistema : BOOLEAN
+  clase_catalogo : VARCHAR(12) <<NULL, CK: RAIZ|DUPLICADO, raiz de la matriz o duplicado que ya no se da (E13)>>
   # creado_por : UUID <<NULL, FK, rol personalizado: quien lo creo (GU-16)>>
   creado_en : TIMESTAMPTZ <<NULL>>
   retirado_en : TIMESTAMPTZ <<NULL, un rol retirado no se asigna mas; no se borra (GU-16)>>
@@ -1094,6 +1099,28 @@ entity "solicitud_cambio_rol" as solcamrol {
   motivo_resolucion : VARCHAR(160) <<NULL>>
 }
 
+entity "excepcion_segregacion" as excseg {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  # rol_id : UUID <<FK, IDX>>
+  motivo : VARCHAR(160)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA|VENCIDA>>
+  # pedida_por : UUID <<FK>>
+  pedida_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<NULL, FK>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_resolucion : VARCHAR(160) <<NULL>>
+}
+
+entity "decision_de_acceso" as decacc {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(10) <<UQ>>
+  aplicada_en : TIMESTAMPTZ <<DEFAULT now()>>
+}
+
 entity "cuenta_servicio" as ctasvc {
   * id : UUID <<PK>>
   --
@@ -1112,6 +1139,8 @@ entity "cuenta_servicio" as ctasvc {
 
 usuario ||--o{ solcamrol : "propone"
 rol ||--o{ solcamrol : "es objeto de"
+usuario ||--o{ excseg : "recibe"
+rol ||--o{ excseg : "se concede por excepcion"
 usuario ||--o| ctasvc : "es la cuenta"
 rol ||--o{ ctasvc : "acota"
 
@@ -1133,6 +1162,7 @@ entity "par_incompatible" as parinc {
   # permiso_a_id : UUID <<FK>>
   # permiso_b_id : UUID <<FK, UQ+permiso_a_id>>
   motivo : VARCHAR(160)
+  admite_excepcion : BOOLEAN <<DEFAULT FALSE>>
 }
 
 entity "usuario_interno" as usuint {
@@ -1276,6 +1306,7 @@ entity "expediente_medida_cuenta" as expmed {
   # propuesta_por : UUID <<FK>>
   propuesta_en : TIMESTAMPTZ
   notificada_en : TIMESTAMPTZ <<NULL>>
+  avisada_por : VARCHAR(10) <<CK: BANDEJA|CORREO, NULL>>
   fecha_limite_descargo : TIMESTAMPTZ <<NULL>>
   # decidida_por : UUID <<FK, NULL>>
   decidida_en : TIMESTAMPTZ <<NULL>>
@@ -1302,6 +1333,32 @@ entity "evidencia_medida_cuenta" as evimed {
   referencia_id : UUID <<NULL>>
   # aportada_por : UUID <<FK>>
   registrada_en : TIMESTAMPTZ
+}
+
+entity "texto_de_medida_cuenta" as txtmed {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(10) <<CK: HECHOS|RAZONES>>
+  relacion_con_cumplimiento : VARCHAR(12) <<CK: NINGUNA|TIENE|NO_SE_SABE>>
+  texto : TEXT <<NULL>>
+  # escrito_por : UUID <<FK>>
+  escrito_en : TIMESTAMPTZ
+  revision : VARCHAR(10) <<NULL, CK: APROBADO|DEVUELTO>>
+  observacion : VARCHAR(500) <<NULL>>
+  # revisado_por : UUID <<FK, NULL>>
+  revisado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "hecho_del_aviso_de_medida" as hecavi {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, IDX>>
+  mensaje_id : UUID
+  hecho : VARCHAR(20) <<CK: VISTO_EN_BANDEJA|CORREO_ACEPTADO|CORREO_RECHAZADO>>
+  fuente : VARCHAR(10) <<NULL, CK: AL_ENVIAR|REBOTE>>
+  ocurrido_en : TIMESTAMPTZ
+  registrado_en : TIMESTAMPTZ
 }
 
 entity "historial_estado_medida_cuenta" as histmed {
@@ -1395,6 +1452,53 @@ entity "solicitud_recuperacion_acceso" as solrec {
   clave_idempotencia : VARCHAR(80) <<UQ>>
 }
 
+entity "recuperacion_asistida" as recasi {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  estado : VARCHAR(20) <<CK: CORREO_POR_CONFIRMAR|FOTOS_PENDIENTES|EN_REVISION|VERIFICADA|APROBADA|RECHAZADA|FRENADA|EMITIDA|COMPLETADA|VENCIDA>>
+  correo_nuevo : VARCHAR(150) <<IDX>>
+  huella_identificador : VARCHAR(64) <<IDX>>
+  huella_dispositivo : VARCHAR(64) <<NULL, IDX>>
+  hash_codigo : VARCHAR(255)
+  codigo_expira_en : TIMESTAMPTZ
+  codigo_intentos : SMALLINT <<CK: >= 0>>
+  hash_credencial : VARCHAR(255) <<NULL, UQ>>
+  solicitada_en : TIMESTAMPTZ
+  clave_anverso : VARCHAR(255) <<NULL>>
+  clave_reverso : VARCHAR(255) <<NULL>>
+  clave_selfie : VARCHAR(255) <<NULL>>
+  fotos_subidas : SMALLINT <<CK: >= 0>>
+  perdio_autenticador : BOOLEAN
+  enviada_en : TIMESTAMPTZ <<NULL>>
+  verificada_por : UUID <<FK, NULL>>
+  verificada_en : TIMESTAMPTZ <<NULL>>
+  motivo_verificacion : VARCHAR(200) <<NULL>>
+  aprobada_por : UUID <<FK, NULL>>
+  aprobada_en : TIMESTAMPTZ <<NULL>>
+  motivo_aprobacion : VARCHAR(200) <<NULL>>
+  rechazada_por : UUID <<FK, NULL>>
+  rechazada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(200) <<NULL>>
+  espera_hasta : TIMESTAMPTZ <<NULL>>
+  frenada_en : TIMESTAMPTZ <<NULL>>
+  en_vivo_desde : TIMESTAMPTZ <<NULL>>
+  en_vivo_heredado : BOOLEAN
+  escalada_en : TIMESTAMPTZ <<NULL>>
+  retenida_desde : TIMESTAMPTZ <<NULL>>
+  retenida_segundos : INTEGER <<CK: >= 0>>
+  retenida_hasta : TIMESTAMPTZ <<NULL>>
+  canal_reabierto_en : TIMESTAMPTZ <<NULL>>
+  # canal_reabierto_por : UUID <<FK, NULL>>
+  verificada_en_vivo : BOOLEAN
+  aprobada_en_vivo : BOOLEAN
+  # token_id : UUID <<FK, NULL, UQ>>
+  emitida_en : TIMESTAMPTZ <<NULL>>
+  completada_en : TIMESTAMPTZ <<NULL>>
+  fotos_de_baja_en : TIMESTAMPTZ <<NULL>>
+  ip_origen : INET <<IDX>>
+}
+
 usuario ||--o| dir : "reside en"
 usuario ||--o| perfin : "declara"
 usuario ||--|| cred : "autentica con"
@@ -1404,6 +1508,8 @@ usuario ||--o{ evidsu : "consume step-up"
 usuario ||--o{ solrec : "pide recuperar su acceso"
 usuario |o--o{ envcor : "recibe correos"
 solrec }o--o| token : "emite"
+usuario |o--o{ recasi : "recupera con ayuda"
+recasi |o--o| token : "emite su codigo"
 usuario ||--o{ mfa : "protege con"
 usuario ||--o{ disp : "usa"
 usuario ||--o{ sesion : "abre"
@@ -1422,6 +1528,8 @@ usuario ||--o| usuint : "perfil interno"
 usuario ||--o{ expmed : "es objeto de"
 polmed ||--o{ expmed : "fija los plazos de"
 expmed ||--o{ evimed : "se sustenta en"
+expmed ||--o{ txtmed : "le explica a la persona"
+expmed ||--o{ hecavi : "se le avisa con"
 expmed ||--o{ histmed : "registra"
 expmed ||--o| apemed : "se apela en"
 

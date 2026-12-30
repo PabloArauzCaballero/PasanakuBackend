@@ -86,6 +86,17 @@ public class CobranzasRepositorio {
      * bloquear la fila y {@code svc_erp} no lo tiene sobre una tabla append-only: respondia 42501 (ADR-093). La
      * lectura va DESPUES del candado, asi que ve lo que dejo el cobro anterior.
      */
+    public Optional<UUID> cuentaDelCobro(DSLContext dsl, UUID cobroId) {
+        return dsl.fetchOptional("SELECT cuenta_por_cobrar_id FROM erp.cobro_cuenta_por_cobrar WHERE id = ?", cobroId)
+                .map(f -> f.get(0, UUID.class));
+    }
+
+    /** Con la anulacion ya CONFIRMADA; una pedida y sin responder no cuenta. */
+    public boolean anulada(DSLContext dsl, UUID cuentaId) {
+        return dsl.fetchOne("SELECT erp.fn_ctb_anulado('CUENTA_POR_COBRAR', ?)", cuentaId)
+                .get(0, Boolean.class);
+    }
+
     public Optional<Cuenta> bloqueada(DSLContext dsl, UUID id) {
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "cuenta_por_cobrar|" + id);
         var cuenta = dsl.select(
@@ -99,6 +110,7 @@ public class CobranzasRepositorio {
                                         "erp.fn_ctb_anulado('CUENTA_POR_COBRAR', id) OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', id)",
                                         Boolean.class)
                                 .as("con_anulacion"),
+                        DSL.field("erp.fn_ctb_por_corregir(id)", Boolean.class).as("por_corregir"),
                         DSL.field("erp.fn_ctb_autor('CUENTA_POR_COBRAR', id)", UUID.class)
                                 .as("autor"))
                 .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
@@ -107,17 +119,21 @@ public class CobranzasRepositorio {
         if (cuenta == null) {
             return Optional.empty();
         }
-        // La misma suma con que la base frena un cobro de mas (R-CTB-06).
-        BigDecimal cobrado = dsl.fetchOne("SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', ?)", id)
-                .get(0, BigDecimal.class);
+        // La misma suma con que la base frena un cobro de mas (R-CTB-06); lo acreditado por notas no es plata que
+        // entro.
+        var saldado =
+                dsl.fetchOne("SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', ?), erp.fn_ctb_acreditado(?)", id, id);
+        BigDecimal acreditado = saldado.get(1, BigDecimal.class);
 
         return Optional.of(new Cuenta(
                 cuenta.get("id", UUID.class),
                 cuenta.get("monto", BigDecimal.class),
-                cobrado,
+                saldado.get(0, BigDecimal.class).subtract(acreditado),
+                acreditado,
                 cuenta.get("moneda", String.class),
                 cuenta.get("estado", String.class),
                 cuenta.get("con_anulacion", Boolean.class),
+                cuenta.get("por_corregir", Boolean.class),
                 cuenta.get("autor", UUID.class),
                 new HechoContable.Procedencia(
                         cuenta.get("origen_tipo", String.class), cuenta.get("origen_id", UUID.class))));
@@ -186,9 +202,17 @@ public class CobranzasRepositorio {
             UUID id,
             BigDecimal monto,
             BigDecimal montoCobrado,
+            BigDecimal acreditado,
             String moneda,
             String estado,
             boolean conAnulacion,
+            boolean porCorregir,
             UUID autor,
-            HechoContable.Procedencia procedencia) {}
+            HechoContable.Procedencia procedencia) {
+
+        /** Lo que falta cobrar si lo cobrado fuera {@code cobrado}. */
+        public BigDecimal saldoCon(BigDecimal cobrado) {
+            return monto.subtract(acreditado).subtract(cobrado);
+        }
+    }
 }

@@ -76,6 +76,15 @@ ObligacionAbierta obligacionDesdeContrato(ObligacionDelParticipante? o) {
     ),
     estado: o.estado,
     vence: o.vence,
+    pagoEnProceso: o.pagoEnProceso ?? false,
+    devolucionEnCamino: switch (o.devolucionEnCamino) {
+      null => null,
+      final d when _montoNoNegativo.hasMatch(d.monto) => Importe(
+        monto: d.monto,
+        moneda: d.moneda.value,
+      ),
+      _ => throw const CuotaIlegible(),
+    },
   );
 }
 

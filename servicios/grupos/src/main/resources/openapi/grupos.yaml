@@ -8,10 +8,24 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.17.0
+  version: 3.22.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.22.0 (2026-12-29, compatible) · sin respuesta de identidad, crear un grupo responde 503 AP-CU20-10 (no se creo nada,
+    se reintenta) en vez de afirmar que falta la verificacion. Lo mismo al postular y al entrar por enlace.
+    3.20.0 (2026-12-27, compatible; condicion 312): se AGREGA listarInvitacionesDelGrupo (GET /grupos/{grupoId}/invitaciones), las
+    invitaciones vivas que quien pregunta puede anular, para anularlas despues de cerrar la app o desde otro telefono.
+
+    3.19.0 (2026-12-27, compatible; condicion 288): `consultarEnlaceDelGrupo` suma `yaPediste`: quien abre el enlace ya tiene un
+    pedido esperando respuesta en ese grupo. La app lo dice en vez de ofrecer pedir de nuevo.
+
+    3.18.0 (2026-12-27; condicion 195): `cancelarAcuerdo` la usa solo quien propuso y solo sin votos (422 AP-CU63-10); antes
+    también quien administraba el grupo. Mismo cuerpo y misma ruta; ninguna app la llama todavía.
+    Se AGREGAN `buscarVotaciones` y `frenarVotacion` para el backoffice (permiso VOTACION_FRENAR): Soporte o Riesgos detienen
+    una votación por abuso, con motivo y aunque tenga votos (422 AP-CU63-11). `listarAcuerdos` suma `loPropuse`, `yaVote` y
+    `conVotos` en cada acuerdo.
 
     3.17.0 (2026-12-27, compatible; condicion 159): elegir a quien transferir cuando dos se llaman igual.
     `consultarDetalleDelGrupo` suma `participanteId` a cada integrante, salvo cupos libres, sin activar y uno mismo. Ruta entre
@@ -20,6 +34,10 @@ info:
 
     3.16.0 (2026-12-27, compatible): crearGrupo acepta `topeRecargoMora`, el tope del recargo por mora que fija el grupo: en la
     moneda del grupo, mayor que cero y hasta 100.00 (R-GRP-24). Omitido rige el de la politica general. Suma AP-CU20-11.
+    3.20.1 (2026-12-29, compatible): consultarTitularParaCobro contesta `404` para quien no firmo: solo se cobra sola la
+    cuota de una participacion ACTIVO, EN_MORA o SUSPENDIDO.
+    Y quien tiene su solicitud pendiente en un grupo no resuelve la de otra persona desde backoffice (AP-CU68-17).
+
     3.15.1 (2026-12-27, compatible): consultarTitularParaCobro responde `periodoAbierto: false` tambien con el grupo CANCELADO.
     3.15.0 (2026-12-27, compatible): se AGREGA consultarTitularParaCobro, solo servicio (SERVICIO_APORTES): de quien es hoy una
     participacion y si el periodo admite el pago, para el pago automatico de la cuota (CU-21).
@@ -107,6 +125,9 @@ paths:
           # AP-CU69-03 YA_ES_PARTICIPANTE (se le dice a la propia persona; el enlace no se consume)
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
   /grupos/{grupoId}/invitaciones/{invitacionId}/revocacion:
     post:
       operationId: revocarInvitacionDelGrupo     # CU-69
@@ -611,7 +632,8 @@ paths:
       operationId: cancelarAcuerdo             # CU-63
       summary: Cancelar una votación abierta
       description: >-
-        Solo quien la propuso o quien administra el grupo. Funciona aunque lo que se vota todavía no esté disponible.
+        Solo quien la propuso y mientras nadie votó; quien administra el grupo no puede cancelar una ajena. Funciona
+        aunque lo que se vota todavía no esté disponible.
         Repetirla devuelve lo mismo.
       parameters:
         - name: acuerdoId
@@ -628,6 +650,61 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU63-01 NO_EXISTE (tampoco si es ajeno) · AP-CU63-08 VOTACION_YA_TERMINADA
+          # AP-CU63-10 VOTACION_CON_VOTOS (sigue hasta terminar o vencer)
+
+  /acuerdos/votaciones:
+    get:
+      operationId: buscarVotaciones            # CU-63 · freno por abuso
+      summary: Buscar votaciones desde el backoffice
+      description: >-
+        Por el nombre o el código del grupo, o por el identificador del grupo o de la votación. Las abiertas primero y después
+        las más nuevas, hasta 50. Dice quién la propuso solo con su identificador.
+      parameters:
+        - name: texto
+          in: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 120 }
+        - name: soloAbiertas
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Votaciones encontradas; vacía si no hay
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VotacionDeBackoffice' }
+
+  /acuerdos/{acuerdoId}/freno:
+    post:
+      operationId: frenarVotacion              # CU-63 · freno por abuso
+      summary: Frenar una votación por abuso
+      description: >-
+        La usan Soporte o Riesgos, también con votos puestos. La votación queda CANCELADA sin aplicar nada, se guarda quién la
+        frenó, cuándo y por qué, y se avisa a todo el grupo sin nombrar a nadie ni decir el motivo. Frenarla otra vez devuelve
+        el primer freno, sin otro aviso.
+      parameters:
+        - name: acuerdoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaFreno' }
+      responses:
+        '200':
+          description: Votación frenada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDeVotacion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU63-01 NO_EXISTE · AP-CU63-11 VOTACION_NO_SE_PUEDE_FRENAR (ya terminó)
 
   /grupos/{grupoId}/retiros:
     post:
@@ -758,6 +835,25 @@ paths:
           # creo nada y se puede reintentar (cabecera Retry-After, en segundos).
 
   /grupos/{grupoId}/invitaciones:
+    get:
+      operationId: listarInvitacionesDelGrupo    # CU-69
+      summary: Las invitaciones a un número que todavía puedo anular en este grupo
+      description: >-
+        Solo quien administra ese grupo, y solo las que emitió esa persona: son las que puede revocar. Viva es enviada y sin
+        vencer. El celular sale enmascarado (cuatro últimos dígitos) y nunca se devuelve el enlace ni su secreto. Las más
+        nuevas primero, acotadas a `limite`.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Las invitaciones vivas; vacía si no hay ninguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitacionesDelGrupo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-07 EMISOR_NO_HABILITADO (no administra ese grupo, o el grupo no existe)
     post:
       operationId: invitarAlGrupo              # CU-69
       summary: Invitar a un contacto, con token de un solo uso
@@ -886,6 +982,9 @@ paths:
           # AP-CU68-02 KYC_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-01 RESTRICCION_VIGENTE
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos/invitaciones/enlace/consultar:
     post:
@@ -904,6 +1003,9 @@ paths:
               schema: { $ref: '#/components/schemas/DetalleEnlaceInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: identidad no contesto; el enlace sigue sirviendo
 
   /grupos/invitaciones/enlace/aceptar:
     post:
@@ -933,6 +1035,9 @@ paths:
           # AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos/obligaciones/admisibilidad:
     get:
@@ -1198,7 +1303,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-08 SOLICITUD_NO_ENCONTRADA
           # AP-CU68-09 SOLICITUD_YA_RESUELTA · AP-CU68-10 MOTIVO_REQUERIDO
-          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa u organiza
+          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa, organiza o pidio entrar
           # Al ACEPTAR: AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (el puntaje pudo bajar desde que se pidio)
 
@@ -1240,6 +1345,9 @@ paths:
           # AP-CU68-07 PROPUESTA_EXPIRADA
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 tambien por etapa minima (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos:
     post:
@@ -1287,6 +1395,9 @@ paths:
           # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
           #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
           # AP-CU20-11 TOPE_DEL_RECARGO_INVALIDO (otra moneda, cero o mas de 100 · detalle.maximo, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU20-10 VERIFICACION_SIN_CONFIRMAR: identidad no contesto; no se creo ningun grupo y se puede reintentar
 
   /grupos/participantes/resolver-alias:
     post:
@@ -1427,7 +1538,7 @@ paths:
         [CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la
         participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403.
         `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso
-        si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.
+        si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa (solo ACTIVO, EN_MORA o SUSPENDIDO). No se busca por usuario ni se lista.
       parameters:
         - { name: participanteId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1636,6 +1747,45 @@ components:
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:    { type: [string, 'null'], format: uuid, description: En un traspaso, quien entra al cupo }
         cierraEn:             { type: string, format: date-time }
+        loPropuse:            { type: boolean, description: Si la propuso quien consulta }
+        yaVote:               { type: boolean, description: Si quien consulta ya votó en ella }
+        conVotos:             { type: boolean, description: 'Si alguien ya votó: desde ahí quien la propuso no puede cancelarla' }
+    EntradaFreno:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 500
+          pattern: '^\s*\S[\s\S]{8,}\S\s*$'
+          description: Interno; no se le dice al grupo
+    FrenoDeVotacion:
+      type: object
+      additionalProperties: false
+      required: [motivo, frenadoPor, frenadoEn]
+      properties:
+        motivo:     { type: string }
+        frenadoPor: { type: string, format: uuid }
+        frenadoEn:  { type: string, format: date-time }
+    VotacionDeBackoffice:
+      type: object
+      additionalProperties: false
+      required: [acuerdoId, grupoId, grupoCodigo, grupoNombre, tipo, estado, descripcion, propuestoPor, votos, abiertaEn, cierraEn]
+      properties:
+        acuerdoId:    { type: string, format: uuid }
+        grupoId:      { type: string, format: uuid }
+        grupoCodigo:  { type: string }
+        grupoNombre:  { type: string }
+        tipo:         { type: string, enum: [TRASPASO_CUPO, DISOLUCION] }
+        estado:       { type: string, enum: [ABIERTO, APROBADO, CANCELADO, EJECUTADO, EXPIRADO, RECHAZADO] }
+        descripcion:  { type: string }
+        propuestoPor: { type: string, format: uuid }
+        votos:        { type: integer, minimum: 0, description: Cuántas personas ya votaron }
+        abiertaEn:    { type: string, format: date-time }
+        cierraEn:     { type: string, format: date-time }
+        freno:        { $ref: '#/components/schemas/FrenoDeVotacion' }
     SalidaAcuerdo:
       type: object
       additionalProperties: false
@@ -1729,6 +1879,25 @@ components:
         enlace:       { type: [string, 'null'], description: Enlace para compartir por el canal elegido }
         token: { type: string, description: Secreto para compartir; no registrar ni incluir en URL de consulta }
         expiraEn: { type: string, format: date-time }
+    InvitacionesDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [invitaciones]
+      properties:
+        invitaciones:
+          type: array
+          items: { $ref: '#/components/schemas/InvitacionPendiente' }
+    InvitacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [invitacionId, telefonoEnmascarado, canal, enviadaEn, expiraEn]
+      properties:
+        invitacionId:        { type: string, format: uuid }
+        telefonoEnmascarado: { type: string, description: Solo los cuatro últimos dígitos }
+        nombreSugerido:      { type: [string, 'null'] }
+        canal:               { type: string, enum: [ENLACE, SMS, WHATSAPP] }
+        enviadaEn:           { type: string, format: date-time }
+        expiraEn:            { type: string, format: date-time }
     SalidaEnlaceDelGrupo:
       type: object
       additionalProperties: false
@@ -1758,6 +1927,9 @@ components:
         periodicidad: { type: string }
         cuposLibres: { type: integer, minimum: 0 }
         expiraEn: { type: string, format: date-time }
+        yaPediste:
+          type: boolean
+          description: 3.19.0 · viene siempre; no figura como obligatorio para no romper a los clientes ya generados.
     EntradaSolicitudPorEnlace:
       type: object
       additionalProperties: false

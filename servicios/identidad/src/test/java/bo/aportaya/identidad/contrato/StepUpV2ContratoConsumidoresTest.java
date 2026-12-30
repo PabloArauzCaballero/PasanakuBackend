@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import bo.aportaya.identidad.AccesosDePrueba;
 import bo.aportaya.identidad.ContextoSinBase;
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
@@ -75,9 +76,9 @@ class StepUpV2ContratoConsumidoresTest {
     void armar() {
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
-        when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         datos = ContextoSinBase.datos();
-        accesos = mock(AccesoRepositorio.class);
+        accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
         stepUp = bo.aportaya.identidad.DesafiosEnMemoria.stepUp(datos, accesos, factor, emisor, Duration.ofMinutes(5));
         entregas = new VerificadoresDeReferencia.Entregas(decodificadorDelConsumidor);
@@ -97,6 +98,11 @@ class StepUpV2ContratoConsumidoresTest {
 
     private String evidenciaDeEntrega(String monto) {
         return evidencia("aportaya-entregas", "AUTORIZAR_ENTREGA", entrega, monto, "BOB");
+    }
+
+    private Optional<AtaduraDeEvidencia> ataduraDeEntrega() {
+        return AtaduraDeEvidencia.de(
+                "ADMIN", "aportaya-entregas", "AUTORIZAR_ENTREGA", entrega.toString(), "1500.00", "BOB");
     }
 
     private static VerificadoresDeReferencia.Atadura pedido(String acto, UUID recurso, String monto, String moneda) {
@@ -143,6 +149,26 @@ class StepUpV2ContratoConsumidoresTest {
             assertThat(nucleo.validar(operador, jwt, pedido(acto, orden, "250.75", "USD")))
                     .isPresent();
         }
+    }
+
+    @Test
+    @DisplayName("correcto: garantia recibe los reclamos que exige para confirmar una anulacion (CU-25)")
+    void garantiaRecibeSusReclamos() {
+        UUID expediente = UUID.randomUUID();
+        var jwt = decodificadorDelConsumidor.decode(
+                evidencia("aportaya-garantia", "CONFIRMAR_ANULACION_DE_EXPEDIENTE", expediente, "500.00", "BOB"));
+
+        assertThat(jwt.getAudience()).containsExactly("aportaya-garantia");
+        assertThat(jwt.getSubject()).isEqualTo(operador.toString());
+        assertThat(jwt.getExpiresAt()).isAfter(java.time.Instant.now());
+        assertThat(jwt.getClaims())
+                .containsEntry("proposito", "ADMIN")
+                .containsEntry("acr", "mfa")
+                .containsEntry("acto", "CONFIRMAR_ANULACION_DE_EXPEDIENTE")
+                .containsEntry("recurso", expediente.toString())
+                .containsEntry("monto", "500.00")
+                .containsEntry("moneda", "BOB");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("aportaya-identidad");
     }
 
     @Test
@@ -202,8 +228,7 @@ class StepUpV2ContratoConsumidoresTest {
         assertThat(consumirEnEntregas(operador, jwt, bien)).isTrue();
         assertThat(consumirEnEntregas(operador, jwt, bien)).as("mismo jti").isFalse();
 
-        var atadura = AtaduraDeEvidencia.de(
-                "ADMIN", "aportaya-entregas", "AUTORIZAR_ENTREGA", entrega.toString(), "1500.00", "BOB");
+        var atadura = ataduraDeEntrega();
         var d = stepUp.abrir("ADMIN", atadura, como(operador));
         stepUp.verificar(d.id(), CODIGO, como(operador));
         assertThatThrownBy(() -> stepUp.verificar(d.id(), CODIGO, como(operador)))
@@ -215,8 +240,7 @@ class StepUpV2ContratoConsumidoresTest {
     void vencida() throws Exception {
         var corta =
                 bo.aportaya.identidad.DesafiosEnMemoria.stepUp(datos, accesos, factor, emisor, Duration.ofSeconds(1));
-        var atadura = AtaduraDeEvidencia.de(
-                "ADMIN", "aportaya-entregas", "AUTORIZAR_ENTREGA", entrega.toString(), "1500.00", "BOB");
+        var atadura = ataduraDeEntrega();
         var d = corta.abrir("ADMIN", atadura, como(operador));
         var e = corta.verificar(d.id(), CODIGO, como(operador));
         // Espera por condicion (no por tiempo fijo): hasta que el exp de la evidencia quede en el pasado.
@@ -231,8 +255,7 @@ class StepUpV2ContratoConsumidoresTest {
     @DisplayName("invalido: sin factor enrolado no hay desafio; con el codigo errado no hay evidencia")
     void sinFactor() {
         UUID sinFactor = UUID.randomUUID();
-        var atadura = AtaduraDeEvidencia.de(
-                "ADMIN", "aportaya-entregas", "AUTORIZAR_ENTREGA", entrega.toString(), "1500.00", "BOB");
+        var atadura = ataduraDeEntrega();
         assertThatThrownBy(() -> stepUp.abrir("ADMIN", atadura, como(sinFactor)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo())
@@ -266,14 +289,7 @@ class StepUpV2ContratoConsumidoresTest {
                         "totp",
                         Duration.ofMinutes(5),
                         "ignorada",
-                        AtaduraDeEvidencia.de(
-                                        "ADMIN",
-                                        "aportaya-entregas",
-                                        "AUTORIZAR_ENTREGA",
-                                        entrega.toString(),
-                                        "1500.00",
-                                        "BOB")
-                                .orElseThrow(),
+                        ataduraDeEntrega().orElseThrow(),
                         null)
                 .token();
         assertThat(entregas.validar(operador, jwt, pedido("AUTORIZAR_ENTREGA", entrega, "1500.00", "BOB")))

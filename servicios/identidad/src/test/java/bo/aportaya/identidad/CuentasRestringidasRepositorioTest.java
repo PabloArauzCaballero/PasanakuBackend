@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,7 +42,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         assertThat(emitidos(participante)).containsExactly("NINGUNO");
 
         UUID expediente = vista.expediente().id();
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        avisar(expediente, analista);
         transaccion.execute(
                 e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
         decidir(persona(), expediente, "DESESTIMADA");
@@ -60,6 +59,40 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
                 .toString());
         assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
                 .fieldNames());
+    }
+
+    @Test
+    @DisplayName(
+            "con cada cambio sale tambien si puede sacar dinero, a la misma hora, con los campos del pacto y sin el motivo")
+    void salidasDeDinero() throws Exception {
+        UUID analista = persona();
+        UUID participante = persona();
+        UUID expediente = proponer(analista, participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true)
+                .expediente()
+                .id();
+        avisar(expediente, analista);
+        transaccion.execute(
+                e -> medidas.descargo(expediente, "Presento mis comprobantes.", List.of(), como(participante)));
+        decidir(persona(), expediente, "DESESTIMADA");
+        var cargas = dsl.fetch(
+                """
+                SELECT s.payload::text, s.payload->>'habilitadas', s.agregado, s.payload->>'decididaEn' = r.payload->>'desde'
+                  FROM identidad.evento_dominio s
+                  JOIN identidad.evento_dominio r ON r.agregado_id = s.agregado_id AND r.tipo = 'identidad.cuenta_restringida'
+                   AND r.payload->>'desde' = s.payload->>'decididaEn'
+                 WHERE s.tipo = 'identidad.salidas_actualizadas' AND s.agregado_id = ?
+                 ORDER BY s.payload->>'decididaEn'
+                """,
+                participante);
+        assertThat(cargas.getValues(1, String.class)).containsExactly("false", "true");
+        var json = new ObjectMapper();
+        JsonNode pacto = json.readTree(Files.readString(
+                Path.of("../../contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json")));
+        assertThat(cargas.getValues(2, String.class))
+                .containsOnly(pacto.path("agregado").asText());
+        assertThat(json.readTree(cargas.get(0).get(0, String.class)).fieldNames())
+                .toIterable()
+                .containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos").fieldNames());
     }
 
     @Test
@@ -122,7 +155,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, participante, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true)
                 .expediente()
                 .id();
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        avisar(expediente, analista);
         transaccion.execute(
                 e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
         decidir(persona(), expediente, "DESESTIMADA");

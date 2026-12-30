@@ -29,6 +29,8 @@ import org.springframework.stereotype.Component;
 public class EsperaTrasRecuperarClave {
 
     static final Set<String> SIN_FRENO = Set.of("ADMIN");
+    private static final bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio RETENCION =
+            new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio();
 
     private final AccesoRepositorio accesos;
     private final Reloj reloj;
@@ -55,33 +57,39 @@ public class EsperaTrasRecuperarClave {
             Duration plazo,
             Instant ahora,
             ContextoSesion ctx) {
-        if (SIN_FRENO.contains(proposito)) {
-            return;
-        }
         // Como sistema: la decision no puede depender de lo que la persona alcanza a ver de sus propios codigos.
         datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
-                    exigirCumplida(dsl, accesos, ctx.usuarioId(), plazo, ahora);
+                    FirmaSegunLaCuenta.exigir(dsl, accesos, ctx.usuarioId());
+                    if (!SIN_FRENO.contains(proposito)) {
+                        exigirCumplida(dsl, accesos, ctx.usuarioId(), plazo, ahora);
+                    }
                     return null;
                 }));
     }
 
     private static void exigirCumplida(
             DSLContext dsl, AccesoRepositorio accesos, UUID persona, Duration plazo, Instant ahora) {
+        RETENCION.hasta(dsl, persona, ahora.atOffset(ZoneOffset.UTC)).ifPresent(hasta -> {
+            throw enEspera("Por seguridad, esto queda en pausa mientras el equipo revisa tu cuenta.", hasta);
+        });
         var recuperada = accesos.ultimaRecuperacionDeClaveDesde(
                 dsl, persona, ahora.atOffset(ZoneOffset.UTC).minus(plazo));
         if (recuperada.isEmpty()) {
             return;
         }
-        String habilitado = recuperada
-                .get()
-                .plus(plazo)
-                .withOffsetSameInstant(ZoneOffset.UTC)
-                .toString();
-        throw new ErrorDeNegocio(
-                CodigoError.de(9, 14),
+        throw enEspera(
                 "Cambiaste tu clave hace poco. Por seguridad, esto se habilita pasado el plazo.",
-                Map.of("habilitadoDesde", habilitado));
+                recuperada.get().plus(plazo));
+    }
+
+    private static ErrorDeNegocio enEspera(String mensaje, java.time.OffsetDateTime hasta) {
+        return new ErrorDeNegocio(
+                CodigoError.de(9, 14),
+                mensaje,
+                Map.of(
+                        "habilitadoDesde",
+                        hasta.withOffsetSameInstant(ZoneOffset.UTC).toString()));
     }
 }

@@ -20,6 +20,8 @@ const ticket = (ticketId: string, asunto: string, p: Partial<Ticket>): Ticket =>
 })
 const mensaje = (secuencia: number, lado: 'PERSONA' | 'SOPORTE', texto: string, ticketId = T1) => ({ mensajeId: `00000000-0000-4000-8000-00000000b${ticketId.slice(-1)}${String(secuencia).padStart(2, '0')}`, ticketId, secuencia, lado, esMio: lado === 'SOPORTE', texto, enviadoEn: dentroDe(-1) })
 
+const guardada = (id: string, titulo: string, categoria: string | undefined, texto: string, actualizadaPor: Operador) => ({ respuestaId: `00000000-0000-4000-8000-0000000000${id}`, titulo, categoria, texto, version: 1, actualizadaPor, actualizadaEn: dentroDe(-50) })
+
 export function estadoInicial() {
   return {
     tickets: [
@@ -32,11 +34,32 @@ export function estadoInicial() {
     historial: [{ version: 1, tipo: 'ABIERTO', porLaPersona: true, ocurridoEn: dentroDe(-3) }] as Record<string, unknown>[],
     escritos: [] as { ruta: string; cuerpo: unknown }[],
     listas: [] as string[],
+    respuestas: [
+      guardada('c1', 'Pago por QR que no aparece', 'PAGOS', 'Un pago por QR puede tardar hasta un día hábil en verse. Si ya pasó, mandanos una foto del comprobante por acá y lo revisamos.', BETO),
+      guardada('c2', 'Cambio de número de teléfono', 'CUENTA', 'El número se cambia en Perfil › Mis datos. Te va a llegar un código al número nuevo.', YO),
+    ],
     fallar: {} as Record<string, [number, string]>,
     socket: null as WebSocketRoute | null,
     primerMarco: '',
     urlDelSocket: '',
   }
+}
+/** El ticket que abre un reclamo de entrega (CU-162): el cliente ya contestó y el dinero sigue retenido. */
+export const T4 = '00000000-0000-4000-8000-0000000000a4'
+export function conReclamo(e: Estado): void {
+  e.tickets.push(
+    ticket(T4, 'Un negocio dice que ya te entregó tu compra', {
+      proximoVencimientoEn: dentroDe(60), categoria: 'TIENDA', referencia: { tipo: 'COMPRA', id: '00000000-0000-4000-8000-0000000000c4' }, referenciaVerificada: true,
+      reclamoDeEntrega: {
+        reclamoId: '00000000-0000-4000-8000-0000000000d1', socioId: '00000000-0000-4000-8000-0000000000d2', monto: '150.00', moneda: 'BOB', estado: 'ESPERANDO_CLIENTE', venceRespuestaEn: dentroDe(60),
+        motivo: 'Le entregué el pedido en la puerta de su casa el martes. Lo recibió, pero me dijo que no encontraba el código y después no contestó más.',
+      },
+    }),
+  )
+  e.mensajes.set(T4, [])
+  // El historial y las notas del doble son de un ticket por vez.
+  e.historial = [{ version: 1, tipo: 'ABIERTO', porLaPersona: false, ocurridoEn: dentroDe(-3) }]
+  e.notas = []
 }
 export type Estado = ReturnType<typeof estadoInicial>
 
@@ -86,6 +109,22 @@ export async function instalarDoble(page: Page, e: Estado = estadoInicial()): Pr
       )
       return json(route, 200, { elementos })
     }
+    if (clave === 'GET /respuestas') return json(route, 200, { elementos: e.respuestas })
+    if (clave === 'GET /respuestas/:id/versiones') {
+      const r = e.respuestas.find((x) => ruta.includes(x.respuestaId))!
+      const v = (version: number, texto: string, autor: Operador, horas: number) => ({ version, titulo: r.titulo, categoria: r.categoria, texto, activa: true, autor, ocurridoEn: dentroDe(horas) })
+      return json(route, 200, { elementos: [v(2, r.texto, BETO, -50), v(1, 'Un pago por QR puede tardar en verse.', YO, -90)], hayMas: false })
+    }
+    if (clave === 'PUT /respuestas/:id') {
+      const b = req.postDataJSON() as { titulo: string; texto: string; categoria?: string; version: number }
+      const r = { ...guardada('c9', b.titulo, b.categoria, b.texto, YO), respuestaId: ruta.split('/').at(-1)!, version: b.version + 1 }
+      e.respuestas = [...e.respuestas.filter((x) => x.respuestaId !== r.respuestaId), r]
+      return json(route, 200, r)
+    }
+    if (clave === 'DELETE /respuestas/:id') {
+      e.respuestas = e.respuestas.filter((x) => !ruta.endsWith(x.respuestaId))
+      return route.fulfill({ status: 204 })
+    }
     const id = /\/tickets\/([^/]+)/.exec(ruta)?.[1]
     const t = e.tickets.find((x) => x.ticketId === id)
     if (!t) return error(route, 404, 'AP-VAL-05')
@@ -110,6 +149,18 @@ export async function instalarDoble(page: Page, e: Estado = estadoInicial()): Pr
         Object.assign(t, { operador: YO, asignadoAMi: true })
         cambio('TOMADO', { a: 'Ana' })
         t.estado = 'EN_ATENCION'
+        return json(route, 200, t)
+      case 'POST /tickets/:id/reclamo-de-entrega/resolucion':
+        // Proponer no decide ni mueve nada: queda esperando a otra persona.
+        t['propuestaDeResolucion'] = { resolucion: cuerpo['resolucion'], motivo: cuerpo['motivo'], esMia: true, propuestaEn: new Date().toISOString() }
+        t.version++
+        return json(route, 200, t)
+      case 'POST /tickets/:id/reclamo-de-entrega/confirmacion':
+        t['reclamoDeEntrega'] = { ...(t['reclamoDeEntrega'] as object), estado: 'RESUELTO', resolucion: cuerpo['resolucion'], terminadoEn: new Date().toISOString() }
+        delete t['propuestaDeResolucion']
+        cambio('ESTADO', { de: t.estado, a: 'RESUELTO' })
+        t.estado = 'RESUELTO'
+        delete t.proximoVencimientoEn
         return json(route, 200, t)
       case 'POST /tickets/:id/mensajes': {
         const m = mensaje(++t.ultimaSecuencia, 'SOPORTE', cuerpo['texto']!, t.ticketId)

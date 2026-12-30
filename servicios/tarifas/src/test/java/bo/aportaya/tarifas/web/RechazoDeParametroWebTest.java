@@ -44,6 +44,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @Import(ParametrosWeb.class)
 @MockitoBean(
         types = {
+            CotizacionesDelDolarWeb.class,
             ConsultarCostosDeProveedor.class,
             ConsultarTarifarioVigente.class,
             ConsultarTarifarios.class,
@@ -55,11 +56,14 @@ class RechazoDeParametroWebTest {
 
     private static final UUID VERSION = UUID.fromString("c1320000-0000-4000-8000-000000000007");
     private static final String CLAVE = "c1320000-0000-4000-8000-0000000000fe";
-    private static final String PERMISO = "TARIFARIO_ADMINISTRAR";
+    private static final String PERMISO = "TARIFARIO_PARAMETRO_DECIDIR";
     private static final String MOTIVO = "La referencia del acta no coincide con el valor.";
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private PropuestasWeb propuestasWeb;
 
     @MockitoBean
     private CU132RegistroDeParametros cu132;

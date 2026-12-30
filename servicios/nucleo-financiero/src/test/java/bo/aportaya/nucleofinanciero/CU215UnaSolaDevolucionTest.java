@@ -65,6 +65,12 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
 
         assertThat(reembolsar(r)).isEqualTo(ConsumoDeReembolsos.Resultado.RECHAZADO);
         assertThat(rechazosAvisados(r)).isEqualTo(1);
+        assertThat(dslFixtura
+                        .fetchValue(
+                                "SELECT payload->>'motivo' FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.reembolso_rechazado' AND agregado_id = ?",
+                                r.reembolsoId())
+                        .toString())
+                .isEqualTo("APORTE_YA_DEVUELTO");
         cumple("aportes-reembolso-rechazado", "nucleo_financiero.reembolso_rechazado", r.reembolsoId());
         cumple("aportes-aporte-cerrado", "nucleo_financiero.aporte_cerrado", transaccionDe(k.extra()));
         assertThat(recibio(k)).isEqualByComparingTo("0.00");

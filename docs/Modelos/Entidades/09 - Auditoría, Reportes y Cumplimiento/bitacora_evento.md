@@ -7,7 +7,7 @@ tabla: bitacora_evento
 clase: BitacoraEvento
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
 clave_primaria: [id]
-columnas: 21
+columnas: 22
 fk_salientes: 3
 fk_entrantes: 0
 append_only: true
@@ -38,6 +38,7 @@ append_only: true
 | `valor_nuevo` | JSONB | — | sí | NULL |
 | `campos_modificados` | VARCHAR(400) | — | sí | NULL |
 | `motivo` | VARCHAR(300) | — | sí | NULL |
+| `reservada` | BOOLEAN | — | no | — |
 | `grupo_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `hash_registro` | VARCHAR(64) | UQ | no | UQ |
 | `hash_anterior` | VARCHAR(64) | — | no | — |

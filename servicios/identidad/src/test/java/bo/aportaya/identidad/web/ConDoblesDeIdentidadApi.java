@@ -23,8 +23,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             ConsultarContactoEnGrupo.class,
             CU134ConsultarParticipante.class,
             CU134GestionarMedida.class,
+            bo.aportaya.identidad.aplicacion.CU134ExportarPadron.class,
             CU134LiberarEntrega.class,
+            bo.aportaya.identidad.aplicacion.CU134ExplicarMedida.class,
+            bo.aportaya.identidad.aplicacion.CU134ResolverApelacion.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
-            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
+            bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class
         })
 @interface ConDoblesDeIdentidadApi {}

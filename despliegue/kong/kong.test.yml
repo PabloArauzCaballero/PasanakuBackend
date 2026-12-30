@@ -872,6 +872,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: identidad--recuperaciones-asistidas
+    paths:
+    - ~/api/v1(?<camino>/recuperaciones\-asistidas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: identidad--roles
     paths:
     - ~/api/v1(?<camino>/roles(?:/.*)?)$
@@ -1067,6 +1084,26 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--confirmarcorreoderecuperacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/correo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--confirmarverificacioncorreo
     methods:
     - POST
@@ -1092,6 +1129,46 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/cuenta/invitacion/consultar)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--consultarrecuperacionasistida
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--enviarrecuperacionasistida
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/envio)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1147,11 +1224,51 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--pedircodigoderecuperacionasistida
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/codigo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--pedirrecuperacion
     methods:
     - POST
     paths:
     - ~/api/v1(?<camino>/cuenta/recuperaciones)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--pedirrecuperacionasistida
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1212,6 +1329,26 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/usuarios/verificaciones/correo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--subirfotoderecuperacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/fotos)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1756,6 +1893,18 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+    - name: pre-function
+      config:
+        access:
+        - 'local v = kong.request.get_headers()["x-request-id"]
+
+          if v == nil then return end
+
+          if type(v) == "string" and ((#v == 36 and v:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#v == 32 and v:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+          then return end
+
+          kong.service.request.clear_header("X-Request-Id")'
+        - kong.service.set_timeouts(3000, 75000, 75000)
   - name: nucleo-financiero--pagos-de-prueba
     paths:
     - ~/api/v1(?<camino>/pagos\-de\-prueba(?:/.*)?)$
@@ -1951,6 +2100,96 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--enlaces
+    paths:
+    - ~/api/v1(?<camino>/enlaces(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: publicidad--enlaces-ir
+    paths:
+    - ~/api/v1(?<camino>/enlaces/ir(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 200
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: publicidad--paginas-de-enlaces
+    paths:
+    - ~/api/v1(?<camino>/paginas\-de\-enlaces(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: publicidad--paginas-de-enlaces-publicas
+    paths:
+    - ~/api/v1(?<camino>/paginas\-de\-enlaces/publicas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 200
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: publicidad--publicidad
     paths:
     - ~/api/v1(?<camino>/publicidad(?:/.*)?)$
@@ -1985,6 +2224,46 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--publico--abrirbloquedepagina
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/paginas\-de\-enlaces/publicas/[^/]+/bloques/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: publicidad--publico--abrirenlace
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/enlaces/ir/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: publicidad--publico--verimagendelatienda
     methods:
     - GET
@@ -1993,6 +2272,26 @@ services:
     strip_path: false
     preserve_host: false
     regex_priority: 300
+  - name: publicidad--publico--verpaginapublica
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/paginas\-de\-enlaces/publicas/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
 - name: tarifas
   protocol: http
   host: tarifas

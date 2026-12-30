@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "auditoria.umbral_cruzado",
+  "description": "Carga de aportaya.auditoria.umbral_cruzado. Extraido de: servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/EvaluarUmbrales.java",
+  "type": "object",
+  "properties": {
+    "codigo": {},
+    "dia": {
+      "type": "string"
+    },
+    "nombre": {},
+    "personaId": {
+      "type": "string"
+    },
+    "requiereAlguno": {},
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "codigo",
+    "dia",
+    "nombre",
+    "personaId",
+    "requiereAlguno",
+    "version"
+  ],
+  "additionalProperties": false
+}

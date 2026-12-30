@@ -18,6 +18,7 @@ import '../../dominio/errores.dart';
 import 'anular_invitacion.dart';
 import 'dominio/cu69_invitar_al_grupo.dart';
 import 'invitacion_creada.dart';
+import 'invitaciones_pendientes.dart';
 import 'limite_de_invitaciones.dart';
 import 'textos_de_conversion.dart';
 import 'textos_invitacion.dart';
@@ -175,6 +176,7 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
             alAnular: () => ref.invalidate(invitarAlGrupoProvider),
           ),
       ],
+      InvitacionesPendientes(grupoId: widget.grupoId),
     ],
     pie: BarraDeAccion(
       hijo: Boton(

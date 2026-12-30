@@ -6,8 +6,10 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -34,11 +36,14 @@ public class CU95DefinirAutomatizacion {
     private final Datos datos;
     private final AutomatizacionRepositorio automatizaciones;
     private final Outbox outbox;
+    private final Reloj reloj;
 
-    public CU95DefinirAutomatizacion(Datos datos, AutomatizacionRepositorio automatizaciones, Outbox outbox) {
+    public CU95DefinirAutomatizacion(
+            Datos datos, AutomatizacionRepositorio automatizaciones, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.automatizaciones = automatizaciones;
         this.outbox = outbox;
+        this.reloj = reloj;
     }
 
     @Transactional
@@ -82,7 +87,8 @@ public class CU95DefinirAutomatizacion {
                     entrada.requiereConfirmacionHumana(),
                     entrada.prioridad(),
                     // Nace inactiva, siempre. Encenderla es un acto aparte y deliberado.
-                    false);
+                    false,
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,
@@ -107,6 +113,9 @@ public class CU95DefinirAutomatizacion {
      * <p>Se vuelve a comprobar la coherencia: una regla puede haber quedado guardada
      * antes de que la accion pasara a ser sensible, y encenderla sin revisar seria
      * exactamente el caso que R-ORG-06 quiere evitar.
+     *
+     * <p>La enciende otra persona que quien la definio (R-ORG-09). Una regla apagada sin autor, de antes de que se
+     * guardara, no se enciende: se vuelve a definir.
      */
     @Transactional
     public SalidaRegla activar(UUID reglaId, ContextoSesion ctx) {
@@ -124,6 +133,14 @@ public class CU95DefinirAutomatizacion {
             if (regla.activa()) {
                 return new SalidaRegla(reglaId, regla.codigo(), true, regla.requiereConfirmacionHumana());
             }
+            // AP-CU95-07 · R-ORG-09: quien la definio no la enciende. La base lo vuelve a exigir.
+            if (regla.definidaPor() == null || regla.definidaPor().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(95, 7),
+                        regla.definidaPor() == null
+                                ? "No consta quien definio esta regla: hay que volver a definirla."
+                                : "La regla la enciende otra persona: quien la definio no puede.");
+            }
             // AP-CU95-06: dos reglas activas con el mismo disparador y prioridad hacen
             // que el orden de ejecucion dependa de como la base devuelva las filas. Lo
             // impide `uq_regla_automatizacion_prioridad`; se comprueba aca para que sea
@@ -134,7 +151,11 @@ public class CU95DefinirAutomatizacion {
                         "Ya hay una regla " + regla.disparador() + " activa con prioridad " + regla.prioridad() + ".");
             }
 
-            dsl.execute("UPDATE organizador.regla_automatizacion SET activa = true WHERE id = ?", reglaId);
+            if (!automatizaciones.encender(
+                    dsl, reglaId, ctx.usuarioId(), reloj.ahora().atOffset(ZoneOffset.UTC))) {
+                // Otra persona la encendio entre la lectura y la escritura: ya esta, y su evento ya salio.
+                return new SalidaRegla(reglaId, regla.codigo(), true, regla.requiereConfirmacionHumana());
+            }
 
             outbox.emitir(
                     dsl,

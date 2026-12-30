@@ -46,6 +46,7 @@ public class CU31DevengarComision {
     private final DevengoRepositorio devengos;
     private final CotizacionRepositorio cotizaciones;
     private final TarifarioRepositorio tarifarios;
+    private final ImpuestosDeLaComision impuestosDeLaComision;
     private final Outbox outbox;
     private final Reloj reloj;
     private final int diasParaCobrar;
@@ -55,6 +56,7 @@ public class CU31DevengarComision {
             DevengoRepositorio devengos,
             CotizacionRepositorio cotizaciones,
             TarifarioRepositorio tarifarios,
+            ImpuestosDeLaComision impuestosDeLaComision,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.devengo.intentos-antes-de-incobrable}") int intentosAntesDeIncobrable,
@@ -63,6 +65,7 @@ public class CU31DevengarComision {
         this.devengos = devengos;
         this.cotizaciones = cotizaciones;
         this.tarifarios = tarifarios;
+        this.impuestosDeLaComision = impuestosDeLaComision;
         this.outbox = outbox;
         this.reloj = reloj;
         this.intentosAntesDeIncobrable = intentosAntesDeIncobrable;
@@ -72,8 +75,7 @@ public class CU31DevengarComision {
     @Transactional
     public SalidaDevengo devengar(EntradaDevengo entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        // H3.S8.M3: rige el instante del HECHO (el cobro llega por evento): la cotizacion y el periodo son los de
-        // entonces.
+        // H3.S8.M3: rige el instante del HECHO (llega por evento): cotizacion y periodo son los de entonces.
         OffsetDateTime momento =
                 entrada.hechoEn().filter(h -> !h.isAfter(ahora)).orElse(ahora);
 
@@ -126,6 +128,16 @@ public class CU31DevengarComision {
                     periodo.valor(),
                     entrada.claveIdempotencia(),
                     momento);
+
+            impuestosDeLaComision.anotar(
+                    dsl,
+                    devengoId,
+                    concepto,
+                    cotizacion.montoComision(),
+                    cotizacion.montoTotal(),
+                    cotizacion.montoImpuesto(),
+                    momento,
+                    periodo.valor());
 
             Dinero totalDevengado = cotizacion.montoTotal();
             Dinero impuestoDevengado = cotizacion.montoImpuesto();

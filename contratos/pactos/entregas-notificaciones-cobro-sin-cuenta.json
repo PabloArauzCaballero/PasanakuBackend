@@ -1,0 +1,42 @@
+{
+ "productor": "entregas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "Condicion 170: a quien le toca cobrar le falta una cuenta con la que hacerlo. Depende SOLO de sus cuentas: si ademas hay otra razon para la espera, el evento no lo dice ni cambia. Sin importe ni datos de la cuenta. Productor: AvisarCobroSinCuenta.",
+ "topico": "aportaya.entregas.cobro_sin_cuenta",
+ "tipo": "entregas.cobro_sin_cuenta",
+ "agregado": "periodo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "periodoId": "uuid (clave del mensaje)",
+  "grupoId": "uuid",
+  "usuarioId": "uuid de quien cobra ese periodo",
+  "momento": "ANTES (unos dias antes de que se pueda completar el pozo) | RETENIDO (el pozo ya espera) | RECORDATORIO (el ultimo)",
+  "causa": "FALTA (no cargo ninguna, o se la rechazaron) | SIN_VERIFICAR (cargada, falta verificarla) | EN_ESPERA (verificada, en la espera de seguridad)",
+  "saleDesde": "ISO-8601 con zona, UTC: desde cuando se puede usar la cuenta; vacio si la causa no es EN_ESPERA"
+ },
+ "consumidorExige": [
+  "periodoId",
+  "usuarioId",
+  "momento",
+  "causa",
+  "saleDesde (con EN_ESPERA)"
+ ],
+ "ejemplo": {
+  "periodoId": "ea000000-0000-4000-8000-000000000111",
+  "grupoId": "ea000000-0000-4000-8000-000000000112",
+  "usuarioId": "ea000000-0000-4000-8000-000000000113",
+  "momento": "RETENIDO",
+  "causa": "EN_ESPERA",
+  "saleDesde": "2026-12-28T13:20:05Z"
+ },
+ "garantias": [
+  "uno por periodo y momento",
+  "RECORDATORIO sale una vez y solo con causa FALTA; despues no se insiste",
+  "no sale si en el momento de publicarlo hay una cuenta apta o el pago ya se pidio"
+ ]
+}

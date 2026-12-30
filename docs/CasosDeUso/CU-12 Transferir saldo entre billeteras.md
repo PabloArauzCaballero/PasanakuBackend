@@ -22,7 +22,7 @@ normas: [UIF art. 53 inc. g, límites BCB]
 
 ## Precondiciones
 
-1. Ambas [[cuenta_billetera]] existen, están `ACTIVA` y comparten `moneda`.
+1. Ambas [[cuenta_billetera]] existen, están `ACTIVA` y comparten `moneda`; el ordenante tiene salidas habilitadas ([[salidas_de_persona]]).
 2. `politica_billetera.permite_transferencia_p2p = true` para el ordenante.
 3. Saldo disponible suficiente; sin bloqueos que afecten el importe.
 
@@ -126,8 +126,8 @@ export const ErroresCU12 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `SALDO_INSUFICIENTE` | No alcanza el disponible (R-BIL-02) |
-| `DESTINO_INEXISTENTE` | El alias no existe |
-| `CUENTA_DESTINO_NO_OPERATIVA` | Está cerrada o congelada |
+| `DESTINO_INEXISTENTE` | El alias o el grupo no existe |
+| `CUENTA_DESTINO_NO_OPERATIVA` | Una de las dos cuentas no opera, o de la del ordenante no sale dinero por ahora. No dice la causa |
 | `LIMITE_EXCEDIDO` | Supera el techo de transferencia del nivel |
 | `P2P_NO_HABILITADO` | La política de la cuenta no permite transferencias |
 | `CLAVE_DE_OTRO_RESCATE` | La clave, o el rescate, ya identifica otro importe o destino |
@@ -300,6 +300,10 @@ Dada una transferencia recién hecha
 Cuando se manda otra igual con otra clave
 Entonces AP-CU12-25 con cuál es, y no se mueve nada ni se gasta el código
 Y si la persona dice que es otra, sale con esa misma clave y el mismo código
+
+Dado dos transferencias entre personas y el reverso de una
+Cuando se calcula lo transferido del día
+Entonces suma solo la que sigue en pie, leída del mayor
 ```
 
 ## Ver también

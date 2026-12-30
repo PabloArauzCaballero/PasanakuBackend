@@ -6,7 +6,7 @@ import bo.aportaya.auditoria.aplicacion.CU240ArmarTablero;
 import bo.aportaya.auditoria.aplicacion.CU240ArmarTablero.Lector;
 import bo.aportaya.auditoria.aplicacion.CU241CompartirTablero;
 import bo.aportaya.auditoria.dominio.AreaDeTablero;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.Tablero.Armado;
 import bo.aportaya.auditoria.dominio.Tablero.Tarjeta;
 import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
@@ -54,8 +54,8 @@ abstract class BaseDeTableros extends BaseDeAuditoria {
         return new Lector(
                 ContextoSesion.de(
                         persona, "TESORERIA", new Traza(UUID.randomUUID().toString())),
-                FamiliasVisibles.para("TESORERIA", suyos),
-                AreaDeTablero.de(suyos));
+                AreasVisibles.para("TESORERIA", suyos, Set.of()),
+                AreaDeTablero.de("TESORERIA", suyos, Set.of()));
     }
 
     protected static Lector financiera() {

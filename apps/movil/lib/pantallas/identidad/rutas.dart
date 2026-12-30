@@ -1,6 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/acceso_a_rutas.dart' show rutaDeFrenarRecuperacion;
 import 'pantalla_baja.dart';
+import 'pantalla_frenar_recuperacion.dart';
+import 'pantalla_mis_datos.dart';
+import 'pantalla_pedir_derecho.dart';
 import 'pantalla_contrasena.dart';
 import 'pantalla_completar_kyc_de_sesion.dart';
 import 'pantalla_dispositivos.dart';
@@ -76,6 +80,21 @@ final List<RouteBase> rutasIdentidad = [
     path: '/identidad/avisos',
     name: 'identidad.avisos',
     builder: (context, state) => const PantallaPermisoDeAvisos(),
+  ),
+  GoRoute(
+    path: rutaDeFrenarRecuperacion,
+    name: 'identidad.recuperacion',
+    builder: (context, state) => const PantallaDeFrenarRecuperacion(),
+  ),
+  GoRoute(
+    path: '/identidad/mis-datos',
+    name: 'identidad.mis-datos',
+    builder: (context, state) => const PantallaDeMisDatos(),
+  ),
+  GoRoute(
+    path: '/identidad/mis-datos/pedir',
+    name: 'identidad.mis-datos.pedir',
+    builder: (context, state) => const PantallaDePedirDerecho(),
   ),
   GoRoute(
     path: '/identidad/baja',

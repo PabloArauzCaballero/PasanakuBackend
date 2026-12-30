@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import java.util.UUID;
 import org.springframework.context.annotation.Primary;
@@ -40,8 +41,20 @@ public class DesafioPorTipo implements DesafioDeFactor {
     }
 
     @Override
-    public Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
-        return porCanal.emitirPorCorreo(usuarioId, destino, deDinero);
+    public Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return TOTP.equals(tipoDeFactor)
+                ? DesafioDeFactor.super.emitirParaIngresar(usuarioId, tipoDeFactor, destino, ip)
+                : porCanal.emitirParaIngresar(usuarioId, tipoDeFactor, destino, ip);
+    }
+
+    @Override
+    public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return TOTP.equals(tipoDeFactor) ? UUID.randomUUID() : porCanal.emitir(usuarioId, tipoDeFactor, destino, ip);
+    }
+
+    @Override
+    public Emision emitirPorCorreo(UUID usuarioId, String destino, OperacionAConfirmar operacion, boolean deDinero) {
+        return porCanal.emitirPorCorreo(usuarioId, destino, operacion, deDinero);
     }
 
     @Override
@@ -55,5 +68,15 @@ public class DesafioPorTipo implements DesafioDeFactor {
             return totp.validar(usuarioId, valorPresentado);
         }
         return porCanal.validar(usuarioId, tipoDeFactor, valorPresentado);
+    }
+
+    @Override
+    public boolean validarPara(
+            OperacionAConfirmar operacion, UUID usuarioId, String tipoDeFactor, String valorPresentado) {
+        // El TOTP no sale por ningun canal: lo ata a la operacion el desafio que lo pide.
+        if (TOTP.equals(tipoDeFactor)) {
+            return totp.validar(usuarioId, valorPresentado);
+        }
+        return porCanal.validarPara(operacion, usuarioId, tipoDeFactor, valorPresentado);
     }
 }

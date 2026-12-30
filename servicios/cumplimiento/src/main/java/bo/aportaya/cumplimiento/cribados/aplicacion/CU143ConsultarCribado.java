@@ -33,13 +33,27 @@ public class CU143ConsultarCribado {
         this.reloj = reloj;
     }
 
+    /**
+     * {@code soloNegocios}: quien no es de Cumplimiento ve los de socios y nada mas. Quien esta en el cribado no lo ve: para esa
+     * persona no existe, porque decirle que no puede ya le avisa.
+     */
     @Transactional
-    public Optional<FichaDeCribado> ejecutar(UUID cribadoId, ContextoSesion ctx) {
+    public Optional<FichaDeCribado> ejecutar(UUID cribadoId, boolean soloNegocios, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            Optional<FichaDeCribado> ficha = cribados.porId(dsl, cribadoId);
+            Optional<FichaDeCribado> ficha =
+                    cribados.porId(dsl, cribadoId).filter(f -> !soloNegocios || "PERSONA_JURIDICA".equals(f.tipo()));
             ficha.ifPresent(
                     f -> bitacora.lectura(dsl, cribadoId, ctx, reloj.ahora().atOffset(ZoneOffset.UTC)));
             return ficha;
         });
+    }
+
+    /**
+     * Si una contraparte esta frenada ahora, sin decir por que ni por cual. Lo pregunta otro servicio antes de mover plata: se lee
+     * siempre de la base y no se guarda la respuesta.
+     */
+    @Transactional(readOnly = true)
+    public boolean frenada(UUID referenciaId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> cribados.frenada(dsl, referenciaId));
     }
 }

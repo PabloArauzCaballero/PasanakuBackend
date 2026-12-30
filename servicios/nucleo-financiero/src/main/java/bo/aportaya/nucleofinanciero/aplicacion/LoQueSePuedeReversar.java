@@ -35,6 +35,11 @@ final class LoQueSePuedeReversar {
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
         }
+        // Lo que entro a la persona por el reverso de una cuota por QR: deshacerlo dejaria plata sin dueño en la
+        // custodia.
+        if (devoluciones.tieneClaveQueEmpieza(dsl, original.id(), DevolucionDeCuotaPorQr.CLAVE)) {
+            throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa plata viene de un reverso y no se deshace.");
+        }
         ReversoDeUnReverso.exigirQueNoLoSea(dsl, reversos, original);
         return original;
     }

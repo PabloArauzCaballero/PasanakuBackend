@@ -87,6 +87,60 @@ class AlarmasDetectoresContratoTest {
     }
 
     @Test
+    @DisplayName("reserva: las alarmas del cribado de personas solo cuentan y no salen de Cumplimiento")
+    void lasDelCribadoNoIdentifican() {
+        for (String id : List.of("ALR-40", "ALR-42")) {
+            var regla = ReglasDeAlarma.todas().stream()
+                    .filter(r -> id.equals(r.get("id")))
+                    .findFirst()
+                    .orElseThrow();
+            String evidencia = String.valueOf(regla.get("evidencia"));
+            assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "r.formulario");
+            assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
+                    .as("cada fila es un motivo y un conteo")
+                    .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+            assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                    .as(id + " no sale de Cumplimiento")
+                    .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+        }
+    }
+
+    @Test
+    @DisplayName("reserva: la alarma del recorrido a medias solo cuenta y no sale de Cumplimiento ni de la plataforma")
+    void elRecorridoAMediasNoIdentifica() {
+        var regla = ReglasDeAlarma.todas().stream()
+                .filter(r -> "ALR-08".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        String evidencia = String.valueOf(regla.get("evidencia"));
+        assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(");
+        assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
+                .as("cada fila es un motivo y un conteo")
+                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+        assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
+                .doesNotContain("uif", "umbral", "sospech", "lista", "cribado");
+    }
+
+    @Test
+    @DisplayName("reserva: la alarma de un negocio frenado no dice de quien ni por que; solo cuenta")
+    void laDelNegocioFrenadoNoIdentifica() {
+        var regla = ReglasDeAlarma.todas().stream()
+                .filter(r -> "ALR-50".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        assertThat(String.valueOf(regla.get("evidencia")).strip())
+                .isEqualTo("SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()");
+        assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                .as("no sale de Cumplimiento")
+                .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+        for (String clave : List.of("nombre", "aviso", "al_resolver", "enlace", "evento_notificable", "runbook")) {
+            assertThat(String.valueOf(regla.get(clave)).toLowerCase(java.util.Locale.ROOT))
+                    .as(clave)
+                    .doesNotContain("coincidencia", "lista", "cribado", "uif", "sospech");
+        }
+    }
+
+    @Test
     @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
     @SuppressWarnings("unchecked")
     void colaDeLosQuinceServicios() throws IOException {

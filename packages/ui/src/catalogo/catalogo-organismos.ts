@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { BandaDeProposito } from '../banda-de-proposito/banda-de-proposito'
+import { BloquesDePaginaVista } from '../bloques-de-pagina/bloques-de-pagina'
 import { Boton } from '../boton/boton'
 import { Dialogo } from '../dialogo/dialogo'
 import { ErrorDeEnvio } from '../error-de-envio/error-de-envio'
@@ -22,10 +23,11 @@ import { FACTORES, FILAS_DE_TABLA, FilaDeTabla, HOY, MOVIMIENTOS, PASOS_DE_SORTE
 @Component({
   selector: 'ap-catalogo-organismos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BandaDeProposito, Boton, Dialogo, ErrorDeEnvio, FocoDeTutorial, GloboDeTutorial, ListaDeMovimientos, ListaDeRequisitos, PanelDeFactores, PosicionesDeSaldo, SeccionDeExpediente, TablaDeDatos, TarjetaDeOferta, TarjetaDeSolicitud, Vale, VerificadorDeSorteo, SeccionDeCatalogo],
+  imports: [BandaDeProposito, BloquesDePaginaVista, Boton, Dialogo, ErrorDeEnvio, FocoDeTutorial, GloboDeTutorial, ListaDeMovimientos, ListaDeRequisitos, PanelDeFactores, PosicionesDeSaldo, SeccionDeExpediente, TablaDeDatos, TarjetaDeOferta, TarjetaDeSolicitud, Vale, VerificadorDeSorteo, SeccionDeCatalogo],
   template: `
     <ap-seccion-de-catalogo nombre="Organismos" ancla="organismos">
       <ap-banda-de-proposito texto="Acá se ve la plata de una persona y se decide si un movimiento raro se congela o se deja pasar." style="width: 100%" />
+      <ap-bloques-de-pagina-vista [bloques]="bloques" style="width: 100%; max-width: calc(var(--s7) * 8)" />
       <ap-tabla-de-datos titulo="Grupos" [columnas]="columnas" [filas]="filas" [seleccionable]="true" [elegidas]="['g2']" style="width: 100%; max-width: calc(var(--s7) * 12)" />
       <ap-lista-de-movimientos [movimientos]="movimientos" moneda="BOB" [hoyIso]="hoy" style="width: 100%; max-width: calc(var(--s7) * 9)" />
       <ap-seccion-de-expediente titulo="Verificación de identidad" actor="Ana Flores (cumplimiento)" [actualizadoIso]="hoy" [datos]="[{ nombre: 'Documento', valor: '1234567 LP' }, { nombre: 'Vence', valor: '2030-01-01T00:00:00Z', esFecha: true }, { nombre: 'Resultado', valor: 'Coincide' }]" style="width: 100%; max-width: calc(var(--s7) * 10)" />
@@ -72,6 +74,7 @@ export class CatalogoOrganismos {
   readonly errorDeEnvio = { mensaje: 'La respuesta tardó demasiado y no sabemos si la operación quedó registrada. Antes de repetirla, revisá su estado.', estado: 0, tiempoAgotado: true, trazaId: 'traza-demo-7f3a' }
   readonly posiciones: PosicionesParaVista = { moneda: 'BOB', gastable: '840.00', comprometidoEnPozos: '400.00', disponible: '1240.00', retenido: '60.00', totalDeLaCuenta: '1300.00', separado: true, advertencias: [] }
   readonly factores = FACTORES
+  readonly bloques = [{ tipo: 'TITULO', texto: 'Farmacia Sur' }, { tipo: 'TEXTO', texto: 'Atendemos de lunes a sábado.' }, { tipo: 'ENLACE', texto: 'Ver promociones' }]
   readonly pasos = PASOS_DE_SORTEO
   readonly filas = FILAS_DE_TABLA
   readonly columnas: Columna<FilaDeTabla>[] = [

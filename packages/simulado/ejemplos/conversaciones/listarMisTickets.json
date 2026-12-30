@@ -23,7 +23,8 @@
             "abiertoEn": "2026-01-15T10:30:00Z",
             "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
             "resueltoEn": "2026-01-15T10:30:00Z",
-            "cerradoEn": "2026-01-15T10:30:00Z"
+            "cerradoEn": "2026-01-15T10:30:00Z",
+            "sePuedeCalificar": false
           }
         ],
         "proximoCursor": "proximoCursor"
@@ -55,7 +56,8 @@
             "abiertoEn": "2026-01-15T10:30:00Z",
             "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
             "resueltoEn": "2026-01-15T10:30:00Z",
-            "cerradoEn": "2026-01-15T10:30:00Z"
+            "cerradoEn": "2026-01-15T10:30:00Z",
+            "sePuedeCalificar": false
           }
         ],
         "proximoCursor": "proximoCursor"

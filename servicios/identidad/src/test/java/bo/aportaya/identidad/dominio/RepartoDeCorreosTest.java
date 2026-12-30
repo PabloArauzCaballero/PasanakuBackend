@@ -65,7 +65,7 @@ class RepartoDeCorreosTest {
     void noArranca() {
         assertThatThrownBy(() -> PiezasDeOperador.reparto(60, 20, 40, 30, 0, 15, 20))
                 .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new RepartoDeCorreos(reparto.partes(), 20, 1, 101))
+        assertThatThrownBy(() -> new RepartoDeCorreos(reparto.partes(), 1, 101))
                 .isInstanceOf(IllegalStateException.class);
     }
 }

@@ -1,0 +1,7 @@
+yarn workspace @aportaya/backoffice typecheck   -> exit 0
+yarn workspace @aportaya/backoffice lint        -> exit 0
+yarn workspace @aportaya/backoffice test:front  -> 338 archivos, 2481 pruebas en verde
+yarn workspace @aportaya/backoffice test:a11y   -> 55 archivos, 122 pruebas en verde
+playwright tableros-{por-area,por-rol,propios,foco}.e2e.ts --workers=1 -> 31 passed (backend simulado)
+scripts/verificar_*.py (18) -> exit 0
+scripts/regenerar.sh -> "Todo al dia: no cambio ningun archivo generado."

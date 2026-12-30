@@ -37,7 +37,10 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class UsuariosInvitacionesKycWebTest {
 
     private static final UUID TOKEN_ID = UUID.fromString("eeeeeeee-0000-4000-8000-000000000001");
@@ -47,6 +50,9 @@ class UsuariosInvitacionesKycWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
 
     @MockitoBean
     private ConsumirInvitacion consumirInvitacion;

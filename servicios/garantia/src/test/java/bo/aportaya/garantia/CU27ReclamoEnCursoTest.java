@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
@@ -130,6 +131,11 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
         return ((ErrorDeNegocio) e).codigo().valor();
     }
 
+    private static void noSeSupo(Throwable e) {
+        assertThat(e).isInstanceOf(ServicioNoDisponible.class).hasMessageNotContaining("Hay un reclamo");
+        assertThat(((ServicioNoDisponible) e).codigo().valor()).isEqualTo("AP-CU27-09");
+    }
+
     @Test
     @DisplayName("rechaza: con un reclamo en revision la restriccion NO queda firme (AP-CU27-07) y no se escribe nada")
     void reclamoEnRevisionNoDejaFirmeLaRestriccion() {
@@ -149,7 +155,8 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rechaza: cumplimiento caido, 403 o respuesta ilegible frenan igual: no saber no es no haber")
+    @DisplayName(
+            "rechaza: cumplimiento caido, 403 o respuesta ilegible frenan igual (AP-CU27-09) sin afirmar que haya un reclamo: no saber no es no haber")
     void noSaberFrena() {
         Caso27 c = expediente();
         java.util.List<java.util.function.Supplier<DependidoDeEnsayo>> escenarios = java.util.List.of(
@@ -158,15 +165,13 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
                 () -> new DependidoDeEnsayo().responder(200, "no es json"));
         for (var escenario : escenarios) {
             try (var cumplimiento = escenario.get()) {
-                assertThatThrownBy(() -> restringir(guardia(cumplimiento), c))
-                        .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU27-07"));
+                assertThatThrownBy(() -> restringir(guardia(cumplimiento), c)).satisfies(e -> noSeSupo(e));
             }
         }
         try (var cumplimiento = contesta(c.usuario(), false)) {
             var guardia = guardia(cumplimiento);
             cumplimiento.caer();
-            assertThatThrownBy(() -> restringir(guardia, c))
-                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU27-07"));
+            assertThatThrownBy(() -> restringir(guardia, c)).satisfies(e -> noSeSupo(e));
         }
         assertThat(restriccionesDe(c.usuario())).isZero();
     }

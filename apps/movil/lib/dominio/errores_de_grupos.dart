@@ -7,6 +7,8 @@ const Map<String, String> erroresDeGrupos = {
   'AP-CU20-09':
       'Por ahora no se abren ni se inician más grupos. Si ya tenés uno armado, '
       'conserva su lugar. Probá más adelante.',
+  'AP-CU20-10':
+      'No pudimos comprobar tu verificación ahora. El grupo no se creó: probá de nuevo en un rato.',
   'AP-CU20-11':
       'El tope del recargo es mayor que cero y de hasta 100. Corregilo o dejalo vacío.',
 
@@ -15,6 +17,9 @@ const Map<String, String> erroresDeGrupos = {
       'No encontramos ese grupo entre los tuyos. Volvé a la lista de tus grupos y entrá de nuevo.',
   'AP-CU63-02':
       'Ya hay una votación abierta sobre esto. Esperá a que termine para pedir otra.',
+  'AP-CU63-03': 'Ya votaste en esta votación. El voto no se cambia.',
+  'AP-CU63-04':
+      'La votación ya terminó, así que tu voto no se guardó. Volvé a entrar para ver cómo quedó.',
   'AP-CU63-06':
       'Para pedir la votación hay que elegir el cupo y a una persona del grupo. Elegilos y probá de nuevo.',
   'AP-CU63-09':
@@ -54,6 +59,8 @@ const Map<String, String> erroresDeGrupos = {
       'Participás en este grupo, así que esa solicitud la tiene que resolver otra persona.',
 
   // CU-69 · invitar, entrar y ver el grupo.
+  'AP-CU68-21':
+      'No pudimos comprobar si podés entrar ahora. No es un rechazo: probá de nuevo en un rato.',
   'AP-CU69-06':
       'Esta invitación ya se envió con otros datos. Volvé atrás y empezá una nueva.',
   'AP-CU69-12':

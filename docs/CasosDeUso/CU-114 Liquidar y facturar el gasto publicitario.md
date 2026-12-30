@@ -63,6 +63,39 @@ normas: [SIN facturación en línea, Ley 393]
 | 1b | Hay consumo en una moneda distinta a la de la cuenta | `CONSUMO_EN_OTRA_MONEDA`: no se convierte ni se suma; se corrige antes de facturar |
 | — | Se detecta un cobro duplicado del proveedor de pago | Se trata igual que cualquier otro pago duplicado: se concilia y se revierte el excedente, no se acredita dos veces |
 
+## Corregir una factura no cobrada
+
+La factura es append-only. Se corrige con una nota de crédito por su total (`R-PUB-53`), entre dos personas con el permiso
+de liquidar:
+
+1. Una la pide con un motivo (`POST /publicidad/facturas/{facturaId}/correcciones`): queda `PENDIENTE` y nada cambia.
+2. Otra la aprueba o la rechaza (`POST /publicidad/correcciones-de-factura/{notaId}/resolucion`).
+3. Aprobada, se publica `publicidad.factura_publicidad_corregida` para que `erp` baje la cuenta por cobrar.
+4. Cuando `erp` confirma que la nota entró (`erp.nota_de_publicidad_emitida`), la factura deja de contar como cobrada y el
+   consumo que sí correspondía entra en la factura siguiente. Si la nota no entra (por ejemplo, ya estaba cobrada), no se
+   vuelve a facturar nada y lo resuelve Contabilidad.
+
+| Si | Entonces |
+|---|---|
+| La factura no existe | `AP-CU114-12` |
+| Ya tiene un cobro en `erp` | `AP-CU114-13`: lo resuelve Contabilidad |
+| Ya tiene una nota pendiente o aprobada | `AP-CU114-14` |
+| Quien la pidió intenta resolverla | `AP-CU114-15` |
+| No hay una nota pendiente con ese identificador | `AP-CU114-16` |
+| Tiene comprobante fiscal y todavía no se puede emitir su nota | `AP-CU114-19`: lo resuelve Contabilidad |
+
+Publicidad sabe de los cobros por `erp.cuenta_de_publicidad_abierta` y `erp.cobro_registrado`. Un cobro que todavía no
+llegó no frena la aprobación, pero `erp` rechaza la nota y el consumo no se vuelve a facturar.
+
+Anulado en `erp` el último cobro, `erp.cuenta_de_publicidad_sin_cobros` lo avisa y la factura vuelve a poder corregirse.
+Una nota que llega sobre una cuenta ya anulada queda atendida, sin efecto.
+
+Si `erp` no avisó la cuenta por cobrar de la factura, no se sabe si se cobró y la corrección se rechaza
+(AP-CU114-17). Las facturas cuya cuenta se abrió antes de este cambio quedan así y las resuelve Contabilidad.
+
+**Aprobar nace apagado** (`PUBLICIDAD_APROBAR_CORRECCIONES=false`, AP-CU114-18). Se enciende cuando estén desplegados el
+`erp` que consume la corrección y confirma la nota, y este `publicidad`. Pedir y rechazar funcionan igual.
+
 ## Control diario
 
 Cada madrugada un proceso compara, sin corregir nada: consumo contra facturado más pendiente por cuenta y mes, y el
@@ -145,7 +178,7 @@ export const ErroresCU114 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42` · `R-PUB-50` · `R-PUB-51` · `R-PUB-52`
+`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42` · `R-PUB-50` · `R-PUB-51` · `R-PUB-52` · `R-PUB-53`
 
 ## Evidencia que deja
 
@@ -181,6 +214,42 @@ Entonces la factura nueva lo cobra en una línea con su mes y la anterior queda 
 Dada una factura_publicidad sin líneas y más consumo que su total
 Cuando se consultan las liquidaciones pendientes
 Entonces aparece ese mes con la diferencia y la factura siguiente la cobra
+
+Dada una factura sin cobros con una corrección pedida
+Cuando la aprueba otra persona y erp confirma la nota
+Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente
+
+Dada una factura con una corrección pendiente
+Cuando se pide otra o se resuelve dos veces
+Entonces se rechaza, y solo tras un rechazo se puede pedir de nuevo
+
+Dada una corrección pedida
+Cuando quien la pidió intenta aprobarla
+Entonces la aplicación y la base la rechazan
+
+Dada una factura con un cobro registrado
+Cuando se pide o se aprueba su corrección
+Entonces se rechaza porque ya tiene cobros
+
+Dado un aviso de erp de que la cuenta de una factura dejó de cobrar
+Cuando llega por Kafka, repetido
+Entonces la factura queda confirmada una sola vez
+
+Dada una factura con comprobante fiscal
+Cuando se pide corregirla
+Entonces se rechaza y la resuelve Contabilidad
+
+Dada una factura cobrada
+Cuando erp avisa que se anuló el cobro
+Entonces se puede volver a pedir su corrección
+
+Dada una factura cobrada
+Cuando erp avisa por Kafka que se anuló el cobro
+Entonces queda sin cobros
+
+Dada una corrección aprobada que erp no confirma
+Cuando la mide un proceso recién arrancado
+Entonces informa la corrección sin confirmar
 ```
 
 ## Ver también

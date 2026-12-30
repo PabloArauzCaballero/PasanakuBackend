@@ -139,11 +139,29 @@ CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_secuencia
 CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_usuario_id
   ON cumplimiento.operacion_evaluada_uif (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_cotizacion_id
+  ON cumplimiento.operacion_evaluada_uif (cotizacion_id);
+
 CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_fecha_operacion
   ON cumplimiento.operacion_evaluada_uif (fecha_operacion);
 
 CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_estado
   ON cumplimiento.operacion_evaluada_uif (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_medicion_corregida_uif_cotizacion_anterior_id_transaccion_id
+  ON cumplimiento.medicion_corregida_uif (cotizacion_anterior_id, transaccion_id);
+
+CREATE INDEX IF NOT EXISTS ix_medicion_corregida_uif_usuario_id
+  ON cumplimiento.medicion_corregida_uif (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_medicion_corregida_uif_corregida_en
+  ON cumplimiento.medicion_corregida_uif (corregida_en);
+
+CREATE INDEX IF NOT EXISTS ix_formulario_medido_de_nuevo_uif_registro_operacion_id
+  ON cumplimiento.formulario_medido_de_nuevo_uif (registro_operacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_formulario_medido_de_nuevo_uif_medido_en
+  ON cumplimiento.formulario_medido_de_nuevo_uif (medido_en);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_catalogo_reporte_regulatorio_codigo
   ON cumplimiento.catalogo_reporte_regulatorio (codigo);
@@ -159,6 +177,12 @@ CREATE INDEX IF NOT EXISTS ix_reporte_regulatorio_estado
 
 CREATE INDEX IF NOT EXISTS ix_reporte_regulatorio_fecha_limite
   ON cumplimiento.reporte_regulatorio (fecha_limite);
+
+CREATE INDEX IF NOT EXISTS ix_registro_en_reporte_reporte_regulatorio_id
+  ON cumplimiento.registro_en_reporte (reporte_regulatorio_id);
+
+CREATE INDEX IF NOT EXISTS ix_registro_en_reporte_registro_operacion_id
+  ON cumplimiento.registro_en_reporte (registro_operacion_id);
 
 CREATE INDEX IF NOT EXISTS ix_envio_regulatorio_reporte_regulatorio_id
   ON cumplimiento.envio_regulatorio (reporte_regulatorio_id);
@@ -256,6 +280,12 @@ CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_conservar_hasta
 
 CREATE INDEX IF NOT EXISTS ix_instancia_reclamo_reclamo_id
   ON cumplimiento.instancia_reclamo (reclamo_id);
+
+CREATE INDEX IF NOT EXISTS ix_tarea_de_reclamo_reclamo_id
+  ON cumplimiento.tarea_de_reclamo (reclamo_id);
+
+CREATE INDEX IF NOT EXISTS ix_tarea_de_reclamo_vence_en
+  ON cumplimiento.tarea_de_reclamo (vence_en);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_riesgo_operativo_codigo
   ON cumplimiento.evento_riesgo_operativo (codigo);
@@ -418,6 +448,24 @@ CREATE INDEX IF NOT EXISTS ix_incidente_seguridad_plazo_reporte
 CREATE INDEX IF NOT EXISTS ix_incidente_seguridad_estado
   ON cumplimiento.incidente_seguridad (estado);
 
+CREATE INDEX IF NOT EXISTS ix_lista_afectados_incidente_incidente_seguridad_id
+  ON cumplimiento.lista_afectados_incidente (incidente_seguridad_id);
+
+CREATE INDEX IF NOT EXISTS ix_titular_afectado_lista_afectados_incidente_id
+  ON cumplimiento.titular_afectado (lista_afectados_incidente_id);
+
+CREATE INDEX IF NOT EXISTS ix_titular_afectado_incidente_seguridad_id
+  ON cumplimiento.titular_afectado (incidente_seguridad_id);
+
+CREATE INDEX IF NOT EXISTS ix_titular_afectado_usuario_id
+  ON cumplimiento.titular_afectado (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_estimacion_afectados_incidente_incidente_seguridad_id
+  ON cumplimiento.estimacion_afectados_incidente (incidente_seguridad_id);
+
+CREATE INDEX IF NOT EXISTS ix_cierre_aviso_incidente_incidente_seguridad_id
+  ON cumplimiento.cierre_aviso_incidente (incidente_seguridad_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_continuidad_proceso_critico
   ON cumplimiento.plan_continuidad (proceso_critico);
 
@@ -503,3 +551,24 @@ CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_resultado
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cribado_contraparte_clave_idempotencia
   ON cumplimiento.cribado_contraparte (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_persona_por_cribar_usuario_id
+  ON cumplimiento.persona_por_cribar (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_persona_por_cribar_verificacion_id
+  ON cumplimiento.persona_por_cribar (verificacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_persona_por_cribar_cribada_en
+  ON cumplimiento.persona_por_cribar (cribada_en);
+
+CREATE INDEX IF NOT EXISTS ix_freno_de_salidas_usuario_id
+  ON cumplimiento.freno_de_salidas (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_freno_de_salidas_origen_id
+  ON cumplimiento.freno_de_salidas (origen_id);
+
+CREATE INDEX IF NOT EXISTS ix_freno_de_salidas_liberado_en
+  ON cumplimiento.freno_de_salidas (liberado_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recorrido_de_lista_versiones_listas
+  ON cumplimiento.recorrido_de_lista (versiones_listas);
