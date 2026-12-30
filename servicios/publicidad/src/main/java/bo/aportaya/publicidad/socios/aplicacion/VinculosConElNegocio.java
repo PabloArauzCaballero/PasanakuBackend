@@ -53,13 +53,18 @@ public class VinculosConElNegocio {
 
     private record Sabido(boolean vinculado, List<Dueno> duenos) {}
 
+    /** Si es parte, para quien decide sobre un negocio sin mover su plata: la declaracion (R-PUB-54) no se le pide. */
     public boolean vinculado(UUID socioId, UUID usuarioId, int meses, String ip, ContextoSesion ctx) {
-        return consultar(socioId, usuarioId, meses, ip, ctx).vinculado();
+        return anotada(socioId, usuarioId, new Respuesta(esParte(socioId, usuarioId, meses, ctx), false), ip, ctx)
+                .vinculado();
     }
 
-    /** La pregunta de quien va a firmar: suma, si esta encendido, la declaracion de quien no tiene documento. */
+    /** La pregunta de quien va a firmar plata: suma, si esta encendido, la declaracion de quien no tiene documento. */
     public Respuesta consultar(UUID socioId, UUID usuarioId, int meses, String ip, ContextoSesion ctx) {
-        Respuesta respuesta = paraFirmar(socioId, usuarioId, meses, ctx);
+        return anotada(socioId, usuarioId, paraFirmar(socioId, usuarioId, meses, ctx), ip, ctx);
+    }
+
+    private Respuesta anotada(UUID socioId, UUID usuarioId, Respuesta respuesta, String ip, ContextoSesion ctx) {
         var ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
         tx.comoSistema(ctx, dsl -> {
             partes.registrarConsulta(dsl, ctx.usuarioId(), usuarioId, socioId, respuesta.vinculado(), ip, ahora);

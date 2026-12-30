@@ -88,6 +88,7 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
 
     @Override
     @Permiso("TESORERIA_OPERAR")
+    @PermisoAlternativo("CUMPLIMIENTO_CASOS_DECIDIR") // tambien firma quien aprueba el permiso de una devolucion
     public ResponseEntity<DeclaracionSinVinculo> declararSinVinculo(
             UUID socioId, UUID idempotencyKey, EntradaDeclaracionSinVinculo e) {
         Traza.marcarCasoDeUso("CU-145", "declaracion");

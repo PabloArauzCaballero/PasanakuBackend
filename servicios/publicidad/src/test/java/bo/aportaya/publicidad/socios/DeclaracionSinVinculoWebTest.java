@@ -48,6 +48,9 @@ class DeclaracionSinVinculoWebTest {
         mvc.perform(con("{\"declaroNoTenerRelacion\":true}").with(Sesiones.como("BACKOFFICE", "TESORERIA_OPERAR")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.venceEn").exists());
+        mvc.perform(con("{\"declaroNoTenerRelacion\":true}")
+                        .with(Sesiones.como("BACKOFFICE", "CUMPLIMIENTO_CASOS_DECIDIR")))
+                .andExpect(status().isCreated());
     }
 
     @Test

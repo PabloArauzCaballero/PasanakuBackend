@@ -61,6 +61,11 @@ class CU145DeclaracionSinVinculoTest extends BaseDeSocios {
         assertThat(pregunta(socio, persona)).isEqualTo(PUEDE);
         assertThat(declarar(Reloj.delSistema()).declarar(socio, true, suya)).isEqualTo(vence);
 
+        UUID decide = usuario();
+        assertThat(conRegla(true).vinculado(socio, decide, 12, "10.0.0.7", sesionDe(consulta)))
+                .as("quien decide un caso no firma plata: no se le pide declarar")
+                .isFalse();
+
         UUID conDocumento = usuario();
         documentosEnKyc.documentos.put(conDocumento, "2000002");
         assertThat(pregunta(socio, conDocumento))

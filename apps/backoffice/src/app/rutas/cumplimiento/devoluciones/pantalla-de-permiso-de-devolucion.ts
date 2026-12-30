@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { firstValueFrom } from 'rxjs'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
+import { crearDeclaracion } from '../../operacion/retiros/dominio/cu149-liberar-retiros'
 import { accionesDePermiso } from './dominio/permiso-de-devolucion'
 import { textosPermiso } from './textos'
 
@@ -20,6 +22,7 @@ const T = textosPermiso
       <ap-cabecera-de-pagina eyebrow="Cumplimiento" [titulo]="t.titulo" [descripcion]="t.proposito" />
       @if (hecho()) { <ap-alerta tono="ok" role="status">{{ hecho() }}</ap-alerta> }
       @if (error()) { <ap-alerta tono="error" role="alert">{{ error() }}</ap-alerta> }
+      @if (faltaDeclarar()) { <ap-boton variante="fantasma" [cargando]="enviando()" (pulsado)="declarar()">{{ t.declarar }}</ap-boton> }
       <form (submit)="$event.preventDefault()">
         <label for="solicitud">{{ t.solicitud }}</label>
         <input id="solicitud" autocomplete="off" [value]="solicitud()" [attr.aria-invalid]="solicitudMal() || null" aria-describedby="ayuda-solicitud" (input)="solicitud.set($any($event.target).value.trim())" />
@@ -51,6 +54,9 @@ export class PantallaDePermisoDeDevolucion {
   protected readonly enviando = signal(false)
   protected readonly hecho = signal('')
   protected readonly error = signal('')
+  /** El negocio por el que falta declarar que no se tiene relación (AP-CU11-29); vacío si no falta. */
+  protected readonly faltaDeclarar = signal('')
+  private readonly enviarDeclaracion = crearDeclaracion()
   private readonly intento = signal<'pedir' | 'aprobar' | null>(null)
   protected readonly solicitudMal = computed(() => this.intento() !== null && !UUID.test(this.solicitud()))
   protected readonly motivoMal = computed(() => this.intento() === 'pedir' && this.motivo().trim().length < 20)
@@ -69,15 +75,33 @@ export class PantallaDePermisoDeDevolucion {
     return this.enviar(true, () => this.acciones.aprobar(this.solicitud()))
   }
 
+  protected async declarar(): Promise<void> {
+    if (this.enviando()) return
+    this.enviando.set(true)
+    this.error.set('')
+    try {
+      await firstValueFrom(this.enviarDeclaracion(this.faltaDeclarar()))
+      this.faltaDeclarar.set('')
+      this.hecho.set(T.declarado)
+    } catch {
+      this.error.set(T.errores['generico']!)
+    } finally {
+      this.enviando.set(false)
+    }
+  }
+
   private async enviar(completo: boolean, accion: () => Promise<{ estado: keyof typeof T.hecho }>): Promise<void> {
     if (this.enviando() || this.solicitudMal() || !completo) return
     this.enviando.set(true)
     this.hecho.set('')
     this.error.set('')
+    this.faltaDeclarar.set('')
     try {
       this.hecho.set(T.hecho[(await accion()).estado])
     } catch (e) {
-      this.error.set(T.errores[(e as ErrorTraducido).codigo ?? ''] ?? T.errores['generico']!)
+      const rechazo = e as ErrorTraducido
+      if (rechazo.codigo === 'AP-CU11-29') this.faltaDeclarar.set(rechazo.socioId ?? '')
+      this.error.set(T.errores[rechazo.codigo ?? ''] ?? T.errores['generico']!)
     } finally {
       this.enviando.set(false)
     }

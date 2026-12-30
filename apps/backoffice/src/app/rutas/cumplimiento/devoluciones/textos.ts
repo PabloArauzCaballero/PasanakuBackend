@@ -14,7 +14,10 @@ export const textosPermiso = {
     APROBADO: 'Quedó aprobado. La devolución se puede autorizar una vez.',
     USADO: 'Ese permiso ya se usó: la devolución salió.',
   },
+  declarar: 'Declarar que no tengo relación',
+  declarado: 'Quedó declarado por un año. Repetí la firma.',
   errores: {
+    'AP-CU11-29': 'Antes de firmar por ese negocio tenés que declarar que no tenés relación con él, o cargar tu documento de identidad.',
     'AP-CU14-16': 'No se puede: la función está apagada, la devolución no está esperando o no necesita permiso, o falta que otra persona lo pida.',
     'AP-CU14-17': 'No podés firmar este permiso: ya firmaste la otra parte o tenés relación con el negocio.',
     'AP-CU11-26': 'No pudimos comprobar quién puede firmar. No se firmó nada: probá de nuevo en un momento.',

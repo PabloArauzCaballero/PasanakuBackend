@@ -3427,7 +3427,7 @@ paths:
       description: >-
         Quien va a firmar por un negocio y no tiene un documento que se pueda comparar lo declara por si mismo. Vale un año o
         hasta que cambie el representante legal; repetirlo con una vigente devuelve la misma. Quien figura como parte no puede
-        (409 AP-CU145-17). Exige TESORERIA_OPERAR.
+        (409 AP-CU145-17). Exige TESORERIA_OPERAR o CUMPLIMIENTO_CASOS_DECIDIR.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - $ref: '#/components/parameters/ClaveIdempotencia'

@@ -35,7 +35,8 @@ final class QuienTieneParte {
         if (vinculo == Vinculo.FALTA_DECLARACION) {
             throw new ErrorDeNegocio(
                     CodigoError.de(11, 29),
-                    "Antes de firmar por ese negocio hay que declarar que no tenes relacion con el, o cargar tu documento.");
+                    "Antes de firmar por ese negocio hay que declarar que no tenes relacion con el, o cargar tu documento.",
+                    Map.of("socioId", negocio.toString()));
         }
         return vinculo == Vinculo.PARTE;
     }

@@ -67,6 +67,18 @@ describe('PantallaDePermisoDeDevolucion', () => {
     expect(campo(f, 'motivo').value).toBe(MOTIVO)
   })
 
+  it('correcto: si falta la declaración, la ofrece y después se puede repetir la firma', async () => {
+    const f = await abrir()
+    boton(f, T.pedir).click()
+    await responder(f, http.expectOne(URL), { codigo: 'AP-CU11-29', mensaje: 'x', detalle: { socioId: ID } }, 422)
+    boton(f, T.declarar).click()
+    const p = http.expectOne(`${GW}/socios/${ID}/declaraciones-sin-vinculo`)
+    expect(p.request.body).toEqual({ declaroNoTenerRelacion: true })
+    await responder(f, p, { socioId: ID, venceEn: '2027-12-30T00:00:00Z' }, 201)
+    expect(texto(f)).toContain(T.declarado)
+    expect(boton(f, T.declarar)).toBeUndefined()
+  })
+
   it('límite: sin faltas de accesibilidad', async () => {
     expect((await axe(raiz(await abrir()))).violations).toEqual([])
   })
