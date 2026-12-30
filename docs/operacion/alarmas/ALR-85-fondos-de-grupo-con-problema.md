@@ -9,6 +9,10 @@ Escala a: `ADMIN_PLATAFORMA`. Solo puede dispararse con el modelo A encendido (`
 - `BAJO_EL_UMBRAL`: el fondo quedó por debajo del mínimo de solvencia.
 - `CIERRE_FRENADO`: el ciclo terminó y el fondo no se devolvió. Una tarea lo reintenta cada hora.
 
+- `PARTIDA_A_ACLARAR`: entró plata sin deuda que abonar o a un fondo ya cerrado. Está en la billetera del fondo
+  (`PARTIDA_EN_FONDO`) o en el pozo (`PARTIDA_EN_POZO`). Todavía no hay operación para resolverla: la alarma sigue hasta
+  que se decida a quién devolverla.
+
 ## Diagnóstico
 
 ```sql

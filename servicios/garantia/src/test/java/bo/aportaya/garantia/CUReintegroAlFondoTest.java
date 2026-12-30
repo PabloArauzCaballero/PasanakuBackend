@@ -66,7 +66,12 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
 
     private static Vuelta vuelta(Caso c, UUID referencia, String monto) {
         return new Vuelta(
-                UUID.randomUUID(), UUID.randomUUID(), c.obligacion(), referencia, Dinero.de(monto, Moneda.BOB));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                c.grupo(),
+                c.obligacion(),
+                referencia,
+                Dinero.de(monto, Moneda.BOB));
     }
 
     private Resultado reposicion(Vuelta v) {
@@ -234,5 +239,53 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
         assertThatThrownBy(() -> transaccion.execute(
                         t -> pedidor((u, i) -> Optional.empty()).pedir(periodo(grupo, "500.00"))))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    private String partidas(Caso c) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT COALESCE(string_agg(referencia_tipo || ' ' || monto, ', ' ORDER BY referencia_tipo, monto DESC), '')
+                          FROM garantia.movimiento_fondo
+                         WHERE fondo_id = ? AND (referencia_tipo LIKE 'PARTIDA%' OR referencia_tipo LIKE 'ANULA%')
+                        """,
+                        c.fondo())
+                .get(0, String.class);
+    }
+
+    @Test
+    @DisplayName("limite: el excedente queda a aclarar una vez, sin tocar el saldo, y su reversa lo anula")
+    void excedente() {
+        Caso c = cubierto();
+        UUID transaccionId = UUID.randomUUID();
+        Vuelta v = vuelta(c, transaccionId, "80.00");
+
+        assertThat(reposicion(v)).isEqualTo(Resultado.ABONADO);
+        assertThat(reposicion(vuelta(c, transaccionId, "80.00"))).isEqualTo(Resultado.DUPLICADO);
+        assertThat(debe(c)).isEqualByComparingTo("0.00");
+        assertThat(saldo(c)).isEqualByComparingTo("200.00");
+        assertThat(partidas(c)).isEqualTo("PARTIDA_EN_FONDO 30.00");
+
+        assertThat(reversar(transaccionId)).isEqualTo(Resultado.REVERTIDO);
+        assertThat(saldo(c)).isEqualByComparingTo("150.00");
+        assertThat(partidas(c)).isEqualTo("ANULA_EN_FONDO 30.00, PARTIDA_EN_FONDO 30.00");
+    }
+
+    @Test
+    @DisplayName("limite: un pago sin deuda queda entero a aclarar y un aporte tras el cierre tambien")
+    void sinDondeImputar() {
+        Caso c = cubierto();
+        reposicion(vuelta(c, UUID.randomUUID(), "50.00"));
+
+        assertThat(reposicion(vuelta(c, UUID.randomUUID(), "25.00"))).isEqualTo(Resultado.SIN_DEUDA);
+        dslFixtura.execute("UPDATE garantia.fondo_garantia SET estado = 'CERRADO' WHERE id = ?", c.fondo());
+        assertThat(anotar(c, UUID.randomUUID())).isEqualTo(AnotarElAporteAlFondo.Resultado.SIN_FONDO_ACTIVO);
+
+        assertThat(partidas(c)).isEqualTo("PARTIDA_EN_FONDO 25.00, PARTIDA_EN_FONDO 10.00");
+        // ALR-85: la persona que tiene que mirarlo se entera.
+        assertThat(contar(
+                        "SELECT count(*) FROM aportes.fn_ops_fondos_de_grupo_con_problema() WHERE motivo = ?",
+                        "PARTIDA_A_ACLARAR"))
+                .isEqualTo(1);
     }
 }

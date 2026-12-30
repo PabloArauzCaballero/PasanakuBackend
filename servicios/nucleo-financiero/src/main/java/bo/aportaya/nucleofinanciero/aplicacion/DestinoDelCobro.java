@@ -66,11 +66,12 @@ enum DestinoDelCobro {
 
     static final String REPOSICION_COBERTURA = "REPOSICION_COBERTURA";
 
-    static DestinoDelCobro de(Optional<String> tipoDeObligacion, Optional<Boolean> fondoNoAlcanzo) {
-        if (tipoDeObligacion.filter(REPOSICION_COBERTURA::equals).isPresent()) {
+    static DestinoDelCobro de(Optional<String> tipoDeObligacion, Optional<Boolean> fondoNoAlcanzo, boolean modeloA) {
+        // Con el modelo A apagado estos dos tipos se cobran como siempre: garantia no los anotaria.
+        if (modeloA && tipoDeObligacion.filter(REPOSICION_COBERTURA::equals).isPresent()) {
             return FONDO_REPOSICION;
         }
-        if (tipoDeObligacion.filter("APORTE_FONDO_GARANTIA"::equals).isPresent()) {
+        if (modeloA && tipoDeObligacion.filter("APORTE_FONDO_GARANTIA"::equals).isPresent()) {
             return FONDO_APORTE;
         }
         if (tipoDeObligacion.filter(RECARGO_MORA::equals).isEmpty()) {

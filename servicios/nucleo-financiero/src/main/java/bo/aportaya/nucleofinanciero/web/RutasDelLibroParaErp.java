@@ -3,9 +3,6 @@ package bo.aportaya.nucleofinanciero.web;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarBancoPropio;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldoDelFondo;
-import bo.aportaya.nucleofinanciero.web.generado.ContabilidadApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConteoDeHechos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaContableResumida;
@@ -16,12 +13,9 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechoDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosDelGrupo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosPorGrupo;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.MasaEnUnaMoneda;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.MovimientoDelBanco;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PrimerHechoDelGrupo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDeCuentaContable;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDelPozo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldosDelPeriodo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.TotalDelPeriodo;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -46,7 +40,7 @@ import org.springframework.http.ResponseEntity;
  *
  * <p>Por setter y con {@link ObjectProvider}: el constructor de {@link ContabilidadController} no cambia.
  */
-abstract class RutasDelLibroParaErp implements ContabilidadApi {
+abstract class RutasDelLibroParaErp extends RutasDelLibroParaGarantia {
 
     private static final String SERVICIO = "SERVICIO_ERP";
 
@@ -62,53 +56,6 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         this.sesionDelLibro = sesion;
         this.libro = libro;
         this.hechosDelGrupo = hechosDelGrupo;
-    }
-
-    private ObjectProvider<ConsultarMasaDelGrupo> masaDelGrupo;
-    private ObjectProvider<ConsultarSaldoDelFondo> saldoDelFondo;
-
-    @Autowired
-    void conLoDeGarantia(
-            ObjectProvider<ConsultarMasaDelGrupo> masaDelGrupo, ObjectProvider<ConsultarSaldoDelFondo> saldoDelFondo) {
-        this.masaDelGrupo = masaDelGrupo;
-        this.saldoDelFondo = saldoDelFondo;
-    }
-
-    /** CU-67 (dec8): garantia pide la masa del grupo sumada desde el mayor. Solo {@code SERVICIO_GARANTIA}. */
-    @Override
-    @Permiso("SERVICIO_GARANTIA")
-    public ResponseEntity<MasaDelGrupo> consultarMasaDelGrupo(UUID grupoId) {
-        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
-        var salida =
-                masaDelGrupo.getObject().de(grupoId, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
-        var respuesta = new MasaDelGrupo();
-        respuesta.setGrupoId(grupoId);
-        respuesta.setPorMoneda(salida.stream()
-                .map(m -> {
-                    var b = new MasaEnUnaMoneda();
-                    b.setMoneda(MasaEnUnaMoneda.MonedaEnum.fromValue(m.moneda()));
-                    b.setMasa(importe(m.masa()));
-                    return b;
-                })
-                .toList());
-        return ResponseEntity.ok(respuesta);
-    }
-
-    /** Modelo A: garantia pide el saldo del fondo de un grupo sumado desde el mayor. Solo {@code SERVICIO_GARANTIA}. */
-    @Override
-    @Permiso("SERVICIO_GARANTIA")
-    public ResponseEntity<SaldoDelPozo> consultarSaldoDelFondo(UUID grupoId, String moneda) {
-        Traza.marcarCasoDeUso("CU-31", grupoId.toString());
-        var saldo = saldoDelFondo
-                .getObject()
-                .de(
-                        grupoId,
-                        ConsultarSaldoDelFondo.pedida(moneda),
-                        IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
-        var respuesta = new SaldoDelPozo();
-        respuesta.setGrupoId(grupoId);
-        respuesta.setSaldo(dinero(saldo.monto(), saldo.moneda().name()));
-        return ResponseEntity.ok(respuesta);
     }
 
     /** CU-72: desde cuando hay hechos que sellar en el grupo. Solo {@code SERVICIO_TRANSPARENCIA}. */
@@ -169,8 +116,8 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
                     campos.put("asientoId", a.id().toString());
                     campos.put("estado", a.estado());
                     a.porMoneda().forEach(p -> {
-                        campos.put("debe." + p.moneda(), importe(p.debe()));
-                        campos.put("haber." + p.moneda(), importe(p.haber()));
+                        campos.put("debe." + p.moneda(), importeDelLibro(p.debe()));
+                        campos.put("haber." + p.moneda(), importeDelLibro(p.haber()));
                     });
                     var hecho = new HechoDelMayor();
                     hecho.setTipoEntidad(HechoDelMayor.TipoEntidadEnum.fromValue(a.origenTipo()));
@@ -181,10 +128,6 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
                 })
                 .toList());
         return ResponseEntity.ok(respuesta);
-    }
-
-    private static String importe(BigDecimal monto) {
-        return monto.setScale(2, RoundingMode.UNNECESSARY).toPlainString();
     }
 
     @Override

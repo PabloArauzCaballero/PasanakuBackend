@@ -89,10 +89,41 @@ class ModeloACompletoContratoTest {
 
     /** Un oyente, una tarea o el adaptador de un puerto no los nombra ninguna clase: los llama Spring. */
     private static boolean loLlamaElMarco(String codigo) {
-        return codigo.contains("@KafkaListener(")
-                || codigo.contains("@Scheduled(")
-                || codigo.contains("implements SaldoDelFondoEnElMayor")
-                || codigo.contains("implements CriterioDeResiduo");
+        String sin = sinComentarios(codigo);
+        // La anotacion de verdad, al principio de su linea: nombrarla en un texto no cuenta.
+        return Pattern.compile("(?m)^\\s*@(KafkaListener|Scheduled)\\(")
+                        .matcher(sin)
+                        .find()
+                || sin.contains("implements SaldoDelFondoEnElMayor")
+                || sin.contains("implements CriterioDeResiduo");
+    }
+
+    private static String sinComentarios(String codigo) {
+        return codigo.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
+    }
+
+    @Test
+    @DisplayName("una anotacion nombrada en un comentario no cuenta como llamado por Spring")
+    void comentarioNoCuenta() {
+        assertThat(loLlamaElMarco("// @Scheduled(cron)\n/* @KafkaListener( */\nclass X {}"))
+                .isFalse();
+        assertThat(loLlamaElMarco("class X {\n    @Scheduled(cron = \"x\")\n    void y() {}\n}"))
+                .isTrue();
+    }
+
+    @Test
+    @DisplayName("quien todavia llama al cierre viejo se nombra como motivo para no encender")
+    void cierreViejo() {
+        var llaman = new TreeSet<String>();
+        GARANTIA.forEach((archivo, codigo) -> {
+            String nombre = nombre(archivo);
+            if (!nombre.equals("CierreDelCicloDelFondo")
+                    && !nombre.equals("GuardiaDelModeloA")
+                    && menciona(codigo, "CierreDelCicloDelFondo")) {
+                llaman.add(nombre);
+            }
+        });
+        assertThat(GuardiaDelModeloA.LLAMAN_AL_CIERRE_VIEJO).containsExactlyElementsOf(llaman);
     }
 
     private static Map<Path, String> delModeloA() {
@@ -104,8 +135,9 @@ class ModeloACompletoContratoTest {
 
     /** Sin comentarios: que un javadoc lo nombre no es usarlo. */
     private static boolean menciona(String codigo, String nombre) {
-        String sinComentarios = codigo.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
-        return Pattern.compile("\\b" + nombre + "\\b").matcher(sinComentarios).find();
+        return Pattern.compile("\\b" + nombre + "\\b")
+                .matcher(sinComentarios(codigo))
+                .find();
     }
 
     private static String nombre(Path archivo) {

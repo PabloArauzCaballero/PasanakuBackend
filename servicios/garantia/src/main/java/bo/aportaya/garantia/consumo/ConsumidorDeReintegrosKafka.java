@@ -61,6 +61,7 @@ public class ConsumidorDeReintegrosKafka {
             return new Vuelta(
                     uuid(cabecera(registro, "event_id")),
                     uuid(cabecera(registro, "correlation_id")),
+                    uuid(cuerpo.path("grupoId").asText()),
                     uuid(cuerpo.path("obligacionId").asText()),
                     uuid(cuerpo.path(referencia).asText()),
                     Dinero.de(

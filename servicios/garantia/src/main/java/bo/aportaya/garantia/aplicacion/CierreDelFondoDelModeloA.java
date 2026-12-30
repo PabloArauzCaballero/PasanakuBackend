@@ -9,6 +9,7 @@ import bo.aportaya.garantia.infraestructura.CierreDelFondoRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.DevolucionSinSaldoRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
+import bo.aportaya.garantia.infraestructura.PartidasAAclarar;
 import bo.aportaya.garantia.infraestructura.RecargosDelFondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -87,7 +88,7 @@ public class CierreDelFondoDelModeloA {
         this.reloj = reloj;
     }
 
-    private record Previo(Moneda moneda, List<UUID> personas) {}
+    private record Previo(Moneda moneda, boolean terminado, List<UUID> personas) {}
 
     /** Lo llama quien sabe que el grupo termino ({@code grupos.ciclo_cerrado}): nadie mas. */
     public Salida cerrar(UUID grupoId, UUID correlationId) {
@@ -96,7 +97,7 @@ public class CierreDelFondoDelModeloA {
         if (previo == null) {
             return new Salida(Resultado.SIN_FONDO, null);
         }
-        if (previo.personas().isEmpty()) {
+        if (previo.terminado()) {
             return new Salida(Resultado.YA_CERRADO, null);
         }
         Dinero libro = mayor.saldoDelFondo(grupoId, previo.moneda())
@@ -127,16 +128,13 @@ public class CierreDelFondoDelModeloA {
             return null;
         }
         if (terminado(dsl, fondo)) {
-            return new Previo(fondo.moneda(), List.of());
+            return new Previo(fondo.moneda(), true, List.of());
         }
         var personas = new LinkedHashSet<UUID>();
         fondos.aportantes(dsl, fondo.id(), fondo.moneda()).forEach(a -> personas.add(a.participanteId()));
         personas.addAll(
                 cierres.deudaPorParticipante(dsl, grupoId, fondo.moneda()).keySet());
-        if (personas.isEmpty()) {
-            throw new ErrorDeNegocio(CodigoError.de(31, 1), "No hay aportantes a quienes devolver.");
-        }
-        return new Previo(fondo.moneda(), List.copyOf(personas));
+        return new Previo(fondo.moneda(), false, List.copyOf(personas));
     }
 
     private boolean terminado(DSLContext dsl, FondoRepositorio.Fondo fondo) {
@@ -185,9 +183,15 @@ public class CierreDelFondoDelModeloA {
                     c.nivel(),
                     c.ordenDeSorteo()));
         }
-        var cierre = RepartoDelCierreA5.calcular(personas, moneda);
+        // Un fondo sin aportes ni deudas cierra en cero.
+        var cero = Dinero.cero(moneda);
+        var cierre = personas.isEmpty()
+                ? new RepartoDelCierreA5.Cierre(cero, cero, cero, List.of())
+                : RepartoDelCierreA5.calcular(personas, moneda);
         Dinero devuelto = cierre.totalDevuelto();
-        if (!libro.equals(fondo.saldoDisponible()) || !devuelto.equals(fondo.saldoDisponible())) {
+        // Las partidas a aclarar estan en la billetera y en el libro, pero no son de ningun aportante.
+        Dinero apartado = new PartidasAAclarar().enElFondo(dsl, fondo);
+        if (!libro.equals(fondo.saldoDisponible().mas(apartado)) || !devuelto.equals(fondo.saldoDisponible())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(31, 6),
                     "El fondo no cuadra: libro " + libro + ", billetera " + fondo.saldoDisponible() + ", a devolver "

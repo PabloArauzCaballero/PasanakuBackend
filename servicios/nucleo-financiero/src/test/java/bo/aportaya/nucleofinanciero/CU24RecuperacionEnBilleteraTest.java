@@ -117,6 +117,12 @@ class CU24RecuperacionEnBilleteraTest extends BaseDeEntregas {
                 .isEqualByComparingTo("50.00")
                 .isEqualByComparingTo(segunElMayor(a.grupo()));
         assertThat(asientosDe(pago)).isEqualTo(1);
+        Asentado.exigir(
+                dsl,
+                dsl.fetchOne(
+                                "SELECT id FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = ?",
+                                "deuda-abonada:" + pago + ":" + deuda)
+                        .get(0, UUID.class));
     }
 
     @Test

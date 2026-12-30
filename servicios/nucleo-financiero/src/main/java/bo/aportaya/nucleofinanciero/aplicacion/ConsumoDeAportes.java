@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,6 +105,9 @@ public class ConsumoDeAportes {
         }
     }
 
+    @Value("${aportaya.modelo-a.habilitado:false}")
+    private boolean modeloA;
+
     private final Datos datos;
     private final DestinoRepositorio destinos;
     private final CuentaBilleteraRepositorio cuentas;
@@ -172,7 +176,7 @@ public class ConsumoDeAportes {
         String moneda = aporte.monto().moneda().name();
         Dinero monto = aporte.monto();
 
-        var hacia = DestinoDelCobro.de(aporte.tipo(), aporte.fondoNoAlcanzo());
+        var hacia = DestinoDelCobro.de(aporte.tipo(), aporte.fondoNoAlcanzo(), modeloA);
 
         // 1. El plan de cuentas EN ESA moneda (sin mapeo no se asienta ni se mueve nada: AP-CU24-02).
         boolean porQr = CANAL_QR.equals(aporte.canal());

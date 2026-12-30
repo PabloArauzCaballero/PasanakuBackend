@@ -3,6 +3,7 @@ package bo.aportaya.garantia.aplicacion;
 import bo.aportaya.garantia.infraestructura.AporteDelFondoRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaDeLaCuotaRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
+import bo.aportaya.garantia.infraestructura.PartidasAAclarar;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -33,7 +34,7 @@ public class AnotarElAporteAlFondo {
         ANOTADO,
         DUPLICADO,
         REVERSADO_ANTES,
-        /** Sin fondo vivo: la plata quedo en la billetera y la resuelve Tesoreria. */
+        /** El fondo ya cerro: la plata quedo en la billetera, anotada como partida a aclarar. */
         SIN_FONDO_ACTIVO
     }
 
@@ -80,6 +81,15 @@ public class AnotarElAporteAlFondo {
                             () -> new IllegalStateException("El grupo " + p.grupoId() + " todavia no tiene fondo."));
             var fondo = fondos.bloquear(dsl, del.id()).orElseThrow();
             if ("CERRADO".equals(fondo.estado())) {
+                // La plata ya esta en la billetera del fondo: queda a aclarar y la ve Tesoreria (ALR-85).
+                new PartidasAAclarar()
+                        .anotar(
+                                dsl,
+                                p.grupoId(),
+                                p.transaccionId(),
+                                p.monto(),
+                                true,
+                                reloj.ahora().atOffset(ZoneOffset.UTC));
                 return Resultado.SIN_FONDO_ACTIVO;
             }
             var movimiento = fondos.registrarMovimiento(

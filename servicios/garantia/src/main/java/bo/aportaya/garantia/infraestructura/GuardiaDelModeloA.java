@@ -38,6 +38,9 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
     static final List<String> PIEZAS_EN_OTROS_SERVICIOS =
             List.of("grupos no expone los destinatarios de los avisos del fondo");
 
+    /** Con el interruptor prendido, autorizar el reparto correria el cierre viejo, que reparte mal y no cuadra. */
+    static final List<String> LLAMAN_AL_CIERRE_VIEJO = List.of("FirmasDelReparto");
+
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {
         throw new IllegalStateException(
@@ -45,12 +48,18 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
                         + String.join(", ", PUERTOS_SIN_ADAPTADOR) + ". Reglas que nadie llama: "
                         + String.join(", ", REGLAS_QUE_NADIE_LLAMA) + ". Eventos sin oyente: "
                         + String.join(", ", EVENTOS_SIN_OYENTE) + ". En otros servicios: "
-                        + String.join(", ", PIEZAS_EN_OTROS_SERVICIOS) + ". Ponelo en false. Todo lo que falta: "
+                        + String.join(", ", PIEZAS_EN_OTROS_SERVICIOS) + ". Todavia llaman al cierre viejo: "
+                        + String.join(", ", LLAMAN_AL_CIERRE_VIEJO) + ". Ponelo en false. Todo lo que falta: "
                         + GUIA_PARA_ENCENDER);
     }
 
     static Stream<String> faltantes() {
-        return Stream.of(PUERTOS_SIN_ADAPTADOR, REGLAS_QUE_NADIE_LLAMA, EVENTOS_SIN_OYENTE, PIEZAS_EN_OTROS_SERVICIOS)
+        return Stream.of(
+                        PUERTOS_SIN_ADAPTADOR,
+                        REGLAS_QUE_NADIE_LLAMA,
+                        EVENTOS_SIN_OYENTE,
+                        PIEZAS_EN_OTROS_SERVICIOS,
+                        LLAMAN_AL_CIERRE_VIEJO)
                 .flatMap(List::stream);
     }
 }

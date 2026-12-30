@@ -1,0 +1,185 @@
+Salida literal de build/test-results (XML de JUnit), corrida del 30/12 en la Mac, PostgreSQL 16 real, datos sinteticos.
+Comandos (pesado-db.sh 1219): :servicios:garantia:test :servicios:garantia:integrationTest | :servicios:aportes:test y integrationTest |
+:servicios:notificaciones:test y integrationTest | :servicios:nucleo-financiero:test e integrationTest --tests ...
+
+=== H1.S1.M19
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUCoberturaYAnulacionTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:39.361Z">
+  <testcase name="la cuota que quedo sin saldo y cambio de expediente se cubre a nombre del expediente abierto" time="0.116"/>
+  <testcase name="repetition 1 of 10" time="0.106"/>
+  <testcase name="repetition 2 of 10" time="0.1"/>
+  <testcase name="repetition 3 of 10" time="0.103"/>
+  <testcase name="repetition 4 of 10" time="0.101"/>
+  <testcase name="repetition 5 of 10" time="0.101"/>
+  <testcase name="repetition 6 of 10" time="0.102"/>
+  <testcase name="repetition 7 of 10" time="0.103"/>
+  <testcase name="repetition 8 of 10" time="0.123"/>
+  <testcase name="repetition 9 of 10" time="0.112"/>
+  <testcase name="repetition 10 of 10" time="0.113"/>
+  <testcase name="un expediente terminado por descargo aceptado no se cubre" time="0.123"/>
+  <testcase name="un expediente anulado no se cubre: fondo, cobertura y deuda quedan como estaban" time="0.102"/>
+  <testcase name="si la anulacion llega primero, la cobertura espera su candado y despues no cubre" time="0.112"/>
+  <testcase name="si la cobertura llega primero, la anulacion espera su candado y se rechaza por dinero ya movido" time="0.102"/>
+
+=== H1.S3.M2
+servicios/garantia · test
+<testsuite name="bo.aportaya.garantia.infraestructura.CriterioDeResiduoPorIdentificadorTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:19:04.556Z">
+  <testcase name="correcto y limite: orden estable por identificador; sin participantes no hay orden que dar" time="0.001"/>
+
+=== H1.S3.M4
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUReintegroAlFondoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:47.673Z">
+  <testcase name="cuadre: el aporte al fondo se anota una vez a nombre de quien pago, y su reversa lo resta" time="0.089"/>
+  <testcase name="limite: un pago sin deuda queda entero a aclarar y un aporte tras el cierre tambien" time="0.098"/>
+  <testcase name="fuera de orden: la reversa que llega antes impide el abono" time="0.087"/>
+  <testcase name="limite y rechaza: pide el porcentaje del nivel; cero no pide; sin nivel no se calcula nada" time="0.143"/>
+  <testcase name="reintento: la reversa de la reposicion devuelve la deuda una sola vez" time="0.105"/>
+  <testcase name="cuadre: el sobrante abona y propone mover del pozo al fondo" time="0.092"/>
+  <testcase name="idempotencia: la reposicion abona la deuda una vez, repetida o republicada" time="0.091"/>
+  <testcase name="limite: el excedente queda a aclarar una vez, sin tocar el saldo, y su reversa lo anula" time="0.107"/>
+servicios/aportes · integrationTest
+<testsuite name="bo.aportaya.aportes.CU21CoberturaDelFondoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:46:15.650Z">
+  <testcase name="cuadre: la reposicion se paga con el periodo ya cerrado y avisa de que cuota era, una vez" time="0.187"/>
+  <testcase name="cuadre: con un pago parcial previo, cubre lo que falta y devuelve el resto al fondo" time="0.168"/>
+  <testcase name="cuadre: lo compensado al cierre del fondo ya no se le cobra a la persona, ni repetido" time="0.141"/>
+  <testcase name="evento duplicado: el mismo aviso, o republicado con otro id, cubre una sola vez" time="0.123"/>
+  <testcase name="cuadre: la cuota cubierta no admite otro pago y nace la reposicion por lo cubierto" time="0.117"/>
+  <testcase name="concurrencia: cubrir y pagar la misma cuota a la vez nunca la cobra dos veces" time="0.411"/>
+  <testcase name="evento duplicado: el aporte al fondo nace como concepto aparte una sola vez y avisa su cobro" time="0.138"/>
+
+=== H1.S3.M7
+servicios/aportes · integrationTest
+<testsuite name="bo.aportaya.aportes.CU21CoberturaDelFondoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:46:15.650Z">
+  <testcase name="cuadre: la reposicion se paga con el periodo ya cerrado y avisa de que cuota era, una vez" time="0.187"/>
+  <testcase name="cuadre: con un pago parcial previo, cubre lo que falta y devuelve el resto al fondo" time="0.168"/>
+  <testcase name="cuadre: lo compensado al cierre del fondo ya no se le cobra a la persona, ni repetido" time="0.141"/>
+  <testcase name="evento duplicado: el mismo aviso, o republicado con otro id, cubre una sola vez" time="0.123"/>
+  <testcase name="cuadre: la cuota cubierta no admite otro pago y nace la reposicion por lo cubierto" time="0.117"/>
+  <testcase name="concurrencia: cubrir y pagar la misma cuota a la vez nunca la cobra dos veces" time="0.411"/>
+  <testcase name="evento duplicado: el aporte al fondo nace como concepto aparte una sola vez y avisa su cobro" time="0.138"/>
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUReintegroAlFondoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:47.673Z">
+  <testcase name="cuadre: el aporte al fondo se anota una vez a nombre de quien pago, y su reversa lo resta" time="0.089"/>
+  <testcase name="limite: un pago sin deuda queda entero a aclarar y un aporte tras el cierre tambien" time="0.098"/>
+  <testcase name="fuera de orden: la reversa que llega antes impide el abono" time="0.087"/>
+  <testcase name="limite y rechaza: pide el porcentaje del nivel; cero no pide; sin nivel no se calcula nada" time="0.143"/>
+  <testcase name="reintento: la reversa de la reposicion devuelve la deuda una sola vez" time="0.105"/>
+  <testcase name="cuadre: el sobrante abona y propone mover del pozo al fondo" time="0.092"/>
+  <testcase name="idempotencia: la reposicion abona la deuda una vez, repetida o republicada" time="0.091"/>
+  <testcase name="limite: el excedente queda a aclarar una vez, sin tocar el saldo, y su reversa lo anula" time="0.107"/>
+
+=== H1.S3.M13
+servicios/aportes · integrationTest
+<testsuite name="bo.aportaya.aportes.CU21CoberturaDelFondoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:46:15.650Z">
+  <testcase name="cuadre: la reposicion se paga con el periodo ya cerrado y avisa de que cuota era, una vez" time="0.187"/>
+  <testcase name="cuadre: con un pago parcial previo, cubre lo que falta y devuelve el resto al fondo" time="0.168"/>
+  <testcase name="cuadre: lo compensado al cierre del fondo ya no se le cobra a la persona, ni repetido" time="0.141"/>
+  <testcase name="evento duplicado: el mismo aviso, o republicado con otro id, cubre una sola vez" time="0.123"/>
+  <testcase name="cuadre: la cuota cubierta no admite otro pago y nace la reposicion por lo cubierto" time="0.117"/>
+  <testcase name="concurrencia: cubrir y pagar la misma cuota a la vez nunca la cobra dos veces" time="0.411"/>
+  <testcase name="evento duplicado: el aporte al fondo nace como concepto aparte una sola vez y avisa su cobro" time="0.138"/>
+
+=== H1.S3.M11 y M12
+servicios/notificaciones · integrationTest
+<testsuite name="bo.aportaya.notificaciones.CU80AvisoDelFondoDelGrupoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:45:40.092Z">
+  <testcase name="evento duplicado: cada integrante recibe el aviso una sola vez; un grupo desconocido no avisa" time="0.153"/>
+
+=== H1.S3.M14
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUCierreDelModeloATest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:37.205Z">
+  <testcase name="concurrencia: la devolucion del organizador despues del cierre no encuentra nada que devolver" time="0.111"/>
+  <testcase name="el cierre frenado se anota una vez, se reintenta y cierra cuando el libro cuadra" time="0.151"/>
+  <testcase name="cuadre: lo cubierto sale de lo que se le iba a devolver al moroso; los demas reciben lo suyo entero" time="0.127"/>
+  <testcase name="idempotencia: el mismo aviso dos veces cierra y devuelve una sola vez" time="0.122"/>
+  <testcase name="concurrencia: cuatro cierres a la vez devuelven una sola vez" time="0.116"/>
+  <testcase name="rechaza: el cierre de un grupo no toca el fondo de otro, y un grupo sin fondo no hace nada" time="0.175"/>
+  <testcase name="concurrencia: si la devolucion llego primero, el cierre no vuelve a devolver" time="0.108"/>
+  <testcase name="limite: deuda mayor que su aporte: no recibe nada, se reparte entre cumplidores y la deuda sigue" time="0.127"/>
+  <testcase name="limite: el centavo que no divide se asigna y no se pierde" time="0.11"/>
+  <testcase name="rechaza: si el mayor no responde o no cuadra, no se escribe nada" time="0.127"/>
+  <testcase name="el aviso de ciclo cerrado cierra una sola vez; sin correlacion o ilegible no se toca nada" time="0.123"/>
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUCierreEnCeroTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:38.609Z">
+  <testcase name="limite: un fondo sin aportes ni deudas cierra en cero, una sola vez" time="0.063"/>
+
+=== H1.S3.M8
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:54.777Z">
+  <testcase name="limite · saldo igual al umbral no alerta; cero alerta; la segunda vuelta del mismo dia no repite el aviso; un fondo cerrado no se vigila" time="0.187"/>
+  <testcase name="correcto · el fondo bajo el umbral (499.99) publica un aviso con el faltante 0.01; el solvente (800.00) no publica nada" time="0.109"/>
+  <testcase name="invalido · mayor que no responde = no verificable (nunca solvente ni alerta); mayor que explota en un fondo no frena a los demas" time="0.122"/>
+FALTA ModeloACompletoContratoTest
+
+=== H1.S4.M1
+servicios/garantia · test
+<testsuite name="bo.aportaya.garantia.infraestructura.ModeloAApagadoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:19:06.164Z">
+  <testcase name="apagado, o sin la variable, no nace ninguna pieza del modelo A" time="0.005"/>
+servicios/nucleo-financiero · test
+<testsuite name="bo.aportaya.nucleofinanciero.aplicacion.DestinoDelCobroTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:48:59.871Z">
+  <testcase name="encendido: cada tipo va a lo suyo; uno ausente o desconocido va al grupo" time="0.001"/>
+  <testcase name="apagado: todo queda como antes; solo el recargo por mora va al fondo" time="0.001"/>
+servicios/garantia · test
+<testsuite name="bo.aportaya.garantia.infraestructura.GuardiaDelModeloATest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:19:06.107Z">
+  <testcase name="[1] perfil=local" time="0.028"/>
+  <testcase name="[2] perfil=test" time="0.004"/>
+  <testcase name="[3] perfil=staging" time="0.005"/>
+  <testcase name="[4] perfil=production" time="0.003"/>
+  <testcase name="apagado, o sin la variable, no molesta" time="0.005"/>
+
+=== H1.S4.M2
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUReintegroAlFondoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:47.673Z">
+  <testcase name="cuadre: el aporte al fondo se anota una vez a nombre de quien pago, y su reversa lo resta" time="0.089"/>
+  <testcase name="limite: un pago sin deuda queda entero a aclarar y un aporte tras el cierre tambien" time="0.098"/>
+  <testcase name="fuera de orden: la reversa que llega antes impide el abono" time="0.087"/>
+  <testcase name="limite y rechaza: pide el porcentaje del nivel; cero no pide; sin nivel no se calcula nada" time="0.143"/>
+  <testcase name="reintento: la reversa de la reposicion devuelve la deuda una sola vez" time="0.105"/>
+  <testcase name="cuadre: el sobrante abona y propone mover del pozo al fondo" time="0.092"/>
+  <testcase name="idempotencia: la reposicion abona la deuda una vez, repetida o republicada" time="0.091"/>
+  <testcase name="limite: el excedente queda a aclarar una vez, sin tocar el saldo, y su reversa lo anula" time="0.107"/>
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CURecargoPorMoraTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:42.485Z">
+  <testcase name="correcto · vencida la gracia el recargo (6.25 = 1.25 % de 500.00) se suma a la deuda y sale el asiento D cuenta por cobrar / H fondo del grupo (D34), sin tocar el pozo ni cuentas de la empresa" time="0.089"/>
+  <testcase name="invalido · gracia que no vencio, sin deuda todavia, descargo no aceptado o de otro expediente: no se aplica ni se anula" time="0.154"/>
+  <testcase name="idempotencia y reversa · el recargo dos veces suma una; con descargo ACEPTADO se anula con el contra-asiento al reves y la deuda vuelve a 500.00; anular dos veces no repite" time="0.106"/>
+
+=== Arreglos de la revision
+servicios/nucleo-financiero · test
+<testsuite name="bo.aportaya.nucleofinanciero.aplicacion.DestinoDelCobroTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:48:59.871Z">
+  <testcase name="encendido: cada tipo va a lo suyo; uno ausente o desconocido va al grupo" time="0.001"/>
+  <testcase name="apagado: todo queda como antes; solo el recargo por mora va al fondo" time="0.001"/>
+FALTA ModeloACompletoContratoTest
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUReintegroAlFondoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:47.673Z">
+  <testcase name="cuadre: el aporte al fondo se anota una vez a nombre de quien pago, y su reversa lo resta" time="0.089"/>
+  <testcase name="limite: un pago sin deuda queda entero a aclarar y un aporte tras el cierre tambien" time="0.098"/>
+  <testcase name="fuera de orden: la reversa que llega antes impide el abono" time="0.087"/>
+  <testcase name="limite y rechaza: pide el porcentaje del nivel; cero no pide; sin nivel no se calcula nada" time="0.143"/>
+  <testcase name="reintento: la reversa de la reposicion devuelve la deuda una sola vez" time="0.105"/>
+  <testcase name="cuadre: el sobrante abona y propone mover del pozo al fondo" time="0.092"/>
+  <testcase name="idempotencia: la reposicion abona la deuda una vez, repetida o republicada" time="0.091"/>
+  <testcase name="limite: el excedente queda a aclarar una vez, sin tocar el saldo, y su reversa lo anula" time="0.107"/>
+servicios/garantia · integrationTest
+<testsuite name="bo.aportaya.garantia.CUCierreEnCeroTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:38.609Z">
+  <testcase name="limite: un fondo sin aportes ni deudas cierra en cero, una sola vez" time="0.063"/>
+servicios/nucleo-financiero · integrationTest
+<testsuite name="bo.aportaya.nucleofinanciero.CU24RecuperacionEnBilleteraTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:49:24.498Z">
+  <testcase name="cuadre: el pago de la deuda asienta y mueve la billetera del fondo una sola vez, aunque llegue dos" time="0.512"/>
+  <testcase name="cuadre: despues de cubrir, el saldo del libro es el de la billetera del fondo, no el de la cuenta sola" time="0.189"/>
+  <testcase name="concurrencia: el mismo pago por cuatro hilos deja un asiento y un movimiento" time="0.231"/>
+  <testcase name="rechaza: el fondo de un grupo no informa ni recibe lo de otro" time="0.327"/>
+  <testcase name="cuadre: un mismo pago que salda dos deudas mueve las dos" time="0.207"/>
+  <testcase name="rechaza: otra identidad no lee el saldo del fondo" time="0.14"/>
+servicios/nucleo-financiero · test
+<testsuite name="bo.aportaya.nucleofinanciero.TodoMovimientoConAsientoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:48:59.054Z">
+  <testcase name="cada tipo con asiento tiene una prueba que lo ejecuta y lo exige" time="0.056"/>
+  <testcase name="un tipo nuevo del catalogo no entra sin decir cual es su asiento o por que esta apagado" time="0.008"/>
+  <testcase name="quien escribe en el libro esta en la lista, y nadie escribe un tipo que se dice sin uso" time="0.042"/>
+servicios/nucleo-financiero · test
+<testsuite name="bo.aportaya.nucleofinanciero.consumo.ConsumidorDeAsientosKafkaTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:48:59.169Z">
+  <testcase name="compensa: la devolucion del banco va a quien mueve la billetera, no al consumo que solo asienta; el resto, como antes" time="0.065"/>
+  <testcase name="F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado, la comision devengada y los movimientos del fondo del grupo (D24)" time="0.007"/>
+  <testcase name="correcto: lee el id del evento, su tipo, la correlacion y el payload" time="0.001"/>
+  <testcase name="invalido: falta una cabecera, el id no es UUID o el cuerpo no es JSON se RECHAZA, nunca se ignora" time="0.002"/>
+  <testcase name="fuera de orden: deshacer un pago por aplicar se escucha en otro grupo que registrarlo: si se adelanta, no impide leer lo que espera" time="0.001"/>
+  <testcase name="fuera de orden: la devolucion se escucha en otro grupo, para que un pago nuevo que se reintenta no impida leerla" time="0.0"/>

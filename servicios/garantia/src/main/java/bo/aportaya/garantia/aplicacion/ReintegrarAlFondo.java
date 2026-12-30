@@ -4,6 +4,7 @@ import bo.aportaya.garantia.dominio.AsientosDeLaCobertura;
 import bo.aportaya.garantia.infraestructura.DeudaDeLaCuotaRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
+import bo.aportaya.garantia.infraestructura.PartidasAAclarar;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -56,7 +57,8 @@ public class ReintegrarAlFondo {
     }
 
     /** {@code referenciaId}: la transaccion de billetera de la reposicion, o la cobertura de la que sobro. */
-    public record Vuelta(UUID eventoId, UUID correlationId, UUID obligacionId, UUID referenciaId, Dinero monto) {}
+    public record Vuelta(
+            UUID eventoId, UUID correlationId, UUID grupoId, UUID obligacionId, UUID referenciaId, Dinero monto) {}
 
     private final Datos datos;
     private final DeudaRepositorio deudas;
@@ -65,6 +67,7 @@ public class ReintegrarAlFondo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final AnotarElAporteAlFondo aportes;
+    private final PartidasAAclarar partidas = new PartidasAAclarar();
     private final Consumidos consumidos = new Consumidos("garantia");
 
     public ReintegrarAlFondo(
@@ -107,13 +110,22 @@ public class ReintegrarAlFondo {
             if (porCuota.marcado(dsl, v.referenciaId(), MARCA_REVERSADA)) {
                 return Resultado.REVERSADO_ANTES;
             }
+            if (porCuota.abonoPorClave(dsl, clave(v.referenciaId())).isPresent()) {
+                return Resultado.DUPLICADO;
+            }
             var deuda = porCuota.bloquear(dsl, v.obligacionId()).orElse(null);
-            if (deuda == null || deuda.saldo().esCero()) {
+            Dinero debido = deuda == null ? Dinero.cero(v.monto().moneda()) : deuda.saldo();
+            var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            if (v.monto().esMayorQue(debido)) {
+                // Lo que no tiene deuda que abonar no se pierde: queda a aclarar (ALR-85).
+                UUID grupo = deuda == null ? v.grupoId() : deuda.grupoId();
+                partidas.anotar(dsl, grupo, v.referenciaId(), v.monto().menos(debido), !moverDelPozo, ahora);
+            }
+            if (debido.esCero()) {
                 return Resultado.SIN_DEUDA;
             }
             Dinero monto = v.monto().esMayorQue(deuda.saldo()) ? deuda.saldo() : v.monto();
             var fondo = bloquearElFondo(dsl, deuda.grupoId());
-            var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             var movimiento = fondos.registrarMovimiento(
                     dsl,
                     fondo.id(),
@@ -158,10 +170,12 @@ public class ReintegrarAlFondo {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR_REVERSAS)) {
                 return Resultado.DUPLICADO;
             }
+            boolean habiaPartida =
+                    partidas.anular(dsl, transaccionOriginalId, reloj.ahora().atOffset(ZoneOffset.UTC));
             var abono =
                     porCuota.abonoPorClave(dsl, clave(transaccionOriginalId)).orElse(null);
             if (abono == null) {
-                if (aportes.revertir(dsl, transaccionOriginalId)) {
+                if (aportes.revertir(dsl, transaccionOriginalId) || habiaPartida) {
                     return Resultado.REVERTIDO;
                 }
                 consumidos.registrar(dsl, transaccionOriginalId, MARCA_REVERSADA);

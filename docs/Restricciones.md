@@ -9737,6 +9737,13 @@ RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
     JOIN garantia.fondo_garantia f ON f.grupo_id = e.agregado_id AND f.estado <> 'CERRADO'
    WHERE e.tipo = 'garantia.cierre_frenado'
   HAVING count(*) > 0
+  UNION ALL
+  SELECT 'PARTIDA_A_ACLARAR', count(*), min(m.fecha)
+    FROM garantia.movimiento_fondo m
+   WHERE m.referencia_tipo IN ('PARTIDA_EN_FONDO', 'PARTIDA_EN_POZO')
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo a
+                      WHERE a.fondo_id = m.fondo_id AND a.clave_idempotencia = 'ANULA_ACLARAR|' || m.referencia_id)
+  HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-55 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
