@@ -89,7 +89,6 @@ describe('Retirar el propio pedido de reverso · [UI contra HTTP simulado] CU-14
     await t.asentar()
     const envio = t.http.expectOne((r) => r.url === RUTA_DE_RECHAZO)
     t.abierto()!.dispatchEvent(new Event('cancel', { cancelable: true }))
-    t.abierto()?.close()
     await t.asentar()
     expect(t.abierto()).toBeNull()
     envio.flush({ codigo: 'AP-CU14-05', mensaje: 'interno' }, { status: 409, statusText: 'x' })
