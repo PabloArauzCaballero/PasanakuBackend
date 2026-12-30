@@ -88,11 +88,15 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 8.1.0
+  version: 8.2.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    8.2.0 (2026-12-30) · SIN COMISION SOBRE LA CUOTA (decision del dueno: se retira la comision del cobro por QR). La forma no
+    cambia. `cotizarComision` y `consultarCostoDeOperacion` sobre `APORTE_ACREDITADO` responden comision, impuesto y total en
+    cero con cualquier tarifario, tambien uno congelado. Lo ya cotizado y devengado no cambia.
 
     8.1.0 (2026-12-28) · CARGA MANUAL DE LA COTIZACION DEL DOLAR (condicion 102). ADITIVO: `consultarCotizacionesDelDolar`,
     `pedirCotizacionManual`, `autorizarCotizacionManual` y `rechazarCotizacionManual`. La pide una persona de Tesoreria con su

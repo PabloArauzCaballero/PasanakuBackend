@@ -646,9 +646,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_MENSAJERIA_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CALCULAR')),
   ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'RESENA_MODERAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
-  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PROPONER')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
@@ -672,6 +670,11 @@ UPDATE permiso p SET descripcion = v.descripcion
   FROM (VALUES ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros')) AS v(codigo, descripcion)
  WHERE p.codigo = v.codigo
    AND p.descripcion IS DISTINCT FROM v.descripcion;
+
+-- Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: estos DELETE lo retiran y son re-ejecutables.
+DELETE FROM rol_permiso
+ WHERE permiso_id = (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')
+   AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
 DELETE FROM rol_permiso

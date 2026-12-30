@@ -14,7 +14,7 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 
 ## Actores y disparador
 
-- **Actor principal:** un operador con `TICKET_ATENDER`, que propone, y **otra persona** con `RECLAMO_DE_ENTREGA_CONFIRMAR`, que confirma.
+- **Actor principal:** un operador con `TICKET_ATENDER`, que propone, y **otra persona** con `RECLAMO_DE_ENTREGA_CONFIRMAR`, que confirma. En la siembra ese permiso lo tiene solo Tesorería (decisión del dueño, 2026-12-30).
 - **Actores secundarios:** el cliente de la compra y el negocio que reclama (desde su portal, en `publicidad`).
 - **Disparador:** `publicidad.reclamo_de_entrega_abierto`, que sale solo cuando el núcleo ya congeló la retención.
 

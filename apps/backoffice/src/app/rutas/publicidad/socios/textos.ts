@@ -33,6 +33,7 @@ export const textosSocios = {
     sinRepresentante: 'Todavía no hay representante legal.',
     kycOk: 'Identidad verificada',
     kycPendiente: 'Identidad sin verificar',
+    kycIncompleta: 'Falta la verificación completa',
     cribado: 'Cribado en listas restrictivas',
     sinCribado: 'Todavía no se cribó a este negocio.',
     pedirCribado: 'Pedir cribado',

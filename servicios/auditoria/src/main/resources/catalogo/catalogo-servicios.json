@@ -554,7 +554,7 @@
       "contrato": {
         "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
         "titulo": "publicidad",
-        "version": "5.12.0",
+        "version": "5.13.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 119
       },
@@ -592,7 +592,7 @@
       "contrato": {
         "ruta": "servicios/tarifas/src/main/resources/openapi/tarifas.yaml",
         "titulo": "tarifas",
-        "version": "8.1.0",
+        "version": "8.2.0",
         "descripcion": "Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 28
       },

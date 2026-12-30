@@ -55,7 +55,7 @@ class CU143CoincidenciaPorAclararTest extends BaseDeSocios {
     private UUID sinCribar(UUID operador) {
         UUID socio = socioNuevo();
         UUID rep = usuario();
-        identidad.niveles.put(rep, "INTERMEDIO");
+        identidad.niveles.put(rep, "COMPLETO");
         designar(socio, rep, sesionDe(operador));
         return socio;
     }
@@ -221,7 +221,7 @@ class CU143CoincidenciaPorAclararTest extends BaseDeSocios {
                         socio))
                 .hasMessageContaining("R-PUB-35");
         UUID otro = usuario();
-        identidad.niveles.put(otro, "INTERMEDIO");
+        identidad.niveles.put(otro, "COMPLETO");
         designar(socio, otro, sesionDe(operador));
         assertThat(frenado(socio)).isTrue();
     }

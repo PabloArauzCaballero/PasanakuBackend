@@ -25,6 +25,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class PrecioDeUnaOperacion {
 
+    /**
+     * Decision del dueno (2026-12-30): se retira la comision del cobro por QR de la cuota. El unico cobro sobre este hecho
+     * era la linea de comision de la orden QR, asi que ningun tarifario (ni el ya publicado, ni uno congelado) la cobra.
+     * Lo ya cotizado y devengado queda como esta.
+     */
+    static final String HECHO_SIN_COMISION = "APORTE_ACREDITADO";
+
     private final TarifarioRepositorio tarifarios;
     private final Reloj reloj;
     private final ConversionConTipoDeCambioOficial conversion;
@@ -45,6 +52,7 @@ public class PrecioDeUnaOperacion {
     }
 
     Precio calcular(DSLContext dsl, UUID tarifarioId, String hecho, Dinero importe, OffsetDateTime ahora) {
+        boolean sinComision = HECHO_SIN_COMISION.equals(hecho);
         var elegido = tarifarios
                 .concepto(dsl, tarifarioId, hecho)
                 .orElseThrow(() -> new ErrorDeNegocio(
@@ -82,16 +90,22 @@ public class PrecioDeUnaOperacion {
                 tarifarios.redondeo(dsl, elegido.politicaRedondeoId()).orElseGet(PoliticaDeRedondeo::alCentavo);
 
         var impuestos = tarifarios.impuestosVigentes(dsl, reloj.hoy());
-        if (elegido.gravadoIva() && impuestos.stream().noneMatch(i -> "IVA".equals(i.codigo()))) {
+        if (!sinComision && elegido.gravadoIva() && impuestos.stream().noneMatch(i -> "IVA".equals(i.codigo()))) {
             // Sin el impuesto cargado saldria con impuesto cero, y la factura despues no coincidiria.
             throw new ErrorDeNegocio(
                     CodigoError.de(30, 1), "Falta cargar el IVA que rige hoy: la operacion no se puede cotizar.");
         }
-        var calculo = CalculoDeComision.calcular(montoBase, elegido.paraCalculo(regla), impuestos, redondeo);
+        var concepto = sinComision ? gratuito(elegido) : elegido.paraCalculo(regla);
+        var calculo = CalculoDeComision.calcular(montoBase, concepto, impuestos, redondeo);
 
         var desglose = new java.util.ArrayList<>(calculo.desglose());
         lineaDeConversion.ifPresent(desglose::add);
         return new Precio(elegido.id(), elegido.codigo(), calculo, List.copyOf(desglose));
+    }
+
+    private static CalculoDeComision.Concepto gratuito(TarifarioRepositorio.Concepto c) {
+        return new CalculoDeComision.Concepto(
+                c.codigo(), c.nombreComercial(), MetodoDeCalculo.GRATUITO, null, null, null, null, false, false, false);
     }
 
     record Precio(

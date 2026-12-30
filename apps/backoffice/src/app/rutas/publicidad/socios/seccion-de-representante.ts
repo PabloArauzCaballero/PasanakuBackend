@@ -22,7 +22,8 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   template: `
     <h2 class="titulo">{{ textos.ficha.representante }}</h2>
     @if (expediente().representanteLegal; as r) {
-      <p class="fila"><strong>{{ r.nombre }}</strong><ap-chip-estado [tono]="r.kycAprobado ? 'ok' : 'aviso'">{{ r.kycAprobado ? textos.ficha.kycOk : textos.ficha.kycPendiente }}</ap-chip-estado></p>
+      <p class="fila"><strong>{{ r.nombre }}</strong><ap-chip-estado [tono]="r.kycAprobado ? 'ok' : 'aviso'">{{ r.kycAprobado ? textos.ficha.kycOk : textos.ficha.kycPendiente }}</ap-chip-estado>
+        @if (r.verificacionPendiente) { <ap-chip-estado tono="aviso">{{ textos.ficha.kycIncompleta }}</ap-chip-estado> }</p>
     } @else { <p class="nota">{{ textos.ficha.sinRepresentante }}</p> }
     @if (editable()) {
       <form class="formulario" novalidate (submit)="$event.preventDefault(); designar()">

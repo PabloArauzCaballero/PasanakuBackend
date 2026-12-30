@@ -5986,9 +5986,7 @@
         {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "PROVEEDOR_MENSAJERIA_DECIDIR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SOPORTE"}, "permiso_id": {"$ref": "permiso", "codigo": "REPUTACION_CALCULAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "MODERADOR_CONTENIDO"}, "permiso_id": {"$ref": "permiso", "codigo": "RESENA_MODERAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "SUPPORT_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "RESPONSABLE_RIESGOS"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "RISK_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "TESORERIA"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PROPONER"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PARAMETRO_DECIDIR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_CONSULTAR"}},
@@ -6036,6 +6034,10 @@
     {
       "comentario": "La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).",
       "sql": "UPDATE permiso p SET descripcion = v.descripcion\n  FROM (VALUES ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros')) AS v(codigo, descripcion)\n WHERE p.codigo = v.codigo\n   AND p.descripcion IS DISTINCT FROM v.descripcion;"
+    },
+    {
+      "comentario": "Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: estos DELETE lo retiran y son re-ejecutables.",
+      "sql": "DELETE FROM rol_permiso\n WHERE permiso_id = (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')\n   AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));"
     },
     {
       "comentario": "P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).",
