@@ -14,7 +14,7 @@
 ## H1 — Cribado unido y apagado
 **CA:** Dado un ambiente sin configuración nueva · cuando corre el sistema · entonces todo se comporta como antes.
 **DoD:** suites de los servicios tocados, testBarrido y verificar_*.py en verde.
-**Estado:** A MEDIAS
+**Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Unión por etapas
 **CA:** cada etapa deja un SHA que compila. **DoD:** compileJava de los servicios tocados con código 0.
@@ -30,7 +30,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Derivados regenerados | sin deriva | verificar_*.py → 0 | HECHO |
-| H1.S2.M2 | Pruebas de los servicios tocados | en verde | test, integrationTest, webTest, contractTest, testBarrido | A MEDIAS |
+| H1.S2.M2 | Pruebas de los servicios tocados | en verde | test, integrationTest, webTest, contractTest, testBarrido | HECHO (2026-12-30, plata-hecha): `test`, `integrationTest`, `webTest`, `contractTest` y `testBarrido` de los servicios: 0 fallas (`*Cribado*` 133). `servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/cribados/CU143ResolverCribadoTest.java:24`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H1.S2.M3 | Base de la séptima con datos se actualiza dos veces | sin pérdida | aplicar.sql y sembrar.sql | HECHO |
 | H1.S2.M4 | Comprobar que apagado no cambia nada | kill-test no se cumple | prueba dirigida | HECHO |
 | H1.S2.M5 | La cuota con saldo depende solo de cumplimiento (choque con #1216) | identidad en no: paga la cuota y no saca; plazo solo por cumplimiento | SalidasPorOrigenRepositorioTest, PlazosDePersonasRepositorioTest | HECHO |
