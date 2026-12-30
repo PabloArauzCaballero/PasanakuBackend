@@ -1,9 +1,35 @@
 # Reporte — cierre de los tableros
 
-> **AVANCE: 19 / 38 — 50,0 %.**
+> **AVANCE: 32 / 38 — 84,2 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
+
+## Filas del modelo A (2026-12-30, rama `claude/f1-fondo-cierre-20261230`)
+
+- 17 filas revisadas: 13 `HECHO`, 4 `DESCARTADO`. Detalle en el plan; salida en `evidencia/filas-modelo-a-20261230.txt`.
+- Además: la reversa de un reintegro deja su marca también cuando anuló una partida; y las partidas a aclarar se devuelven a quien
+  las pagó con dos personas y motivo (`/garantia/partidas-a-aclarar`), apagado con el interruptor del modelo A.
+- Peldaño `TESTED`. Sin Kafka ni servicios levantados. `MODELO_A_HABILITADO` sigue apagado.
+
+Asiento de una devolución y lo que queda en el mayor (datos sintéticos; identificadores recortados):
+
+```text
+ASIENTO-PARTIDA {"monto": "30.00", "moneda": "BOB", "asiento": {"origenId": "ad6fe219…", "partidas": [{"debe": "30.00", "haber": "0.00", "cuenta": "CUENTA_POR_COBRAR_AL_MOROSO", "moneda": "BOB"}, {"debe": "0.00", "haber": "30.00", "cuenta": "SALDO_USUARIOS", "moneda": "BOB"}], "origenTipo": "AJUSTE"}, "grupoId": "2712eaf5…", "bolsillo": "FONDO", "partidaId": "ad6fe219…", "usuarioId": "88e2548e…"}
+ASIENTO-PARTIDA-MAYOR FG.BOB.00000007 debe=10.00 haber=0.00
+ASIENTO-PARTIDA-MAYOR SU.BOB.00000006 debe=0.00 haber=10.00
+```
+
+Cuadre: en `garantia`, lo aclarado en el fondo pasa de 30.00 a 0.00 y el saldo del fondo no se mueve (200.00); en el mayor, débito y
+crédito suman 10.00 cada uno, y repetir el hecho no asienta de nuevo (`CU29PartidaAAclararTest`, `CU24RecuperacionEnBilleteraTest`).
+
+Decisiones provisorias, a confirmar por el dueño:
+- Las dos firmas usan los permisos del reparto de recargos (`REPARTO_RECARGOS_PREPARAR` y `_AUTORIZAR`).
+- La única salida de una partida es devolverla a quien la pagó; una sin pagador registrado no se puede devolver desde ahí.
+- Las cuatro filas `DESCARTADO`: borrar el código viejo cuando lo confirme.
+
+No cubierto: no hay pantalla; `grupos` no expone `destinatarios-de-avisos`, así que los avisos del fondo están probados con un doble y
+no llegarían a nadie con los servicios levantados.
 
 ## Cierre (2026-12-29, con `dev` `cbc1d724d` unido)
 - `testClasses`, `spotlessCheck`, `testBarrido`, `test`/`webTest` de `auditoria`, `garantia` y `nucleo-financiero`, y `test` de `comun-pruebas`: `BUILD SUCCESSFUL`. Backoffice `typecheck` y `lint`: salida 0. `verificar_*.py`: 0 fallas.
@@ -11,7 +37,7 @@
 - La integración completa de `garantia` no se corrió: la corre la CI de la unión. Antes pasaron las clases dirigidas de anulación, cobertura y restricción.
 - M19 salió de la rama por T11-2 (código del fondo segregado): revertido, guardado en `b64c2471c`. `CoberturaAutomatica` y `CoberturaRepositorio` quedan como en `cbc1d724d`.
 - Contratos finales: auditoría 2.0.0 y garantia 7.0.0, las dos incompatibles (motivo en cada contrato).
-- Modelo A §2 y §3: 16 filas `BLOQUEADO` por T11-2 (cita en el plan). No se escribió nada de eso.
+- Modelo A §2 y §3: al 29/12 estaban frenadas por T11-2; ver la sección del 30/12.
 - Despliegue: esquema y semillas antes que `nucleo-financiero`, `auditoria` y `garantia`; después el backoffice. Sin variables de entorno nuevas respecto de `dev`.
 
 ## Unión de la séptima (2026-12-29)
@@ -54,23 +80,10 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | M9 (desgloses) | DESCARTADO | No hay ningún desglose todavía; la regla se escribe con el primero. A confirmar. |
-| M19 (cobertura solo sobre expedientes abiertos) | BLOQUEADO por T11-2 | Opinión de Cumplimiento (L-01) o que el dueño levante T11-2. Guardado en `b64c2471c` |
-| H2.S2.M1 reparto de lo incobrable | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S2.M2 cierre tras una cobertura | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S2.M3 billetera del fondo al abonar | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S2.M4 CU-29 y cierre | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M1 SaldoDelFondoEnElMayor | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M2 CriterioDeResiduo | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M3 crear el fondo | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M4 AporteAlFondoDelModeloA | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M5 CoberturaAutomatica | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M6 RecargoPorMoraAutomatico | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M7 RecuperacionDeLaDeudaConElFondo | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M8 SolvenciaPeriodicaDeLosFondos | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M9 CierreDelCicloDelFondo | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M10 oyente devolucion_calculada | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M11 oyente cobertura_sin_saldo | BLOQUEADO por T11-2 | Igual que M19 |
-| H2.S3.M12 oyente fondo_en_alerta | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M6 | DESCARTADO | reemplazada por el recargo por mora de `aportes` (D34), que ya entra al fondo; llamarla cobraría dos |
+| H2.S3.M7 | DESCARTADO | reemplazada por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo) |
+| H2.S3.M9 | DESCARTADO | reemplazada por `CierreDelFondoDelModeloA` (ADR-056 A5); la vieja reparte mal y la guardia no deja encender mientras se la llame |
+| H2.S3.M10 | DESCARTADO | reemplazada: el cierre nuevo publica `garantia.fondo_devuelto`, no `devolucion_calculada` |
 
 ## Variables
 | Variable | Valor por defecto | Nota |
@@ -119,7 +132,6 @@ Kafka real y servicios levantados. Envío real del correo. Backoffice contra el 
 
 - `comun.bitacora_evento.reservada` no entra en el hash de la cadena: cambiar la marca no la rompe, así que la cadena no la protege.
 - El bloqueo de `bitacora_evento` al aplicar el cambio dura hasta el `COMMIT` de `aplicar.sql`: ventana corta en la que no se escribe la bitácora.
-- Sin M19, la cobertura automática no mira si el expediente fue anulado. Hoy no actúa (`MODELO_A_HABILITADO` apagado); hay que resolverlo antes de encenderlo.
 
 - Corregido después de la sexta: las cifras reservadas al libro (`TABLEROS_CARGOS_QUE_VEN_EL_LIBRO`) se comparaban solo con el rol del token; ahora también con los cargos que viajan en él (`IndicadoresPermisosWebTest.publicoConTokenReal`). Reemplaza lo que este reporte diga antes sobre ese punto.
 
