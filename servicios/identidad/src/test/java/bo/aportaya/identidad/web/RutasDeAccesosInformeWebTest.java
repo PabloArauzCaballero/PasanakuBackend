@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,6 +44,9 @@ class RutasDeAccesosInformeWebTest {
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU08RevisarAccesos revisiones;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.SolicitudesDeFicha fichas;
 
     @Autowired
     private MockMvc mvc;
@@ -147,6 +151,52 @@ class RutasDeAccesosInformeWebTest {
         constancia("{\"observacion\":\"" + "x".repeat(201) + "\"}", "ACCESOS_ADMINISTRAR")
                 .andExpect(status().isBadRequest());
         constancia("{\"revisadaPor\":\"" + ROL + "\"}", "ACCESOS_ADMINISTRAR").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName(
+            "ficha: sin permiso de gestion no se pide, aprueba ni rechaza (403); un campo ajeno o una evidencia corta, 400")
+    void fichaSinPermiso() throws Exception {
+        String pedido =
+                "{\"departamento\":\"Operaciones\",\"cargo\":\"Analista\",\"motivo\":\"Cuenta sembrada sin ficha\","
+                        + "\"evidenciaMfa\":\"" + "e".repeat(30) + "\"}";
+        String decision = "{\"motivo\":\"Comprobado con el area\",\"evidenciaMfa\":\"" + "e".repeat(30) + "\"}";
+        for (String sinGestion : java.util.List.of("USUARIOS_INTERNOS_LEER", "BILLETERA_VER")) {
+            enviar(post("/usuarios-internos/{id}/ficha/solicitudes", OPERADOR), pedido, sinGestion)
+                    .andExpect(status().isForbidden());
+            enviar(
+                            post("/usuarios-internos/solicitudes-de-ficha/{solicitudId}/aprobacion", ASIGNACION),
+                            decision,
+                            sinGestion)
+                    .andExpect(status().isForbidden());
+            enviar(
+                            post("/usuarios-internos/solicitudes-de-ficha/{solicitudId}/rechazo", ASIGNACION),
+                            decision,
+                            sinGestion)
+                    .andExpect(status().isForbidden());
+        }
+        enviar(
+                        post("/usuarios-internos/{id}/ficha/solicitudes", OPERADOR),
+                        pedido.replace("}", ",\"usuarioId\":\"x\"}"),
+                        "ACCESOS_ADMINISTRAR")
+                .andExpect(status().isBadRequest());
+        enviar(
+                        post("/usuarios-internos/solicitudes-de-ficha/{solicitudId}/aprobacion", ASIGNACION),
+                        "{\"motivo\":\"Comprobado con el area\",\"evidenciaMfa\":\"x\"}",
+                        "ACCESOS_ADMINISTRAR")
+                .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(fichas);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions enviar(
+            org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder pedido,
+            String cuerpo,
+            String permiso)
+            throws Exception {
+        return mvc.perform(pedido.header("Idempotency-Key", ASIGNACION.toString())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(cuerpo)
+                .with(Sesiones.como("SOPORTE", permiso)));
     }
 
     private org.springframework.test.web.servlet.ResultActions constancia(String cuerpo, String permiso)

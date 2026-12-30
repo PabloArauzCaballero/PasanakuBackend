@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS identidad.revision_de_acceso (
   CONSTRAINT ck_revision_de_acceso_dias_sin_uso CHECK (dias_sin_uso >= 1)
 );
 
-COMMENT ON TABLE identidad.revision_de_acceso IS 'Módulo 01 — Identidad, Usuarios y Seguridad. [append-only] Saber con certeza a quién le estás confiando plata ajena';
+COMMENT ON TABLE identidad.revision_de_acceso IS 'Módulo 01 — Identidad, Usuarios y Seguridad. [append-only] La constancia de que una persona revisó quién tiene acceso a qué: quién, cuándo y cuántos accesos vivos y sin uso había.';
 COMMENT ON COLUMN identidad.revision_de_acceso.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN identidad.revision_de_acceso.revisada_por IS 'FK, IDX';
 COMMENT ON COLUMN identidad.revision_de_acceso.revisada_en IS 'IDX';

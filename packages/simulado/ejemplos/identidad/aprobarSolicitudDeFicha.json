@@ -1,0 +1,86 @@
+{
+  "servicio": "identidad",
+  "operacion": "aprobarSolicitudDeFicha",
+  "metodo": "post",
+  "ruta": "/usuarios-internos/solicitudes-de-ficha/{solicitudId}/aprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "4acfbed5-3df1-4d59-873e-938c88c0ec2e",
+        "usuarioId": "6d504d15-2e95-420f-83c5-cf1a9be5cf24",
+        "usuarioNombre": "usuarioNombre",
+        "departamento": "departamento",
+        "cargo": "cargo",
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "pedidaPor": "92db8944-06ee-40c0-8435-d98499c9da04",
+        "pedidaPorNombre": "pedidaPorNombre",
+        "pedidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "4acfbed5-3df1-4d59-873e-938c88c0ec2e",
+        "usuarioId": "6d504d15-2e95-420f-83c5-cf1a9be5cf24",
+        "usuarioNombre": "usuarioNombre",
+        "departamento": "departamento",
+        "cargo": "cargo",
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "pedidaPor": "92db8944-06ee-40c0-8435-d98499c9da04",
+        "pedidaPorNombre": "pedidaPorNombre",
+        "pedidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "4acfbed5-3df1-4d59-873e-938c88c0ec2e",
+        "usuarioId": "6d504d15-2e95-420f-83c5-cf1a9be5cf24",
+        "usuarioNombre": "usuarioNombre",
+        "departamento": "departamento",
+        "cargo": "cargo",
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "pedidaPor": "92db8944-06ee-40c0-8435-d98499c9da04",
+        "pedidaPorNombre": "pedidaPorNombre",
+        "pedidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "4acfbed5-3df1-4d59-873e-938c88c0ec2e",
+        "usuarioId": "6d504d15-2e95-420f-83c5-cf1a9be5cf24",
+        "usuarioNombre": "usuarioNombre",
+        "departamento": "departamento",
+        "cargo": "cargo",
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "pedidaPor": "92db8944-06ee-40c0-8435-d98499c9da04",
+        "pedidaPorNombre": "pedidaPorNombre",
+        "pedidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU08-04",
+        "mensaje": "Autoasignacion",
+        "detalle": {},
+        "trazaId": "traza-aprobarSolicitudDeFicha-rechazo"
+      }
+    }
+  }
+}

@@ -117,6 +117,9 @@ CREATE INDEX IF NOT EXISTS ix_excepcion_segregacion_usuario_id
 CREATE INDEX IF NOT EXISTS ix_excepcion_segregacion_rol_id
   ON identidad.excepcion_segregacion (rol_id);
 
+CREATE INDEX IF NOT EXISTS ix_solicitud_de_ficha_usuario_id
+  ON identidad.solicitud_de_ficha (usuario_id);
+
 CREATE INDEX IF NOT EXISTS ix_revision_de_acceso_revisada_por
   ON identidad.revision_de_acceso (revisada_por);
 

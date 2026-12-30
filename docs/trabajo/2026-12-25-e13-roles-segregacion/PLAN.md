@@ -153,7 +153,7 @@ superadministradores sin el sí del usuario.
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
 | H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
-| H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | TODO (no entró antes del corte: la vía de dos personas puede reusar `solicitud_cambio_rol` con un tipo nuevo, que es cambio de esquema) |
+| H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | HECHO (2026-12-30: `SolicitudesDeFicha.java`, R-SEG-38 y la sección «Cuentas sin ficha» de Revisión de accesos; `CU08SolicitudDeFichaTest` y `cuentas-sin-ficha.spec.ts` PASS; [evidencia](evidencia/h4s1m11-ficha-entre-dos.txt)) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

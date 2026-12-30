@@ -331,6 +331,18 @@ vale para siempre.
 
 *Fuente: E13 H4.S1.M1, CU-08.*
 
+### `SolicitudDeFicha` / `solicitud_de_ficha`
+
+**Qué es.** El pedido de cargar la ficha laboral a una cuenta que tiene un cargo interno y no la tiene.
+
+**Para qué sirve (negocio).** Que esas cuentas vuelvan a gestionarse desde el backoffice sin tocar la base a mano: una persona propone y otra aprueba.
+
+**Por qué debe existir.** Sin ficha la cuenta no se puede suspender ni dar de baja por la vía normal, y cargarla sola sería una puerta sin segunda firma.
+
+**A nivel de sistema.** Nadie la pide ni la aprueba sobre sí mismo, quien aprueba no es quien pidió y lo resuelto no cambia (R-SEG-38). Aprobar crea la fila de `usuario_interno`.
+
+*Fuente: E13 H4.S1.M11, CU-08.*
+
 ### `DecisionDeAcceso` / `decision_de_acceso`
 
 **Qué es.** La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.

@@ -86,6 +86,9 @@ class RutasDeAccesosWebTest {
     private bo.aportaya.identidad.aplicacion.CU08RevisarAccesos revisiones;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.SolicitudesDeFicha fichas;
+
+    @MockitoBean
     private CU08InformeDeAccesos informe;
 
     @Test

@@ -65957,9 +65957,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `cambiarMiFotoDePerfil`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `cambiarMiFotoDePerfil`.",
         "principal": true,
         "auditoria": false
       },
@@ -66043,9 +66043,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `revision_de_acceso` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `solicitud_de_ficha` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -69088,6 +69088,701 @@
     }
   },
   {
+    "id": "identidad-consultarCuentasSinFicha",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/usuarios-internos/fichas-pendientes",
+    "operationId": "consultarCuentasSinFicha",
+    "modulo": "Accesos",
+    "cu": null,
+    "proposito": "Cuentas con cargo interno y sin ficha, y las solicitudes que esperan a otra persona",
+    "explicacionNegocio": "Hasta cien de cada una. Sin correo ni telefono.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarCuentasSinFicha`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "TableroDeFichas",
+      "campos": [
+        {
+          "nombre": "sinFicha",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinFicha de la operación"
+        },
+        {
+          "nombre": "pendientes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pendientes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "sinFicha": [
+        {}
+      ],
+      "pendientes": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El tablero",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-pedirFichaDeCuentaInterna",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-internos/{id}/ficha/solicitudes",
+    "operationId": "pedirFichaDeCuentaInterna",
+    "modulo": "Accesos",
+    "cu": null,
+    "proposito": "Pedir la ficha de una cuenta interna que no la tiene",
+    "explicacionNegocio": "Nadie la pide sobre si mismo. Exige segundo factor (acto ACTUALIZAR_USUARIO_INTERNO sobre la cuenta). Con una pendiente, devuelve esa.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirFichaDeCuentaInterna`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `pedirFichaDeCuentaInterna`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `pedirFichaDeCuentaInterna`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeFicha",
+      "campos": [
+        {
+          "nombre": "departamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 60",
+          "descripcion": "Campo departamento de la operación"
+        },
+        {
+          "nombre": "cargo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 80",
+          "descripcion": "Campo cargo de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SolicitudDeFicha",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "usuarioNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioNombre de la operación"
+        },
+        {
+          "nombre": "departamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo departamento de la operación"
+        },
+        {
+          "nombre": "cargo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cargo de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedidaPorNombre de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "departamento": "Ejemplo de texto",
+      "cargo": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioNombre": "Ejemplo de texto",
+      "departamento": "Ejemplo de texto",
+      "cargo": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaPorNombre": "Ejemplo de texto",
+      "pedidaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "La solicitud",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU08-04, AP-CU08-09, AP-CU08-26 o AP-CU08-27",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-aprobarSolicitudDeFicha",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-internos/solicitudes-de-ficha/{solicitudId}/aprobacion",
+    "operationId": "aprobarSolicitudDeFicha",
+    "modulo": "Accesos",
+    "cu": null,
+    "proposito": "Aprobar la ficha que pidio otra persona",
+    "explicacionNegocio": "Crea la ficha. Ni quien la pidio ni la persona de la cuenta. Segundo factor (APROBAR_SOLICITUD_DE_ROL sobre la solicitud).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `aprobarSolicitudDeFicha`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `aprobarSolicitudDeFicha`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `aprobarSolicitudDeFicha`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "revision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `aprobarSolicitudDeFicha`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeResolucionDeRol",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SolicitudDeFicha",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "usuarioNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioNombre de la operación"
+        },
+        {
+          "nombre": "departamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo departamento de la operación"
+        },
+        {
+          "nombre": "cargo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cargo de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedidaPorNombre de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioNombre": "Ejemplo de texto",
+      "departamento": "Ejemplo de texto",
+      "cargo": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaPorNombre": "Ejemplo de texto",
+      "pedidaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La solicitud",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU08-04, AP-CU08-09, AP-CU08-26 o AP-CU08-27",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-rechazarSolicitudDeFicha",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-internos/solicitudes-de-ficha/{solicitudId}/rechazo",
+    "operationId": "rechazarSolicitudDeFicha",
+    "modulo": "Accesos",
+    "cu": null,
+    "proposito": "Rechazar la ficha que pidio otra persona",
+    "explicacionNegocio": "No crea nada. Segundo factor (RECHAZAR_SOLICITUD_DE_ROL sobre la solicitud).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `rechazarSolicitudDeFicha`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `rechazarSolicitudDeFicha`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `rechazarSolicitudDeFicha`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "revision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `rechazarSolicitudDeFicha`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeResolucionDeRol",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SolicitudDeFicha",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "usuarioNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioNombre de la operación"
+        },
+        {
+          "nombre": "departamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo departamento de la operación"
+        },
+        {
+          "nombre": "cargo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cargo de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedidaPorNombre de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioNombre": "Ejemplo de texto",
+      "departamento": "Ejemplo de texto",
+      "cargo": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaPorNombre": "Ejemplo de texto",
+      "pedidaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La solicitud",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU08-04, AP-CU08-09, AP-CU08-26 o AP-CU08-27",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-resolverNombresDeUsuariosInternos",
     "servicio": "identidad",
     "metodo": "POST",
@@ -71860,6 +72555,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `solicitud_de_ficha` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "revision_de_acceso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `revision_de_acceso` para obtener datos vigentes.",
@@ -71871,14 +72574,6 @@
         "tabla": "decision_de_acceso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "permiso",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -71972,6 +72667,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `permitirAvisos`.",
@@ -71983,14 +72686,6 @@
         "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `permitirAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "permiso",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `permiso` al invocar `permitirAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -72111,6 +72806,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `retirarPermisoDeAvisos`.",
@@ -72122,14 +72825,6 @@
         "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `retirarPermisoDeAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "permiso",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `permiso` al invocar `retirarPermisoDeAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -72231,6 +72926,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `solicitud_de_ficha` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "revision_de_acceso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `revision_de_acceso` para obtener datos vigentes.",
@@ -72242,14 +72945,6 @@
         "tabla": "decision_de_acceso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "permiso",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -72885,6 +73580,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `abrirFichaDeParticipante`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "solicitud_de_ficha",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `abrirFichaDeParticipante`.",
         "principal": true,
         "auditoria": false
       },
@@ -74783,17 +75486,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `registrarHechoDeAvisoDeMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -77200,17 +77903,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -77716,17 +78419,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -77882,17 +78585,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -78048,17 +78751,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -78159,17 +78862,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -78306,17 +79009,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "revision_de_acceso",
+        "tabla": "solicitud_de_ficha",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `solicitud_de_ficha` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },

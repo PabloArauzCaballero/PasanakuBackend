@@ -1,0 +1,8 @@
+2026-12-30 · H4.S1.M11 · rama claude/cien-roles-20261230.
+
+identidad: integrationTest 885 · test 385 · webTest 304 · contractTest 26 · testBarrido 4 · fallos 0 · saltados 0
+  CU08SolicitudDeFichaTest (svc_identidad): pedir no crea nada; aprueba otra persona y queda la ficha, las dos firmas y el
+  evento usuario_interno_actualizado; quien pidio, la persona de la cuenta o sin segundo factor no resuelven; la base rechaza
+  firmar por otro, pedir sobre si mismo, aprobar lo propio y cambiar el pedido (R-SEG-38).
+backoffice: ng test sistemas/accesos 13 pasadas; lint TODO OK; playwright «revisión de accesos» 6/6 (servidor simulado).
+  Captura mirada: accesos-sin-uso-tablet-dark (muestra «Cuentas sin ficha» con un pedido y una cuenta).

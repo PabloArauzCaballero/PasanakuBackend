@@ -815,6 +815,9 @@ ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN motivo_resolucion DROP N
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN rol_id DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN motivo_resolucion DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN completada_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN decidida_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN decidida_por DROP NOT NULL;

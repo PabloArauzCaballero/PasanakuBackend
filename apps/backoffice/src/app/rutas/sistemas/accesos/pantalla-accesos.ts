@@ -14,6 +14,7 @@ import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
 import { ConstanciaDeRevision } from './constancia-de-revision'
+import { CuentasSinFicha } from './cuentas-sin-ficha'
 
 const LIMITE_DE_PAGINA = 25
 const SECCIONES: { valor: SeccionDeAccesos; texto: string }[] = [
@@ -33,7 +34,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
 @Component({
   selector: 'ap-pantalla-accesos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ConstanciaDeRevision, DialogoDeActo, EstadoDePantalla, Fecha, ListaDeOpciones, Paginacion, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ConstanciaDeRevision, CuentasSinFicha, DialogoDeActo, EstadoDePantalla, Fecha, ListaDeOpciones, Paginacion, TablaDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Personal y accesos" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -60,6 +61,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
         }
       </ap-estado-de-pantalla>
       <ap-constancia-de-revision [puedeFirmar]="gestiona()" />
+      @if (gestiona()) { <ap-cuentas-sin-ficha /> }
 
       @if (paraRevocar(); as fila) {
         <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso y se cierran sus sesiones: si está trabajando, tiene que volver a entrar. En general es inmediato; si hay un problema en la plataforma puede tardar hasta 15 minutos. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">

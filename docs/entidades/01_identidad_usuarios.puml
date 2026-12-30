@@ -1114,6 +1114,21 @@ entity "excepcion_segregacion" as excseg {
   motivo_resolucion : VARCHAR(160) <<NULL>>
 }
 
+entity "solicitud_de_ficha" as solfic {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  departamento : VARCHAR(60)
+  cargo : VARCHAR(80)
+  motivo : VARCHAR(160)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA>>
+  # pedida_por : UUID <<FK>>
+  pedida_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<NULL, FK>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_resolucion : VARCHAR(160) <<NULL>>
+}
+
 entity "revision_de_acceso" as revacc {
   * id : UUID <<PK>>
   --
@@ -1153,6 +1168,7 @@ usuario ||--o{ solcamrol : "propone"
 rol ||--o{ solcamrol : "es objeto de"
 usuario ||--o{ excseg : "recibe"
 usuario ||--o{ revacc : "revisa"
+usuario ||--o{ solfic : "recibe la ficha"
 rol ||--o{ excseg : "se concede por excepcion"
 usuario ||--o| ctasvc : "es la cuenta"
 rol ||--o{ ctasvc : "acota"

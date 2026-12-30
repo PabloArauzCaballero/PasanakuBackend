@@ -329,6 +329,21 @@ ALTER TABLE identidad.solicitud_cambio_rol
   ADD CONSTRAINT fk_solicitud_cambio_rol_rol_id
   FOREIGN KEY (rol_id) REFERENCES identidad.rol (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE identidad.solicitud_de_ficha DROP CONSTRAINT IF EXISTS fk_solicitud_de_ficha_pedida_por;
+ALTER TABLE identidad.solicitud_de_ficha
+  ADD CONSTRAINT fk_solicitud_de_ficha_pedida_por
+  FOREIGN KEY (pedida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE identidad.solicitud_de_ficha DROP CONSTRAINT IF EXISTS fk_solicitud_de_ficha_resuelta_por;
+ALTER TABLE identidad.solicitud_de_ficha
+  ADD CONSTRAINT fk_solicitud_de_ficha_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.solicitud_de_ficha DROP CONSTRAINT IF EXISTS fk_solicitud_de_ficha_usuario_id;
+ALTER TABLE identidad.solicitud_de_ficha
+  ADD CONSTRAINT fk_solicitud_de_ficha_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.solicitud_recuperacion_acceso DROP CONSTRAINT IF EXISTS fk_solicitud_recuperacion_acceso_decidida_por;
 ALTER TABLE identidad.solicitud_recuperacion_acceso
   ADD CONSTRAINT fk_solicitud_recuperacion_acceso_decidida_por

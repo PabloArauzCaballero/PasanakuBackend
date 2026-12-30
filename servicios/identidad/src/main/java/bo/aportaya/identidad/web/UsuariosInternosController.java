@@ -9,6 +9,7 @@ import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos;
 import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.ResolverNombresDeUsuariosInternos;
+import bo.aportaya.identidad.aplicacion.SolicitudesDeFicha;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
@@ -37,7 +38,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class UsuariosInternosController extends RutasDeRevisiones {
+public class UsuariosInternosController extends RutasDeFichas {
 
     /** AP-CU08-16: el reemplazo deprecado de roles (PUT .../roles) fue retirado (R2-01). */
     static final CodigoError OPERACION_RETIRADA = CodigoError.de(8, 16);
@@ -60,9 +61,10 @@ public class UsuariosInternosController extends RutasDeRevisiones {
             CU08DarDeBaja baja,
             CU08InformeDeAccesos informe,
             CU08RevisarAccesos revisiones,
+            SolicitudesDeFicha fichas,
             CU197InvitacionDeOperador invitacion,
             HttpServletRequest peticion) {
-        super(gobierno, baja, informe, revisiones, sesion);
+        super(gobierno, baja, informe, revisiones, fichas, sesion);
         this.casoDeUso = casoDeUso;
         this.listado = listado;
         this.exportacion = exportacion;
