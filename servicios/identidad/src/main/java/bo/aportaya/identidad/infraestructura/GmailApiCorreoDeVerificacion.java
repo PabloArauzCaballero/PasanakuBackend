@@ -25,7 +25,7 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
     private final String refreshToken;
     private final String remitente;
     private final String urlDeEnvio;
-    private final String urlDeToken;
+    private final String urlDeOauth;
 
     public GmailApiCorreoDeVerificacion(
             RestClient.Builder constructor,
@@ -34,9 +34,9 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
             @Value("${aportaya.correo.gmail.refresh-token}") String refreshToken,
             @Value("${aportaya.correo.gmail.from-email}") String remitente,
             @Value("${aportaya.correo.gmail.url-api:https://gmail.googleapis.com}") String urlApi,
-            @Value("${aportaya.correo.gmail.url-oauth:https://oauth2.googleapis.com/token}") String urlToken) {
+            @Value("${aportaya.correo.gmail.url-oauth:https://oauth2.googleapis.com/token}") String urlOauth) {
         this.urlDeEnvio = urlApi + "/gmail/v1/users/me/messages/send";
-        this.urlDeToken = urlToken;
+        this.urlDeOauth = urlOauth;
         this.rest = constructor.build();
         this.clientId = exigir(clientId, "GMAIL_CLIENT_ID");
         this.clientSecret = exigir(clientSecret, "GMAIL_CLIENT_SECRET");
@@ -123,7 +123,7 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
 
         @SuppressWarnings("unchecked")
         Map<String, Object> token = rest.post()
-                .uri(urlDeToken)
+                .uri(urlDeOauth)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(formulario)
                 .retrieve()

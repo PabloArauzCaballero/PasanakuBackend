@@ -2,43 +2,14 @@ package bo.aportaya.cumplimiento;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRequerimiento;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.function.Supplier;
-import org.jooq.exception.DataAccessException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.yaml.snakeyaml.Yaml;
 
 /**
  * R-UIF-15 · la respuesta a una autoridad la prepara una persona y la aprueba otra. Con el rol real del servicio
  * ({@code svc_cumplimiento}, RLS forzada); los ataques directos a la base tambien van con ese rol.
  */
-class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
-
-    private static final String URL = "https://oficios.example/r/1";
-    private static final String HUELLA = "b".repeat(64);
-    private static final String OTRA_HUELLA = "c".repeat(64);
-
-    private ContextoSesion prepara;
-    private ContextoSesion aprueba;
-    private UUID oficio;
-
-    @BeforeEach
-    void unOficioRegistrado() {
-        prepara = operador(fixtura.usuario());
-        aprueba = operador(fixtura.usuario());
-        oficio = registrar(prepara, OffsetDateTime.now(ZoneOffset.UTC).plusDays(5));
-    }
+class CU45DosPersonasRolRealTest extends BaseDeRespuestaAAutoridad {
 
     @Test
     @DisplayName(
@@ -233,102 +204,5 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
                 "UPDATE cumplimiento.requerimiento_autoridad SET respondido_por = ?, respuesta_url = 'x' WHERE id = ?",
                 aprueba.usuarioId(),
                 oficio);
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un oficio que vence manana y otro en cinco dias · Cuando corre la alarma · Entonces cuenta solo el primero, hasta que sale")
-    void laAlarmaAvisaAntesDelPlazo() throws IOException {
-        int antes = porVencer();
-        UUID urgente = registrar(prepara, OffsetDateTime.now(ZoneOffset.UTC).plusDays(1));
-        assertThat(porVencer()).isEqualTo(antes + 1);
-
-        comoServicio(() -> acciones().prepararRespuesta(urgente, URL, HUELLA, prepara));
-        assertThat(porVencer()).as("falta la segunda firma: sigue avisando").isEqualTo(antes + 1);
-
-        comoServicio(() -> acciones().aprobarRespuesta(urgente, URL, HUELLA, aprueba));
-        assertThat(porVencer()).isEqualTo(antes);
-    }
-
-    @Test
-    @DisplayName("rls: la alarma lee por una funcion que solo cuenta, y ningun servicio puede llamarla")
-    void soloLasAlarmasCuentan() {
-        assertThat(dslFixtura
-                        .fetchSingle(
-                                """
-                                SELECT count(*) FROM pg_roles
-                                 WHERE rolname LIKE 'svc\\_%'
-                                   AND has_function_privilege(oid, 'aportes.fn_ops_requerimientos_por_vencer(integer)', 'EXECUTE')
-                                """)
-                        .get(0, Integer.class))
-                .isZero();
-    }
-
-    /** El detector tal como esta en el archivo de alarmas, con el umbral declarado ahi. */
-    @SuppressWarnings("unchecked")
-    private static int porVencer() throws IOException {
-        Path raiz = Path.of("").toAbsolutePath();
-        while (!Files.isDirectory(raiz.resolve("servicios"))) {
-            raiz = raiz.getParent();
-        }
-        Map<String, Object> alarmas = new Yaml().load(Files.readString(raiz.resolve("despliegue/alertas/reglas.yml")));
-        String detector = ((List<Map<String, Object>>) alarmas.get("reglas"))
-                .stream()
-                        .filter(r -> "requerimiento_por_vencer".equals(r.get("nombre")))
-                        .map(r -> (String) r.get("detector"))
-                        .findFirst()
-                        .orElseThrow();
-        Object horas = ((Map<String, Object>) alarmas.get("parametros")).get("requerimiento_horas");
-        return dslFixtura
-                .fetchSingle(detector.replace(":requerimiento_horas", String.valueOf(horas)))
-                .get(0, Integer.class);
-    }
-
-    private UUID registrar(ContextoSesion quien, OffsetDateTime plazo) {
-        UUID id = comoServicio(() -> acciones()
-                        .registrarRequerimiento(
-                                new EntradaRequerimiento(
-                                        "FISCALIA",
-                                        "DOS-" + UUID.randomUUID().toString().substring(0, 10),
-                                        plazo,
-                                        null,
-                                        "Movimientos de enero a junio de 2026, sinteticos",
-                                        "https://oficios.example/1",
-                                        "a".repeat(64),
-                                        false),
-                                quien))
-                .salida();
-        return borrarAlTerminar("requerimiento_autoridad", id);
-    }
-
-    private String estado() {
-        return dslFixtura
-                .fetchSingle("SELECT estado FROM cumplimiento.requerimiento_autoridad WHERE id = ?", oficio)
-                .get(0, String.class);
-    }
-
-    private int eventos(String tipo) {
-        return contar(
-                "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE tipo = ? AND agregado_id = ?",
-                tipo,
-                oficio);
-    }
-
-    private static <T> T comoServicio(Supplier<T> acto) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
-            return acto.get();
-        });
-    }
-
-    private static void rechazaLaBase(ContextoSesion quien, String sql, Object... valores) {
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> comoServicio(() -> {
-                    dsl.execute(
-                            "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'BACKOFFICE', true)",
-                            quien.usuarioId().toString());
-                    return dsl.execute(sql, valores);
-                }))
-                .isInstanceOf(DataAccessException.class)
-                .hasMessageContaining("R-UIF-15");
     }
 }
