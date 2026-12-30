@@ -209,9 +209,10 @@ $q$);
 -- 109 → 111 al unir ramas: nucleo_financiero.clave_cerrada (R-BIL-60) y aportes.clave_de_pago_cerrada (R-BIL-61).
 -- 111 → 113 al unir tableros: garantia.propuesta_de_anulacion y garantia.decision_de_anulacion (CU-25).
 -- 113 → 116: cumplimiento.registro_en_reporte (R-UIF-24), la medida corregida y el formulario medido de nuevo (R-UIF-23).
-SELECT CASE WHEN count(*) = 116
-            THEN 'OK    · R-AUD-01 las 116 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 116 tablas selladas' END
+-- 116 → 117 al unir la octava tanda: identidad.hecho_del_aviso_de_medida (aviso de una medida sobre la cuenta).
+SELECT CASE WHEN count(*) = 117
+            THEN 'OK    · R-AUD-01 las 117 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 117 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
