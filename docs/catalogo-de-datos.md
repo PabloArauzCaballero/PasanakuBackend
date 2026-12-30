@@ -5346,6 +5346,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `fecha_vencimiento` | DATE | Marca temporal o fecha de vencimiento en `cuenta_por_cobrar`. | DATE, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `abierta_por` | UUID | Atributo que representa abierta por en el modelo de `cuenta_por_cobrar`. | UUID, opcional. | NINGUNA |
+| `abierta_en` | TIMESTAMPTZ | Marca temporal o fecha de abierta en `cuenta_por_cobrar`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `depreciacion_activo`
 

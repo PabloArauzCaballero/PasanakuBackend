@@ -48053,6 +48053,123 @@
     }
   },
   {
+    "id": "erp-consultarLibroDeErp",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/libros/{tipo}",
+    "operationId": "consultarLibroDeErp",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "El libro de compras o de ventas de un mes, con los datos que el ERP ya tiene",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES. COMPRAS son las facturas de proveedor por fecha de emision; VENTAS son las cuentas por cobrar por el dia en que se abrieron (hora de Bolivia) y sus notas de credito. Las anuladas salen marcadas. NO es el formato oficial de Impuestos, que esta sin definir. Hasta 5000 renglones; si hay mas, `truncado` es true.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `consultarLibroDeErp`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarLibroDeErp",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro tipo"
+        },
+        {
+          "nombre": "anio",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro anio"
+        },
+        {
+          "nombre": "mes",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro mes"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "LibroDelMes",
+      "campos": [
+        {
+          "nombre": "renglones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo renglones de la operación"
+        },
+        {
+          "nombre": "truncado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo truncado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipo": "1",
+      "anio": "1",
+      "mes": "1"
+    },
+    "payloadRespuesta": {
+      "renglones": [
+        {}
+      ],
+      "truncado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El libro del mes (vacio si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Parametro mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_REPORTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-declararIncumplimiento",
     "servicio": "garantia",
     "metodo": "POST",

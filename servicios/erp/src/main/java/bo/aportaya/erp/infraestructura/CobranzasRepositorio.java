@@ -45,6 +45,7 @@ public class CobranzasRepositorio {
                 .set(DSL.field("fecha_vencimiento", java.time.LocalDate.class), vencimiento)
                 .set(DSL.field("estado", String.class), "PENDIENTE")
                 .set(DSL.field("abierta_por", UUID.class), abiertaPor)
+                .set(DSL.field("abierta_en"), DSL.field("now()"))
                 .onConflictDoNothing();
         try {
             return alta.execute() == 0 ? Optional.empty() : Optional.of(id);

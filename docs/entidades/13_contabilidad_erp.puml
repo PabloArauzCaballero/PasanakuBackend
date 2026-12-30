@@ -373,6 +373,7 @@ package "Cuentas por cobrar" {
     - saldoPendiente: Decimal
     - fechaVencimiento: Date
     - estado: String <<PENDIENTE | COBRADA_PARCIAL | COBRADA | INCOBRABLE>>
+    - abiertaEn: DateTime
     --
     + registrarCobro(monto): CobroCuentaPorCobrar
     + marcarIncobrable(motivo)
@@ -720,6 +721,7 @@ entity "cuenta_por_cobrar" as cxc {
   fecha_vencimiento : DATE
   estado : VARCHAR(15) <<CK, IDX>>
   abierta_por : UUID <<NULL>>
+  abierta_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "cobro_cuenta_por_cobrar" as cobrocxc {

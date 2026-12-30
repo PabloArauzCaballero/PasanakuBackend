@@ -95,6 +95,12 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('FACTURA_ANULACION_PEDIR', 'FACTURA_ANULACION_APROBAR')],
   },
   {
+    path: 'libros',
+    loadComponent: () => import('./empresa/pantalla-de-libros').then((m) => m.PantallaDeLibros),
+    title: 'Libro de compras y ventas · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',

@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 37,
    "tablasDeNegocio": 32,
-   "columnas": 295,
+   "columnas": 296,
    "relaciones": 69,
    "appendOnly": 21,
    "conDatosPersonales": 5,
@@ -40709,6 +40709,16 @@
      "negocio": "Atributo que representa abierta por en el modelo de cuenta_por_cobrar.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "abierta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de abierta en cuenta_por_cobrar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
