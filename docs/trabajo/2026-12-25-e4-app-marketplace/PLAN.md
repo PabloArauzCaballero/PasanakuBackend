@@ -176,7 +176,7 @@ sigue apartada; y puedo responder una vez.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | Aviso, «No la recibí» y estados del reclamo | Sin cancelar ni promesa de devolución mientras hay reclamo | `flutter test test/alianzas/reclamo_test.dart` | HECHO (2026-12-30: `flutter test test/alianzas/reclamo_test.dart` en verde sobre el contrato 5.14.0; `apps/movil/lib/pantallas/alianzas/aviso_del_reclamo.dart:18`; `evidencia/cien-reclamo.txt`) |
-| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | HECHO (2026-12-30: publicidad 5.14.0 publica `MiCompra.reclamo` y `responderReclamoDeEntrega` (`RutasDeComprasAAliados.java:152`); la app usa esos proveedores contra servicios reales y la respuesta llega a soporte; `../2026-12-30-cien-por-ciento/compras/evidencia/recorrido_reclamo.txt` 41/41) |
+| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | HECHO (2026-12-30: publicidad 5.14.0 publica `MiCompra.reclamo` y `responderReclamoDeEntrega` (`RutasDeComprasAAliados.java:152`); la app usa esos proveedores contra servicios reales y la respuesta llega a soporte; `../2026-12-30-cien-por-ciento/compras/evidencia/recorrido_reclamo.txt` 41/41; comparación campo por campo contra 5.14.0 en `evidencia/contrato-e3.txt`, 0 diferencias) |
 
 Este hito vivió en la rama `…-h3`; el 2026-12-30 se trajo a `claude/cien-compras-20261230` sobre el contrato ya publicado.
 
