@@ -3,7 +3,7 @@
 # Reporte — Novena tanda, lote cumplimiento
 
 - Fecha: 2026-12-30 · [PLAN.md](./PLAN.md) · Rama: `claude/f1-novena-cumplimiento-20261230`
-- Peldaño: `TESTED` en local, sin Docker. La CI del PR se revisa aparte.
+- Peldaño: `TESTED`. Primera corrida de CI (`ac61a82c6`): en verde salvo dos fallos (un dato de prueba y un archivo de 300 líneas), corregidos.
 
 ## Completado
 | ID | Qué se logró | Prueba | Resultado |
