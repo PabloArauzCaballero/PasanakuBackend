@@ -25,6 +25,22 @@ public class CuentasPorActivarRepositorio {
                 == 1;
     }
 
+    /** Una cuenta que ya opera sube de nivel; nunca baja, y una bloqueada o dada de baja no se toca. */
+    public boolean subirNivel(DSLContext dsl, UUID usuarioId, String nivelKyc) {
+        return dsl.execute(
+                        """
+                        UPDATE identidad.usuario
+                           SET nivel_kyc = ?
+                         WHERE id = ? AND estado = 'ACTIVO'
+                           AND array_position(ARRAY['NINGUNO','BASICO','INTERMEDIO','COMPLETO'], nivel_kyc::text)
+                             < array_position(ARRAY['NINGUNO','BASICO','INTERMEDIO','COMPLETO'], ?::text)
+                        """,
+                        nivelKyc,
+                        usuarioId,
+                        nivelKyc)
+                == 1;
+    }
+
     /** Lo mismo, y ademas sin una medida de seguridad en curso (CU-134): mientras alguien la decide, no se toca. */
     public boolean activarSinMedida(DSLContext dsl, UUID usuarioId, String nivelKyc) {
         return dsl.execute(

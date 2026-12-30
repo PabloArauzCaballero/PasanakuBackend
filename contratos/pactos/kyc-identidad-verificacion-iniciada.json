@@ -11,7 +11,7 @@
   "campos": {
     "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
     "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
-    "nivelSolicitado": "BASICO (el unico nivel que abre hoy el expediente)",
+    "nivelSolicitado": "BASICO al abrir el expediente; AVANZADO al pedir el nivel completo",
     "iniciadaEn": "ISO-8601 con zona, UTC"
   },
   "consumidorExige": ["verificacionId", "usuarioId", "nivelSolicitado"],

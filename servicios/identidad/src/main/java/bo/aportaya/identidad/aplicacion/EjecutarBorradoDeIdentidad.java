@@ -55,7 +55,7 @@ public class EjecutarBorradoDeIdentidad {
             HasheadorDeCredencial hasheador,
             Outbox outbox,
             Reloj reloj,
-            @Value("${BORRADO_DE_DATOS_HABILITADO:false}") boolean habilitado) {
+            @Value("${aportaya.identidad.borrado-habilitado:false}") boolean habilitado) {
         this.datos = datos;
         this.repositorio = repositorio;
         this.otros = otros;

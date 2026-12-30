@@ -132,6 +132,9 @@ export const ErroresCU01 = {
   FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU01-17',
   MENOR_DE_EDAD: 'AP-CU01-18',
   NOMBRE_INVALIDO: 'AP-CU01-19',
+  NIVEL_COMPLETO_NO_DISPONIBLE:  'AP-CU01-20',
+  VERIFICACION_BASE_REQUERIDA:   'AP-CU01-21',
+  NADIE_DECIDE_LO_PROPIO:        'AP-CU01-22',
 } as const
 ```
 
@@ -156,6 +159,9 @@ export const ErroresCU01 = {
 | `FECHA_DE_NACIMIENTO_INVALIDA` | La fecha falta, es futura o de hace más de 120 años |
 | `MENOR_DE_EDAD` | No tiene los años que pide `aportaya.identidad.edad-minima` (18, y nunca menos) |
 | `NOMBRE_INVALIDO` | Nombre o apellido vacío, o sin ninguna letra |
+| `NIVEL_COMPLETO_NO_DISPONIBLE` | El pedido del nivel completo esta apagado |
+| `VERIFICACION_BASE_REQUERIDA` | Pide el nivel completo sin identidad aprobada y vigente |
+| `NADIE_DECIDE_LO_PROPIO` | Quien revisa intenta decidir su propio expediente |
 
 ## Contrato · `openapi/kyc.yaml`
 

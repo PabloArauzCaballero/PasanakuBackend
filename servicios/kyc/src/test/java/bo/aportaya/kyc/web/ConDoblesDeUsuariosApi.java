@@ -4,6 +4,7 @@ import bo.aportaya.kyc.aplicacion.CU02ActualizarFechaExpiracion;
 import bo.aportaya.kyc.aplicacion.CU02ConsultarEstadoDeVerificacion;
 import bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente;
 import bo.aportaya.kyc.aplicacion.CU02IniciarVerificacion;
+import bo.aportaya.kyc.aplicacion.CU02PedirNivelCompleto;
 import bo.aportaya.kyc.aplicacion.GuardarBorradorOnboarding;
 import bo.aportaya.kyc.aplicacion.VerificarTitularidad;
 import java.lang.annotation.ElementType;
@@ -29,6 +30,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             CU02ConsultarEstadoDeVerificacion.class,
             CU02ActualizarFechaExpiracion.class,
             CU02IniciarVerificacion.class,
+            CU02PedirNivelCompleto.class,
             VerificarTitularidad.class,
             GuardarBorradorOnboarding.class,
             TokenDeAltaFirmado.class

@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>una APROBADA pasa la cuenta de {@code PENDIENTE_VERIFICACION} a {@code ACTIVO} y fija {@code nivel_kyc}, que en
  *       identidad es una PROYECCION del nivel que decide kyc (AMB-F7). La precondicion va en la escritura: un evento
  *       tardio no reactiva una cuenta bloqueada ni dada de baja;
+ *   <li>sobre una cuenta ya {@code ACTIVO}, una APROBADA de nivel mas alto sube {@code nivel_kyc} (nunca lo baja);
  *   <li>asigna el rol {@code PARTICIPANTE} con quien decidio como otorgante ({@code ON CONFLICT DO NOTHING});
  *   <li>una RECHAZADA no cambia la cuenta (tampoco lo hacia antes);
  *   <li>una APROBADA sobre una cuenta que sigue {@code INCOMPLETO_KYC} llego antes que su {@code verificacion_iniciada}
@@ -46,6 +47,7 @@ public class ActivacionPorVerificacionKyc {
 
     public enum Resultado {
         ACTIVADA,
+        NIVEL_SUBIDO,
         SIN_CAMBIO,
         RECHAZADA,
         DUPLICADO
@@ -99,12 +101,15 @@ public class ActivacionPorVerificacionKyc {
                 throw new IllegalStateException("La verificacion " + e.verificacionId()
                         + " llego aprobada antes que iniciada: se reintenta cuando la cuenta pase a revision.");
             }
-            boolean activada = Datos.comoSistema(dsl, () -> {
-                boolean cambio = cuentas.activar(dsl, e.usuarioId(), e.nivelKyc());
+            return Datos.comoSistema(dsl, () -> {
+                boolean activada = cuentas.activar(dsl, e.usuarioId(), e.nivelKyc());
+                boolean subida = !activada && cuentas.subirNivel(dsl, e.usuarioId(), e.nivelKyc());
                 cuentas.hacerParticipante(dsl, e.usuarioId(), e.revisadaPor());
-                return cambio;
+                if (activada) {
+                    return Resultado.ACTIVADA;
+                }
+                return subida ? Resultado.NIVEL_SUBIDO : Resultado.SIN_CAMBIO;
             });
-            return activada ? Resultado.ACTIVADA : Resultado.SIN_CAMBIO;
         });
     }
 }

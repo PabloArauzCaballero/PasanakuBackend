@@ -3,7 +3,7 @@
   "consumidor": "identidad",
   "version": 1,
   "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F, 2026-12-04): la decision del backoffice (CU-02, /identidad/verificaciones* via Kong) vive en kyc (CU02RevisarExpediente) y se emite por su outbox en la misma transaccion que escribe la decision (AvisoDeVerificacionResuelta + ResolucionRepositorio; prueba de productor VerificacionResueltaPactoContratoTest de kyc). identidad lo consume (ActivacionPorVerificacionKyc, ConsumidorDeVerificacionesResueltasKafka; prueba de consumidor VerificacionResueltaPactoContratoTest de identidad). La activacion dentro de la transaccion de identidad (RevisionRepositorio.resolver) se quito.",
-  "descripcion": "Aviso de que una persona de cumplimiento resolvio un expediente de identidad (CU-02, revision humana). Reemplaza la activacion de la cuenta dentro de la misma transaccion de identidad (RevisionRepositorio.java:195-235) que el corte de kyc deja imposible (inventario/limite-kyc.md §4.1). identidad, duena de la cuenta, al recibir una APROBADA pasa la cuenta de PENDIENTE_VERIFICACION a ACTIVO, guarda nivelKyc como proyeccion (AMB-F7: el nivel es de kyc) y asigna el rol PARTICIPANTE con revisadaPor como otorgante. Una RECHAZADA no cambia la cuenta. Sin datos de personas: solo identificadores, la decision y el nivel.",
+  "descripcion": "Aviso de que una persona de cumplimiento resolvio un expediente de identidad (CU-02, revision humana). Reemplaza la activacion de la cuenta dentro de la misma transaccion de identidad (RevisionRepositorio.java:195-235) que el corte de kyc deja imposible (inventario/limite-kyc.md §4.1). identidad, duena de la cuenta, al recibir una APROBADA pasa la cuenta de PENDIENTE_VERIFICACION a ACTIVO, guarda nivelKyc como proyeccion (AMB-F7: el nivel es de kyc) y asigna el rol PARTICIPANTE con revisadaPor como otorgante. Sobre una cuenta ya ACTIVO, una APROBADA de nivel mas alto sube nivelKyc (nunca lo baja). Una RECHAZADA no cambia la cuenta. Sin datos de personas: solo identificadores, la decision y el nivel.",
   "topico": "aportaya.kyc.verificacion_resuelta",
   "tipo": "kyc.verificacion_resuelta",
   "agregado": "verificacion_kyc",
@@ -39,7 +39,7 @@
   "garantias": [
     "kyc publica el evento en la misma transaccion que escribe la decision (outbox): si la decision no se confirma, el evento no existe",
     "una verificacion se resuelve una sola vez (la precondicion va en el UPDATE), pero el mismo evento puede llegar mas de una vez: identidad activa una sola vez (evento_consumido por event_id)",
-    "la activacion solo pasa de PENDIENTE_VERIFICACION a ACTIVO: un evento tardio no reactiva una cuenta bloqueada o dada de baja",
+    "la activacion solo pasa de PENDIENTE_VERIFICACION a ACTIVO, y el nivel solo sube en una cuenta ACTIVO: un evento tardio no reactiva una cuenta bloqueada o dada de baja",
     "el evento nunca trae datos de personas (regla 90.2.1)"
   ]
 }

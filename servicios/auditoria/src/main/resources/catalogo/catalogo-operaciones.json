@@ -80888,6 +80888,7 @@
         "fechaNacimiento": "2026-10-20",
         "edad": 1,
         "documento": "Ejemplo de texto",
+        "nivelSolicitado": "NINGUNO",
         "estado": "PENDIENTE",
         "iniciadaEn": "2026-10-20T14:30:00Z",
         "resueltaEn": "2026-10-20T14:30:00Z",
@@ -81229,6 +81230,13 @@
           "descripcion": "Tipo y lugar de expedicion; el numero NUNCA viaja."
         },
         {
+          "nombre": "nivelSolicitado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: NINGUNO, BASICO, INTERMEDIO, AVANZADO",
+          "descripcion": "El nivel que otorga aprobarlo. AVANZADO es el pedido del nivel completo."
+        },
+        {
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
@@ -81292,6 +81300,7 @@
       "fechaNacimiento": "2026-10-20",
       "edad": 1,
       "documento": "Ejemplo de texto",
+      "nivelSolicitado": "NINGUNO",
       "estado": "PENDIENTE",
       "iniciadaEn": "2026-10-20T14:30:00Z",
       "resueltaEn": "2026-10-20T14:30:00Z",
@@ -81770,6 +81779,216 @@
     }
   },
   {
+    "id": "kyc-consultarNivelCompleto",
+    "servicio": "kyc",
+    "metodo": "GET",
+    "ruta": "/usuarios/{usuarioId}/verificacion/nivel-completo",
+    "operationId": "consultarNivelCompleto",
+    "modulo": "kyc",
+    "cu": null,
+    "proposito": "Donde esta mi pedido del nivel de verificacion mas alto",
+    "explicacionNegocio": "El nivel que necesita quien representa a un negocio. Solo el titular con su sesion. No cambia lo que contesta `consultarEstadoDeVerificacion`, que sigue hablando de la verificacion base.",
+    "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `consultarNivelCompleto`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "kyc",
+        "tabla": "verificacion_kyc",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `verificacion_kyc` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "NivelCompletoDeVerificacion",
+      "campos": [
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NO_DISPONIBLE, REQUIERE_VERIFICACION, DISPONIBLE, EN_REVISION",
+          "descripcion": "Campo situacion de la operación"
+        },
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 160",
+          "descripcion": "solo cuando la situacion es RECHAZADA"
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fotos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "situacion": "NO_DISPONIBLE",
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoRechazo": "Ejemplo de texto",
+      "fotos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La situacion del pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "La sesion pertenece a otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "kyc-pedirNivelCompleto",
+    "servicio": "kyc",
+    "metodo": "POST",
+    "ruta": "/usuarios/{usuarioId}/verificacion/nivel-completo",
+    "operationId": "pedirNivelCompleto",
+    "modulo": "kyc",
+    "cu": null,
+    "proposito": "Pedir el nivel de verificacion mas alto",
+    "explicacionNegocio": "Abre una verificacion AVANZADO sobre el documento ya aprobado; las fotos de la prueba de vida se suben despues con `subirDocumento`. La decide una persona de Cumplimiento, nunca el verificador automatico. Repetirlo con el pedido abierto o aprobado devuelve el que hay. Apagado hasta que `KYC_NIVEL_COMPLETO_HABILITADO` sea verdadero.",
+    "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `pedirNivelCompleto`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "kyc",
+        "tabla": "verificacion_kyc",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `verificacion_kyc` al invocar `pedirNivelCompleto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "kyc",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "NivelCompletoDeVerificacion",
+      "campos": [
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NO_DISPONIBLE, REQUIERE_VERIFICACION, DISPONIBLE, EN_REVISION",
+          "descripcion": "Campo situacion de la operación"
+        },
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 160",
+          "descripcion": "solo cuando la situacion es RECHAZADA"
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fotos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "situacion": "NO_DISPONIBLE",
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoRechazo": "Ejemplo de texto",
+      "fotos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El pedido abierto (o el que ya habia)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "La sesion pertenece a otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "kyc-verificarTitularidad",
     "servicio": "kyc",
     "metodo": "POST",
@@ -81993,6 +82212,12 @@
         "codigo": "AP-CU01-07",
         "http": null,
         "condicion": "DOCUMENTO_VENCIDO · AP-CU01-10 sin fecha de vencimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU01-20",
+        "http": null,
+        "condicion": "NIVEL_COMPLETO_NO_DISPONIBLE · AP-CU01-21 VERIFICACION_BASE_REQUERIDA",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -82388,6 +82613,12 @@
         "codigo": "AP-CU01-07",
         "http": null,
         "condicion": "DOCUMENTO_VENCIDO · AP-CU01-10 sin fecha de vencimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU01-20",
+        "http": null,
+        "condicion": "NIVEL_COMPLETO_NO_DISPONIBLE · AP-CU01-21 VERIFICACION_BASE_REQUERIDA",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

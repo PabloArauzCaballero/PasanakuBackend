@@ -72,6 +72,8 @@ aportaya:
     # A quien se le pregunta por el titular (AMB-F10). Un servicio no lee la base de otro (invariante 11).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   kyc:
+    # CU-02: pedir el nivel mas alto. Nace apagado (sube topes y falta que Cumplimiento diga que se exige).
+    nivel-completo-habilitado: ${KYC_NIVEL_COMPLETO_HABILITADO:false}
     verificador:
       # H3.S5.M1: el proveedor automatico de identidad. `ninguno` (por omision, todavia no hay proveedor contratado):
       # todo expediente va a la bandeja humana. Un proveedor real se agrega como otro adaptador del puerto.

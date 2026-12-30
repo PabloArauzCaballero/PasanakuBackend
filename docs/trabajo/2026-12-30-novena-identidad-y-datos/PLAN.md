@@ -49,6 +49,23 @@ anónimo lo que tiene fundamento, con dos personas, reanudable y con constancia 
 | H3.S2.M2 | Constancia sin datos personales y declarada en eventos sin oyente | verificador verde | `verificar_eventos_sin_oyente.py` | HECHO |
 | H3.S2.M3 | Contrato, códigos y documentos al día | verificadores verdes | `verificar_boveda/criterios/seguridad.py` | HECHO |
 
+## H4 — Nivel completo para quien representa un negocio (decisión sumada; va antes de H3)
+**CA:** Dado una persona verificada, cuando pide el nivel completo y alguien de Cumplimiento que puede ver el documento lo
+aprueba, entonces `identidad.usuario.nivel_kyc` pasa a `COMPLETO`; nada se aprueba solo; nace apagado. **DoD:** pruebas
+dirigidas de kyc, identidad, portal y app. **Estado:** EN CURSO
+Alcance añadido: `apps/movil` (verificación del perfil), `apps/backoffice` (verificaciones), archivos generados por el contrato.
+
+### H4.S1 — Recorrido
+**CA:** como el hito. **DoD:** el de cada fila. **Estado:** EN CURSO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | kyc: pedir y consultar; no toca la verificación base; sin auto-aprobación ni decisión propia | correcto, límite, inválido, repetición, 403 | `CUNivelCompletoTest`, `UsuariosNivelCompletoWebTest` | EN CURSO |
+| H4.S1.M2 | identidad: aprobada sobre cuenta activa sube el nivel y nunca lo baja | subir, repetido, bloqueada | `CUActivacionPorKycTest` | TODO |
+| H4.S1.M3 | Portal: la cola y la ficha dicen qué se pide | texto visible | `ficha-de-expediente.spec.ts` | TODO |
+| H4.S1.M4 | App: entrada en el perfil y pantalla con cargando, datos, vacío y error | cuatro estados | `pantalla_nivel_completo_test.dart` | TODO |
+| H4.S1.M5 | Contrato, catálogos, Postman, simulado, compose y `TEST.md` al día | verificadores verdes | `scripts/verificar_*.py` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

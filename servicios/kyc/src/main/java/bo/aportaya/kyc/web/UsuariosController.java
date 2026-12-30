@@ -4,8 +4,10 @@ import bo.aportaya.kyc.aplicacion.CU02ActualizarFechaExpiracion;
 import bo.aportaya.kyc.aplicacion.CU02ConsultarEstadoDeVerificacion;
 import bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente;
 import bo.aportaya.kyc.aplicacion.CU02IniciarVerificacion;
+import bo.aportaya.kyc.aplicacion.CU02PedirNivelCompleto;
 import bo.aportaya.kyc.aplicacion.GuardarBorradorOnboarding;
 import bo.aportaya.kyc.aplicacion.VerificarTitularidad;
+import bo.aportaya.kyc.dominio.NivelCompleto;
 import bo.aportaya.kyc.web.generado.UsuariosApi;
 import bo.aportaya.kyc.web.generado.modelo.ArchivoDelExpediente;
 import bo.aportaya.kyc.web.generado.modelo.BorradorOnboarding;
@@ -14,6 +16,7 @@ import bo.aportaya.kyc.web.generado.modelo.Documento;
 import bo.aportaya.kyc.web.generado.modelo.EntradaTitularidad;
 import bo.aportaya.kyc.web.generado.modelo.EstadoDeVerificacion;
 import bo.aportaya.kyc.web.generado.modelo.FechaExpiracionDocumento;
+import bo.aportaya.kyc.web.generado.modelo.NivelCompletoDeVerificacion;
 import bo.aportaya.kyc.web.generado.modelo.SalidaTitularidad;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
@@ -46,6 +49,7 @@ public class UsuariosController implements UsuariosApi {
     private final CU02ActualizarFechaExpiracion actualizarFechaExpiracion;
     private final CU02IniciarVerificacion iniciarVerificacion;
     private final VerificarTitularidad titularidad;
+    private final CU02PedirNivelCompleto nivelCompleto;
     private final GuardarBorradorOnboarding guardarBorrador;
     private final SesionDeLaPeticion sesion;
     private final Reloj reloj;
@@ -61,6 +65,7 @@ public class UsuariosController implements UsuariosApi {
             CU02ActualizarFechaExpiracion actualizarFechaExpiracion,
             CU02IniciarVerificacion iniciarVerificacion,
             VerificarTitularidad titularidad,
+            CU02PedirNivelCompleto nivelCompleto,
             GuardarBorradorOnboarding guardarBorrador,
             TokenDeAltaFirmado tokenDeAlta,
             SesionDeLaPeticion sesion,
@@ -73,6 +78,7 @@ public class UsuariosController implements UsuariosApi {
         this.actualizarFechaExpiracion = actualizarFechaExpiracion;
         this.iniciarVerificacion = iniciarVerificacion;
         this.titularidad = titularidad;
+        this.nivelCompleto = nivelCompleto;
         this.guardarBorrador = guardarBorrador;
         this.sesion = sesion;
         this.reloj = reloj;
@@ -173,6 +179,34 @@ public class UsuariosController implements UsuariosApi {
                 .body(new EstadoDeVerificacion()
                         .verificacionId(verificacionId)
                         .estado(EstadoDeVerificacion.EstadoEnum.EN_REVISION));
+    }
+
+    /** Donde esta el pedido del nivel mas alto. Solo el propio. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<NivelCompletoDeVerificacion> consultarNivelCompleto(UUID usuarioId) {
+        titular.exigir(usuarioId, null);
+        Traza.marcarCasoDeUso("CU-02", usuarioId.toString());
+        return ResponseEntity.ok(aSalida(nivelCompleto.consultar(usuarioId, ip(), Traza.actual())));
+    }
+
+    /** Pedirlo abre una verificacion que decide una persona de Cumplimiento. Solo el propio. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<NivelCompletoDeVerificacion> pedirNivelCompleto(UUID usuarioId) {
+        titular.exigir(usuarioId, null);
+        Traza.marcarCasoDeUso("CU-02", usuarioId.toString());
+        return ResponseEntity.ok(aSalida(nivelCompleto.pedir(usuarioId, Traza.actual())));
+    }
+
+    private static NivelCompletoDeVerificacion aSalida(NivelCompleto n) {
+        var salida = new NivelCompletoDeVerificacion()
+                .situacion(NivelCompletoDeVerificacion.SituacionEnum.fromValue(
+                        n.situacion().name()))
+                .verificacionId(n.verificacionId())
+                .motivoRechazo(n.motivoRechazo());
+        n.fotos().forEach(f -> salida.addFotosItem(CaraDelExpediente.fromValue(f)));
+        return salida;
     }
 
     /**
