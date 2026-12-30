@@ -31,6 +31,12 @@
 #   AP-CU106-10  LIBRO_NO_DISPONIBLE          · no se pudo leer el mayor del banco: no se propone ni se proyecta
 #   AP-CU106-11  EXTRACTO_INEXISTENTE         · ese extracto no existe
 #
+#   AP-CU103-18  RENDICION_NO_ADMITIDA        · falta un dato o un importe no es valido
+#   AP-CU103-19  QUIEN_RINDE_NO_APRUEBA       · R-CTB-63
+#   AP-CU103-20  RENDICION_YA_RESUELTA        · no existe o ya se resolvio
+#   AP-CU102-17  CONTRATO_NO_ADMITIDO         · fechas, monto o proveedor no validos
+#   AP-CU102-18  CONTRATO_REPETIDO            · R-CTB-64: numero repetido o ya reemplazado
+#
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
 #   AP-CU101-02  PRESUPUESTO_DUPLICADO        · ya hay presupuesto para ese centro y ejercicio
@@ -1420,6 +1426,102 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin CONTABILIDAD_ERP_REPORTES }
 
+  /erp/rendiciones:
+    get:
+      operationId: listarRendiciones
+      summary: Las ultimas cien rendiciones de gastos, las pendientes primero
+      description: Exige CONTABILIDAD_ERP_RENDIR_GASTOS, CONTABILIDAD_ERP_APROBAR_GASTOS o CONTABILIDAD_ERP_REPORTES.
+      responses:
+        '200':
+          description: Vacio si no hay
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RendicionesDeGastos' }
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+    post:
+      operationId: rendirGastos
+      summary: Rinde gastos de la empresa; no paga ni asienta
+      description: Exige CONTABILIDAD_ERP_RENDIR_GASTOS.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRendicion' }
+      responses:
+        '201':
+          description: Registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRendicion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU103-18 RENDICION_NO_ADMITIDA
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+  /erp/rendiciones/{rendicionId}/resolucion:
+    post:
+      operationId: resolverRendicion
+      summary: Otra persona aprueba o rechaza una rendicion (R-CTB-63)
+      description: Exige CONTABILIDAD_ERP_APROBAR_GASTOS.
+      parameters:
+        - { name: rendicionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeRendicion' }
+      responses:
+        '204': { description: Resuelta }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU103-18 · AP-CU103-19 QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+  /erp/contratos:
+    get:
+      operationId: listarContratosConProveedor
+      summary: Los contratos con proveedores y cuales vencen pronto
+      description: Exige CONTABILIDAD_ERP_CONTRATOS, CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_REPORTES. Los dias de anticipacion son configurables; 30 es provisorio.
+      responses:
+        '200':
+          description: Hasta 500
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContratosConProveedor' }
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+    post:
+      operationId: registrarContratoConProveedor
+      summary: Registra un contrato o su reemplazo
+      description: Exige CONTABILIDAD_ERP_CONTRATOS.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaContrato' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaContrato' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU102-17 CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2470,6 +2572,96 @@ components:
         vencidoPorPagar: { $ref: '#/components/schemas/Dinero' }
         realizado: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/MesRealizado' } }
         previsto: { type: array, maxItems: 6, items: { $ref: '#/components/schemas/MesPrevisto' } }
+    GastoRendido:
+      type: object
+      additionalProperties: false
+      required: [fecha, descripcion, numeroComprobante, monto]
+      properties:
+        fecha: { type: string, format: date }
+        descripcion: { type: string, minLength: 1, maxLength: 160 }
+        numeroComprobante: { type: string, minLength: 1, maxLength: 40 }
+        monto: { $ref: '#/components/schemas/Monto' }
+    EntradaRendicion:
+      type: object
+      additionalProperties: false
+      required: [motivo, moneda, gastos]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+        moneda: { type: string, enum: [BOB, USD] }
+        gastos: { type: array, minItems: 1, maxItems: 50, items: { $ref: '#/components/schemas/GastoRendido' } }
+    SalidaRendicion:
+      type: object
+      additionalProperties: false
+      required: [rendicionId]
+      properties:
+        rendicionId: { type: string, format: uuid }
+    EntradaResolucionDeRendicion:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [APROBADA, RECHAZADA] }
+        motivo: { type: string, maxLength: 300 }
+    RendicionDeGastos:
+      type: object
+      additionalProperties: false
+      required: [rendicionId, motivo, total, registradaEn, rendidaPorLaSesion, estado, gastos]
+      properties:
+        rendicionId: { type: string, format: uuid }
+        motivo: { type: string }
+        total: { $ref: '#/components/schemas/Dinero' }
+        registradaEn: { type: string, format: date-time }
+        rendidaPorLaSesion: { type: boolean }
+        estado: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+        respuesta: { type: string }
+        gastos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/GastoRendido' } }
+    RendicionesDeGastos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/RendicionDeGastos' } }
+    EntradaContrato:
+      type: object
+      additionalProperties: false
+      required: [terceroId, numero, objeto, fechaInicio, fechaFin]
+      properties:
+        terceroId: { type: string, format: uuid }
+        numero: { type: string, minLength: 1, maxLength: 30 }
+        objeto: { type: string, minLength: 1, maxLength: 300 }
+        fechaInicio: { type: string, format: date }
+        fechaFin: { type: string, format: date }
+        monto: { $ref: '#/components/schemas/Monto' }
+        moneda: { type: string, enum: [BOB, USD] }
+        reemplazaA: { type: string, format: uuid }
+    SalidaContrato:
+      type: object
+      additionalProperties: false
+      required: [contratoId]
+      properties:
+        contratoId: { type: string, format: uuid }
+    ContratoConProveedor:
+      type: object
+      additionalProperties: false
+      required: [contratoId, terceroId, proveedor, numero, objeto, fechaInicio, fechaFin, situacion, diasParaVencer]
+      properties:
+        contratoId: { type: string, format: uuid }
+        terceroId: { type: string, format: uuid }
+        proveedor: { type: string }
+        numero: { type: string }
+        objeto: { type: string }
+        fechaInicio: { type: string, format: date }
+        fechaFin: { type: string, format: date }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        situacion: { type: string, enum: [VENCIDO, POR_VENCER, VIGENTE, FUTURO, REEMPLAZADO] }
+        diasParaVencer: { type: integer }
+    ContratosConProveedor:
+      type: object
+      additionalProperties: false
+      required: [diasDeAviso, items]
+      properties:
+        diasDeAviso: { type: integer }
+        items: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/ContratoConProveedor' } }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

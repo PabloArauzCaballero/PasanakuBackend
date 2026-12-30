@@ -113,6 +113,18 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
   },
   {
+    path: 'rendiciones',
+    loadComponent: () => import('./empresa/pantalla-de-rendiciones').then((m) => m.PantallaDeRendiciones),
+    title: 'Rendición de gastos · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_RENDIR_GASTOS', 'CONTABILIDAD_ERP_APROBAR_GASTOS', 'CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
+    path: 'contratos',
+    loadComponent: () => import('./empresa/pantalla-de-contratos').then((m) => m.PantallaDeContratos),
+    title: 'Contratos con proveedores · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_CONTRATOS', 'CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',

@@ -40281,6 +40281,18 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU102-01",
         "http": null,
         "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
@@ -40450,6 +40462,18 @@
         "http": 200,
         "condicion": "Las ultimas veinte (vacia si no tiene ninguna)",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU102-01",
@@ -40673,6 +40697,18 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU102-01",
         "http": null,
         "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
@@ -40870,6 +40906,18 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "AP-CU102-14. Falta definir la espera antes de pagarle. No escribio nada.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -41116,6 +41164,18 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU102-01",
         "http": null,
         "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
@@ -41317,6 +41377,24 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin CONTABILIDAD_ERP_COMPRAS ni CONTABILIDAD_ERP_CUENTAS_POR_PAGAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-18",
+        "http": null,
+        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-19",
+        "http": null,
+        "condicion": "QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-20",
+        "http": null,
+        "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -43138,6 +43216,18 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU102-01",
         "http": null,
         "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
@@ -43305,6 +43395,18 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -43718,6 +43820,18 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU102-01",
         "http": null,
         "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
@@ -43937,6 +44051,18 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-17",
+        "http": null,
+        "condicion": "CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-18",
+        "http": null,
+        "condicion": "CONTRATO_REPETIDO · R-CTB-64: numero repetido o ya reemplazado",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -44422,6 +44548,24 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU103-18",
+        "http": null,
+        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-19",
+        "http": null,
+        "condicion": "QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-20",
+        "http": null,
+        "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU103-01",
         "http": null,
         "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
@@ -44682,6 +44826,24 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU103-18",
+        "http": null,
+        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-19",
+        "http": null,
+        "condicion": "QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-20",
+        "http": null,
+        "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU103-01",
         "http": null,
         "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
@@ -44939,6 +45101,24 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-18",
+        "http": null,
+        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-19",
+        "http": null,
+        "condicion": "QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-20",
+        "http": null,
+        "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -45926,6 +46106,24 @@
         "siguiente": "Respuesta de la operación"
       },
       {
+        "codigo": "AP-CU103-18",
+        "http": null,
+        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-19",
+        "http": null,
+        "condicion": "QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-20",
+        "http": null,
+        "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU103-01",
         "http": null,
         "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
@@ -46208,6 +46406,24 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-18",
+        "http": null,
+        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-19",
+        "http": null,
+        "condicion": "QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-20",
+        "http": null,
+        "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -48721,6 +48937,574 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "AP-CU106-10 LIBRO_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarRendiciones",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/rendiciones",
+    "operationId": "listarRendiciones",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Las ultimas cien rendiciones de gastos, las pendientes primero",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_RENDIR_GASTOS, CONTABILIDAD_ERP_APROBAR_GASTOS o CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarRendiciones`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "RendicionesDeGastos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Vacio si no hay",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-rendirGastos",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/rendiciones",
+    "operationId": "rendirGastos",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Rinde gastos de la empresa; no paga ni asienta",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_RENDIR_GASTOS.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `rendirGastos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ejercicio_fiscal` al invocar `rendirGastos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRendicion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "gastos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo gastos de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRendicion",
+      "campos": [
+        {
+          "nombre": "rendicionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rendicionId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "moneda": "BOB",
+      "gastos": [
+        {}
+      ]
+    },
+    "payloadRespuesta": {
+      "rendicionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Registrada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverRendicion",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/rendiciones/{rendicionId}/resolucion",
+    "operationId": "resolverRendicion",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Otra persona aprueba o rechaza una rendicion (R-CTB-63)",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_GASTOS.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverRendicion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverRendicion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_cuenta_de_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_cuenta_de_proveedor` al invocar `resolverRendicion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `resolverRendicion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeRendicion",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APROBADA, RECHAZADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "APROBADA",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Resuelta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarContratosConProveedor",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/contratos",
+    "operationId": "listarContratosConProveedor",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Los contratos con proveedores y cuales vencen pronto",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CONTRATOS, CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_REPORTES. Los dias de anticipacion son configurables; 30 es provisorio.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarContratosConProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ContratosConProveedor",
+      "campos": [
+        {
+          "nombre": "diasDeAviso",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diasDeAviso de la operación"
+        },
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "diasDeAviso": 1,
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Hasta 500",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-registrarContratoConProveedor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/contratos",
+    "operationId": "registrarContratoConProveedor",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Registra un contrato o su reemplazo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CONTRATOS.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `registrarContratoConProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ejercicio_fiscal` al invocar `registrarContratoConProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaContrato",
+      "campos": [
+        {
+          "nombre": "terceroId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo terceroId de la operación"
+        },
+        {
+          "nombre": "numero",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo numero de la operación"
+        },
+        {
+          "nombre": "objeto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo objeto de la operación"
+        },
+        {
+          "nombre": "fechaInicio",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaInicio de la operación"
+        },
+        {
+          "nombre": "fechaFin",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaFin de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Monto",
+          "requerido": false,
+          "validacion": "Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "reemplazaA",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo reemplazaA de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaContrato",
+      "campos": [
+        {
+          "nombre": "contratoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo contratoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "terceroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numero": "Ejemplo de texto",
+      "objeto": "Ejemplo de texto",
+      "fechaInicio": "2026-10-20",
+      "fechaFin": "2026-10-20",
+      "monto": "150.00",
+      "moneda": "BOB",
+      "reemplazaA": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "contratoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Registrado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
