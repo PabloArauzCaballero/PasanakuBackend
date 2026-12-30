@@ -12,6 +12,8 @@ ese día; en fin de semana o feriado, con la última publicada. La evidencia tra
 
 - Ver los días en cumplimiento y avisar a Tesorería, que carga la cotización del Banco Central entre dos personas, con su
   fuente. Prohibido inventar un valor o copiar el de otro día.
+- Si las pendientes son de un fin de semana o feriado, la que falta es la del último día hábil anterior. Se puede cargar
+  aunque ya sea vieja, mientras esas operaciones esperen.
 - Si es un feriado que no está en `catalogo.dia_no_habil`, se agrega al calendario por su camino habitual.
 - Las operaciones se miden solas en la corrida siguiente.
 

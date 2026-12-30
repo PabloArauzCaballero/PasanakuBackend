@@ -98,6 +98,29 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
+    @DisplayName("limite: con un feriado largo, la del ultimo dia habil vale a los cinco dias y a los seis ya no")
+    void topeDeAntiguedad() {
+        dslFixtura.execute(
+                """
+                INSERT INTO catalogo.dia_no_habil (fecha, descripcion, alcance)
+                SELECT d, 'sintetico-tope', 'NACIONAL'
+                  FROM unnest(ARRAY['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05']::date[]) d
+                ON CONFLICT DO NOTHING
+                """);
+        try {
+            cotizacion("2026-10-30", "6.96", "BCB");
+            UUID quinto = confirmar("RECARGA", "696.00", "BOB", mediodia(-6));
+            UUID sexto = confirmar("RECARGA", "9000.00", "BOB", mediodia(-5));
+            assertThat(avisar(quinto)).isEqualTo(Resultado.EVALUADA);
+            assertThat(conQue(quinto)).isEqualTo("100.00 6.960000 2026-10-30 BCB");
+            assertThat(avisar(sexto)).isEqualTo(Resultado.PENDIENTE);
+            assertThat(conQue(sexto)).isEmpty();
+        } finally {
+            dslFixtura.execute("DELETE FROM catalogo.dia_no_habil WHERE descripcion = 'sintetico-tope'");
+        }
+    }
+
+    @Test
     @DisplayName(
             "invalido: sin la del ultimo dia habil no se toma una mas vieja ni una posterior: no se inventa un valor")
     void sinCotizacionPublicada() {
