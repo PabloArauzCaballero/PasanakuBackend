@@ -698,6 +698,10 @@ Entonces el tarifario lo propone Finanzas, lo decide Contabilidad y el administr
 Dado D-2 aplicada
 Cuando se concede a mano publicar al administrador
 Entonces la base lo rechaza
+
+Dado D-1 y D-2 aplicadas
+Cuando se cruzan las filas 1 a 5 con cada cargo
+Entonces ninguno junta las dos puntas
 ```
 
 ## Ver también

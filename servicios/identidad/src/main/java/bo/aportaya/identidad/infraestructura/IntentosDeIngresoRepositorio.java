@@ -96,6 +96,24 @@ public class IntentosDeIngresoRepositorio {
                 .orElseThrow();
     }
 
+    /**
+     * Los fallos que salieron de una red, contra CUALQUIER cuenta, exista o no: una misma red IPv6 (/64) o la misma direccion
+     * IPv4. Es el freno para quien prueba una clave en muchas cuentas, que el conteo por cuenta no ve.
+     */
+    public int fallosDeLaRed(DSLContext dsl, String ip, OffsetDateTime desde) {
+        return dsl.fetchSingle(
+                        """
+                        SELECT count(*)::int FROM identidad.intento_autenticacion i
+                         WHERE i.ip_origen <<= network(set_masklen(?::inet, CASE family(?::inet) WHEN 6 THEN 64 ELSE 32 END))
+                           AND i.fecha_hora > ?::timestamptz
+                           AND NOT i.exitoso AND i.motivo_fallo IN ('CREDENCIAL_INVALIDA', 'TOKEN_VENCIDO')
+                        """,
+                        ip,
+                        ip,
+                        desde)
+                .get(0, Integer.class);
+    }
+
     /** Las veces que la clave actual no coincidio al querer cambiarla, desde el ultimo cambio de clave. */
     public record FallosDelCambio(int cuantos, Optional<OffsetDateTime> ultimo) {}
 

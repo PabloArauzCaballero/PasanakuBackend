@@ -188,6 +188,10 @@ aportaya:
       ventana: PT24H
       # Codigos malos con la clave buena, sumando todos los lugares, a partir de los cuales no se evalua ninguno mas en la ventana.
       codigos-malos: 10
+      # Fallos desde una misma red contra CUALQUIER cuenta; pasado, desde un telefono no conocido se espera a que salgan de la
+      # ventana. Alto a proposito: muchas personas comparten una direccion en la red movil.
+      tope-por-red: 100
+      ventana-de-red: PT1H
     vigencia-sesion: PT8H
   correo:
     proveedor: ${NOTIFICATION_EMAIL_PROVIDER:local}
