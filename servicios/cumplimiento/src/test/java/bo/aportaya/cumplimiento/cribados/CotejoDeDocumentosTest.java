@@ -23,7 +23,7 @@ class CotejoDeDocumentosTest {
         assertThat(contra("XZ9871", "xz-9871")).as("menos de cinco digitos").isEqualTo(1);
         assertThat(contra("AB1234567", "CD1234567")).as("otro pasaporte").isZero();
         assertThat(contra("1234567-1A", "1234567-2B"))
-                .as("mismo numero con otro complemento: lo revisa una persona")
+                .as("mismo numero con otro complemento")
                 .isEqualTo(1);
         assertThat(contra("1234567", "12345678")).as("otro numero").isZero();
         assertThat(contra("---", "-")).as("sin documento no hay coincidencia").isZero();

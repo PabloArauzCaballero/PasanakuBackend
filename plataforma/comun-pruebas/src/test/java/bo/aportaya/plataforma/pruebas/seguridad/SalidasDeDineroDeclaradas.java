@@ -192,6 +192,7 @@ final class SalidasDeDineroDeclaradas {
                     proponerTarifario publicarPropuestaDeTarifario devolverPropuestaDeTarifario
                     proponerVersionDeParametro aprobarVersionDeParametro rechazarVersionDeParametro resolverPrecio
                     pedirCotizacionManual autorizarCotizacionManual rechazarCotizacionManual
+                    pedirAnulacionDeFactura aprobarAnulacionDeFactura rechazarAnulacionDeFactura
                     """));
 
     static final Set<String> NO_SACAN_PLATA = SIN_SALIDA.entrySet().stream()

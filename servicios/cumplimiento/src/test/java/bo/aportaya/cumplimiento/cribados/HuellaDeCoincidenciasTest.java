@@ -19,9 +19,9 @@ class HuellaDeCoincidenciasTest {
     private static final String CLAVE = "clave-sintetica-de-treinta-y-dos-o-mas";
     private static final NombreNormalizado NOMBRE = NombreNormalizado.de("Persona Sintetica");
     private static final Coincidente UNO =
-            coincide("Persona Sintetica", "1234567 LP", Comparacion.IGUAL, Fuerza.FUERTE);
+            coincide("Persona Sintetica", "1234567 LP", Comparacion.IGUAL, Fuerza.A_REVISAR);
     private static final Coincidente OTRO =
-            coincide("Persona Sintetica", "7654321 SC", Comparacion.DISTINTO, Fuerza.A_REVISAR);
+            coincide("Persona Sintetica", "7654321 SC", Comparacion.DISTINTO, Fuerza.FUERTE);
 
     private static Coincidente coincide(String nombre, String documento, Comparacion comparacion, Fuerza fuerza) {
         return new Coincidente(new Registro(NombreNormalizado.de(nombre), documento), comparacion, fuerza);
@@ -45,10 +45,11 @@ class HuellaDeCoincidenciasTest {
         var base = huella(CLAVE, UNO);
         assertThat(List.of(
                         huella(CLAVE, UNO, OTRO),
-                        huella(CLAVE, coincide("Persona Sintetica", "1234567 SC", Comparacion.IGUAL, Fuerza.FUERTE)),
+                        huella(CLAVE, coincide("Persona Sintetica", "1234567 SC", Comparacion.IGUAL, Fuerza.A_REVISAR)),
                         huella(
                                 CLAVE,
-                                coincide("Persona Sintetica", "1234567 LP", Comparacion.MISMO_NUMERO, Fuerza.FUERTE)),
+                                coincide(
+                                        "Persona Sintetica", "1234567 LP", Comparacion.MISMO_NUMERO, Fuerza.A_REVISAR)),
                         huella("otra-" + CLAVE, UNO),
                         new HuellaDeCoincidencias(CLAVE)
                                 .de(NOMBRE, java.time.LocalDate.of(1980, 1, 1), List.of(UNO))

@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.cribados.aplicacion.ConsultarCribadosDePersonas;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CribarPersonas;
 import bo.aportaya.cumplimiento.cribados.dominio.CribadoDePersona;
 import bo.aportaya.cumplimiento.cribados.dominio.CribadoDePersona.Situacion;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosDePersonasRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
@@ -40,6 +41,10 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
     }
 
     private ConsultarCribadosDePersonas consultas(FuenteDeListasDoble conListas) {
+        return consultas(conListas, CriteriosSinteticos.CRIBADO);
+    }
+
+    private ConsultarCribadosDePersonas consultas(FuenteDeListasDoble conListas, CriteriosDelCribado criterios) {
         return new ConsultarCribadosDePersonas(
                 new Datos(dslServicio),
                 transaccion,
@@ -49,7 +54,7 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
                 fuentes,
                 fuentes,
                 Reloj.delSistema(),
-                CriteriosSinteticos.CRIBADO);
+                criterios);
     }
 
     private UUID coincide(String documento, LocalDate nacimiento) {
@@ -109,7 +114,8 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
     @DisplayName("una coincidencia pasa de por resolver a por liberar y a cerrada; la pagina no repite ni saltea")
     void recorrido() {
         UUID una = coincide("1234567 LP", null);
-        UUID otra = coincide(null, null);
+        UUID otra = usuario();
+        fuentes.persona(otra, "Alguien Mas", "1234567 LP", null);
         UUID tercera = coincide("9999999 SC", null);
         cribar();
         UUID quien = usuario();
@@ -185,6 +191,13 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
                         .detalle(cribadoDe(persona), true, oficial(usuario()))
                         .orElseThrow()
                         .coincidencias())
+                .isEmpty();
+        var sinConfiguracion = consultas(listas, CriteriosSinteticos.SIN_CONFIGURAR)
+                .detalle(cribadoDe(persona), true, oficial(usuario()))
+                .orElseThrow();
+        assertThat(sinConfiguracion.nombre()).isPresent();
+        assertThat(sinConfiguracion.coincidencias())
+                .as("no disponible, no «ninguna»")
                 .isEmpty();
     }
 

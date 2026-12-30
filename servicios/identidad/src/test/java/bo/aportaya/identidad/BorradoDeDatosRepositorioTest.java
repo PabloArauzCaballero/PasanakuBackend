@@ -266,4 +266,27 @@ class BorradoDeDatosRepositorioTest extends BaseDeGobiernoCU08 {
                 .getValues(0, String.class);
         assertThat(tablas).isNotEmpty().allSatisfy(t -> assertThat(inventario).contains("| `" + t + "` |"));
     }
+
+    @Test
+    @DisplayName("Dado una persona ya borrada · Cuando llega otra orden · Entonces no queda nada que borrar")
+    void repetirConOtraOrden() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID persona = conDatos();
+            semilla.execute(
+                    """
+                    INSERT INTO identidad.historial_credencial (usuario_id, hash_contrasena, reemplazada_en)
+                    VALUES (?, 'resumen-anterior', now())
+                    """,
+                    persona);
+            assertThat(ejecutar(encendido(), orden(persona, Modo.REAL)).estado())
+                    .isEqualTo(Estado.HECHO);
+
+            Constancia otra = ejecutar(encendido(), orden(persona, Modo.REAL));
+
+            assertThat(otra.estado()).isEqualTo(Estado.SIN_DATOS);
+            assertThat(otra.conteos()).containsEntry("claves_de_acceso", 0);
+            assertThat(ejecutar(encendido(), orden(persona, Modo.SIMULACION)).conteos())
+                    .containsEntry("claves_de_acceso", 0);
+        });
+    }
 }

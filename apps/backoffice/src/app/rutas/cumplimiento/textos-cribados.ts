@@ -34,7 +34,7 @@ export const textosCribados = {
     decidida: 'Decidida el',
     fundamento: 'Fundamento',
     coincide: 'Con quién coincide',
-    noSePudo: 'No pudimos comparar ahora con las listas',
+    noSePudo: 'La comparación con las listas no está disponible',
     noSePudoDetalle: 'No quiere decir que no haya coincidencias. Para decidir hace falta poder comparar.',
     volverAComparar: 'Volver a comparar',
     yaNo: 'Con las listas de hoy ya no coincide con nadie',
