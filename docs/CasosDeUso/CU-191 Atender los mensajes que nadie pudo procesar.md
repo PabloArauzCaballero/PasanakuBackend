@@ -114,8 +114,15 @@ Entonces responde 403
 Dado un motivo de menos de diez caracteres
 Cuando se pide reprocesar
 Entonces responde 400
+
+Dado un envío que no salió
+Cuando se lista
+Entonces sale sin contenido, y sin el permiso no se ve
 ```
 
 ## Ver también
 
 [[CU-190 Atender los errores de la app y de las webs]] · [[bitacora_evento]]
+
+Los envíos que un servicio no pudo entregar a la cola se ven uno por uno en la misma pantalla: servicio, aviso, intentos y el motivo
+en palabras. `svc_auditoria` lee de cada outbox sólo el estado, por columnas; el contenido del aviso no se le concede.

@@ -63,6 +63,9 @@ class ErroresDeClienteWebTest {
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191;
 
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU191ListarEnviosFallidos enviosFallidos;
+
     private ResultActions enviar(String cuerpo) throws Exception {
         return mvc.perform(post("/plataforma/errores-de-cliente")
                 .contentType(MediaType.APPLICATION_JSON)

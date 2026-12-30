@@ -9,7 +9,7 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 3.0.0
+  version: 3.1.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -778,6 +778,29 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
         '403':
           description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+
+  /plataforma/envios-fallidos:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [colasMuertas]
+      summary: Los avisos que un servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: Los mas viejos primero. Para la pagina siguiente, mandar ocurridoEn y eventoId del ultimo recibido.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
 
   /plataforma/colas-muertas/{topico}/reprocesos:
     post:
@@ -1830,6 +1853,26 @@ components:
           items: { $ref: '#/components/schemas/MensajeSinProcesar' }
         recortada: { type: boolean, description: No se miro toda la cola, por cantidad por particion o por tiempo }
         ultimosPorParticion: { type: integer, format: int32, minimum: 0, description: Cuantos se leen por particion }
+    ListaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/EnvioFallido' } }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [servicio, eventoId, tipo, agotado, intentos, ocurridoEn, motivo]
+      properties:
+        servicio: { type: string, maxLength: 40 }
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        agotado: { type: boolean, description: Agoto sus intentos; el relevo lo vuelve a tomar a los minutos }
+        intentos: { type: integer }
+        ocurridoEn: { type: string, format: date-time }
+        proximoIntentoEn: { type: string, format: date-time }
+        motivo: { type: string, maxLength: 200 }
     MensajeSinProcesar:
       type: object
       required: [topico, particion, posicion, motivo, cayo, reprocesos, situacion]

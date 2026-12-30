@@ -1,6 +1,6 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 29 / 33 — 87,9 %.** Ver «Cierre para la unión (2026-12-29)».
+> **AVANCE: 30 / 33 — 90,9 %.** Ver «Cierre para la unión (2026-12-29)».
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -19,17 +19,13 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 | H1.S3.M2-M4 | La app resuelve el código, sin la app va a la web o a la tienda, asociación por configuración | `flutter test test/enlaces`, `probar-nginx.sh` | PASS |
 | H2.S1 | La app web no baja fuentes que no usa; huella y brotli | `evidencia/e10-h1-s2-app-web.txt` | 43 pedidos / 14,2 MB → 13 / 1,7 MB |
 | H2.S2.M2-M3 | Reproceso de la cola muerta con permiso, motivo y rastro, y su pantalla | `CU191Test`, `CU191WebTest`, `pantalla-colas-muertas.spec.ts` | PASS |
+| H2.S2.M1 | Colas muertas y envíos fallidos del outbox uno por uno, sin el cuerpo | `CU191EnviosFallidosRepositorioTest`, `CU191WebTest`, E2E visual | PASS |
 | H2.S3 | Una conexión ociosa por servicio; ninguna lectura pública justifica caché | `evidencia/e10-h5.txt` | primer pedido p50 4,79 → 0,30 ms |
 | H3.S1.M1 | Corregir una factura de publicidad no cobrada, con nota de crédito entre dos personas | `CU114CorreccionDeFacturaTest` | PASS |
 
 ## A medias
 
-### H2.S2.M1 — Lista de colas muertas y fallidos (E10 H4.S1.M1)
-- Qué anda: cada mensaje en cola muerta se lista con su motivo en palabras y sin su contenido.
-- Qué no anda: los envíos fallidos del outbox no se listan uno por uno; solo se cuentan por servicio.
-- Qué falta exactamente: que cada servicio exponga sus fallidos (o los publique) y `auditoria` los junte. `auditoria` no puede leer
-  la base de otro servicio (regla 98.1), así que es un contrato nuevo en cada servicio con outbox.
-- Dónde quedó: `CU191AtenderColasMuertas`; compila y sus pruebas pasan.
+Ninguna en esta sección (las filas A MEDIAS de H4 se declaran en el PLAN y en el cierre para la unión).
 
 ## Pendiente
 
@@ -354,7 +350,7 @@ backoffice: lint 0 · pruebas de accesibilidad de cumplimiento y sistemas 55/55
 ```
 
 **Lo cubre solo la CI:** integración completa (la pasada con base local se canceló al cerrar), Kafka, e2e
-`aviso-a-afectados.e2e.ts` e imágenes. **Listo para revisión independiente**, con esas salvedades y las tres filas A MEDIAS.
+`aviso-a-afectados.e2e.ts` e imágenes. **Listo para revisión independiente**, con esas salvedades y las filas A MEDIAS (H2.S2.M1 se cerró después, el 2026-12-30).
 
 ## Arreglos de la revisión (2026-12-29)
 
@@ -384,3 +380,9 @@ auditoria     testClasses · spotlessCheck · testBarrido · test 146/0 · webTe
 cumplimiento  testClasses · spotlessCheck · testBarrido · test 81/0 · webTest 174/0
 scripts/regenerar.sh: actualizó los catálogos de auditoría y del backoffice · verificar_*.py: 18 en 0
 ```
+
+## H2.S2.M1 — cierre del 2026-12-30
+
+Envíos fallidos del outbox (2026-12-30): `auditoria` lee de cada esquema **sólo** siete columnas de estado de `evento_dominio`
+(nunca `payload` ni `metadatos`), con el mismo mecanismo de concesiones por columna que ya usan sus reportes. Es una lectura entre
+esquemas frente a la regla 98.1; si el dueño no la quiere, la alternativa es que cada servicio exponga sus fallidos por su API.

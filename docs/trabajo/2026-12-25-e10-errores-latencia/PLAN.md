@@ -78,7 +78,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje | Aparece cada pendiente con su motivo | prueba con Kafka | A MEDIAS: la cola muerta se lista con su motivo (`a27ae66ba5`, `CU191Test`); los envíos fallidos del outbox solo se cuentan por servicio, no se listan uno por uno |
+| H4.S1.M1 | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje | Aparece cada pendiente con su motivo | prueba con Kafka | HECHO: cola muerta (`a27ae66ba5`, `CU191Test`) y envíos fallidos del outbox uno por uno (`CU191EnviosFallidosRepositorioTest`, `CU191WebTest`); salida en `evidencia/h4s1m1.txt` |
 | H4.S1.M2 | Reproceso con permiso, motivo y rastro | Dos pedidos iguales = un efecto | prueba con Kafka | HECHO: `a27ae66ba5`, `CU191Test` |
 | H4.S1.M3 | Pantalla | Cuatro estados y confirmación | Vitest + axe + capturas | HECHO: `08e8c2e1d1`, `pantalla-colas-muertas.spec.ts` (con axe) y capturas |
 

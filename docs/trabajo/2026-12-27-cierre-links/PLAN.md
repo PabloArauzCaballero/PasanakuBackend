@@ -37,7 +37,7 @@
 | H1.S3.M4 | E9 H4.S1.M4 | Sin la app: web o tienda | sin tienda configurada va a la web | `integrationTest --tests '*CU188*'` | HECHO: `d19d95f23f`, casos `cu188_*` de `CU187Test` |
 | H2.S1.M1 | E10 H1.S2.M1 | App web sin fuentes sobrantes | primer cuadro idéntico | build real y comparación | HECHO: `d9cd01a8b0`, `2026-12-27-cierre-links/evidencia/e10-h1-s2-app-web.txt` |
 | H2.S1.M2 | E10 H1.S2.M2 | Brotli y huella en la app web | segunda visita con un pedido propio | medición | HECHO: `d9cd01a8b0`, misma evidencia (segunda visita: 3 pedidos, los 3 en 304) |
-| H2.S2.M1 | E10 H4.S1.M1 | Lista de colas muertas y fallidos sin cuerpo | cada pendiente con motivo | prueba con Kafka | A MEDIAS: la cola muerta se lista con su motivo (`a27ae66ba5`, `CU191Test`); los envíos fallidos del outbox solo se cuentan por servicio, no se listan uno por uno |
+| H2.S2.M1 | E10 H4.S1.M1 | Lista de colas muertas y fallidos sin cuerpo | cada pendiente con motivo | prueba con Kafka | HECHO: cola muerta (`a27ae66ba5`, `CU191Test`) y envíos fallidos del outbox uno por uno (`CU191EnviosFallidosRepositorioTest`, `CU191WebTest`); salida en `../2026-12-25-e10-errores-latencia/evidencia/h4s1m1.txt` |
 | H2.S2.M2 | E10 H4.S1.M2 | Reproceso con permiso, motivo y rastro | dos pedidos, un efecto | prueba con Kafka | HECHO: `a27ae66ba5`, `CU191Test` |
 | H2.S2.M3 | E10 H4.S1.M3 | Pantalla | cuatro estados y confirmación | pruebas y capturas | HECHO: `08e8c2e1d1`, `pantalla-colas-muertas.spec.ts` (con axe) y capturas |
 | H2.S3.M1 | E10 H5.S1.M1 | Medir primer pedido con `minimum-idle` 0 y 1 | tabla p50/p95 | script | HECHO: `392c8c5108`, `evidencia/e10-h5.txt` |

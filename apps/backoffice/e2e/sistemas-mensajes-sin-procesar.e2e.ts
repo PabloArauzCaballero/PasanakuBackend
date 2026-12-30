@@ -20,9 +20,14 @@ const MENSAJES = Array.from({ length: 6 }, (_, i) => ({
 
 test('mensajes sin procesar: lista, confirmación y reproceso', async ({ page }) => {
   const errores: string[] = []
-  page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
+  page.on('console', (m) => m.type() === 'error' && errores.push(`${m.text()} ${m.location().url}`))
   const json = (cuerpo: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(cuerpo) })
   await page.route((u) => u.pathname.endsWith('/plataforma/colas-muertas'), (r) => r.fulfill(json({ disponible: true, recortada: true, ultimosPorParticion: 100, mensajes: MENSAJES })))
+  const envios = [
+    { servicio: 'aportes', eventoId: 'a0000000-0000-4000-8000-0000000000e1', tipo: 'aportes.pago_acreditado', agotado: true, intentos: 5, ocurridoEn: '2026-12-27T10:00:00Z', motivo: 'La cola de mensajes no respondió a tiempo o el destino no existe.' },
+    { servicio: 'erp', eventoId: 'a0000000-0000-4000-8000-0000000000e2', tipo: 'erp.asiento_contabilizado', agotado: false, intentos: 2, ocurridoEn: '2026-12-27T11:00:00Z', motivo: 'El servicio no pudo armar el mensaje.' },
+  ]
+  await page.route((u) => u.pathname.endsWith('/plataforma/envios-fallidos'), (r) => r.fulfill(json({ envios, hayMas: true })))
   await page.route((u) => u.pathname.endsWith('/reprocesos'), (r) => r.fulfill(json({ republicados: 3, estacionados: 0 })))
   await abrirSesionDePruebaYNavegar(page, PERMISOS, 'PLATAFORMA', '/sistemas/mensajes-sin-procesar')
   await expect(page.getByRole('row').filter({ hasText: 'Apartado' }).first()).toBeVisible()
@@ -30,6 +35,8 @@ test('mensajes sin procesar: lista, confirmación y reproceso', async ({ page })
     for (const v of Object.keys(VIEWPORTS) as Viewport[]) for (const t of TEMAS) await capturar(page, 'cu191', nombre, v, t)
   }
   await expect(page.getByText('Puede haber más mensajes')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Envíos que no salieron' })).toBeVisible()
+  await expect(page.getByText('El servicio no pudo armar el mensaje.').first()).toBeVisible()
   await recorrer('mensajes')
   await page.getByRole('button', { name: 'Reprocesar aportaya.aportes.periodo_recaudado' }).first().click()
   const dialogo = page.getByRole('dialog', { name: 'Reprocesar mensajes' })
@@ -39,5 +46,6 @@ test('mensajes sin procesar: lista, confirmación y reproceso', async ({ page })
   await dialogo.getByRole('button', { name: 'Reprocesar' }).click()
   await expect(dialogo).toBeHidden()
   await expect(page.getByText('Se volvieron a entregar 3')).toBeVisible()
-  expect(errores).toEqual([])
+  // `/sesion/correo` no tiene doble en la sesión de prueba: su 404 es del armado, no de esta pantalla.
+  expect(errores.filter((e) => !e.includes('/sesion/correo'))).toEqual([])
 })

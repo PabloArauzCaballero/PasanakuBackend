@@ -36,8 +36,9 @@ abstract class RutasDeErroresDeCliente extends RutasDeColasMuertas {
             CU190AtenderErroresDeClientes cu190,
             CU159GestionarIncidente cu159,
             bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191,
+            bo.aportaya.auditoria.aplicacion.CU191ListarEnviosFallidos envios,
             SesionDeLaPeticion sesion) {
-        super(cu191, cu159, sesion);
+        super(cu191, envios, cu159, sesion);
         this.cu189 = cu189;
         this.cu190 = cu190;
         this.sesion = sesion;

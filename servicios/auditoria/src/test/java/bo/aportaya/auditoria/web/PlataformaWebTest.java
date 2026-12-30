@@ -59,6 +59,9 @@ class PlataformaWebTest {
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191;
 
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU191ListarEnviosFallidos enviosFallidos;
+
     private static final IncidenteOperativo DETECTADO = new IncidenteOperativo(
             ID,
             "INC-20261212-AB12",

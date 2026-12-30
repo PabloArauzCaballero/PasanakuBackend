@@ -54,6 +54,9 @@ class CU191WebTest {
     @MockitoBean
     private CU191AtenderColasMuertas cu191;
 
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU191ListarEnviosFallidos enviosFallidos;
+
     private MockHttpServletRequestBuilder reprocesar(String motivo) {
         return post("/plataforma/colas-muertas/{t}/reprocesos", TOPICO)
                 .header("Idempotency-Key", "a0000000-0000-4000-8000-0000000000c1")
@@ -116,5 +119,35 @@ class CU191WebTest {
         mvc.perform(reprocesar("porque si").with(Sesiones.como("SYSTEMS_ADMIN", "INCIDENTE_GESTIONAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu191);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un envío que no salió · Cuando se lista · Entonces sale sin contenido, y sin el permiso no se ve")
+    void enviosFallidos() throws Exception {
+        var envio = new bo.aportaya.auditoria.dominio.EnvioFallido(
+                "aportes",
+                java.util.UUID.fromString("a0000000-0000-4000-8000-0000000000e1"),
+                "aportes.pago",
+                true,
+                5,
+                java.time.OffsetDateTime.parse("2026-12-27T10:00:00Z"),
+                null,
+                "No quedó anotado por qué falló.");
+        when(enviosFallidos.pagina(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any()))
+                .thenReturn(
+                        new bo.aportaya.auditoria.aplicacion.CU191ListarEnviosFallidos.Pagina(List.of(envio), false));
+
+        mvc.perform(get("/plataforma/envios-fallidos").with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.envios[0].servicio").value("aportes"))
+                .andExpect(jsonPath("$.envios[0].payload").doesNotExist())
+                .andExpect(jsonPath("$.envios[0].ultimoError").doesNotExist());
+        mvc.perform(get("/plataforma/envios-fallidos")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/plataforma/envios-fallidos").with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/plataforma/envios-fallidos?limite=1000")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
+                .andExpect(status().isBadRequest());
     }
 }

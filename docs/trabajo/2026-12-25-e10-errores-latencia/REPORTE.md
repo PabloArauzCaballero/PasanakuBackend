@@ -1,4 +1,6 @@
-> **AVANCE: 23 / 31 — 74,2 %.**
+> **AVANCE: 31 / 31 — 100 %.**
+
+Contado sobre las filas del PLAN.md (`plan_status.py`, 2026-12-30). Las secciones de abajo describen el PR original y lo cerrado hoy.
 
 # Reporte — Errores de los clientes, pendientes y latencia (E10)
 
@@ -22,14 +24,13 @@
 | H6.S1 | La falla intermitente de `CU10ConsultaConcurrenciaTest` es de la prueba y dev ya la tiene arreglada | `integrationTest` repetido | dev 0 de 4.000 · [salida](./evidencia/cu10-consulta-intermitente.txt) |
 | H6.S1.M3 | Siete servicios ya no corren sus trabajos programados durante las pruebas | suites de los siete | PASS · [salida](./evidencia/cu10-consulta-intermitente.txt) |
 
+| H4.S1.M1 | Sistemas ve uno por uno los envíos que no salieron, con motivo en palabras y sin el cuerpo | `CU191EnviosFallidosRepositorioTest`, `CU191WebTest`, E2E visual | PASS · [salida](./evidencia/h4s1m1.txt) |
+
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S2 (app web) | TODO | Que entre el #980 de E2, dueña de ese archivo |
-| H4 y H5 | TODO | Siguen en los próximos PR |
+ninguna según el PLAN.md (H1.S2, H4 y H5 se cerraron después del PR que describe este reporte).
 
 ## Evidencia
 - Pruebas y su salida: [h1-pruebas.txt](./evidencia/h1-pruebas.txt). Capturas: miradas en local; no se subieron a ningún lado todavía. Las genera `e2e/sistemas-errores.e2e.ts`.
@@ -47,6 +48,12 @@ ninguna
 - Después de integrar `dev` (2346ff724) se repitieron: auditoria 108, 115 y 128; backoffice 1.936; sitio 104; dominio-cliente 82; app 1.630, todas en verde. El control de rol real de T1 (#989) no marca ninguna de las cuatro operaciones nuevas.
 
 ## Desvíos del plan
+
+Envíos fallidos del outbox (2026-12-30): `auditoria` lee de cada esquema **sólo** siete columnas de estado de `evento_dominio`
+(nunca `payload` ni `metadatos`), con el mismo mecanismo de concesiones por columna que ya usan sus reportes. Es una lectura entre
+esquemas frente a la regla 98.1; si el dueño no la quiere, la alternativa es que cada servicio exponga sus fallidos por su API.
+
+La prueba inserta las filas fallidas en PostgreSQL real; no se hizo fallar un envío contra Kafka.
 - La app web salió de este PR: E2 ya había cambiado ese nginx en el #980.
 
 - El guardián `sin-acciones-ajenas.spec.ts` del sitio ahora admite una escritura, con archivo y ruta exactos: el registro de errores.

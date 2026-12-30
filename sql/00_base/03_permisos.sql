@@ -121,6 +121,39 @@ GRANT SELECT (id, estado, moneda, saldo_segun_libro, saldo_segun_banco, fecha_sa
 GRANT SELECT (transaccion_id, cuenta_billetera_id, orden, sentido, monto, glosa, saldo_disponible_posterior, registrado_en) ON nucleo_financiero.movimiento_billetera TO svc_auditoria;
 GRANT SELECT (id, tipo) ON nucleo_financiero.transaccion_billetera TO svc_auditoria;
 GRANT SELECT (id, usuario_id, estado) ON organizador.organizador TO svc_auditoria;
+-- CU-191 · los envios que no salieron, de cada outbox: estado e intentos, nunca el contenido.
+GRANT USAGE ON SCHEMA aportes TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON aportes.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA conversaciones TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON conversaciones.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA cumplimiento TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON cumplimiento.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA entregas TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON entregas.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA erp TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON erp.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA garantia TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON garantia.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA grupos TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON grupos.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA identidad TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON identidad.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA inversiones TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON inversiones.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA kyc TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON kyc.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA notificaciones TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON notificaciones.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA nucleo_financiero TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON nucleo_financiero.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA organizador TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON organizador.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA publicidad TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON publicidad.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA tarifas TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON tarifas.evento_dominio TO svc_auditoria;
+GRANT USAGE ON SCHEMA transparencia TO svc_auditoria;
+GRANT SELECT (id, tipo, estado, intentos, ocurrido_en, proximo_intento_en, ultimo_error) ON transparencia.evento_dominio TO svc_auditoria;
 
 -- E6 · Lectura del evaluador de alarmas: SELECT por columna, enumerado en
 --   modelo.py -> LECTURA_DE_ALARMAS, y el estado del outbox de cada servicio. No escribe nada.

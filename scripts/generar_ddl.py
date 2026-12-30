@@ -41,7 +41,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     ESQUEMA, ESQUEMA_CATALOGO, CATALOGO, CATALOGO_ESCRITOR,
                     LIBRO_CONTABLE,
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
-                    LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
+                    LECTURA_DE_REPORTES, LECTOR_DE_REPORTES, LECTURA_DEL_OUTBOX_PARA_LA_BANDEJA,
                     LECTURA_DE_ALARMAS, LECTURA_DEL_OUTBOX_PARA_ALARMAS, LECTOR_DE_ALARMAS,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     ESQUEMAS_CON_ATRASADOS, INFRA_ATRASADOS,
@@ -1744,6 +1744,11 @@ def _grants_de_reportes():
         L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
     for clave, columnas in sorted(LECTURA_DE_REPORTES.items()):
         L.append(f"GRANT SELECT ({', '.join(columnas)}) ON {clave} TO {r};")
+    L.append("-- CU-191 · los envios que no salieron, de cada outbox: estado e intentos, nunca el contenido.")
+    for e in esquemas_de_servicio():
+        if e != LECTOR_DE_REPORTES:
+            L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
+            L.append(f"GRANT SELECT ({', '.join(LECTURA_DEL_OUTBOX_PARA_LA_BANDEJA)}) ON {e}.evento_dominio TO {r};")
     L.append("")
     return L
 

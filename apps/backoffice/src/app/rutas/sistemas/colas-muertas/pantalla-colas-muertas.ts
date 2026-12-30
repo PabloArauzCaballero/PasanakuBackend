@@ -13,12 +13,13 @@ import { CifrasDeSistemas, contar, type Cifra } from '../compartido/cifras'
 import { filaDeMensaje, recursoColasMuertas, type FilaDeMensaje } from '../dominio/colas-muertas'
 import { textosSistemas } from '../textos'
 import { DialogoReprocesar } from './dialogo-reprocesar'
+import { EnviosFallidos } from './envios-fallidos'
 
 /** Sistemas › Mensajes sin procesar (CU-191): la bandeja de las colas muertas y su reproceso. */
 @Component({
   selector: 'ap-pantalla-colas-muertas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CifrasDeSistemas, DialogoReprocesar, ListadoDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CifrasDeSistemas, DialogoReprocesar, EnviosFallidos, ListadoDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Sistemas" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -38,6 +39,7 @@ import { DialogoReprocesar } from './dialogo-reprocesar'
           }
         </ng-template>
       </ap-listado>
+      <ap-envios-fallidos />
       @if (eligiendo(); as topico) { <ap-dialogo-reprocesar [topico]="topico" (hecho)="listo($event)" (desactualizada)="bandeja.reload()" (cerrado)="eligiendo.set(null)" /> }
     </section>
   `,

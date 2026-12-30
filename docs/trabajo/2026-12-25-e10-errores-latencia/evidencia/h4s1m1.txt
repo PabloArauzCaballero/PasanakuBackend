@@ -1,0 +1,29 @@
+E10 H4.S1.M1 — envíos fallidos del outbox, uno por uno. PostgreSQL real (base desechable), 2026-12-30.
+
+$ gradlew :servicios:auditoria:integrationTest --tests CU191Test --tests CU191EnviosFallidosRepositorioTest :webTest --tests CU191WebTest :testBarrido --rerun
+bo.aportaya.auditoria.CU191EnviosFallidosRepositorioTest 3 pruebas, fallos 0 errores 0 salteadas 0
+    cuadre · lista los fallidos de varios servicios en orden, por páginas, sin lo ya publicado ni el error crudo
+    rechaza que el servicio lea el contenido de un aviso ajeno (CU-191)
+    cuadre · la lista de servicios coincide con los outbox de la base
+bo.aportaya.auditoria.CU191Test 2 pruebas, fallos 0 errores 0 salteadas 0
+    Dado un mensaje pendiente · Cuando se pide dos veces su reproceso · Entonces sale una vez, el segundo pedido responde 409 NADA_QUE_REPROCESAR · Y la bitácora dice quién lo pidió y por qué
+    rechaza · un nombre que no es un tópico de la casa no toca nada
+bo.aportaya.auditoria.BarridoTest 2 pruebas, fallos 0 errores 0 salteadas 0
+    sin-umbral-literal: ninguna cifra regulatoria dentro del codigo
+    tamano-archivo: ningun archivo llega a 300 lineas
+bo.aportaya.auditoria.web.CU191WebTest 4 pruebas, fallos 0 errores 0 salteadas 0
+    Dado un mensaje en la cola muerta · Cuando se lista la bandeja · Entonces aparece con su motivo en palabras y sin su contenido
+    Dado un envío que no salió · Cuando se lista · Entonces sale sin contenido, y sin el permiso no se ve
+    Dado alguien que solo puede mirar · Cuando pide reprocesar · Entonces responde 403
+    Dado un motivo de menos de diez caracteres · Cuando se pide reprocesar · Entonces responde 400
+BUILD SUCCESSFUL in 29s
+
+$ backoffice test:front && lint && typecheck
+ Test Files  397 passed (397)
+      Tests  2922 passed (2922)
+
+$ playwright test e2e/sistemas-mensajes-sin-procesar.e2e.ts (3 anchos × 2 temas; auditoria es un doble con la forma del contrato)
+  1 passed (55.7s)
+
+Alcance de la prueba: la lista lee la base; las filas fallidas se insertan en la prueba (no se hizo fallar un envío real contra Kafka).
+La cola muerta, con Kafka, es CU191Test.

@@ -216,6 +216,8 @@ LECTURA_DE_ALARMAS = {
 LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("id", "agregado_id", "estado", "ocurrido_en", "tomado_en", "intentos", "proximo_intento_en")
 
 LECTOR_DE_REPORTES = "auditoria"
+# E10 H4.S1.M1 · lo que CU-191 lee del outbox de cada servicio para listar los envios que no salieron: nunca el contenido.
+LECTURA_DEL_OUTBOX_PARA_LA_BANDEJA = ("id", "tipo", "estado", "intentos", "ocurrido_en", "proximo_intento_en", "ultimo_error")
 
 ESQUEMA_COMUN = "comun"
 

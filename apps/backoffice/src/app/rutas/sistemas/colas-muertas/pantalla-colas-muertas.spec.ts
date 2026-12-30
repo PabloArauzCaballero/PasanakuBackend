@@ -40,6 +40,8 @@ describe('PantallaColasMuertas · CU-191', () => {
     vista = TestBed.createComponent(PantallaColasMuertas)
     vista.detectChanges()
     await new Promise((r) => setTimeout(r))
+    // La pantalla pide además los envíos que no salieron (su prueba es `envios-fallidos.spec.ts`).
+    http.expectOne(`${GW}/plataforma/envios-fallidos`).flush({ envios: [], hayMas: false })
   })
   afterEach(() => vista.destroy())
 
