@@ -234,7 +234,7 @@
 **CA:** Dado un reclamo abierto, cuando quien atiende propone a quién le corresponde el dinero, entonces no se publica nada hasta
 que otra persona, con un permiso que ya autoriza devoluciones, lo confirma; y nada dice «pagado» antes del pago.
 **DoD:** suites de `conversaciones` y `publicidad`, `ng test`, `flutter test` de soporte, aplicar el esquema dos veces.
-**Decidido por el dueño (lo transmite la orquestadora, 2026-12-27):** va antes de conectar `publicidad`. **Estado:** HECHO (2026-12-30: `conversaciones` 285 de integración, `publicidad` 699, `ng test` soporte 53/53 y el recorrido real)
+**Decidido por el dueño (lo transmite la orquestadora, 2026-12-27):** va antes de conectar `publicidad`. **Estado:** HECHO (2026-12-30: `conversaciones` 285 de integración, `publicidad` 699, `ng test` soporte 53/53 y el recorrido real; repetido sobre la unión, salida en `evidencia/h9-suites-20261230.txt`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
