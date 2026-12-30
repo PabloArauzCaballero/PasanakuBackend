@@ -5805,6 +5805,7 @@ COMMENT ON TABLE erp.gasto_de_rendicion IS '[NEGOCIO] Cada gasto de una rendici�
 COMMENT ON COLUMN erp.gasto_de_rendicion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN erp.gasto_de_rendicion.rendicion_de_gastos_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `rendicion_de_gastos`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `rendicion_de_gastos`, con índice B-tree.';
 COMMENT ON COLUMN erp.gasto_de_rendicion.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] date, obligatoria (NOT NULL).';
+COMMENT ON COLUMN erp.gasto_de_rendicion.emisor IS '[NEGOCIO] Atributo que representa emisor en el modelo de `gasto_de_rendicion`. [SISTEMA] varchar(120), opcional.';
 COMMENT ON COLUMN erp.gasto_de_rendicion.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] varchar(160), obligatoria (NOT NULL).';
 COMMENT ON COLUMN erp.gasto_de_rendicion.numero_comprobante IS '[NEGOCIO] Numeración secuencial o identificador numérico de comprobante. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
 COMMENT ON COLUMN erp.gasto_de_rendicion.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';

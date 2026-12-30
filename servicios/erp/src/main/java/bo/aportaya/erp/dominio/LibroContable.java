@@ -31,7 +31,11 @@ public interface LibroContable {
     }
 
     record BancoPropio(
-            BigDecimal saldoInicial, BigDecimal saldoFinal, List<MovimientoDelBanco> movimientos, boolean truncado) {}
+            BigDecimal saldoInicial,
+            BigDecimal saldoFinal,
+            List<MovimientoDelBanco> movimientos,
+            boolean truncado,
+            List<FlujoDeCaja.Realizado> meses) {}
 
     record MovimientoDelBanco(UUID asientoId, java.time.LocalDate fecha, BigDecimal debe, BigDecimal haber) {}
 

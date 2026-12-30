@@ -37,8 +37,9 @@ public class ConsultarLibrosDeErp {
                 dsl -> compras
                         ? libros.compras(dsl, desde, hasta, maximoDeRenglones + 1)
                         : libros.ventas(dsl, desde, hasta, maximoDeRenglones + 1));
-        return new Libro(filas.stream().limit(maximoDeRenglones).toList(), filas.size() > maximoDeRenglones);
+        var sinFecha = compras ? 0 : datos.conContexto(ctx, libros::ventasSinFecha);
+        return new Libro(filas.stream().limit(maximoDeRenglones).toList(), filas.size() > maximoDeRenglones, sinFecha);
     }
 
-    public record Libro(List<RenglonDeLibro> renglones, boolean truncado) {}
+    public record Libro(List<RenglonDeLibro> renglones, boolean truncado, int ventasSinFecha) {}
 }

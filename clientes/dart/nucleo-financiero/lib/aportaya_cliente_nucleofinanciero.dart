@@ -99,6 +99,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_de_reclamos_de
 export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_movimientos_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/masa_del_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/masa_en_una_moneda.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/mes_del_banco.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/mi_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/mi_retiro_destino.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_billetera.dart';

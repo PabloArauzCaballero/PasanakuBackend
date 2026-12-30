@@ -27,7 +27,8 @@ class CU103RendicionDeGastosTest extends BaseDeErp {
     }
 
     private static GastoDeRendicion gasto(String monto) {
-        return new GastoDeRendicion(LocalDate.of(2026, 12, 10), "Taxi", "C-1", new BigDecimal(monto));
+        return new GastoDeRendicion(
+                LocalDate.of(2026, 12, 10), "Radio Taxi", "Taxi", "C-" + UUID.randomUUID(), new BigDecimal(monto));
     }
 
     private UUID rendir(ContextoSesion quien) {
@@ -93,10 +94,36 @@ class CU103RendicionDeGastosTest extends BaseDeErp {
     @DisplayName("rechaza la rendición sin gastos, con importe cero o fecha futura")
     void datosNoValidos() {
         var quien = contextoDe(fixtura.usuario());
-        var futuro = new GastoDeRendicion(LocalDate.of(2026, 12, 21), "Taxi", "C-2", BigDecimal.ONE);
-        for (var malos : List.of(List.<GastoDeRendicion>of(), List.of(gasto("0.00")), List.of(futuro))) {
+        var futuro = new GastoDeRendicion(LocalDate.of(2026, 12, 21), "Radio Taxi", "Taxi", "C-2", BigDecimal.ONE);
+        for (var malos : List.of(
+                List.<GastoDeRendicion>of(),
+                List.of(gasto("0.00")),
+                List.of(gasto("1000000000000.00")),
+                List.of(futuro))) {
             assertThatThrownBy(() -> transaccion.execute(t -> rendiciones().rendir("Visita", "BOB", malos, quien)))
                     .isInstanceOf(ErrorDeNegocio.class);
         }
+    }
+
+    @Test
+    @DisplayName("rechaza el mismo comprobante dos veces (R-CTB-65); tras un rechazo se puede volver a rendir")
+    void comprobanteRepetido() {
+        var quien = contextoDe(fixtura.usuario());
+        var uno = gasto("10.00");
+        var otraVez = new GastoDeRendicion(
+                uno.fecha(),
+                " radio TAXI ",
+                "Otro texto",
+                uno.numeroComprobante().toLowerCase(),
+                uno.monto());
+        UUID primera = transaccion.execute(t -> rendiciones().rendir("Visita", "BOB", List.of(uno), quien));
+
+        assertThatThrownBy(
+                        () -> transaccion.execute(t -> rendiciones().rendir("Visita", "BOB", List.of(otraVez), quien)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("ya se rindio");
+        resolver(primera, false, contextoDe(fixtura.usuario()));
+        assertThat(transaccion.<UUID>execute(t -> rendiciones().rendir("Visita", "BOB", List.of(otraVez), quien)))
+                .isNotNull();
     }
 }

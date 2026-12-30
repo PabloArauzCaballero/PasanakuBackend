@@ -1,6 +1,5 @@
 package bo.aportaya.erp.dominio;
 
-import bo.aportaya.erp.dominio.LibroContable.MovimientoDelBanco;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -26,17 +25,7 @@ public final class FlujoDeCaja {
     public record Flujo(List<Realizado> realizado, Vencido vencido, List<Previsto> previsto) {}
 
     public static Flujo armar(
-            BigDecimal saldoHoy,
-            List<MovimientoDelBanco> movimientos,
-            List<Pendiente> pendientes,
-            LocalDate hoy,
-            int meses) {
-        Map<YearMonth, BigDecimal[]> pasado = new TreeMap<>();
-        for (var m : movimientos) {
-            var suma = pasado.computeIfAbsent(YearMonth.from(m.fecha()), k -> ceros());
-            suma[0] = suma[0].add(m.debe());
-            suma[1] = suma[1].add(m.haber());
-        }
+            BigDecimal saldoHoy, List<Realizado> realizado, List<Pendiente> pendientes, LocalDate hoy, int meses) {
         var actual = YearMonth.from(hoy);
         var vencido = ceros();
         Map<YearMonth, BigDecimal[]> futuro = new TreeMap<>();
@@ -60,12 +49,7 @@ public final class FlujoDeCaja {
             saldo = saldo.add(e.getValue()[0]).subtract(e.getValue()[1]);
             previsto.add(new Previsto(e.getKey(), e.getValue()[0], e.getValue()[1], saldo));
         }
-        return new Flujo(
-                pasado.entrySet().stream()
-                        .map(e -> new Realizado(e.getKey(), e.getValue()[0], e.getValue()[1]))
-                        .toList(),
-                new Vencido(vencido[0], vencido[1]),
-                previsto);
+        return new Flujo(realizado, new Vencido(vencido[0], vencido[1]), previsto);
     }
 
     private static BigDecimal[] ceros() {

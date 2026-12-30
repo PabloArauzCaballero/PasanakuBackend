@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** El libro de compras y ventas sale de los documentos del ERP, por mes. */
-class LibrosDeErpTest extends EscenarioDeAnulacion {
+class LibrosDeErpRepositorioTest extends EscenarioDeAnulacion {
 
     private ConsultarLibrosDeErp libros() {
         return new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio(), 5000);
@@ -62,5 +62,31 @@ class LibrosDeErpTest extends EscenarioDeAnulacion {
         var libro = transaccion.execute(t -> libros().del(false, 2000, 1, pide));
 
         assertThat(libro.renglones()).extracting(RenglonDeLibro::documentoId).doesNotContain(cuenta);
+    }
+
+    @Test
+    @DisplayName("cuadre · las ventas sin fecha se cuentan aunque el mes tenga renglones")
+    void ventasSinFecha() {
+        var hoy = LocalDate.now(ZoneId.of("America/La_Paz"));
+        UUID conFecha = cuentaPorCobrar("10.00");
+        UUID sinFecha = UUID.randomUUID();
+        // Como las anteriores a la columna: sin fecha de apertura.
+        dsl.execute(
+                """
+                INSERT INTO erp.cuenta_por_cobrar (id, origen_tipo, origen_id, monto, moneda, fecha_vencimiento, estado, abierta_por)
+                VALUES (?, 'OTRO', ?, 20.00, 'BOB', ?, 'PENDIENTE', ?)
+                """,
+                sinFecha,
+                UUID.randomUUID(),
+                enPeriodo(2),
+                fixtura.usuario());
+
+        var libro = transaccion.execute(t -> libros().del(false, hoy.getYear(), hoy.getMonthValue(), pide));
+
+        assertThat(libro.ventasSinFecha()).isPositive();
+        assertThat(libro.renglones())
+                .extracting(RenglonDeLibro::documentoId)
+                .contains(conFecha)
+                .doesNotContain(sinFecha);
     }
 }

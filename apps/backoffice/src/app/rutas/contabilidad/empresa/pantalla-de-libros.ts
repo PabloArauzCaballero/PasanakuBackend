@@ -22,12 +22,12 @@ export type Renglon = {
   iva?: Importe
   estado: 'VIGENTE' | 'ANULADA'
 }
-type Libro = { renglones: Renglon[]; truncado: boolean }
+type Libro = { renglones: Renglon[]; truncado: boolean; ventasSinFecha: number }
 
 const CLASES = { FACTURA_DE_PROVEEDOR: 'Factura de proveedor', CUENTA_POR_COBRAR: 'Cuenta por cobrar', NOTA_DE_CREDITO: 'Nota de crédito' }
 const PROPOSITO = 'Lo comprado y lo vendido por la empresa en un mes, según sus documentos. No es el formato oficial para Impuestos.'
 
-type Fila = { id: string; fecha: string; clase: string; numero: string; contraparte: string; documento: string; importe: string; iva: string; estado: string }
+type Fila = { id: string; fecha: string; clase: string; numero: string; contraparte: string; documento: string; importe: string; iva: string; estado: string; suma: string; moneda: string }
 const COLUMNAS: Columna<Fila>[] = [
   { clave: 'fecha', titulo: 'Fecha' },
   { clave: 'clase', titulo: 'Documento' },
@@ -49,6 +49,9 @@ const aFila = (r: Renglon): Fila => ({
   importe: textoDeImporte(r.importe),
   iva: textoDeImporte(r.iva) || '—',
   estado: r.estado === 'ANULADA' ? 'Anulada' : 'Vigente',
+  // La columna que se puede sumar: las notas de crédito ya vienen en negativo y lo anulado no cuenta.
+  suma: r.estado === 'ANULADA' ? '0.00' : r.importe.monto,
+  moneda: r.importe.moneda,
 })
 
 /** Libro de compras y libro de ventas de un mes, con exportación de lo que se ve. */
@@ -66,7 +69,8 @@ const aFila = (r: Renglon): Fila => ({
         @if (renglones().length > 0) { <ap-exportar-listado [nombre]="'Libro de ' + tipo().toLowerCase() + ' ' + mes()" [columnas]="exportables" [filas]="renglones()" /> }
       </div>
       @if (truncado()) { <ap-alerta tono="aviso">El mes tiene más renglones de los que entran: falta una parte.</ap-alerta> }
-      <ap-dibujar-consulta [consulta]="libro.estado()" nombre="el libro" [vacia]="renglones().length === 0" tituloVacio="No hay documentos en ese mes." explicacionVacio="Elegí otro mes. Las ventas abiertas antes de que se guardara su fecha no figuran." (reintentar)="pedir()">
+      @if (sinFecha() > 0) { <ap-alerta tono="aviso">Faltan {{ sinFecha() }} venta(s) abiertas antes de que se guardara su fecha: no figuran en ningún mes.</ap-alerta> }
+      <ap-dibujar-consulta [consulta]="libro.estado()" nombre="el libro" [vacia]="renglones().length === 0" tituloVacio="No hay documentos en ese mes." explicacionVacio="Elegí otro mes." (reintentar)="pedir()">
         <ap-tabla-de-datos titulo="Libro del mes" [tituloVisible]="false" densidad="compacta" [columnas]="columnas" [filas]="renglones()" [identidad]="identidad" />
       </ap-dibujar-consulta>
     </section>
@@ -80,7 +84,7 @@ const aFila = (r: Renglon): Fila => ({
 export class PantallaDeLibros {
   protected readonly proposito = PROPOSITO
   protected readonly columnas = COLUMNAS
-  protected readonly exportables: ColumnaExportable<Fila>[] = COLUMNAS
+  protected readonly exportables: ColumnaExportable<Fila>[] = [...COLUMNAS, { clave: 'suma', titulo: 'Suma en el mes' }, { clave: 'moneda', titulo: 'Moneda de la suma' }]
   protected readonly identidad = (f: Fila) => f.id
   protected readonly tipo = signal<'COMPRAS' | 'VENTAS'>('COMPRAS')
   protected readonly mes = signal(hoyEnBolivia().slice(0, 7))
@@ -91,6 +95,7 @@ export class PantallaDeLibros {
     return e.tipo === 'lista' ? e.datos : null
   })
   protected readonly renglones = computed(() => (this.datos()?.renglones ?? []).map(aFila))
+  protected readonly sinFecha = computed(() => this.datos()?.ventasSinFecha ?? 0)
   protected readonly truncado = computed(() => this.datos()?.truncado === true)
 
   constructor() {

@@ -5,8 +5,8 @@ import { Campo } from '@aportaya/ui/campo/campo'
 import { crearEnvio } from './enviar'
 import { ApiDeRendiciones } from '../dominio/api-de-rendiciones'
 
-type Gasto = { fecha: string; descripcion: string; numeroComprobante: string; monto: string }
-const vacio = (): Gasto => ({ fecha: '', descripcion: '', numeroComprobante: '', monto: '' })
+type Gasto = { fecha: string; emisor: string; descripcion: string; numeroComprobante: string; monto: string }
+const vacio = (): Gasto => ({ fecha: '', emisor: '', descripcion: '', numeroComprobante: '', monto: '' })
 const IMPORTE = /^\d{1,11}(\.\d{1,2})?$/
 
 /** Carga de una rendición con sus gastos. Lo escrito se conserva si el servidor rechaza. */
@@ -22,6 +22,7 @@ const IMPORTE = /^\d{1,11}(\.\d{1,2})?$/
         <fieldset>
           <legend>Gasto {{ i + 1 }}</legend>
           <ap-campo etiqueta="Fecha" tipo="date" [valor]="g.fecha" (valorChange)="cambiar(i, 'fecha', $event)" />
+          <ap-campo etiqueta="Quién emitió el comprobante" [valor]="g.emisor" (valorChange)="cambiar(i, 'emisor', $event)" />
           <ap-campo etiqueta="En qué se gastó" [valor]="g.descripcion" (valorChange)="cambiar(i, 'descripcion', $event)" />
           <ap-campo etiqueta="Número de comprobante" [valor]="g.numeroComprobante" (valorChange)="cambiar(i, 'numeroComprobante', $event)" />
           <ap-campo etiqueta="Importe en Bs" modoDeEntrada="decimal" [valor]="g.monto" (valorChange)="cambiar(i, 'monto', $event)" />
@@ -57,9 +58,9 @@ export class NuevaRendicion {
 
   protected enviar(): void {
     const gastos = this.gastos().map((g) => ({ ...g, monto: g.monto.trim().replace(',', '.') }))
-    const incompleto = gastos.some((g) => !g.fecha || !g.descripcion.trim() || !g.numeroComprobante.trim() || !IMPORTE.test(g.monto) || !/[1-9]/.test(g.monto))
+    const incompleto = gastos.some((g) => !g.fecha || !g.emisor.trim() || !g.descripcion.trim() || !g.numeroComprobante.trim() || !IMPORTE.test(g.monto) || !/[1-9]/.test(g.monto))
     if (!this.motivo().trim() || incompleto) {
-      this.envio.rechazar('Completá el motivo y, en cada gasto, fecha, descripción, comprobante e importe mayor que cero.')
+      this.envio.rechazar('Completá el motivo y, en cada gasto, fecha, quién emitió, descripción, comprobante e importe mayor que cero.')
       return
     }
     const cuerpo = { motivo: this.motivo().trim(), moneda: 'BOB', gastos: gastos.map((g) => ({ ...g, monto: conDecimales(g.monto) })) }

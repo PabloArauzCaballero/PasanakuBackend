@@ -294,3 +294,6 @@ Entonces ve las que piden segunda firma, antes y después de darla, y ninguna ot
 ## Rendición de gastos
 
 Quien pagó un gasto por la empresa lo rinde y otra persona aprueba o rechaza, una sola vez (`R-CTB-63`). Aprobar no paga ni asienta.
+
+Un mismo comprobante (emisor, número y fecha) no se rinde dos veces, salvo que la rendición anterior se haya rechazado
+(`R-CTB-65`).

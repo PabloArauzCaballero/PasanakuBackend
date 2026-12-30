@@ -1108,6 +1108,7 @@ entity "gasto_de_rendicion" as gasto {
   --
   # rendicion_de_gastos_id : UUID <<FK, IDX>>
   fecha : DATE
+  emisor : VARCHAR(120) <<NULL>>
   descripcion : VARCHAR(160)
   numero_comprobante : VARCHAR(40)
   monto : DECIMAL(14,2) <<CK: > 0>>

@@ -3,11 +3,9 @@ package bo.aportaya.erp.dominio;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.erp.dominio.FlujoDeCaja.Pendiente;
-import bo.aportaya.erp.dominio.LibroContable.MovimientoDelBanco;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +22,7 @@ class FlujoDeCajaTest {
     void proyeccion() {
         var flujo = FlujoDeCaja.armar(
                 bs("1000.00"),
-                List.of(new MovimientoDelBanco(UUID.randomUUID(), HOY, bs("500.00"), bs("0.00"))),
+                List.of(new FlujoDeCaja.Realizado(java.time.YearMonth.from(HOY), bs("500.00"), bs("0.00"))),
                 List.of(
                         new Pendiente(HOY.minusDays(40), true, bs("100.00")),
                         new Pendiente(HOY, false, bs("300.00")),

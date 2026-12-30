@@ -74,6 +74,7 @@ abstract class RendicionesController extends FlujoDeCajaController {
         var gastos = cuerpo.getGastos().stream()
                 .map(g -> new GastoDeRendicion(
                         g.getFecha(),
+                        java.util.Objects.toString(g.getEmisor(), "").strip(),
                         g.getDescripcion().strip(),
                         g.getNumeroComprobante().strip(),
                         new BigDecimal(g.getMonto())))
@@ -111,6 +112,7 @@ abstract class RendicionesController extends FlujoDeCajaController {
                 .gastos(r.gastos().stream()
                         .map(g -> new GastoRendido()
                                 .fecha(g.fecha())
+                                .emisor(g.emisor())
                                 .descripcion(g.descripcion())
                                 .numeroComprobante(g.numeroComprobante())
                                 .monto(g.monto().setScale(2).toPlainString()))
