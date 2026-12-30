@@ -83,8 +83,10 @@ class CUNivelCompletoTest {
         UUID usuario = persona();
         UUID base = expedienteCompleto(usuario, vencimiento);
         fixtura.execute(
-                "UPDATE kyc.verificacion_kyc SET estado = 'APROBADA', revisada_por = ?, resuelta_en = now(),"
-                        + " iniciada_en = now() - interval '1 day' WHERE id = ?",
+                """
+                        UPDATE kyc.verificacion_kyc SET estado = 'APROBADA', revisada_por = ?, resuelta_en = now(),
+                        iniciada_en = now() - interval '1 day' WHERE id = ?
+                        """,
                 UUID.randomUUID(),
                 base);
         fixtura.execute("UPDATE kyc.documento_identidad SET estado = 'APROBADA' WHERE usuario_id = ?", usuario);
@@ -93,8 +95,10 @@ class CUNivelCompletoTest {
 
     private static void conPruebaDeVida(UUID usuario, UUID verificacion) {
         fixtura.execute(
-                "UPDATE kyc.verificacion_kyc SET url_selfie = ?, url_perfil_izquierdo = ?, url_perfil_derecho = ?"
-                        + " WHERE id = ?",
+                """
+                        UPDATE kyc.verificacion_kyc SET url_selfie = ?, url_perfil_izquierdo = ?, url_perfil_derecho = ?
+                        WHERE id = ?
+                        """,
                 clave(usuario, "selfie"),
                 clave(usuario, "perfil-izquierdo"),
                 clave(usuario, "perfil-derecho"),
@@ -110,8 +114,10 @@ class CUNivelCompletoTest {
 
     private static int pedidos(UUID usuario) {
         return fixtura.fetchOne(
-                        "SELECT count(*)::int FROM kyc.verificacion_kyc WHERE usuario_id = ?"
-                                + " AND nivel_solicitado = 'AVANZADO'",
+                        """
+                                SELECT count(*)::int FROM kyc.verificacion_kyc WHERE usuario_id = ?
+                                AND nivel_solicitado = 'AVANZADO'
+                                """,
                         usuario)
                 .get(0, Integer.class);
     }

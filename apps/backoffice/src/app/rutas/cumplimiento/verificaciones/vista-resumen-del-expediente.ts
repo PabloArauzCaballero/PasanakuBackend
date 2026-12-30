@@ -4,7 +4,7 @@ import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-v
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { Sesion } from '../../../nucleo/sesion'
 import { carpetaDelExpediente, vencimientoDe } from '../dominio/cu02-expedientes'
-import { caraEnPalabras, documentoEnPalabras, edadEnPalabras, esMenor, estadoEnPalabras, explicacionDelEstado, fotosEnNumeros, fotosFaltantes, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
+import { caraEnPalabras, documentoEnPalabras, edadEnPalabras, esMenor, estadoEnPalabras, explicacionDelEstado, fotosEnNumeros, fotosFaltantes, nivelPedidoEnPalabras, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
 import { textosVerificaciones } from './textos-verificaciones'
 
 const T = textosVerificaciones.ficha
@@ -72,6 +72,7 @@ export class VistaResumenDelExpediente {
     const faltan = fotosFaltantes(e)
     return [
       { etiqueta: R.estado, valor: estadoEnPalabras(e.estado) },
+      { etiqueta: R.pide, valor: nivelPedidoEnPalabras(e) },
       { etiqueta: R.queSignifica, valor: explicacionDelEstado(e.estado), texto: true },
       { etiqueta: R.iniciada, valor: formatearFecha(e.iniciadaEn) },
       oExplicado(R.resuelta, e.resueltaEn ? formatearFecha(e.resueltaEn) : null, A.resuelta),
