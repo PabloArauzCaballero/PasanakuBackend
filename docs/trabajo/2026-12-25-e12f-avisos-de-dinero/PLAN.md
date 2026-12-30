@@ -49,7 +49,7 @@
 | H1.S2.M11 | Aporte revertido: la cuota vuelve a deberse (lo aprobó la orquestadora) | avisa a quien había pagado | `CU14ReversaDeAporteTest`, `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 
 ## H2 — Avisos de compras
-**CA:** Dada una compra que cambia de estado, entonces quien compró y el negocio se enteran. **DoD:** pruebas del consumidor contra el pacto. **Estado:** A MEDIAS (falta H2.S1.M4)
+**CA:** Dada una compra que cambia de estado, entonces quien compró y el negocio se enteran. **DoD:** pruebas del consumidor contra el pacto. **Estado:** HECHO
 ### H2.S1 — Consumidor contra el pacto
 **CA:** los cuatro hechos avisan a quien corresponde. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
@@ -59,7 +59,7 @@
 | H2.S1.M3 | Pago por QR en el local (`publicidad.venta_en_local`) | avisa al negocio | `LecturaDeMovimientosTest` → verde | HECHO |
 | H2.S1.M5 | Cuenta de cobro del negocio cambiada (`publicidad.cuenta_de_negocio_cambiada`) | avisa a cada persona del negocio, y otra vez si se registra de nuevo | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 | H2.S1.M6 | Pago revertido de una compra ya entregada (séptimo hecho, pedido por E3) | avisa a quien compró y al negocio | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
-| H2.S1.M4 | Lo mismo contra los eventos reales de `publicidad` | los pactos definitivos pasan | pruebas de pacto → verde | A MEDIAS (2026-12-28): compra-actualizada y cuenta de negocio ya pasan contra el pacto definitivo ([salida](../2026-12-27-cierre-recorridos/evidencia/avisos-de-compra.txt)); venta-en-local sigue sin pacto definitivo |
+| H2.S1.M4 | Lo mismo contra los eventos reales de `publicidad` | los pactos definitivos pasan | pruebas de pacto → verde | HECHO (2026-12-30): faltaba quien publicara `venta_en_local`; ahora sale de `ConsumidorDeVentasEnElLocalKafka.java` y los tres pasan contra su pacto definitivo; `evidencia/venta-en-local.txt` |
 
 ## H3 — Cierre
 **CA:** revisable por R3. **DoD:** regresión, controles y reporte. **Estado:** HECHO

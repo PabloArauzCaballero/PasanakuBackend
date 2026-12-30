@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.venta_en_local",
+  "description": "Carga de aportaya.publicidad.venta_en_local. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/consumo/ConsumidorDeVentasEnElLocalKafka.java",
+  "type": "object",
+  "properties": {
+    "destinatariosDelNegocio": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ocurridoEn": {
+      "type": "string"
+    },
+    "socioId": {
+      "type": "string"
+    },
+    "transaccionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "destinatariosDelNegocio",
+    "ocurridoEn",
+    "socioId",
+    "transaccionId"
+  ],
+  "additionalProperties": false
+}

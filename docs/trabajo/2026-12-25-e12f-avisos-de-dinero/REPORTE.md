@@ -1,4 +1,4 @@
-> **AVANCE: 20 / 21 — 95,2 %.**
+> **AVANCE: 21 / 21 — 100 %.**
 
 # Reporte — La persona se entera cuando su plata se mueve (E12 · 6)
 
@@ -28,9 +28,7 @@
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H2.S1.M4 | TODO | Que E3 publique `publicidad.compra_actualizada`, `publicidad.venta_en_local` y `publicidad.cuenta_de_negocio_cambiada` (su PR siguiente a #977) y E1 su `qr_pagado` ampliado. **Hasta entonces no sale ningún aviso de compras ni de la cuenta del negocio** |
+ninguna
 
 ## Evidencia
 ```text
@@ -84,3 +82,8 @@ semilla 2 rc=0 59|184|198
 - En la pantalla bloqueada un aviso de seguridad atrasado no dice la fecha: el texto es fijo. La fecha está en la app y en el correo.
 - El aviso de transferencia no dice de quién viene, y el de retiro fallido no muestra el motivo del banco.
 - «¿No fuiste vos?» abre la ayuda. E5 lo va a llevar directo a un pedido urgente de seguridad.
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H2.S1.M4: `publicidad` publica `venta_en_local` cuando `nucleo-financiero` avisa un pago por QR a un negocio. Llega a quien
+tiene permiso de ventas en todas las sucursales, porque el pago no dice en cuál fue. No cubierto: el consumidor nuevo se
+probó sin Kafka (la base es real).

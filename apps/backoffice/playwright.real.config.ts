@@ -17,7 +17,7 @@ export default defineConfig({
   expect: { timeout: 30_000 },
   use: { baseURL: 'http://127.0.0.1:4300', colorScheme: 'light' },
   webServer: {
-    command: 'yarn workspace @aportaya/backoffice start --port 4300 --host 127.0.0.1 --proxy-config proxy.real-local.json',
+    command: 'yarn workspace @aportaya/backoffice start --port 4300 --host 127.0.0.1 --proxy-config ' + (process.env['PROXY_REAL'] ?? 'proxy.real-local.json'),
     url: 'http://127.0.0.1:4300/tablero',
     reuseExistingServer: true,
     timeout: 180_000,

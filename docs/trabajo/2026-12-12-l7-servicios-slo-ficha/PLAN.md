@@ -87,7 +87,7 @@ recibe la ficha con catálogo, salud, SLO e incidentes; un id desconocido da 404
 estados (cargando, datos, error accionable; el vacío no aplica: un id del listado siempre existe, un 404 es error).
 **DoD:** `ng test` de los specs de `servicios/` verde · a11y spec verde · Playwright con capturas de lista y ficha en
 claro y oscuro, en 3 viewports, inspeccionadas.
-**Estado:** A MEDIAS — anda contra el backend simulado; falta H4.S1.M5 (integración real)
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ claro y oscuro, en 3 viewports, inspeccionadas.
 | H4.S1.M2 | Cajón `cajon-ficha-de-servicio.ts` con secciones y estados | cargando / datos / error con reintentar | `ng test` de su spec verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt, H4-a11y.txt) |
 | H4.S1.M3 | El nombre de cada fila abre la ficha (botón accesible) | teclado y lector: «Ver ficha de kyc» | `ng test` pantalla + a11y verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt, H4-a11y.txt) |
 | H4.S1.M4 | Capturas Playwright lista + ficha, claro/oscuro, 3 viewports | capturas miradas | corrida Playwright pegada | HECHO contra backend simulado (evidencia/H4.S1.M4-playwright.txt) |
-| H4.S1.M5 | (agregada en ejecución) E2E de la ficha contra auditoria REAL en el stack | la ficha de kyc llega del servicio levantado | `yarn playwright test -c playwright.real.config.ts` con el stack | BLOQUEADO — sin daemon de Docker en el contenedor. SIMULACION-65: aceptado|limite|invalido — doble declarado del contrato `obtenerFichaDeServicio` + `consultarSaludDeServicios`: aceptado (ficha kyc con −500 %), limite (sin medición, sin incidentes, presupuesto 0), invalido (404, 500, 403) en specs, webTest y E2E con `page.route`. Lo destraba: correr el stack (docker compose) en una máquina con Docker · S1 2026-12-25: el CI de #960 **no** la cierra: ningún workflow corre `playwright.real.config.ts` (su cabecera dice «No forma parte del CI») y en `apps/backoffice/e2e-real/` no existe una spec `.real.ts` de la ficha; las 13 capturas `servicios-slo/*` del artifact 17058429652 son contra backend simulado declarado. Falta, además del stack: escribir esa spec (lote de `apps/`, no de S1) (`../2026-12-25-s1-ci-filas/evidencia/filas-l5-l8.txt`) |
+| H4.S1.M5 | (agregada en ejecución) E2E de la ficha contra auditoria REAL en el stack | la ficha de kyc llega del servicio levantado | `yarn playwright test -c playwright.real.config.ts` con el stack | HECHO (2026-12-30): la ficha de kyc llega de `auditoria` real con la pila levantada; `apps/backoffice/e2e-real/ficha-de-servicio.real.ts`, `evidencia/H4.S1.M5-real.txt` |
 
 ## Riesgos y bloqueos previstos
 
