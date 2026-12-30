@@ -248,6 +248,8 @@ DE_DESARROLLO = {
     "SOCIOS_RETIROS_HABILITADOS": "false",
     "SOCIOS_RETIROS_DESPACHO_DESDE": "",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
+    "SOCIOS_DEVOLUCION_UNICA_HABILITADA": "false",
+    "SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
     # El codigo del retiro del negocio dice la cuenta, el destino, el importe y la clave: sin eso, el servidor no lo acepta.
     "SOCIOS_RETIRO_EXIGIR_LIGADO": "true",
@@ -792,6 +794,8 @@ DE_ENTORNO = {
     # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
     # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
     "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    "SOCIOS_DEVOLUCION_UNICA_HABILITADA": "${SOCIOS_DEVOLUCION_UNICA_HABILITADA:-false}",
+    "SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA": "${SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA:-false}",
     # Condicion 133: los pedidos desde esta fecha (con zona) salen solos; los de antes, con dos firmas de Tesoreria. Vacia: todos.
     "SOCIOS_RETIROS_DESPACHO_DESDE": "${SOCIOS_RETIROS_DESPACHO_DESDE:-}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",

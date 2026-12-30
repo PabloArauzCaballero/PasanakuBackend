@@ -54,6 +54,11 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
                 "/publicidad/socios/" + socio,
                 200,
                 "{\"socioId\":\"" + socio + "\",\"nombre\":\"Comercio Sintetico\",\"ventasConfirmadas\":0}");
+        // Condicion 84: antes de devolver plata de un negocio se pregunta su freno.
+        otros.contesta(
+                "/socios/interno/" + socio + "/freno",
+                200,
+                "{\"socioId\":\"" + socio + "\",\"frenado\":false,\"version\":0}");
     }
 
     protected void representa(UUID socio, UUID quien, String rol, String estado) {

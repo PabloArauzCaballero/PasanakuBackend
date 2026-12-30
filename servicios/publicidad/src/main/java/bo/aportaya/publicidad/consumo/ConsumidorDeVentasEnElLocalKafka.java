@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.consumo;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -11,7 +12,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +23,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -29,6 +33,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Un pago con QR en el local de un negocio. Nucleo sabe que se pago y publicidad sabe quien atiende sus ventas: de ahi sale
  * {@code venta_en_local}, que notificaciones le avisa a cada uno. Sin importe ni datos de quien pago. Un pago entre personas
  * no trae negocio y no publica nada. El aviso se guarda con el consumo: repetido, sale una vez.
+ *
+ * <p>El grupo lee el topico desde el principio: un cobro de hace mas de {@code antiguedad-maxima}, o sin hora legible, no se
+ * avisa. Sin ese corte, al desplegar se anunciarian como de hoy cobros viejos.
  */
 @Component
 public class ConsumidorDeVentasEnElLocalKafka {
@@ -45,9 +52,18 @@ public class ConsumidorDeVentasEnElLocalKafka {
     private final VinculosDelSocioRepositorio vinculos;
     private final Outbox outbox;
     private final Consumidos consumidos = new Consumidos("publicidad");
+    private final Reloj reloj;
+    private final Duration antiguedadMaxima;
 
     public ConsumidorDeVentasEnElLocalKafka(
-            Datos datos, PlatformTransactionManager tx, VinculosDelSocioRepositorio vinculos, Outbox outbox) {
+            Datos datos,
+            PlatformTransactionManager tx,
+            VinculosDelSocioRepositorio vinculos,
+            Outbox outbox,
+            Reloj reloj,
+            @Value("${aportaya.publicidad.venta-en-local.antiguedad-maxima}") Duration antiguedadMaxima) {
+        this.reloj = reloj;
+        this.antiguedadMaxima = antiguedadMaxima;
         this.datos = datos;
         this.transaccion = new TransactionTemplate(tx);
         this.vinculos = vinculos;
@@ -61,13 +77,17 @@ public class ConsumidorDeVentasEnElLocalKafka {
         procesar(
                 UUID.fromString(cabecera(registro, "event_id")),
                 UUID.fromString(cabecera(registro, "correlation_id")),
-                Instant.parse(cabecera(registro, "occurred_at")),
+                horaDelCobro(registro),
                 registro.value());
     }
 
     /** Separado del borde para probarlo sin Kafka. Devuelve a cuantas personas se les avisa. */
     public int procesar(UUID eventoId, UUID correlationId, Instant ocurridoEn, String cuerpo) {
         JsonNode e = leer(cuerpo);
+        if (ocurridoEn == null || ocurridoEn.isBefore(reloj.ahora().minus(antiguedadMaxima))) {
+            BITACORA.info("cobro en el local sin hora o viejo: no se avisa (evento {})", eventoId);
+            return 0;
+        }
         String negocio = e.path("socioComercialId").asText("");
         if (negocio.isBlank()) {
             return 0; // pago entre personas
@@ -107,6 +127,18 @@ public class ConsumidorDeVentasEnElLocalKafka {
             return personas.size();
         }));
         return avisados == null ? 0 : avisados;
+    }
+
+    private static Instant horaDelCobro(ConsumerRecord<String, String> registro) {
+        Header h = registro.headers().lastHeader("occurred_at");
+        if (h == null || h.value() == null) {
+            return null;
+        }
+        try {
+            return Instant.parse(new String(h.value(), StandardCharsets.UTF_8));
+        } catch (DateTimeParseException ilegible) {
+            return null;
+        }
     }
 
     private static JsonNode leer(String cuerpo) {

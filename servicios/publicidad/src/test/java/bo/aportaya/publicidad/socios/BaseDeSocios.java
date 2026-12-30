@@ -168,7 +168,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         documentosEnKyc = new DoblesDeSocios.DocumentosDeKyc();
         var parecido = new ParecidoConLosDuenos(documentosEnKyc, accesos, java.time.Duration.ofMillis(1500));
         vinculos = new VinculosConElNegocio(
-                tx, usuariosRepo, new PartesDeclaradasRepositorio(), parecido, Reloj.delSistema());
+                tx, usuariosRepo, new PartesDeclaradasRepositorio(), parecido, Reloj.delSistema(), false);
         cu143 = new CU143AltaDeSocioConKyb(
                 tx,
                 expedientesRepo,

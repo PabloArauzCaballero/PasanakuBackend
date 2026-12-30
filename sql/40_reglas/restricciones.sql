@@ -6636,6 +6636,59 @@ CREATE TRIGGER tg_reverso_queda
   BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
 
+-- R-BIL-65 · el permiso de una sola devolución de un negocio frenado: dos personas, lo pedido no se edita, se usa una
+-- vez y no se borra. La unicidad por solicitud la pone el indice de la tabla.
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion
+  ADD CONSTRAINT ck_liberacion_devolucion_dos_personas CHECK (aprobada_por IS NULL OR aprobada_por <> pedida_por),
+  ADD CONSTRAINT ck_liberacion_devolucion_aprobada CHECK (
+      (aprobada_por IS NULL) = (aprobada_en IS NULL) AND (usada_en IS NULL OR aprobada_por IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-65: un permiso de devolucion no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.aprobada_por IS NOT NULL OR NEW.usada_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-BIL-65: un permiso nace pedido: lo aprueba otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.usada_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-BIL-65: un permiso usado no cambia';
+  END IF;
+  IF ROW(NEW.solicitud_reverso_id, NEW.socio_comercial_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+       IS DISTINCT FROM ROW(OLD.solicitud_reverso_id, OLD.socio_comercial_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en)
+     OR (OLD.aprobada_por IS NOT NULL
+         AND ROW(NEW.aprobada_por, NEW.aprobada_en) IS DISTINCT FROM ROW(OLD.aprobada_por, OLD.aprobada_en)) THEN
+    RAISE EXCEPTION 'R-BIL-65: lo pedido y lo aprobado no se editan';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+CREATE TRIGGER tg_liberacion_de_devolucion BEFORE INSERT OR UPDATE OR DELETE ON liberacion_de_devolucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion();
+
+-- R-BIL-65 · lo firmado es una devolución concreta: con permiso pedido, la solicitud no cambia de transacción.
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_solicitud_con_permiso() RETURNS trigger LANGUAGE plpgsql
+  SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+  IF NEW.transaccion_original_id IS DISTINCT FROM OLD.transaccion_original_id
+     AND EXISTS (SELECT 1 FROM nucleo_financiero.liberacion_de_devolucion l WHERE l.solicitud_reverso_id = OLD.id) THEN
+    RAISE EXCEPTION 'R-BIL-65: la transaccion de una solicitud con permiso no se cambia';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_solicitud_con_permiso ON solicitud_reverso;
+DROP TRIGGER IF EXISTS tg_solicitud_con_permiso ON solicitud_reverso;
+CREATE TRIGGER tg_solicitud_con_permiso BEFORE UPDATE ON solicitud_reverso
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_solicitud_con_permiso();
+
 -- R-BIL-62 y R-BIL-63 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
 --
 -- Lo que falta sale de los actos AUTORIZADOS y de nada más: lo recuperado y lo asumido lo bajan, una corrección de eso lo vuelve a subir.
@@ -11615,6 +11668,13 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-54 · la declaracion de no tener relacion vale como mucho un año; que deje de valer al cambiar el representante lo
+-- decide la consulta, contra representante_legal_anterior.
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo
+  ADD CONSTRAINT ck_declaracion_sin_vinculo_vigencia
+    CHECK (vence_en > declarada_en AND vence_en <= declarada_en + interval '1 year');
 -- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
 ALTER TABLE nota_credito_publicidad DROP CONSTRAINT IF EXISTS ck_nota_credito_publicidad_segregacion;
 ALTER TABLE nota_credito_publicidad

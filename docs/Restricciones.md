@@ -535,6 +535,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-64 | El reclamo de quien debe por un reverso se presenta solo con el aviso guardado, lo resuelve otra persona y, resuelto, no se edita; el aviso no se borra | No se cobra a alguien que no se enteró ni pudo reclamar (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
+| R-BIL-65 | De un negocio frenado sale una devolución solo con un permiso de una sola vez, pedido por una persona y aprobado por otra | Plata de terceros · condición 84 | [[CU-14 Reversar una transacción]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -6526,6 +6527,55 @@ CREATE TRIGGER tg_reverso_queda
   BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
 
+-- R-BIL-65 · el permiso de una sola devolución de un negocio frenado: dos personas, lo pedido no se edita, se usa una
+-- vez y no se borra. La unicidad por solicitud la pone el indice de la tabla.
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion
+  ADD CONSTRAINT ck_liberacion_devolucion_dos_personas CHECK (aprobada_por IS NULL OR aprobada_por <> pedida_por),
+  ADD CONSTRAINT ck_liberacion_devolucion_aprobada CHECK (
+      (aprobada_por IS NULL) = (aprobada_en IS NULL) AND (usada_en IS NULL OR aprobada_por IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-65: un permiso de devolucion no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.aprobada_por IS NOT NULL OR NEW.usada_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-BIL-65: un permiso nace pedido: lo aprueba otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.usada_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-BIL-65: un permiso usado no cambia';
+  END IF;
+  IF ROW(NEW.solicitud_reverso_id, NEW.socio_comercial_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+       IS DISTINCT FROM ROW(OLD.solicitud_reverso_id, OLD.socio_comercial_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en)
+     OR (OLD.aprobada_por IS NOT NULL
+         AND ROW(NEW.aprobada_por, NEW.aprobada_en) IS DISTINCT FROM ROW(OLD.aprobada_por, OLD.aprobada_en)) THEN
+    RAISE EXCEPTION 'R-BIL-65: lo pedido y lo aprobado no se editan';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+CREATE TRIGGER tg_liberacion_de_devolucion BEFORE INSERT OR UPDATE OR DELETE ON liberacion_de_devolucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion();
+
+-- R-BIL-65 · lo firmado es una devolución concreta: con permiso pedido, la solicitud no cambia de transacción.
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_solicitud_con_permiso() RETURNS trigger LANGUAGE plpgsql
+  SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+  IF NEW.transaccion_original_id IS DISTINCT FROM OLD.transaccion_original_id
+     AND EXISTS (SELECT 1 FROM nucleo_financiero.liberacion_de_devolucion l WHERE l.solicitud_reverso_id = OLD.id) THEN
+    RAISE EXCEPTION 'R-BIL-65: la transaccion de una solicitud con permiso no se cambia';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_solicitud_con_permiso ON solicitud_reverso;
+CREATE TRIGGER tg_solicitud_con_permiso BEFORE UPDATE ON solicitud_reverso
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_solicitud_con_permiso();
+
 -- R-BIL-62 y R-BIL-63 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
 --
 -- Lo que falta sale de los actos AUTORIZADOS y de nada más: lo recuperado y lo asumido lo bajan, una corrección de eso lo vuelve a subir.
@@ -10250,6 +10300,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-51 | Cada línea de la factura dice de qué mes es lo que cobra; lo que quedó afuera de un mes entra en la factura siguiente | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-52 | La cuenta por cobrar de una factura de publicidad tiene su mismo importe y moneda | Regla 91.1.5 (una sola verdad) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-53 | Una factura de publicidad se corrige con una nota por su total, pedida y aprobada por personas distintas, una sola vigente a la vez, y nunca si ya se cobró | Regla 91.1.3 · segregación de funciones | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-54 | Una declaración de no tener relación con un negocio vale como mucho un año | Condición 190 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
@@ -11376,6 +11427,12 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-54 · la declaracion de no tener relacion vale como mucho un año; que deje de valer al cambiar el representante lo
+-- decide la consulta, contra representante_legal_anterior.
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo
+  ADD CONSTRAINT ck_declaracion_sin_vinculo_vigencia
+    CHECK (vence_en > declarada_en AND vence_en <= declarada_en + interval '1 year');
 -- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
 ALTER TABLE nota_credito_publicidad
   ADD CONSTRAINT ck_nota_credito_publicidad_segregacion CHECK (resuelta_por IS NULL OR resuelta_por <> solicitada_por);

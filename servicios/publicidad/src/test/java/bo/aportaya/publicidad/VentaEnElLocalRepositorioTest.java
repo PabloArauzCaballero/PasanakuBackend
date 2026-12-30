@@ -8,18 +8,24 @@ import bo.aportaya.publicidad.consumo.ConsumidorDeVentasEnElLocalKafka;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** El pago con QR en el local: {@code publicidad.venta_en_local} sale de {@code qr_pagado}. PostgreSQL real, rol real. */
 class VentaEnElLocalRepositorioTest extends BaseDeCompras {
+
+    private static final Instant AHORA = Instant.parse("2026-12-30T15:00:00Z");
+    private static final Duration CORTE = Duration.ofHours(24);
 
     private ConsumidorDeVentasEnElLocalKafka ventas;
 
@@ -29,13 +35,19 @@ class VentaEnElLocalRepositorioTest extends BaseDeCompras {
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
                 new VinculosDelSocioRepositorio(),
-                new bo.aportaya.plataforma.mensajeria.Outbox("publicidad"));
+                new bo.aportaya.plataforma.mensajeria.Outbox("publicidad"),
+                () -> AHORA,
+                CORTE);
     }
 
     private int pagado(UUID evento, UUID transaccionId, String negocio) {
+        return pagado(evento, transaccionId, negocio, AHORA);
+    }
+
+    private int pagado(UUID evento, UUID transaccionId, String negocio, Instant ocurridoEn) {
         String cuerpo = "{\"transaccionId\":\"%s\",\"monto\":\"20.00\",\"moneda\":\"BOB\",\"socioComercialId\":\"%s\"}"
                 .formatted(transaccionId, negocio);
-        return ventas.procesar(evento, UUID.randomUUID(), Instant.parse("2026-12-30T15:00:00Z"), cuerpo);
+        return ventas.procesar(evento, UUID.randomUUID(), ocurridoEn, cuerpo);
     }
 
     private List<JsonNode> publicados(UUID transaccionId) throws IOException {
@@ -78,6 +90,51 @@ class VentaEnElLocalRepositorioTest extends BaseDeCompras {
     }
 
     @Test
+    @DisplayName("limite: el cobro reciente y el de justo 24 horas se avisan; el mas viejo no")
+    void corte() throws IOException {
+        UUID reciente = UUID.randomUUID();
+        UUID justo = UUID.randomUUID();
+        UUID viejo = UUID.randomUUID();
+
+        assertThat(pagado(UUID.randomUUID(), reciente, socio.toString(), AHORA.minusSeconds(60)))
+                .isEqualTo(1);
+        assertThat(pagado(UUID.randomUUID(), justo, socio.toString(), AHORA.minus(CORTE)))
+                .isEqualTo(1);
+        assertThat(pagado(
+                        UUID.randomUUID(),
+                        viejo,
+                        socio.toString(),
+                        AHORA.minus(CORTE).minusMillis(1)))
+                .isZero();
+
+        assertThat(publicados(reciente)).hasSize(1);
+        assertThat(publicados(justo)).hasSize(1);
+        assertThat(publicados(viejo)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza avisar un cobro sin hora o con la hora ilegible")
+    void sinHora() throws IOException {
+        for (String hora : new String[] {null, "ayer"}) {
+            UUID transaccionId = UUID.randomUUID();
+            var registro = new ConsumerRecord<>(
+                    "aportaya.nucleo_financiero.qr_pagado",
+                    0,
+                    0L,
+                    "k",
+                    "{\"transaccionId\":\"%s\",\"socioComercialId\":\"%s\"}".formatted(transaccionId, socio));
+            registro.headers().add("event_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+            registro.headers()
+                    .add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+            if (hora != null) {
+                registro.headers().add("occurred_at", hora.getBytes(StandardCharsets.UTF_8));
+            }
+            ventas.alRecibir(registro);
+            assertThat(publicados(transaccionId)).as(String.valueOf(hora)).isEmpty();
+        }
+    }
+
+    @Test
     @DisplayName("un pago entre personas o un negocio sin nadie que atienda no publican nada")
     void sinAQuien() throws IOException {
         UUID entrePersonas = UUID.randomUUID();
@@ -95,7 +152,7 @@ class VentaEnElLocalRepositorioTest extends BaseDeCompras {
     @DisplayName("rechaza un cuerpo ilegible o sin transaccion: va a la cola de fallos")
     void ilegible() {
         for (String cuerpo : new String[] {"no es json", "[]", "{\"socioComercialId\":\"" + socio + "\"}"}) {
-            assertThatThrownBy(() -> ventas.procesar(UUID.randomUUID(), UUID.randomUUID(), Instant.now(), cuerpo))
+            assertThatThrownBy(() -> ventas.procesar(UUID.randomUUID(), UUID.randomUUID(), AHORA, cuerpo))
                     .as(cuerpo)
                     .isInstanceOf(IllegalArgumentException.class);
         }

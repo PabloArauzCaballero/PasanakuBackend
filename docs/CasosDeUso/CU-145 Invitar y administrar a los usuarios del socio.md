@@ -232,6 +232,23 @@ Entonces se compara con todos y es parte del negocio
 Dada una persona que ya es parte por su vínculo y otra que no lo es
 Cuando se pregunta por cada una
 Entonces queda una fila de rastro por respuesta, sin nombres ni documentos, y por la primera no se consulta a kyc
+
+# Condición 190 y R-PUB-54 · la declaración de no tener relación (apagada hasta que Cumplimiento confirme)
+Dado una persona sin documento comparable y la declaración exigida
+Cuando se pregunta si puede firmar por un negocio y después declara que no tiene relación
+Entonces primero falta la declaración y después puede, sin ella nunca
+
+Dado una declaración vigente
+Cuando pasa un año o cambia el representante legal
+Entonces vuelve a faltar, y declarar de nuevo la repone
+
+Dado quien figura como parte, sin marcar la casilla o la regla apagada
+Cuando intenta declarar o se pregunta por su firma
+Entonces quien es parte no puede declarar, sin marcar no queda nada y apagada no se pide
+
+Dado una declaración guardada
+Cuando por fuera de la aplicación se la edita, se la borra o se la guarda por más de un año
+Entonces la base lo rechaza
 ```
 
 ## Ver también

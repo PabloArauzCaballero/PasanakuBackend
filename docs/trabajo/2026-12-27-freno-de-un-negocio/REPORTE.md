@@ -1,6 +1,6 @@
 # Reporte — El freno de un negocio llega al dinero
 
-> **AVANCE: 10 / 11 — 90,9 %.**
+> **AVANCE: 11 / 11 — 100 %.** H1.S2.M5 se cerró el 2026-12-30; abajo, «A medias» quedó resuelto.
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-erp-20261227` (como wip)
 - Peldaño: `TESTED` en todo; el freno entre publicidad, cumplimiento y núcleo además `VERIFIED` con servicios reales, salvo la salida de plata (ver A medias). No es `REGRESSION_VERIFIED`: queda un rojo heredado y nadie revisó este trabajo.
@@ -21,11 +21,9 @@
 | H1.S3.M2 | El caso muestra los retiros tras la confirmación, o que no hubo | `retiros-tras-confirmar.spec.ts`, capturas | PASS |
 
 ## A medias
-### H1.S2.M5 — Recorrido real con la salida de plata
-- Qué anda: confirmar, preguntar, liberar, por aclarar, y publicidad o cumplimiento caídos. 27 + 30 comprobaciones PASS (evidencia 01).
-- Qué no anda: no se ejercitó un retiro rechazado por el freno ni la marca en la billetera del negocio.
-- Qué falta: repetir con un negocio que ya vendió (la billetera nace con la primera venta) y con retiros encendidos en una base descartable. Esta vez se pidió no encenderlos.
-- Dónde quedó: `recorrido/recorrido_freno.py`; compila y pasa. La regla de salida la cubren las pruebas de integración de núcleo.
+ninguna. H1.S2.M5 se cerró el 2026-12-30 con `recorrido/recorrido_freno_con_salida.py` (27 PASS, 0 FAIL, [evidencia](evidencia/03-salida-con-freno-real.txt)):
+venta real, coincidencia confirmada por Cumplimiento, billetera marcada, retiro rechazado, y la devolución de una venta que
+sale solo con el permiso de dos personas. Banderas y criterios de cribado sintéticos, solo en un override de la pila desechable.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

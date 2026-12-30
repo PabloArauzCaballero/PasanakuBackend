@@ -17,7 +17,7 @@
 - La rama de proveedores no se fusiona entera: su `PARTICION.md` la divide en siete entregas, cada una con su revisión. M13 y M14 dependen de la 4, la 5 y la 6.
 
 ## H1 — La respuesta sobre los vínculos cubre dueños y representantes
-**CA:** dado un negocio con dueños o representantes reemplazados, cuando uno quiere firmar, entonces la respuesta es «vinculado». **DoD:** pruebas de `kyc`, `identidad` y `publicidad` en verde. **Estado:** A MEDIAS: 8 de 9
+**CA:** dado un negocio con dueños o representantes reemplazados, cuando uno quiere firmar, entonces la respuesta es «vinculado». **DoD:** pruebas de `kyc`, `identidad` y `publicidad` en verde. **Estado:** HECHO
 
 ### H1.S1 — Comparación, registro y rastro
 **CA:** ningún documento sale de su dueño. **DoD:** `integrationTest` y `webTest` de los tres servicios. **Estado:** HECHO
@@ -31,26 +31,26 @@
 | H1.S1.M5 | Rastro de cada consulta (vínculos M4) | Una fila por consulta, sin nombres ni documentos | el mismo | HECHO |
 
 ### H1.S2 — Lo que lee una persona
-**CA:** Cumplimiento sabe qué efecto tiene una designación y cuántas personas alcanza la regla. **DoD:** documento y consulta corrida. **Estado:** A MEDIAS: 3 de 4
+**CA:** Cumplimiento sabe qué efecto tiene una designación y cuántas personas alcanza la regla. **DoD:** documento y consulta corrida. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Cuántas personas que firman necesitan documento o declaración (vínculos M7) | Un número por cargo, sin nombres | la consulta corre sobre el esquema con datos sintéticos | HECHO |
 | H1.S2.M2 | El procedimiento dice el efecto permanente de una designación (vínculos M8) | Figura en `docs/operacion/` | `grep` | HECHO |
-| H1.S2.M3 | Declaración de no tener relación con un negocio (vínculos M6) | Vence al año y al cambiar los representantes | pruebas y capturas | BLOQUEADO (DECISION_REQUIRED): la confirma Cumplimiento |
+| H1.S2.M3 | Declaración de no tener relación con un negocio (vínculos M6) | Vence al año y al cambiar los representantes | pruebas y capturas | HECHO · 2026-12-30: `CU145DeclaracionSinVinculoTest`, specs y capturas; `socios/aplicacion/DeclararSinVinculo.java`; apagada con `SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA`, provisoria hasta Cumplimiento (`evidencia/cierre-2026-12-30.txt`) |
 | H1.S2.M4 | Con servicios reales, quien fue dueño no firma un retiro (vínculos M5) | 422 AP-CU11-24 en núcleo, que es lo que fija su contrato | `recorrido/quien_fue_parte_no_firma.py` | HECHO |
 
 ## H2 — Lo que depende del freno y del cribado
-**CA:** Cumplimiento ve y resuelve lo que quedó cruzado. **DoD:** pruebas de cada pieza. **Estado:** BLOQUEADO
+**CA:** Cumplimiento ve y resuelve lo que quedó cruzado. **DoD:** pruebas de cada pieza. **Estado:** A MEDIAS: falta M3
 
 ### H2.S1 — Piezas sobre el freno
-**CA:** cada una sobre el código al que se agrega. **DoD:** pruebas. **Estado:** BLOQUEADO
+**CA:** cada una sobre el código al que se agrega. **DoD:** pruebas. **Estado:** A MEDIAS: falta M3
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Retiros que salieron después de confirmar (proveedores M13) | Figura con su hora; sin ninguno, lo dice | specs y capturas | BLOQUEADO: falta la entrega 6 de la partición de proveedores (F1 y R4) |
-| H2.S1.M2 | Liberar una sola devolución (proveedores M14) | Sale esa y el negocio sigue frenado | pruebas de cumplimiento | BLOQUEADO (DECISION_REQUIRED): la confirma Cumplimiento; falta además la rama de proveedores |
-| H2.S1.M3 | Causa común de punta a punta (cribado M15) | Las tres causas no se distinguen | prueba sobre las tres | BLOQUEADO: faltan la partición de proveedores y la rama de cribado (F1 y R4) |
+| H2.S1.M1 | Retiros que salieron después de confirmar (proveedores M13) | Figura con su hora; sin ninguno, lo dice | specs y capturas | HECHO · 2026-12-30: ya estaba en `dev` (`cumplimiento/coincidencias/retiros-tras-confirmar.ts`): `CU149RetirosEnviadosTest` y su spec en verde (`evidencia/cierre-2026-12-30.txt`) |
+| H2.S1.M2 | Liberar una sola devolución (proveedores M14) | Sale esa y el negocio sigue frenado | pruebas de cumplimiento | HECHO · 2026-12-30: `CU14PermisoDeDevolucionTest` 5/5 y recorrido real; `aplicacion/LiberarDevolucion.java`; apagado con `SOCIOS_DEVOLUCION_UNICA_HABILITADA`, provisorio hasta Cumplimiento (`evidencia/cierre-2026-12-30.txt`) |
+| H2.S1.M3 | Causa común de punta a punta (cribado M15) | Las tres causas no se distinguen | prueba sobre las tres | A MEDIAS · 2026-12-30: anda la causa común de CU-134 y del cribado (`CuentasRestringidasRepositorioTest`, `SalidasPorOrigenRepositorioTest`); falta la condición 107 (diligencia vencida), que `identidad` todavía no emite |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

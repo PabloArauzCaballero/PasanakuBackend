@@ -235,6 +235,7 @@ REVOKE UPDATE, DELETE ON erp.cuenta_de_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON garantia.decision_de_anulacion FROM svc_garantia;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
+REVOKE UPDATE, DELETE ON publicidad.declaracion_sin_vinculo FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
 REVOKE UPDATE, DELETE ON auditoria.despliegue_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;

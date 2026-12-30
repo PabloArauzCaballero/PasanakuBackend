@@ -174,6 +174,16 @@ ALTER TABLE publicidad.cuenta_publicitaria
   ADD CONSTRAINT fk_cuenta_publicitaria_anunciante_id
   FOREIGN KEY (anunciante_id) REFERENCES publicidad.anunciante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS fk_declaracion_sin_vinculo_declarante_id;
+ALTER TABLE publicidad.declaracion_sin_vinculo
+  ADD CONSTRAINT fk_declaracion_sin_vinculo_declarante_id
+  FOREIGN KEY (declarante_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS fk_declaracion_sin_vinculo_socio_comercial_id;
+ALTER TABLE publicidad.declaracion_sin_vinculo
+  ADD CONSTRAINT fk_declaracion_sin_vinculo_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.denuncia_resena DROP CONSTRAINT IF EXISTS fk_denuncia_resena_denunciada_por;
 ALTER TABLE publicidad.denuncia_resena
   ADD CONSTRAINT fk_denuncia_resena_denunciada_por

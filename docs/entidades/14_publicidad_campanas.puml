@@ -412,6 +412,14 @@ package "Creatividad y moderacion" {
     - reemplazadoEn: DateTime
   }
 
+  class DeclaracionSinVinculo {
+    - id: UUID
+    - socioComercialId: UUID
+    - declaranteId: UUID
+    - declaradaEn: DateTime
+    - venceEn: DateTime
+  }
+
   class CoincidenciaPorAclarar {
     - id: UUID
     - socioComercialId: UUID
@@ -1122,6 +1130,15 @@ entity "representante_legal_anterior" as repant {
   reemplazado_en : TIMESTAMPTZ
 }
 
+entity "declaracion_sin_vinculo" as decsin {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # declarante_id : UUID <<FK>>
+  declarada_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
+}
+
 entity "coincidencia_por_aclarar" as poracl {
   * id : UUID <<PK>>
   --
@@ -1779,4 +1796,5 @@ note bottom of facpub
   seguimiento de cobro de M13.
 end note
 
+sociocom ||--o{ decsin : "declaran"
 @enduml

@@ -142,7 +142,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.14.0
+  version: 5.15.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -201,6 +201,10 @@ info:
     acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
     valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
     moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
+
+
+    5.15.0 (2026-12-30) · ADITIVO. `declararSinVinculo` (CU-145): quien firma por un negocio declara que no tiene relacion
+    con el; `faltaDeclaracion` en la consulta interna de vinculo (R-PUB-54). Con la regla apagada no se puede declarar.
 
 
     5.14.0 (2026-12-30) · ADITIVO. `reclamo` en `MiCompra` y `responderReclamoDeEntrega` (CU-162): quien compro ve el
@@ -3457,6 +3461,34 @@ paths:
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
 
+  /socios/{socioId}/declaraciones-sin-vinculo:
+    post:
+      operationId: declararSinVinculo             # CU-145 (5.15.0)
+      summary: Declarar que no se tiene relacion con un negocio
+      description: >-
+        Quien va a firmar por un negocio y no tiene un documento que se pueda comparar lo declara por si mismo. Vale un año o
+        hasta que cambie el representante legal; repetirlo con una vigente devuelve la misma. Quien figura como parte no puede
+        (409 AP-CU145-17). Exige TESORERIA_OPERAR o CUMPLIMIENTO_CASOS_DECIDIR.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeclaracionSinVinculo' }
+      responses:
+        '201':
+          description: Declarado, con su vencimiento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeclaracionSinVinculo' }
+        '404': { description: El negocio no existe }
+        '409': { description: 'AP-CU145-17: la declaracion no se pide todavia (regla apagada), sin marcarla, o figura como parte' }
+        '503': { description: 'AP-CU143-08: kyc o identidad no contestaron a tiempo' }
+        '403': { description: Sin TESORERIA_OPERAR }
+        '401': { description: Sin token }
+
   /socios/interno/{socioId}/vinculos/{usuarioId}:
     get:
       operationId: consultarVinculoConElNegocio         # CU-145 (4.2.0, interna)
@@ -6055,6 +6087,25 @@ components:
         socioId: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid }
         vinculado: { type: boolean }
+        faltaDeclaracion:
+          type: boolean
+          x-field-extra-annotation: "@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)"
+          description: >-
+            Cierto (con `vinculado` cierto) si no puede firmar hasta declarar que no tiene relacion con el negocio
+            (R-PUB-54). Solo con la regla encendida; si no, no viene.
+    EntradaDeclaracionSinVinculo:
+      type: object
+      additionalProperties: false
+      required: [declaroNoTenerRelacion]
+      properties:
+        declaroNoTenerRelacion: { type: boolean }
+    DeclaracionSinVinculo:
+      type: object
+      additionalProperties: false
+      required: [socioId, venceEn]
+      properties:
+        socioId: { type: string, format: uuid }
+        venceEn: { type: string, format: date-time }
   responses:
     BilleteraNoDisponible:
       description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma

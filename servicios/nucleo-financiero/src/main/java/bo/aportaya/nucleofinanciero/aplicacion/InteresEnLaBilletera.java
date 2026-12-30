@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.Repres
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -32,6 +33,8 @@ public class InteresEnLaBilletera {
     private final CU17BloquearPorAutoridad cu17;
     private final RepresentacionDeSocios representacion;
     private final PertenenciaAGrupos pertenencia;
+    private final FrenoDelNegocio freno;
+    private final LiberarDevolucion permiso;
 
     public InteresEnLaBilletera(
             CU14ReversarTransaccion cu14,
@@ -39,13 +42,17 @@ public class InteresEnLaBilletera {
             ReversaDirecta directa,
             CU17BloquearPorAutoridad cu17,
             RepresentacionDeSocios representacion,
-            PertenenciaAGrupos pertenencia) {
+            PertenenciaAGrupos pertenencia,
+            FrenoDelNegocio freno,
+            LiberarDevolucion permiso) {
+        this.permiso = permiso;
         this.cu14 = cu14;
         this.solicitudes = solicitudes;
         this.directa = directa;
         this.cu17 = cu17;
         this.representacion = representacion;
         this.pertenencia = pertenencia;
+        this.freno = freno;
     }
 
     /** Los negocios y grupos de la transaccion, comprobado que no son de ninguna de las personas; si lo son, el rechazo. */
@@ -75,7 +82,21 @@ public class InteresEnLaBilletera {
                     CodigoError.de(14, 10),
                     "Quien pidio este reverso tiene parte en la operacion: la solicitud caduco. Pedi el reverso de nuevo.");
         }
+        sabidoElFreno(cu14.negociosQueDevuelven(transaccionId, ctx), ctx);
+        permiso.exigirFirmasAjenas(solicitudId, ctx);
         return ajenos;
+    }
+
+    /** Condicion 84: si un negocio de la operacion esta frenado y su aviso no llego, se sabe preguntando. Sin saberlo, no sale. */
+    private void sabidoElFreno(Set<UUID> devuelven, ContextoSesion ctx) {
+        for (UUID negocio : devuelven) {
+            if (!freno.refrescar(negocio, ctx)) {
+                throw new ServicioNoDisponible(
+                        CodigoError.de(14, 18),
+                        "No pudimos procesar la devolucion. No se movio nada: proba de nuevo.",
+                        30);
+            }
+        }
     }
 
     private boolean tieneParte(UUID transaccionId, UUID persona, ContextoSesion ctx) {

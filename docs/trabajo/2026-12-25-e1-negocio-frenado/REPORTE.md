@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 7 — 100 %.**
+> **AVANCE: 7 / 7 — 100 %.** Cerrado con pruebas corridas el 2026-12-30 ([evidencia](evidencia/cierre-2026-12-30.txt)); lo que abajo dice SIN CORRER ya corrió.
 
 # Reporte — De un negocio frenado por Cumplimiento no sale plata
 

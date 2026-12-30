@@ -257,6 +257,20 @@ package "Libro de movimientos (append-only)" {
     + autorizar(otraPersona): ReversoTransaccion
   }
 
+  class LiberacionDeDevolucion {
+    - id: UUID
+    - solicitudReversoId: UUID <<UQ>>
+    - socioComercialId: UUID <<referencia a otro servicio, por valor>>
+    - motivo: String
+    - pedidaPor: UUID
+    - pedidaEn: Timestamp
+    - aprobadaPor: UUID <<NULL>>
+    - aprobadaEn: Timestamp <<NULL>>
+    - usadaEn: Timestamp <<NULL>>
+    --
+    + aprobar(otraPersona)
+  }
+
   class ActoDeRestitucion {
     - id: UUID
     - reversoTransaccionId: UUID
@@ -284,6 +298,7 @@ package "Libro de movimientos (append-only)" {
   ReversoTransaccion "1" o-- "0..*" ActoDeRestitucion
   ActoDeRestitucion "1" *-- "0..*" CuotaDeRestitucion
   SolicitudReverso "1" o-- "0..1" ReversoTransaccion
+  SolicitudReverso "1" o-- "0..1" LiberacionDeDevolucion
   TransaccionBilletera "1" *-- "2..*" MovimientoBilletera
   TransaccionBilletera "1" o-- "0..*" RetencionSaldo
   TransaccionBilletera "1" o-- "0..1" ReversoTransaccion
@@ -799,6 +814,19 @@ entity "solicitud_reverso" as solrev {
   resuelta_en : TIMESTAMPTZ <<NULL>>
   # rechazada_por : UUID <<FK, NULL>>
   motivo_rechazo : VARCHAR(300) <<NULL>>
+}
+
+entity "liberacion_de_devolucion" as libdev {
+  * id : UUID <<PK>>
+  --
+  # solicitud_reverso_id : UUID <<FK, UQ>>
+  socio_comercial_id : UUID <<IDX>>
+  motivo : VARCHAR(300)
+  # pedida_por : UUID <<FK>>
+  pedida_en : TIMESTAMPTZ
+  # aprobada_por : UUID <<FK, NULL>>
+  aprobada_en : TIMESTAMPTZ <<NULL>>
+  usada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "acto_de_restitucion" as actres {
@@ -1387,4 +1415,5 @@ note bottom of salidasper
   persona no la ve; lo que le entra, entra.
 end note
 
+solrev ||--o| libdev : "permite una vez"
 @enduml

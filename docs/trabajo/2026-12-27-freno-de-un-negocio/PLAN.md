@@ -11,7 +11,7 @@
 - Ambigüedades registradas: la partición dice que la 6 depende de la 5; el freno no usa nada de los homónimos, así que se deja afuera. Lo confirma F1.
 
 ## H1 — Un negocio frenado no saca plata
-**CA:** Dado un negocio con una coincidencia confirmada, cuando pide un retiro, entonces no sale hasta que otra persona de Cumplimiento la libera. **DoD:** suites de `publicidad`, `cumplimiento` y `nucleo-financiero`, y recorrido con los servicios reales. **Estado:** A MEDIAS
+**CA:** Dado un negocio con una coincidencia confirmada, cuando pide un retiro, entonces no sale hasta que otra persona de Cumplimiento la libera. **DoD:** suites de `publicidad`, `cumplimiento` y `nucleo-financiero`, y recorrido con los servicios reales. **Estado:** HECHO
 
 ### H1.S1 — Coincidencias con cuatro ojos (entrega 4, lo necesario)
 **CA:** Dada una coincidencia, cuando la confirma una persona, entonces solo otra la libera, y cambiar de dueño no la borra. **DoD:** suites de `cumplimiento` y `publicidad`. **Estado:** HECHO
@@ -24,7 +24,7 @@
 | H1.S1.M4 | Pantalla para resolver y liberar | Los cuatro estados, tres anchos y dos temas | `ng test` y capturas | HECHO |
 
 ### H1.S2 — El freno llega al dinero (entrega 6)
-**CA:** Dado un negocio frenado, cuando el núcleo pregunta, entonces la respuesta es la de ahora; si no se sabe, no sale. **DoD:** suites y recorrido. **Estado:** A MEDIAS
+**CA:** Dado un negocio frenado, cuando el núcleo pregunta, entonces la respuesta es la de ahora; si no se sabe, no sale. **DoD:** suites y recorrido. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@
 | H1.S2.M2 | `GET /socios/interno/{socioId}/freno`, confirmado con Cumplimiento | «Libre» solo si Cumplimiento lo dice en el momento; si no, 503 | `FrenoEnCumplimientoPorHttpTest` y el anterior | HECHO |
 | H1.S2.M3 | Confirmada sin control anotado frena igual | Queda «por aclarar» y visible | `CU143CoincidenciaPorAclararTest` | HECHO |
 | H1.S2.M4 | ALR-50 llega apagada | Está en las reglas y no avisa | `AlarmasContratoTest` | HECHO |
-| H1.S2.M5 | Recorrido real: frenar, pedir retiro, liberar, y con cada servicio caído | Ninguna salida mientras está frenado o no se sabe | recorrido en `recorrido/` | A MEDIAS |
+| H1.S2.M5 | Recorrido real: frenar, pedir retiro, liberar, y con cada servicio caído | Ninguna salida mientras está frenado o no se sabe | recorrido en `recorrido/` | HECHO · 2026-12-30: `recorrido/recorrido_freno_con_salida.py` 27 PASS, 0 FAIL: freno nacido del cribado, marca en la billetera y retiro 409 AP-CU149-06 (`evidencia/03-salida-con-freno-real.txt`); las caídas de publicidad y cumplimiento, en `evidencia/01-recorridos-reales.txt` (2026-12-27) |
 
 ### H1.S3 — Retiros que se cruzaron (proveedores M13)
 **CA:** Dada una coincidencia confirmada, cuando Cumplimiento abre el caso, entonces ve qué retiros salieron después de la hora de confirmación, o que no hubo ninguno. **DoD:** pruebas de servidor, de pantalla y capturas. **Estado:** HECHO

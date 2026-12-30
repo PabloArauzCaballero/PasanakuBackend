@@ -95502,6 +95502,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `pagarRecargaDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `pagarRecargaDePrueba`.",
@@ -95513,14 +95521,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `pagarRecargaDePrueba`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `pagarRecargaDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -98295,6 +98295,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `simularDesembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `simularDesembolso`.",
@@ -98306,14 +98314,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `simularDesembolso`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `simularDesembolso`.",
         "principal": true,
         "auditoria": false
       },
@@ -98478,6 +98478,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -98489,14 +98497,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -98625,6 +98625,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `simularPagoDeRecargaAjena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `simularPagoDeRecargaAjena`.",
@@ -98636,14 +98644,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `simularPagoDeRecargaAjena`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `simularPagoDeRecargaAjena`.",
         "principal": true,
         "auditoria": false
       },
@@ -98762,6 +98762,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -98773,14 +98781,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -98909,6 +98909,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `simularDesembolsoAjeno`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `simularDesembolsoAjeno`.",
@@ -98920,14 +98928,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `simularDesembolsoAjeno`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `simularDesembolsoAjeno`.",
         "principal": true,
         "auditoria": false
       },
@@ -99038,6 +99038,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `emitirQrDeNegocioDePrueba`.",
@@ -99049,14 +99057,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `emitirQrDeNegocioDePrueba`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `emitirQrDeNegocioDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -100325,6 +100325,430 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU14-18, no se pudo saber si el negocio puede devolver. No se movio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarPermisoDeDevolucion",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/reversos/{solicitudId}/permiso-de-devolucion",
+    "operationId": "consultarPermisoDeDevolucion",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Ver cuanto sale y a donde vuelve antes de firmar el permiso",
+    "explicacionNegocio": "Importe y moneda que saldrian del negocio frenado, las billeteras a las que vuelve y como va el permiso. Sin nombres. Deja rastro de lectura. Exige CUMPLIMIENTO_CASOS_DECIDIR.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarPermisoDeDevolucion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "acto_de_restitucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "aviso_de_restitucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPermisoDeDevolucion",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro solicitudId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DevolucionPorPermitir",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_PEDIR, PEDIDO, APROBADO, USADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "destinos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destinos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "solicitudId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "SIN_PEDIR",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "destinos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La devolucion por permitir",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_CASOS_DECIDIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-pedirPermisoDeDevolucion",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/contabilidad/reversos/{solicitudId}/permiso-de-devolucion",
+    "operationId": "pedirPermisoDeDevolucion",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Pedir el permiso de una sola devolucion de un negocio frenado",
+    "explicacionNegocio": "No mueve plata ni libera al negocio. Lo aprueba otra persona; la devolucion la sigue autorizando `autorizarReverso`. Apagado hasta que Cumplimiento confirme la regla. Repetir el pedido la misma persona devuelve lo mismo. Exige CUMPLIMIENTO_CASOS_DECIDIR y no tener parte en el negocio.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `pedirPermisoDeDevolucion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `pedirPermisoDeDevolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "acto_de_restitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `pedirPermisoDeDevolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "aviso_de_restitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `pedirPermisoDeDevolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPermisoDeDevolucion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PermisoDeDevolucion",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDO, APROBADO, USADO",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PEDIDO"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Pedido, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_CASOS_DECIDIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU11-26, no se pudo comprobar quien puede firmar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-aprobarPermisoDeDevolucion",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/contabilidad/reversos/{solicitudId}/permiso-de-devolucion/aprobacion",
+    "operationId": "aprobarPermisoDeDevolucion",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Aprobar el permiso pedido por otra persona",
+    "explicacionNegocio": "La segunda firma. Ninguna de las dos es, ni fue en doce meses, parte del negocio. Repetirla la misma persona devuelve lo mismo. Exige CUMPLIMIENTO_CASOS_DECIDIR.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `aprobarPermisoDeDevolucion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `aprobarPermisoDeDevolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "acto_de_restitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `aprobarPermisoDeDevolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "aviso_de_restitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `aprobarPermisoDeDevolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarPermisoDeDevolucion",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro solicitudId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PermisoDeDevolucion",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDO, APROBADO, USADO",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "solicitudId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PEDIDO"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Aprobado; la devolucion se puede autorizar una vez",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_CASOS_DECIDIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU11-26, no se pudo comprobar quien puede firmar",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -103436,6 +103860,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -103447,14 +103879,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -106115,6 +106539,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `devolverCasoContable`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `devolverCasoContable`.",
@@ -106905,6 +107337,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "El titular de la cuenta de cobro"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El negocio"
         }
       ]
     },
@@ -106913,7 +107352,8 @@
     },
     "payloadRespuesta": {
       "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "titular": "Ejemplo de texto"
+      "titular": "Ejemplo de texto",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -108306,6 +108746,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -108317,14 +108765,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -108514,6 +108954,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -108525,14 +108973,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -108708,6 +109148,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -108719,14 +109167,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -108874,17 +109314,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "acto_de_restitucion",
+        "tabla": "liberacion_de_devolucion",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "aviso_de_restitucion",
+        "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -109043,17 +109483,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "acto_de_restitucion",
+        "tabla": "liberacion_de_devolucion",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "aviso_de_restitucion",
+        "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -109267,17 +109707,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "acto_de_restitucion",
+        "tabla": "liberacion_de_devolucion",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "aviso_de_restitucion",
+        "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -109441,6 +109881,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `solicitarRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `solicitarRetiroDeSocio`.",
@@ -109452,14 +109900,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `solicitarRetiroDeSocio`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `solicitarRetiroDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -109751,6 +110191,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -109762,14 +110210,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -109893,6 +110333,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `cerrarClaveDeRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `cerrarClaveDeRetiroDeSocio`.",
@@ -109904,14 +110352,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `cerrarClaveDeRetiroDeSocio`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `cerrarClaveDeRetiroDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -110071,6 +110511,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `liberacion_de_devolucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `acto_de_restitucion` para obtener datos vigentes.",
@@ -110082,14 +110530,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `aviso_de_restitucion` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuota_de_restitucion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -110221,6 +110661,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "acto_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `emitirQrDeSocio`.",
@@ -110232,14 +110680,6 @@
         "tabla": "aviso_de_restitucion",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `emitirQrDeSocio`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "cuota_de_restitucion",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuota_de_restitucion` al invocar `emitirQrDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -135850,6 +136290,125 @@
     }
   },
   {
+    "id": "publicidad-declararSinVinculo",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/declaraciones-sin-vinculo",
+    "operationId": "declararSinVinculo",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Declarar que no se tiene relacion con un negocio",
+    "explicacionNegocio": "Quien va a firmar por un negocio y no tiene un documento que se pueda comparar lo declara por si mismo. Vale un año o hasta que cambie el representante legal; repetirlo con una vigente devuelve la misma. Quien figura como parte no puede (409 AP-CU145-17). Exige TESORERIA_OPERAR o CUMPLIMIENTO_CASOS_DECIDIR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `declararSinVinculo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "declaracion_sin_vinculo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `declaracion_sin_vinculo` al invocar `declararSinVinculo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeclaracionSinVinculo",
+      "campos": [
+        {
+          "nombre": "declaroNoTenerRelacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo declaroNoTenerRelacion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DeclaracionSinVinculo",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "declaroNoTenerRelacion": true
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "venceEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Declarado, con su vencimiento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El negocio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU145-17: la declaracion no se pide todavia (regla apagada), sin marcarla, o figura como parte",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08: kyc o identidad no contestaron a tiempo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "publicidad-consultarVinculoConElNegocio",
     "servicio": "publicidad",
     "metodo": "GET",
@@ -135924,6 +136483,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo vinculado de la operación"
+        },
+        {
+          "nombre": "faltaDeclaracion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto (con `vinculado` cierto) si no puede firmar hasta declarar que no tiene relacion con el negocio (R-PUB-54). Solo con la regla encendida; si no, no viene."
         }
       ]
     },
@@ -135935,7 +136501,8 @@
     "payloadRespuesta": {
       "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "vinculado": true
+      "vinculado": true,
+      "faltaDeclaracion": true
     },
     "decisiones": [
       {
