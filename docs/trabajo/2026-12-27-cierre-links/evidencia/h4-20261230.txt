@@ -1,0 +1,18 @@
+# Corrida del 2026-12-30, rama claude/cien-avisos-20261230 (BUILD SUCCESSFUL in 14m 48s)
+erp CU104CorreccionDePublicidadTest" tests="6" skipped="0" failures="0" errors="0"
+publicidad CU114CondicionesDeCorreccionTest" tests="3" skipped="0" failures="0" errors="0"
+publicidad CU114AvisosDeErpKafkaTest" tests="3" skipped="0" failures="0" errors="0"
+publicidad test clases=40 casos=268 fallas=0 omitidos=0
+publicidad webTest clases=42 casos=262 fallas=0 omitidos=0
+publicidad integrationTest clases=118 casos=693 fallas=0 omitidos=0
+publicidad contractTest clases=3 casos=31 fallas=0 omitidos=0
+erp test clases=6 casos=36 fallas=0 omitidos=0
+erp webTest clases=14 casos=77 fallas=0 omitidos=0
+erp integrationTest clases=68 casos=393 fallas=0 omitidos=0
+auditoria test clases=28 casos=149 fallas=0 omitidos=0
+auditoria webTest clases=25 casos=204 fallas=0 omitidos=0
+auditoria integrationTest clases=56 casos=267 fallas=0 omitidos=0
+cumplimiento: test 113, webTest 212, integrationTest 669, contractTest 13, 0 fallas tras corregir los de esta rama
+notificaciones: test 258, webTest 111, integrationTest 471, contractTest 1, 0 fallas
+plataforma:comun-mensajeria:test y comun-pruebas:contractTest: PASS
+yarn ng test de src/app/rutas/cumplimiento: 74 archivos de prueba, todos pasan

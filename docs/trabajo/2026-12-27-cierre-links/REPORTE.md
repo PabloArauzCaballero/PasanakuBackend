@@ -1,6 +1,6 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 29 / 33 — 87,9 %.** Ver «Cierre para la unión (2026-12-29)».
+> **AVANCE: 32 / 33 — 97,0 %.** Ver «Cierre para la unión (2026-12-29)».
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -39,6 +39,9 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 
 También esperan al dueño, sin bloquear ninguna fila: dominio de enlaces, Team ID, huella de la firma de Android y fichas de las tiendas.
 Todo es configuración; sin ella los archivos de asociación responden 404 y el enlace va a la web.
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H4: los casos con Kafka que faltaban corrieron. Queda `H2.S2.M1` (ver `docs/trabajo/2026-12-30-cien-por-ciento/avisos/REPORTE.md`).
 
 ## Evidencia
 
