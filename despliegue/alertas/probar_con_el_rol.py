@@ -129,10 +129,31 @@ RESTITUCION = """
 INSERT INTO nucleo_financiero.reverso_transaccion (id, transaccion_original_id, autorizada_por, tipo, motivo, estado, monto_reversado, ejecutada_en)
 VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'ERROR_OPERATIVO', 'prueba', 'EJECUTADO', 10,
         now() - make_interval(hours => {horas}));"""
-# ALR-08, ALR-42 y ALR-58 leen por funcion: el rol cuenta sin poder abrir esas tablas.
+# ALR-08, ALR-40, ALR-42 y ALR-58 leen por funcion: el rol cuenta sin poder abrir esas tablas.
 POR_CRIBAR = """
 INSERT INTO cumplimiento.persona_por_cribar (usuario_id, verificacion_id, pedido_en, cribada_en)
 VALUES (gen_random_uuid(), gen_random_uuid(), now() - make_interval(mins => :cribado_espera_minutos + 1), {cribada});"""
+RECORRIDO = """
+DELETE FROM cumplimiento.persona_por_cribar;
+DELETE FROM cumplimiento.recorrido_de_lista;
+INSERT INTO cumplimiento.recorrido_de_lista (versiones_listas, personas, empezado_en, terminado_en)
+VALUES ('prueba', 0, now() - make_interval(hours => :cribado_recorrido_horas + 1), {fin});"""
+# ALR-40: el mes ya se informo y despues nacio un registro suyo. {informado}: si despues entro en un reporte.
+FUERA_DE_REPORTE = """
+INSERT INTO cumplimiento.catalogo_reporte_regulatorio (codigo, organismo, nombre, periodicidad, formato, plazo_dias, base_normativa,
+       obligatorio, activo) VALUES ('PRUEBA-ALR40', 'UIF', 'prueba', 'MENSUAL', 'CSV', 15, 'prueba', false, false);
+INSERT INTO cumplimiento.reporte_regulatorio (catalogo_reporte_id, periodo, formulario, fecha_corte, estado, cantidad_registros,
+       reporte_en_cero, monto_total, fecha_limite, generado_en)
+SELECT id, '2001-01', 'PCC-01', date '2001-01-31', 'GENERADO', 0, true, 0, date '2001-02-15', now() - interval '1 hour'
+  FROM cumplimiento.catalogo_reporte_regulatorio WHERE codigo = 'PRUEBA-ALR40';
+WITH nuevo AS (
+  INSERT INTO cumplimiento.registro_operacion_relevante (usuario_id, transaccion_id, umbral_reporte_id, formulario, concepto_operacion,
+         es_acumulada, monto, moneda, monto_acumulado_ventana, tipo_cambio_aplicado, monto_equivalente_usd, umbral_aplicado_usd, exento,
+         motivo_exencion, periodo_remision, fecha_operacion, registrada_en)
+  VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'PCC-01', 'CARGA_BILLETERA', false, 1, 'USD', 1, 1, 1, 1, true,
+         'prueba', '2001-01', timestamptz '2001-01-10', now()) RETURNING id)
+INSERT INTO cumplimiento.registro_en_reporte (reporte_regulatorio_id, registro_operacion_id, incluido_en)
+SELECT p.id, n.id, now() FROM cumplimiento.reporte_regulatorio p, nuevo n WHERE p.periodo = '2001-01' AND {informado};"""
 CONTROL = """
 DELETE FROM cumplimiento.control_de_personas;
 INSERT INTO cumplimiento.control_de_personas (encendido, exigido, modo, actualizado_en) VALUES (false, {exigido}, 'SOLO_CUENTA', now());"""
@@ -145,6 +166,10 @@ VALUES (gen_random_uuid(), gen_random_uuid(), 'FRAUDE_CON_EVIDENCIA', 'SUSPENSIO
 CASOS = [
     ("ALR-08", "un alta que espera su control de mas", POR_CRIBAR.format(cribada="NULL"), 1),
     ("ALR-08", "una que ya lo tuvo", POR_CRIBAR.format(cribada="now()"), 0),
+    ("ALR-08", "un recorrido que no termino", RECORRIDO.format(fin="NULL"), 1),
+    ("ALR-08", "uno que si termino", RECORRIDO.format(fin="now()"), 0),
+    ("ALR-40", "un registro que nacio despues del reporte de su mes", FUERA_DE_REPORTE.format(informado="false"), 1),
+    ("ALR-40", "uno que ya se informo", FUERA_DE_REPORTE.format(informado="true"), 0),
     ("ALR-42", "el control apagado donde se exige", CONTROL.format(exigido="true"), 1),
     ("ALR-42", "apagado donde no se exige", CONTROL.format(exigido="false"), 0),
     ("ALR-58", "una medida que espera su aviso de mas", MEDIDA.format(minutos=-1), 1),

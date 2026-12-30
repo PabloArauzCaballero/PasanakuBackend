@@ -70,6 +70,7 @@ class AlarmasEsperadasContratoTest {
             "precio_sin_aviso",
             "cargo_bajo_su_minimo",
             "recorrido_a_medias",
+            "medida_de_cuenta_sin_aviso",
             "registros_fuera_de_reporte",
             "control_de_personas_apagado");
 

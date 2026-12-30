@@ -96,9 +96,12 @@ class AlarmasDetectoresContratoTest {
                     .orElseThrow();
             String evidencia = String.valueOf(regla.get("evidencia"));
             assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "r.formulario");
-            assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
-                    .as("cada fila es un motivo y un conteo")
-                    .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+            assertThat(evidencia.strip())
+                    .as("un motivo y un conteo, por la funcion que solo cuenta")
+                    .isEqualTo(
+                            "ALR-40".equals(id)
+                                    ? "SELECT 'fuera_de_reporte' AS motivo, cuantos, desde FROM aportes.fn_ops_registros_fuera_de_reporte()"
+                                    : "SELECT 'control_apagado' AS motivo, cuantos FROM aportes.fn_ops_controles_apagados()");
             assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
                     .as(id + " no sale de Cumplimiento")
                     .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
@@ -114,9 +117,13 @@ class AlarmasDetectoresContratoTest {
                 .orElseThrow();
         String evidencia = String.valueOf(regla.get("evidencia"));
         assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(");
-        assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
-                .as("cada fila es un motivo y un conteo")
-                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+        assertThat(evidencia.strip())
+                .as("cada fila es un motivo y un conteo, por la funcion que solo cuenta")
+                .isEqualTo(
+                        """
+                        SELECT 'altas_en_espera' AS motivo, altas_en_espera AS cuantas FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
+                        UNION ALL
+                        SELECT 'recorrido_sin_terminar', recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)""");
         assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
                 .doesNotContain("uif", "umbral", "sospech", "lista", "cribado");
     }

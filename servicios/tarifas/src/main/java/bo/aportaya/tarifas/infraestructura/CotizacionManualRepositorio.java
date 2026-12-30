@@ -72,6 +72,14 @@ public class CotizacionManualRepositorio {
         return una(dsl, COTIZACION_MANUAL.ID.eq(id));
     }
 
+    /** Para resolverla: si otra persona la esta resolviendo, espera y la lee ya resuelta. */
+    public Optional<CotizacionManual> verParaResolver(DSLContext dsl, UUID id) {
+        return dsl.selectFrom(COTIZACION_MANUAL)
+                .where(COTIZACION_MANUAL.ID.eq(id))
+                .forUpdate()
+                .fetchOptional(CotizacionManualRepositorio::mapear);
+    }
+
     /** La autorizada de ese dia: hay a lo sumo una. */
     public Optional<CotizacionManual> autorizadaDe(DSLContext dsl, LocalDate fecha) {
         return una(
