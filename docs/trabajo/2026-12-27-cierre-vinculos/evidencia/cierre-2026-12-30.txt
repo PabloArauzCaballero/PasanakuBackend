@@ -1,0 +1,15 @@
+2026-12-30 · lote negocios · commit 160054fddb
+
+publicidad         integrationTest  CU145DeclaracionSinVinculoTest: 4 pruebas, 0 fallas, 0 salteadas
+publicidad         webTest          DeclaracionSinVinculoWebTest: 2 pruebas, 0 fallas, 0 salteadas
+publicidad         webTest          VinculoConElNegocioWebTest: 3 pruebas, 0 fallas, 0 salteadas
+kyc                integrationTest  CompararDocumentoRepositorioTest: 6 pruebas, 0 fallas, 0 salteadas
+kyc                webTest          ComparacionDeDocumentoPactoWebTest: 7 pruebas, 0 fallas, 0 salteadas
+nucleo-financiero  integrationTest  CU14PermisoDeDevolucionTest: 5 pruebas, 0 fallas, 0 salteadas
+nucleo-financiero  test             QuienTieneParteTest: 4 pruebas, 0 fallas, 0 salteadas
+nucleo-financiero  test             VinculosPorHttpTest: 3 pruebas, 0 fallas, 0 salteadas
+nucleo-financiero  webTest          PermisoDeDevolucionWebTest: 3 pruebas, 0 fallas, 0 salteadas
+
+backoffice: yarn test:front -> 390 archivos, 2902 pruebas, 0 fallas · test:a11y 142 · lint, typecheck y build rc=0
+playwright visual-firmas-de-un-negocio (3 anchos x 2 temas, contra doble de page.route) -> 12 passed; capturas miradas
+verificar_*.py sin fallas · spotlessCheck y testBarrido rc=0
