@@ -50,7 +50,7 @@
 | H5.S1.M2 | Pedir, aprobar y rechazar, apagado por interruptor | apagado rechaza; repetir no duplica; dos que aprueban a la vez dejan una firma | `tarifas:integrationTest --tests '*CU32Anulacion*'` | HECHO |
 | H5.S1.M3 | Rutas, permisos (pide Contabilidad, aprueba Dirección) y contrato | matriz negativa: sin token, otro permiso, pedir sin aprobar y al revés | `tarifas:webTest --tests '*AnulacionDeFactura*'` | HECHO |
 | H5.S1.M4 | Pantalla del backoffice | cargando, vacío, error y con datos; apagada lo dice | `yarn ng test` de la carpeta | HECHO |
-| H5.S1.M5 | Siembra, catálogos, Postman y compose al día | verificadores verdes | `scripts/regenerar.sh` y `verificar_*.py` | EN CURSO |
+| H5.S1.M5 | Siembra, catálogos, Postman y compose al día | verificadores verdes | `scripts/regenerar.sh` y `verificar_*.py` | HECHO |
 | H5.S1.M6 | Siembra aplicada dos veces sobre base ya sembrada | la segunda no cambia nada | salida en `evidencia/` | HECHO |
 | H5.S1.M7 | La pantalla del representante muestra la verificación pendiente | prueba que lo afirma | `yarn ng test` de socios | HECHO |
 

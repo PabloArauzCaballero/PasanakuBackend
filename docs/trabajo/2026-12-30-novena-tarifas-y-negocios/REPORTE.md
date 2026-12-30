@@ -1,9 +1,9 @@
-> **AVANCE: 16 / 18 — 88,9 %.**
+> **AVANCE: 18 / 18 — 100 %.** La CI del PR no está en verde: ver la falla esperada de `aportes`.
 
 # Reporte — novena tanda · tarifas y negocios
 
 - Fecha: 2026-12-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-novena-tarifas-y-negocios-20261230` · PR en borrador #1238
-- Peldaño: `TESTED` en la Mac; la CI de la rama se está corriendo.
+- Peldaño: `TESTED`. No llega a cerrado: falta la CI completa en verde.
 - **No fusionar** hasta que exista el paso para obtener la verificación `COMPLETO` (lo arma otro lote): sin él no se aprueba ningún negocio nuevo.
 
 ## Completado
@@ -17,16 +17,14 @@
 | H5.S1.M2–M3 | Contabilidad pide anular, Dirección aprueba o rechaza; repetir no duplica; dos firmas a la vez dejan una. Apagado; la factura sigue `VALIDADA` | `CU32AnulacionDeFacturaTest`, `AnulacionDeFacturaWebTest` | PASS |
 | H5.S1.M4, M7 | Pantalla de anulación (cuatro estados) y marca del representante | `yarn ng test` (118 archivos, 1094 pruebas) | PASS |
 | H5.S1.M6 | Siembra de `dev` y encima la de la rama dos veces: la segunda no cambia nada | `evidencia/siembra-dos-veces.txt` | PASS |
+| H5.S1.M1 | Tabla del pedido y `R-TAR-33`: un pedido vivo por factura, dos personas, lo resuelto no cambia | CI de `c848baa7c`: esquema, semillas y prueba de humo | PASS |
+| H5.S1.M5 | Siembra, catálogos, Postman y compose al día | 19 verificadores locales; CI: contratos, clientes y bóveda | PASS |
 | H6.S1.M1–M2 | La cuota cotiza en cero; el cambio de `aportes`, escrito abajo | `tarifas:integrationTest` | PASS |
 | H7.S1.M1 | «Qué grupos afecta» muestra solo grupos sin arrancar y, al proponer o aprobar un monto, de esa moneda | `grupos-que-afecta.spec.ts` | PASS |
 | H8.S1.M1 | IVA 13 % e IT 3 % ya se cargaban por `catalogo.impuesto`; quedan marcados provisorios | pruebas de la siembra de impuestos | PASS |
 
 ## A medias
-### H5.S1.M1 — tabla y `R-TAR-33`
-- Qué anda: la tabla y sus reglas, probadas desde `CU32AnulacionDeFacturaTest`. · Qué no anda: nada conocido. · Qué falta: ver `prueba_humo.sql` en verde en la CI. · Dónde quedó: en la rama.
-
-### H5.S1.M5 — catálogos, Postman, compose
-- Qué anda: regenerados. · Qué no anda: nada conocido. · Qué falta: la CI en verde. · Dónde quedó: en la rama.
+ninguna.
 
 ## Pendiente
 ninguna microtarea sin empezar.
