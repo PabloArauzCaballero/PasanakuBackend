@@ -7589,6 +7589,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-62 | Un archivo de extracto de la empresa entra una sola vez, con sus líneas; el cruce propone y no asienta | Control interno · conciliación | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-63 | Quien rinde un gasto no lo aprueba ni lo rechaza, se resuelve una sola vez y resuelta no admite más gastos | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-64 | Un contrato por proveedor y número, que termina el día en que empieza o después; se reemplaza una sola vez y por el mismo proveedor | Control interno | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
+| R-CTB-65 | Un comprobante (quién lo emitió, número y fecha) se rinde una sola vez; vuelve a entrar si su rendición se rechazó | Control interno · doble rendición | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -9524,8 +9525,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella ON extracto_de_e
 CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_de_extracto_orden ON linea_de_extracto_de_empresa (extracto_de_empresa_id, orden);
 
 -- R-CTB-63 · dos personas en la rendición de gastos
-CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion ON resolucion_de_rendicion (rendicion_de_gastos_id);
-
 CREATE OR REPLACE FUNCTION fn_ctb_rendicion_entre_dos() RETURNS trigger AS $$
 DECLARE v_rindio UUID;
 BEGIN
@@ -9547,6 +9546,29 @@ CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
 DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
 CREATE TRIGGER tg_rendicion_cerrada BEFORE INSERT ON gasto_de_rendicion
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+
+-- R-CTB-65 · un comprobante se rinde una sola vez (salvo que su rendición se haya rechazado)
+CREATE INDEX IF NOT EXISTS ix_gasto_de_rendicion_comprobante
+  ON gasto_de_rendicion (fecha, (lower(btrim(numero_comprobante))));
+
+CREATE OR REPLACE FUNCTION fn_ctb_comprobante_una_vez() RETURNS trigger AS $$
+BEGIN
+  -- Dos cargas a la vez del mismo comprobante hacen fila acá. Las filas sin emisor (anteriores) chocan por número y fecha.
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'ctb-comprobante:' || lower(btrim(NEW.numero_comprobante)) || ':' || NEW.fecha::text, 0));
+  IF EXISTS (SELECT 1 FROM erp.gasto_de_rendicion g
+              WHERE g.fecha = NEW.fecha AND lower(btrim(g.numero_comprobante)) = lower(btrim(NEW.numero_comprobante))
+                AND (g.emisor IS NULL OR NEW.emisor IS NULL OR lower(btrim(g.emisor)) = lower(btrim(NEW.emisor)))
+                AND NOT EXISTS (SELECT 1 FROM erp.resolucion_de_rendicion r
+                                 WHERE r.rendicion_de_gastos_id = g.rendicion_de_gastos_id AND r.resultado = 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-CTB-65: ese comprobante ya está en otra rendición';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_comprobante_una_vez ON gasto_de_rendicion;
+CREATE TRIGGER tg_comprobante_una_vez BEFORE INSERT ON gasto_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_comprobante_una_vez();
 
 -- R-CTB-64 · contratos con proveedores
 CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_con_proveedor_numero ON contrato_con_proveedor (tercero_comercial_id, numero);

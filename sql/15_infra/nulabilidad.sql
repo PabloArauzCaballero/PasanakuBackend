@@ -523,6 +523,7 @@ ALTER TABLE erp.factura_proveedor ALTER COLUMN cuenta_gasto_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN iva_declarado DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN orden_compra_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN registrada_por DROP NOT NULL;
+ALTER TABLE erp.gasto_de_rendicion ALTER COLUMN emisor DROP NOT NULL;
 ALTER TABLE erp.linea_de_extracto_de_empresa ALTER COLUMN referencia DROP NOT NULL;
 ALTER TABLE erp.linea_plantilla_asiento ALTER COLUMN monto_referencial DROP NOT NULL;
 ALTER TABLE erp.orden_compra ALTER COLUMN aprobada_por DROP NOT NULL;

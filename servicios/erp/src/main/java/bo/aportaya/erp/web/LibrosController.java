@@ -52,7 +52,8 @@ abstract class LibrosController extends FacturasDeProveedorController {
         return ResponseEntity.ok(new LibroDelMes()
                 .renglones(
                         libro.renglones().stream().map(LibrosController::mapear).toList())
-                .truncado(libro.truncado()));
+                .truncado(libro.truncado())
+                .ventasSinFecha(libro.ventasSinFecha()));
     }
 
     private static RenglonDelLibro mapear(RenglonDeLibro r) {

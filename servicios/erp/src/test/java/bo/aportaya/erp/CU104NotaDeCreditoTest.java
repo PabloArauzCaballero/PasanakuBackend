@@ -7,12 +7,14 @@ import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCobro;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCuenta;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Resultado;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo;
+import bo.aportaya.erp.aplicacion.ConsultarLibrosDeErp;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp.Filtro;
 import bo.aportaya.erp.aplicacion.FilasDeErp;
 import bo.aportaya.erp.aplicacion.NotaDeCreditoDePublicidad;
 import bo.aportaya.erp.aplicacion.NotaDeCreditoDePublicidad.Correccion;
 import bo.aportaya.erp.aplicacion.NotaDeCreditoDePublicidad.NotaQueNoEntra;
 import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
+import bo.aportaya.erp.infraestructura.LibrosRepositorio;
 import bo.aportaya.erp.infraestructura.NotasDeCreditoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -22,6 +24,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -122,6 +125,14 @@ class CU104NotaDeCreditoTest extends EscenarioDeAnulacion {
         assertThat(emitir(ajuste, "125.50")).isEqualTo(NotaDeCreditoDePublicidad.Resultado.YA_EMITIDA);
 
         assertThat(notasDeLaCuenta()).isEqualTo(1);
+        var hoy = LocalDate.now(ZoneId.of("America/La_Paz"));
+        var libro = conSuRol(() -> new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio())
+                .del(false, hoy.getYear(), hoy.getMonthValue(), tesoreria));
+        assertThat(libro.renglones())
+                .filteredOn(
+                        r -> "NOTA_DE_CREDITO".equals(r.clase()) && r.monto().compareTo(new BigDecimal("-125.50")) == 0)
+                .as("la nota resta al sumar la columna")
+                .isNotEmpty();
         var fila = enLaLista();
         assertThat(fila.cuentaPorCobrarId()).isEqualTo(cuenta);
         assertThat(fila.estado()).isEqualTo("ACREDITADA");

@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.MesDeBancoPropio;
 import bo.aportaya.nucleofinanciero.dominio.MovimientoDeBancoPropio;
 import bo.aportaya.nucleofinanciero.infraestructura.BancoPropioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -34,7 +35,8 @@ public class ConsultarBancoPropio {
                     banco.saldoAntesDe(dsl, moneda, desde),
                     banco.saldoAntesDe(dsl, moneda, hasta.plusDays(1)),
                     filas.stream().limit(TOPE).toList(),
-                    filas.size() > TOPE);
+                    filas.size() > TOPE,
+                    banco.porMes(dsl, moneda, desde, hasta));
         });
     }
 
@@ -42,5 +44,6 @@ public class ConsultarBancoPropio {
             BigDecimal saldoInicial,
             BigDecimal saldoFinal,
             List<MovimientoDeBancoPropio> movimientos,
-            boolean truncado) {}
+            boolean truncado,
+            List<MesDeBancoPropio> meses) {}
 }

@@ -13,17 +13,25 @@ describe('PantallaDeLibros', () => {
 
   it('aceptado · pide las compras del mes y muestra el importe con su moneda', async () => {
     const f = await montarConsulta(PantallaDeLibros)
-    await responder(f, http, '/erp/libros/COMPRAS', { renglones: [renglon()], truncado: false })
+    await responder(f, http, '/erp/libros/COMPRAS', { renglones: [renglon()], truncado: false, ventasSinFecha: 0 })
     expect(textoDe(f)).toContain('BOB 1240.50')
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 
   it('límite · un mes sin documentos lo dice; con error ofrece reintentar', async () => {
     const f = await montarConsulta(PantallaDeLibros)
-    await responder(f, http, '/erp/libros/COMPRAS', { renglones: [], truncado: false })
+    await responder(f, http, '/erp/libros/COMPRAS', { renglones: [], truncado: false, ventasSinFecha: 0 })
     expect(textoDe(f)).toContain('No hay documentos en ese mes.')
     ;(f.componentInstance as unknown as { pedir(): void }).pedir()
     await responder(f, http, '/erp/libros/COMPRAS', {}, 500)
     expect(textoDe(f)).toContain('Volver a intentar')
+  })
+
+  it('límite · avisa las ventas sin fecha aunque el mes tenga renglones, con la nota de crédito en negativo', async () => {
+    const f = await montarConsulta(PantallaDeLibros)
+    const nota = renglon({ documentoId: 'd-2', clase: 'NOTA_DE_CREDITO', importe: { monto: '-40.00', moneda: 'BOB' } })
+    await responder(f, http, '/erp/libros/COMPRAS', { renglones: [nota], truncado: false, ventasSinFecha: 3 })
+    expect(textoDe(f)).toContain('Faltan 3 venta(s)')
+    expect(textoDe(f)).toContain('-40.00')
   })
 })

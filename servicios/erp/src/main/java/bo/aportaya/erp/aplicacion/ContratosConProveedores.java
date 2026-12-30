@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ContratosConProveedores {
 
+    public static final int TOPE = 500;
+
     private final Datos datos;
     private final ContratosRepositorio contratos;
     private final Reloj reloj;
@@ -41,13 +43,15 @@ public class ContratosConProveedores {
     @Transactional(readOnly = true)
     public Lista lista(ContextoSesion ctx) {
         var hoy = LocalDate.ofInstant(reloj.ahora(), ZoneId.of("America/La_Paz"));
-        var items = datos.conContexto(ctx, contratos::todos).stream()
+        var filas = datos.conContexto(ctx, dsl -> contratos.todos(dsl, TOPE + 1));
+        var items = filas.stream()
+                .limit(TOPE)
                 .map(c -> new ConVigencia(
                         c,
                         VigenciaDeContrato.de(c.datos().inicio(), c.datos().fin(), c.reemplazado(), hoy, diasDeAviso),
                         (int) ChronoUnit.DAYS.between(hoy, c.datos().fin())))
                 .toList();
-        return new Lista(diasDeAviso, items);
+        return new Lista(diasDeAviso, items, filas.size() > TOPE);
     }
 
     @Transactional
@@ -57,7 +61,9 @@ public class ContratosConProveedores {
         }
         if ((alta.monto() == null) != (alta.moneda() == null)
                 || (alta.monto() != null
-                        && (alta.monto().signum() <= 0 || alta.monto().scale() > 2))) {
+                        && (alta.monto().signum() <= 0
+                                || alta.monto().scale() > 2
+                                || alta.monto().precision() - alta.monto().scale() > 12))) {
             throw noAdmitido("El monto es opcional; si va, es mayor que cero y con su moneda.");
         }
         try {
@@ -87,5 +93,5 @@ public class ContratosConProveedores {
 
     public record ConVigencia(ContratoRegistrado contrato, VigenciaDeContrato situacion, int diasParaVencer) {}
 
-    public record Lista(int diasDeAviso, List<ConVigencia> items) {}
+    public record Lista(int diasDeAviso, List<ConVigencia> items, boolean truncado) {}
 }

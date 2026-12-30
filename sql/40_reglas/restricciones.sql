@@ -9725,8 +9725,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella ON extracto_de_e
 CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_de_extracto_orden ON linea_de_extracto_de_empresa (extracto_de_empresa_id, orden);
 
 -- R-CTB-63 · dos personas en la rendición de gastos
-CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion ON resolucion_de_rendicion (rendicion_de_gastos_id);
-
 CREATE OR REPLACE FUNCTION fn_ctb_rendicion_entre_dos() RETURNS trigger AS $$
 DECLARE v_rindio UUID;
 BEGIN
@@ -9750,6 +9748,30 @@ DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
 CREATE TRIGGER tg_rendicion_cerrada BEFORE INSERT ON gasto_de_rendicion
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+
+-- R-CTB-65 · un comprobante se rinde una sola vez (salvo que su rendición se haya rechazado)
+CREATE INDEX IF NOT EXISTS ix_gasto_de_rendicion_comprobante
+  ON gasto_de_rendicion (fecha, (lower(btrim(numero_comprobante))));
+
+CREATE OR REPLACE FUNCTION fn_ctb_comprobante_una_vez() RETURNS trigger AS $$
+BEGIN
+  -- Dos cargas a la vez del mismo comprobante hacen fila acá. Las filas sin emisor (anteriores) chocan por número y fecha.
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'ctb-comprobante:' || lower(btrim(NEW.numero_comprobante)) || ':' || NEW.fecha::text, 0));
+  IF EXISTS (SELECT 1 FROM erp.gasto_de_rendicion g
+              WHERE g.fecha = NEW.fecha AND lower(btrim(g.numero_comprobante)) = lower(btrim(NEW.numero_comprobante))
+                AND (g.emisor IS NULL OR NEW.emisor IS NULL OR lower(btrim(g.emisor)) = lower(btrim(NEW.emisor)))
+                AND NOT EXISTS (SELECT 1 FROM erp.resolucion_de_rendicion r
+                                 WHERE r.rendicion_de_gastos_id = g.rendicion_de_gastos_id AND r.resultado = 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-CTB-65: ese comprobante ya está en otra rendición';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_comprobante_una_vez ON gasto_de_rendicion;
+DROP TRIGGER IF EXISTS tg_comprobante_una_vez ON gasto_de_rendicion;
+CREATE TRIGGER tg_comprobante_una_vez BEFORE INSERT ON gasto_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_comprobante_una_vez();
 
 -- R-CTB-64 · contratos con proveedores
 CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_con_proveedor_numero ON contrato_con_proveedor (tercero_comercial_id, numero);

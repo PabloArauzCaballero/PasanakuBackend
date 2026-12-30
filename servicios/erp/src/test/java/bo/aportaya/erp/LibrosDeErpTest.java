@@ -63,4 +63,30 @@ class LibrosDeErpTest extends EscenarioDeAnulacion {
 
         assertThat(libro.renglones()).extracting(RenglonDeLibro::documentoId).doesNotContain(cuenta);
     }
+
+    @Test
+    @DisplayName("cuadre · las ventas sin fecha se cuentan aunque el mes tenga renglones")
+    void ventasSinFecha() {
+        var hoy = LocalDate.now(ZoneId.of("America/La_Paz"));
+        UUID conFecha = cuentaPorCobrar("10.00");
+        UUID sinFecha = UUID.randomUUID();
+        // Como las anteriores a la columna: sin fecha de apertura.
+        dsl.execute(
+                """
+                INSERT INTO erp.cuenta_por_cobrar (id, origen_tipo, origen_id, monto, moneda, fecha_vencimiento, estado, abierta_por)
+                VALUES (?, 'OTRO', ?, 20.00, 'BOB', ?, 'PENDIENTE', ?)
+                """,
+                sinFecha,
+                UUID.randomUUID(),
+                enPeriodo(2),
+                fixtura.usuario());
+
+        var libro = transaccion.execute(t -> libros().del(false, hoy.getYear(), hoy.getMonthValue(), pide));
+
+        assertThat(libro.ventasSinFecha()).isPositive();
+        assertThat(libro.renglones())
+                .extracting(RenglonDeLibro::documentoId)
+                .contains(conFecha)
+                .doesNotContain(sinFecha);
+    }
 }

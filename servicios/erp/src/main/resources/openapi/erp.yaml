@@ -34,6 +34,7 @@
 #   AP-CU103-18  RENDICION_NO_ADMITIDA        · falta un dato o un importe no es valido
 #   AP-CU103-19  QUIEN_RINDE_NO_APRUEBA       · R-CTB-63
 #   AP-CU103-20  RENDICION_YA_RESUELTA        · no existe o ya se resolvio
+#   AP-CU103-21  COMPROBANTE_YA_RENDIDO       · R-CTB-65
 #   AP-CU102-17  CONTRATO_NO_ADMITIDO         · fechas, monto o proveedor no validos
 #   AP-CU102-18  CONTRATO_REPETIDO            · R-CTB-64: numero repetido o ya reemplazado
 #
@@ -1459,7 +1460,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRendicion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU103-18 RENDICION_NO_ADMITIDA
+          # AP-CU103-18 RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO
         '400': { description: Mal formado }
         '401': { description: Sin sesion }
         '403': { description: Sin permiso }
@@ -2469,10 +2470,11 @@ components:
     LibroDelMes:
       type: object
       additionalProperties: false
-      required: [renglones, truncado]
+      required: [renglones, truncado, ventasSinFecha]
       properties:
         renglones: { type: array, maxItems: 5000, items: { $ref: '#/components/schemas/RenglonDelLibro' } }
         truncado: { type: boolean }
+        ventasSinFecha: { type: integer, description: Cuentas por cobrar sin fecha de apertura, fuera de todo mes (0 en compras) }
     EntradaExtractoDeEmpresa:
       type: object
       additionalProperties: false
@@ -2580,6 +2582,7 @@ components:
         fecha: { type: string, format: date }
         descripcion: { type: string, minLength: 1, maxLength: 160 }
         numeroComprobante: { type: string, minLength: 1, maxLength: 40 }
+        emisor: { type: string, maxLength: 120, description: Quien emitio el comprobante. Obligatorio al rendir }
         monto: { $ref: '#/components/schemas/Monto' }
     EntradaRendicion:
       type: object
@@ -2658,8 +2661,9 @@ components:
     ContratosConProveedor:
       type: object
       additionalProperties: false
-      required: [diasDeAviso, items]
+      required: [diasDeAviso, items, truncado]
       properties:
+        truncado: { type: boolean }
         diasDeAviso: { type: integer }
         items: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/ContratoConProveedor' } }
   responses:

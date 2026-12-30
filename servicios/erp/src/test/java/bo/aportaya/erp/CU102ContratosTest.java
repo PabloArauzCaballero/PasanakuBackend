@@ -76,4 +76,20 @@ class CU102ContratosTest extends BaseDeErp {
         assertThatThrownBy(() -> registrar(UUID.randomUUID(), "R-3", HOY, null, quien))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
+
+    @Test
+    @DisplayName("cuadre · pasado el tope, la lista avisa que está cortada")
+    void listaCortada() {
+        var quien = contextoDe(fixtura.usuario());
+        var tercero =
+                fixtura.tercero("PROVEEDOR", "C-" + UUID.randomUUID().toString().substring(0, 8));
+        for (int i = 0; i <= ContratosConProveedores.TOPE; i++) {
+            registrar(tercero, "T-" + i, HOY.plusYears(20), null, quien);
+        }
+
+        var lista = transaccion.execute(t -> contratos().lista(quien));
+
+        assertThat(lista.truncado()).isTrue();
+        assertThat(lista.items()).hasSize(ContratosConProveedores.TOPE);
+    }
 }

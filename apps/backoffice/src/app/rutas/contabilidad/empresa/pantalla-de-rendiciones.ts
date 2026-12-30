@@ -20,7 +20,7 @@ export type Rendicion = {
   rendidaPorLaSesion: boolean
   estado: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA'
   respuesta?: string
-  gastos: { fecha: string; descripcion: string; numeroComprobante: string; monto: string }[]
+  gastos: { fecha: string; emisor?: string; descripcion: string; numeroComprobante: string; monto: string }[]
 }
 
 const PROPOSITO = 'Gastos que alguien pagó por la empresa. Quien rinde no aprueba. Aprobar no paga ni asienta.'
@@ -44,7 +44,7 @@ const ESTADOS = { PENDIENTE: { tono: 'aviso', texto: 'Pendiente' }, APROBADA: { 
               <ap-chip-estado [tono]="estados[r.estado].tono">{{ estados[r.estado].texto }}</ap-chip-estado>
             </header>
             <ul>
-              @for (g of r.gastos; track $index) { <li>{{ g.fecha }} · {{ g.descripcion }} · comprobante {{ g.numeroComprobante }} · {{ r.total.moneda }} {{ g.monto }}</li> }
+              @for (g of r.gastos; track $index) { <li>{{ g.fecha }} · {{ g.emisor }} · {{ g.descripcion }} · comprobante {{ g.numeroComprobante }} · {{ r.total.moneda }} {{ g.monto }}</li> }
             </ul>
             @if (r.respuesta) { <p>Respuesta: {{ r.respuesta }}</p> }
             @if (r.estado === 'PENDIENTE' && puedeAprobar) {

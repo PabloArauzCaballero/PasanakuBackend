@@ -43,7 +43,7 @@ public class LibrosRepositorio {
                     LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
                   UNION ALL
                   SELECT n.id, 'NOTA_DE_CREDITO', (n.emitida_en AT TIME ZONE 'America/La_Paz')::date,
-                         NULL, t.razon_social, t.numero_documento, n.monto, NULL, n.moneda, false
+                         NULL, t.razon_social, t.numero_documento, -n.monto, NULL, n.moneda, false
                     FROM erp.nota_de_credito n
                     JOIN erp.cuenta_por_cobrar c ON c.id = n.cuenta_por_cobrar_id
                     LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id) v
@@ -55,6 +55,12 @@ public class LibrosRepositorio {
                         hasta,
                         limite)
                 .map(LibrosRepositorio::renglon);
+    }
+
+    /** Las cuentas por cobrar sin fecha de apertura: no entran en ningun mes y hay que decirlo. */
+    public int ventasSinFecha(DSLContext dsl) {
+        return dsl.fetchOne("SELECT count(*) FROM erp.cuenta_por_cobrar WHERE abierta_en IS NULL")
+                .get(0, Integer.class);
     }
 
     private static RenglonDeLibro renglon(Record f) {

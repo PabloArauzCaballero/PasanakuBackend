@@ -41,6 +41,7 @@ export function situacionDe(c: Contrato): string {
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" titulo="Contratos con proveedores" [descripcion]="proposito" />
       @if (porAtender() > 0) { <ap-alerta tono="aviso">{{ porAtender() }} contrato(s) vencido(s) o por vencer en los próximos {{ dias() }} días (plazo provisorio).</ap-alerta> }
+      @if (truncado()) { <ap-alerta tono="aviso">Hay más contratos de los que entran: se muestran los primeros 500 por fecha de fin.</ap-alerta> }
       <ap-dibujar-consulta [consulta]="contratos.estado()" nombre="los contratos" [vacia]="lista().length === 0" tituloVacio="Todavía no hay contratos registrados." explicacionVacio="Se registran acá, sobre los proveedores dados de alta en Compras." (reintentar)="pedir()">
         <ap-tabla-de-datos titulo="Contratos" [tituloVisible]="false" densidad="compacta" [columnas]="columnas" [filas]="filas()" [identidad]="identidad" />
       </ap-dibujar-consulta>
@@ -53,13 +54,14 @@ export class PantallaDeContratos {
   protected readonly puedeRegistrar = inject(Sesion).puede('CONTABILIDAD_ERP_CONTRATOS')
   protected readonly proposito = PROPOSITO
   private readonly api = inject(ApiDeContratos)
-  protected readonly contratos = crearConsulta<{ diasDeAviso: number; items: Contrato[] }>()
+  protected readonly contratos = crearConsulta<{ diasDeAviso: number; items: Contrato[]; truncado: boolean }>()
   private readonly datos = computed(() => {
     const e = this.contratos.estado()
     return e.tipo === 'lista' ? e.datos : null
   })
   protected readonly lista = computed(() => this.datos()?.items ?? [])
   protected readonly dias = computed(() => this.datos()?.diasDeAviso ?? 0)
+  protected readonly truncado = computed(() => this.datos()?.truncado === true)
   protected readonly porAtender = computed(() => this.lista().filter((c) => c.situacion === 'VENCIDO' || c.situacion === 'POR_VENCER').length)
   protected readonly filas = computed<Fila[]>(() => this.lista().map((c) => ({ id: c.contratoId, proveedor: c.proveedor, numero: c.numero, objeto: c.objeto, vigencia: `${c.fechaInicio} a ${c.fechaFin}`, monto: textoDeImporte(c.monto) || '—', situacion: situacionDe(c) })))
   protected readonly identidad = (f: Fila) => f.id
@@ -78,6 +80,6 @@ export class PantallaDeContratos {
   }
 
   protected pedir(): void {
-    this.contratos.pedir(this.api.contratos<{ diasDeAviso: number; items: Contrato[] }>())
+    this.contratos.pedir(this.api.contratos<{ diasDeAviso: number; items: Contrato[]; truncado: boolean }>())
   }
 }
