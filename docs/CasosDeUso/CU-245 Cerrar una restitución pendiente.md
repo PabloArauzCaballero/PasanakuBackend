@@ -90,7 +90,7 @@ Si una persona tiene parte en la operación se contesta como en el reverso: `AP-
 
 - **Backoffice:** *Contabilidad → Restituciones*: cuánto falta, cada acto y qué se puede hacer.
 
-- **App:** *Cobros por revisar* (`/billetera/cobros-por-reclamar`): cuánto, hasta cuándo, y el reclamo (lo resuelve Contabilidad).
+- **App:** *Cobros por revisar* (`/billetera/cobros-por-reclamar`): cuánto, hasta cuándo, y el reclamo (lo resuelve Contabilidad). Si el cobro es de un negocio, se dice que es del negocio; lo ve y lo reclama solo quien todavía lo representa (se le pregunta a `publicidad`; si no contesta, se rechaza y se reintenta).
 
 ## Restricciones aplicables
 
@@ -106,6 +106,10 @@ Si una persona tiene parte en la operación se contesta como en el reverso: `AP-
 Dada una billetera de un negocio
 Cuando se quiere cobrarle
 Entonces se avisa a quien lo representa y no se cobra hasta que venza su plazo
+
+Dado un aviso guardado por otro negocio
+Cuando se quiere cobrar al que debe
+Entonces no se cobra hasta avisar también por él
 
 Dado un reverso que no se pudo hacer por falta de saldo
 Cuando una persona de Tesorería registra lo recuperado y otra lo autoriza

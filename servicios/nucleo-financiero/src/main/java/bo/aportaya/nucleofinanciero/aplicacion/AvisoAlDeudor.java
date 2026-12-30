@@ -53,7 +53,8 @@ public class AvisoAlDeudor {
         this.diasDeDescargo = diasDeDescargo;
     }
 
-    private List<UUID> deudores(DSLContext dsl, UUID originalId) {
+    /** Quienes deben por lo suyo: los duenios de las billeteras de personas que recibieron la plata. */
+    List<UUID> deudores(DSLContext dsl, UUID originalId) {
         return Datos.comoSistema(dsl, () -> reversos.original(dsl, originalId).orElseThrow().patas().stream()
                 .filter(p -> "CREDITO".equals(p.sentido()))
                 .map(p -> billeteras.ver(dsl, p.cuentaId()).orElseThrow().usuarioId())
@@ -76,7 +77,8 @@ public class AvisoAlDeudor {
             return;
         }
         for (UUID usuario : deudores(dsl, r.transaccionOriginalId())) {
-            anotarYPedir(dsl, r.reversoId(), usuario, r.falta(), ctx.traza().id(), ahora);
+            anotarYPedir(
+                    dsl, r.reversoId(), usuario, r.falta(), false, ctx.traza().id(), ahora);
         }
         for (UUID socio : negocios(dsl, r.transaccionOriginalId())) {
             outbox.emitir(
@@ -96,20 +98,36 @@ public class AvisoAlDeudor {
 
     /**
      * {@code publicidad} contesto quienes representan al negocio: a cada uno su aviso. Solo si ese negocio recibio plata del
-     * pago anulado; repetido, no vuelve a avisar.
+     * pago anulado y el caso sigue abierto; repetido, no vuelve a avisar.
      */
     int representantes(
             DSLContext dsl, Restitucion r, UUID socioId, List<UUID> personas, String traza, OffsetDateTime ahora) {
-        if (!habilitado || !negocios(dsl, r.transaccionOriginalId()).contains(socioId)) {
+        if (!habilitado
+                || r.cerrada()
+                || !negocios(dsl, r.transaccionOriginalId()).contains(socioId)) {
             return 0;
         }
-        return (int) personas.stream()
-                .filter(usuario -> anotarYPedir(dsl, r.reversoId(), usuario, r.falta(), traza, ahora))
-                .count();
+        int avisadas = 0;
+        for (UUID usuario : personas) {
+            if (anotarYPedir(dsl, r.reversoId(), usuario, r.falta(), true, traza, ahora)) {
+                avisadas++;
+            }
+            Datos.comoSistema(dsl, () -> {
+                avisos.representa(dsl, r.reversoId(), usuario, socioId);
+                return true;
+            });
+        }
+        return avisadas;
     }
 
     private boolean anotarYPedir(
-            DSLContext dsl, UUID reversoId, UUID usuario, Dinero falta, String traza, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID reversoId,
+            UUID usuario,
+            Dinero falta,
+            boolean delNegocio,
+            String traza,
+            OffsetDateTime ahora) {
         // Las politicas de fila de esta tabla solo dejan pasar al sistema.
         if (!Datos.comoSistema(dsl, () -> avisos.anotar(dsl, reversoId, usuario, ahora))) {
             return false;
@@ -125,7 +143,8 @@ public class AvisoAlDeudor {
                                 "usuarioId", usuario.toString(),
                                 "monto", falta.monto().toPlainString(),
                                 "moneda", falta.moneda().name(),
-                                "diasHabilesDeDescargo", Integer.toString(diasDeDescargo)),
+                                "diasHabilesDeDescargo", Integer.toString(diasDeDescargo),
+                                "delNegocio", Boolean.toString(delNegocio)),
                         UUID.fromString(traza)));
         return true;
     }
@@ -136,16 +155,17 @@ public class AvisoAlDeudor {
             return;
         }
         var deudores = deudores(dsl, r.transaccionOriginalId());
-        var conNegocio = !negocios(dsl, r.transaccionOriginalId()).isEmpty();
-        if (deudores.isEmpty() && !conNegocio) {
+        var negocios = negocios(dsl, r.transaccionOriginalId());
+        if (deudores.isEmpty() && negocios.isEmpty()) {
             throw noSeCobra("No hay una persona a quien avisarle: no se puede cobrar desde aca.");
         }
         var filas = Datos.comoSistema(dsl, () -> avisos.delReverso(dsl, r.reversoId()));
+        if (!negocios.stream()
+                .allMatch(socio -> filas.stream().anyMatch(a -> a.negocios().contains(socio)))) {
+            throw noSeCobra("A un negocio que debe todavia no le salio el aviso a nadie que lo represente.");
+        }
         var avisados = new LinkedHashSet<>(deudores);
         filas.forEach(a -> avisados.add(a.usuarioId()));
-        if (conNegocio && avisados.size() == deudores.size()) {
-            throw noSeCobra("Al negocio que debe todavia no le salio el aviso a nadie que lo represente.");
-        }
         for (UUID usuario : avisados) {
             var aviso = filas.stream()
                     .filter(a -> a.usuarioId().equals(usuario))

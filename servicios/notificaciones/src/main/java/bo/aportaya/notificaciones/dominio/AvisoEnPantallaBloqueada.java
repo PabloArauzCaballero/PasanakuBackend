@@ -144,6 +144,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "La estamos revisando: no pagues de nuevo.",
                     EXTRACTO),
             hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
+            hecho("RECARGO_REPUESTO", "Volvimos a sumar un cargo a tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGO_POR_DEVOLVER", "Te vamos a devolver un cargo", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGA_NO_CONFIRMADA", "Tu recarga no se confirmó", "Mirá qué pasó en la app.", EXTRACTO),
             hecho("RETIRO_SOLICITADO", "Pediste un retiro", "¿No fuiste vos? Tocá acá y avisanos ahora.", AYUDA),
@@ -196,6 +197,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("RESTITUCION_HABILITADA", "Tenés un cobro para revisar", "Mirá el plazo para reclamar.", COBROS),
+            hecho(
+                    "RESTITUCION_DE_NEGOCIO_HABILITADA",
+                    "Hay un cobro para tu negocio",
+                    "Mirá el plazo para reclamar.",
+                    COBROS),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
             // Compras: sin producto, negocio ni importe

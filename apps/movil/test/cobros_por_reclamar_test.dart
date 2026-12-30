@@ -7,7 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-CobroPorReclamar _cobro({String? estado, int dias = 3}) => CobroPorReclamar(
+CobroPorReclamar _cobro({
+  String? estado,
+  int dias = 3,
+  bool delNegocio = false,
+}) => CobroPorReclamar(
+  delNegocio: delNegocio,
   reversoId: 'r1',
   monto: '30.00',
   moneda: 'BOB',
@@ -101,5 +106,11 @@ void main() {
       expect(find.text(TextosDeCobros.reclamar), findsNothing);
       await t.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  testWidgets('el cobro de un negocio dice que no es de la persona', (t) async {
+    await _montar(t, () async => [_cobro(delNegocio: true)]);
+    await t.pumpAndSettle();
+    expect(find.text(TextosDeCobros.delNegocio), findsOneWidget);
   });
 }

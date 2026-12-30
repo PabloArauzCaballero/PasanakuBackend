@@ -322,6 +322,8 @@ ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS revisada_e
 COMMENT ON COLUMN notificaciones.version_plantilla.revisada_en IS 'NULL';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS revisada_por UUID;
 COMMENT ON COLUMN notificaciones.version_plantilla.revisada_por IS 'NULL';
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ADD COLUMN IF NOT EXISTS socios_representados UUID[];
+COMMENT ON COLUMN nucleo_financiero.aviso_de_restitucion.socios_representados IS 'NULL';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.cierre_diario ADD COLUMN IF NOT EXISTS moneda CHAR(3);

@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.dominio.AvisoDeRestitucion;
+import bo.aportaya.nucleofinanciero.dominio.Restitucion;
 import bo.aportaya.nucleofinanciero.infraestructura.AvisosDeRestitucionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RestitucionesRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
@@ -16,8 +17,11 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,16 +83,39 @@ public class ReclamosDeRestitucion {
         });
     }
 
-    /** Reclama quien debe, dentro del plazo. Repetirlo devuelve el mismo reclamo. */
+    /**
+     * Los negocios que hay que preguntarle a {@code publicidad} si todavia representa quien pregunta: los de sus avisos de
+     * casos abiertos en los que no debe por lo suyo.
+     */
+    @Transactional(readOnly = true)
+    public Set<UUID> negociosPorComprobar(Optional<UUID> reversoId, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> avisos.guardadosDe(dsl, ctx.usuarioId(), 50).stream()
+                        .filter(a -> reversoId.map(a.reversoId()::equals).orElse(true))
+                        .filter(a -> abierto(dsl, a.reversoId())
+                                .filter(r -> !debePorLoSuyo(dsl, r, ctx.usuarioId()))
+                                .isPresent())
+                        .flatMap(a -> a.negocios().stream())
+                        .collect(Collectors.toSet())));
+    }
+
+    /**
+     * Reclama quien debe, dentro del plazo: por lo suyo, o por un negocio que todavia representa. Repetirlo devuelve el mismo
+     * reclamo.
+     */
     @Transactional
-    public AvisoDeRestitucion reclamar(UUID reversoId, String motivo, ContextoSesion ctx) {
+    public AvisoDeRestitucion reclamar(UUID reversoId, String motivo, Set<UUID> representados, ContextoSesion ctx) {
         exigirMotivo(motivo);
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
                     restituciones.bloquear(dsl, reversoId);
+                    var caso = restituciones.ver(dsl, reversoId, hoy());
                     var suyo = avisos.delReverso(dsl, reversoId).stream()
                             .filter(a -> a.usuarioId().equals(ctx.usuarioId()))
+                            .filter(a -> caso.filter(r -> leToca(dsl, r, a, representados))
+                                    .isPresent())
                             .findFirst()
                             .orElseThrow(() -> invalido("No hay ningun cobro tuyo por reclamar ahi."));
                     if (suyo.estadoDelReclamo().isEmpty()
@@ -99,20 +126,34 @@ public class ReclamosDeRestitucion {
                 }));
     }
 
-    /** Lo que se le va a cobrar a quien pregunta, mientras quede algo. */
+    /** Lo que se le va a cobrar a quien pregunta, o al negocio que representa, mientras quede algo. */
     @Transactional(readOnly = true)
-    public List<Pendiente> propios(ContextoSesion ctx) {
-        var hoy = LocalDate.ofInstant(reloj.ahora(), Reloj.ZONA);
+    public List<Pendiente> propios(Set<UUID> representados, ContextoSesion ctx) {
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> avisos.guardadosDe(dsl, ctx.usuarioId(), 50).stream()
-                        .flatMap(a -> restituciones.ver(dsl, a.reversoId(), hoy).stream()
-                                .filter(r -> !r.cerrada())
-                                .map(r -> new Pendiente(a, r.falta())))
+                        .flatMap(a -> abierto(dsl, a.reversoId()).filter(r -> leToca(dsl, r, a, representados)).stream()
+                                .map(r -> new Pendiente(a, r.falta(), !debePorLoSuyo(dsl, r, a.usuarioId()))))
                         .toList()));
     }
 
-    public record Pendiente(AvisoDeRestitucion aviso, Dinero porCobrar) {}
+    public record Pendiente(AvisoDeRestitucion aviso, Dinero porCobrar, boolean delNegocio) {}
+
+    private Optional<Restitucion> abierto(DSLContext dsl, UUID reversoId) {
+        return restituciones.ver(dsl, reversoId, hoy()).filter(r -> !r.cerrada());
+    }
+
+    private boolean debePorLoSuyo(DSLContext dsl, Restitucion r, UUID usuarioId) {
+        return aviso.deudores(dsl, r.transaccionOriginalId()).contains(usuarioId);
+    }
+
+    private boolean leToca(DSLContext dsl, Restitucion r, AvisoDeRestitucion a, Set<UUID> representados) {
+        return debePorLoSuyo(dsl, r, a.usuarioId()) || a.negocios().stream().anyMatch(representados::contains);
+    }
+
+    private LocalDate hoy() {
+        return LocalDate.ofInstant(reloj.ahora(), Reloj.ZONA);
+    }
 
     @Transactional(readOnly = true)
     public List<AvisoDeRestitucion> delReverso(UUID reversoId, ContextoSesion ctx) {

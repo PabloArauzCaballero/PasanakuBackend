@@ -9,6 +9,9 @@ abstract final class TextosDeCobros {
   static const intro =
       'Se anuló un pago y esa plata ya se había usado. Antes de la fecha no cobramos nada.';
   static const porCobrar = 'Por cobrar';
+  static const porCobrarAlNegocio = 'Por cobrar al negocio';
+  static const delNegocio =
+      'Este cobro es del negocio que representás, no tuyo.';
   static const motivo = 'Contanos por qué no corresponde';
   static const ayuda =
       'Al menos $largoMinimoDelMotivo letras. Lo revisa Contabilidad.';

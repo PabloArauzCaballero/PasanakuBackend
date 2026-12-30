@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.aviso_de_restitucion (
   resuelto_por                       UUID,
   resuelto_en                        TIMESTAMPTZ,
   motivo_de_la_resolucion            VARCHAR(300),
+  socios_representados               UUID[],
   CONSTRAINT pk_aviso_de_restitucion PRIMARY KEY (id),
   CONSTRAINT ck_aviso_de_restitucion_estado_del_reclamo CHECK (estado_del_reclamo IN ('ABIERTO', 'ACEPTADO', 'RECHAZADO'))
 );

@@ -8,12 +8,14 @@ import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PersonasDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.RecargoPorDescargoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -68,6 +70,7 @@ public class AnularRecargosDeLaSuspension {
             }
             // La marca puede estar de antes (anulado, repuesto y vuelto a anular): anular ya es de una sola vez.
             consumidos.registrar(dsl, id, AccesosParaRecargo.ANULADO_POR_SUSPENSION);
+            consumidos.registrar(dsl, id, AccesosParaRecargo.REPONIBLE);
             auditoria.registrar(
                     dsl,
                     "obligacion_aporte",
@@ -81,37 +84,32 @@ public class AnularRecargosDeLaSuspension {
                             .formatted(obligaciones.ver(dsl, id).orElseThrow().estado()),
                     MOTIVO,
                     reloj.ahora().atOffset(ZoneOffset.UTC));
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "aportes.recargo_anulado",
-                            "obligacion_aporte",
-                            id,
-                            Map.of(
-                                    "obligacionId", id.toString(),
-                                    "usuarioId", usuarioId.toString(),
-                                    "monto", seDebia.monto().toPlainString(),
-                                    "moneda", seDebia.moneda().name()),
-                            correlationId));
+            avisar(dsl, "aportes.recargo_anulado", id, usuarioId, seDebia, correlationId);
             anulados++;
         }
         return anulados;
     }
 
     /**
-     * Los dos avisos llegaron tarde y en orden: al anotar la suspension todavia no se sabia que habia vuelto. Se repone lo
-     * que se anulo y se habia creado un dia en que la cuenta no estaba frenada. Lo anulado en parte (habia un pago) queda.
+     * Los dos avisos llegaron tarde y en orden: al anotar la suspension todavia no se sabia que habia vuelto. Se repone, una
+     * sola vez y avisando, lo que se anulo y se habia creado un dia en que la cuenta no estaba frenada y la cuota ya estaba
+     * atrasada sin contar los dias frenados. Lo anulado en parte (habia un pago) queda.
      */
     int reponer(DSLContext dsl, UUID usuarioId, UUID correlationId) {
         turnos.turno(dsl);
         int repuestos = 0;
-        for (var recargo : accesos.anuladosPorSuspension(dsl)) {
+        for (var recargo : accesos.anuladosPorSuspension(dsl, usuarioId)) {
             var creado = recargo.vence().minusDays(1);
+            long atraso = ChronoUnit.DAYS.between(recargo.finDeGracia(), creado)
+                    - accesos.diasFrenados(dsl, usuarioId, recargo.finDeGracia(), creado);
             if (!personas.deLaCuota(dsl, recargo.id()).filter(usuarioId::equals).isPresent()
                     || accesos.diasFrenados(dsl, usuarioId, creado.minusDays(1), creado) > 0
+                    || atraso <= 0
+                    || !consumidos.registrar(dsl, recargo.id(), AccesosParaRecargo.REPUESTO)
                     || !Datos.comoSistema(dsl, () -> accesos.reponer(dsl, recargo.id()))) {
                 continue;
             }
+            var repuesto = obligaciones.ver(dsl, recargo.id()).orElseThrow();
             auditoria.registrar(
                     dsl,
                     "obligacion_aporte",
@@ -121,11 +119,33 @@ public class AnularRecargosDeLaSuspension {
                     "SISTEMA",
                     correlationId,
                     "{\"estado\":\"ANULADO\"}",
-                    "{\"estado\":\"PENDIENTE\"}",
+                    "{\"estado\":\"%s\"}".formatted(repuesto.estado()),
                     "R-GRP-26: se creo despues de que la cuenta volviera",
                     reloj.ahora().atOffset(ZoneOffset.UTC));
+            avisar(
+                    dsl,
+                    "aportes.recargo_repuesto",
+                    recargo.id(),
+                    usuarioId,
+                    repuesto.saldo().pendiente(),
+                    correlationId);
             repuestos++;
         }
         return repuestos;
+    }
+
+    private void avisar(DSLContext dsl, String tipo, UUID recargoId, UUID usuarioId, Dinero monto, UUID correlationId) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        tipo,
+                        "obligacion_aporte",
+                        recargoId,
+                        Map.of(
+                                "obligacionId", recargoId.toString(),
+                                "usuarioId", usuarioId.toString(),
+                                "monto", monto.monto().toPlainString(),
+                                "moneda", monto.moneda().name()),
+                        correlationId));
     }
 }

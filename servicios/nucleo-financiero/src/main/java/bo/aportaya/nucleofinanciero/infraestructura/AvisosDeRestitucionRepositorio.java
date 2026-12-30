@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.dominio.AvisoDeRestitucion;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -26,6 +27,25 @@ public class AvisosDeRestitucionRepositorio {
                         usuarioId,
                         ahora)
                 == 1;
+    }
+
+    /**
+     * Deja anotado que a esa persona se le aviso (o ya se le habia avisado) tambien como representante de ese negocio. Un
+     * reclamo ya resuelto no se toca.
+     */
+    public void representa(DSLContext dsl, UUID reversoId, UUID usuarioId, UUID socioId) {
+        dsl.execute(
+                """
+                UPDATE nucleo_financiero.aviso_de_restitucion
+                   SET socios_representados = array_append(COALESCE(socios_representados, '{}'), ?::uuid)
+                 WHERE reverso_transaccion_id = ? AND usuario_id = ?
+                   AND NOT (?::uuid = ANY (COALESCE(socios_representados, '{}')))
+                   AND COALESCE(estado_del_reclamo, 'ABIERTO') = 'ABIERTO'
+                """,
+                socioId,
+                reversoId,
+                usuarioId,
+                socioId);
     }
 
     /** Solo la primera confirmacion vale: repetida o de alguien a quien no se le pidio aviso, no cambia nada. */
@@ -117,6 +137,9 @@ public class AvisosDeRestitucionRepositorio {
                 Optional.ofNullable(f.get("fecha_limite", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("estado_del_reclamo", String.class)),
                 Optional.ofNullable(f.get("reclamo_motivo", String.class)),
-                Optional.ofNullable(f.get("reclamado_en", OffsetDateTime.class)));
+                Optional.ofNullable(f.get("reclamado_en", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("socios_representados", UUID[].class))
+                        .map(Set::of)
+                        .orElse(Set.of()));
     }
 }

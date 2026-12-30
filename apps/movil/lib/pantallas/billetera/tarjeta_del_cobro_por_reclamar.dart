@@ -67,10 +67,17 @@ class _Estado extends ConsumerState<TarjetaDelCobroPorReclamar> {
           Monto(
             monto: c.monto,
             moneda: c.moneda,
-            etiqueta: TextosDeCobros.porCobrar,
+            etiqueta: c.delNegocio
+                ? TextosDeCobros.porCobrarAlNegocio
+                : TextosDeCobros.porCobrar,
             estilo: Tipo.titulo3.copyWith(color: t.text),
           ),
           const SizedBox(height: Espacio.s1),
+          if (c.delNegocio)
+            Text(
+              TextosDeCobros.delNegocio,
+              style: Tipo.cuerpoChico.copyWith(color: t.text),
+            ),
           Text(
             TextosDeCobros.estado(estado, fechaYHora(c.fechaLimite)),
             style: Tipo.cuerpoChico.copyWith(color: t.text2),

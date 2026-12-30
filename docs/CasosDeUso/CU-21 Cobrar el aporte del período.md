@@ -74,7 +74,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
 | 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
-| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`) y nunca mientras la cuenta está suspendida (`R-GRP-26`), y, superado el umbral, [[registro_incumplimiento]] |
+| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`) y nunca mientras la cuenta está suspendida (`R-GRP-26`; si los avisos llegaron tarde, lo anulado de más se vuelve a sumar una sola vez y con `aportes.recargo_repuesto`, salvo que la cuota ya no lo sostenga o el atraso se haya desestimado), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
 | 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61). La app dice «No sabemos si tu pago salió» y ofrece «Comprobar el pago»: el primer minuto repite ese mismo pago; después, pregunta. Si no salió lo dice, y pagar de nuevo es otro pago |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
@@ -560,6 +560,10 @@ Entonces solo la segunda anula el recargo de su tramo
 Dados la suspensión y la vuelta que llegan atrasadas, en ese orden
 Cuando se anota la vuelta
 Entonces el recargo sumado después de volver se repone
+
+Dado un recargo anulado que se repone
+Cuando la vuelta llega atrasada y se repite
+Entonces sale un solo aviso de reposición
 
 Dado un recargo ya sumado
 Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite

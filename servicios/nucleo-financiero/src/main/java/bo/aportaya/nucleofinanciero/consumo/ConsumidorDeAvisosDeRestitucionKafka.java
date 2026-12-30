@@ -10,6 +10,7 @@ import java.time.DateTimeException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Component;
 public class ConsumidorDeAvisosDeRestitucionKafka {
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final String TIPO = "RESTITUCION_HABILITADA";
+    private static final Set<String> TIPOS = Set.of("RESTITUCION_HABILITADA", "RESTITUCION_DE_NEGOCIO_HABILITADA");
 
     private final ReclamosDeRestitucion reclamos;
 
@@ -37,7 +38,7 @@ public class ConsumidorDeAvisosDeRestitucionKafka {
             groupId = "${spring.application.name}-avisos-de-restitucion")
     public void alGuardarse(ConsumerRecord<String, String> registro) {
         JsonNode c = cuerpo(registro);
-        if (!TIPO.equals(c.path("tipo").asText())) {
+        if (!TIPOS.contains(c.path("tipo").asText())) {
             return; // es la constancia de otro aviso
         }
         try {

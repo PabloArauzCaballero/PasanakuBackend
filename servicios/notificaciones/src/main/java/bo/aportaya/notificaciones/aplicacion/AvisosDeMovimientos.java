@@ -70,7 +70,11 @@ public class AvisosDeMovimientos {
             MEDIDA_ABIERTA,
             List.of("MEDIDA_DE_CUENTA_CONFIRMADA", "MEDIDA_DE_CUENTA_SIN_EFECTO", "MEDIDA_DE_CUENTA_FIRME"),
             "MORA_APLICADA",
-            List.of("RECARGO_ANULADO", "RECARGO_POR_DEVOLVER"));
+            List.of("RECARGO_ANULADO", "RECARGO_POR_DEVOLVER"),
+            // Son dos temas: un «lo quitamos» que llega despues del «vuelve a quedar por pagar» diria lo contrario de
+            // lo que pasa.
+            "RECARGO_ANULADO",
+            List.of("RECARGO_REPUESTO"));
 
     private final Datos datos;
     private final Consumidos consumidos;

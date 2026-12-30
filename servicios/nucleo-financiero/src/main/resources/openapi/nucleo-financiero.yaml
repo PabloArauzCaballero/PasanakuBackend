@@ -4718,11 +4718,12 @@ components:
     CobroPorReclamar:
       type: object
       additionalProperties: false
-      required: [reversoId, porCobrar, fechaLimite]
+      required: [reversoId, porCobrar, fechaLimite, delNegocio]
       properties:
         reversoId: { type: string, format: uuid }
         porCobrar: { $ref: '#/components/schemas/Dinero' }
         fechaLimite: { type: string, format: date-time }
+        delNegocio: { type: boolean, description: 'El cobro es del negocio que la persona representa, no suyo.' }
         estado: { type: string, enum: [ABIERTO, ACEPTADO, RECHAZADO] }
         motivo: { type: string, maxLength: 300 }
     ListaDeCobrosPorReclamar:

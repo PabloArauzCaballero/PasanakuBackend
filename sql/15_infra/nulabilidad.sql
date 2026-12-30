@@ -988,6 +988,7 @@ ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN reclamado_en DRO
 ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN reclamo_motivo DROP NOT NULL;
 ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN resuelto_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN socios_representados DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN levantada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN levantado_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN monto_bloqueado DROP NOT NULL;

@@ -191,6 +191,70 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         assertThat(anulados(obligacion)).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName(
+            "Dado un recargo anulado que se repone · Cuando la vuelta llega atrasada y se repite · Entonces sale un solo aviso de reposición")
+    void reponerAvisaUnaSolaVez() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        recargosDe(obligacion);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        var volvio = cambio(usuario, Acceso.COMPLETO, 20);
+
+        anotar(volvio);
+        anotar(volvio);
+        anotar(cambio(usuario, Acceso.COMPLETO, 19));
+
+        assertThat(repuestos(obligacion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("limite: no revive el recargo si la cuota ya no lo sostiene o su atraso se desestimó")
+    void sinSostenNoSeRepone() {
+        String anulada = "UPDATE aportes.obligacion_aporte SET estado = 'ANULADO' WHERE id = ?";
+        String desestimada =
+                """
+                INSERT INTO aportes.evento_consumido (id_evento, consumidor)
+                VALUES (?, 'aportes.recargo-improcedente')""";
+        for (String cambioEnLaCuota : new String[] {anulada, desestimada}) {
+            UUID usuario = fixtura.usuario();
+            UUID obligacion = cuotaVencida(usuario);
+            recargosDe(obligacion);
+            anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+            dslFixtura.execute(cambioEnLaCuota, obligacion);
+
+            anotar(cambio(usuario, Acceso.COMPLETO, 20));
+
+            assertThat(vivos(obligacion)).as(cambioEnLaCuota).isZero();
+            assertThat(repuestos(obligacion)).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName("limite: uno anulado antes de que existiera la reposición queda como estaba")
+    void losAnuladosDeAntesNoSeTocan() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        recargosDe(obligacion);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        dslFixtura.execute(
+                "DELETE FROM aportes.evento_consumido WHERE consumidor = 'aportes.recargo-suspension.reponible'");
+
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+
+        assertThat(anulados(obligacion)).isEqualTo(1);
+        assertThat(repuestos(obligacion)).isZero();
+    }
+
+    private int repuestos(UUID obligacion) {
+        return contar(
+                """
+                SELECT count(*)::int FROM aportes.evento_dominio e
+                  JOIN aportes.obligacion_aporte r ON r.id = e.agregado_id
+                 WHERE r.obligacion_origen_id = ? AND e.tipo = 'aportes.recargo_repuesto'""",
+                obligacion);
+    }
+
     private int vivos(UUID obligacion) {
         return contar(
                 """

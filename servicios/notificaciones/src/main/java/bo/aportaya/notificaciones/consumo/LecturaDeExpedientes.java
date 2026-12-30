@@ -73,12 +73,14 @@ final class LecturaDeExpedientes {
         if (monto.signum() <= 0 || monto.scale() > 2) {
             throw new IllegalArgumentException("El importe del evento no es un monto valido");
         }
+        // A quien representa a un negocio se le dice que el cobro es del negocio, no suyo.
+        String tipo = booleano(c, "delNegocio") ? "RESTITUCION_DE_NEGOCIO_HABILITADA" : "RESTITUCION_HABILITADA";
         return new Novedad(
                 UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id")),
                 LecturaDeMovimientos.uuid(c, "referenciaId"),
                 LecturaDeMovimientos.uuid(c, "usuarioId"),
-                "RESTITUCION_HABILITADA",
-                "RESTITUCION_HABILITADA",
+                tipo,
+                tipo,
                 Map.of("monto", VariablesDelAviso.importe(monto, moneda.name())),
                 dias(c, "diasHabilesDeDescargo"),
                 null,

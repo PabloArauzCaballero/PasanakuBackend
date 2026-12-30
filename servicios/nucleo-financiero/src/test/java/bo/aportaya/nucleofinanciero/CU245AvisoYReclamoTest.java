@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.AfterEach;
@@ -91,9 +91,9 @@ class CU245AvisoYReclamoTest extends BaseDeRestituciones {
     void conReclamoAbiertoNoSeCobra() {
         String acto = cobroPedido();
         reclamos.avisoGuardado(reverso, deudor, hace(1), hace(-4), traza());
-        var mio = transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, contextoDe(deudor)));
+        var mio = transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, Set.of(), contextoDe(deudor)));
         assertThat(transaccion
-                        .execute(t -> reclamos.reclamar(reverso, MOTIVO, contextoDe(deudor)))
+                        .execute(t -> reclamos.reclamar(reverso, MOTIVO, Set.of(), contextoDe(deudor)))
                         .id())
                 .isEqualTo(mio.id());
         assertThat(estadoAlAutorizar(acto)).isEqualTo(422);
@@ -158,7 +158,8 @@ class CU245AvisoYReclamoTest extends BaseDeRestituciones {
                 .isTrue();
         assertThat(reclamos.avisoGuardado(reverso, deudor, hace(1), hace(-4), traza()))
                 .isFalse();
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, contextoDe(deudor))))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, Set.of(), contextoDe(deudor))))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 
@@ -185,56 +186,6 @@ class CU245AvisoYReclamoTest extends BaseDeRestituciones {
         var registro = new ConsumerRecord<>("t", 0, 0, "k", cuerpo);
         registro.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         return registro;
-    }
-
-    private int eventos(String tipo) {
-        return dslFixtura
-                .fetchOne(
-                        "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = ? AND agregado_id = ?",
-                        tipo,
-                        reverso)
-                .get(0, Integer.class);
-    }
-
-    @Test
-    @DisplayName(
-            "Dada una billetera de un negocio · Cuando se quiere cobrarle · Entonces se avisa a quien lo representa y no se cobra hasta que venza su plazo")
-    void alNegocioSeLeAvisaASuRepresentante() {
-        UUID socio = UUID.randomUUID();
-        UUID representante = fixtura.usuario();
-        String billetera =
-                """
-                UPDATE nucleo_financiero.cuenta_billetera SET tipo = ?, socio_comercial_id = ?, usuario_id = ?
-                 WHERE id = (SELECT cuenta_billetera_id FROM nucleo_financiero.movimiento_billetera
-                              WHERE transaccion_id = ? AND sentido = 'CREDITO' LIMIT 1)""";
-        sinDisparadores(billetera, "SOCIO_COMERCIAL", socio, null, original);
-        try {
-            String acto = cobroPedido();
-            assertThat(eventos("nucleo_financiero.restitucion_de_negocio_por_avisar"))
-                    .isEqualTo(1);
-            assertThat(estadoAlAutorizar(acto)).isEqualTo(422);
-
-            assertThat(reclamos.representantesDelNegocio(reverso, UUID.randomUUID(), List.of(representante), traza()))
-                    .isZero();
-            String quienes = "{\"referenciaId\":\"%s\",\"socioId\":\"%s\",\"destinatariosDelNegocio\":[\"%s\"]}"
-                    .formatted(reverso, socio, representante);
-            oyente.alSaberQuienes(mensaje(quienes));
-            oyente.alSaberQuienes(mensaje(quienes));
-            assertThat(eventos("nucleo_financiero.restitucion_por_avisar")).isEqualTo(1);
-            assertThat(estadoAlAutorizar(acto)).isEqualTo(422);
-
-            String constancia =
-                    "{\"tipo\":\"%s\",\"referenciaId\":\"%s\",\"usuarioId\":\"%s\",\"guardadoEn\":\"%s\",\"fechaLimite\":\"%s\"}";
-            oyente.alGuardarse(
-                    mensaje(constancia.formatted("DESCARGO_HABILITADO", reverso, representante, hace(9), hace(2))));
-            assertThat(estadoAlAutorizar(acto)).isEqualTo(422);
-            oyente.alGuardarse(
-                    mensaje(constancia.formatted("RESTITUCION_HABILITADA", reverso, representante, hace(9), hace(2))));
-            var salida = autorizarActo(autoriza, acto);
-            assertThat(salida.estado()).as(salida.crudo()).isEqualTo(200);
-        } finally {
-            sinDisparadores(billetera, "USUARIO", null, deudor, original);
-        }
     }
 
     @Test

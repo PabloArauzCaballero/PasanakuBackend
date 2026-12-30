@@ -21,6 +21,7 @@ class CobroPorReclamar {
     required this.monto,
     required this.moneda,
     required this.fechaLimite,
+    this.delNegocio = false,
     this.estado,
     this.motivo,
   });
@@ -32,6 +33,7 @@ class CobroPorReclamar {
       monto: plata['monto'] as String,
       moneda: plata['moneda'] as String,
       fechaLimite: DateTime.parse(j['fechaLimite'] as String),
+      delNegocio: j['delNegocio'] as bool? ?? false,
       estado: j['estado'] as String?,
       motivo: j['motivo'] as String?,
     );
@@ -41,6 +43,9 @@ class CobroPorReclamar {
   final String monto;
   final String moneda;
   final DateTime fechaLimite;
+
+  /// El cobro es del negocio que la persona representa, no suyo.
+  final bool delNegocio;
   final String? estado;
   final String? motivo;
 

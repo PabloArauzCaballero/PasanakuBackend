@@ -156,7 +156,7 @@ class AvisoDeAnulacionRepositorioTest extends BaseDeAvisosDelExpediente {
         UUID reverso = UUID.randomUUID();
         UUID evento = UUID.randomUUID();
         String cuerpo =
-                "{\"referenciaId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"30.00\",\"moneda\":\"BOB\",\"diasHabilesDeDescargo\":\"5\"}"
+                "{\"referenciaId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"30.00\",\"moneda\":\"BOB\",\"diasHabilesDeDescargo\":\"5\",\"delNegocio\":\"false\"}"
                         .formatted(reverso, persona);
         String tema = "nucleo_financiero.restitucion_por_avisar";
         dslFixtura.execute(Files.readString(Path.of("")
@@ -170,5 +170,33 @@ class AvisoDeAnulacionRepositorioTest extends BaseDeAvisosDelExpediente {
         var carga = constancia(reverso);
         assertThat(carga.path("tipo").asText()).isEqualTo("RESTITUCION_HABILITADA");
         assertThat(Instant.parse(carga.path("fechaLimite").asText())).isAfter(MIERCOLES.plus(5, ChronoUnit.DAYS));
+    }
+
+    @Test
+    @DisplayName("limite: a quien representa un negocio se le dice que el cobro es del negocio, no suyo")
+    void elAvisoAQuienRepresenta() throws Exception {
+        UUID persona = fixtura.usuario();
+        UUID reverso = UUID.randomUUID();
+        String cuerpo =
+                "{\"referenciaId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"30.00\",\"moneda\":\"BOB\",\"diasHabilesDeDescargo\":\"5\",\"delNegocio\":\"true\"}"
+                        .formatted(reverso, persona);
+        dslFixtura.execute(Files.readString(Path.of("")
+                .toAbsolutePath()
+                .resolve("../../sql/60_semillas/15-eventos-y-plantillas.sql")
+                .normalize()));
+
+        assertThat(novedad("nucleo_financiero.restitucion_por_avisar", UUID.randomUUID(), cuerpo))
+                .isEqualTo(Resultado.AVISADO);
+
+        assertThat(constancia(reverso).path("tipo").asText()).isEqualTo("RESTITUCION_DE_NEGOCIO_HABILITADA");
+        assertThat(dslFixtura
+                        .fetch(
+                                "SELECT titulo || ' | ' || resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?",
+                                persona)
+                        .getValues(0, String.class))
+                .singleElement()
+                .asString()
+                .startsWith("Hay un cobro para tu negocio |")
+                .contains("cobrarle a tu negocio");
     }
 }
