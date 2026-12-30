@@ -79,6 +79,11 @@ describe('FichaDeExpediente', () => {
     expect(exp['Carpeta en el archivo']).toContain('identidad/u-7/')
   })
 
+  it('correcto: el resumen distingue el pedido del nivel completo de la verificación del alta', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ nivelSolicitado: 'AVANZADO' })])
+    expect(filas(el, 'El expediente')['Qué pide']).toBe('Nivel completo (representar a un negocio)')
+  })
+
   it('límite: quien revisa ve la fecha de nacimiento y la edad; a un menor se lo dice en la ficha y al decidir', async () => {
     const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ fechaNacimiento: '1990-05-20', edad: 36 })])
     expect(filas(el, 'La persona')).toMatchObject({ 'Fecha de nacimiento': '20 may 1990', 'Edad hoy': '36 años' })

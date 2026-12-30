@@ -83,6 +83,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | — | Quien actúa es el afectado | Rechazo `AUTOASIGNACION`: nadie se asigna, se revoca, se suspende, se reactiva, se da de baja ni se desbloquea a sí mismo |
 | — | El destinatario no es un operador con la cuenta `ACTIVO` | Rechazo `DESTINATARIO_NO_HABILITADO` (precondición 3) |
 | — | El ámbito pedido no es el del rol | Rechazo `AMBITO_INCOMPLETO`: el ámbito de la asignación es el del rol, como el que mira `R-SEG-10` |
+| — | En producción, la cuenta ya tiene un cargo (rol del personal vigente) y se le asigna o aprueba otro | Rechazo `CUENTA_CON_CARGO` (`AP-CU08-25`): una cuenta, un cargo (decisión del dueño, 2026-12-30). Se revoca el que tiene y se da el otro. Con solo los perfiles `local`/`test` se permite. A quien ya tenía dos no se le quita nada: `despliegue/diagnosticos/cuentas_con_dos_cargos.sql` los cuenta |
 | — | La misma asignación viva ya existe | Idempotente: responde la misma `asignacionId` con `yaExistia=true`, sin escribir ni anunciar nada. Revocar una ya revocada responde `yaEstabaRevocada=true` |
 | — | Baja del empleado | Se revocan **todas** sus asignaciones en un acto (motivo `BAJA: …`), se cierran sus sesiones, la cuenta queda en `BAJA_LABORAL` —estado propio de la baja del personal interno, distinto de la baja voluntaria del participante (decisión de Pablo 2026-11-24)— y se conserva el histórico completo. Repetirla responde `yaEstabaDeBaja=true` |
 | — | Suspensión del operador | Suspender revoca **todas** sus asignaciones vivas (motivo `SUSPENSION: …`) y cierra sus sesiones. **Reactivar devuelve la cuenta sin roles**: se vuelven a otorgar uno por uno, con su justificación. Así ningún rol queda vivo esperando una reactivación sin revisión (GU-14; decidido por Pablo el 2026-11-24: se reasignan a cuatro ojos) |
@@ -161,6 +162,11 @@ export const ErroresCU08 = {
   ESPERAR_PARA_REENVIAR:        'AP-CU08-18',
   SIN_SUPERUSUARIOS:            'AP-CU08-19',
   CLAVE_DE_OTRAS_ALARMAS:       'AP-CU08-20',
+  EXCEPCION_NO_ADMITIDA:        'AP-CU08-21',
+  EXCEPCION_NO_VIGENTE:         'AP-CU08-22',
+  PLAZO_DE_EXCEPCION_INVALIDO:  'AP-CU08-23',
+  CORREO_CON_ALIAS:             'AP-CU08-24',
+  CUENTA_CON_CARGO:             'AP-CU08-25',
 } as const
 ```
 
@@ -190,6 +196,7 @@ export const ErroresCU08 = {
 | `EXCEPCION_NO_VIGENTE` | `AP-CU08-22` · la excepción ya se resolvió o venció |
 | `PLAZO_DE_EXCEPCION_INVALIDO` | `AP-CU08-23` · el vencimiento no es futuro o pasa de 24 horas (valor provisorio, D-4) |
 | `CORREO_CON_ALIAS` | `AP-CU08-24` · en producción el correo del operador no lleva alias: una persona por cargo (D-7) |
+| `CUENTA_CON_CARGO` | `AP-CU08-25` · en producción la cuenta ya tiene un cargo y se le quiere sumar otro |
 
 Decisión D-1 (2026-12-27): una vez aplicada, los administradores no reciben de nuevo las tareas que dejaron (`R-SEG-32`), y
 ni Seguridad ni quienes dan accesos bajan de dos personas activas sin nombrar antes a otra (`R-SEG-33`); hoy la base rechaza el cambio como dato inválido.
@@ -427,7 +434,7 @@ Entonces espera hasta que la primera termina
 
 Dado el catalogo sembrado de pares incompatibles
 Cuando se lo consulta
-Entonces trae los veinte pares de P-3, D-2, avisos comerciales, ADR-095 y la segunda firma de compras, y cada uno produce rechazo
+Entonces trae los veintidos pares de P-3, D-2, avisos comerciales, ADR-095 y las segundas firmas de compras, restituciones y recargos, y cada uno produce rechazo
 
 Dado un codigo de permiso inexistente
 Cuando se lo declara en un par incompatible
@@ -659,6 +666,26 @@ Entonces se admite
 Dado produccion
 Cuando se da de alta un operador con alias
 Entonces AP-CU08-24
+
+Dado producción
+Cuando se suma un segundo cargo
+Entonces se rechaza; revocado el primero, entra
+
+Dado una solicitud pendiente
+Cuando la persona recibe otro cargo
+Entonces aprobarla se rechaza
+
+Dado TEST o desarrollo
+Cuando se suma un segundo cargo
+Entonces se permite y se cuenta
+
+Dado dos asignaciones a la vez
+Cuando corren en producción
+Entonces queda un solo cargo
+
+Dado los perfiles activos
+Cuando son solo local o test
+Entonces se permite; si no, rige la regla
 
 Dado D-1 y D-2 aplicadas
 Cuando se mira al administrador general

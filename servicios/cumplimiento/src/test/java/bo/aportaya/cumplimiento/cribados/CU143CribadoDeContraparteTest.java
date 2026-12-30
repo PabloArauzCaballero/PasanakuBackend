@@ -6,6 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
+import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -112,6 +116,25 @@ class CU143CribadoDeContraparteTest extends BaseDeCribados {
     void listasNoDisponibles() {
         UUID clave = UUID.randomUUID();
         assertThatThrownBy(() -> transaccion.execute(t -> cribarSinListas.ejecutar(
+                        clave,
+                        new CU143CribarContraparte.Entrada(UUID.randomUUID(), "Panaderia SRL", null, null, null, null),
+                        publicidad())))
+                .isInstanceOf(FuenteDeListas.ListasNoDisponibles.class);
+        assertThat(filasPorClave(clave)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un ambiente sin la configuracion reservada · Cuando publicidad criba · Entonces falla cerrado y NO queda fila")
+    void sinConfiguracionReservada() {
+        var sinCriterios = new CU143CribarContraparte(
+                new Datos(dslServicio),
+                new CribadosRepositorio(),
+                new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS, SIN_FUENTE),
+                Reloj.delSistema(),
+                CriteriosSinteticos.SIN_CONFIGURAR);
+        UUID clave = UUID.randomUUID();
+        assertThatThrownBy(() -> transaccion.execute(t -> sinCriterios.ejecutar(
                         clave,
                         new CU143CribarContraparte.Entrada(UUID.randomUUID(), "Panaderia SRL", null, null, null, null),
                         publicidad())))

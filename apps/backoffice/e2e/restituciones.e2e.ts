@@ -105,10 +105,11 @@ test('se registra con el teclado; si se corta, el reintento lleva la misma clave
   expect(claves[1]).toBe(claves[0])
 })
 
-test('Contabilidad mira y no tiene ninguna acción', async ({ page }) => {
+test('Contabilidad autoriza o rechaza, y no registra ni corrige', async ({ page }) => {
   await abrir(page, 'CONTABILIDAD', DATOS, 200, VIEWPORTS[2])
   await expect(page.getByText('Acuerdo al día')).toBeVisible()
-  for (const boton of ['Registrar un paso', 'Autorizar', 'Rechazar', 'Corregir']) await expect(page.getByRole('button', { name: boton, exact: true })).toHaveCount(0)
+  for (const boton of ['Autorizar', 'Rechazar']) await expect(page.getByRole('button', { name: boton, exact: true })).toHaveCount(1)
+  for (const boton of ['Registrar un paso', 'Corregir']) await expect(page.getByRole('button', { name: boton, exact: true })).toHaveCount(0)
 })
 
 test('Soporte no entra', async ({ page }) => {

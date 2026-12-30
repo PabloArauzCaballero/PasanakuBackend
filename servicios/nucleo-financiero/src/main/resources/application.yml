@@ -169,6 +169,9 @@ aportaya:
       # CU-245: si dos personas pueden dar por perdido lo que un reverso no pudo devolver, a costa de la empresa. APAGADO en todos los
       # perfiles hasta que lo decida el dueno. Recuperar y acordar pagos no dependen de esta llave.
       habilitado: ${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:false}
+    devolver:
+      # CU-245: lo recuperado entra al saldo de quien lo esperaba. APAGADO; encendido sin las cuentas, no arranca.
+      habilitado: ${RESTITUCION_DEVOLVER_HABILITADO:false}
 
   socios:
     retiros:

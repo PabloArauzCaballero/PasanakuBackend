@@ -27,8 +27,8 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
 
 ## Precondiciones
 
-1. El representante legal ya es un [[usuario]] —se lo busca por su correo— con el KYC aprobado (CU-02, selfie y CI anverso y
-   reverso por el flujo existente de identidad).
+1. El representante legal ya es un [[usuario]] —se lo busca por su correo— con el nivel de verificación más alto del modelo,
+   `COMPLETO` (decisión del dueño, 2026-12-30). Quien ya representaba con un nivel menor no pierde el acceso.
 2. Los documentos obligatorios están configurados en `aportaya.socios.kyb.documentos-obligatorios`.
 
 ## Flujo principal

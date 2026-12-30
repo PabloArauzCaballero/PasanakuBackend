@@ -44,6 +44,7 @@ abstract class RutasDelPadron extends RutasDeLaMedida {
         ContextoSesion ctx = sesion.actual();
         var pedido = CU134ExportarPadron.pedido(
                 Optional.ofNullable(e.getEstado()).map(Object::toString), e.getJustificacion(), e.getTicketSoporteId());
+        padron.anotarDescarga(pedido, OrigenDeLaPeticion.ip(), ctx);
         String csv;
         try {
             csv = padron.exportar(pedido, OrigenDeLaPeticion.ip(), ctx);

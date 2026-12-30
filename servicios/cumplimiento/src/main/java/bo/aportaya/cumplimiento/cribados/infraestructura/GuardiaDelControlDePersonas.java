@@ -1,9 +1,12 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDeCotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
+import java.util.ArrayList;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
@@ -23,6 +26,7 @@ public class GuardiaDelControlDePersonas implements SmartInitializingSingleton {
     private final FuenteDeListas listas;
     private final PersonasDeIdentidad identidad;
     private final DocumentosEnKyc kyc;
+    private final CriteriosDelCribado criterios;
     private final boolean encendido;
     private final boolean exigido;
 
@@ -31,12 +35,14 @@ public class GuardiaDelControlDePersonas implements SmartInitializingSingleton {
             FuenteDeListas listas,
             PersonasDeIdentidad identidad,
             DocumentosEnKyc kyc,
+            CriteriosDelCribado criterios,
             Environment entorno,
             @Value("${cumplimiento.cribado.personas.habilitado}") boolean encendido) {
         this.control = control;
         this.listas = listas;
         this.identidad = identidad;
         this.kyc = kyc;
+        this.criterios = criterios;
         this.encendido = encendido;
         // Lista blanca: un perfil que no se conoce cuenta como produccion. Sin perfil es una prueba o una maquina de
         // desarrollo.
@@ -46,7 +52,10 @@ public class GuardiaDelControlDePersonas implements SmartInitializingSingleton {
 
     @Override
     public void afterSingletonsInstantiated() {
-        var faltan = ControlDePersonas.loQueFalta(listas, identidad, kyc);
+        var faltan = new ArrayList<>(ControlDePersonas.loQueFalta(listas, identidad, kyc));
+        if (criterios.configurados().isEmpty()) {
+            faltan.add("la configuracion reservada (" + String.join(", ", CriteriosDeCotejo.VARIABLES) + ")");
+        }
         if (encendido && !faltan.isEmpty()) {
             throw new IllegalStateException(
                     "No se puede encender el cribado de personas: falta " + String.join(", ", faltan) + ".");

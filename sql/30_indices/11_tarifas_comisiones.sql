@@ -234,6 +234,15 @@ CREATE INDEX IF NOT EXISTS ix_factura_electronica_fecha_emision
 CREATE INDEX IF NOT EXISTS ix_factura_electronica_estado_fiscal
   ON tarifas.factura_electronica (estado_fiscal);
 
+CREATE INDEX IF NOT EXISTS ix_pedido_anulacion_factura_factura_id
+  ON tarifas.pedido_anulacion_factura (factura_id);
+
+CREATE INDEX IF NOT EXISTS ix_pedido_anulacion_factura_estado
+  ON tarifas.pedido_anulacion_factura (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pedido_anulacion_factura_clave_idempotencia
+  ON tarifas.pedido_anulacion_factura (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_nota_credito_debito_factura_id
   ON tarifas.nota_credito_debito (factura_id);
 

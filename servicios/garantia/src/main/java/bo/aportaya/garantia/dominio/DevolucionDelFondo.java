@@ -25,7 +25,13 @@ public final class DevolucionDelFondo {
 
     public record Aportante(java.util.UUID participanteId, Dinero aportado) {}
 
-    public record Devolucion(java.util.UUID participanteId, Dinero aportado, Dinero aDevolver) {}
+    /** {@code aDevolver} incluye {@code porRecargos}: su parte en los recargos que sobraron. */
+    public record Devolucion(java.util.UUID participanteId, Dinero aportado, Dinero aDevolver, Dinero porRecargos) {
+
+        public Devolucion(java.util.UUID participanteId, Dinero aportado, Dinero aDevolver) {
+            this(participanteId, aportado, aDevolver, Dinero.cero(aDevolver.moneda()));
+        }
+    }
 
     public record Reparto(Dinero saldoARepartir, Dinero totalAportado, List<Devolucion> devoluciones) {}
 

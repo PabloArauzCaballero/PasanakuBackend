@@ -38,6 +38,7 @@ public class BarridoDeEntregaAutomatica {
         this.metricas = metricas;
         Gauge.builder("aportaya.entregas.periodos_retenidos_sin_titular", retenidas, AtomicInteger::get)
                 .description("Periodos recaudados cuyo turno ya no tiene dueño: la plata espera en el grupo")
+                .strongReference(true)
                 .register(metricas);
     }
 
@@ -59,9 +60,11 @@ public class BarridoDeEntregaAutomatica {
         Gauge.builder("aportaya.entregas.periodos_atascados", atascadas, AtomicInteger::get)
                 .description(
                         "Entregas automaticas que siguen fallando despues de varios intentos: las mira Operaciones")
+                .strongReference(true)
                 .register(metricas);
         Gauge.builder("aportaya.entregas.periodos_fallidos", fallidas, AtomicInteger::get)
                 .description("Entregas automaticas con un rechazo definitivo: las tiene que resolver una persona")
+                .strongReference(true)
                 .register(metricas);
     }
 }

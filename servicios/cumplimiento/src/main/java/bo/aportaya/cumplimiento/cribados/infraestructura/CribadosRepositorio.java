@@ -84,7 +84,13 @@ public class CribadosRepositorio {
     }
 
     /** R-UIF-27 · el descarte anterior que rige para esas mismas coincidencias; lo decide la base. */
-    public Optional<UUID> descarteVigente(DSLContext dsl, UUID usuarioId, String huella, OffsetDateTime ahora) {
+    /**
+     * Los dias de vigencia son de la configuracion reservada y valen para esta transaccion: la base los vuelve a leer al
+     * guardar. Sin ellos no hay descarte vigente.
+     */
+    public Optional<UUID> descarteVigente(
+            DSLContext dsl, UUID usuarioId, String huella, OffsetDateTime ahora, int diasDeVigencia) {
+        dsl.fetch("SELECT set_config('app.uif_vigencia_descarte_dias', ?, true)", String.valueOf(diasDeVigencia));
         return Optional.ofNullable(dsl.fetchOne(
                         "SELECT cumplimiento.fn_uif_descarte_vigente(?, ?, ?::timestamptz)", usuarioId, huella, ahora)
                 .get(0, UUID.class));

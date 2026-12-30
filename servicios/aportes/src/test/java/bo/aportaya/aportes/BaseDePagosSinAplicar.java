@@ -76,11 +76,7 @@ abstract class BaseDePagosSinAplicar extends BaseDeAportes {
 
     protected void qr(Cuota c, String referencia, String monto) {
         transaccion.execute(t -> new CU21EmitirOrdenDeCobro(
-                        new Datos(dsl),
-                        new OrdenCobroRepositorio(),
-                        Reloj.fijo(T0),
-                        new ObligacionRepositorio(),
-                        ComisionDoble.sinComision(T0))
+                        new Datos(dsl), new OrdenCobroRepositorio(), Reloj.fijo(T0), new ObligacionRepositorio())
                 .emitir(
                         new CU21EmitirOrdenDeCobro.Entrada(
                                 c.id(),

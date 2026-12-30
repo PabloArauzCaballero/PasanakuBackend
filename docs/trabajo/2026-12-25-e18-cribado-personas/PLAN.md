@@ -22,7 +22,7 @@
 | # | Decisión | Quién |
 |---|---|---|
 | D1 | En el alta, una coincidencia pendiente no habilita la cuenta | Orquestadora, provisoria |
-| D2 | Con la cuenta abierta, el efecto y la urgencia dependen de la fuerza de la coincidencia | Orquestadora, provisoria |
+| D2 | Efecto y urgencia con la cuenta abierta. Los parámetros los define Cumplimiento | Orquestadora, provisoria |
 | D3 | Los turnos que le toquen quedan retenidos y visibles para la operación | Orquestadora, provisoria |
 | D4 | Confirma o descarta una persona de Cumplimiento; libera otra distinta | Orquestadora |
 | D5 | Comparación de documentos. Los parámetros los define Cumplimiento | Orquestadora |
@@ -56,7 +56,7 @@
 |---|---|---|---|
 | A1 | Qué listas y de qué fuente | Listas simuladas en TEST; producción falla cerrado | Cumplimiento, por la orquestadora |
 | A2 | Parámetros de comparación | Los parámetros los define Cumplimiento | Cumplimiento |
-| A3 | Si falta un dato para comparar (sin extensión) | Cuenta como «a revisar» | Cumplimiento |
+| A3 | Datos incompletos en una comparación | Los parámetros los define Cumplimiento | Cumplimiento |
 
 ## H1 — La misma comparación para personas, negocios y beneficiario final
 **CA:** dado el mismo documento escrito de formas distintas, cuando se compara, entonces el resultado sigue los parámetros que define Cumplimiento.
@@ -107,7 +107,7 @@
 | H3.S1.M4 | Dos personas | Quien descartó no puede liberar; la base también lo comprueba (R-UIF-22) | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` → verde | HECHO |
 | H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | HECHO |
 | H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | HECHO |
-| H3.S1.M7 | Decisión anterior que sigue valiendo | Misma coincidencia y mismos datos: no frena y queda anotado; si cambia algo, vence o sube el riesgo, se revisa | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` → verde | HECHO |
+| H3.S1.M7 | Decisión anterior que sigue valiendo (`R-UIF-27`) | Los parámetros los define Cumplimiento | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` → verde | HECHO |
 | H3.S1.M8 | Evento neutro del plazo | Sale al frenar y al liberar, sin causa; se repite a diario con la misma hora de decisión | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` → verde | HECHO |
 
 ### H3.S2 — Primera vuelta de revisión (R1, R4 y la orquestadora)

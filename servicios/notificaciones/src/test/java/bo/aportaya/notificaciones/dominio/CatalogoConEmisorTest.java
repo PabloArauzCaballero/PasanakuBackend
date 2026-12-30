@@ -44,7 +44,6 @@ class CatalogoConEmisorTest {
             Map.entry("REVISION_KYC_REQUERIDA", CUMPLIMIENTO),
             Map.entry("SEGUNDO_FACTOR_SOLICITADO", "el codigo lo manda identidad directo"),
             Map.entry("SORTEO_REALIZADO", "retirado: nadie publica el sorteo y el turno se avisa con TURNO_ASIGNADO"),
-            Map.entry("TARIFARIO_MODIFICADO", EVENTO + " (tarifas.tarifario_en_preaviso)"),
             Map.entry("TELEFONO_CAMBIADO", EVENTO),
             Map.entry("TURNO_PROXIMO", EVENTO)));
 

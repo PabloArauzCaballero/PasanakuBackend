@@ -1,5 +1,5 @@
 import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
@@ -24,6 +24,7 @@ import { repartirGrupos } from './modelo-pantalla-parametros'
     <section class="grupos-afectados" aria-labelledby="grupos-afectados-titulo">
       <ap-cabecera-de-seccion idTitulo="grupos-afectados-titulo" [titulo]="t.titulo" />
       <p class="ayuda">{{ t.regla }}</p>
+      <p class="ayuda">{{ moneda() ? t.soloMoneda(moneda()!) : t.sinMoneda }}</p>
       <ap-estado-de-pantalla [recurso]="grupos" [vacio]="esVacio" [mensajeVacio]="t.vacio" [explicacionVacio]="t.vacioAyuda" [etiquetaDeCarga]="t.cargando" (reintentar)="grupos.reload()">
         <ng-template #plantillaError let-e>
           @if (e.estado === 403) {
@@ -53,20 +54,6 @@ import { repartirGrupos } from './modelo-pantalla-parametros'
             }
           </ul>
         }
-        @if (reparto().conservan.length) {
-          <h3>{{ t.conservan }}</h3>
-          <ul class="lista" [attr.aria-label]="t.conservan">
-            @for (g of reparto().conservan; track g.grupoId) {
-              <li class="grupo">
-                <div class="identidad">
-                  <strong class="nombre">{{ g.nombre }}</strong>
-                  <code>{{ g.codigo }}</code>
-                </div>
-                <ap-chip-estado [tono]="tono(g.estado)">{{ estadoDe(g.estado) }}</ap-chip-estado>
-              </li>
-            }
-          </ul>
-        }
         @if (reparto().cerrados > 0) { <p class="ayuda">{{ t.cerrados(reparto().cerrados) }}</p> }
         @if (reparto().total >= 200) { <p class="ayuda">{{ t.tope }}</p> }
       </ap-estado-de-pantalla>
@@ -91,12 +78,14 @@ import { repartirGrupos } from './modelo-pantalla-parametros'
   `,
 })
 export class GruposQueAfecta {
+  /** La del monto que se está proponiendo o aprobando; `null` si el parámetro no es un monto: ahí no hay qué filtrar. */
+  readonly moneda = input<string | null>(null)
   protected readonly t = textosConfiguracion.parametros.grupos
   protected readonly grupos = gruposDeBackoffice(signal(''))
   protected readonly esVacio = (g: GrupoDeBackoffice[]): boolean => !g?.length
   protected readonly reparto = computed(() => {
     const todos = this.grupos.hasValue() ? (this.grupos.value() ?? []) : []
-    return { ...repartirGrupos(todos), total: todos.length }
+    return { ...repartirGrupos(todos, this.moneda()), total: todos.length }
   })
   protected tono(estado: string) { return tonoDeGrupo(estado) }
   protected estadoDe(estado: string): string { return textosGrupos.estados[estado] ?? estado }

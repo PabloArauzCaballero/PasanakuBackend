@@ -1,9 +1,9 @@
 # Reporte — unión de la octava tanda y pase a `dev` y `test`
 
-> **AVANCE: 4 / 11 — 36,4 %.** Los once PR están unidos; las pruebas del conjunto siguen en marcha. Nada en `dev` ni en `test`.
+> **AVANCE: 11 / 11 — 100 %.** Los once PR están en `dev` y en `test`, con el mismo contenido y la integración continua en verde.
 
 - Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Guía: [DESPLIEGUE.md](./DESPLIEGUE.md) · Rama: `claude/f1-octava-final-20261229`
-- Peldaño: escrito (2) hasta tener las corridas del conjunto. No se levantó en TEST.
+- Peldaño: con pruebas dirigidas (4). No se levantó en el servidor de TEST.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -12,16 +12,19 @@
 | H1.S1.M2 | Unido #1222 | ídem | `c065426df` está |
 | H1.S1.M3 | Unido #1215, con el texto de la devolución pendiente | ídem | `b1660efa7` está |
 | H2.S1.M3 | Revisión independiente | lectura de `14ede9983` y de `14ede9983..ea5fd6626` | accesos y pantallas APRUEBA; dinero NO APRUEBA por `corrige_id` y, corregido, APRUEBA |
+| H1.S1.M4 | Una cuenta suspendida paga su cuota con saldo; no retira ni transfiere | `SalidasPorOrigenRepositorioTest` en los corredores de la CI | PASS |
+| H1.S1.M5 | Bitácora reservada: sin permiso no aparece; con permiso, sin detalle | `CU58BitacoraReservadaTest` y `CUBitacoraDeAccesosTest` en la CI | PASS |
+| H2.S1.M1 | Servicios: compilación, formato, reglas propias y los cuatro corredores | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
+| H2.S1.M2 | Portal y app: lint, pruebas, builds, recorridos y goldens | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
+| H3.S1.M2 | `test` con el contenido de `dev` (#1233 y #1236) | `git diff origin/dev origin/test` | vacío |
+| H2.S1.M4 | Integración continua completa sobre `4ba7f4e0c`: 25 en verde, 2 que no aplican, incluidos los dos de iPhone | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
+| H3.S1.M1 | Fusionado a `dev` (#1232, #1234 y #1235) y `dev` en verde | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M4, H1.S1.M5, H2.S1.M1 | TODO | la corrida de servicios sobre la punta final |
-| H2.S1.M2 | TODO | la corrida del portal y la app sobre la punta final |
-| H2.S1.M4, H3.S1.M1, H3.S1.M2 | TODO | la integración continua en verde |
+ninguna
 
 ## Choques resueltos en la unión
 - **Suspensión y cribado:** una cuenta suspendida sigue pagando su cuota con saldo; no retira ni transfiere.
@@ -36,6 +39,7 @@ ninguna
   3.22.0, cumplimiento 5.2.0, tarifas 8.1.0.
 
 ## Evidencia
+- [Checks de `dev`, PR fusionados y comparación con `test`](./evidencia/ci-y-fusiones.txt).
 - [Portal y app sobre `0f1847a65`](./evidencia/portal-y-app-0f1847a65.txt), anterior a la unión completa.
 
 ## No cubierto
@@ -44,7 +48,9 @@ ninguna
 - Cómo se comporta una app ya instalada frente a los contratos incompatibles.
 
 ## Desvíos del plan
-ninguno
+- Se fusionó antes de que terminara la integración continua: lo ordenó el dueño, con la revisión de regresiones aprobada. La
+  corrida posterior marcó tres fallas, corregidas en #1235.
+- H2.S1.M1 y H2.S1.M2 pedían la corrida en la Mac. En la Mac se corrió lo dirigido; la suite completa la corrió la CI.
 
 ## Riesgos residuales
 - Una cuota cuya plata el grupo ya entregó y se reversa sin saldo no vuelve por reembolso, por el cierre ni por CU-245 mientras no
@@ -57,5 +63,6 @@ ninguno
 
 ## Decisiones y ambigüedades
 - **Cumplimiento:** ¿«con permiso, sin detalle» vale para todo lo reservado? Hoy vale solo para los controles sobre personas.
-- **El dueño:** cómo se le paga a quien esperaba la plata de un reverso, y quién cierra esos casos si hay una persona por cargo.
+- **Decidido por el dueño (2026-12-30):** quien esperaba la plata de un reverso cobra a medida que se recupera; Tesorería pide el
+  cierre y Contabilidad lo aprueba. Se implementa en la novena tanda.
 - **El dueño, antes de encender el reverso de cuotas por QR:** si el grupo ya gastó la plata, la devolución no entra al saldo.

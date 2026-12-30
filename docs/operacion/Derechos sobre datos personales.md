@@ -6,6 +6,9 @@ Con el apagado, un pedido de borrar se carga, se propone, se contesta y se recha
 **No se enciende hasta que cada servicio ejecute el borrado** (condición 248, con su diseño en
 `docs/trabajo/2026-12-25-e18-derechos-de-datos/DISENO-ejecucion-del-borrado.md`).
 
+La parte de `identidad` (apagada y sin quien la llame) y el destino de cada tabla de `identidad` y `kyc`:
+[borrado de datos de identidad y kyc](borrado-de-datos-identidad-y-kyc.md).
+
 ## Antes de `sql/aplicar.sql`
 
 El índice `uq_soldatos_abierta` no se crea si ya hay dos pedidos abiertos del mismo derecho para una persona. Contarlos:

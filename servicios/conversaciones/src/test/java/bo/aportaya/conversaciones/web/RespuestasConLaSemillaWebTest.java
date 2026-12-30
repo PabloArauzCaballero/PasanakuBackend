@@ -91,13 +91,19 @@ class RespuestasConLaSemillaWebTest {
 
     @Test
     @DisplayName(
-            "la jefatura de soporte atiende, cambia las respuestas y confirma reclamos de entrega; no trae otro permiso de dinero")
+            "la jefatura de soporte atiende y cambia las respuestas; los reclamos de entrega los confirma Tesoreria")
     void laJefaturaEntra() throws Exception {
         assertThat(permisosDe("SUPPORT_MANAGER"))
-                // Confirmar un reclamo es la segunda persona de una decision sobre dinero (decision del dueno,
-                // 2026-12-27).
-                .containsExactlyInAnyOrder("TICKET_ATENDER", "RESPUESTA_SOPORTE_EDITAR", "RECLAMO_DE_ENTREGA_CONFIRMAR")
+                .containsExactlyInAnyOrder("TICKET_ATENDER", "RESPUESTA_SOPORTE_EDITAR")
                 .doesNotContain("REVERSO_AUTORIZAR");
+        // Decision del dueno (2026-12-30): la segunda persona de un reclamo por una compra es de Tesoreria, que
+        // no investiga ni propone.
+        assertThat(permisosDe("TESORERIA"))
+                .contains("RECLAMO_DE_ENTREGA_CONFIRMAR")
+                .doesNotContain("TICKET_ATENDER");
+        for (String cargo : new String[] {"SOPORTE", "PUNTO_RECLAMO", "RESPONSABLE_RIESGOS", "RISK_MANAGER"}) {
+            assertThat(permisosDe(cargo)).as(cargo).doesNotContain("RECLAMO_DE_ENTREGA_CONFIRMAR");
+        }
         when(guardadas.guardar(any(), any(), any()))
                 .thenReturn(new VistaRespuesta(
                         ID,

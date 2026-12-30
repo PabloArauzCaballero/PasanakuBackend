@@ -1,23 +1,21 @@
 package bo.aportaya.cumplimiento.cribados.dominio;
 
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDeCotejo.Senal;
 import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
  * El cotejo de una contraparte contra una instantanea de las listas (CU-143).
  *
- * <p>Coincide un registro si el documento es el mismo, si el nombre normalizado es identico (coincidencia exacta) o si la
- * similitud alcanza el umbral (coincidencia difusa), sobre el nombre completo o sobre su nucleo sin forma societaria y
- * con las palabras ordenadas (R0-H9, {@link NombreNormalizado#similitudParaCotejo}). El umbral es politica de cumplimiento, no una constante: llega
- * de la configuracion ({@code cumplimiento.cribado.umbral-similitud}) y esta PROPUESTO hasta que cumplimiento lo fije.
- *
- * <p>El documento se compara con {@link DocumentoNormalizado}. La {@link Fuerza} (condicion 125) dice cuanto; los parametros los
- * define Cumplimiento.
+ * <p>Que cuenta como coincidencia y cuanto pesa lo dicen los {@link CriteriosDeCotejo}, que Cumplimiento define y llegan del
+ * entorno. El documento se compara con {@link DocumentoNormalizado}.
  *
  * <p>Una coincidencia no es una condena: deja el cribado en {@code COINCIDENCIA_POTENCIAL} y lo resuelve una persona
  * (R-UIF-14). Por eso el resultado solo cuenta cuantas hubo, sin decir cuales: el motivo no sale de cumplimiento
@@ -95,8 +93,8 @@ public final class Cotejo {
     }
 
     public static Veredicto cotejar(
-            NombreNormalizado nombre, String nit, Instantanea listas, double umbralDeSimilitud) {
-        return cotejar(nombre, DocumentoNormalizado.de(nit), null, listas, umbralDeSimilitud);
+            NombreNormalizado nombre, String nit, Instantanea listas, CriteriosDeCotejo criterios) {
+        return cotejar(nombre, DocumentoNormalizado.de(nit), null, listas, criterios);
     }
 
     /** {@code nacimiento} puede faltar: sin el, la fecha no suma ni resta. */
@@ -105,13 +103,9 @@ public final class Cotejo {
             DocumentoNormalizado documento,
             LocalDate nacimiento,
             Instantanea listas,
-            double umbralDeSimilitud) {
+            CriteriosDeCotejo criterios) {
         return cotejar(
-                nombre,
-                i -> documento.comparar(listas.registros().get(i).documento()),
-                nacimiento,
-                listas,
-                umbralDeSimilitud);
+                nombre, i -> documento.comparar(listas.registros().get(i).documento()), nacimiento, listas, criterios);
     }
 
     /**
@@ -123,8 +117,8 @@ public final class Cotejo {
             IntFunction<DocumentoNormalizado.Comparacion> documento,
             LocalDate nacimiento,
             Instantanea listas,
-            double umbralDeSimilitud) {
-        return Veredicto.de(coincidentes(nombre, documento, nacimiento, listas, umbralDeSimilitud));
+            CriteriosDeCotejo criterios) {
+        return Veredicto.de(coincidentes(nombre, documento, nacimiento, listas, criterios));
     }
 
     /** Un registro que coincidio, como dio su documento y cuanto pesa. */
@@ -135,31 +129,33 @@ public final class Cotejo {
             IntFunction<DocumentoNormalizado.Comparacion> documento,
             LocalDate nacimiento,
             Instantanea listas,
-            double umbralDeSimilitud) {
-        if (umbralDeSimilitud <= 0.0 || umbralDeSimilitud > 1.0) {
-            throw new IllegalArgumentException("El umbral de similitud va en (0, 1]");
-        }
+            CriteriosDeCotejo criterios) {
         List<Coincidente> encontrados = new ArrayList<>();
         for (int i = 0; i < listas.registros().size(); i++) {
             Registro registro = listas.registros().get(i);
+            var comparacion = documento.apply(i);
             boolean mismoNombre = !nombre.estaVacio()
                     && (nombre.equals(registro.nombre())
-                            || nombre.similitudParaCotejo(registro.nombre()) >= umbralDeSimilitud);
-            boolean mismaFecha = nacimiento != null && nacimiento.equals(registro.nacimiento());
-            var comparacion = documento.apply(i);
-            Fuerza fuerza = fuerza(comparacion, mismoNombre, mismaFecha);
+                            || nombre.similitudParaCotejo(registro.nombre(), criterios.palabrasSinPeso())
+                                    >= criterios.umbralDeSimilitud());
+            Set<Senal> presentes = EnumSet.noneOf(Senal.class);
+            if (comparacion == DocumentoNormalizado.Comparacion.IGUAL) {
+                presentes.add(Senal.DOCUMENTO);
+            }
+            if (comparacion != DocumentoNormalizado.Comparacion.DISTINTO) {
+                presentes.add(Senal.NUMERO);
+            }
+            if (mismoNombre) {
+                presentes.add(Senal.NOMBRE);
+            }
+            if (nacimiento != null && nacimiento.equals(registro.nacimiento())) {
+                presentes.add(Senal.FECHA);
+            }
+            Fuerza fuerza = criterios.fuerza(presentes);
             if (fuerza != Fuerza.NINGUNA) {
                 encontrados.add(new Coincidente(registro, comparacion, fuerza));
             }
         }
         return encontrados;
-    }
-
-    private static Fuerza fuerza(DocumentoNormalizado.Comparacion documento, boolean mismoNombre, boolean mismaFecha) {
-        boolean mismoNumero = documento != DocumentoNormalizado.Comparacion.DISTINTO;
-        if (documento == DocumentoNormalizado.Comparacion.IGUAL || (mismoNombre && (mismoNumero || mismaFecha))) {
-            return Fuerza.FUERTE;
-        }
-        return mismoNumero || mismoNombre ? Fuerza.A_REVISAR : Fuerza.NINGUNA;
     }
 }

@@ -101,6 +101,18 @@ final class PoliticaDeAmbito {
                     Ambito.filaDeLaBase(
                             "obligacion_aporte no lleva usuario_id: la base la niega por omision a un participante")),
             Map.entry(
+                    "consultarNivelCompleto",
+                    Ambito.control(
+                            "servicios/kyc/src/main/java/bo/aportaya/kyc/web/UsuariosController.java",
+                            "titular.exigir\\(usuarioId, null\\)",
+                            "CU-02: cada quien ve su propio pedido; la sesion de otra persona es 403")),
+            Map.entry(
+                    "pedirNivelCompleto",
+                    Ambito.control(
+                            "servicios/kyc/src/main/java/bo/aportaya/kyc/web/UsuariosController.java",
+                            "titular.exigir\\(usuarioId, null\\)",
+                            "CU-02: cada quien pide su propio nivel; la sesion de otra persona es 403")),
+            Map.entry(
                     "iniciarVerificacion",
                     Ambito.control(
                             "servicios/kyc/src/main/java/bo/aportaya/kyc/web/UsuariosController.java",

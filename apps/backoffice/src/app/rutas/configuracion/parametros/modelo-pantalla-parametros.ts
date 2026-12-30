@@ -39,10 +39,14 @@ export function validarBorrador(p: FormaDelParametro, b: Borrador, t: TextosDeVa
 export const ESTADOS_POR_INICIAR = ['BORRADOR', 'ABIERTO_A_INSCRIPCION'] as const
 export const ESTADOS_QUE_CONSERVAN = ['CONFORMADO', 'ACTIVO', 'EN_CURSO', 'SUSPENDIDO'] as const
 
-type GrupoConEstado = { estado: string }
+type GrupoConEstado = { estado: string; moneda?: string | null }
 
-/** Reparte los grupos: los que recibirán un cambio, los que conservan lo congelado y los que ya terminaron (no cuentan). */
-export function repartirGrupos<G extends GrupoConEstado>(grupos: readonly G[]): { afectados: G[]; conservan: G[]; cerrados: number } {
+/**
+ * Reparte los grupos: los que recibirán un cambio, los que conservan lo congelado y los que ya terminaron (no cuentan).
+ * Con `moneda`, los de otra moneda quedan fuera de las tres cuentas (decisión del 2026-12-30).
+ */
+export function repartirGrupos<G extends GrupoConEstado>(todos: readonly G[], moneda: string | null = null): { afectados: G[]; conservan: G[]; cerrados: number } {
+  const grupos = moneda ? todos.filter((g) => g.moneda === moneda) : todos
   const afectados = grupos.filter((g) => (ESTADOS_POR_INICIAR as readonly string[]).includes(g.estado))
   const conservan = grupos.filter((g) => (ESTADOS_QUE_CONSERVAN as readonly string[]).includes(g.estado))
   return { afectados, conservan, cerrados: grupos.length - afectados.length - conservan.length }

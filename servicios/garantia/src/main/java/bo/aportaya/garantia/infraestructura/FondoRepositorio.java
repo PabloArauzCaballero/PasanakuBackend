@@ -106,8 +106,7 @@ public class FondoRepositorio {
     public record RecargoAnotado(UUID fondoId, BigDecimal monto) {}
 
     /**
-     * El recargo y su reverso llegan por dos temas y pueden procesarse a la vez. Sin esto, cada uno lee antes de que el
-     * otro confirme, ninguno lo ve y el reverso se pierde. Se toma ANTES de leer y se suelta con la transaccion.
+     * El recargo y su reverso llegan por dos temas: sin este candado, tomado ANTES de leer, el reverso se puede perder.
      */
     public void serializarPorTransaccion(DSLContext dsl, UUID transaccionOriginalId) {
         dsl.execute(
@@ -241,9 +240,9 @@ public class FondoRepositorio {
             Dinero aportado,
             Dinero consumido,
             Dinero aDevolver,
+            Dinero porRecargos,
             String estado,
             OffsetDateTime ahora) {
-
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("garantia", "devolucion_fondo")))
                 .set(DSL.field("id", UUID.class), id)
@@ -252,6 +251,9 @@ public class FondoRepositorio {
                 .set(DSL.field("monto_aportado", BigDecimal.class), aportado.monto())
                 .set(DSL.field("monto_consumido", BigDecimal.class), consumido.monto())
                 .set(DSL.field("monto_a_devolver", BigDecimal.class), aDevolver.monto())
+                .set(
+                        DSL.field("monto_por_recargos", BigDecimal.class),
+                        porRecargos.esCero() ? null : porRecargos.monto())
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("fecha", OffsetDateTime.class), ahora)
                 .execute();

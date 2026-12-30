@@ -43,6 +43,8 @@ public class RevisionRepositorio {
     public Optional<ExpedienteDeIdentidad> deUsuario(DSLContext dsl, UUID usuarioId) {
         return expedientes(dsl)
                 .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
+                // El pedido de nivel mas alto tiene su consulta: aqui no tapa que la persona ya esta verificada.
+                .and(VERIFICACION_KYC.NIVEL_SOLICITADO.ne("AVANZADO"))
                 .orderBy(VERIFICACION_KYC.INICIADA_EN.desc())
                 .limit(1)
                 .fetchOptional(FilaDeExpediente::aExpedienteDeIdentidad);

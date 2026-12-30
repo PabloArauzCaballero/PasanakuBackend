@@ -155,6 +155,7 @@ TEST puede usar listas **inventadas**, que se prenden solo cargando en Coolify:
 
 | Variable | Valor en TEST | Qué hace |
 |---|---|---|
+| `CRIBADO_CRITERIOS_*` (cinco) | (privado) | Configuración reservada del cotejo; la define Cumplimiento. Sin las cinco, el control responde 503. Ver abajo |
 | `CRIBADO_LISTAS_SIMULADAS` | `true` | Prende las listas simuladas. Sin ella, el control responde 503 y ningún alta termina |
 | `CRIBADO_DOBLE_REGISTROS` | (tiene valor) | Los nombres «sancionados», inventados: `nombre\|nit` separados por `;` |
 | `CRIBADO_DOBLE_SIN_RESPUESTA` | (tiene valor) | El nombre inventado que simula la fuente caída |
@@ -173,6 +174,21 @@ Las tres últimas ya traen un valor: no hace falta cargarlas. Para probar cada c
 - Con `PERFIL_SPRING=production` o `staging`, cumplimiento **no arranca** si la variable está en `true`; y publicidad no deja
   aprobar un negocio cuyo control fue simulado.
 - **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real y se conecte.
+
+### Configuración reservada del cotejo
+
+La define Cumplimiento y **no va en el repositorio**: se carga en Coolify. Las cinco juntas o ninguna; mal escrita,
+`cumplimiento` no arranca. Con `CRIBADO_PERSONAS_HABILITADO=true` y sin ellas, tampoco.
+
+| Variable | Formato |
+|---|---|
+| `CRIBADO_CRITERIOS_UMBRAL_SIMILITUD` | número mayor que 0 y hasta 1 |
+| `CRIBADO_CRITERIOS_REGLAS_FUERTE` | reglas separadas por `;`; cada una, señales unidas con `+` |
+| `CRIBADO_CRITERIOS_REGLAS_REVISAR` | igual que la anterior |
+| `CRIBADO_CRITERIOS_PALABRAS_SIN_PESO` | palabras o frases separadas por `;` |
+| `CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS` | entero mayor que 0 |
+
+Señales posibles: `DOCUMENTO`, `NUMERO`, `NOMBRE`, `FECHA`.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
@@ -957,12 +973,12 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
 | `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | con `PERFIL_SPRING=production` **publicidad no arranca** y el error nombra la variable; en TEST (`local`) arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
-| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `publicidad` (CU-143) | no | `BASICO`: el nivel que kyc otorga al aprobar documento, fotos y revisión | con `INTERMEDIO`, el valor por defecto, nadie puede ser representante legal y **ningún negocio nuevo se aprueba**: ningún proceso otorga ese nivel. publicidad arranca y lo avisa en su registro. Chequeo tras desplegar: buscar `SOCIOS_KYB_NIVEL_KYC_MINIMO pide` en el registro de publicidad; no tiene que aparecer |
 | `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
 | `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
+| `KYC_NIVEL_COMPLETO_HABILITADO` | `kyc` (CU-02, pedir el nivel completo) | no | `false` | `true`: una persona verificada puede pedir el nivel más alto; lo decide Cumplimiento. **Sube topes de dinero**: encender solo cuando Cumplimiento diga qué se exige |
 | `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | `erp` (`ConsumidorDeFacturasDePublicidadKafka`, CU-114) | no | `false` | `true`: cada factura de publicidad abre su cuenta por cobrar. Exige el plazo de abajo. Los eventos `factura_publicidad_generada` anteriores a esta versión no traen moneda y se rechazan (cola muerta); no debería haber ninguno: con el rol real la liquidación leía consumo cero y no emitía factura. Antes de encender, comprobá que `publicidad.factura_publicidad` esté vacía |
 | `ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO` | `erp` | sí, si lo anterior es `true` | — | Días hasta el vencimiento. **Lo decide Contabilidad**; sin él, encendido, `erp` no arranca |
 | `ERP_LLAVE_CIFRADO_CUENTAS` | `erp` (`CU102CuentaDeProveedor`) | no | — | Secreto de 32 caracteres o más, uno por entorno. Cifra las cuentas bancarias de los proveedores. Vacía: no se cargan ni se confirman cuentas (503) y el resto anda; más corta, `erp` no arranca. **No se cambia ni se pierde**: lo ya cifrado se lee solo con ella |
@@ -1068,7 +1084,7 @@ El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/gen
 `despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
 cuestan caro»):
 
-1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`. Poner `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
 2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
    A mano:
 

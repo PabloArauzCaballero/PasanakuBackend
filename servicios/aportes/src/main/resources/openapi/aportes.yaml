@@ -77,15 +77,17 @@
 #   (el periodo que no esta ABIERTO responde AP-CU21-04)
 #
 # CU-21 (orden de cobro) · La comision de Pasanaku como linea aparte del mismo QR (H3.S8.M3, D21)
-#   AP-CU21-12  COMISION_NO_DISPONIBLE · tarifas no contesto, no tiene concepto, la cotizo en otra moneda, con un total que
-#                                        no cuadra o ya vencida: la orden NO se emite (ni se inventa ni se omite la comision)
+#   AP-CU21-12  COMISION_NO_DISPONIBLE · retirado: la cuota por QR ya no lleva comision (2026-12-30) y no se emite
 openapi: 3.1.0
 info:
   title: aportes
-  version: 5.2.0
+  version: 5.3.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    5.3.0 (2026-12-30) · SIN COMISION SOBRE LA CUOTA POR QR (decision del dueno): la orden de cobro nueva es la cuota, ya
+    no consulta a `tarifas` y no devuelve `AP-CU21-12`. Las ordenes emitidas antes con comision se cobran como se vieron.
 
     5.2.0 (2026-12-28) · TODOS LOS REEMBOLSOS (CU-19), aditivo: `listarReembolsos`, lo pedido en cualquier estado, con quien lo
     pidio y quien lo resolvio. Exige CONTABILIDAD_LIBRO_LEER. Consumidor: backoffice.
@@ -690,9 +692,9 @@ paths:
         Evento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7):
         mismo resultado, sin reprocesar ni duplicar el efecto financiero.
 
-        El monto confirmado de una ORDEN de cobro es el TOTAL del QR: la cuota mas la linea de comision de Pasanaku
-        (H3.S8.M3). Tiene que coincidir EXACTO; a la obligacion se le acredita solo la cuota y la comision sale aparte
-        (`aportes.comision_de_orden_cobrada`), una sola vez por orden.
+        El monto confirmado de una ORDEN de cobro es el TOTAL del QR y tiene que coincidir EXACTO. Desde 2026-12-30 el total
+        es la cuota. En una orden emitida antes con comision, a la obligacion se le acredita solo la cuota y la comision
+        sale aparte (`aportes.comision_de_orden_cobrada`), una sola vez por orden.
 
         El cuerpo se declara `text/plain` a proposito, no `application/json`: la firma
         exige el byte exacto que mando la pasarela, y con `application/json` el

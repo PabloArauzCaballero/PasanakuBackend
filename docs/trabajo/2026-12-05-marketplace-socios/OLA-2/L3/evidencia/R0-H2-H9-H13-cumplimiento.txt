@@ -8,7 +8,7 @@ webTest TEST-...CribadosControllerWebTest.xml tests=18 failures=0 errors=0 (incl
 25 tests completed, 2 failed
 BUILD FAILED in 19s
 R0-H9 otro orden -> expected: COINCIDENCIA_POTENCIAL but was: SIN_COINCIDENCIA
-R0-H9 sin forma societaria -> expected: COINCIDENCIA_POTENCIAL but was: SIN_COINCIDENCIA
+R0-H9 (detalle reservado) -> en rojo antes del cambio
 
 ## ROJO ANTES H2: reproduccion de R0 (veredictos/R0-639.md, H2): FuenteDeListasDoble era @Component incondicional con disponible=true por defecto.
 Ahora: ConfiguracionDeFuenteDeListas.elegir(false, ...) -> FuenteDeListasNoConfigurada (ListasNoDisponibles -> 503); el doble solo con cumplimiento.cribado.doble.habilitado=true (perfil local en application.yml).

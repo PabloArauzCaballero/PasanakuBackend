@@ -156,6 +156,10 @@ Dado un oficio con plazo vencido sin respuesta
 Cuando corre el control diario
 Entonces existe un hallazgo_auditoria abierto
 
+Dado oficios con el plazo pasado y otros ya respondidos
+Cuando Cumplimiento mira su tablero
+Entonces cuenta solo los que pasaron su plazo y siguen sin respuesta
+
 # Cola del backoffice (carril A)
 Dados oficios RECIBIDO y RESPONDIDO
 Cuando el oficial lista la cola sin filtro

@@ -1,0 +1,54 @@
+{
+  "servicio": "garantia",
+  "operacion": "prepararRepartoDeRecargos",
+  "metodo": "post",
+  "ruta": "/garantia/fondos/{grupoId}/reparto-de-recargos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f276be82-bef9-435a-8c8f-2dd8b17051dc",
+        "monto": "monto"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f276be82-bef9-435a-8c8f-2dd8b17051dc",
+        "monto": "monto"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f276be82-bef9-435a-8c8f-2dd8b17051dc",
+        "monto": "monto"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "grupoId": "f276be82-bef9-435a-8c8f-2dd8b17051dc",
+        "monto": "monto"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU29-08",
+        "mensaje": "La operación fue rechazada por la regla AP-CU29-08.",
+        "detalle": {},
+        "trazaId": "traza-prepararRepartoDeRecargos-rechazo"
+      }
+    }
+  }
+}

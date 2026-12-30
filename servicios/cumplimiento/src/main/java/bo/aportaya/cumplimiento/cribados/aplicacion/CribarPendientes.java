@@ -1,6 +1,8 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDeCotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
@@ -36,7 +38,7 @@ public class CribarPendientes {
     private final CribadosRepositorio cribados;
     private final FuenteDeListas listas;
     private final Reloj reloj;
-    private final double umbralDeSimilitud;
+    private final CriteriosDelCribado criterios;
     private final int porTanda;
     private final int tandasPorCorrida;
 
@@ -46,7 +48,7 @@ public class CribarPendientes {
             CribadosRepositorio cribados,
             FuenteDeListas listas,
             Reloj reloj,
-            @Value("${cumplimiento.cribado.umbral-similitud}") double umbralDeSimilitud,
+            CriteriosDelCribado criterios,
             @Value("${cumplimiento.cribado.recorrido.por-tanda}") int porTanda,
             @Value("${cumplimiento.cribado.recorrido.tandas-por-corrida}") int tandasPorCorrida) {
         this.datos = datos;
@@ -54,13 +56,14 @@ public class CribarPendientes {
         this.cribados = cribados;
         this.listas = listas;
         this.reloj = reloj;
-        this.umbralDeSimilitud = umbralDeSimilitud;
+        this.criterios = criterios;
         this.porTanda = porTanda;
         this.tandasPorCorrida = tandasPorCorrida;
     }
 
     /** @return cuantos cribo */
     public int beneficiarios() {
+        CriteriosDeCotejo cotejo = criterios.exigir();
         Cotejo.Instantanea vigentes = listas.vigentes();
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
@@ -68,7 +71,7 @@ public class CribarPendientes {
         for (int tanda = 0; tanda < tandasPorCorrida; tanda++) {
             int leidos = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
                 List<Beneficiario> sinCribar = cribados.beneficiariosSinCribar(dsl, vigentes.versiones(), porTanda);
-                sinCribar.forEach(b -> cribados.insertar(dsl, cribado(b, vigentes)));
+                sinCribar.forEach(b -> cribados.insertar(dsl, cribado(b, vigentes, cotejo)));
                 return sinCribar.size();
             }));
             hechos += leidos;
@@ -79,13 +82,9 @@ public class CribarPendientes {
         return hechos;
     }
 
-    private CribadosRepositorio.Nuevo cribado(Beneficiario b, Cotejo.Instantanea vigentes) {
+    private CribadosRepositorio.Nuevo cribado(Beneficiario b, Cotejo.Instantanea vigentes, CriteriosDeCotejo cotejo) {
         var veredicto = Cotejo.cotejar(
-                NombreNormalizado.de(b.nombre()),
-                DocumentoNormalizado.de(b.documento()),
-                null,
-                vigentes,
-                umbralDeSimilitud);
+                NombreNormalizado.de(b.nombre()), DocumentoNormalizado.de(b.documento()), null, vigentes, cotejo);
         return new CribadosRepositorio.Nuevo(
                 "BENEFICIARIO_FINAL",
                 b.id(),

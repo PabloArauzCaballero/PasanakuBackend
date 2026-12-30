@@ -129,3 +129,8 @@ export function tiempoEnCola(e: ExpedienteEnRevision, ahora: Date): string {
   if (horas < 48) return horas === 1 ? '1 hora' : `${horas} horas`
   return `${Math.floor(horas / 24)} días`
 }
+
+/** El pedido del nivel más alto se distingue de la verificación del alta: se decide con la prueba de vida nueva. */
+export const pideNivelCompleto = (e: ExpedienteEnRevision): boolean => e.nivelSolicitado === 'AVANZADO'
+export const nivelPedidoEnPalabras = (e: ExpedienteEnRevision): string =>
+  pideNivelCompleto(e) ? 'Nivel completo (representar a un negocio)' : 'Verificación de identidad'

@@ -126,7 +126,14 @@ abstract class BaseDeGarantia {
         apelacionCU =
                 new ApelacionDelDescargo(datos, expedientes, apelaciones, firmeza, outbox, RELOJ, Duration.ofDays(5));
         restriccionCU = new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, RELOJ, firmeza);
-        devolucionCU = new CU29DevolverFondo(datos, fondos, outbox, Reloj.delSistema(), titulares);
+        devolucionCU = new CU29DevolverFondo(
+                datos,
+                fondos,
+                outbox,
+                Reloj.delSistema(),
+                titulares,
+                new bo.aportaya.garantia.aplicacion.RepartoDeRecargosSobrantes(
+                        false, (grupo, moneda) -> java.util.Optional.empty()));
         reemplazoCU = new CU66ReemplazarParticipante(
                 datos, gestion, fondos, deudas, expedientes, outbox, Reloj.delSistema(), ENCENDIDO);
         disolucionCU = new CU67DisolverGrupo(datos, new DisolucionRepositorio(), outbox, Reloj.delSistema(), ENCENDIDO);

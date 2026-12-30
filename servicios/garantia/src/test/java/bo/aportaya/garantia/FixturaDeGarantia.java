@@ -226,6 +226,7 @@ class FixturaDeGarantia {
         for (String[] tabla : new String[][] {
             {"garantia", "subrogacion"},
             {"garantia", "devolucion_fondo"},
+            {"garantia", "reparto_de_recargos"},
             {"garantia", "lista_restriccion_interna"},
             {"garantia", "reemplazo_participante"},
             {"garantia", "disolucion_anticipada"},

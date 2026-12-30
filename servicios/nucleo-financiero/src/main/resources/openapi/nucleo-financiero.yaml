@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.3.0
+  version: 4.5.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2669,6 +2669,7 @@ paths:
           # AP-CU245-01 RESTITUCION_NO_ENCONTRADA · AP-CU245-02 ACTO_NO_PENDIENTE (ya hay uno esperando)
           # AP-CU245-03 IMPORTE_NO_COINCIDE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-05 SIN_DEFINICION_CONTABLE
           # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO · AP-CU245-08 PERDIDA_NO_HABILITADA
+          # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO · AP-CU245-09  ENTREGA_NO_POSIBLE      · lo recuperado no se le puede entregar a quien lo esperaba, o ya se entrego
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
           description: Sin TESORERIA_OPERAR
@@ -2681,7 +2682,8 @@ paths:
       summary: Autorizar un paso pedido por otra persona y escribir su asiento
       description: >-
         La persona sale del token y es distinta de quien lo pidio y de quienes participaron en el reverso. Se autoriza una sola vez.
-        Un ACUERDO no lleva asiento. Exige TESORERIA_OPERAR.
+        Un ACUERDO no lleva asiento. Lo pide Tesoreria y lo aprueba Contabilidad:
+        exige RESTITUCION_AUTORIZAR.
       parameters:
         - { name: actoId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -2696,7 +2698,7 @@ paths:
           # AP-CU245-08 PERDIDA_NO_HABILITADA
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
-          description: Sin TESORERIA_OPERAR
+          description: Sin RESTITUCION_AUTORIZAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2704,7 +2706,8 @@ paths:
     post:
       operationId: rechazarActoDeRestitucion   # CU-245, la otra salida
       summary: Rechazar un paso pendiente, o retirarlo quien lo pidio
-      description: No escribe ningun asiento y libera la restitucion para pedir otro. Exige TESORERIA_OPERAR.
+      description: No escribe ningun asiento y libera la restitucion para pedir otro. Quien lo pidio lo retira con TESORERIA_OPERAR;
+        rechazar el de otra persona exige RESTITUCION_AUTORIZAR.
       parameters:
         - { name: actoId, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -2723,7 +2726,7 @@ paths:
           # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-07 PEDIDO_INVALIDO
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
-          description: Sin TESORERIA_OPERAR
+          description: Sin TESORERIA_OPERAR ni RESTITUCION_AUTORIZAR, o sin RESTITUCION_AUTORIZAR sobre el pedido de otra persona
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

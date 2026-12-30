@@ -1,0 +1,72 @@
+> **AVANCE: 18 / 18 — 100 %.** La CI del PR no está en verde: ver la falla esperada de `aportes`.
+
+# Reporte — novena tanda · tarifas y negocios
+
+- Fecha: 2026-12-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-novena-tarifas-y-negocios-20261230` · PR en borrador #1238
+- Peldaño: `TESTED`. No llega a cerrado: falta la CI completa en verde.
+- **No fusionar** hasta que exista el paso para obtener la verificación `COMPLETO` (lo arma otro lote): sin él no se aprueba ningún negocio nuevo.
+
+## Completado
+| ID | Qué se logró | Cómo se probó | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | `CATALOGO_EDITAR` recibe 403 en las rutas que cambian un precio (el código ya lo cumplía; se agregó la prueba) | `tarifas:webTest` | PASS |
+| H2.S1.M1–M2 | Representante exige `COMPLETO`; quien ya representa figura con verificación pendiente | `publicidad` | PASS |
+| H3.S1.M1 | Qué existía del envío: nadie consumía `tarifas.tarifario_en_preaviso` | búsqueda | hecho |
+| H3.S1.M2–M3 | `notificaciones` avisa (bandeja y push) una vez por persona y tarifario, por tandas, y emite `aviso_de_tarifario_guardado` una sola vez cuando consta en todas. **Contra un doble de la lista de personas; apagado** | `AvisoDeTarifarioRepositorioTest`, `ConsumidorDeTarifarioEnPreavisoKafkaTest` | PASS |
+| H4.S1.M1 | Confirmar un reclamo por una compra lo tienen solo `TESORERIA` y su equivalente `FINANCE_MANAGER` (D6) | prueba con la siembra | PASS |
+| H5.S1.M2–M3 | Contabilidad pide anular, Dirección aprueba o rechaza; repetir no duplica; dos firmas a la vez dejan una. Apagado; la factura sigue `VALIDADA` | `CU32AnulacionDeFacturaTest`, `AnulacionDeFacturaWebTest` | PASS |
+| H5.S1.M4, M7 | Pantalla de anulación (cuatro estados) y marca del representante | `yarn ng test` (118 archivos, 1094 pruebas) | PASS |
+| H5.S1.M6 | Siembra de `dev` y encima la de la rama dos veces: la segunda no cambia nada | `evidencia/siembra-dos-veces.txt` | PASS |
+| H5.S1.M1 | Tabla del pedido y `R-TAR-33`: un pedido vivo por factura, dos personas, lo resuelto no cambia | CI de `c848baa7c`: esquema, semillas y prueba de humo | PASS |
+| H5.S1.M5 | Siembra, catálogos, Postman y compose al día | 19 verificadores locales; CI: contratos, clientes y bóveda | PASS |
+| H6.S1.M1–M2 | La cuota cotiza en cero; el cambio de `aportes`, escrito abajo | `tarifas:integrationTest` | PASS |
+| H7.S1.M1 | «Qué grupos afecta» muestra solo grupos sin arrancar y, al proponer o aprobar un monto, de esa moneda | `grupos-que-afecta.spec.ts` | PASS |
+| H8.S1.M1 | IVA 13 % e IT 3 % ya se cargaban por `catalogo.impuesto`; quedan marcados provisorios | pruebas de la siembra de impuestos | PASS |
+
+## A medias
+ninguna.
+
+## Pendiente
+ninguna microtarea sin empezar.
+
+### Contrato que falta para encender el aviso de tarifa
+`PersonasALasQueLesRige.pagina(tarifarioId, desde, limite)` → `{ personas: [usuarioId], siguiente }`, hoy sin adaptador (`PersonasSinContrato` falla a propósito). Hace falta:
+1. `nucleo-financiero`: listar por páginas los titulares con billetera activa (solo identificadores, cuenta de servicio).
+2. `grupos`: decir cuáles de ellos están en grupos con la tarifa congelada.
+
+Después: adaptador HTTP, `NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true` y recién entonces `TARIFAS_PREAVISO_DESDE_CONSTANCIA`.
+
+### Cambio que falta en `aportes` (decisión 2)
+1. `CU21EmitirOrdenDeCobro.java`: quitar la llamada a `comision.cotizar(...)`; el total de la orden es la cuota, `monto_comision` 0 y `cotizacion_comision_id` nulo. Hoy esa clase **no tiene quién la llame** fuera de las pruebas.
+2. Borrar `ComisionDePasanaku.java`, `ComisionDePasanakuPorHttp.java`, la propiedad `aportaya.comisiones.codigo-tarifario` y el pacto `contratos/pactos/aportes-tarifas-cotizar-comision.json`.
+3. **No** tocar `AcreditacionDeOrdenDeCobro.java` ni `DevengarComisionDeOrdenCobrada`: las órdenes ya emitidas con comisión se cobran y se asientan como se vieron.
+
+Mientras no se haga, `aportes` sigue cotizando y recibe cero: la orden sale por la cuota.
+
+**CI en rojo por esto:** `CU21ContraTarifasRealTest` (en `aportes`, 3 casos) todavía espera la comisión de 12,50 y recibe 0,00, que es lo decidido. Se actualiza junto con el cambio de arriba, del otro lote; hasta entonces el PR no puede quedar en verde.
+
+## Evidencia
+La salida de la CI del PR #1238 es la que vale. En la Mac, antes de subir: `notificaciones:test` 247 y sus dirigidas 17, `tarifas` `test`/`webTest`/`integrationTest` 116/148/385 sin fallos (antes de los últimos ajustes de prueba), backoffice 1094 pruebas, verificadores tocados en verde. Ver `evidencia/`.
+
+## No cubierto
+- Nada contra Kafka, Docker ni un servidor desde la Mac. Sin prueba visual de las pantallas nuevas o cambiadas.
+- Lint y typecheck del backoffice: los corre la CI.
+- El aviso, con una lista grande de verdad: puede superar el intervalo máximo de consumo de Kafka.
+
+## Desvíos del plan
+- Se cambiaron dos pruebas fuera del lote que fijaban permisos: `conversaciones` (quién confirma reclamos) e `identidad` (`CargoDireccionRepositorioTest`: Dirección suma la aprobación de anulaciones).
+- La anulación pasó de «otra persona de Contabilidad» a Dirección (decisión posterior).
+- Se quitó `TARIFARIO_MODIFICADO` de la lista de avisos sin emisor y se actualizaron las cifras de tablas y restricciones en los planes.
+
+## Riesgos residuales
+- Ningún negocio nuevo se aprueba hasta que alguien pueda obtener `COMPLETO`.
+- En TEST sobra la variable `SOCIOS_KYB_NIVEL_KYC_MINIMO`.
+- Las bases ya sembradas conservan el texto viejo de procedencia de los impuestos (la siembra no pisa filas).
+- Un rol personalizado que ya tenga `RECLAMO_DE_ENTREGA_CONFIRMAR` lo conserva.
+
+## Decisiones y ambigüedades
+1. **Aviso de tarifa**: quien está en un grupo con tarifa congelada y además usa la billetera, ¿recibe el aviso? Recomendación: sí, si lo que sube se cobra fuera del grupo.
+2. **Correo del aviso**: la plantilla de correo sembrada pide datos que el evento no trae; hoy sale por la app y el push. Recomendación: sembrar una de correo con el mismo texto de la app.
+3. **IVA e IT (contador)**: el código los calcula «según el precio» (IVA contenido = 13/113) y no como 13 % del total (`segun_tipo_calculo` apagado); usa la fecha de la comisión, no la de la factura; rigen desde el día de la siembra, así que una comisión anterior se sigue rechazando. Recomendación: que el contador confirme las tres antes de usar plata real; no se cambió nada.
+4. **Grupos por moneda**: un porcentaje (como el recargo) no tiene moneda; ahí no se filtra y la pantalla lo dice. Recomendación: dejarlo así.
+5. **Reclamos**: hoy proponen los cargos de soporte. Recomendación: dejarlo así.

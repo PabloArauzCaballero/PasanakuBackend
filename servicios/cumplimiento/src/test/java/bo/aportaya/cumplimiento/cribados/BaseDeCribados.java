@@ -77,13 +77,13 @@ abstract class BaseDeCribados {
                 repositorio,
                 new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS, SIN_FUENTE),
                 Reloj.delSistema(),
-                0.9);
+                CriteriosSinteticos.CRIBADO);
         cribarSinListas = new CU143CribarContraparte(
                 datos,
                 repositorio,
                 new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS, SIN_FUENTE),
                 Reloj.delSistema(),
-                0.9);
+                CriteriosSinteticos.CRIBADO);
         bitacora = new BitacoraDeCribados();
         control = new ControlDePersonasRepositorio();
         controlEncendido(true);

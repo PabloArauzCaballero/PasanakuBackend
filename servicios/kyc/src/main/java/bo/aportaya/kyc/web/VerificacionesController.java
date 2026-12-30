@@ -52,8 +52,10 @@ public class VerificacionesController implements IdentidadApi {
     @Override
     @Permiso("VERIFICACION_RESOLVER")
     public ResponseEntity<List<ExpedienteEnRevision>> listarVerificaciones(String estado) {
-        List<ExpedienteEnRevision> cola = revision.cola(estado, ip(), sesion.actual()).stream()
-                .map(this::aSalida)
+        var expedientes = revision.cola(estado, ip(), sesion.actual());
+        var niveles = revision.niveles(expedientes, sesion.actual());
+        List<ExpedienteEnRevision> cola = expedientes.stream()
+                .map(e -> aSalida(e, niveles.get(e.verificacionId())))
                 .toList();
         return ResponseEntity.ok(cola);
     }
@@ -108,7 +110,9 @@ public class VerificacionesController implements IdentidadApi {
             throw new AccessDeniedException("falta " + VER_DOCUMENTO);
         }
         revision.resolver(verificacionId, cuerpo.getDecision().getValue(), cuerpo.getMotivo(), sesion.actual());
-        return ResponseEntity.ok(aSalida(revision.expediente(verificacionId, ip(), sesion.actual())));
+        var decidido = revision.expediente(verificacionId, ip(), sesion.actual());
+        return ResponseEntity.ok(aSalida(
+                decidido, revision.niveles(List.of(decidido), sesion.actual()).get(verificacionId)));
     }
 
     /** Como la cara: el contrato declara la lista, pero la interfaz generada la entrega como texto. */
@@ -120,11 +124,12 @@ public class VerificacionesController implements IdentidadApi {
         }
     }
 
-    private ExpedienteEnRevision aSalida(ExpedienteDeIdentidad e) {
+    private ExpedienteEnRevision aSalida(ExpedienteDeIdentidad e, String nivel) {
         boolean completo = sesion.permisos().contains(VER_DOCUMENTO);
         var salida = new ExpedienteEnRevision()
                 .verificacionId(e.verificacionId())
                 .usuarioId(e.usuarioId())
+                .nivelSolicitado(nivel == null ? null : ExpedienteEnRevision.NivelSolicitadoEnum.fromValue(nivel))
                 .nombreCompleto(completo ? e.nombreCompleto() : TitularOfuscado.nombre(e.nombreCompleto()))
                 .telefono(completo ? e.telefono() : TitularOfuscado.telefono(e.telefono()))
                 .correo(completo ? e.correo() : TitularOfuscado.correo(e.correo()))
