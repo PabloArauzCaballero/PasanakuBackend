@@ -272,6 +272,16 @@ ejecutado, siempre con su autorizador, como exige `R-SEG-04`.
 de la compra retenida: con eso «por liberar» del portal del socio sale de las retenciones vigentes y
 no de una suma sobre las compras (regla 91.1.5).
 
+### `LiberacionDeDevolucion` / `liberacion_de_devolucion`
+
+**Qué es.** El permiso de una sola vez para que salga una devolución concreta de un negocio frenado.
+
+**Para qué sirve (negocio).** Que se pueda devolver una compra sin levantar el freno del negocio. Lo pide una persona de Cumplimiento y lo aprueba otra (CU-14, condición 84).
+
+**Por qué debe existir.** Sin esta fila, la única forma de devolver sería liberar al negocio entero. No mueve saldo: la devolución sigue siendo el [[reverso_transaccion]].
+
+**A nivel de sistema.** `R-BIL-64`: dos personas, una por solicitud de reverso, y una vez usada no se toca. Nace apagada: con `SOCIOS_DEVOLUCION_UNICA_HABILITADA` en falso no se pide ni se honra.
+
 ### `ActoDeRestitucion` / `acto_de_restitucion`
 
 **Qué es.** Cada paso para cerrar un reverso que no se pudo hacer porque la plata ya se había gastado: lo recuperado, un acuerdo en pagos, cada pago, la pérdida que asume la empresa o la corrección de uno de esos.

@@ -339,6 +339,24 @@ Dada una cuota ya reembolsada, entera o en parte
 Cuando se pide o se autoriza su reverso
 Entonces se rechaza con AP-CU14-01 y no vuelve más de lo que se movió
 
+# Condición 84 y R-BIL-64 · una sola devolución de un negocio frenado (apagado hasta que Cumplimiento confirme)
+Dado un reverso que sacaría plata de un negocio frenado
+Cuando dos personas de Cumplimiento piden y aprueban el permiso y se autoriza el reverso
+Entonces sale esa devolución, una sola vez, y el negocio sigue frenado
+
+Dado el permiso de una sola devolución apagado
+Cuando se lo pide, o se autoriza un reverso con un permiso aprobado antes
+Entonces no se pide ni se honra y no se mueve nada
+
+Dado un reverso de un negocio frenado
+Cuando firma una persona sola, alguien con parte, sin poder saberlo, sin motivo o sin freno
+Entonces no hay permiso
+
+Dado un permiso pedido
+Cuando por fuera de la aplicación se lo aprueba quien lo pidió, se edita, se usa sin aprobar o se borra
+Entonces la base lo rechaza
+
+
 # Salvo el de un recargo que salió del fondo de garantía: ese se rechaza (AP-CU14-01)
 Dado un reembolso hecho por error
 Cuando se lo reversa

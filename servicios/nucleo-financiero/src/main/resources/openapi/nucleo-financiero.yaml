@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.5.0
+  version: 4.6.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -77,6 +77,10 @@ info:
     4.3.0 (2026-12-28) · ADITIVO, salvo un permiso (CU-14, CU-245). La operacion del libro dice si se puede pedir su reverso; las
     solicitudes de reverso dicen quien pidio y quien resolvio; restituciones: lista, ficha, pedido, autorizacion y rechazo.
     `solicitarReverso` exige REVERSO_SOLICITAR: quien solo autoriza ya no pide.
+
+    4.6.0 (2026-12-30) · CU-14 y condicion 84. `autorizarReverso` que sacaria plata de un negocio frenado responde 422
+    AP-CU14-15 (espera) y 503 AP-CU14-18 si no se pudo saber. Rutas nuevas `pedirPermisoDeDevolucion` y
+    `aprobarPermisoDeDevolucion` (CUMPLIMIENTO_CASOS_DECIDIR): el permiso de una sola vez, con dos personas, apagado.
 
     4.2.0 (2026-12-28) · CU-14, decision 9 del dueno: `autorizarReverso` de una cuota por QR puede rechazar con AP-CU14-14
     (CUOTA_SIN_DEVOLUCION_POSIBLE). Sigue apagado (`REVERSO_DE_CUOTA_CON_QR_HABILITADO=false`).
@@ -1795,6 +1799,65 @@ paths:
           # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
           # AP-CU14-13 CUOTA_CON_QR_SIN_REVERSA (apagada mientras REVERSO_DE_CUOTA_CON_QR_HABILITADO sea false)
           # AP-CU14-14 CUOTA_SIN_DEVOLUCION_POSIBLE (la persona no tiene billetera activa, o la cuota no esta en el mayor)
+          # AP-CU14-15 DEVOLUCION_EN_ESPERA (sale plata de un negocio en revision; no se dice el motivo)
+        '503':
+          description: AP-CU14-18, no se pudo saber si el negocio puede devolver. No se movio nada
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/reversos/{solicitudId}/permiso-de-devolucion:
+    post:
+      operationId: pedirPermisoDeDevolucion     # CU-14 / condicion 84, primera firma
+      summary: Pedir el permiso de una sola devolucion de un negocio frenado
+      description: >-
+        No mueve plata ni libera al negocio. Lo aprueba otra persona; la devolucion la sigue autorizando `autorizarReverso`.
+        Apagado hasta que Cumplimiento confirme la regla. Repetir el pedido la misma persona devuelve lo mismo. Exige
+        CUMPLIMIENTO_CASOS_DECIDIR y no tener parte en el negocio.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPermisoDeDevolucion' }
+      responses:
+        '201':
+          description: Pedido, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeDevolucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU14-16 PERMISO_NO_POSIBLE (apagado, sin motivo, no esta esperando o no lo necesita) · AP-CU14-17 MISMA_PERSONA
+        '503':
+          description: AP-CU11-26, no se pudo comprobar quien puede firmar
+        '403':
+          description: Sin CUMPLIMIENTO_CASOS_DECIDIR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/reversos/{solicitudId}/permiso-de-devolucion/aprobacion:
+    post:
+      operationId: aprobarPermisoDeDevolucion   # CU-14 / condicion 84, segunda firma
+      summary: Aprobar el permiso pedido por otra persona
+      description: >-
+        La segunda firma. Ninguna de las dos es, ni fue en doce meses, parte del negocio. Repetirla la misma persona devuelve lo
+        mismo. Exige CUMPLIMIENTO_CASOS_DECIDIR.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Aprobado; la devolucion se puede autorizar una vez
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeDevolucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU14-16 PERMISO_NO_POSIBLE · AP-CU14-17 MISMA_PERSONA
+        '503':
+          description: AP-CU11-26, no se pudo comprobar quien puede firmar
+        '403':
+          description: Sin CUMPLIMIENTO_CASOS_DECIDIR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -4548,6 +4611,20 @@ components:
         estado:          { type: string, maxLength: 20 }
         saldoDisponible: { $ref: '#/components/schemas/Dinero' }
         saldoRetenido:   { $ref: '#/components/schemas/Dinero' }
+    EntradaPermisoDeDevolucion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    PermisoDeDevolucion:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, socioId, estado]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        estado: { type: string, enum: [PEDIDO, APROBADO, USADO] }
     EntradaDebitoInversion:
       type: object
       additionalProperties: false

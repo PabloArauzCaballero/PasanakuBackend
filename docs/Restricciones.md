@@ -533,6 +533,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-60 | Una clave de idempotencia cerrada no admite ninguna operación después, y no se cierra la de una operación que ya existe | «No se hizo» tiene que seguir siendo cierto cuando llega el pedido demorado: si no, la persona pide otro y salen dos | [[CU-11 Retirar saldo]] |
 | R-BIL-61 | Una clave cerrada no admite después ningún pago de esa cuota, y no se cierra la de un pago que ya existe | Lo mismo que R-BIL-60, para la cuota: si no, la persona paga dos veces | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
+| R-BIL-64 | De un negocio frenado sale una devolución solo con un permiso de una sola vez, pedido por una persona y aprobado por otra | Plata de terceros · condición 84 | [[CU-14 Reversar una transacción]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 
 ```sql
@@ -6437,6 +6438,41 @@ DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_cuota_de_un_reverso(UUID);
 CREATE TRIGGER tg_reverso_queda
   BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
+
+-- R-BIL-64 · el permiso de una sola devolución de un negocio frenado: dos personas, lo pedido no se edita, se usa una
+-- vez y no se borra. La unicidad por solicitud la pone el indice de la tabla.
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion
+  ADD CONSTRAINT ck_liberacion_devolucion_dos_personas CHECK (aprobada_por IS NULL OR aprobada_por <> pedida_por),
+  ADD CONSTRAINT ck_liberacion_devolucion_aprobada CHECK (
+      (aprobada_por IS NULL) = (aprobada_en IS NULL) AND (usada_en IS NULL OR aprobada_por IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-64: un permiso de devolucion no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.aprobada_por IS NOT NULL OR NEW.usada_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-BIL-64: un permiso nace pedido: lo aprueba otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.usada_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-BIL-64: un permiso usado no cambia';
+  END IF;
+  IF ROW(NEW.solicitud_reverso_id, NEW.socio_comercial_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+       IS DISTINCT FROM ROW(OLD.solicitud_reverso_id, OLD.socio_comercial_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en)
+     OR (OLD.aprobada_por IS NOT NULL
+         AND ROW(NEW.aprobada_por, NEW.aprobada_en) IS DISTINCT FROM ROW(OLD.aprobada_por, OLD.aprobada_en)) THEN
+    RAISE EXCEPTION 'R-BIL-64: lo pedido y lo aprobado no se editan';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+CREATE TRIGGER tg_liberacion_de_devolucion BEFORE INSERT OR UPDATE OR DELETE ON liberacion_de_devolucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion();
 
 -- R-BIL-62 y R-BIL-63 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
 --

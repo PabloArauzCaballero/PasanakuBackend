@@ -6547,6 +6547,44 @@ CREATE TRIGGER tg_reverso_queda
   BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
 
+-- R-BIL-64 · el permiso de una sola devolución de un negocio frenado: dos personas, lo pedido no se edita, se usa una
+-- vez y no se borra. La unicidad por solicitud la pone el indice de la tabla.
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion
+  ADD CONSTRAINT ck_liberacion_devolucion_dos_personas CHECK (aprobada_por IS NULL OR aprobada_por <> pedida_por),
+  ADD CONSTRAINT ck_liberacion_devolucion_aprobada CHECK (
+      (aprobada_por IS NULL) = (aprobada_en IS NULL) AND (usada_en IS NULL OR aprobada_por IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-64: un permiso de devolucion no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.aprobada_por IS NOT NULL OR NEW.usada_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-BIL-64: un permiso nace pedido: lo aprueba otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.usada_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-BIL-64: un permiso usado no cambia';
+  END IF;
+  IF ROW(NEW.solicitud_reverso_id, NEW.socio_comercial_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+       IS DISTINCT FROM ROW(OLD.solicitud_reverso_id, OLD.socio_comercial_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en)
+     OR (OLD.aprobada_por IS NOT NULL
+         AND ROW(NEW.aprobada_por, NEW.aprobada_en) IS DISTINCT FROM ROW(OLD.aprobada_por, OLD.aprobada_en)) THEN
+    RAISE EXCEPTION 'R-BIL-64: lo pedido y lo aprobado no se editan';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+CREATE TRIGGER tg_liberacion_de_devolucion BEFORE INSERT OR UPDATE OR DELETE ON liberacion_de_devolucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion();
+
 -- R-BIL-62 y R-BIL-63 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
 --
 -- Lo que falta sale de los actos AUTORIZADOS y de nada más: lo recuperado y lo asumido lo bajan, una corrección de eso lo vuelve a subir.
