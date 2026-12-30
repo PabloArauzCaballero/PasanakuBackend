@@ -51,6 +51,21 @@ normas: [SIN — facturación en línea (CUF, CUFD, código de control, eventos 
 - Toda comisión cobrada tiene documento fiscal o un evento de contingencia abierto
   que lo justifica y un plazo corriendo.
 
+## Anular una factura (entre dos personas, apagado)
+
+Decisión del dueño, 2026-12-30: una persona de Contabilidad pide anular una factura `VALIDADA` y **otra** aprueba o rechaza
+(`R-TAR-33`). Hay un solo pedido vivo por factura. **Aprobar no pasa la factura a `ANULADA`** ni habla con el servicio de
+impuestos: cómo se registra la anulación ante el SIN no está definido. Nace apagado.
+
+| Error | Cuándo |
+| --- | --- |
+| `AP-CU32-07` | La anulación está apagada |
+| `AP-CU32-08` | No hay una factura validada con ese número |
+| `AP-CU32-09` | La factura ya tiene un pedido |
+| `AP-CU32-10` | La resuelve quien la pidió |
+| `AP-CU32-11` | El pedido no existe o ya lo resolvió otra persona |
+| `AP-CU32-12` | La clave es de otro pedido |
+
 ## Contrato · `openapi/tarifas.yaml`
 
 ```ts
@@ -109,7 +124,7 @@ export const ErroresCU32 = {
 
 ## Restricciones aplicables
 
-`R-TAR-09` · `R-TAR-10` · `R-TAR-13` · `R-TAR-32` · `R-AUD-08`
+`R-TAR-09` · `R-TAR-10` · `R-TAR-13` · `R-TAR-33` · `R-TAR-32` · `R-AUD-08`
 
 ## Evidencia que deja
 
@@ -139,6 +154,14 @@ Entonces la base la rechaza por unicidad
 Dado un devengo devuelto
 Cuando se devolvió por completo o solo en parte
 Entonces se lee DEVUELTO y no se factura, o sigue COBRADO
+
+Dada una factura validada
+Cuando una persona pide anularla y otra lo aprueba
+Entonces el pedido queda APROBADA con las dos firmas y la factura sigue VALIDADA
+
+Dada la anulación apagada
+Cuando alguien pide anular
+Entonces se rechaza con AP-CU32-07 y no queda nada
 ```
 
 ## Ver también

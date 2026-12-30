@@ -2471,6 +2471,46 @@ CREATE TRIGGER tg_factura_inmutable
   BEFORE UPDATE ON factura_electronica
   FOR EACH ROW EXECUTE FUNCTION fn_tar_factura_inmutable();
 
+-- R-TAR-33 · anular una factura: la pide una persona y la resuelve otra, un pedido vivo por factura validada
+ALTER TABLE pedido_anulacion_factura DROP CONSTRAINT IF EXISTS ck_pedido_anulacion_dos_personas;
+ALTER TABLE pedido_anulacion_factura
+  ADD CONSTRAINT ck_pedido_anulacion_dos_personas CHECK (resuelta_por IS NULL OR resuelta_por <> pedida_por);
+ALTER TABLE pedido_anulacion_factura DROP CONSTRAINT IF EXISTS ck_pedido_anulacion_resuelto;
+ALTER TABLE pedido_anulacion_factura
+  ADD CONSTRAINT ck_pedido_anulacion_resuelto CHECK (
+      (estado = 'PEDIDA') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL)
+      AND (estado = 'RECHAZADA') = (motivo_rechazo IS NOT NULL)
+      AND char_length(btrim(motivo)) BETWEEN 10 AND 200
+      AND char_length(btrim(COALESCE(motivo_rechazo, '0123456789'))) BETWEEN 10 AND 500
+  );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pedido_anulacion_vivo ON pedido_anulacion_factura (factura_id)
+  WHERE estado IN ('PEDIDA', 'APROBADA');
+
+CREATE OR REPLACE FUNCTION fn_tar_pedido_anulacion_fijo() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-TAR-33: un pedido de anulación no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PEDIDA' OR NOT EXISTS (
+         SELECT 1 FROM tarifas.factura_electronica f WHERE f.id = NEW.factura_id AND f.estado_fiscal = 'VALIDADA') THEN
+      RAISE EXCEPTION 'R-TAR-33: el pedido nace PEDIDA y sobre una factura validada';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.estado <> 'PEDIDA' OR NEW.estado NOT IN ('APROBADA', 'RECHAZADA')
+     OR (NEW.id, NEW.factura_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en, NEW.clave_idempotencia)
+        IS DISTINCT FROM (OLD.id, OLD.factura_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-TAR-33: el pedido de anulación % no cambia salvo al resolverlo', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pedido_anulacion_fijo ON pedido_anulacion_factura;
+CREATE TRIGGER tg_pedido_anulacion_fijo
+  BEFORE INSERT OR UPDATE OR DELETE ON pedido_anulacion_factura
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_pedido_anulacion_fijo();
+
 -- R-TAR-11 · no devolver más de lo cobrado
 -- R1-01 (REV-1): bajo READ COMMITTED dos devoluciones simultáneas no ven la fila sin confirmar de la otra y las
 -- dos pasan el tope (8 pedidos de Bs 18 sobre Bs 18 dejaban Bs 144). Se serializa por devengo con un candado

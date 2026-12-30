@@ -1334,6 +1334,9 @@ ALTER TABLE tarifas.nota_credito_debito ALTER COLUMN devolucion_comision_id DROP
 ALTER TABLE tarifas.nota_credito_debito ALTER COLUMN monto_iva DROP NOT NULL;
 ALTER TABLE tarifas.parametro_congelado_grupo ALTER COLUMN nivel_codigo DROP NOT NULL;
 ALTER TABLE tarifas.parametro_financiero ALTER COLUMN unidad DROP NOT NULL;
+ALTER TABLE tarifas.pedido_anulacion_factura ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE tarifas.pedido_anulacion_factura ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE tarifas.pedido_anulacion_factura ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE tarifas.propuesta_tarifario ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE tarifas.propuesta_tarifario ALTER COLUMN motivo_devolucion DROP NOT NULL;
 ALTER TABLE tarifas.propuesta_tarifario ALTER COLUMN resuelta_en DROP NOT NULL;

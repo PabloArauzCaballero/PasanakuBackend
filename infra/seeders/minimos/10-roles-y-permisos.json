@@ -1746,6 +1746,24 @@
           "exige_motivo": true
         },
         {
+          "codigo": "FACTURA_ANULACION_PEDIR",
+          "descripcion": "Pedir que se anule una factura (CU-32)",
+          "recurso": "factura",
+          "accion": "PEDIR_ANULACION",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "FACTURA_ANULACION_APROBAR",
+          "descripcion": "Aprobar o rechazar la anulación de una factura que pidió otra persona (CU-32)",
+          "recurso": "factura",
+          "accion": "APROBAR_ANULACION",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "LIQUIDACION_COMISIONES_CERRAR",
           "descripcion": "Cerrar la liquidación de comisiones de un período",
           "recurso": "liquidacion_comision",
@@ -5736,6 +5754,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "FACTURA_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FACTURA_ANULACION_PEDIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FACTURA_ANULACION_APROBAR"
           }
         },
         {

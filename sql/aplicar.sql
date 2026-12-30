@@ -344,6 +344,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/11_tarifas_comisiones/lote_envio_sin.sql
 \ir 10_tablas/11_tarifas_comisiones/evento_significativo_sin.sql
 \ir 10_tablas/11_tarifas_comisiones/factura_electronica.sql
+\ir 10_tablas/11_tarifas_comisiones/pedido_anulacion_factura.sql
 \ir 10_tablas/11_tarifas_comisiones/nota_credito_debito.sql
 \ir 10_tablas/11_tarifas_comisiones/liquidacion_ingresos.sql
 \ir 10_tablas/11_tarifas_comisiones/costo_proveedor_operacion.sql

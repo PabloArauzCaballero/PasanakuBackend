@@ -1,0 +1,59 @@
+<div class="pantalla">
+  <ap-cabecera-de-pagina [titulo]="t.titulo" [descripcion]="t.proposito" />
+  <div aria-live="polite">@if (aviso()) { <ap-alerta tono="ok">{{ aviso() }}</ap-alerta> }</div>
+  @if (errorAlEnviar()) { <ap-alerta tono="error" role="alert">{{ errorAlEnviar() }}</ap-alerta> }
+
+  @if (error(); as e) {
+    <ap-estado-de-error [mensaje]="e.mensaje" [trazaId]="e.trazaId" (reintentar)="recargar()" />
+  } @else if (datos(); as d) {
+    <ap-alerta tono="aviso">{{ d.habilitada ? t.noAnula : t.apagada }}</ap-alerta>
+
+    @if (d.habilitada && puedePedir()) {
+      <section class="tarjeta" aria-labelledby="pedir-titulo">
+        <ap-cabecera-de-seccion idTitulo="pedir-titulo" [titulo]="t.formulario" />
+        <form novalidate (submit)="$event.preventDefault(); pedir()">
+          <div class="campos">
+            <ap-campo modoDeEntrada="numeric" [etiqueta]="t.campos.numeroFactura" [valor]="formulario().numeroFactura" (valorChange)="editar('numeroFactura', $event)" [error]="errores().numeroFactura" [deshabilitado]="enviando()" />
+            <ap-campo modoDeEntrada="numeric" [etiqueta]="t.campos.sucursal" [valor]="formulario().sucursal" (valorChange)="editar('sucursal', $event)" [error]="errores().sucursal" [deshabilitado]="enviando()" />
+            <ap-campo modoDeEntrada="numeric" [etiqueta]="t.campos.puntoVenta" [valor]="formulario().puntoVenta" (valorChange)="editar('puntoVenta', $event)" [error]="errores().puntoVenta" [deshabilitado]="enviando()" />
+          </div>
+          <ap-area-de-texto [etiqueta]="t.campos.motivo" [ayuda]="t.ayudaMotivo" [maximo]="200" [error]="errores().motivo" [deshabilitado]="enviando()" [valor]="formulario().motivo" (valorChange)="editar('motivo', $event)" />
+          <div class="acciones"><ap-boton variante="primario" tipo="submit" [deshabilitado]="enviando()">{{ enviando() ? t.enviando : t.enviar }}</ap-boton></div>
+        </form>
+      </section>
+    }
+
+    <section class="tarjeta" aria-labelledby="pedidos-titulo">
+      <ap-cabecera-de-seccion idTitulo="pedidos-titulo" [titulo]="t.lista" />
+      <ul class="lista">
+        @for (p of d.pedidos; track p.id) {
+          <li>
+            <div class="que">
+              <p class="fuerte">{{ t.factura(p.numeroFactura, p.sucursal, p.puntoVenta) }}</p>
+              <p class="detalle"><ap-monto [monto]="p.monto.monto" [moneda]="p.monto.moneda" /> · <ap-fecha [iso]="p.emitidaEn" [conHora]="false" /></p>
+              <p class="motivo">«{{ p.motivo }}»</p>
+              <p class="detalle">{{ p.laPediVos ? t.laPediste : t.pidioOtra }} <ap-fecha [iso]="p.pedidaEn" /></p>
+              @if (p.motivoRechazo) { <p class="motivo">«{{ p.motivoRechazo }}»</p> }
+            </div>
+            <div class="estado">
+              <ap-chip-estado [tono]="TONOS[p.estado]">{{ t.estados[p.estado] }}</ap-chip-estado>
+              @if (d.habilitada && puedeResolver() && p.estado === 'PEDIDA' && !p.laPediVos) {
+                <div class="acciones">
+                  <ap-boton variante="primario" tamano="sm" [deshabilitado]="enviando()" (pulsado)="elegir(p, 'aprobar')">{{ t.aprobar }}</ap-boton>
+                  <ap-boton tamano="sm" [deshabilitado]="enviando()" (pulsado)="elegir(p, 'rechazar')">{{ t.rechazar }}</ap-boton>
+                </div>
+              }
+            </div>
+          </li>
+        } @empty { <li><ap-estado-vacio [titulo]="t.vacio" [explicacion]="t.vacioAyuda" /></li> }
+      </ul>
+    </section>
+  } @else { <ap-esqueleto [lineas]="6" [etiqueta]="t.cargando" /> }
+</div>
+
+@if (elegido(); as p) {
+  <ap-dialogo-de-confirmacion [titulo]="t.aprobarTitulo" [descripcion]="t.factura(p.numeroFactura, p.sucursal, p.puntoVenta) + '. ' + t.noAnula" [textoDeConfirmar]="t.aprobar" [cargando]="enviando()" [(abierto)]="aprobando" (confirmar)="aprobar(p)" />
+  <ap-dialogo [titulo]="t.rechazoTitulo" [textoDeConfirmar]="t.rechazar" [destructivo]="true" [cargando]="enviando()" [confirmarDeshabilitado]="enviando()" [(abierto)]="rechazando" (confirmar)="rechazar(p)">
+    <ap-area-de-texto [etiqueta]="t.motivoDeRechazo" [maximo]="500" [error]="errorDeMotivo()" [deshabilitado]="enviando()" [(valor)]="motivo" />
+  </ap-dialogo>
+}

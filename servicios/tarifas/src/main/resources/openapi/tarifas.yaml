@@ -88,11 +88,15 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 8.2.0
+  version: 8.3.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    8.3.0 (2026-12-30) · ANULACION DE FACTURAS, APAGADA (decision del dueno). ADITIVO: `consultarAnulacionesDeFactura`,
+    `pedirAnulacionDeFactura`, `aprobarAnulacionDeFactura` y `rechazarAnulacionDeFactura`. La pide una persona de Contabilidad
+    y la resuelve otra. Aprobar NO cambia la factura: el registro ante el SIN no esta definido.
 
     8.2.0 (2026-12-30) · SIN COMISION SOBRE LA CUOTA (decision del dueno: se retira la comision del cobro por QR). La forma no
     cambia. `cotizarComision` y `consultarCostoDeOperacion` sobre `APORTE_ACREDITADO` responden comision, impuesto y total en
@@ -383,6 +387,114 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaFactura' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /facturas/anulaciones:
+    get:
+      operationId: consultarAnulacionesDeFactura    # CU-32
+      summary: Los pedidos de anulacion y si la funcion esta habilitada
+      responses:
+        '200':
+          description: Los ultimos 50 pedidos, primero los que esperan una firma
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PedidosAnulacion' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: pedirAnulacionDeFactura    # CU-32, primer acto
+      summary: Pedir que se anule una factura validada
+      description: >-
+        Queda PEDIDA hasta que OTRA persona la resuelve. La factura no cambia. Repetir la misma clave con el mismo contenido
+        devuelve el mismo pedido. 422: AP-CU32-07 apagada, AP-CU32-08 no hay factura validada con ese numero, AP-CU32-09 ya hay
+        un pedido, AP-CU32-12 la clave es de otro pedido.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoAnulacion' }
+      responses:
+        '201':
+          description: Pedida (o la misma, si es un reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PedidoAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /facturas/anulaciones/{pedidoId}/aprobacion:
+    post:
+      operationId: aprobarAnulacionDeFactura    # CU-32, segundo acto
+      summary: Aprobar un pedido (otra persona, con su propio token)
+      description: >-
+        NO pasa la factura a ANULADA ni habla con el SIN. 422: AP-CU32-07 apagada, AP-CU32-10 la pidio quien aprueba,
+        AP-CU32-11 no existe o ya la resolvio otra persona.
+      parameters:
+        - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Aprobada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PedidoAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /facturas/anulaciones/{pedidoId}/rechazo:
+    post:
+      operationId: rechazarAnulacionDeFactura    # CU-32, segundo acto
+      summary: Rechazar un pedido, con motivo (otra persona)
+      description: "422: AP-CU32-07, AP-CU32-10 o AP-CU32-11, como al aprobar."
+      parameters:
+        - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoAnulacion' }
+      responses:
+        '200':
+          description: Rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PedidoAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /comisiones/{devengoId}/devoluciones:
     post:
       operationId: solicitarDevolucionDeComision   # CU-33, primer acto (cuatro ojos)
@@ -1653,6 +1765,46 @@ components:
         motivoRechazo:
           type: [string, 'null']
           description: Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0).
+    PedidosAnulacion:
+      type: object
+      required: [habilitada, pedidos]
+      properties:
+        habilitada: { type: boolean }
+        pedidos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/PedidoAnulacion' }
+    PedidoAnulacion:
+      type: object
+      required: [id, numeroFactura, sucursal, puntoVenta, emitidaEn, monto, motivo, estado, pedidaEn, laPediVos]
+      properties:
+        id: { type: string, format: uuid }
+        numeroFactura: { type: integer, format: int64 }
+        sucursal: { type: integer }
+        puntoVenta: { type: integer }
+        emitidaEn: { type: string, format: date-time }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        motivo: { type: string }
+        estado: { type: string, enum: [PEDIDA, APROBADA, RECHAZADA] }
+        pedidaEn: { type: string, format: date-time }
+        laPediVos: { type: boolean }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        motivoRechazo: { type: [string, 'null'] }
+    EntradaPedidoAnulacion:
+      type: object
+      additionalProperties: false
+      required: [numeroFactura, sucursal, puntoVenta, motivo]
+      properties:
+        numeroFactura: { type: integer, format: int64, minimum: 1 }
+        sucursal: { type: integer, minimum: 0, maximum: 32767 }
+        puntoVenta: { type: integer, minimum: 0, maximum: 32767 }
+        motivo: { type: string, minLength: 10, maxLength: 200, pattern: '^\s*\S.{8,}\S\s*$' }
+    EntradaRechazoAnulacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^\s*\S.{8,}\S\s*$' }
     CotizacionesDelDolar:
       type: object
       additionalProperties: false

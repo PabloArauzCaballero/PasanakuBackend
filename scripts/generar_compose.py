@@ -226,6 +226,10 @@ DE_DESARROLLO = {
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
+    # notificaciones · el aviso de un precio nuevo (CU-34). Apagado: falta el contrato de a quienes les va a regir.
+    "NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO": "false",
+    # tarifas · pedir y aprobar la anulacion de una factura (CU-32). Apagado: falta definir el registro ante el SIN.
+    "TARIFAS_ANULACION_DE_FACTURAS_HABILITADA": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
     # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
@@ -748,6 +752,10 @@ DE_ENTORNO = {
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",
+    # notificaciones · el aviso de un precio nuevo (CU-34). Apagado: falta el contrato de a quienes les va a regir.
+    "NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO": "${NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO:-false}",
+    # tarifas · pedir y aprobar la anulacion de una factura (CU-32). Apagado: falta definir el registro ante el SIN.
+    "TARIFAS_ANULACION_DE_FACTURAS_HABILITADA": "${TARIFAS_ANULACION_DE_FACTURAS_HABILITADA:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): ENCENDIDO por omision desde el 2026-12-25. Apagado, la compra en
     # la tienda y el retiro del negocio mueven plata sin asiento, y nadie lo cargaba en TEST. Produccion no queda abierta:
     # sin CUENTAS_LOGICAS_APTO_PRODUCCION=true el servicio no arranca (GuardiaDeCuentasLogicas). Apagarlo con el consumo de
