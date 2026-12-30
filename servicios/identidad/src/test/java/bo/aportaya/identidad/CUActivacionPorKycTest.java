@@ -231,4 +231,23 @@ class CUActivacionPorKycTest {
             Thread.onSpinWait();
         }
     }
+
+    @Test
+    @DisplayName("nivel: sobre una cuenta activa sube y nunca baja; bloqueada no se toca; repetido no repite")
+    void cuentaActivaSoloSube() {
+        UUID usuario = cuenta("ACTIVO");
+        siembra.execute("UPDATE identidad.usuario SET nivel_kyc = 'BASICO' WHERE id = ?", usuario);
+        var sube = evento(UUID.randomUUID(), usuario, "APROBADA", "COMPLETO");
+
+        assertThat(aplicar(sube)).isEqualTo(Resultado.NIVEL_SUBIDO);
+        assertThat(aplicar(sube)).isEqualTo(Resultado.DUPLICADO);
+        assertThat(aplicar(evento(UUID.randomUUID(), usuario, "APROBADA", "BASICO")))
+                .isEqualTo(Resultado.SIN_CAMBIO);
+        assertThat(estadoDe(usuario)).isEqualTo("ACTIVO/COMPLETO");
+
+        UUID bloqueada = cuenta("SUSPENDIDO");
+        assertThat(aplicar(evento(UUID.randomUUID(), bloqueada, "APROBADA", "COMPLETO")))
+                .isEqualTo(Resultado.SIN_CAMBIO);
+        assertThat(estadoDe(bloqueada)).isEqualTo("SUSPENDIDO/NINGUNO");
+    }
 }

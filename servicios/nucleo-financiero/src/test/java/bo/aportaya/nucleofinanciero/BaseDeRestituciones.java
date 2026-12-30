@@ -110,7 +110,7 @@ abstract class BaseDeRestituciones extends BaseDelLibro {
                 post("/contabilidad/restituciones/{reversoId}/actos", reverso),
                 clave,
                 cuerpo,
-                "TESORERIA_OPERAR");
+                cuerpo.contains("\"ASUMIDA\"") ? "RESTITUCION_AUTORIZAR" : "TESORERIA_OPERAR");
     }
 
     Http autorizarActo(UUID quien, String acto) {
@@ -119,7 +119,14 @@ abstract class BaseDeRestituciones extends BaseDelLibro {
                 post("/contabilidad/restituciones/actos/{actoId}/autorizacion", acto),
                 null,
                 "",
-                "TESORERIA_OPERAR");
+                contar(
+                                        """
+                                        SELECT count(*)::int FROM nucleo_financiero.acto_de_restitucion
+                                         WHERE id = ?::uuid AND tipo = 'ASUMIDA'""",
+                                        acto)
+                                > 0
+                        ? "RESTITUCION_ASUMIR"
+                        : "RESTITUCION_AUTORIZAR");
     }
 
     Http rechazarActo(UUID quien, String acto, String motivo) {
@@ -128,7 +135,7 @@ abstract class BaseDeRestituciones extends BaseDelLibro {
                 post("/contabilidad/restituciones/actos/{actoId}/rechazo", acto),
                 null,
                 "{\"motivo\":\"" + motivo + "\"}",
-                "TESORERIA_OPERAR");
+                quien.equals(pide) ? "TESORERIA_OPERAR" : "RESTITUCION_AUTORIZAR");
     }
 
     String pedido(String cuerpo) {

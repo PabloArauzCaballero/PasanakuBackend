@@ -191,7 +191,7 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
         UUID primero = UUID.fromString(
                 uno("SELECT representante_legal_id::text FROM publicidad.socio_comercial WHERE id = ?", socio));
         UUID segundo = usuario();
-        identidad.niveles.put(segundo, "INTERMEDIO");
+        identidad.niveles.put(segundo, "COMPLETO");
         designar(socio, segundo, sesionDe(operador));
         designar(socio, segundo, sesionDe(operador));
 

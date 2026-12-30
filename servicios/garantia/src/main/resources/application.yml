@@ -74,6 +74,10 @@ aportaya:
     # F1.L1.M07: donde garantia entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   garantia:
+    recargos-sobrantes:
+      # Al cerrar un grupo, los recargos por atraso que sobran en el fondo se reparten entre sus integrantes segun lo que
+      # aporto cada uno. APAGADO en todos los perfiles: mueve plata y hoy la devolucion del fondo la dispara una sola persona.
+      habilitado: ${REPARTO_DE_RECARGOS_HABILITADO:false}
     aportes:
       # Identidad de SERVICIO con que garantia pregunta el recaudo del periodo a aportes (F1.L1.M07, regla 98.6):
       # cuenta de servicio en identidad con el rol SERVICIO_GARANTIA; se renueva sola. Vacia = sin credencial:

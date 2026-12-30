@@ -25,7 +25,7 @@ SET LOCAL row_security = off;
 
 SELECT CASE t.estado WHEN 'VIGENTE' THEN 'FRENA' ELSE 'AVISO' END AS efecto, t.version, t.estado, cotizada.hecho AS falta
   FROM catalogo.tarifario t
- CROSS JOIN unnest(ARRAY['APORTE_ACREDITADO', 'COMPRA_A_ALIADO', 'RECARGA_ACREDITADA', 'RETIRO_EJECUTADO']) AS cotizada (hecho)
+ CROSS JOIN unnest(ARRAY['COMPRA_A_ALIADO', 'RECARGA_ACREDITADA', 'RETIRO_EJECUTADO']) AS cotizada (hecho)
  WHERE t.codigo = 'GENERAL' AND (t.vigente_hasta IS NULL OR t.vigente_hasta > now())
    AND (t.estado = 'EN_PREAVISO' OR (t.estado = 'VIGENTE' AND t.vigente_desde <= now()))
    AND NOT EXISTS (
@@ -58,7 +58,7 @@ SELECT CASE WHEN c.metodo_calculo = 'GRATUITO' AND COALESCE(r.monto_minimo, c.mo
  ORDER BY t.version, h.codigo, c.orden_aplicacion, c.codigo, r.orden, r.monto_base_desde, r.id;
 
 SELECT (SELECT count(*)
-          FROM unnest(ARRAY['APORTE_ACREDITADO', 'COMPRA_A_ALIADO', 'RECARGA_ACREDITADA', 'RETIRO_EJECUTADO']) AS cotizada (hecho)
+          FROM unnest(ARRAY['COMPRA_A_ALIADO', 'RECARGA_ACREDITADA', 'RETIRO_EJECUTADO']) AS cotizada (hecho)
          WHERE NOT EXISTS (
            SELECT 1
              FROM catalogo.tarifario t

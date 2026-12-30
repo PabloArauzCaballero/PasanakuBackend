@@ -44,13 +44,16 @@ public class CU245CerrarRestitucion {
     private final ReversoRepositorio reversos;
     private final AsientoDeRestitucion asiento;
     private final Reloj reloj;
+    private final EntregaDeLoRecuperado entrega;
 
     CU245CerrarRestitucion(
             Datos datos,
             RestitucionesRepositorio restituciones,
             ReversoRepositorio reversos,
             AsientoDeRestitucion asiento,
-            Reloj reloj) {
+            Reloj reloj,
+            EntregaDeLoRecuperado entrega) {
+        this.entrega = entrega;
         this.datos = datos;
         this.restituciones = restituciones;
         this.reversos = reversos;
@@ -122,14 +125,19 @@ public class CU245CerrarRestitucion {
             UUID asientoId =
                     switch (acto.tipo()) {
                         case ACUERDO -> null;
-                        case CORRECCION ->
-                            corregido(dsl, acto)
+                        case CORRECCION -> {
+                            entrega.exigirNoEntregado(dsl, acto.corrigeId().orElseThrow());
+                            yield corregido(dsl, acto)
                                     .asientoId()
                                     .map(a -> asiento.corregir(dsl, a, acto.motivo(), ctx))
                                     .orElse(null);
+                        }
                         default -> asiento.escribir(dsl, acto, ctx);
                     };
             resolver(dsl, acto, Estado.AUTORIZADO, ctx.usuarioId(), null, asientoId, ahora);
+            if (acto.tipo() == Tipo.PAGO || acto.tipo() == Tipo.RECUPERADA) {
+                entrega.entregar(dsl, acto, r.transaccionOriginalId(), ctx, ahora);
+            }
             return restituciones.acto(dsl, actoId).orElseThrow();
         });
     }

@@ -3,7 +3,7 @@ import type { Tono } from '@aportaya/ui/tono/tono'
 /** Restituciones (CU-245), en voz de contabilidad. */
 export const textosRestituciones = {
   titulo: 'Restituciones',
-  proposito: 'Los reversos que no se pudieron hacer porque la plata ya se había gastado: cuánto falta y qué se hizo para cerrarlos. Cada paso lo registra una persona y lo autoriza otra. Nunca se descuenta del saldo de nadie.',
+  proposito: 'Los reversos que no se pudieron hacer porque la plata ya se había gastado: cuánto falta y qué se hizo para cerrarlos. Cada paso lo registra Tesorería y lo autoriza Contabilidad. Nunca se descuenta del saldo de nadie.',
   denegado: 'Las restituciones las ve quien trabaja en Contabilidad, Finanzas, Tesorería o Auditoría.',
   cargando: 'Cargando las restituciones',
   error: 'No pudimos cargar las restituciones.',

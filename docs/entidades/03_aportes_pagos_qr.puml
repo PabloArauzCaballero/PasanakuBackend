@@ -863,6 +863,16 @@ entity "corrida_pago_automatico" as corridapa {
   fallidas : INTEGER
 }
 
+entity "acceso_para_recargo" as accesorec {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  acceso : VARCHAR(12) <<CK: COMPLETO | NINGUNO | RESTRINGIDO>>
+  desde : TIMESTAMPTZ
+  evento_id : UUID
+  registrada_en : TIMESTAMPTZ
+}
+
 entity "plan_regularizacion" as plan {
   * id : UUID <<PK>>
   --

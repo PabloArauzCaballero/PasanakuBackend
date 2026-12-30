@@ -25,6 +25,7 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   // CU-07: un permiso propio; el que revela datos de una persona no alcanza.
   { ruta: '/cumplimiento/derechos', texto: 'Derechos sobre datos', codigos: ['DERECHOS_DATOS_ATENDER'] },
   { ruta: '/cumplimiento/participantes', texto: 'Participantes', codigos: ['PARTICIPANTES_LEER'] },
+  { ruta: '/cumplimiento/participantes/sin-aviso', texto: 'Medidas sin aviso', codigos: ['PARTICIPANTES_LEER'] },
   { ruta: '/cumplimiento/uif/reportes', texto: 'Reportes UIF', codigos: ['CUMPLIMIENTO_REPORTAR', 'AUDITORIA_LEER'] },
   // CU-41 y CU-42: permiso propio; reportar y auditar no lo abren.
   { ruta: '/cumplimiento/uif/operaciones', texto: 'Formularios de operaciones', codigos: ['OPERACIONES_RELEVANTES_VER'] },

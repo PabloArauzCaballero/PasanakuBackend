@@ -65,4 +65,4 @@ Las 16 filas `H2.S2` y `H2.S3` no se empezaron. Las frena T11-2, `docs/trabajo/2
 «Esperar a Cumplimiento (F3.S3.M7). No se crean tablas ni código del fondo segregado hasta la opinión.» No se encontró una decisión escrita que la levante; el código del modelo A que ya existe es posterior. Lo destraba la opinión de Cumplimiento
 (L-01) o que el dueño levante T11-2.
 
-Decisión pendiente: qué cargos llevan `BITACORA_RESERVADA_LEER` (hoy, provisorio: los tres de Cumplimiento).
+Decidido por el dueño (2026-12-30): `BITACORA_RESERVADA_LEER` lo llevan los tres cargos de Cumplimiento; Cumplimiento lo confirma antes de usar plata real.

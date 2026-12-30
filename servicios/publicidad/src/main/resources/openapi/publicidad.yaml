@@ -142,10 +142,14 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.12.0
+  version: 5.13.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    5.13.0 (2026-12-30) · EL REPRESENTANTE NECESITA EL NIVEL MAS ALTO (decision del dueno). `designarRepresentanteLegal` responde
+    409 AP-CU143-04 salvo nivel COMPLETO. ADITIVO: `representanteLegal.verificacionPendiente` marca a quien ya representa con un
+    nivel menor; no pierde el acceso.
 
 
     5.12.0 (2026-12-29) · CU-114: `publicidad` recibe de `erp` la anulacion de una cuenta y de un cobro, y rechaza corregir
@@ -5587,6 +5591,11 @@ components:
             usuarioId: { type: string, format: uuid }
             nombre: { type: string, description: Nombre de pila e inicial del apellido (respuesta minima) }
             kycAprobado: { type: boolean }
+            verificacionPendiente:
+              type: boolean
+              description: >-
+                true si su nivel de identidad de hoy es menor al que se exige al designar (COMPLETO). No le quita el
+                acceso. Ausente cuando identidad no respondio.
         cribado:
           type: [object, 'null']
           additionalProperties: false

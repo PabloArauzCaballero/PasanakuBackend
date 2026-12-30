@@ -9,6 +9,7 @@ import 'pantalla_contrasena.dart';
 import 'pantalla_completar_kyc_de_sesion.dart';
 import 'pantalla_dispositivos.dart';
 import 'pantalla_perfil.dart';
+import 'pantalla_nivel_completo.dart';
 import 'pantalla_permiso_de_avisos.dart';
 import 'pantalla_registro.dart';
 import 'pantalla_segundo_factor.dart';
@@ -65,6 +66,11 @@ final List<RouteBase> rutasIdentidad = [
     path: '/identidad/perfil/verificacion',
     name: 'identidad.perfil.verificacion',
     builder: (context, state) => const PantallaCompletarKycDeSesion(),
+  ),
+  GoRoute(
+    path: '/identidad/perfil/nivel-completo',
+    name: 'identidad.perfil.nivel-completo',
+    builder: (context, state) => const PantallaNivelCompleto(),
   ),
   GoRoute(
     path: '/identidad/contrasena',

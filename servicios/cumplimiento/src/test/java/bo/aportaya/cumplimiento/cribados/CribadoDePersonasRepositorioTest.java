@@ -54,7 +54,7 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                 fuentes,
                 Reloj.delSistema(),
                 "clave-sintetica-de-treinta-y-dos-o-mas",
-                0.9,
+                CriteriosSinteticos.CRIBADO,
                 porTanda,
                 tandas);
     }
@@ -165,7 +165,7 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                 fuentes,
                 Reloj.delSistema(),
                 "clave-sintetica-de-treinta-y-dos-o-mas",
-                0.9,
+                CriteriosSinteticos.CRIBADO,
                 200,
                 50);
         assertThatThrownBy(sinListas::pedidas).isInstanceOf(ListasNoDisponibles.class);

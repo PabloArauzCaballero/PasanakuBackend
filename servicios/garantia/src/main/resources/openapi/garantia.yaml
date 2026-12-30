@@ -71,6 +71,7 @@
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
 #   AP-CU29-06  DEVOLUCION_A_PEDIDO_RETIRADA · 410: la devolucion la dispara el sistema (F1.L2.M03)
+#   AP-CU29-08  REPARTO_SIN_FIRMAS    · apagado, sin reparto pendiente, o la misma persona en las dos firmas (R-GAR-33)
 #   AP-CU29-07  TITULAR_SIN_CONFIRMAR · 503 (ServicioNoDisponible): `grupos` no dijo de quien es un beneficiario (D24); no se devuelve nada y se reintenta
 #
 # CU-66 · Reemplazar a un participante moroso
@@ -112,7 +113,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 7.1.0
+  version: 7.2.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -826,6 +827,42 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaDevolucionFondo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /garantia/fondos/{grupoId}/reparto-de-recargos:
+    post:
+      operationId: prepararRepartoDeRecargos   # CU-29
+      summary: Primera firma, prepara el reparto de los recargos sobrantes que el sistema dejo pendiente
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El reparto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RepartoDeRecargos' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
+  /garantia/fondos/{grupoId}/reparto-de-recargos/autorizacion:
+    post:
+      operationId: autorizarRepartoDeRecargos   # CU-29
+      summary: Segunda firma, de otra persona, autoriza y reparte en el acto
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El reparto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RepartoDeRecargos' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
   /incumplimientos/{expedienteId}/reemplazo:
     post:
       operationId: proponerReemplazo            # CU-66
@@ -1133,6 +1170,13 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    RepartoDeRecargos:
+      type: object
+      additionalProperties: false
+      required: [grupoId, monto]
+      properties:
+        grupoId: { type: string, format: uuid }
+        monto: { type: string, description: Importe en decimal }
     RestriccionVigente:
       type: object
       additionalProperties: false

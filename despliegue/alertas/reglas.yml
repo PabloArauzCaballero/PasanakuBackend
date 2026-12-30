@@ -1224,7 +1224,7 @@ reglas:
   - id: ALR-58
     nombre: medida_de_cuenta_sin_aviso
     aviso: "Hay medidas sobre cuentas de personas que esperan que conste el aviso."
-    enlace: /cumplimiento/participantes
+    enlace: /cumplimiento/participantes/sin-aviso
     descripcion: >-
       Hay una medida sobre la cuenta de una persona que hace mas de :medida_sin_aviso_dias dias espera que conste el aviso,
       o cuyo correo volvio despues de decidirse. Mientras tanto su plazo para defenderse no corre y el caso no avanza.

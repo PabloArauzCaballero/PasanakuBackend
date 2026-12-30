@@ -234,6 +234,8 @@ ALTER TABLE garantia.constancia_aviso_expediente ADD COLUMN IF NOT EXISTS origen
 ALTER TABLE garantia.constancia_aviso_expediente DROP CONSTRAINT IF EXISTS ck_constancia_aviso_expediente_origen;
 ALTER TABLE garantia.constancia_aviso_expediente ADD CONSTRAINT ck_constancia_aviso_expediente_origen CHECK (origen IN ('APP', 'AVISO'));
 COMMENT ON COLUMN garantia.constancia_aviso_expediente.origen IS 'CK';
+ALTER TABLE garantia.devolucion_fondo ADD COLUMN IF NOT EXISTS monto_por_recargos NUMERIC(14,2);
+COMMENT ON COLUMN garantia.devolucion_fondo.monto_por_recargos IS 'NULL';
 ALTER TABLE garantia.historial_estado_incumplimiento ADD COLUMN IF NOT EXISTS motivo_anulacion VARCHAR(25);
 ALTER TABLE garantia.historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_estado_incumplimiento_motivo_anulacion;
 ALTER TABLE garantia.historial_estado_incumplimiento ADD CONSTRAINT ck_historial_estado_incumplimiento_motivo_anulacion CHECK (motivo_anulacion IN ('REPROGRAMADA', 'YA_NO_SE_DEBIA'));

@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * El proceso REAL de {@code grupos}: su {@code bootJar} corre aparte sobre la misma PostgreSQL de la prueba, con el rol
- * {@code svc_grupos} y verificando firmas de verdad. Como {@link TarifasReal}, y se puede apagar y volver a prender. Lo
+ * {@code svc_grupos} y verificando firmas de verdad. Se puede apagar y volver a prender. Lo
  * unico doble es la identidad: los tokens los firma esta clase. Sin Kafka.
  */
 final class GruposReal {

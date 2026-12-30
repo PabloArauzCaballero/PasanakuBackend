@@ -210,9 +210,10 @@ $q$);
 -- 111 → 113 al unir tableros: garantia.propuesta_de_anulacion y garantia.decision_de_anulacion (CU-25).
 -- 113 → 116: cumplimiento.registro_en_reporte (R-UIF-24), la medida corregida y el formulario medido de nuevo (R-UIF-23).
 -- 116 → 117 al unir la octava tanda: identidad.hecho_del_aviso_de_medida (aviso de una medida sobre la cuenta).
-SELECT CASE WHEN count(*) = 117
-            THEN 'OK    · R-AUD-01 las 117 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 117 tablas selladas' END
+-- 117 → 118 al sellar aportes.acceso_para_recargo (R-GRP-26).
+SELECT CASE WHEN count(*) = 118
+            THEN 'OK    · R-AUD-01 las 118 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 118 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -1012,6 +1013,9 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-TAR-10 tg_factura_inmutable',          'tg_factura_inmutable'),
       ('R-TAR-11 tg_devolucion_maxima',          'tg_devolucion_maxima'),
       ('R-TAR-13 ck_factura_offline_evento',     'ck_factura_offline_evento'),
+      ('R-TAR-33 ck_pedido_anulacion_dos_personas', 'ck_pedido_anulacion_dos_personas'),
+      ('R-TAR-33 uq_pedido_anulacion_vivo',      'uq_pedido_anulacion_vivo'),
+      ('R-TAR-33 tg_pedido_anulacion_fijo',      'tg_pedido_anulacion_fijo'),
       ('R-UIF-10 tg_ddd_pep',                    'tg_ddd_pep'),
       ('R-UIF-11 ex_calificacion_vigente',       'ex_calificacion_vigente'),
       ('R-UIF-13 uq_operelev_tx_umbral',         'uq_operelev_tx_umbral'),
@@ -1047,6 +1051,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GRP-14 uq_solicitud_ingreso_pendiente','uq_solicitud_ingreso_pendiente'),
       ('R-GRP-15 uq_invitacion_token',           'uq_invitacion_token'),
       ('R-GRP-16 uq_dia_no_habil',               'uq_dia_no_habil'),
+      ('R-GRP-26 uq_acceso_para_recargo_cambio', 'uq_acceso_para_recargo_cambio'),
       ('R-REP-05 uq_insignia_usuario',           'uq_insignia_usuario'),
       ('R-REP-06 uq_resena_autor_evaluado',      'uq_resena_autor_evaluado'),
       ('R-REP-06 tg_resena_convivencia',         'tg_resena_convivencia'),

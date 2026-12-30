@@ -133,5 +133,5 @@ ninguna
 - Qué es compartir grupo o negocio (D23). A confirmar con Cumplimiento.
 - Reportes generados antes del control de registros fuera de reporte: decide la fecha. Antes de activarlo hay que contar cuántos hay.
 - A Cumplimiento: si un reporte rechazado u observado sigue contando sus registros como informados.
-- Si falta la extensión de un lado, la coincidencia queda a revisar. A confirmar con Cumplimiento.
+- Cómo se comparan los datos incompletos: los parámetros los define Cumplimiento.
 - Las decisiones provisorias D1 a D3 las lleva la orquestadora a Cumplimiento.

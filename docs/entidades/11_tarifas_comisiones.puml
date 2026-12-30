@@ -254,6 +254,22 @@ package "Motor de tarifas (parametrizable)" {
     + rechazar(actor, motivo): void
   }
 
+  class PedidoAnulacionFactura {
+    - id: UUID
+    - facturaId: UUID
+    - motivo: String
+    - pedidaPor: UUID <<del token>>
+    - pedidaEn: DateTime
+    - resueltaPor: UUID <<del token; distinta de pedidaPor>>
+    - resueltaEn: DateTime
+    - motivoRechazo: String <<obligatorio si RECHAZADA>>
+    - estado: String <<PEDIDA | APROBADA | RECHAZADA>>
+    - claveIdempotencia: UUID
+    --
+    + aprobar(actor): void
+    + rechazar(actor, motivo): void
+  }
+
   class VersionParametro {
     - id: UUID
     - parametroId: UUID
@@ -1131,6 +1147,20 @@ entity "factura_electronica" as factura {
   motivo_anulacion : VARCHAR(200) <<NULL>>
 }
 
+entity "pedido_anulacion_factura" as pedanul {
+  * id : UUID <<PK>>
+  --
+  # factura_id : UUID <<FK, IDX>>
+  motivo : VARCHAR(200)
+  pedida_por : UUID
+  pedida_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(500) <<NULL>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
 entity "nota_credito_debito" as notacd {
   * id : UUID <<PK>>
   --
@@ -1211,6 +1241,7 @@ datosfact ||--o{ factura : "identifica"
 lote ||--o{ factura : "envia"
 evtsin ||--o{ factura : "ampara offline"
 factura ||--o{ notacd : "corrige con"
+factura ||--o{ pedanul : "se pide anular en"
 devol ||--o| notacd : "respalda con"
 liqing ||--o{ costoprov : "consolida"
 

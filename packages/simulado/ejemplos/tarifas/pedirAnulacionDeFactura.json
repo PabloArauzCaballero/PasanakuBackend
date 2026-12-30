@@ -1,0 +1,106 @@
+{
+  "servicio": "tarifas",
+  "operacion": "pedirAnulacionDeFactura",
+  "metodo": "post",
+  "ruta": "/facturas/anulaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "f6dac046-9524-463c-83fe-b67a8bff3682",
+        "numeroFactura": 1,
+        "sucursal": 1,
+        "puntoVenta": 1,
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "estado": "PEDIDA",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": true,
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "f6dac046-9524-463c-83fe-b67a8bff3682",
+        "numeroFactura": 0,
+        "sucursal": 0,
+        "puntoVenta": 0,
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "estado": "PEDIDA",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": false,
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "f6dac046-9524-463c-83fe-b67a8bff3682",
+        "numeroFactura": 1,
+        "sucursal": 1,
+        "puntoVenta": 1,
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "estado": "PEDIDA",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": true,
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "f6dac046-9524-463c-83fe-b67a8bff3682",
+        "numeroFactura": 1,
+        "sucursal": 1,
+        "puntoVenta": 1,
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "estado": "PEDIDA",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": true,
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU32-07",
+        "mensaje": "La operación fue rechazada por la regla AP-CU32-07.",
+        "detalle": {},
+        "trazaId": "traza-pedirAnulacionDeFactura-rechazo"
+      }
+    }
+  }
+}

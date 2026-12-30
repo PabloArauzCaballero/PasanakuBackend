@@ -294,6 +294,11 @@ ALTER TABLE tarifas.parametro_congelado_grupo
   ADD CONSTRAINT fk_parametro_congelado_grupo_version_parametro_id
   FOREIGN KEY (version_parametro_id) REFERENCES tarifas.version_parametro (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE tarifas.pedido_anulacion_factura DROP CONSTRAINT IF EXISTS fk_pedido_anulacion_factura_factura_id;
+ALTER TABLE tarifas.pedido_anulacion_factura
+  ADD CONSTRAINT fk_pedido_anulacion_factura_factura_id
+  FOREIGN KEY (factura_id) REFERENCES tarifas.factura_electronica (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE tarifas.propuesta_tarifario DROP CONSTRAINT IF EXISTS fk_propuesta_tarifario_propuesta_por;
 ALTER TABLE tarifas.propuesta_tarifario
   ADD CONSTRAINT fk_propuesta_tarifario_propuesta_por

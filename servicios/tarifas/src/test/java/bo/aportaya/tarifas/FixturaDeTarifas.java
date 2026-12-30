@@ -125,6 +125,11 @@ class FixturaDeTarifas {
     }
 
     /** El codigo del hecho es unico global: cada prueba tiene que traer el suyo. */
+    UUID hechoExistente(String codigo) {
+        return dsl.fetchOne("SELECT id FROM tarifas.catalogo_hecho_generador WHERE codigo = ?", codigo)
+                .get(0, UUID.class);
+    }
+
     UUID hechoGenerador(String codigo) {
         UUID id = UUID.randomUUID();
         dsl.execute(

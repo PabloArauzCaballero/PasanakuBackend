@@ -238,7 +238,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
         UUID operador = usuario();
         UUID socio = socioNuevo();
         UUID persona = usuario();
-        identidad.niveles.put(persona, "INTERMEDIO");
+        identidad.niveles.put(persona, "COMPLETO");
         accesos.porCorreo.put("rep@ejemplo.bo", persona);
         rechaza(
                 404,
@@ -252,6 +252,12 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
         var v = cargar.designarRepresentante(socio, null, "rep@ejemplo.bo", sesionDe(operador));
         assertThat(v.ficha().representanteLegalId()).isEqualTo(persona);
         assertThat(v.nombreDelRepresentante()).contains("Prueba S.");
+        assertThat(v.verificacionPendiente()).contains(false);
+        // Quien ya representaba con un nivel menor sigue siendo representante; queda marcado.
+        identidad.niveles.put(persona, "BASICO");
+        var despues = expedientes.ver(socio, sesionDe(operador));
+        assertThat(despues.ficha().representanteLegalId()).isEqualTo(persona);
+        assertThat(despues.verificacionPendiente()).contains(true);
         cribar(socio, UUID.randomUUID().toString(), sesionDe(operador));
         assertThat(cumplimiento.pedidos.get(0).representante().nombre())
                 .as("cumplimiento coteja nombres: sin él rechaza el cribado (C3)")

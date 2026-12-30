@@ -70,17 +70,23 @@ public class ExpedienteRepositorio {
 
     private void anotar(DSLContext dsl, UUID usuarioId, String cara, ArchivoGuardado archivo, boolean guardarHash) {
         boolean delPapel = cara.equals("ANVERSO") || cara.equals("REVERSO");
-        UUID verificacion = dsl.select(VERIFICACION_KYC.ID)
+        var ultima = dsl.select(VERIFICACION_KYC.ID, VERIFICACION_KYC.NIVEL_SOLICITADO)
                 .from(VERIFICACION_KYC)
                 .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
                 .orderBy(VERIFICACION_KYC.INICIADA_EN.desc())
                 .limit(1)
-                .fetchOne(VERIFICACION_KYC.ID);
-        if (verificacion == null) {
+                .fetchOne();
+        if (ultima == null) {
             throw new ErrorDeDominio(
                     delPapel
                             ? "Todavia no hay un documento cargado para esa persona"
                             : "Todavia no hay un expediente abierto para esa persona");
+        }
+        UUID verificacion = ultima.get(VERIFICACION_KYC.ID);
+        // El pedido del nivel completo cuelga del documento ya aprobado: solo admite la prueba de vida.
+        if (delPapel && "AVANZADO".equals(ultima.get(VERIFICACION_KYC.NIVEL_SOLICITADO))) {
+            throw new ConflictoDeEstado(
+                    EXPEDIENTE_YA_RESUELTO, "Tu documento ya está aprobado: manda solo la selfie y los perfiles.");
         }
         // La fila de evidencia: INSERT ... SELECT con la precondicion DENTRO de la sentencia. Sin fila devuelta = el
         // expediente ya tiene decision (o la decidieron entre medio): nada se escribio.

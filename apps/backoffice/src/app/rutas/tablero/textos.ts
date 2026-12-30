@@ -4,6 +4,15 @@ import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 export const textosTablero = {
   titulo: 'Tablero',
   proposito: 'Qué requiere tu acción hoy, según tu rol, y a qué sección podés entrar.',
+  pedidosVencidos: {
+    titulo: 'Pedidos de autoridad vencidos',
+    sinRespuesta: 'sin respuesta y fuera de plazo',
+    ninguno: 'No hay pedidos vencidos.',
+    cargando: 'Contando los pedidos…',
+    error: 'No pudimos contarlos. No significa que no haya.',
+    reintentar: 'Reintentar',
+    abrir: 'Ver los requerimientos',
+  },
   accion: {
     titulo: 'Requiere tu acción',
     explicacion: 'Miramos la primera fila de cada bandeja que tu rol puede atender. Decimos si hay algo pendiente; la cantidad la ves en la bandeja.',

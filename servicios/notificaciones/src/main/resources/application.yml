@@ -52,6 +52,10 @@ aportaya:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
     aviso-de-acceso:
       habilitado: true
+    # CU-34: el aviso de un precio nuevo (consumidor de tarifas.tarifario_en_preaviso). APAGADO: no hay contrato que diga a
+    # quienes les va a regir (PersonasSinContrato). Encenderlo sin eso solo llena la cola muerta.
+    aviso-de-tarifario:
+      habilitado: ${NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO:false}
     # Condicion 173: el correo de las alarmas criticas a los superusuarios. Se apaga con false.
     aviso-de-alarmas:
       habilitado: true

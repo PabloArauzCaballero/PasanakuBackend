@@ -40,8 +40,13 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         assertThatThrownBy(() -> designar(socio, UUID.randomUUID(), sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+        UUID intermedio = usuario();
+        identidad.niveles.put(intermedio, "INTERMEDIO"); // limite: el escalon de abajo ya no alcanza
+        assertThatThrownBy(() -> designar(socio, intermedio, sesionDe(operador)))
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU143-04"));
         UUID justo = usuario();
-        identidad.niveles.put(justo, "INTERMEDIO"); // limite: exactamente el minimo configurado
+        identidad.niveles.put(justo, "COMPLETO");
         var vista = designar(socio, justo, sesionDe(operador));
         assertThat(vista.ficha().representanteLegalId()).isEqualTo(justo);
         assertThat(vista.ficha().kycAprobado()).isTrue();
@@ -242,7 +247,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
         UUID otro = usuario();
-        identidad.niveles.put(otro, "INTERMEDIO");
+        identidad.niveles.put(otro, "COMPLETO");
         designar(socio, otro, sesionDe(abre));
         assertThat(uno(
                         """

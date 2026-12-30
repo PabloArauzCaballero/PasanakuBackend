@@ -79,17 +79,12 @@ aportaya:
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
     grupos: ${URL_GRUPOS:http://grupos:8080}
-    tarifas: ${URL_TARIFAS:http://tarifas:8080}   # H3.S8.M3: la comision de Pasanaku sobre la cuota (cotizarComision)
     # H3.S1.M5: el saldo del pozo se lee del mayor, que es de nucleo-financiero (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # R-BIL-58: de quien es el caso desde el que se pide un reembolso.
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
     conversaciones: ${URL_CONVERSACIONES:http://conversaciones:8080}
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
-  comisiones:
-    # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
-    # catalogo de `tarifas` (GENERAL, sembrado), NO el porcentaje: ese lo publica `tarifas` y es decision de negocio (97.5.4).
-    codigo-tarifario: ${COMISION_CODIGO_TARIFARIO:GENERAL}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

@@ -102,7 +102,8 @@ export const textosConfiguracion = {
       resumen: (afectados: number, conservan: number) =>
         `${afectados} ${afectados === 1 ? 'grupo recibiría' : 'grupos recibirían'} el cambio · ${conservan} ${conservan === 1 ? 'grupo conserva' : 'grupos conservan'} lo congelado`,
       afectados: 'Grupos que recibirían el cambio',
-      conservan: 'Grupos que conservan lo congelado',
+      soloMoneda: (moneda: string) => `Solo grupos en ${moneda}, la moneda del monto que estás revisando.`,
+      sinMoneda: 'Sin filtro de moneda: se aplica al proponer o aprobar un monto en BOB o USD.',
       cerrados: (n: number) => `${n} ${n === 1 ? 'grupo terminado no cuenta' : 'grupos terminados no cuentan'}.`,
       tope: 'La consulta trae hasta 200 grupos: si hay más, la lista está incompleta.',
       columnas: { codigo: 'Código', nombre: 'Nombre', estado: 'Estado', inicio: 'Inicio previsto', cupos: 'Cupos' },

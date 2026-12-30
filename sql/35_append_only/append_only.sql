@@ -18,6 +18,11 @@ CREATE TRIGGER tg_acceso_de_persona_append_only
   BEFORE UPDATE OR DELETE ON garantia.acceso_de_persona
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_acceso_para_recargo_append_only ON aportes.acceso_para_recargo;
+CREATE TRIGGER tg_acceso_para_recargo_append_only
+  BEFORE UPDATE OR DELETE ON aportes.acceso_para_recargo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_aceptacion_contrato_append_only ON cumplimiento.aceptacion_contrato;
 CREATE TRIGGER tg_aceptacion_contrato_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.aceptacion_contrato

@@ -8,6 +8,7 @@ export const URL_LISTA = `${LIBRO}/restituciones`
 export const YO = id(700)
 export const OTRA = id(701)
 export const TESORERIA = ['TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_COBRAR']
+export const CONTABILIDAD = ['RESTITUCION_AUTORIZAR', 'CONTABILIDAD_LIBRO_LEER']
 const bs = (monto: string) => ({ monto, moneda: 'BOB' })
 
 export function acto(n: number, cambios: Partial<Record<keyof ActoDeRestitucion, unknown>> = {}): ActoDeRestitucion {

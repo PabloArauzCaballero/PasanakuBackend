@@ -84,6 +84,7 @@ class CU02RevisionTest {
                         reloj),
                 new RevisionRepositorio(),
                 new ResolucionRepositorio(),
+                new bo.aportaya.kyc.infraestructura.NivelCompletoRepositorio(),
                 new AvisoDeVerificacionResuelta(new Outbox("kyc")),
                 titulares,
                 almacen,

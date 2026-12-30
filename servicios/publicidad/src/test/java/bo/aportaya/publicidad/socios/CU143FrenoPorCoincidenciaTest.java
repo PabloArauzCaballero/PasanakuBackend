@@ -141,7 +141,7 @@ class CU143FrenoPorCoincidenciaTest extends BaseDeSocios {
             aviso(socio, cribado, "CONFIRMADA", usuario());
         }
         UUID otro = usuario();
-        identidad.niveles.put(otro, "INTERMEDIO");
+        identidad.niveles.put(otro, "COMPLETO");
         designar(socio, otro, sesionDe(operador));
         cumplimiento.resultado = "SIN_COINCIDENCIA";
         cribar(socio, UUID.randomUUID().toString(), sesionDe(operador));

@@ -365,6 +365,9 @@ export const ErroresCU134 = {
 
 ## Eventos, trabajos y permisos
 
+La descarga del padrón deja además, **antes** de armar el archivo y en su propia transacción, quién la pidió, cuándo,
+cuántas filas saldrían y con qué filtro (el estado), sin datos de las personas: queda aunque la descarga falle.
+
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | — (las lecturas van a [[registro_acceso_datos]], no al outbox) | — | `PARTICIPANTES_LEER` (*APROBADO*, permiso nuevo) |
@@ -570,6 +573,10 @@ Entonces deja su rastro, sin el telefono que se busco
 Dado un padrón mayor que el tope
 Cuando se descarga
 Entonces el archivo dice que está cortado
+
+Dado una descarga que falla a mitad
+Cuando se deshace
+Entonces igual consta quién, cuántas filas y el filtro
 ```
 
 ## Decisiones aprobadas

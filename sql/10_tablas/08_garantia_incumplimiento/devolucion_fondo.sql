@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS garantia.devolucion_fondo (
   monto_aportado                     NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_consumido                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_a_devolver                   NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  monto_por_recargos                 NUMERIC(14,2),
   estado                             VARCHAR(15) NOT NULL,
   motivo_retencion                   VARCHAR(200),
   fecha                              TIMESTAMPTZ NOT NULL,

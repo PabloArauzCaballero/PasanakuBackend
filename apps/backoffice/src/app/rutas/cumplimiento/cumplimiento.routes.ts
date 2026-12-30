@@ -134,6 +134,13 @@ export const rutasCumplimiento: Routes = [
     title: 'Participantes · AportaYa',
   },
   {
+    // CU-134 · adonde lleva ALR-58. Antes que `participantes/:usuarioId`.
+    path: 'participantes/sin-aviso',
+    canMatch: [guardiaDe('participantes/sin-aviso')],
+    loadComponent: () => import('./participantes/medidas-sin-aviso').then((m) => m.MedidasSinAviso),
+    title: 'Medidas sin aviso · AportaYa',
+  },
+  {
     path: 'participantes/:usuarioId',
     canMatch: [guardiaDe('participantes')],
     loadComponent: () => import('./participantes/ficha-de-participante').then((m) => m.FichaDeParticipante),

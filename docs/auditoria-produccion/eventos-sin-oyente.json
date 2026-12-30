@@ -21,6 +21,10 @@
   "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
+  "identidad.borrado_ejecutado": {
+   "duena": "auditoria (CU-07, condicion 248)",
+   "que_falta": "Recibir la constancia y ordenar el borrado. Con BORRADO_DE_DATOS_HABILITADO apagado y sin quien llame a identidad no se emite; no se enciende sin este oyente."
+  },
   "identidad.medida_cuenta_para_avisar": {
    "duena": "identidad y notificaciones (CU-134)",
    "que_falta": "Avisar a la persona de la medida sobre su cuenta y devolver a identidad que paso con cada aviso. El pacto esta acordado (identidad-notificaciones-medida-para-avisar); sin el oyente el plazo de descargo solo corre con el acuse cargado a mano."

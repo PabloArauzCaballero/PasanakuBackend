@@ -10,6 +10,7 @@ import { AREAS_PROPIAS, PERMISO_DE_TODOS_LOS_TABLEROS } from './dominio/areas-pr
 import { BANDEJAS, lectorDeBandejas, traducirError, type DefinicionDeBandeja } from './dominio/bandejas'
 import { TarjetaDeBandeja, type EstadoDeTarjeta } from './tarjeta-de-bandeja'
 import { PERMISOS_DE_TABLERO } from './propios/permisos-de-tablero'
+import { PedidosVencidos } from './pedidos-vencidos'
 import { textosTablero } from './textos'
 
 /** `roles`: además del permiso, la ruta exige uno de estos roles (la guardia `soloRolesDeSistemas`, que no se exporta). */
@@ -26,10 +27,14 @@ type Acceso = { ruta: string; texto: string; permiso: string | readonly string[]
 @Component({
   selector: 'ap-tablero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDePagina, ChipEstado, Icono, RouterLink, TarjetaDeBandeja],
+  imports: [Boton, CabeceraDePagina, ChipEstado, Icono, PedidosVencidos, RouterLink, TarjetaDeBandeja],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Inicio" [titulo]="t.titulo" [descripcion]="t.proposito" />
+
+      @if (sesion.puede('REQUERIMIENTO_AUTORIDAD_VER')) {
+        <ap-pedidos-vencidos />
+      }
 
       <section class="bloque" aria-labelledby="tablero-accion">
         <div class="cabecera">

@@ -444,6 +444,21 @@ ALTER TABLE garantia.registro_incumplimiento
   ADD CONSTRAINT fk_registro_incumplimiento_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.reparto_de_recargos DROP CONSTRAINT IF EXISTS fk_reparto_de_recargos_autorizado_por;
+ALTER TABLE garantia.reparto_de_recargos
+  ADD CONSTRAINT fk_reparto_de_recargos_autorizado_por
+  FOREIGN KEY (autorizado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE garantia.reparto_de_recargos DROP CONSTRAINT IF EXISTS fk_reparto_de_recargos_fondo_id;
+ALTER TABLE garantia.reparto_de_recargos
+  ADD CONSTRAINT fk_reparto_de_recargos_fondo_id
+  FOREIGN KEY (fondo_id) REFERENCES garantia.fondo_garantia (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.reparto_de_recargos DROP CONSTRAINT IF EXISTS fk_reparto_de_recargos_preparado_por;
+ALTER TABLE garantia.reparto_de_recargos
+  ADD CONSTRAINT fk_reparto_de_recargos_preparado_por
+  FOREIGN KEY (preparado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.sancion DROP CONSTRAINT IF EXISTS fk_sancion_acuerdo_grupo_id;
 ALTER TABLE garantia.sancion
   ADD CONSTRAINT fk_sancion_acuerdo_grupo_id

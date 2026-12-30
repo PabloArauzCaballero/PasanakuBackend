@@ -70,6 +70,8 @@ export class PantallaDeParametrosFinancieros implements OnInit {
   protected readonly puedeAdministrar = () => this.sesion.puede('TARIFARIO_ADMINISTRAR')
   protected readonly puedeDecidir = () => this.sesion.puede('TARIFARIO_PARAMETRO_DECIDIR')
   private readonly ahora = signal(new Date())
+  /** La del monto que se está aprobando o, si no, proponiendo. Un parámetro que no es monto no tiene. */
+  protected readonly monedaEnRevision = computed(() => this.revision.enAprobacion()?.moneda ?? (this.codigoEnEdicion() ? this.borrador().moneda || null : null))
   protected readonly bandeja = computed(() => repartirPropuestas(this.parametros(), this.sesion.sujeto()))
   protected readonly revision = crearRevisionDePropuestas({ ...textosCuatroOjos, aprobada: textosConfiguracion.parametros.aprobada }, () => this.sesion.sujeto(), (aviso, v) => {
     this.aviso.set(aviso)

@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import 'dominio/kyc_del_titular.dart';
 import 'dominio/nivel_kyc_de_la_sesion.dart';
+import 'entrada_de_nivel_completo.dart';
 import 'escalera_de_nivel_kyc.dart';
 import 'textos_del_perfil.dart';
 
@@ -116,6 +117,9 @@ class SeccionVerificacionKyc extends ConsumerWidget {
                     const SizedBox(height: Espacio.s3),
                     Text(TextosPerfil.identidadCompleta, style: cuerpo),
                   ],
+                  if (expediente.estado ==
+                      EstadoDeVerificacionEstadoEnum.APROBADA)
+                    const EntradaDeNivelCompleto(),
                   if (expediente.estado ==
                       EstadoDeVerificacionEstadoEnum.RECHAZADA) ...[
                     const SizedBox(height: Espacio.s3),

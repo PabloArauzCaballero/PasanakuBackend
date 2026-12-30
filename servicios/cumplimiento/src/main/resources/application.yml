@@ -163,10 +163,14 @@ cumplimiento:
   servicios-de-salida: RETIRO
   # MKT Ola 2 (CU-143, lote L3): el cribado de contrapartes contra las listas restrictivas.
   cribado:
-    # Similitud minima (0-1, Levenshtein sobre el nombre normalizado) para una coincidencia DIFUSA. PROPUESTO por el
-    # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
-    # cuentan siempre.
-    umbral-similitud: 0.9
+    # Configuracion reservada del cotejo (condicion 125). La define Cumplimiento y llega SOLO del entorno: aca no va ningun
+    # valor. Sin ella ningun cotejo responde (503); con el cribado de personas encendido, el servicio no arranca.
+    criterios:
+      umbral-similitud: ${CRIBADO_CRITERIOS_UMBRAL_SIMILITUD:}
+      reglas-fuerte: ${CRIBADO_CRITERIOS_REGLAS_FUERTE:}
+      reglas-revisar: ${CRIBADO_CRITERIOS_REGLAS_REVISAR:}
+      palabras-sin-peso: ${CRIBADO_CRITERIOS_PALABRAS_SIN_PESO:}
+      vigencia-descarte-dias: ${CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS:}
     # Condicion 125: cribar personas en el alta y con cada lista nueva. Nace apagado. Encenderlo exige listas, la cuenta de
     # servicio de cumplimiento y las rutas de identidad y kyc: con
     # ellas ausentes nadie se cribaria y toda alta quedaria sin poder sacar dinero. Es obligatorio encenderlo antes de PRODUCCION.

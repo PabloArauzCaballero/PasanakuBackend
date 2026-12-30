@@ -468,7 +468,7 @@
           "ambito": "GLOBAL",
           "es_sistema": true,
           "departamento": "EJECUTIVO",
-          "descripcion": "Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas"
+          "descripcion": "Aprueba las metas de los tableros, las compras grandes y la anulación de facturas; no paga ni administra personas"
         }
       ]
     },
@@ -1314,6 +1314,33 @@
           "exige_motivo": true
         },
         {
+          "codigo": "RESTITUCION_AUTORIZAR",
+          "descripcion": "Aprobar o rechazar el cierre de plata por recuperar que pidió Tesorería (CU-245); lo tiene Contabilidad",
+          "recurso": "restitucion",
+          "accion": "AUTORIZAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RESTITUCION_ASUMIR",
+          "descripcion": "Autorizar que la empresa de por perdida plata que no se pudo recuperar (CU-245); lo tiene Direccion, junto con Contabilidad",
+          "recurso": "restitucion",
+          "accion": "ASUMIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "REPARTO_RECARGOS_AUTORIZAR",
+          "descripcion": "Autorizar el reparto de los recargos sobrantes que preparo otra persona (CU-29); lo tiene Contabilidad",
+          "recurso": "reparto_de_recargos",
+          "accion": "AUTORIZAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "INVERSION_OPERAR",
           "descripcion": "Operación de inversión voluntaria y rescates de fondos (CU-121, CU-125)",
           "recurso": "inversion",
@@ -1741,6 +1768,24 @@
           "descripcion": "Emitir una factura (CU-38)",
           "recurso": "factura",
           "accion": "EMITIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "FACTURA_ANULACION_PEDIR",
+          "descripcion": "Pedir que se anule una factura (CU-32)",
+          "recurso": "factura",
+          "accion": "PEDIR_ANULACION",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "FACTURA_ANULACION_APROBAR",
+          "descripcion": "Aprobar o rechazar, desde Dirección, la anulación de una factura que pidió Contabilidad (CU-32)",
+          "recurso": "factura",
+          "accion": "APROBAR_ANULACION",
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
@@ -4885,6 +4930,36 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "RESTITUCION_AUTORIZAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REPARTO_RECARGOS_AUTORIZAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RESTITUCION_ASUMIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "REVERSO_SOLICITAR"
           }
         },
@@ -5745,6 +5820,26 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "FACTURA_ANULACION_PEDIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FACTURA_ANULACION_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "LIQUIDACION_COMISIONES_CERRAR"
           }
         },
@@ -5986,9 +6081,8 @@
         {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "PROVEEDOR_MENSAJERIA_DECIDIR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SOPORTE"}, "permiso_id": {"$ref": "permiso", "codigo": "REPUTACION_CALCULAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "MODERADOR_CONTENIDO"}, "permiso_id": {"$ref": "permiso", "codigo": "RESENA_MODERAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "SUPPORT_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "RESPONSABLE_RIESGOS"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "RISK_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "TESORERIA"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "FINANCE_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PROPONER"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PARAMETRO_DECIDIR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_CONSULTAR"}},
@@ -6038,6 +6132,10 @@
       "sql": "UPDATE permiso p SET descripcion = v.descripcion\n  FROM (VALUES ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros')) AS v(codigo, descripcion)\n WHERE p.codigo = v.codigo\n   AND p.descripcion IS DISTINCT FROM v.descripcion;"
     },
     {
+      "comentario": "Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: estos DELETE lo retiran y son re-ejecutables.",
+      "sql": "DELETE FROM rol_permiso\n WHERE permiso_id = (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')\n   AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));"
+    },
+    {
       "comentario": "P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).",
       "sql": "DELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'BLOQUEO_AUTORIDAD_LEVANTAR');\nDELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_APROBAR_CAMPANA');"
     },
@@ -6047,7 +6145,7 @@
     },
     {
       "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision. E13 H1.S1.M2 suma las filas 7 (quien paga no cierra los libros) y 8 (quien ejecuta no autoriza el reverso), que ningun rol junta hoy.",
-      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo, admite_excepcion)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo, v.excepcion\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).',false),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).',false),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).',false),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).',false),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).',false),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).',false),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).',false),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).',false),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).',false),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).',false),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).',false),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).',false),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).',false),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).',false),\n  ('CONTABILIDAD_ERP_CERRAR','ENTREGA_EJECUTAR','Quien ejecuta entregas no cierra los libros (ADR-095, fila 7).',true),\n  ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).',true),\n  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).',true),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).',false),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).',false),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).',false)\n  ) AS v(a, b, motivo, excepcion)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO UPDATE SET admite_excepcion = excluded.admite_excepcion;"
+      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo, admite_excepcion)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo, v.excepcion\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).',false),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).',false),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).',false),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).',false),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).',false),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).',false),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).',false),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).',false),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).',false),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).',false),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).',false),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).',false),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).',false),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).',false),\n  ('CONTABILIDAD_ERP_CERRAR','ENTREGA_EJECUTAR','Quien ejecuta entregas no cierra los libros (ADR-095, fila 7).',true),\n  ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).',true),\n  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).',true),\n  ('TESORERIA_OPERAR','RESTITUCION_AUTORIZAR','Quien pide el cierre de plata por recuperar no lo aprueba (CU-245).',false),\n  ('FONDO_ADMINISTRAR','REPARTO_RECARGOS_AUTORIZAR','Quien prepara el reparto de recargos no lo autoriza (CU-29).',false),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).',false),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).',false),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).',false)\n  ) AS v(a, b, motivo, excepcion)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO UPDATE SET admite_excepcion = excluded.admite_excepcion;"
     },
     {
       "comentario": "D-1 (decisión del dueño, 2026-12-27): el administrador general ve todo y da accesos, pero no mueve plata ni restablece claves; procesar inversiones, generar obligaciones, dar de alta al proveedor de pago y el pago simulado (cerrado en producción por perfil) pasan a Tesorería y, salvo el simulado, a la jefatura de Finanzas. La primera vez solo se aplica si cada tarea que pierde tiene a otra persona activa; si falta, avisa el cargo y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.",

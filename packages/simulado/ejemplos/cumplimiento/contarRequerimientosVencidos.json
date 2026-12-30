@@ -1,0 +1,35 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "contarRequerimientosVencidos",
+  "metodo": "get",
+  "ruta": "/uif/requerimientos/vencidos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cantidad": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cantidad": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cantidad": 0
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU45-01",
+        "mensaje": "Oficio duplicado",
+        "detalle": {},
+        "trazaId": "traza-contarRequerimientosVencidos-rechazo"
+      }
+    }
+  }
+}

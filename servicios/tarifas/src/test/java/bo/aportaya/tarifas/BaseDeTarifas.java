@@ -187,10 +187,10 @@ abstract class BaseDeTarifas {
         return String.valueOf(raiz.getMessage());
     }
 
-    protected String rechazaLaBase(String sql) {
+    protected String rechazaLaBase(String sql, Object... parametros) {
         try {
             transaccionDelDueno.execute(estado -> {
-                dslFixtura.execute(sql);
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

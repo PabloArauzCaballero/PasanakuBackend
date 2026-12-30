@@ -1,0 +1,48 @@
+{
+  "servicio": "kyc",
+  "operacion": "consultarNivelCompleto",
+  "metodo": "get",
+  "ruta": "/usuarios/{usuarioId}/verificacion/nivel-completo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "situacion": "NO_DISPONIBLE",
+        "verificacionId": "b3801bb4-af23-44f4-8ca3-9f4062a3a0a8",
+        "motivoRechazo": "motivoRechazo",
+        "fotos": [
+          "ANVERSO"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "situacion": "NO_DISPONIBLE",
+        "verificacionId": "b3801bb4-af23-44f4-8ca3-9f4062a3a0a8",
+        "motivoRechazo": "motivoRechazo",
+        "fotos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "situacion": "NO_DISPONIBLE",
+        "verificacionId": "b3801bb4-af23-44f4-8ca3-9f4062a3a0a8",
+        "motivoRechazo": "motivoRechazo",
+        "fotos": [
+          "ANVERSO"
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-22",
+        "mensaje": "Nadie decide lo propio",
+        "detalle": {},
+        "trazaId": "traza-consultarNivelCompleto-rechazo"
+      }
+    }
+  }
+}

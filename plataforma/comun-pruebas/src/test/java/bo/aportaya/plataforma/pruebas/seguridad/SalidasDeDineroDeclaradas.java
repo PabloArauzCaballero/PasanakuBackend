@@ -130,6 +130,7 @@ final class SalidasDeDineroDeclaradas {
                     """
                     declararIncumplimiento presentarDescargo avisarDeNuevo resolverDescargo apelarDescargo
                     resolverApelacion ejecutarAval restringirDeudor levantarRestriccion devolverFondo proponerReemplazo
+                    prepararRepartoDeRecargos autorizarRepartoDeRecargos
                     aprobarReemplazo cancelarReemplazo iniciarDisolucion cancelarDisolucion proponerAnulacion
                     rechazarAnulacion
                     """),

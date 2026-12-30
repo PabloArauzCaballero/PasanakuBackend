@@ -165,6 +165,11 @@ Entonces se rechaza y no rige; con el motivo, queda guardado
 Dada una cotización manual equivocada ya autorizada
 Cuando una persona pide corregirla y otra la autoriza
 Entonces rige la nueva y la anterior queda guardada como reemplazada
+
+# Decisión del dueño 2026-12-30 · se retira la comisión del cobro por QR de la cuota
+Dado un tarifario con un concepto porcentual sobre la cuota
+Cuando se cotiza la cuota
+Entonces aun con un concepto porcentual publicado sobre la cuota, la cotizacion sale en cero y sin impuesto
 ```
 
 ### Tipo de cambio oficial (D29)

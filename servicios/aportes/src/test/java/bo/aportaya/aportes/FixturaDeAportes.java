@@ -238,7 +238,7 @@ final class FixturaDeAportes {
         dsl.execute(
                 """
                 DO $$ BEGIN SET LOCAL session_replication_role = replica;
-                  DELETE FROM aportes.clave_de_pago_cerrada;
+                  DELETE FROM aportes.clave_de_pago_cerrada; DELETE FROM aportes.acceso_para_recargo;
                   DELETE FROM aportes.resolucion_pago_sin_aplicar; DELETE FROM aportes.pago_sin_aplicar; DELETE FROM aportes.orden_cobro;
                   DELETE FROM aportes.historial_estado_reembolso; DELETE FROM aportes.historial_estado_pago;
                   DELETE FROM aportes.historial_estado_webhook; DELETE FROM aportes.webhook_clave; DELETE FROM aportes.webhook_pasarela;

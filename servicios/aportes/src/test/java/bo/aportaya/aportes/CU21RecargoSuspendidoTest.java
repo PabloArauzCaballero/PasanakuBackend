@@ -1,0 +1,107 @@
+package bo.aportaya.aportes;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.aportes.aplicacion.RegistrarAccesoParaRecargo;
+import bo.aportaya.aportes.dominio.CambioDeAcceso;
+import bo.aportaya.aportes.dominio.CambioDeAcceso.Acceso;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** R-GRP-26 · una cuota que vence con la cuenta suspendida no suma recargo; la cuota vence igual. */
+class CU21RecargoSuspendidoTest extends BaseDeAportes {
+
+    private final RegistrarAccesoParaRecargo accesos =
+            new RegistrarAccesoParaRecargo(new Datos(dsl), Reloj.delSistema());
+
+    private boolean anotar(CambioDeAcceso cambio) {
+        return transaccion.execute(t -> accesos.registrar(cambio));
+    }
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    /** Una cuota de 500 vencida hace diez dias, con politica de 3 %. */
+    private UUID cuotaVencida(UUID usuario) {
+        var obligacion = fixtura.obligacion(usuario, "500.00", -10);
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET titular_usuario_id = ? WHERE id = ?", usuario, obligacion.id());
+        return obligacion.id();
+    }
+
+    private CambioDeAcceso cambio(UUID usuario, Acceso acceso, int haceDias) {
+        return new CambioDeAcceso(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                usuario,
+                acceso,
+                OffsetDateTime.now(ZoneOffset.UTC).minusDays(haceDias));
+    }
+
+    private int recargosDe(UUID obligacion) {
+        transaccion.execute(t -> cobroCU.generarRecargos(contextoDe(fixtura.usuario())));
+        return contar("SELECT count(*)::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?", obligacion);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta suspendida o bloqueada · Cuando corre el recargo · Entonces la cuota vence sin recargo")
+    void suspendidaNoSumaRecargo() {
+        for (Acceso acceso : new Acceso[] {Acceso.RESTRINGIDO, Acceso.NINGUNO}) {
+            UUID usuario = fixtura.usuario();
+            UUID obligacion = cuotaVencida(usuario);
+            anotar(cambio(usuario, acceso, 20));
+
+            assertThat(recargosDe(obligacion)).as(acceso.name()).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta suspendida antes del vencimiento y devuelta hoy · Cuando corre el recargo · Entonces ningún día de atraso cuenta todavía")
+    void vuelveHoy() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 20));
+        anotar(cambio(usuario, Acceso.COMPLETO, 0));
+
+        assertThat(recargosDe(obligacion)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta que volvió hace unos días · Cuando corre el recargo dos veces · Entonces suma solo el atraso posterior, una sola vez")
+    void trasVolverSuma() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 20));
+        anotar(cambio(usuario, Acceso.COMPLETO, 4));
+
+        assertThat(recargosDe(obligacion)).isEqualTo(1);
+        assertThat(recargosDe(obligacion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un aviso de acceso ya anotado · Cuando llega repetido o llega tarde uno más viejo · Entonces se anota una vez y no pisa al más nuevo")
+    void repetidoYDesordenado() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        var volvio = cambio(usuario, Acceso.COMPLETO, 8);
+
+        assertThat(anotar(volvio)).isTrue();
+        assertThat(anotar(volvio)).isFalse();
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 20));
+
+        assertThat(recargosDe(obligacion)).isEqualTo(1);
+    }
+}

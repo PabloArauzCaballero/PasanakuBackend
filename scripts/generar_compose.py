@@ -173,6 +173,8 @@ DE_DESARROLLO = {
     "BORRADO_DE_DATOS_HABILITADO": "false",
     # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
+    # kyc · CU-02: pedir el nivel mas alto nace apagado (sube topes).
+    "KYC_NIVEL_COMPLETO_HABILITADO": "false",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
     # erp · CU-102: la llave que cifra la cuenta de un proveedor y la espera antes de pagarle a una nueva. Valores de desarrollo.
     "ERP_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-de-proveedor-no-es-la-de-produccion",
@@ -223,9 +225,14 @@ DE_DESARROLLO = {
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "false",
     # nucleo-financiero · dar por perdido lo que un reverso no pudo devolver (CU-245): apagado hasta que lo decida el dueno.
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "false",
+    "RESTITUCION_DEVOLVER_HABILITADO": "false",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
+    # notificaciones · el aviso de un precio nuevo (CU-34). Apagado: falta el contrato de a quienes les va a regir.
+    "NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO": "false",
+    # tarifas · pedir y aprobar la anulacion de una factura (CU-32). Apagado: falta definir el registro ante el SIN.
+    "TARIFAS_ANULACION_DE_FACTURAS_HABILITADA": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
     # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
@@ -264,13 +271,18 @@ DE_DESARROLLO = {
     "CRIBADO_DOBLE_DISPONIBLE": "true",
     "CRIBADO_PERSONAS_HABILITADO": "false",
     "CRIBADO_HUELLA_CLAVE": "huella-local-no-es-la-de-produccion-0001",
+    # Configuracion reservada del cotejo: sin valores en el repositorio. La pone quien levanta el entorno.
+    "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "${CRIBADO_CRITERIOS_UMBRAL_SIMILITUD:-}",
+    "CRIBADO_CRITERIOS_REGLAS_FUERTE": "${CRIBADO_CRITERIOS_REGLAS_FUERTE:-}",
+    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "${CRIBADO_CRITERIOS_REGLAS_REVISAR:-}",
+    "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "${CRIBADO_CRITERIOS_PALABRAS_SIN_PESO:-}",
+    "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "${CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS:-}",
     # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
     "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     "CRIBADO_DOBLE_SIN_RESPUESTA": "Empresa Sintetica Sin Fuente SRL",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
@@ -420,6 +432,7 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    "REPARTO_DE_RECARGOS_HABILITADO": "false",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
     # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
@@ -480,7 +493,6 @@ DE_DESARROLLO = {
     # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "true",
     "PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO": "true",
-    "COMISION_CODIGO_TARIFARIO": "GENERAL",
     "COMISION_DEVENGO_CONSUMO_HABILITADO": "true",
     "GRUPO_PERFECTO_CONSUMO_HABILITADO": "true",
     # transparencia · sello automatico del periodo recaudado (F1.L5.M22): ENCENDIDO.
@@ -746,9 +758,14 @@ DE_ENTORNO = {
     "REVERSO_DE_PAGO_CON_QR_HABILITADO": "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}",
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}",
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:-false}",
+    "RESTITUCION_DEVOLVER_HABILITADO": "${RESTITUCION_DEVOLVER_HABILITADO:-false}",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",
+    # notificaciones · el aviso de un precio nuevo (CU-34). Apagado: falta el contrato de a quienes les va a regir.
+    "NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO": "${NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO:-false}",
+    # tarifas · pedir y aprobar la anulacion de una factura (CU-32). Apagado: falta definir el registro ante el SIN.
+    "TARIFAS_ANULACION_DE_FACTURAS_HABILITADA": "${TARIFAS_ANULACION_DE_FACTURAS_HABILITADA:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): ENCENDIDO por omision desde el 2026-12-25. Apagado, la compra en
     # la tienda y el retiro del negocio mueven plata sin asiento, y nadie lo cargaba en TEST. Produccion no queda abierta:
     # sin CUENTAS_LOGICAS_APTO_PRODUCCION=true el servicio no arranca (GuardiaDeCuentasLogicas). Apagarlo con el consumo de
@@ -808,10 +825,15 @@ DE_ENTORNO = {
     "DOCUMENTO_HUELLA_CLAVE": "${DOCUMENTO_HUELLA_CLAVE:-}",
     "CRIBADO_PERSONAS_HABILITADO": "${CRIBADO_PERSONAS_HABILITADO:-false}",
     "CRIBADO_HUELLA_CLAVE": "${CRIBADO_HUELLA_CLAVE:-}",
+    # Configuracion reservada del cotejo: sin valor por omision, a proposito. La carga quien opera el entorno.
+    "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "${CRIBADO_CRITERIOS_UMBRAL_SIMILITUD:-}",
+    "CRIBADO_CRITERIOS_REGLAS_FUERTE": "${CRIBADO_CRITERIOS_REGLAS_FUERTE:-}",
+    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "${CRIBADO_CRITERIOS_REGLAS_REVISAR:-}",
+    "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "${CRIBADO_CRITERIOS_PALABRAS_SIN_PESO:-}",
+    "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "${CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
     # CU-167 · secreto de los codigos de entrega (32 caracteres o mas). Vacio: con PERFIL_SPRING=production el servicio NO
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
@@ -826,10 +848,12 @@ DE_ENTORNO = {
     "PUBLICIDAD_RECLAMOS_HABILITADOS": "${PUBLICIDAD_RECLAMOS_HABILITADOS:-false}",
     # auditoria · CU-07: APAGADO hasta que cada servicio ejecute el borrado (condicion 248).
     "BORRADO_DE_DATOS_HABILITADO": "${BORRADO_DE_DATOS_HABILITADO:-false}",
+    "KYC_NIVEL_COMPLETO_HABILITADO": "${KYC_NIVEL_COMPLETO_HABILITADO:-false}",
     "PUBLICIDAD_APROBAR_CORRECCIONES": "${PUBLICIDAD_APROBAR_CORRECCIONES:-false}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    "REPARTO_DE_RECARGOS_HABILITADO": "${REPARTO_DE_RECARGOS_HABILITADO:-false}",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
     # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
@@ -954,7 +978,6 @@ DE_ENTORNO = {
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
     "PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO": "${PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO:-true}",
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}",
-    "COMISION_CODIGO_TARIFARIO": "${COMISION_CODIGO_TARIFARIO:-GENERAL}",
     "COMISION_DEVENGO_CONSUMO_HABILITADO": "${COMISION_DEVENGO_CONSUMO_HABILITADO:-true}",
     "GRUPO_PERFECTO_CONSUMO_HABILITADO": "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}",
     "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",

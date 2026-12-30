@@ -501,6 +501,10 @@ Entonces no anula dos veces ni sirve para otro expediente
 Dada una anulacion por proponer
 Cuando se propone y se rechaza
 Entonces no se pide segundo factor
+
+Dado un expediente anulado a mano entre dos personas
+Cuando lo retoma una persona
+Entonces abre otro que apunta al anterior, con su propio plazo, y el sistema solo no lo reabre
 ```
 
 ## Ver también

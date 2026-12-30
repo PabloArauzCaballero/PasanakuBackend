@@ -56,7 +56,7 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
                 fuentes,
                 Reloj.delSistema(),
                 "",
-                0.9,
+                CriteriosSinteticos.CRIBADO,
                 porTanda,
                 50);
     }
@@ -115,8 +115,8 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
             "solo cuenta; lo proponen y aprueban dos personas; entonces frena a las fuertes, de a tandas y una vez")
     void deContarAAplicar() {
         UUID una = persona("Persona Sintetica Listada", "1234567 LP");
-        UUID otra = persona("Alguien Mas", "1234567 LP");
-        UUID aRevisar = persona("Persona Sintetica Listada", "5555555 SC");
+        UUID otra = persona("Persona Sintetica Listada", "5555555 SC");
+        UUID aRevisar = persona("Alguien Mas", "1234567 LP");
         int antes = vista().conteo().fuertes();
         var recorrido = cribado(1);
         recorrido.todas();
@@ -159,11 +159,11 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
     void renovacion() {
         Instant hace400Dias = Instant.now().minusSeconds(400L * 86_400);
         // Una llego con el aviso viejo; de la otra ese aviso se perdio con el control apagado y lo dice kyc.
-        UUID conAviso = persona("Persona Sintetica Listada", "5555555 SC");
-        UUID sinAviso = persona("Persona Sintetica Listada", "6666666 SC");
+        UUID conAviso = persona("Alguien Mas", "1234567 LP");
+        UUID sinAviso = persona("Otra Mas", "1234567 LP");
         UUID limpia = persona("Alguien Que Ya Operaba", "7777777 LP");
         UUID fuerte = persona("Persona Sintetica Listada", "1234567 LP");
-        UUID nueva = persona("Persona Sintetica Listada", "8888888 SC");
+        UUID nueva = persona("Nueva Sin Homonimo", "1234567 LP");
         aprobada(conAviso, hace400Dias);
         cribado(200).todas();
         for (UUID p : java.util.List.of(limpia, fuerte, sinAviso)) {

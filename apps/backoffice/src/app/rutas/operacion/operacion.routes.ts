@@ -142,6 +142,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('TESORERIA_OPERAR')],
   },
   {
+    // CU-29 · las dos firmas del reparto de recargos sobrantes: una prepara y la otra autoriza.
+    path: 'recargos-sobrantes',
+    loadComponent: () => import('./recargos-sobrantes/reparto-de-recargos').then((m) => m.RepartoDeRecargosSobrantes),
+    title: 'Recargos que sobraron · AportaYa',
+    canMatch: [requiereAlguno('FONDO_ADMINISTRAR', 'REPARTO_RECARGOS_AUTORIZAR')],
+  },
+  {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.
     path: 'reversos',
     loadComponent: () => import('./reversos/listado-de-reversos').then((m) => m.ListadoDeReversos),

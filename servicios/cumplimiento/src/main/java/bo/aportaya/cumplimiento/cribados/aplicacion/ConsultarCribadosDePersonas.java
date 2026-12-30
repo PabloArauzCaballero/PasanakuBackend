@@ -5,6 +5,7 @@ import bo.aportaya.cumplimiento.cribados.dominio.CribadoDePersona;
 import bo.aportaya.cumplimiento.cribados.dominio.CribadoDePersona.ConLaLista;
 import bo.aportaya.cumplimiento.cribados.dominio.CribadoDePersona.Detalle;
 import bo.aportaya.cumplimiento.cribados.dominio.CribadoDePersona.Situacion;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.FuentesDelCribado;
@@ -27,7 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,7 +49,7 @@ public class ConsultarCribadosDePersonas {
     private final PersonasDeIdentidad identidad;
     private final DocumentosEnKyc kyc;
     private final Reloj reloj;
-    private final double umbralDeSimilitud;
+    private final CriteriosDelCribado criterios;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public ConsultarCribadosDePersonas(
@@ -61,7 +61,7 @@ public class ConsultarCribadosDePersonas {
             PersonasDeIdentidad identidad,
             DocumentosEnKyc kyc,
             Reloj reloj,
-            @Value("${cumplimiento.cribado.umbral-similitud}") double umbralDeSimilitud) {
+            CriteriosDelCribado criterios) {
         this.datos = datos;
         this.transaccion = transaccion;
         this.cribados = cribados;
@@ -70,7 +70,7 @@ public class ConsultarCribadosDePersonas {
         this.identidad = identidad;
         this.kyc = kyc;
         this.reloj = reloj;
-        this.umbralDeSimilitud = umbralDeSimilitud;
+        this.criterios = criterios;
     }
 
     public List<CribadoDePersona> bandeja(
@@ -126,7 +126,7 @@ public class ConsultarCribadosDePersonas {
                         i -> documentos.getOrDefault(i, Comparacion.DISTINTO),
                         p.nacimiento().orElse(null),
                         vigentes,
-                        umbralDeSimilitud)
+                        criterios.exigir())
                 .stream()
                 .map(x -> new ConLaLista(
                         x.registro().nombre().valor(),

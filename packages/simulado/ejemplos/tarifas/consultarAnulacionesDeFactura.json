@@ -1,0 +1,74 @@
+{
+  "servicio": "tarifas",
+  "operacion": "consultarAnulacionesDeFactura",
+  "metodo": "get",
+  "ruta": "/facturas/anulaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitada": true,
+        "pedidos": [
+          {
+            "id": "93497b30-65bb-464c-86f2-fd7cf905017c",
+            "numeroFactura": 1,
+            "sucursal": 1,
+            "puntoVenta": 1,
+            "emitidaEn": "2026-01-15T10:30:00Z",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "estado": "PEDIDA",
+            "pedidaEn": "2026-01-15T10:30:00Z",
+            "laPediVos": true,
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitada": false,
+        "pedidos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitada": true,
+        "pedidos": [
+          {
+            "id": "93497b30-65bb-464c-86f2-fd7cf905017c",
+            "numeroFactura": 1,
+            "sucursal": 1,
+            "puntoVenta": 1,
+            "emitidaEn": "2026-01-15T10:30:00Z",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "estado": "PEDIDA",
+            "pedidaEn": "2026-01-15T10:30:00Z",
+            "laPediVos": true,
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU32-01",
+        "mensaje": "Sin cufd vigente",
+        "detalle": {},
+        "trazaId": "traza-consultarAnulacionesDeFactura-rechazo"
+      }
+    }
+  }
+}
