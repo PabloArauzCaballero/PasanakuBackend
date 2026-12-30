@@ -264,6 +264,12 @@ DE_DESARROLLO = {
     "CRIBADO_DOBLE_DISPONIBLE": "true",
     "CRIBADO_PERSONAS_HABILITADO": "false",
     "CRIBADO_HUELLA_CLAVE": "huella-local-no-es-la-de-produccion-0001",
+    # Configuracion reservada del cotejo: valores SINTETICOS, solo para la maquina local. No son los de Cumplimiento.
+    "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "0.85",
+    "CRIBADO_CRITERIOS_REGLAS_FUERTE": "DOCUMENTO;NOMBRE+NUMERO;NOMBRE+FECHA;NUMERO+FECHA",
+    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "NOMBRE;NUMERO",
+    "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "srl;sa;ltda;sociedad anonima;sociedad de responsabilidad limitada",
+    "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "90",
     # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
     "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
@@ -808,6 +814,12 @@ DE_ENTORNO = {
     "DOCUMENTO_HUELLA_CLAVE": "${DOCUMENTO_HUELLA_CLAVE:-}",
     "CRIBADO_PERSONAS_HABILITADO": "${CRIBADO_PERSONAS_HABILITADO:-false}",
     "CRIBADO_HUELLA_CLAVE": "${CRIBADO_HUELLA_CLAVE:-}",
+    # Configuracion reservada del cotejo: sin valor por omision, a proposito. La carga quien opera el entorno.
+    "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "${CRIBADO_CRITERIOS_UMBRAL_SIMILITUD:-}",
+    "CRIBADO_CRITERIOS_REGLAS_FUERTE": "${CRIBADO_CRITERIOS_REGLAS_FUERTE:-}",
+    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "${CRIBADO_CRITERIOS_REGLAS_REVISAR:-}",
+    "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "${CRIBADO_CRITERIOS_PALABRAS_SIN_PESO:-}",
+    "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "${CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",

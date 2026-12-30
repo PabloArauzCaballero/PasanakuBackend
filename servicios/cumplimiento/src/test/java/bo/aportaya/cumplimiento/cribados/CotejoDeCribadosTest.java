@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo.Resultado;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDeCotejo;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.ConfiguracionDeFuenteDeListas;
@@ -22,7 +23,7 @@ import org.junit.jupiter.api.Test;
  */
 class CotejoDeCribadosTest {
 
-    private static final double UMBRAL = 0.9;
+    private static final CriteriosDeCotejo CRITERIOS = CriteriosSinteticos.VALORES;
     private static final String REGISTROS =
             "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|";
 
@@ -31,7 +32,7 @@ class CotejoDeCribadosTest {
     }
 
     private static Cotejo.Veredicto cotejar(String nombre, String nit) {
-        return Cotejo.cotejar(NombreNormalizado.de(nombre), nit, vigentes(), UMBRAL);
+        return Cotejo.cotejar(NombreNormalizado.de(nombre), nit, vigentes(), CRITERIOS);
     }
 
     // ---- NombreNormalizado
@@ -55,7 +56,8 @@ class CotejoDeCribadosTest {
     void soloPuntuacion() {
         NombreNormalizado vacio = NombreNormalizado.de("-.,;");
         assertThat(vacio.estaVacio()).isTrue();
-        assertThat(Cotejo.cotejar(vacio, null, vigentes(), UMBRAL).resultado()).isEqualTo(Resultado.SIN_COINCIDENCIA);
+        assertThat(Cotejo.cotejar(vacio, null, vigentes(), CRITERIOS).resultado())
+                .isEqualTo(Resultado.SIN_COINCIDENCIA);
     }
 
     @Test
@@ -98,7 +100,7 @@ class CotejoDeCribadosTest {
     }
 
     @Test
-    @DisplayName("limite: una letra de diferencia supera el umbral 0,9 → coincidencia difusa")
+    @DisplayName("limite: una letra de diferencia supera el umbral → coincidencia difusa")
     void coincidenciaDifusa() {
         assertThat(cotejar("Comercial Ficticia de Prueva SA", "").resultado())
                 .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
@@ -137,22 +139,31 @@ class CotejoDeCribadosTest {
                 List.of(new Cotejo.Registro(NombreNormalizado.de("Persona Inventada en Lista"), enLaLista)),
                 "V1",
                 true);
-        return Cotejo.cotejar(NombreNormalizado.de("Otra Distinta"), documento, lista, UMBRAL)
+        return Cotejo.cotejar(NombreNormalizado.de("Otra Distinta"), documento, lista, CRITERIOS)
                 .coincidencias();
     }
 
     @Test
     @DisplayName("limite: el umbral es inclusivo (similitud igual al umbral coincide) y 1,0 exige igualdad")
     void umbralInclusivo() {
-        Cotejo.Instantanea una = new Cotejo.Instantanea(
-                List.of(new Cotejo.Registro(NombreNormalizado.de("abcdefghij"), null)), "V1", true);
-        // una letra en diez: similitud exactamente 0,9
-        assertThat(Cotejo.cotejar(NombreNormalizado.de("abcdefghix"), null, una, 0.9)
+        Cotejo.Instantanea una =
+                new Cotejo.Instantanea(List.of(new Cotejo.Registro(NombreNormalizado.de("abcd"), null)), "V1", true);
+        // una letra en cuatro: similitud exactamente 0,75
+        assertThat(Cotejo.cotejar(NombreNormalizado.de("abcx"), null, una, conUmbral(0.75))
                         .resultado())
                 .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
-        assertThat(Cotejo.cotejar(NombreNormalizado.de("abcdefghix"), null, una, 1.0)
+        assertThat(Cotejo.cotejar(NombreNormalizado.de("abcx"), null, una, conUmbral(1.0))
                         .resultado())
                 .isEqualTo(Resultado.SIN_COINCIDENCIA);
+    }
+
+    private static CriteriosDeCotejo conUmbral(double umbral) {
+        return new CriteriosDeCotejo(
+                umbral,
+                CRITERIOS.reglasFuerte(),
+                CRITERIOS.reglasARevisar(),
+                CRITERIOS.palabrasSinPeso(),
+                CRITERIOS.diasDeVigenciaDelDescarte());
     }
 
     @Test
@@ -164,7 +175,7 @@ class CotejoDeCribadosTest {
                         new Cotejo.Registro(NombreNormalizado.de("ALFA SINTÉTICA"), "1")),
                 "V1",
                 true);
-        assertThat(Cotejo.cotejar(NombreNormalizado.de("alfa sintetica"), null, dos, UMBRAL)
+        assertThat(Cotejo.cotejar(NombreNormalizado.de("alfa sintetica"), null, dos, CRITERIOS)
                         .coincidencias())
                 .isEqualTo(2);
     }
@@ -191,11 +202,8 @@ class CotejoDeCribadosTest {
     @Test
     @DisplayName("invalido: un umbral fuera de (0, 1] es un error de configuracion")
     void umbralInvalido() {
-        NombreNormalizado nombre = NombreNormalizado.de("x");
-        assertThatThrownBy(() -> Cotejo.cotejar(nombre, null, vigentes(), 0.0))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> Cotejo.cotejar(nombre, null, vigentes(), 1.01))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> conUmbral(0.0)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> conUmbral(1.01)).isInstanceOf(IllegalStateException.class);
     }
 
     // ---- R0-H9: la forma societaria y el orden de las palabras no evaden el cotejo (nivel limite)
@@ -221,12 +229,13 @@ class CotejoDeCribadosTest {
     }
 
     @Test
-    @DisplayName("R0-H9 · nucleo: quita formas societarias como palabra entera y ordena; «casa» conserva su «sa»")
+    @DisplayName("R0-H9 · nucleo: quita las palabras sin peso como palabra entera y ordena; «casa» conserva su «sa»")
     void nucleo() {
-        assertThat(NombreNormalizado.de("Restringida Empresa Sintetica S.R.L.").nucleo())
+        var sinPeso = CRITERIOS.palabrasSinPeso();
+        assertThat(NombreNormalizado.de("Restringida Empresa Sintetica S.R.L.").nucleo(sinPeso))
                 .isEqualTo("empresa restringida sintetica");
-        assertThat(NombreNormalizado.de("Casa Ficticia S.A.").nucleo()).isEqualTo("casa ficticia");
-        assertThat(NombreNormalizado.de("Sociedad de Responsabilidad Limitada").nucleo())
+        assertThat(NombreNormalizado.de("Casa Ficticia S.A.").nucleo(sinPeso)).isEqualTo("casa ficticia");
+        assertThat(NombreNormalizado.de("Sociedad de Responsabilidad Limitada").nucleo(sinPeso))
                 .isEmpty();
     }
 

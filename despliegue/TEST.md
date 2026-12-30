@@ -155,6 +155,7 @@ TEST puede usar listas **inventadas**, que se prenden solo cargando en Coolify:
 
 | Variable | Valor en TEST | Qué hace |
 |---|---|---|
+| `CRIBADO_CRITERIOS_*` (cinco) | (privado) | Configuración reservada del cotejo; la define Cumplimiento. Sin las cinco, el control responde 503. Ver abajo |
 | `CRIBADO_LISTAS_SIMULADAS` | `true` | Prende las listas simuladas. Sin ella, el control responde 503 y ningún alta termina |
 | `CRIBADO_DOBLE_REGISTROS` | (tiene valor) | Los nombres «sancionados», inventados: `nombre\|nit` separados por `;` |
 | `CRIBADO_DOBLE_SIN_RESPUESTA` | (tiene valor) | El nombre inventado que simula la fuente caída |
@@ -173,6 +174,21 @@ Las tres últimas ya traen un valor: no hace falta cargarlas. Para probar cada c
 - Con `PERFIL_SPRING=production` o `staging`, cumplimiento **no arranca** si la variable está en `true`; y publicidad no deja
   aprobar un negocio cuyo control fue simulado.
 - **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real y se conecte.
+
+### Configuración reservada del cotejo
+
+La define Cumplimiento y **no va en el repositorio**: se carga en Coolify. Las cinco juntas o ninguna; mal escrita,
+`cumplimiento` no arranca. Con `CRIBADO_PERSONAS_HABILITADO=true` y sin ellas, tampoco.
+
+| Variable | Formato |
+|---|---|
+| `CRIBADO_CRITERIOS_UMBRAL_SIMILITUD` | número mayor que 0 y hasta 1 |
+| `CRIBADO_CRITERIOS_REGLAS_FUERTE` | reglas separadas por `;`; cada una, señales unidas con `+` |
+| `CRIBADO_CRITERIOS_REGLAS_REVISAR` | igual que la anterior |
+| `CRIBADO_CRITERIOS_PALABRAS_SIN_PESO` | palabras o frases separadas por `;` |
+| `CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS` | entero mayor que 0 |
+
+Señales posibles: `DOCUMENTO`, `NUMERO`, `NOMBRE`, `FECHA`.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 

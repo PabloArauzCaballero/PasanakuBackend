@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
@@ -33,9 +34,19 @@ class GuardiaDelControlDePersonasTest {
             PersonasDeIdentidad identidad,
             DocumentosEnKyc kyc,
             String... perfiles) {
+        arrancar(encendido, listas, identidad, kyc, CriteriosSinteticos.CRIBADO, perfiles);
+    }
+
+    private void arrancar(
+            boolean encendido,
+            FuenteDeListas listas,
+            PersonasDeIdentidad identidad,
+            DocumentosEnKyc kyc,
+            CriteriosDelCribado criterios,
+            String... perfiles) {
         var entorno = new MockEnvironment();
         entorno.setActiveProfiles(perfiles);
-        new GuardiaDelControlDePersonas(control, listas, identidad, kyc, entorno, encendido)
+        new GuardiaDelControlDePersonas(control, listas, identidad, kyc, criterios, entorno, encendido)
                 .afterSingletonsInstantiated();
     }
 
@@ -72,5 +83,18 @@ class GuardiaDelControlDePersonasTest {
         verify(control).alArrancar(false, false);
         assertThat(ControlDePersonas.loQueFalta(new FuenteDeListasDoble(true, "V", "", ""), fuentes, fuentes))
                 .isEmpty();
+    }
+
+    @Test
+    @DisplayName("encendido sin la configuracion reservada no arranca y la nombra; apagado arranca")
+    void sinConfiguracionReservada() {
+        var listas = new FuenteDeListasDoble(true, "V", "", "");
+        assertThatThrownBy(() ->
+                        arrancar(true, listas, fuentes, fuentes, CriteriosSinteticos.SIN_CONFIGURAR, "production"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContainingAll("la configuracion reservada", "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD");
+        verify(control, never()).alArrancar(anyBoolean(), anyBoolean());
+        arrancar(false, listas, fuentes, fuentes, CriteriosSinteticos.SIN_CONFIGURAR, "production");
+        verify(control).alArrancar(false, true);
     }
 }

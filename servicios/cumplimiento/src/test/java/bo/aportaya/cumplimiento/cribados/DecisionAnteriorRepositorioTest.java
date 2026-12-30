@@ -7,7 +7,11 @@ import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
 import bo.aportaya.cumplimiento.cribados.infraestructura.PersonasPorCribarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -54,7 +58,7 @@ class DecisionAnteriorRepositorioTest extends BaseDeCribados {
                         fuentes,
                         Reloj.delSistema(),
                         clave,
-                        0.9,
+                        CriteriosSinteticos.CRIBADO,
                         200,
                         50)
                 .todas();
@@ -132,6 +136,42 @@ class DecisionAnteriorRepositorioTest extends BaseDeCribados {
                                 persona, descartado)
                         .get(0, Integer.class))
                 .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("la vigencia es la configurada: dentro rige, pasada no, y sin el dato la base no reutiliza nada")
+    void vigencia() {
+        String huella = dslFixtura
+                .fetchOne("SELECT huella_coincidencias FROM cumplimiento.cribado_contraparte WHERE id = ?", descartado)
+                .get(0, String.class);
+        OffsetDateTime resuelto = dslFixtura
+                .fetchOne("SELECT resuelto_en FROM cumplimiento.cribado_contraparte WHERE id = ?", descartado)
+                .get(0, OffsetDateTime.class);
+        var repositorio = new CribadosRepositorio();
+        var dentro = resuelto.plusDays(CriteriosSinteticos.DIAS_DE_VIGENCIA).minusSeconds(1);
+        var pasada = resuelto.plusDays(CriteriosSinteticos.DIAS_DE_VIGENCIA);
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        Optional<UUID> reutilizado = transaccion.execute(t -> new Datos(dslServicio)
+                .conContexto(
+                        sistema,
+                        dsl -> repositorio.descarteVigente(
+                                dsl, persona, huella, dentro, CriteriosSinteticos.DIAS_DE_VIGENCIA)));
+        Optional<UUID> vencido = transaccion.execute(t -> new Datos(dslServicio)
+                .conContexto(
+                        sistema,
+                        dsl -> repositorio.descarteVigente(
+                                dsl, persona, huella, pasada, CriteriosSinteticos.DIAS_DE_VIGENCIA)));
+        assertThat(reutilizado).contains(descartado);
+        assertThat(vencido).isEmpty();
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT cumplimiento.fn_uif_descarte_vigente(?, ?, ?::timestamptz)",
+                                persona,
+                                huella,
+                                dentro)
+                        .get(0, UUID.class))
+                .isNull();
     }
 
     @Test

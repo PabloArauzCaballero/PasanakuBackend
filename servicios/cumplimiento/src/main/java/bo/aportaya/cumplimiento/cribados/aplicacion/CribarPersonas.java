@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc.Coincidencia;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
@@ -62,7 +63,7 @@ public class CribarPersonas {
     private final DocumentosEnKyc kyc;
     private final Reloj reloj;
     private final HuellaDeCoincidencias huellas;
-    private final double umbralDeSimilitud;
+    private final CriteriosDelCribado criterios;
     private final int porTanda;
     private final int tandasPorCorrida;
 
@@ -81,7 +82,7 @@ public class CribarPersonas {
             DocumentosEnKyc kyc,
             Reloj reloj,
             @Value("${cumplimiento.cribado.huella.clave}") String claveDeHuella,
-            @Value("${cumplimiento.cribado.umbral-similitud}") double umbralDeSimilitud,
+            CriteriosDelCribado criterios,
             @Value("${cumplimiento.cribado.recorrido.por-tanda}") int porTanda,
             @Value("${cumplimiento.cribado.recorrido.tandas-por-corrida}") int tandasPorCorrida) {
         this.datos = datos;
@@ -97,7 +98,7 @@ public class CribarPersonas {
         this.kyc = kyc;
         this.reloj = reloj;
         this.huellas = new HuellaDeCoincidencias(claveDeHuella);
-        this.umbralDeSimilitud = umbralDeSimilitud;
+        this.criterios = criterios;
         this.porTanda = porTanda;
         this.tandasPorCorrida = tandasPorCorrida;
     }
@@ -145,6 +146,7 @@ public class CribarPersonas {
 
     /** Todas, una vez por version de listas, retomando donde quedo. @return cuantas miro en esta corrida */
     public int todas() {
+        criterios.exigir(); // sin configuracion no se anota avance: el recorrido no queda hecho
         Cotejo.Instantanea vigentes = listas.vigentes();
         var recorrido = enBase(dsl -> esperas.recorrido(dsl, vigentes.versiones(), ahora()));
         if (recorrido.terminado()) {
@@ -227,7 +229,12 @@ public class CribarPersonas {
     /** R-UIF-27 · los parametros los define Cumplimiento. */
     private CribadosRepositorio.Nuevo conDescarteVigente(DSLContext dsl, CribadosRepositorio.Nuevo cribado) {
         return cribado.huella()
-                .flatMap(h -> cribados.descarteVigente(dsl, cribado.usuarioId(), h, cribado.ahora()))
+                .flatMap(h -> cribados.descarteVigente(
+                        dsl,
+                        cribado.usuarioId(),
+                        h,
+                        cribado.ahora(),
+                        criterios.exigir().diasDeVigenciaDelDescarte()))
                 .map(cribado::conDescarte)
                 .orElse(cribado);
     }
@@ -243,6 +250,7 @@ public class CribarPersonas {
     }
 
     private Comparador comparador() {
+        criterios.exigir(); // antes de leer a nadie: sin configuracion no se compara
         Cotejo.Instantanea vigentes = listas.vigentes();
         Map<UUID, Map<Integer, Comparacion>> porPersona = new HashMap<>();
         for (Coincidencia x : kyc.coincidencias(
@@ -276,7 +284,7 @@ public class CribarPersonas {
                     i -> documentos.getOrDefault(i, Comparacion.DISTINTO),
                     nacimiento,
                     vigentes,
-                    umbralDeSimilitud);
+                    criterios.exigir());
             var veredicto = Cotejo.Veredicto.de(coincidentes);
             String clave = p.usuarioId() + ":" + motivo + ":" + vigentes.versiones();
             return new CribadosRepositorio.Nuevo(

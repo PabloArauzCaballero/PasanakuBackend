@@ -14,8 +14,7 @@ import java.util.regex.Pattern;
  * Un documento listo para comparar (condicion 125): el numero por un lado y la extension y el complemento por otro. Es la unica
  * normalizacion: la usan personas, negocios y beneficiario final.
  *
- * <p>«1234567 LP», «1.234.567-LP» y «1234567» tienen el mismo numero. Que difieran la extension o el complemento no lo
- * descarta: lo deja para que lo revise una persona. El valor nunca se persiste ni se loguea (regla 90.2.1).
+ * <p>«1234567 LP», «1.234.567-LP» y «1234567» tienen el mismo numero. El valor nunca se persiste ni se loguea (regla 90.2.1).
  */
 public final class DocumentoNormalizado {
 
