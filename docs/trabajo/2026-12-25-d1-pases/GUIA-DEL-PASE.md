@@ -1517,9 +1517,18 @@ Prueba con los datos reales todas las restricciones que trae el pase, sin tocar 
 
 <!-- pase: preparar | dice=^SEGUIR$ -->
 ```bash
+ya_ensayado() { # el mismo codigo, hace menos de 3 horas, con TEST caido y sin ningun servicio andando que pueda escribir
+  local p s; [ -e pase/estado/caido ] && [ ! -e pase/estado/base-tocada ] && read -r p s < respaldos/ensayo-bueno.txt 2>/dev/null && [ "$p" = "$PASE" ] \
+    && [ $(($(date +%s) - s)) -lt 10800 ] && ! docker ps --format '{{.Names}}' | grep -qE "^(gateway|$(ls repo/servicios | paste -sd'|'))-n3"
+}
+if ya_ensayado; then sed 1d respaldos/ensayo-bueno.txt; else
 E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo archive "$PASE" sql despliegue | tar -x -C "$E"
 bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/ensayo-en-copia.txt
+tail -1 respaldos/ensayo-en-copia.txt | grep -qx SEGUIR && { echo "$PASE $(date +%s)"; cat respaldos/ensayo-en-copia.txt; } > respaldos/ensayo-bueno.txt
+fi
 ```
+
+El 30/12 la copia falló dos veces de cuatro al pasar los datos de un contenedor al otro («could not read from input file»), con el servidor cargado; las otras dos dio `SEGUIR` con el mismo código y la misma base. La causa no está demostrada. Por eso un ensayo bueno vale tres horas, y solo con TEST caído y sin servicios que escriban.
 
 Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Si se corta la luz o
 alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a correrlo dice cómo borrarla. Mirar la lista de lo que «se quita a proposito» y la de tipos ensanchados. Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
