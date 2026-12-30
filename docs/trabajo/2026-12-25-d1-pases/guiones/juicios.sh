@@ -68,6 +68,8 @@ j_libro() {
   local r demo; r=$(awk -F'|' '{gsub(/ /, "", $1); gsub(/ /, "", $2)} $1 ~ /^(por_agregar|inversiones_y_rescates|compras_a_negocios|los_demas)$/ {a[$1]=$2; n++} END {print n+0, a["compras_a_negocios"]+0, a["los_demas"]+0, a["inversiones_y_rescates"]+0}' "$1")
   demo=$(sql -tAc "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia LIKE 'demo-%' AND asiento_contable_id IS NULL AND estado IN ('APLICADA', 'REVERSADA') AND tipo IN ('APORTE_A_GRUPO', 'COBERTURA_GARANTIA', 'ENTREGA_DE_FONDO')" < /dev/null)
   case $r in "4 0 0 0") echo SEGUIR ;; "4 0 0 "* | "4 0 13 "*) { [ "$(cut -d' ' -f3 <<< "$r")" = 0 ] || [ "$demo" = 13 ]; } && { [ "${r##* }" = 0 ] && echo SEGUIR || echo "AVISAR: inversiones y rescates sin asiento: ${r##* }"; } || echo "PARAR: hay movimientos sin asiento que no son de la demostracion" ;;
+    "4 0 1 0") [ "$(sql -tAc "SELECT count(*) || '|' || count(*) FILTER (WHERE tipo = 'RECARGA' AND estado = 'APLICADA' AND (ocurrida_en AT TIME ZONE 'America/La_Paz')::date = DATE '2026-12-08') FROM nucleo_financiero.transaccion_billetera WHERE asiento_contable_id IS NULL AND estado IN ('APLICADA', 'REVERSADA')" < /dev/null)" = '1|1' ] \
+      && echo "AVISAR: una recarga de prueba del 8/12 sin asiento, aceptada por el dueno el 30/12. No cerrar ningun dia contable hasta regularizarla" || echo "PARAR: hay movimientos sin asiento" ;;
     4\ *) echo "PARAR: hay movimientos sin asiento" ;; *) echo "PARAR: no se pudo leer" ;; esac
 }
 j_retiros() {

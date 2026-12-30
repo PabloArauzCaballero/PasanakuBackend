@@ -940,9 +940,12 @@ Con `AVISAR Y SEGUIR`, avisar la cantidad **antes del pase** a la orquestadora, 
 
 <!-- pase: preparar,abrir | seguir -->
 ```bash
-fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; [1-9]*'|'[1-9]*) echo "PARAR: administradores|sin ficha = $v$([ "${v%|*}" = "${v#*|}" ] && echo ", NINGUNO TIENE")";; *) echo "PARAR: no se pudo leer";; esac; }
+siembra_de_administradores() { docker exec coolify php artisan tinker --execute='$v=(string)(\App\Models\Application::find(13)?->environment_variables()->where("is_preview",false)->where("key","IDENTIDAD_SIEMBRA_OPERADORES")->first()?->value); echo (str_contains($v,"SUPER_ADMIN=") && str_contains($v,"ADMIN_PLATAFORMA=")) ? "CARGADA" : "FALTA";' < /dev/null 2>/dev/null | grep -q CARGADA; }
+fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; [1-9]*'|'[1-9]*) if [ "${v%|*}" = "${v#*|}" ] && [ ! -e pase/estado/base-tocada ] && siembra_de_administradores; then echo "SEGUIR: $v sin ficha; las dos cuentas nuevas nacen con el despliegue. En «abrir» se vuelve a exigir"; return; fi; echo "PARAR: administradores|sin ficha = $v$([ "${v%|*}" = "${v#*|}" ] && echo ", NINGUNO TIENE")";; *) echo "PARAR: no se pudo leer";; esac; }
 fichas
 ```
+
+Decisión del dueño (2026-12-30): se instala y se crean dos administradores nuevos con la siembra. Antes de tocar la base, `SEGUIR` si `IDENTIDAD_SIEMBRA_OPERADORES` ya trae los dos; en `abrir` tienen que existir con su ficha.
 
 Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga la fila a mano en la base.** Una cuenta que ya existe no se completa desde ninguna pantalla: esa persona se da de alta de nuevo en «Usuarios internos», con otro correo y otro teléfono; otra persona aprueba su cargo; y **recién después** se le revoca el rol a la cuenta vieja. Nunca al último administrador.
 
@@ -990,7 +993,7 @@ libro | tee respaldos/libro-antes-del-pase.txt
 |---|---|
 | `por_agregar` | Anotarla. La completa el paso 7-I |
 | `inversiones_y_rescates` | Si no da `0`, avisar antes del pase y no tocar nada. No es un error: espera la cuenta de Contabilidad |
-| `compras_a_negocios`, `los_demas` | Tienen que dar `0`. La única excepción es `los_demas` en `13` con los datos de demostración, si abajo también sale `13`. Con cualquier otro número, **PARAR** y pasárselo a E15 |
+| `compras_a_negocios`, `los_demas` | Tienen que dar `0`. La única excepción es `los_demas` en `13` con los datos de demostración, si abajo también sale `13`. Con cualquier otro número, **PARAR** y pasárselo a E15. Excepción del dueño (2026-12-30): `los_demas` en `1`, solo si es la recarga de prueba del 8 de diciembre; se instala, y **no se cierra ningún día contable** hasta que Contabilidad la regularice |
 
 ```bash
 sql -tAc "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia LIKE 'demo-%' AND asiento_contable_id IS NULL AND estado IN ('APLICADA', 'REVERSADA') AND tipo IN ('APORTE_A_GRUPO', 'COBERTURA_GARANTIA', 'ENTREGA_DE_FONDO')"
