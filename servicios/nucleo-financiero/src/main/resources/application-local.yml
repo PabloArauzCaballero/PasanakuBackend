@@ -5,8 +5,10 @@ aportaya:
     # CU-245, PROVISORIO y solo en desarrollo y pruebas: falta que Contabilidad confirme. En el entorno real quedan vacias.
     RESTITUCION_COBRADA:
       BOB: ${CUENTA_LOGICA_RESTITUCION_COBRADA_BOB:1.1.02}
+    # Sin valor a propósito, como en el entorno real: la 2.1.05 todavía no está en el plan de cuentas y apuntar a una que no
+    # existe haría fallar el registro del cobro con un error que no se entiende.
     RESTITUCION_POR_DEVOLVER:
-      BOB: ${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB:2.1.05}
+      BOB: ${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB:}
     RESTITUCION_PERDIDA:
       BOB: ${CUENTA_LOGICA_RESTITUCION_PERDIDA_BOB:5.2.01}
   entorno:
