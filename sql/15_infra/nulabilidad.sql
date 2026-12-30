@@ -1169,6 +1169,8 @@ ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_decision DROP NOT NU
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_motivo DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_responder_hasta DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_respondido_en DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_respuesta DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_terminado_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN sucursal_socio_id DROP NOT NULL;

@@ -63,6 +63,22 @@ public class EventosDelReclamo {
                         UUID.fromString(ctx.traza().id())));
     }
 
+    /** Lo que contesto quien compro desde su compra: entra al hilo de soporte. */
+    void respondido(DSLContext dsl, Compra c, Reclamo r, String motivo, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "publicidad.reclamo_de_entrega_respondido",
+                        AGREGADO,
+                        r.id(),
+                        Map.of(
+                                "reclamoId", r.id().toString(),
+                                "compraId", c.id().toString(),
+                                "ocurridoEn", reloj.ahora().toString(),
+                                "motivo", String.valueOf(motivo)),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
     /** El cliente mostro su codigo: se cierra sin decision. */
     void cerradoPorEntrega(DSLContext dsl, Compra c, Reclamo r, ContextoSesion ctx) {
         outbox.emitir(

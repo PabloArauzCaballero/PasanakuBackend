@@ -1,0 +1,70 @@
+{
+  "servicio": "publicidad",
+  "operacion": "responderReclamoDeEntrega",
+  "metodo": "post",
+  "ruta": "/publicidad/compras/{compraId}/reclamo/respuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "reclamoId": "d92cfbf9-c3f6-4c37-8ada-f7ce9d230830",
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "resultado": "A_FAVOR_DEL_NEGOCIO",
+        "miRespuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "reclamoId": "d92cfbf9-c3f6-4c37-8ada-f7ce9d230830",
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "resultado": "A_FAVOR_DEL_NEGOCIO",
+        "miRespuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "reclamoId": "d92cfbf9-c3f6-4c37-8ada-f7ce9d230830",
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "resultado": "A_FAVOR_DEL_NEGOCIO",
+        "miRespuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "reclamoId": "d92cfbf9-c3f6-4c37-8ada-f7ce9d230830",
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "resultado": "A_FAVOR_DEL_NEGOCIO",
+        "miRespuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU162-11",
+        "mensaje": "Reclamo ya respondido",
+        "detalle": {},
+        "trazaId": "traza-responderReclamoDeEntrega-rechazo"
+      }
+    }
+  }
+}

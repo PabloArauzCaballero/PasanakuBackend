@@ -152,7 +152,8 @@ class MisComprasWebTest {
                 false,
                 Optional.empty(),
                 Optional.of(OffsetDateTime.of(2026, 12, 20, 10, 0, 0, 0, ZoneOffset.UTC)),
-                puedeCalificar ? Optional.of("ALMACEN") : Optional.empty());
+                puedeCalificar ? Optional.of("ALMACEN") : Optional.empty(),
+                Optional.empty());
     }
 
     @Test

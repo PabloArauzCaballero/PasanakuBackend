@@ -12591,6 +12591,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `reclamo_responder_hasta` | TIMESTAMPTZ | Atributo que representa reclamo responder hasta en el modelo de `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `reclamo_decision` | VARCHAR(10) | Atributo que representa reclamo decision en el modelo de `compra_a_aliado`. | VARCHAR(10), opcional. | NINGUNA |
 | `reclamo_terminado_en` | TIMESTAMPTZ | Marca temporal o fecha de reclamo terminado en `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `reclamo_respuesta` | VARCHAR(1000) | Atributo que representa reclamo respuesta en el modelo de `compra_a_aliado`. | VARCHAR(1000), opcional. | NINGUNA |
+| `reclamo_respondido_en` | TIMESTAMPTZ | Marca temporal o fecha de reclamo respondido en `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `compra_a_aliado_operacion`
 

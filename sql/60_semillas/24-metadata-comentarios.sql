@@ -5903,6 +5903,8 @@ COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_abierto_en IS '[NEGOCIO] Ma
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_responder_hasta IS '[NEGOCIO] Atributo que representa reclamo responder hasta en el modelo de `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_decision IS '[NEGOCIO] Atributo que representa reclamo decision en el modelo de `compra_a_aliado`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_terminado_en IS '[NEGOCIO] Marca temporal o fecha de reclamo terminado en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respuesta IS '[NEGOCIO] Atributo que representa reclamo respuesta en el modelo de `compra_a_aliado`. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respondido_en IS '[NEGOCIO] Marca temporal o fecha de reclamo respondido en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.sucursal_socio IS '[NEGOCIO] un local de un negocio verificado, con dirección, ubicación, horario y estado.
 
 **Para qué sirve**: que quien compra elija dónde retirar y que la tienda ordene por cercanía.. sin un lugar de retiro registrado, la entrega se arregla por fuera de la plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a `INACTIVA`, porque sus compras la siguen nombrando (R-PUB-17).
