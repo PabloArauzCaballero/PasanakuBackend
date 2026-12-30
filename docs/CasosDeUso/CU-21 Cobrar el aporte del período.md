@@ -565,6 +565,10 @@ Dado un recargo anulado que se repone
 Cuando la vuelta llega atrasada y se repite
 Entonces sale un solo aviso de reposición
 
+Dado un recargo repuesto
+Cuando otra suspensión lo vuelve a quitar
+Entonces sale otro aviso, marcado como posterior a la reposición
+
 Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó
 Cuando llega la vuelta atrasada
 Entonces no se repone

@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -135,6 +136,38 @@ public class ReclamosDeRestitucion {
                         .flatMap(a -> abierto(dsl, a.reversoId()).filter(r -> leToca(dsl, r, a, representados)).stream()
                                 .map(r -> new Pendiente(a, r.falta(), !debePorLoSuyo(dsl, r, a.usuarioId()))))
                         .toList()));
+    }
+
+    /** Antes de autorizar un cobro: a quien preguntarle a {@code publicidad} por cual negocio. Apagado, a nadie. */
+    @Transactional(readOnly = true)
+    public Map<UUID, Set<UUID>> representacionesDelReverso(UUID reversoId, ContextoSesion ctx) {
+        if (!aviso.habilitado()) {
+            return Map.of();
+        }
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> avisos.delReverso(dsl, reversoId).stream()
+                        .filter(a -> !a.negocios().isEmpty())
+                        .collect(Collectors.toMap(AvisoDeRestitucion::usuarioId, AvisoDeRestitucion::negocios))));
+    }
+
+    /** En su propia transaccion: el pedido de avisar tiene que quedar aunque despues la autorizacion se rechace. */
+    @Transactional
+    public void volverAAvisar(UUID reversoId, Map<UUID, Set<UUID>> vigentes, ContextoSesion ctx) {
+        if (!aviso.habilitado()) {
+            return;
+        }
+        datos.conContexto(ctx, dsl -> {
+            Datos.comoSistema(dsl, () -> {
+                restituciones.bloquear(dsl, reversoId);
+                restituciones
+                        .ver(dsl, reversoId, hoy())
+                        .ifPresent(r ->
+                                aviso.volverAPedir(dsl, r, vigentes, ctx.traza().id()));
+                return true;
+            });
+            return true;
+        });
     }
 
     public record Pendiente(AvisoDeRestitucion aviso, Dinero porCobrar, boolean delNegocio) {}

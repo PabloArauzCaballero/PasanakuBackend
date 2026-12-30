@@ -225,6 +225,23 @@ class CU21RecargoPorDescargoTest extends BaseDeRecargoPorDescargo {
         }
     }
 
+    @Test
+    @DisplayName("limite: si una suspension ya lo habia quitado, el descargo no cuenta una segunda anulacion")
+    void yaQuitadoPorSuspension() {
+        Caso c = vencida();
+        corridaDiaria();
+        UUID recargo = recargoDe(c);
+        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET estado = 'ANULADO' WHERE id = ?", recargo);
+        dslFixtura.execute(
+                "INSERT INTO aportes.evento_consumido (id_evento, consumidor) VALUES (?, 'aportes.recargo-anulado-por-suspension')",
+                recargo);
+
+        llega(desestimado(c));
+
+        assertThat(avisos(recargo)).isEmpty();
+        assertThat(retomar()).isZero();
+    }
+
     private static void esperar(CountDownLatch senal) {
         try {
             assertThat(senal.await(20, TimeUnit.SECONDS)).isTrue();

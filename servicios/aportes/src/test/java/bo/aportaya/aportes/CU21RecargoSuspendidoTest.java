@@ -248,6 +248,33 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         assertThat(repuestos(obligacion)).isZero();
     }
 
+    @Test
+    @DisplayName(
+            "Dado un recargo repuesto · Cuando otra suspensión lo vuelve a quitar · Entonces sale otro aviso, marcado como posterior a la reposición")
+    void anularReponerAnular() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        recargosDe(obligacion);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+        var otra = cambio(usuario, Acceso.NINGUNO, 2);
+
+        anotar(otra);
+        anotar(otra);
+
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                                SELECT (e.payload->>'porSuspension') || '/' || (e.payload->>'despuesDeReponer')
+                                  FROM aportes.evento_dominio e
+                                  JOIN aportes.obligacion_aporte r ON r.id = e.agregado_id
+                                 WHERE r.obligacion_origen_id = ? AND e.tipo = 'aportes.recargo_anulado'
+                                 ORDER BY 1""",
+                                obligacion)
+                        .getValues(0, String.class))
+                .containsExactly("true/false", "true/true");
+    }
+
     private int repuestos(UUID obligacion) {
         return contar(
                 """
@@ -258,18 +285,17 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     private int vivos(UUID obligacion) {
-        return contar(
-                """
-                SELECT count(*)::int FROM aportes.obligacion_aporte
-                 WHERE obligacion_origen_id = ? AND estado <> 'ANULADO'""",
-                obligacion);
+        return recargosEn(obligacion, false);
     }
 
     private int anulados(UUID obligacion) {
+        return recargosEn(obligacion, true);
+    }
+
+    private int recargosEn(UUID obligacion, boolean anulados) {
         return contar(
-                """
-                SELECT count(*)::int FROM aportes.obligacion_aporte
-                 WHERE obligacion_origen_id = ? AND estado = 'ANULADO'""",
-                obligacion);
+                "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ? AND (estado = 'ANULADO') = ?",
+                obligacion,
+                anulados);
     }
 }

@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.infraestructura.AccesosParaRecargo;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CuotasDelRetiradoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
@@ -49,6 +50,7 @@ public class QuitarRecargoPorDescargo {
     public record Salida(boolean nuevo, int recargos) {}
 
     private final Datos datos;
+    private final AccesosParaRecargo accesos = new AccesosParaRecargo();
     private final ObligacionRepositorio obligaciones;
     private final RecargoPorDescargoRepositorio recargos;
     private final AuditoriaRepositorio auditoria;
@@ -107,6 +109,8 @@ public class QuitarRecargoPorDescargo {
                 continue;
             }
             Dinero seDebia = recargo.saldo().pendiente();
+            // Si ya lo habia quitado una suspension, no hay una segunda anulacion que contar.
+            boolean yaSeLoQuitaron = accesos.sigueQuitadoPorSuspension(dsl, id);
             if (cuotas.anular(dsl, id)) {
                 // Rastro de un cambio automatico sobre una deuda (regla 90.2.7): sin persona y sin importes.
                 auditoria.registrar(
@@ -126,7 +130,9 @@ public class QuitarRecargoPorDescargo {
             }
             Dinero pagado = recargo.saldo().pagado();
             Optional<UUID> aQuien = usuarioId.or(() -> recargos.quienPago(dsl, id));
-            if (aQuien.isPresent() && consumidos.registrar(dsl, id, RecargoPorDescargoRepositorio.AVISADO)) {
+            if (aQuien.isPresent()
+                    && consumidos.registrar(dsl, id, RecargoPorDescargoRepositorio.AVISADO)
+                    && !(yaSeLoQuitaron && pagado.esCero())) {
                 avisar(dsl, id, aQuien.get(), pagado.esCero() ? seDebia : pagado, !pagado.esCero(), correlationId);
             }
             terminados++;
@@ -146,7 +152,9 @@ public class QuitarRecargoPorDescargo {
                                 "obligacionId", recargoId.toString(),
                                 "usuarioId", usuarioId.toString(),
                                 "monto", monto.monto().toPlainString(),
-                                "moneda", monto.moneda().name()),
+                                "moneda", monto.moneda().name(),
+                                "porSuspension", "false",
+                                "despuesDeReponer", String.valueOf(accesos.yaRepuesto(dsl, recargoId))),
                         correlationId));
     }
 }

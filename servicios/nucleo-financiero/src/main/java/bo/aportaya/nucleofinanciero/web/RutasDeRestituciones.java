@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.web;
 import bo.aportaya.nucleofinanciero.aplicacion.CU245CerrarRestitucion;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRestituciones;
 import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.ReclamosDeRestitucion;
 import bo.aportaya.nucleofinanciero.dominio.ActoDeRestitucion.Tipo;
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ActoDeRestitucion;
@@ -15,9 +16,11 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -31,13 +34,16 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
     private ObjectProvider<CU245CerrarRestitucion> cerrar;
     private ObjectProvider<ConsultarRestituciones> consulta;
     private ObjectProvider<InteresEnLaBilletera> interesDeQuienDecide;
+    private ObjectProvider<ReclamosDeRestitucion> reclamosDelCobro;
 
     @Autowired
     void conRestituciones(
             SesionDeLaPeticion sesion,
             ObjectProvider<CU245CerrarRestitucion> cerrar,
             ObjectProvider<ConsultarRestituciones> consulta,
-            ObjectProvider<InteresEnLaBilletera> interes) {
+            ObjectProvider<InteresEnLaBilletera> interes,
+            ObjectProvider<ReclamosDeRestitucion> reclamos) {
+        this.reclamosDelCobro = reclamos;
         this.sesionDeRestituciones = sesion;
         this.cerrar = cerrar;
         this.consulta = consulta;
@@ -82,8 +88,12 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
         var ctx = sesionDeRestituciones.actual();
         var pedido = cerrar.getObject().ver(actoId, ctx);
         exigir(pedido.tipo() == Tipo.ASUMIDA ? "RESTITUCION_ASUMIR" : "RESTITUCION_AUTORIZAR", ctx);
-        return ResponseEntity.ok(MapeoDeRestituciones.acto(
-                cerrar.getObject().autorizar(actoId, sinParte(pedido.reversoId(), ctx), ctx)));
+        var ajenos = sinParte(pedido.reversoId(), ctx);
+        var vigentes = pedido.tipo().cobra() && pedido.pendiente()
+                ? vigentes(pedido.reversoId(), ctx)
+                : Map.<UUID, Set<UUID>>of();
+        return ResponseEntity.ok(
+                MapeoDeRestituciones.acto(cerrar.getObject().autorizar(actoId, ajenos, vigentes, ctx)));
     }
 
     @Override
@@ -107,6 +117,20 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
         if (!permiso.equals(ctx.rol()) && !sesionDeRestituciones.permisos().contains(permiso)) {
             throw new AccessDeniedException("falta " + permiso);
         }
+    }
+
+    /**
+     * Quienes de los avisados por un negocio lo representan HOY; sin respuesta de {@code publicidad} no se autoriza. Si a un
+     * negocio no le queda ninguno, se pide avisar a los de ahora.
+     */
+    private Map<UUID, Set<UUID>> vigentes(UUID reversoId, ContextoSesion ctx) {
+        var avisados = reclamosDelCobro.getObject().representacionesDelReverso(reversoId, ctx);
+        var vigentes = avisados.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        e -> interesDeQuienDecide.getObject().representadosHoy(e.getValue(), e.getKey())));
+        reclamosDelCobro.getObject().volverAAvisar(reversoId, vigentes, ctx);
+        return vigentes;
     }
 
     /** A los duenos de los negocios y grupos se les pregunta afuera de la transaccion que escribe. */
