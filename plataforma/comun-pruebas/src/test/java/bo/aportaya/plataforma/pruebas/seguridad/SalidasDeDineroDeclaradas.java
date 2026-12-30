@@ -185,6 +185,7 @@ final class SalidasDeDineroDeclaradas {
                     proponerDestinoDeEnlace decidirDestinoDeEnlace cambiarEstadoDeEnlace crearPaginaDeEnlaces
                     guardarBorradorDePagina publicarPaginaDeEnlaces decidirVersionDePagina restaurarVersionDePagina
                     reclamarEntregaDeVenta
+                    responderReclamoDeEntrega
                     """),
             Map.entry(
                     "tarifas",

@@ -1,0 +1,7 @@
+# 2026-12-30 · claude/f1-union-nube-20261230 · PostgreSQL 16 local · una base actualizada queda igual que una nueva
+# base 1: vacia, esquema y semillas de la union. base 2: aplicada otra vez encima. base 3: esquema y semillas de origin/dev (5b2076888b) con la union encima, dos veces.
+# Comparadas: columnas, restricciones, indices, politicas, funciones, disparadores y permisos.
+   15367
+diferencias base 1 contra base 2: 0
+diferencias base 1 contra base 3: 0
+de ellas, de acceso y fichas: 0
