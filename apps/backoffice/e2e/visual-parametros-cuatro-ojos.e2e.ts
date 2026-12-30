@@ -34,7 +34,7 @@ async function abrir(page: Page): Promise<void> {
   await page.route('**/usuarios-internos/nombres', (route) => route.fulfill({ status: 200, json: NOMBRES }))
   await page.route(BASE, (route) => route.fulfill({ status: 200, json: PARAMETROS }))
   await page.route(`${BASE}/DIAS_DE_GRACIA/versiones`, (route) => route.fulfill({ status: 200, json: HISTORIAL }))
-  await iniciarSesionDePrueba(page, ['TARIFARIO_ADMINISTRAR'])
+  await iniciarSesionDePrueba(page, ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'])
   await navegarSinRecargar(page, '/configuracion/parametros-financieros')
   await expect(page.getByRole('heading', { level: 1, name: 'Parámetros financieros' })).toBeVisible()
 }
