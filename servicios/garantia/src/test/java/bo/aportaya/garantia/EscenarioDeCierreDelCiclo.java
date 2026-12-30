@@ -10,6 +10,7 @@ import bo.aportaya.garantia.dominio.puertos.CriterioDeResiduo.Criterio;
 import bo.aportaya.garantia.dominio.puertos.SaldoDelFondoEnElMayor;
 import bo.aportaya.garantia.infraestructura.CoberturaRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -94,6 +95,8 @@ abstract class EscenarioDeCierreDelCiclo extends BaseDeGarantia {
                     new Datos(dsl),
                     new FondoRepositorio(),
                     new CoberturaRepositorio(),
+                    new ExpedienteRepositorio(),
+                    firmeza,
                     new Outbox("garantia"),
                     Reloj.delSistema(),
                     30,

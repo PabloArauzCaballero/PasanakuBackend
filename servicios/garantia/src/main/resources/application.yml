@@ -48,6 +48,7 @@ aportaya:
         garantia.fondo_devuelto,
         garantia.cobertura_aplicada,
         garantia.deuda_abonada,
+        garantia.cobertura_reintegrada,
         garantia.recargo_aplicado,
         garantia.recargo_anulado,
         garantia.fondo_cerrado
@@ -74,6 +75,10 @@ aportaya:
     # F1.L1.M07: donde garantia entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   garantia:
+    deuda:
+      # Plazos legales, los fija Cumplimiento. Sin ellos el modelo A no arranca; apagado, no se leen.
+      dias-para-exigir: ${GARANTIA_DEUDA_DIAS_PARA_EXIGIR:}
+      anios-de-prescripcion: ${GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION:}
     recargos-sobrantes:
       # Al cerrar un grupo, los recargos por atraso que sobran en el fondo se reparten entre sus integrantes segun lo que
       # aporto cada uno. APAGADO en todos los perfiles: mueve plata y hoy la devolucion del fondo la dispara una sola persona.
@@ -129,6 +134,17 @@ aportaya:
     # financieros NO viven aca: los lee del registro central de tarifas en cada uso (F3.S8.M2) y, si falta uno, la
     # operacion falla nombrandolo (ParametrosDelModeloA, sin valor por defecto).
     habilitado: ${MODELO_A_HABILITADO:false}
+    # Solo se leen con el modelo encendido. La cuenta del plan en la que vive el fondo la fija Contabilidad: sin la de
+    # bolivianos el servicio no arranca.
+    cuenta-contable-del-fondo:
+      bob: ${MODELO_A_CUENTA_DEL_FONDO_BOB:}
+      usd: ${MODELO_A_CUENTA_DEL_FONDO_USD:}
+    cobertura:
+      cron: "0 20 * * * *"
+    solvencia:
+      cron: "0 50 9 * * *"
+    cierre:
+      cron: "0 35 * * * *"    # reintenta los cierres que quedaron frenados
 
 
 management:

@@ -1,0 +1,14 @@
+Pruebas dirigidas y tareas propias, 2026-12-30 (PostgreSQL local, sin Docker ni Kafka). clase: tests/omitidas/fallas/errores
+garantia contractTest bo.aportaya.garantia.infraestructura.ModeloACompletoContratoTest 4/0/0/0
+garantia integrationTest bo.aportaya.garantia.CUCierreDelModeloATest 10/0/0/0
+garantia integrationTest bo.aportaya.garantia.CUCoberturaDeLasVencidasTest 2/0/0/0
+garantia integrationTest bo.aportaya.garantia.CUFondoDelGrupoTest 2/0/0/0
+garantia test bo.aportaya.garantia.RepartoDelCierreA5Test 3/0/0/0
+garantia test bo.aportaya.garantia.SaldoDelFondoPorHttpTest 2/0/0/0
+garantia test bo.aportaya.garantia.dominio.RecargoPorMoraTest 3/0/0/0
+garantia test bo.aportaya.garantia.infraestructura.GuardiaDelModeloATest 5/0/0/0
+garantia test bo.aportaya.garantia.infraestructura.ModeloAApagadoTest 1/0/0/0
+nucleo-financiero integrationTest bo.aportaya.nucleofinanciero.ArranqueYRecorridoDelContratoTest 1/0/0/0
+nucleo-financiero integrationTest bo.aportaya.nucleofinanciero.CU24RecuperacionEnBilleteraTest 6/0/0/0
+nucleo-financiero test bo.aportaya.nucleofinanciero.consumo.ConsumidorDeAsientosKafkaTest 6/0/0/0
+nucleo-financiero webTest bo.aportaya.nucleofinanciero.web.SaldoDelFondoPactoWebTest 2/0/0/0

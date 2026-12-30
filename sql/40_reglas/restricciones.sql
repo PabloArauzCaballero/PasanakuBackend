@@ -9873,7 +9873,8 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
       FROM garantia.evento_dominio e
      WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
-                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado',
+                      'garantia.cobertura_reintegrada')
        AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
@@ -9923,6 +9924,34 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
                       WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-86 · fondos de grupo que necesitan a Tesoreria: no alcanzaron a cubrir, estan bajo el umbral o su cierre quedo frenado.
+CREATE OR REPLACE FUNCTION fn_ops_fondos_de_grupo_con_problema()
+RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT 'SIN_SALDO_PARA_CUBRIR', count(*), min(c.solicitada_en)
+    FROM garantia.cobertura_incumplimiento c
+    JOIN garantia.fondo_garantia f ON f.id = c.fondo_id
+   WHERE c.estado = 'RECHAZADA' AND c.motivo_rechazo = 'FONDO_SIN_SALDO' AND f.estado <> 'CERRADO'
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'BAJO_EL_UMBRAL', count(DISTINCT e.agregado_id), min(e.ocurrido_en)
+    FROM garantia.evento_dominio e
+   WHERE e.tipo = 'garantia.fondo_en_alerta' AND e.ocurrido_en > now() - interval '25 hours'
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'CIERRE_FRENADO', count(*), min(e.ocurrido_en)
+    FROM garantia.evento_dominio e
+    JOIN garantia.fondo_garantia f ON f.grupo_id = e.agregado_id AND f.estado <> 'CERRADO'
+   WHERE e.tipo = 'garantia.cierre_frenado'
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'PARTIDA_A_ACLARAR', count(*), min(m.fecha)
+    FROM garantia.movimiento_fondo m
+   WHERE m.referencia_tipo IN ('PARTIDA_EN_FONDO', 'PARTIDA_EN_POZO')
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo a
+                      WHERE a.fondo_id = m.fondo_id AND a.clave_idempotencia = 'ANULA_ACLARAR|' || m.referencia_id)
+  HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-55 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
@@ -10185,6 +10214,7 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_fondos_de_grupo_con_problema() FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
@@ -10218,6 +10248,7 @@ GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_fondos_de_grupo_con_problema() TO rol_alarmas;
 -- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
 CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()
 RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$

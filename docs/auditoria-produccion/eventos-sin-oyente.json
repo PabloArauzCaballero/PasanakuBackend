@@ -62,10 +62,6 @@
    "duena": "E7 · CU-67",
    "que_falta": "DINERO. Lo que se devuelve y se cobra al disolver un grupo; no es del modelo A. Lo lleva E7."
   },
-  "garantia.cobertura_sin_saldo": {
-   "duena": "E6 · garantia",
-   "que_falta": "DINERO. La entrega que espera esa cuota no se entera. Mismo resguardo del modelo A (#1044)."
-  },
   "tarifas.comision_incobrable": {
    "duena": "E15 · tarifas y erp",
    "que_falta": "DINERO. Tiene que llegar al mayor; falta que Contabilidad decida el asiento (D7)."
@@ -89,10 +85,6 @@
   "identidad.baja_solicitada": {
    "duena": "E17 · identidad",
    "que_falta": "El pedido de baja se guarda y nadie lo lee: no hay oyente ni bandeja, y la cuenta nunca pasa a BAJA_VOLUNTARIA. La orquestadora define quién lo construye."
-  },
-  "garantia.fondo_en_alerta": {
-   "duena": "E6 · garantia",
-   "que_falta": "La alerta de solvencia del fondo no la recibe nadie. Mismo resguardo del modelo A (#1044)."
   },
   "erp.cuenta_por_cobrar_abierta": {
    "duena": "E15 · tarifas y erp",

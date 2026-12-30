@@ -137,6 +137,8 @@ public class RecuperacionDeLaDeudaConElFondo {
                                 "deuda_participante",
                                 deuda.id(),
                                 Map.of(
+                                        "grupoId", deuda.grupoId().toString(),
+                                        "deudaId", deuda.id().toString(),
                                         "pagoId", pagoId.toString(),
                                         "monto", imputacion.aLaDeuda().toString(),
                                         "moneda", pago.moneda().name(),

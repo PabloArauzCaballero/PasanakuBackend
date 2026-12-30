@@ -477,6 +477,25 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
 
+  - id: ALR-86
+    nombre: fondos_de_grupo_con_problema
+    aviso: "Hay fondos de garantía de grupo que necesitan a Tesorería: sin saldo para cubrir, bajo el mínimo o sin poder cerrarse."
+    enlace: /tablero
+    descripcion: >-
+      Un fondo de grupo no alcanzó a cubrir una cuota, está bajo su umbral de solvencia o su cierre quedó frenado (recargos sin
+      repartir, devolución pendiente o el libro no cuadra), o hay plata sin imputar. Solo ocurre con el modelo A encendido.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_FONDO_DEL_GRUPO
+    runbook: docs/operacion/alarmas/ALR-86-fondos-de-grupo-con-problema.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_fondos_de_grupo_con_problema()
+    evidencia: |
+      SELECT motivo, cuantos, desde FROM aportes.fn_ops_fondos_de_grupo_con_problema()
+
   - id: ALR-55
     nombre: plata_sin_acreditar
     aviso: "El banco cobró pagos que no se pudieron sumar a la recarga o a la cuota de la persona. Tesorería tiene que resolverlos."
