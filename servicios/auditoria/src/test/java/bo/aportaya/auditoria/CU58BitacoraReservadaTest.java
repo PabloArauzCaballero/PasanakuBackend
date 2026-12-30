@@ -8,6 +8,9 @@ import bo.aportaya.auditoria.aplicacion.ConsultarHistorialDeReportes;
 import bo.aportaya.auditoria.infraestructura.HistorialDeReportesRepositorio;
 import bo.aportaya.auditoria.web.generado.modelo.EventoBitacora;
 import bo.aportaya.plataforma.datos.Datos;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -161,20 +164,27 @@ class CU58BitacoraReservadaTest extends BaseDeAuditoria {
     @Test
     @DisplayName(
             "rechaza dar BITACORA_RESERVADA_LEER fuera de los tres cargos de Cumplimiento, y la siembra pide segundo factor")
-    void quienLoRecibe() {
-        var cargos = dslFixtura.fetch(
-                """
-                SELECT r.codigo, p.requiere_mfa,
-                       EXISTS (SELECT 1 FROM identidad.rol_permiso x JOIN identidad.permiso a ON a.id = x.permiso_id
-                                WHERE x.rol_id = r.id AND a.codigo = 'AUDITORIA_LEER') AS audita
-                  FROM identidad.permiso p
-                  JOIN identidad.rol_permiso rp ON rp.permiso_id = p.id
-                  JOIN identidad.rol r ON r.id = rp.rol_id
-                 WHERE p.codigo = 'BITACORA_RESERVADA_LEER'
-                """);
-        assertThat(cargos.getValues("codigo", String.class))
-                .containsExactlyInAnyOrder("OFICIAL_CUMPLIMIENTO", "SUPERVISOR_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
-        assertThat(cargos.getValues("requiere_mfa", Boolean.class)).containsOnly(true);
-        assertThat(cargos.getValues("audita", Boolean.class)).containsOnly(true);
+    void quienLoRecibe() throws IOException {
+        String siembra = Files.readString(Path.of("../../sql/60_semillas/10-roles-y-permisos.sql"));
+        transaccionDelDueno.executeWithoutResult(t -> {
+            // La base de pruebas no trae la siembra de roles: se corre entera y se deshace con la transaccion.
+            t.setRollbackOnly();
+            dslFixtura.execute("SET LOCAL search_path TO identidad, public");
+            dslFixtura.execute(siembra);
+            var cargos = dslFixtura.fetch(
+                    """
+                    SELECT r.codigo, p.requiere_mfa,
+                           EXISTS (SELECT 1 FROM identidad.rol_permiso x JOIN identidad.permiso a ON a.id = x.permiso_id
+                                    WHERE x.rol_id = r.id AND a.codigo = 'AUDITORIA_LEER') AS audita
+                      FROM identidad.permiso p
+                      JOIN identidad.rol_permiso rp ON rp.permiso_id = p.id
+                      JOIN identidad.rol r ON r.id = rp.rol_id
+                     WHERE p.codigo = 'BITACORA_RESERVADA_LEER'
+                    """);
+            assertThat(cargos.getValues("codigo", String.class))
+                    .containsExactlyInAnyOrder("OFICIAL_CUMPLIMIENTO", "SUPERVISOR_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+            assertThat(cargos.getValues("requiere_mfa", Boolean.class)).containsOnly(true);
+            assertThat(cargos.getValues("audita", Boolean.class)).containsOnly(true);
+        });
     }
 }
