@@ -15,16 +15,21 @@ El servidor se toca **una sola vez**, con todo adentro. Nada de esto se corrió 
 ## Orden
 1. `sql/aplicar.sql`, en una ventana corta: bloquea `bitacora_evento` hasta el final.
 2. Semillas.
-3. Nombrar una persona en Finanzas y dos en Contabilidad, volver a sembrar y comprobar `decision_de_acceso` D-1 y D-2. Si faltan solo sale un aviso. Tiene que haber alguien activo en Cumplimiento.
+3. Nombrar dos personas en Seguridad, una en Tesorería, una en Finanzas y dos en Contabilidad; volver a sembrar y comprobar que
+   `decision_de_acceso` tenga D-1 **y** D-2. Si faltan solo sale un aviso, y los administradores conservan plata, tarifas y claves. Tiene que haber alguien activo en Cumplimiento.
 4. `plazos-de-medida-contar.sql`, revisar y recién ahí `plazos-de-medida-recalcular.sql`.
-5. Portal de negocios, identidad, kyc.
-6. aportes antes que núcleo financiero y garantía, en el mismo despliegue.
-7. notificaciones antes que cumplimiento; **cumplimiento antes que tarifas**.
-8. auditoría, el resto, backoffice, alarmas y al final la app.
+5. Tópicos de Kafka: `bash despliegue/host/crear-topicos.sh` desde el código que se despliega. El Kafka de TEST no los crea solo.
+6. Regenerar el borde (Kong) con las rutas nuevas.
+7. Portal de negocios junto con núcleo financiero (`SOCIOS_RETIRO_EXIGIR_LIGADO` queda fijo en `true`); identidad, kyc.
+8. aportes antes que núcleo financiero y garantía, en el mismo despliegue.
+9. Cumplimiento sale en la misma ventana que el esquema: el servicio anterior responde 500 en `notificarTitulares`.
+   notificaciones antes que cumplimiento; **cumplimiento antes que tarifas**.
+10. `erp` y `publicidad` juntos; auditoría, el resto, backoffice, alarmas y al final la app.
 
 ## Variables
 - `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` sale en `false` por omisión: **ponerla en `true`** para que transferir pida código.
 - Opcionales con valor por omisión: `TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO`, `TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS`, `IDENTIDAD_CORREO_INGRESO_POR_RED`, `IDENTIDAD_CORREO_RECUPERACION_POR_RED`, `IDENTIDAD_MEDIDAS_CORREO_ALCANZA`, `CRIBADO_HUELLA_CLAVE`, `URL_COMPROBAR_EXTRACTO`, `CUENTA_LOGICA_RESTITUCION_*` (vacías).
+- `CRIBADO_HUELLA_CLAVE`, si se carga, necesita 32 caracteres o más: con menos, cumplimiento no arranca.
 - `PERFIL_SPRING` con alias de cargos: solo `local` o `test`.
 - Quedan **apagados**: `CRIBADO_PERSONAS_HABILITADO`, `BORRADO_DE_DATOS_HABILITADO`, `RESTITUCION_ASUMIR_PERDIDA_HABILITADO`, `REVERSO_DE_CUOTA_CON_QR_HABILITADO`, `REEMBOLSO_DE_OTROS_CANALES_HABILITADO`, `TARIFAS_PREAVISO_DESDE_CONSTANCIA`, `MODELO_A_HABILITADO`, `SOCIOS_RETIROS_HABILITADOS` y los demás que ya lo estaban.
 

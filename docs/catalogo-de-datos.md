@@ -10573,7 +10573,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Casos de uso que la nombran.** CU-245 Cerrar una restitución pendiente
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `asiento_contable`, `identidad.usuario`, `reverso_transaccion`, `tarifas.cotizacion_manual`. La referencian `cuota_de_restitucion`. Reglas nombradas: `ck_acto_restitucion_monto`, `ck_acto_restitucion_cuatro_ojos`, `ck_acto_restitucion_fin`, `ck_acto_restitucion_asiento`, `ck_acto_restitucion_forma`, `uq_acto_restitucion_vivo`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `acto_de_restitucion`, `asiento_contable`, `identidad.usuario`, `reverso_transaccion`. La referencian `acto_de_restitucion`, `cuota_de_restitucion`. Reglas nombradas: `ck_acto_restitucion_monto`, `ck_acto_restitucion_cuatro_ojos`, `ck_acto_restitucion_fin`, `ck_acto_restitucion_asiento`, `ck_acto_restitucion_forma`, `uq_acto_restitucion_vivo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10586,7 +10586,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `comprobante` | VARCHAR(80) | Atributo que representa comprobante en el modelo de `acto_de_restitucion`. | VARCHAR(80), obligatoria. | NINGUNA |
 | `recibido_en` | DATE | Marca temporal o fecha de recibido en `acto_de_restitucion`. | DATE, opcional. | NINGUNA |
 | `tolerancia_dias` | SMALLINT | Atributo que representa tolerancia dias en el modelo de `acto_de_restitucion`. | SMALLINT, opcional. | NINGUNA |
-| `corrige_id` | UUID | Referencia por clave foránea a la entidad `cotizacion_manual`. | UUID, opcional, referencia a `cotizacion_manual`, índice b-tree. | NINGUNA |
+| `corrige_id` | UUID | Referencia por clave foránea a la entidad `acto_de_restitucion`. | UUID, opcional, referencia a `acto_de_restitucion`, índice b-tree. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria. | NINGUNA |
 | `solicitado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
@@ -14118,7 +14118,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cotizacion_manual`. La referencian `cotizacion_manual`, `nucleo_financiero.acto_de_restitucion`. Reglas nombradas: `ck_cotizacion_manual_dos_personas`, `ck_cotizacion_manual_fuente`, `ck_cotizacion_manual_resuelta`, `uq_cotizacion_manual_autorizada`, `uq_cotizacion_manual_pedida`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cotizacion_manual`. La referencian `cotizacion_manual`. Reglas nombradas: `ck_cotizacion_manual_dos_personas`, `ck_cotizacion_manual_fuente`, `ck_cotizacion_manual_resuelta`, `uq_cotizacion_manual_autorizada`, `uq_cotizacion_manual_pedida`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

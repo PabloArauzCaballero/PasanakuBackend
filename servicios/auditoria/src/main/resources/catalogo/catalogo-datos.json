@@ -86155,12 +86155,12 @@
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "referencia": "cotizacion_manual",
-     "negocio": "Referencia por clave foránea a la entidad cotizacion_manual.",
+     "referencia": "acto_de_restitucion",
+     "negocio": "Referencia por clave foránea a la entidad acto_de_restitucion.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a cotizacion_manual, índice b-tree.",
+     "sistema": "UUID, opcional, referencia a acto_de_restitucion, índice b-tree.",
      "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "tarifas"
+     "esquemaReferencia": "nucleo_financiero"
     },
     {
      "nombre": "clave_idempotencia",
@@ -86264,8 +86264,8 @@
      },
      {
       "columna": "corrige_id",
-      "tabla": "cotizacion_manual",
-      "esquema": "tarifas",
+      "tabla": "acto_de_restitucion",
+      "esquema": "nucleo_financiero",
       "columnaDestino": "id",
       "restriccion": "fk_acto_de_restitucion_corrige_id",
       "alBorrar": "SET NULL",
@@ -86305,6 +86305,16 @@
     ],
     "entrantes": [
      {
+      "columna": "corrige_id",
+      "tabla": "acto_de_restitucion",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_acto_de_restitucion_corrige_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "acto_id",
       "tabla": "cuota_de_restitucion",
       "esquema": "nucleo_financiero",
@@ -86316,7 +86326,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de asiento_contable, identidad.usuario, reverso_transaccion, tarifas.cotizacion_manual. La referencian cuota_de_restitucion. Reglas nombradas: ck_acto_restitucion_monto, ck_acto_restitucion_cuatro_ojos, ck_acto_restitucion_fin, ck_acto_restitucion_asiento, ck_acto_restitucion_forma, uq_acto_restitucion_vivo.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de acto_de_restitucion, asiento_contable, identidad.usuario, reverso_transaccion. La referencian acto_de_restitucion, cuota_de_restitucion. Reglas nombradas: ck_acto_restitucion_monto, ck_acto_restitucion_cuatro_ojos, ck_acto_restitucion_fin, ck_acto_restitucion_asiento, ck_acto_restitucion_forma, uq_acto_restitucion_vivo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -113053,16 +113063,6 @@
     "entrantes": [
      {
       "columna": "corrige_id",
-      "tabla": "acto_de_restitucion",
-      "esquema": "nucleo_financiero",
-      "columnaDestino": "id",
-      "restriccion": "fk_acto_de_restitucion_corrige_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "corrige_id",
       "tabla": "cotizacion_manual",
       "esquema": "tarifas",
       "columnaDestino": "id",
@@ -113073,7 +113073,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cotizacion_manual. La referencian cotizacion_manual, nucleo_financiero.acto_de_restitucion. Reglas nombradas: ck_cotizacion_manual_dos_personas, ck_cotizacion_manual_fuente, ck_cotizacion_manual_resuelta, uq_cotizacion_manual_autorizada, uq_cotizacion_manual_pedida.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cotizacion_manual. La referencian cotizacion_manual. Reglas nombradas: ck_cotizacion_manual_dos_personas, ck_cotizacion_manual_fuente, ck_cotizacion_manual_resuelta, uq_cotizacion_manual_autorizada, uq_cotizacion_manual_pedida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

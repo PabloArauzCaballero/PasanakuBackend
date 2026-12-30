@@ -903,7 +903,7 @@ OVERRIDES = {
     "transaccion_id": "transaccion_billetera",
     "transaccion_origen_id": "transaccion_billetera",
     "transaccion_original_id": "transaccion_billetera",
-    "corrige_id": "acto_de_restitucion", "acto_id": "acto_de_restitucion",
+    "acto_id": "acto_de_restitucion",
     "transaccion_reverso_id": "transaccion_billetera",
     "cuenta_billetera_origen_id": "cuenta_billetera",
     "cuenta_billetera_destino_id": "cuenta_billetera",
@@ -933,7 +933,7 @@ OVERRIDES = {
     "control_id": "control_interno",
     "umbral_reporte_id": "umbral_reporte_uif",
     "operacion_inicio_ventana_id": "registro_operacion_relevante",
-    "registro_operacion_id": "registro_operacion_relevante", "corrige_id": "cotizacion_manual",
+    "registro_operacion_id": "registro_operacion_relevante",
     "declaracion_origen_fondos_id": "declaracion_origen_fondos",
     "propietario_id": "usuario", "custodio_id": "usuario",
     "responsable_id": "usuario", "analista_id": "usuario",
@@ -951,6 +951,7 @@ OVERRIDES = {
 
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    ("10", "corrige_id"): "acto_de_restitucion", ("11", "corrige_id"): "cotizacion_manual",
     # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
     ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
     ("17", "persona_id"): "usuario", ("17", "operador_id"): "usuario", ("17", "actor_id"): "usuario",

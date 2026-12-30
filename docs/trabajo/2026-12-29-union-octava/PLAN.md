@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Unir los nueve primeros (#1214, #1216 a #1221, #1223, #1224) | las nueve puntas están en la rama | `git merge-base --is-ancestor` por punta | HECHO |
 | H1.S1.M2 | Unir #1222 | su punta aprobada está en la rama | ídem | HECHO |
-| H1.S1.M3 | Unir #1215 | su punta aprobada está en la rama | ídem | TODO |
+| H1.S1.M3 | Unir #1215 | su punta aprobada está en la rama | ídem | A MEDIAS |
 | H1.S1.M4 | Una cuenta suspendida sigue pagando su cuota con saldo | la cuota sale y el retiro no | prueba de integración de núcleo financiero | TODO |
 | H1.S1.M5 | Bitácora reservada: sin permiso no aparece, con permiso sale sin detalle | las dos reglas valen juntas | `:servicios:auditoria:integrationTest --tests '*Bitacora*'` | TODO |
 

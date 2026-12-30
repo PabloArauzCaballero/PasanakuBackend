@@ -38,6 +38,9 @@ import org.springframework.test.web.servlet.MockMvc;
         })
 class ResolverPrecioWebTest {
 
+    @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
     @Autowired
     private MockMvc mvc;
 

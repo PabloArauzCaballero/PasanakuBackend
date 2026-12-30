@@ -17,7 +17,7 @@ ALTER TABLE nucleo_financiero.acto_de_restitucion
 ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_corrige_id;
 ALTER TABLE nucleo_financiero.acto_de_restitucion
   ADD CONSTRAINT fk_acto_de_restitucion_corrige_id
-  FOREIGN KEY (corrige_id) REFERENCES tarifas.cotizacion_manual (id) ON DELETE SET NULL ON UPDATE CASCADE;
+  FOREIGN KEY (corrige_id) REFERENCES nucleo_financiero.acto_de_restitucion (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_resuelto_por;
 ALTER TABLE nucleo_financiero.acto_de_restitucion

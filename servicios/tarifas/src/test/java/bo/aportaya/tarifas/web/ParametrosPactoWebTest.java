@@ -39,6 +39,9 @@ import org.springframework.test.web.servlet.MockMvc;
         })
 class ParametrosPactoWebTest {
 
+    @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
     private static final UUID VERSION = UUID.fromString("c1320000-0000-4000-8000-000000000002");
 
     @Autowired

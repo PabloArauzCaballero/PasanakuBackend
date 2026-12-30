@@ -27,6 +27,9 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(PropuestasWeb.class)
 class PropuestasDeTarifarioSeguridadWebTest {
 
+    @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
     private static final String PROPUESTA = "/tarifas/tarifarios/propuestas/b7100000-0000-4000-8000-000000000001";
 
     @Autowired

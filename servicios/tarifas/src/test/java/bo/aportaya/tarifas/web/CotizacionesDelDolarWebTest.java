@@ -58,6 +58,9 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
         })
 class CotizacionesDelDolarWebTest {
 
+    @MockitoBean
+    private PropuestasWeb propuestasWeb;
+
     private static final UUID ID = UUID.fromString("c1020000-0000-4000-8000-000000000001");
     private static final String CLAVE = "c1020000-0000-4000-8000-0000000000ff";
     private static final String PERMISO = "TESORERIA_OPERAR";
