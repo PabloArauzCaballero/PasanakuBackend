@@ -367,7 +367,10 @@ IDC=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); ENCEND
 # tambien si se corta (Ctrl-C o kill): no queda el contenedor prestado ni el archivo con claves, y identidad vuelve a quedar como estaba
 soltar() { [ -z "$PRESTADO" ] || rm -f "$PRESTADO"; docker rm -f prestada-identidad >/dev/null 2>&1; [ -z "$ENCENDIDA" ] || docker stop "$ENCENDIDA" >/dev/null 2>&1; unset IDENTIDAD_CONTENEDOR; }
 trap 'soltar; exit 130' INT TERM; trap soltar EXIT
-if [ -e pase/estado/caido ] && [ -n "$IDC" ] && [ -z "$(docker ps -q --filter name="^$IDC\$")" ]; then docker start "$IDC" >/dev/null && ENCENDIDA=$IDC && echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5; fi
+if [ -e pase/estado/caido ] && [ -n "$IDC" ] && [ -z "$(docker ps -q --filter name="^$IDC\$")" ]; then
+  if docker start "$IDC" >/dev/null 2>&1; then ENCENDIDA=$IDC; echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5
+  else echo "el contenedor viejo de identidad ya no puede arrancar (su red no existe): se usa uno prestado"; IDC=; fi
+fi
 if [ -e pase/estado/caido ] && [ -z "$IDC" ]; then # sin contenedor de identidad (borrado): el guion lee de uno prestado con lo cargado en Coolify
   PRESTADO=$(mktemp /dev/shm/identidad.XXXXXX); docker rm -f prestada-identidad >/dev/null 2>&1
   docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(in_array($v->key,["PERFIL_SPRING","MFA_LLAVES","MFA_LLAVE_VIGENTE","SEGURIDAD_PIMIENTA"])) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null \
