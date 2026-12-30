@@ -12,7 +12,7 @@
 ## H1 — La cuota se puede cobrar por QR externo (nace apagado)
 **CA:** Dado un participante con una cuota propia pendiente y el interruptor encendido en pruebas, cuando pide la orden dos veces, entonces recibe la misma orden; el aviso firmado la acredita una vez.
 **DoD:** `:contractTest`, `:integrationTest`, `testBarrido`, `scripts/verificar_*.py`, recorrido del grupo con 0 MAL.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 
 ### H1.S0 — Rama y descubrimiento
 **CA:** la rama se puede empujar y se conoce lo existente. **DoD:** `git push` con salida 0. **Estado:** HECHO
@@ -30,24 +30,24 @@
   implementa apagado y la contradicción queda como pregunta al dueño.
 
 ### H1.S1 — Emisión desde `aportes`
-**CA:** el CA del hito. **DoD:** `./gradlew :servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:integrationTest :servicios:aportes:contractTest`. **Estado:** TODO
+**CA:** el CA del hito. **DoD:** `./gradlew :servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:integrationTest :servicios:aportes:contractTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato `emitirOrdenDeCobroDeCuota` y `AP-CU21-21` | la operación está publicada y genera | `./gradlew :servicios:aportes:openApiGenerate compileJava` | TODO |
-| H1.S1.M2 | Caso de uso, ruta e interruptor en false | compila; apagado responde AP-CU21-21 sin escribir | prueba por HTTP | TODO |
-| H1.S1.M3 | Pruebas correcto, límite, inválido y matriz negativa | 401, 403, cuota ajena, dos pedidos una orden, aviso doble acredita una vez, importe distinto no acredita | `integrationTest --tests '*CuotaPorQr*'` | TODO |
-| H1.S1.M4 | Regenerar clientes, catálogos, compose, Postman, simulado | sin divergencia | `bash scripts/regenerar.sh` → 0 | TODO |
-| H1.S1.M5 | Gates | contractTest, integrationTest, testBarrido, `verificar_*.py` en verde | salidas en `evidencia/` | TODO |
+| H1.S1.M1 | Contrato `emitirOrdenDeCobroDeCuota` y `AP-CU21-21` | la operación está publicada y genera | `./gradlew :servicios:aportes:openApiGenerate compileJava` | HECHO — `evidencia/gates.txt` |
+| H1.S1.M2 | Caso de uso, ruta e interruptor en false | compila; apagado responde AP-CU21-21 sin escribir | prueba por HTTP | HECHO — `evidencia/gates.txt` |
+| H1.S1.M3 | Pruebas correcto, límite, inválido y matriz negativa | 401, 403, cuota ajena, dos pedidos una orden, aviso doble acredita una vez, importe distinto no acredita | `integrationTest --tests '*CuotaPorQr*'` | HECHO — `evidencia/gates.txt` |
+| H1.S1.M4 | Regenerar clientes, catálogos, compose, Postman, simulado | sin divergencia | `bash scripts/regenerar.sh` → 0 | HECHO — `scripts/regenerar.sh` al día; `yarn workspace @aportaya/simulado build` sin archivos sueltos |
+| H1.S1.M5 | Gates | contractTest, integrationTest, testBarrido, `verificar_*.py` en verde | salidas en `evidencia/` | HECHO — `evidencia/gates.txt` |
 
 ### H1.S2 — Recorrido y cierre
-**CA:** ciclo de grupo iniciado con cuota por QR externo, 0 MAL, mayor cuadrado. **DoD:** salida de `guiones/grupo_umbral.py`. **Estado:** TODO
+**CA:** ciclo de grupo iniciado con cuota por QR externo, 0 MAL, mayor cuadrado. **DoD:** salida de `guiones/grupo_umbral.py`. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pila desechable arriba | servicios sanos | healthchecks | TODO |
-| H1.S2.M2 | Recorrido con QR externo, asientos y cuadre | 0 MAL; debe = haber | salida en `evidencia/` | TODO |
-| H1.S2.M3 | Cerrar H1.S2.M4 y a1 H4.S3.M11 si el CA se cumple | estado con salida enlazada | `plan_status.py` | TODO |
+| H1.S2.M1 | Pila desechable arriba | servicios sanos | healthchecks | HECHO — `evidencia/grupo-cuota-qr.txt` |
+| H1.S2.M2 | Recorrido con QR externo, asientos y cuadre | 0 MAL; debe = haber | salida en `evidencia/` | A MEDIAS — anda: cuotas por QR 0 MAL, mayor cuadrado, grupo FINALIZADO. No anda: el paso «registro al sumar» (P5u) FAIL. Falta: la decisión de Cumplimiento (DECISION_REQUIRED) y repetir el guion. Rama y código compilan |
+| H1.S2.M3 | Cerrar H1.S2.M4 y a1 H4.S3.M11 si el CA se cumple | estado con salida enlazada | `plan_status.py` | BLOQUEADO — DECISION_REQUIRED: el CA de a1 H4.S3.M11 no se cumple por la cuota por QR; lo destraba Cumplimiento. No se cerró ninguna fila |
 
 ## Decisiones tomadas sin confirmación
 - Una sola orden vigente por cuota: un segundo pedido (con otra clave) devuelve la misma mientras no venza y el importe no cambie.

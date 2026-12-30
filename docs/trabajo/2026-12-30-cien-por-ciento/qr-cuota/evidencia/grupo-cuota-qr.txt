@@ -1,0 +1,109 @@
+# Ciclo de grupo iniciado con cuota por QR externo · 2026-12-30T22:45:53Z · pila desechable completa, datos sinteticos
+# guiones/cuota_por_qr.py. Pasarela y banco SIMULADOS (dobles del repo, regla 65). Interruptor encendido solo en el contenedor desechable.
+# Precondiciones SINTETICAS puestas a mano en la base descartable: limites SIMPLIFICADA ampliados, tipo de cambio USD/BOB del dia, search_path del guion.
+# Cuotas de los periodos 1 y 3 por QR; la del periodo 2 con saldo (paso P7 existente del recorrido).
+
+## P5 · cuota del periodo 1 por QR externo (todas)
+    [OK] dos pedidos dan la misma orden (201/200/200)
+    [OK] la orden es la cuota, sin comision: {'monto': '4000.00', 'moneda': 'BOB'}
+    [OK] cuota ajena -> 422 AP-CU21-06
+    [OK] sin sesion -> 401
+    [OK] importe dictado por el cliente -> 400
+    [OK] importe distinto no acredita: 200 SIN_APLICAR
+    [OK] la cuota sigue PENDIENTE tras el importe distinto
+    [OK] el mismo aviso dos veces acredita una vez: DUPLICADO, 1 pago
+    [OK] cuota pagada -> 422 AP-CU21-01
+    [OK] obligaciones: [['PAGADO', '0.00'], ['PAGADO', '0.00'], ['PAGADO', '0.00']]
+    [OK] canales de los pagos: [['QR_INTEROPERABLE', '3']]
+  mayor · asientos de la cuota 1 por QR (numero, origen, glosa, Σdebe, Σhaber):
+    40 | PAGO | Evento aportes.pago_por_aplicar_registrado 7c1bff71-8647-49d4-b2a4-9fe | 1.00 | 1.00 | CUADRA
+    41 | PAGO | Aporte cobrado, pago 19545a04-3ba6-44be-bea5-d274197ec72c | 4000.00 | 4000.00 | CUADRA
+    42 | PAGO | Aporte cobrado, pago 33de9b57-99ba-4f7a-b253-3635483025f6 | 4000.00 | 4000.00 | CUADRA
+    43 | PAGO | Aporte cobrado, pago baca6e43-01e9-435b-86be-835e7749a81c | 4000.00 | 4000.00 | CUADRA
+      asiento 40: 1.1.01 Cuenta de custodia — dinero electrónico  debe       1.00 haber       0.00 BOB
+      asiento 40: 2.1.04 Saldos en suspenso no identificados      debe       0.00 haber       1.00 BOB
+      asiento 41: 1.1.01 Cuenta de custodia — dinero electrónico  debe    4000.00 haber       0.00 BOB
+      asiento 41: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber    4000.00 BOB
+      asiento 42: 1.1.01 Cuenta de custodia — dinero electrónico  debe    4000.00 haber       0.00 BOB
+      asiento 42: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber    4000.00 BOB
+      asiento 43: 1.1.01 Cuenta de custodia — dinero electrónico  debe    4000.00 haber       0.00 BOB
+      asiento 43: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber    4000.00 BOB
+    total del tramo: Σdebe=12001.00 Σhaber=12001.00
+    [OK] 4 asientos, debe = haber en cada uno
+==> P5: PASS — cuota 1 por QR externo en 3/3 cupos; comprobaciones MAL = 0
+
+## veredictos
+## tabla paso -> veredicto
+| P1 | PASS | [real; buzon y S3 contra doble] alta a6f5990b… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver |
+| P2 | PASS | [real; la persona viene de P1] creador con KYC aprobado, grupo d7472b79… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400 |
+| P3 | PASS | [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16 |
+| P4a | PASS | CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05 |
+| P5 | PASS | cuota 1 por QR externo en 3/3 cupos; comprobaciones MAL = 0 |
+| P5u | FAIL | el criterio «registro al sumar» no se cumple con la cuota por QR (detalle fuera del repositorio) |
+| P4b·verificacion publica | PASS | verifica=true, ordenCoincide=true |
+| P4b | PASS | el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05 |
+| P6·cuenta | PASS | registro 201, verificacion 200 PENDIENTE, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01 |
+| P6 | PASS | manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno ENTREGADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco] |
+| Cuadre | PASS | descuadrados=0; mayor 12000.00 == contrato 12000.00 == pozo de entregas 12000.00 |
+| P7·periodo 2 | PASS | periodo 2 ABIERTO por el trabajo programado real; grupos.periodo_abierto PUBLICADO -> aportes creo 3 cuotas SIN el endpoint manual (marca de consumido=1); mismo mensaje re-entregado por Kafka -> DUPLICADO, cuotas 3, generaciones 1; 3/3 cuota 2 PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos cuadran; cobrado 2.1.02 periodo 2=12000.00 == esperado 12000.00; invalido periodo 3 PROGRAMADO -> 422 AP-CU21-04 [CONTRA DOBLE solo del reloj: calendario corrido entero] |
+| P8·ya cobro | PASS | turno 1 COBRADO; retiro -> 422 AP-CU65-02 {'monto': '4000.00', 'moneda': 'BOB'}; participante ACTIVO |
+| P8·ciclo | PASS | entregas ['ENTREGADA', 'ENTREGADA']; turnos ['COBRADO', 'COBRADO', 'COBRADO']; periodos ['LIQUIDADO', 'LIQUIDADO', 'LIQUIDADO']; grupo FINALIZADO; ciclo_cerrado=1 |
+
+evidencia: /tmp/claude-0/stack/rec2/recorrido-20261230-223738.txt
+RESULTADO: DISTINTO de lo esperado
+  entregas de los turnos 2 y 3: ['ENTREGADA', 'ENTREGADA']; turnos=[['1', 'COBRADO'], ['2', 'COBRADO'], ['3', 'COBRADO']]; periodos=[['1', 'LIQUIDADO'], ['2', 'LIQUIDADO'], ['3', 'LIQUIDADO']]; grupo=FINALIZADO; ciclo_cerrado=1
+    turno 1: ENTREGADA bruto=12000.00 neto=12000.00
+    turno 2: ENTREGADA bruto=12000.00 neto=12000.00
+    turno 3: ENTREGADA bruto=12000.00 neto=12000.00
+CUOTA POR QR: 0 MAL · recorrido rc=1
+
+$ psql: SELECT pe.numero AS periodo, p.canal, o.estado AS cuota, count(*) AS pagos, sum(p.monto) AS total, p.moneda FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id=p.obligacion_id JOIN grupos.periodo pe ON pe.id=o.periodo_id WHERE o.grupo_id='d7472b79-35f5-4c94-a23d-9c8333d4b7bd' GROUP BY 1,2,3,6 ORDER BY 1,2
+ periodo |      canal       | cuota  | pagos |  total   | moneda 
+---------+------------------+--------+-------+----------+--------
+       1 | QR_INTEROPERABLE | PAGADO |     3 | 12000.00 | BOB
+       2 | BILLETERA_MOVIL  | PAGADO |     3 | 12000.00 | BOB
+       3 | QR_INTEROPERABLE | PAGADO |     3 | 12000.00 | BOB
+(3 rows)
+
+$ psql: SELECT a.numero, a.origen_tipo, c.codigo, c.nombre, m.debe, m.haber, m.moneda FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id=a.id JOIN nucleo_financiero.cuenta_contable c ON c.id=m.cuenta_id WHERE a.grupo_id='d7472b79-35f5-4c94-a23d-9c8333d4b7bd' ORDER BY a.numero, m.debe DESC
+ numero | origen_tipo | codigo |                 nombre                  |   debe   |  haber   | moneda 
+--------+-------------+--------+-----------------------------------------+----------+----------+--------
+     41 | PAGO        | 1.1.01 | Cuenta de custodia — dinero electrónico |  4000.00 |     0.00 | BOB
+     41 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     42 | PAGO        | 1.1.01 | Cuenta de custodia — dinero electrónico |  4000.00 |     0.00 | BOB
+     42 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     43 | PAGO        | 1.1.01 | Cuenta de custodia — dinero electrónico |  4000.00 |     0.00 | BOB
+     43 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     46 | ENTREGA     | 2.1.02 | Dinero electrónico por pagar — grupos   | 12000.00 |     0.00 | BOB
+     46 | ENTREGA     | 1.1.01 | Cuenta de custodia — dinero electrónico |     0.00 | 12000.00 | BOB
+     49 | PAGO        | 2.1.01 | Dinero electrónico por pagar — usuarios |  4000.00 |     0.00 | BOB
+     49 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     50 | PAGO        | 2.1.01 | Dinero electrónico por pagar — usuarios |  4000.00 |     0.00 | BOB
+     50 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     52 | PAGO        | 2.1.01 | Dinero electrónico por pagar — usuarios |  4000.00 |     0.00 | BOB
+     52 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     53 | ENTREGA     | 2.1.02 | Dinero electrónico por pagar — grupos   | 12000.00 |     0.00 | BOB
+     53 | ENTREGA     | 1.1.01 | Cuenta de custodia — dinero electrónico |     0.00 | 12000.00 | BOB
+     54 | PAGO        | 1.1.01 | Cuenta de custodia — dinero electrónico |  4000.00 |     0.00 | BOB
+     54 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     55 | PAGO        | 1.1.01 | Cuenta de custodia — dinero electrónico |  4000.00 |     0.00 | BOB
+     55 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     56 | PAGO        | 1.1.01 | Cuenta de custodia — dinero electrónico |  4000.00 |     0.00 | BOB
+     56 | PAGO        | 2.1.02 | Dinero electrónico por pagar — grupos   |     0.00 |  4000.00 | BOB
+     57 | ENTREGA     | 2.1.02 | Dinero electrónico por pagar — grupos   | 12000.00 |     0.00 | BOB
+     57 | ENTREGA     | 1.1.01 | Cuenta de custodia — dinero electrónico |     0.00 | 12000.00 | BOB
+(24 rows)
+
+
+$ psql: SELECT count(*) AS asientos, sum(d) AS debe, sum(h) AS haber, count(*) FILTER (WHERE d<>h) AS descuadrados FROM (SELECT a.id, sum(m.debe) d, sum(m.haber) h FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id=a.id WHERE a.grupo_id='d7472b79-35f5-4c94-a23d-9c8333d4b7bd' GROUP BY a.id) x
+ asientos |   debe   |  haber   | descuadrados 
+----------+----------+----------+--------------
+       12 | 72000.00 | 72000.00 |            0
+(1 row)
+
+
+$ psql: SELECT oc.estado, oc.monto_exacto, oc.monto_comision, oc.moneda, count(*) FROM aportes.orden_cobro oc JOIN aportes.obligacion_aporte o ON o.id=oc.obligacion_id WHERE o.grupo_id='d7472b79-35f5-4c94-a23d-9c8333d4b7bd' GROUP BY 1,2,3,4
+ estado | monto_exacto | monto_comision | moneda | count 
+--------+--------------+----------------+--------+-------
+ PAGADA |      4000.00 |           0.00 | BOB    |     6
+(1 row)

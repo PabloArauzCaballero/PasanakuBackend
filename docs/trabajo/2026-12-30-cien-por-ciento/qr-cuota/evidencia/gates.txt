@@ -30,3 +30,5 @@ scripts/verificar_rutas_llamadas.py rc=0
 scripts/verificar_seguridad.py rc=0
 scripts/verificar_tarifas.py rc=0
 extraer --verificar: 325 esquemas en el codigo, 325 en disco, 0 con deriva
+$ ./gradlew :servicios:auditoria:{test,webTest,contractTest,integrationTest} --continue   (cambio su catalogo generado)
+BUILD SUCCESSFUL · test 149/0 · webTest 205/0 · contractTest 1/0 · integrationTest 267/0 · testBarrido 2/0

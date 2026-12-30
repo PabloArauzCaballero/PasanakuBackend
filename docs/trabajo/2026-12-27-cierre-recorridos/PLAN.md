@@ -32,7 +32,7 @@
 | H1.S2.M1 | Retirar (a1 H4.S2.M1) | feliz, peor y límite con veredicto | guion de retiro → 0 MAL | HECHO |
 | H1.S2.M2 | Pagar a un negocio (a1 H4.S2.M2) | feliz, peor y límite con veredicto | guion de compra → 0 MAL | HECHO |
 | H1.S2.M3 | Umbral de reporte por HTTP (a1 H4.S3.M2) | la operación que cruza se completa y queda registrada | guion de umbral → 0 MAL | HECHO |
-| H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | A MEDIAS — registro y entrega completa corrieron (repetido el 2026-12-30: ciclo hasta grupo FINALIZADO con cuota por saldo). La cuota por QR externo sigue sin emisión en `dev`: `CU21EmitirOrdenDeCobro` no tiene ningún llamador (comprobado el 2026-12-30). Falta que `aportes` publique esa emisión (lote de `aportes`) y repetir `guiones/grupo_umbral.py` |
+| H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | A MEDIAS — **2026-12-30:** la emisión ya existe en `aportes` (apagada, `CUOTA_POR_QR_HABILITADO=false`) y el grupo llegó a FINALIZADO con las cuotas de los periodos 1 y 3 por QR externo y el pozo entero (`../2026-12-30-cien-por-ciento/qr-cuota/evidencia/grupo-cuota-qr.txt`). No se cumple «registro al sumar» cuando la cuota va por QR: decisión de Cumplimiento pendiente |
 | H1.S2.M5 | Devolución del fondo (a1 H4.S4.M6) | con el interruptor apagado nada, encendido una vez | guion de fondo → 0 MAL | HECHO |
 | H1.S2.M6 | Comisión devuelta (a1 H4.S4.M7) | un asiento por devolución, a cuenta de movimiento | guion de comisión → 0 MAL | HECHO |
 | H1.S2.M7 | Sello de un grupo de más de un año (t2 H3.S3.M7) | se sella y la cola muerta queda vacía | guion de sello → 0 MAL | HECHO |
