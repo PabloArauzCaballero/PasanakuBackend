@@ -1,31 +1,34 @@
-> **AVANCE: 2 / 10 — 20 %.** El resto está escrito y esperando la CI (M1, M4, M5, M7, M8, M9) o sin hacer (M6, M10).
+> **AVANCE: 8 / 11 — 72,7 %.** Sin hacer: aviso y reclamo antes de cobrar (M6) y reembolso de otros canales (M10). La pantalla del reparto (M11) está a medias. **Mientras falte M6 no se enciende la entrega ni se cobra.**
 
 # Reporte — Novena tanda, lote «dinero»
 
-- Fecha: 2026-12-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-novena-dinero-20261230`
-- Peldaño del lote: `WRITTEN` para lo escrito después de la última prueba; `TESTED` local en M2 y M3.
+- Fecha: 2026-12-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-novena-dinero-20261230` · PR en borrador #1237
+- Peldaño: `TESTED` (suites de la CI y pruebas dirigidas). Nada se ejercitó en un entorno corriendo.
 
 ## Completado
 | ID | Qué se logró | Evidencia |
 |---|---|---|
-| M2 | Cuenta suspendida: la cuota vence sin recargo; al volver, el atraso no cuenta los días suspendidos y no hay gracia extra | `aportes integrationTest --tests '*CU21*'`: 277/277, incluye `CU21RecargoSuspendidoTest` |
-| M3 | Un caso de mora anulado a mano lo reemplaza una persona, con su plazo completo | `garantia integrationTest --tests '*CU25*' '*CU29*'`: solo fallan las dos de Kafka (sin Docker) |
+| M1 | Tesorería pide y Contabilidad aprueba; quien tiene un permiso no puede tener el otro | CI: corredores (CU245, `CU08ParesIncompatiblesTest`) |
+| M2 | Cuenta suspendida: vence sin recargo; al volver no cuentan los días suspendidos ni hay gracia extra | `CU21RecargoSuspendidoTest` |
+| M3 | Un caso de mora anulado se reemplaza por uno nuevo, con su plazo completo | CI: `garantia` CU25 |
+| M4 | Recargos sobrantes según lo pagado, una persona prepara y otra autoriza, en el servidor y en la base (R-GAR-33); apagado | `CU29RecargosSobrantesTest`, `RepartoDeRecargosWebTest` |
+| M5 | Lo recuperado entra al saldo de quien lo esperaba, con asiento; apagado y no arranca sin cuentas | `CU245EntregaDeLoRecuperadoTest` |
+| M7 | La pérdida la pide Contabilidad y la autoriza Dirección; apagado | `CU245PerdidaWebTest` |
+| M8 | La orden de cobro nueva es la cuota, sin comisión; la vieja no cambia | `aportes` CU21* 267/267 local y CI |
+| M9 | Cuentas propuestas solo en `local` y `test`; en el real, vacías | tabla de abajo |
+
+La salida literal es la de la CI del commit de código de la rama.
 
 ## A medias
 | ID | Qué anda | Qué no anda o no se vio | Qué falta | Dónde |
 |---|---|---|---|---|
-| M1 | Contabilidad autoriza, Tesorería no (CU245 26/26 y web 5/5 antes de sumar M5 y M7) | Par `TESORERIA_OPERAR`/`RESTITUCION_AUTORIZAR` sin prueba corrida | CI | seeds, `SegregacionDeFuncionesTest` |
-| M4 | Una prepara y otra autoriza, exigido en el caso de uso y en la base (R-GAR-33); `CU29RecargosSobrantesTest` 6/6 | Prueba web de permisos sin correr; no hay pantalla ni listado de pendientes | CI; pantalla | `FirmasDelReparto`, `garantia.yaml` 7.2.0 |
-| M5 | Escrito y apagado (`RESTITUCION_DEVOLVER_HABILITADO`) | La primera corrida falló (las billeteras no se veían); corregido y sin volver a correr | CI. Corregir un pago ya entregado se rechaza: falta su reversa | `EntregaDeLoRecuperado` |
-| M7 | La pide Contabilidad y la autoriza Dirección (`RESTITUCION_ASUMIR`); sigue apagado | Sin correr; el portal no le ofrece a Dirección el botón | CI; portal | `RutasDeRestituciones` |
-| M8 | La orden nueva es la cuota; la vieja se asienta como se vio | Sin correr tras borrar el cliente de tarifas | CI | `CU21EmitirOrdenDeCobro` |
-| M9 | Propuesta cargada en perfiles `local` y `test`, solo BOB | El contador no la confirmó | CI; confirmación | `application-local.yml`, `application-test.yml` |
+| M11 | `/operacion/recargos-sobrantes` compila y pasa las pruebas de rutas y menú | Sin prueba propia ni capturas; pide el identificador del grupo a mano y no lista lo pendiente | prueba, capturas y listado | `rutas/operacion/recargos-sobrantes/` |
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| M6 · aviso y reclamo antes de cobrar | TODO | Trabajo, no una decisión. Diseño abajo. **Mientras no exista, no encender `RESTITUCION_DEVOLVER_HABILITADO` ni cobrar**: el sistema todavía no lo impide |
-| M10 · reembolso de otros canales | TODO | El reembolso por QR ya vuelve al saldo detrás de `REEMBOLSO_DE_OTROS_CANALES_HABILITADO`. Los demás canales no se anotan en el núcleo (`ConsumoDeAportes`): acreditarlos crearía saldo sin plata detrás |
+| M6 · aviso y reclamo antes de cobrar | TODO | Trabajo, no una decisión. Diseño abajo. El sistema todavía **no impide** cobrar sin aviso |
+| M10 · reembolso de otros canales | TODO | El de QR ya vuelve al saldo detrás de `REEMBOLSO_DE_OTROS_CANALES_HABILITADO`. Los demás canales no se anotan en el núcleo (`ConsumoDeAportes`): acreditarlos crearía saldo sin plata detrás |
 
 ### Diseño de M6 (no escrito)
 1. `nucleo-financiero`: tablas de aviso y reclamo por reverso y persona; la base rechaza autorizar `RECUPERADA`, `PAGO` o `ACUERDO` sin aviso vencido o con reclamo abierto.
@@ -43,15 +46,19 @@ Se reutilizan cuentas; no se creó ninguna. 2.1.04 es «no identificados» y ac�
 
 ## Plata (regla 91.6)
 - Asientos: los de la tabla; reparto de recargos: D fondo de garantía / H saldo de personas (propuesta en `garantia.fondo_devuelto`).
-- Idempotencia: reparto, `uq_devolucion_fondo_participante` y `dosFirmas`; entrega, clave `restitucion-entrega:<acto>` (prueba sin correr).
+- Entrega: movimiento `AJUSTE_OPERATIVO` (no `DEVOLUCION`: R-BIL-51 la rechaza por no salir del movimiento original), D custodia puente / H persona, asiento D POR_DEVOLVER 30 / H saldo de personas 30.
+- Cuadre desde el mayor: `unaSolaVezYCuadrando` suma debe = haber = 30,00.
+- Idempotencia: reparto, `uq_devolucion_fondo_participante` y `dosFirmas`; entrega, clave `restitucion-entrega:<acto>`: la segunda autorización no entra.
 - Redondeo: proporción hacia abajo; los centavos sobrantes se asignan por orden de identificador (`residuoYRepeticion`: 3,34 / 3,34 / 3,33).
 - Reversa: un recargo reversado no se reparte (`elReversadoNoSeReparte`). La reversa de una entrega ya hecha **no existe**.
 
 ## Evidencia
-Comandos en las tablas; la CI de la rama es la evidencia de lo que falta.
+CI del PR #1237. Fallos que encontró la CI y se corrigieron: columna `monto_por_recargos` que no llegaba a una base existente; la entrega chocaba con R-BIL-51; rutas nuevas sin pantalla y sin declarar como salida de dinero.
 
 ## No cubierto
-- Navegador, app, Kafka local, pantallas del reparto y de Dirección.
+- Navegador a mano, app, capturas de la pantalla del reparto y del botón de Dirección.
+- La entrega se probó agregando a mano la pata de quien esperaba: el caso de origen es una recarga.
+- Se tocaron dos pruebas de `identidad` (otro lote) por los permisos nuevos.
 - Fondos ya cerrados con recargos dentro no se vuelven a repartir.
 - Comisión: se borraron `ComisionDePasanaku*` y sus pruebas (código retirado). El pacto `aportes-tarifas-cotizar-comision.json` queda porque `tarifas` lo lee; `APORTE_ACREDITADO` se sacó de `tarifario_vigente_incompleto.sql`, que otro lote también puede tocar.
 
@@ -62,6 +69,8 @@ Comandos en las tablas; la CI de la rama es la evidencia de lo que falta.
 - Con una sola persona en Contabilidad que además participó en el reverso, nadie aprueba (R-BIL-62).
 - Un aviso de suspensión atrasado puede encontrar el recargo ya generado.
 - El reparto esperando firmas no avisa a nadie: hay que conocer el grupo.
+- La persona ve la entrega como «Ajuste» en su extracto.
+- Corregir un pago ya entregado se rechaza: esa reversa no existe.
 
 ## Decisiones y ambigüedades
 | Pregunta | Recomendación |

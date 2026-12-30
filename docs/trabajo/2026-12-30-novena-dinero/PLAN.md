@@ -20,16 +20,17 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | D3: aprueba Contabilidad; pide Tesorería | Tesorería no autoriza; pares incompatibles | CU245 y RestitucionesWebTest en CI | A MEDIAS |
+| H1.S1.M1 | D3: aprueba Contabilidad; pide Tesorería | Tesorería no autoriza; pares incompatibles | CU245 y RestitucionesWebTest en CI | HECHO |
 | H1.S1.M2 | D6: suspendida sin recargo; corre desde la reactivación | Suspendida vence sin recargo | aportes CU21* (277/277 antes del retiro de la comisión) | HECHO |
 | H1.S1.M3 | D7: mora anulada se reemplaza | Se retoma con uno nuevo y su plazo | garantia CU25* local | HECHO |
-| H1.S1.M4 | D5: recargos sobrantes, dos firmas, apagado | Sin dos personas no se reparte, ni por la base | CU29RecargosSobrantesTest 6/6 local; web en CI | A MEDIAS |
-| H1.S1.M5 | D1: cobra quien esperaba, apagado | Entra una vez y cuadra; sin cuentas no arranca | CU245EntregaDeLoRecuperadoTest en CI | A MEDIAS |
+| H1.S1.M4 | D5: recargos sobrantes, dos firmas, apagado | Sin dos personas no se reparte, ni por la base | CU29RecargosSobrantesTest 6/6 local; web en CI | HECHO |
+| H1.S1.M5 | D1: cobra quien esperaba, apagado | Entra una vez y cuadra; sin cuentas no arranca | CU245EntregaDeLoRecuperadoTest en CI | HECHO |
 | H1.S1.M6 | D4: aviso y reclamo antes de cobrar | No se cobra sin aviso ni con reclamo abierto | pruebas CU-245 | TODO |
-| H1.S1.M7 | D2: perdida con Contabilidad y Dirección, apagado | Una sola no alcanza | RestitucionesWebTest en CI | A MEDIAS |
-| H1.S1.M8 | Orden de cobro sin comisión | Total = cuota; la orden vieja no cambia | aportes CU21* en CI | A MEDIAS |
-| H1.S1.M9 | Cuentas de restitución: propuesta, solo dev y test | Real vacío | tabla del REPORTE; CI | A MEDIAS |
+| H1.S1.M7 | D2: perdida con Contabilidad y Dirección, apagado | Una sola no alcanza | RestitucionesWebTest en CI | HECHO |
+| H1.S1.M8 | Orden de cobro sin comisión | Total = cuota; la orden vieja no cambia | aportes CU21* en CI | HECHO |
+| H1.S1.M9 | Cuentas de restitución: propuesta, solo dev y test | Real vacío | tabla del REPORTE; CI | HECHO |
 | H1.S1.M10 | Reembolso de otros canales al saldo | Vuelve al saldo, apagado | pruebas CU-19 / reembolsos | TODO |
+| H1.S1.M11 | Pantalla del portal para las dos firmas del reparto | Cada cargo ve su botón y se ve bien en los tres anchos | prueba propia y capturas | A MEDIAS |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
