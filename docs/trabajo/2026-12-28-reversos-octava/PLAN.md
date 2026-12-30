@@ -62,7 +62,7 @@
 **CA:** cero fallas nuevas. **DoD:** salida en `evidencia/`. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | HECHO (2026-12-30, plata-hecha): `scripts/regenerar.sh` completo: «Todo al dia», 0 archivos cambiados. `scripts/regenerar.sh:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | HECHO (2026-12-30, plata-hecha): `scripts/regenerar.sh` completo: sin un solo archivo cambiado. `scripts/regenerar.sh:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H4.S1.M2 | Servicios tocados | 0 fallos | `spotlessCheck testBarrido contractTest` y `check` → PASS | HECHO (2026-12-30, plata-hecha): `spotlessCheck testBarrido contractTest check`: 0 fallas, salvo que la única falla de la corrida, `RetiroDeConfirmarReclamoTest` (caía en el corredor sin contenedor), ya está corregida en `dev` `c1e707b194` como `RetiroDeConfirmarReclamoRepositorioTest`, corrida hoy: 1/1. `build.gradle.kts:41`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H4.S1.M3 | Verificadores | Salida 0 | `verificar_*.py` y `test_*.py` → 0 | HECHO |
 | H4.S1.M4 | Backoffice entero | 0 fallos | `yarn lint`, `test:front`, `test:a11y` → PASS | HECHO (2026-12-30, plata-hecha): `yarn lint` 12/12, `test:front` 2890/2890 y `test:a11y` 142/142 del backoffice. `apps/backoffice/package.json:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |

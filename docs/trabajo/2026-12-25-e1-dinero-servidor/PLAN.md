@@ -145,7 +145,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | HECHO (`evidencia/regresion-2.txt`) |
-| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | HECHO (2026-12-30, plata-hecha): `registrar_esquemas.py extraer --verificar`: 312 en el código, 312 en disco, 0 con deriva; `scripts/regenerar.sh`: todo al día. `scripts/regenerar.sh:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | HECHO (2026-12-30, plata-hecha): `registrar_esquemas.py extraer --verificar`: 312 en el código, 312 en disco, 0 con deriva; `scripts/regenerar.sh`: sin cambios. `scripts/regenerar.sh:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | HECHO (2026-12-30, plata-hecha): PR #1162 fusionado, `9ab76f4d8c` en `dev` (ancestro de `origin/dev`, comprobado con git). PR #1036 (`8fda1af6e8`) y #1162; M9 a M11 entraron con `417ba10459`. Lo de M6 sigue en su fila. |
 
 ## Riesgos y bloqueos previstos

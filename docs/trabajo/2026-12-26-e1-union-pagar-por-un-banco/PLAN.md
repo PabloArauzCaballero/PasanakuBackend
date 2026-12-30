@@ -18,5 +18,5 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Sin choques | Compila todo, y el esquema se aplica dos veces | `compileTestJava`, `aplicar.sql` | HECHO |
 | H1.S1.M2 | El contrato completo | Todas las operaciones y esquemas de las dos ramas, iguales a su origen | comparación por operación | HECHO |
-| H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `sagaTest`, `testBarrido` | HECHO: las cuatro rojas se corrigieron y todo pasa sobre `dev` ([salida](../2026-12-27-cierre-recorridos/evidencia/filas-viejas.txt)) |
+| H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `sagaTest`, `testBarrido` | HECHO: las cuatro rojas se corrigieron y las demás pasan sobre `dev` ([salida](../2026-12-27-cierre-recorridos/evidencia/filas-viejas.txt)) |
 | H1.S1.M4 | Revisión | R1 en #1125 y R7 en #1181 | visto de cada uno | HECHO (2026-12-27, según la sesión que coordina; no quedó escrito en los PR): las sesiones R1 y R7 ya no existen y las reemplazan dos revisiones independientes del autor sobre `d2060b89adf8`: servicios y dinero (#1118 APTO, #1125 APTO CON AVISOS, #1181 APTO CON AVISOS, #1185 APTO; 408 pruebas de integración y sabotajes de a uno) y pantalla, Kong y documentos (APTO CON AVISOS) |
