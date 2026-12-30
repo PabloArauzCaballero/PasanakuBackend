@@ -64,6 +64,7 @@ public class ReintegrarAlFondo {
     private final FondoRepositorio fondos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final AnotarElAporteAlFondo aportes;
     private final Consumidos consumidos = new Consumidos("garantia");
 
     public ReintegrarAlFondo(
@@ -72,13 +73,15 @@ public class ReintegrarAlFondo {
             DeudaDeLaCuotaRepositorio porCuota,
             FondoRepositorio fondos,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            AnotarElAporteAlFondo aportes) {
         this.datos = datos;
         this.deudas = deudas;
         this.porCuota = porCuota;
         this.fondos = fondos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.aportes = aportes;
     }
 
     static String clave(UUID referenciaId) {
@@ -158,6 +161,9 @@ public class ReintegrarAlFondo {
             var abono =
                     porCuota.abonoPorClave(dsl, clave(transaccionOriginalId)).orElse(null);
             if (abono == null) {
+                if (aportes.revertir(dsl, transaccionOriginalId)) {
+                    return Resultado.REVERTIDO;
+                }
                 consumidos.registrar(dsl, transaccionOriginalId, MARCA_REVERSADA);
                 return Resultado.NO_ERA_DEL_FONDO;
             }

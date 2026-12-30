@@ -8,6 +8,7 @@ import bo.aportaya.aportes.aplicacion.AplicarLaCoberturaDelFondo.Cobertura;
 import bo.aportaya.aportes.aplicacion.AplicarLaCoberturaDelFondo.Resultado;
 import bo.aportaya.aportes.aplicacion.AvisarReposicionPagada;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
+import bo.aportaya.aportes.aplicacion.CrearLaCuotaDelFondo;
 import bo.aportaya.aportes.aplicacion.DescontarLaCompensacion;
 import bo.aportaya.aportes.infraestructura.CoberturaEnLaCuotaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
@@ -18,6 +19,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -236,5 +238,55 @@ class CU21CoberturaDelFondoTest extends BaseDeAportes {
         assertThat(hecho4).isFalse();
 
         assertThat(cuota(reposicionDe(o.id()))).isEqualTo("PENDIENTE 0.00 120.00 380.00");
+    }
+
+    @Test
+    @DisplayName("evento duplicado: el aporte al fondo nace como concepto aparte una sola vez y avisa su cobro")
+    void aporteAlFondo() {
+        var usuario = fixtura.usuario();
+        var o = fixtura.obligacion(usuario, "500.00", -10);
+        var datos = dslFixtura.fetchOne(
+                "SELECT periodo_id, cupo_id, participante_id FROM aportes.obligacion_aporte WHERE id = ?", o.id());
+        var cuotaDelFondo = new CrearLaCuotaDelFondo(new Datos(dsl), coberturas, consumidos);
+        var aviso = new CrearLaCuotaDelFondo.Calculado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                o.grupoId(),
+                datos.get(0, UUID.class),
+                datos.get(1, UUID.class),
+                datos.get(2, UUID.class),
+                Dinero.de("10.00", Moneda.BOB),
+                LocalDate.of(2027, 1, 5),
+                LocalDate.of(2027, 1, 8));
+
+        Boolean primera = transaccion.execute(t -> cuotaDelFondo.crear(aviso));
+        Boolean segunda = transaccion.execute(t -> cuotaDelFondo.crear(aviso));
+
+        assertThat(primera).isTrue();
+        assertThat(segunda).isFalse();
+        UUID delFondo = dslFixtura
+                .fetchOne(
+                        "SELECT id FROM aportes.obligacion_aporte WHERE grupo_id = ? AND tipo = ?",
+                        o.grupoId(),
+                        CoberturaEnLaCuotaRepositorio.APORTE_AL_FONDO)
+                .get(0, UUID.class);
+        assertThat(cuota(o.id())).isEqualTo("PENDIENTE 0.00 0.00 500.00");
+        pagar(delFondo, "10.00", "al-fondo", usuario, true);
+
+        var avisos =
+                new AvisarReposicionPagada(new Datos(dsl), obligaciones, coberturas, consumidos, new Outbox("aportes"));
+        var aplicada = new AvisarReposicionPagada.Aplicada(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                delFondo,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                Dinero.de("10.00", Moneda.BOB));
+        Boolean avisado = transaccion.execute(t -> avisos.avisarAporte(aplicada));
+        Boolean repetido = transaccion.execute(t -> avisos.avisarAporte(aplicada));
+
+        assertThat(avisado).isTrue();
+        assertThat(repetido).isFalse();
+        assertThat(eventos(AvisarReposicionPagada.APORTE_PAGADO)).isEqualTo(1);
     }
 }

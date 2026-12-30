@@ -30,6 +30,7 @@ class AlarmasEsperadasContratoTest {
             "dinero_sin_asentar",
             "libro_contable_apagado",
             "devoluciones_sin_resolver",
+            "fondos_de_grupo_con_problema",
             "plata_sin_acreditar",
             "asientos_sin_sellar",
             "control_del_sello_detenido",

@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo.EntradaDevolucion;
+import bo.aportaya.garantia.aplicacion.CierreConReintento;
 import bo.aportaya.garantia.aplicacion.CierreDelFondoDelModeloA;
 import bo.aportaya.garantia.aplicacion.CierreDelFondoDelModeloA.Resultado;
 import bo.aportaya.garantia.consumo.ConsumidorDeCicloDelGrupoKafka;
 import bo.aportaya.garantia.dominio.puertos.CriterioDeResiduo;
 import bo.aportaya.garantia.dominio.puertos.SaldoDelFondoEnElMayor;
 import bo.aportaya.garantia.infraestructura.CierreDelFondoRepositorio;
+import bo.aportaya.garantia.infraestructura.CierreFrenadoRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -77,6 +79,15 @@ class CUCierreDelModeloATest extends BaseDeCobertura {
     /** El doble del mayor: dice lo que la prueba le pone. El mayor real se prueba en nucleo-financiero. */
     private static SaldoDelFondoEnElMayor mayorDice(String monto) {
         return (grupo, moneda) -> Optional.of(Dinero.de(monto, Moneda.BOB));
+    }
+
+    private CierreConReintento conReintento(String libro) {
+        return new CierreConReintento(
+                cierre(mayorDice(libro)),
+                new CierreFrenadoRepositorio(),
+                new Datos(dsl),
+                new Outbox("garantia"),
+                transaccion.getTransactionManager());
     }
 
     private CierreDelFondoDelModeloA.Salida cerrar(Caso c, String libro) {
@@ -257,7 +268,7 @@ class CUCierreDelModeloATest extends BaseDeCobertura {
     @DisplayName("el aviso de ciclo cerrado cierra una sola vez; sin correlacion o ilegible no se toca nada")
     void porElAviso() {
         Caso c = grupo("50.00");
-        var oyente = new ConsumidorDeCicloDelGrupoKafka(null, cierre(mayorDice("250.00")));
+        var oyente = new ConsumidorDeCicloDelGrupoKafka(null, conReintento("250.00"));
         var aviso = new ConsumerRecord<>(
                 "aportaya.grupos.ciclo_cerrado", 0, 0L, "k", "{\"grupoId\":\"%s\"}".formatted(c.grupo()));
 
@@ -269,5 +280,20 @@ class CUCierreDelModeloATest extends BaseDeCobertura {
         oyente.alTerminar(aviso);
 
         assertThat(devueltos(c)).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("el cierre frenado se anota una vez, se reintenta y cierra cuando el libro cuadra")
+    void frenadoYReintentado() {
+        Caso c = grupo("50.00");
+
+        assertThat(conReintento("1.00").intentar(c.grupo(), UUID.randomUUID())).isFalse();
+        assertThat(conReintento("1.00").reintentarLosFrenados()).isZero();
+        assertThat(estado(c)).isEqualTo("ACTIVO");
+        String anotados = "SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.cierre_frenado'";
+        assertThat(contar(anotados + " AND agregado_id = ?", c.grupo())).isEqualTo(1);
+
+        assertThat(conReintento("250.00").reintentarLosFrenados()).isEqualTo(1);
+        assertThat(estado(c)).isEqualTo("CERRADO");
     }
 }

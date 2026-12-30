@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.aporte_al_fondo_calculado",
+  "description": "Carga de aportaya.garantia.aporte_al_fondo_calculado. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/PedirElAporteAlFondo.java",
+  "type": "object",
+  "properties": {
+    "cupoId": {
+      "type": "string"
+    },
+    "fechaFinGracia": {
+      "type": "string"
+    },
+    "fechaLimitePago": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "participanteId": {
+      "type": "string"
+    },
+    "periodoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cupoId",
+    "fechaFinGracia",
+    "fechaLimitePago",
+    "grupoId",
+    "moneda",
+    "monto",
+    "participanteId",
+    "periodoId"
+  ],
+  "additionalProperties": false
+}

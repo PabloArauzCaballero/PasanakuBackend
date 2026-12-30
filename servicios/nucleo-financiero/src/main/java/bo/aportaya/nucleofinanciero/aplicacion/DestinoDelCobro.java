@@ -38,7 +38,14 @@ enum DestinoDelCobro {
             "El fondo del grupo",
             "La billetera del fondo del grupo",
             "APORTE_A_GRUPO",
-            "Reposicion de la cuota cubierta, pago ");
+            "Reposicion de la cuota cubierta, pago "),
+    /** ADR-056 A1 · el aporte al fondo, cobrado como concepto aparte: pasivo con quien lo puso. */
+    FONDO_APORTE(
+            "FONDO_DEL_GRUPO",
+            "El fondo del grupo",
+            "La billetera del fondo del grupo",
+            "APORTE_A_GRUPO",
+            "Aporte al fondo del grupo, pago ");
 
     /** El tipo de obligación que NO es un aporte común. */
     static final String RECARGO_MORA = "RECARGO_MORA";
@@ -63,6 +70,9 @@ enum DestinoDelCobro {
         if (tipoDeObligacion.filter(REPOSICION_COBERTURA::equals).isPresent()) {
             return FONDO_REPOSICION;
         }
+        if (tipoDeObligacion.filter("APORTE_FONDO_GARANTIA"::equals).isPresent()) {
+            return FONDO_APORTE;
+        }
         if (tipoDeObligacion.filter(RECARGO_MORA::equals).isEmpty()) {
             return GRUPO;
         }
@@ -71,7 +81,7 @@ enum DestinoDelCobro {
 
     /** Entra a la billetera del fondo del grupo, que se abre si todavia no existe. */
     boolean esDelFondo() {
-        return this == FONDO_GARANTIA || this == FONDO_REPOSICION;
+        return this == FONDO_GARANTIA || this == FONDO_REPOSICION || this == FONDO_APORTE;
     }
 
     /** La billetera que recibe, en esa moneda: la del grupo, o la del fondo DE ESE GRUPO (una por grupo y moneda). */

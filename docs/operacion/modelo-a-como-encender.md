@@ -23,15 +23,13 @@ con el código.
 
 | Qué falta | Por qué importa |
 |---|---|
-| Adaptador de `CriterioDeResiduo` | Decide a quién van los centavos: nivel de puntualidad (`transparencia`) y orden del sorteo (`grupos`). Sin él no se cierra ningún fondo |
-| Quien llame a `AporteAlFondoDelModeloA` | **aportes no cobra el aporte al fondo:** nadie crea la obligación `APORTE_FONDO_GARANTIA`, ni `garantia` anota el `APORTE_PERIODICO` cuando se cobra |
+| Adaptador de `NivelDelParticipante` | El porcentaje del aporte al fondo depende del nivel de puntualidad y `transparencia` no expone esa consulta. Sin él no se calcula ningún aporte |
 | Quien llame a `RecargoPorMoraAutomatico` | `aportes` ya cobra un recargo por mora que entra al fondo (D34); llamar además a esta regla cobraría dos. Falta decidir cuál queda |
 | Quien llame a `RecuperacionDeLaDeudaConElFondo` | La reposición ya se cobra por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo); esta regla quedó reemplazada y se borra al confirmarlo |
 | Borrar `CierreDelCicloDelFondo` y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
-| Recargos por repartir en el fondo | El cierre automático se frena: el reparto pide dos firmas y falta engancharlo antes |
+| Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-85; el reparto sigue pidiendo sus dos firmas |
 | Reversa de una cobertura, de una recuperación y de un cierre | Solo existe la anulación del recargo |
-| Oyente de `garantia.cobertura_sin_saldo` | El fondo no alcanzó: alguien tiene que saberlo |
-| Oyente de `garantia.fondo_en_alerta` | El fondo está bajo el umbral |
+| `GET /grupos/{grupoId}/destinatarios-de-avisos` | **grupos no expone los destinatarios de los avisos del fondo:** `notificaciones` ya escucha, pero no tiene a quién preguntarle |
 
 ## 3. Configuración que el servicio exige encendido
 

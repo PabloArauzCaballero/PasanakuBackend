@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.trabajos;
 
+import bo.aportaya.garantia.aplicacion.CierreConReintento;
 import bo.aportaya.garantia.aplicacion.CoberturaDeLasVencidas;
 import bo.aportaya.garantia.aplicacion.SolvenciaPeriodicaDeLosFondos;
 import java.util.UUID;
@@ -10,7 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Las dos tareas periodicas del modelo A. Lo que impide cubrir o avisar dos veces son las filas, no este candado. */
+/** Las tareas periodicas del modelo A. Lo que impide cubrir o avisar dos veces son las filas, no este candado. */
 @Component
 @ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
 public class TrabajosDelModeloA {
@@ -20,7 +21,11 @@ public class TrabajosDelModeloA {
     private final CoberturaDeLasVencidas cobertura;
     private final SolvenciaPeriodicaDeLosFondos solvencia;
 
-    public TrabajosDelModeloA(CoberturaDeLasVencidas cobertura, SolvenciaPeriodicaDeLosFondos solvencia) {
+    private final CierreConReintento cierre;
+
+    public TrabajosDelModeloA(
+            CoberturaDeLasVencidas cobertura, SolvenciaPeriodicaDeLosFondos solvencia, CierreConReintento cierre) {
+        this.cierre = cierre;
         this.cobertura = cobertura;
         this.solvencia = solvencia;
     }
@@ -29,6 +34,12 @@ public class TrabajosDelModeloA {
     @SchedulerLock(name = "garantia-cobertura-de-las-vencidas", lockAtMostFor = "PT30M", lockAtLeastFor = "PT10S")
     public void cubrirLasVencidas() {
         LOG.info("cobertura de las vencidas: {}", cobertura.cubrirTodas());
+    }
+
+    @Scheduled(cron = "${aportaya.modelo-a.cierre.cron}", zone = "America/La_Paz")
+    @SchedulerLock(name = "garantia-cierres-frenados", lockAtMostFor = "PT30M", lockAtLeastFor = "PT10S")
+    public void reintentarLosCierres() {
+        LOG.info("cierres frenados reintentados, cerrados: {}", cierre.reintentarLosFrenados());
     }
 
     @Scheduled(cron = "${aportaya.modelo-a.solvencia.cron}", zone = "America/La_Paz")

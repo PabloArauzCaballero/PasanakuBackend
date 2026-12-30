@@ -10,11 +10,12 @@ import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
-/** Lo que la cobertura del fondo del grupo escribe en las cuotas (ADR-056, modelo A). */
+/** Lo que el fondo del grupo escribe en las cuotas (ADR-056, modelo A). */
 @Component
 public class CoberturaEnLaCuotaRepositorio {
 
     public static final String REPOSICION = "REPOSICION_COBERTURA";
+    public static final String APORTE_AL_FONDO = "APORTE_FONDO_GARANTIA";
 
     /** La precondicion va en la escritura: {@code false} si la cuota cambio desde que se leyo. */
     public boolean cubrir(DSLContext dsl, UUID obligacionId, Dinero monto, String estado, int versionLeida) {
@@ -66,5 +67,46 @@ public class CoberturaEnLaCuotaRepositorio {
                         cuotaId,
                         REPOSICION)
                 .map(f -> f.get(0, UUID.class));
+    }
+
+    /** El concepto aparte del aporte al fondo; {@code false} si esa cuota del fondo ya existia. */
+    public boolean crearAporteAlFondo(
+            DSLContext dsl,
+            UUID grupoId,
+            UUID periodoId,
+            UUID cupoId,
+            UUID participanteId,
+            Dinero monto,
+            LocalDate vence,
+            LocalDate finDeGracia) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "aporte-al-fondo:" + periodoId + cupoId);
+        if (!dsl.fetch(
+                        "SELECT 1 FROM aportes.obligacion_aporte WHERE periodo_id = ? AND cupo_id = ? AND tipo = ?",
+                        periodoId,
+                        cupoId,
+                        APORTE_AL_FONDO)
+                .isEmpty()) {
+            return false;
+        }
+        dsl.insertInto(DSL.table(DSL.name("aportes", "obligacion_aporte")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("grupo_id", UUID.class), grupoId)
+                .set(DSL.field("periodo_id", UUID.class), periodoId)
+                .set(DSL.field("cupo_id", UUID.class), cupoId)
+                .set(DSL.field("participante_id", UUID.class), participanteId)
+                .set(DSL.field("tipo", String.class), APORTE_AL_FONDO)
+                .set(DSL.field("monto_esperado", BigDecimal.class), monto.monto())
+                .set(DSL.field("moneda", String.class), monto.moneda().name())
+                .set(DSL.field("estado", String.class), "PENDIENTE")
+                .set(DSL.field("fecha_vencimiento", LocalDate.class), vence)
+                .set(DSL.field("fecha_fin_gracia", LocalDate.class), finDeGracia)
+                .set(DSL.field("dias_mora", Short.class), (short) 0)
+                .execute();
+        return true;
+    }
+
+    public Optional<String> tipoDe(DSLContext dsl, UUID obligacionId) {
+        return dsl.fetchOptional("SELECT tipo FROM aportes.obligacion_aporte WHERE id = ?", obligacionId)
+                .map(f -> f.get(0, String.class));
     }
 }

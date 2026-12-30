@@ -16,7 +16,7 @@ import org.apache.kafka.common.header.Header;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-/** El borde con Kafka de {@link AvisarReposicionPagada}: de {@code aporte_aplicado} solo mira las reposiciones. */
+/** El borde con Kafka de {@link AvisarReposicionPagada}: de {@code aporte_aplicado} mira lo que entro al fondo. */
 @Component
 public class ConsumidorDeReposicionesKafka {
 
@@ -32,17 +32,18 @@ public class ConsumidorDeReposicionesKafka {
             topics = "aportaya.nucleo_financiero.aporte_aplicado",
             groupId = "${spring.application.name}-reposiciones")
     public void alRecibir(ConsumerRecord<String, String> registro) {
-        leer(registro).ifPresent(reposiciones::avisar);
+        leer(registro, "FONDO_REPOSICION").ifPresent(reposiciones::avisar);
+        leer(registro, "FONDO_APORTE").ifPresent(reposiciones::avisarAporte);
     }
 
-    /** Vacio si el aporte no es una reposicion al fondo. */
-    static Optional<Aplicada> leer(ConsumerRecord<String, String> registro) {
+    /** Vacio si el aporte no fue a ese destino. */
+    static Optional<Aplicada> leer(ConsumerRecord<String, String> registro, String destino) {
         try {
             JsonNode cuerpo = JSON.readTree(registro.value());
             if (cuerpo == null || !cuerpo.isObject()) {
                 throw new IllegalArgumentException("El cuerpo del evento no es un objeto");
             }
-            if (!"FONDO_REPOSICION".equals(cuerpo.path("destino").asText())) {
+            if (!destino.equals(cuerpo.path("destino").asText())) {
                 return Optional.empty();
             }
             return Optional.of(new Aplicada(

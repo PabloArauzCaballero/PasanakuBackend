@@ -25,21 +25,18 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
     static final String GUIA_PARA_ENCENDER = "docs/operacion/modelo-a-como-encender.md";
 
     /** Puertos sin ninguna implementacion. */
-    static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("CriterioDeResiduo");
+    static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("NivelDelParticipante");
 
     /** Casos de uso que ningun consumidor, tarea ni operacion llama. */
-    static final List<String> REGLAS_QUE_NADIE_LLAMA = List.of(
-            "AporteAlFondoDelModeloA",
-            "CierreDelCicloDelFondo",
-            "RecargoPorMoraAutomatico",
-            "RecuperacionDeLaDeudaConElFondo");
+    static final List<String> REGLAS_QUE_NADIE_LLAMA =
+            List.of("CierreDelCicloDelFondo", "RecargoPorMoraAutomatico", "RecuperacionDeLaDeudaConElFondo");
 
     /** Lo que esas reglas publican y ningun servicio consume. */
-    static final List<String> EVENTOS_SIN_OYENTE =
-            List.of("garantia.cobertura_sin_saldo", "garantia.devolucion_calculada", "garantia.fondo_en_alerta");
+    static final List<String> EVENTOS_SIN_OYENTE = List.of("garantia.devolucion_calculada");
 
     /** Lo que falta en otros servicios y no se ve leyendo {@code garantia}: sin esto la plata se cobraria mal. */
-    static final List<String> PIEZAS_EN_OTROS_SERVICIOS = List.of("aportes no cobra el aporte al fondo");
+    static final List<String> PIEZAS_EN_OTROS_SERVICIOS =
+            List.of("grupos no expone los destinatarios de los avisos del fondo");
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {

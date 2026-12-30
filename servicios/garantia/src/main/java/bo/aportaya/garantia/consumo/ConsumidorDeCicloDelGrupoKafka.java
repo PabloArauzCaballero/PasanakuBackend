@@ -1,6 +1,6 @@
 package bo.aportaya.garantia.consumo;
 
-import bo.aportaya.garantia.aplicacion.CierreDelFondoDelModeloA;
+import bo.aportaya.garantia.aplicacion.CierreConReintento;
 import bo.aportaya.garantia.aplicacion.CrearFondoDelGrupo;
 import bo.aportaya.plataforma.dominio.Moneda;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -27,9 +27,9 @@ public class ConsumidorDeCicloDelGrupoKafka {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final CrearFondoDelGrupo crear;
-    private final CierreDelFondoDelModeloA cierre;
+    private final CierreConReintento cierre;
 
-    public ConsumidorDeCicloDelGrupoKafka(CrearFondoDelGrupo crear, CierreDelFondoDelModeloA cierre) {
+    public ConsumidorDeCicloDelGrupoKafka(CrearFondoDelGrupo crear, CierreConReintento cierre) {
         this.crear = crear;
         this.cierre = cierre;
     }
@@ -49,8 +49,8 @@ public class ConsumidorDeCicloDelGrupoKafka {
     @KafkaListener(topics = "aportaya.grupos.ciclo_cerrado", groupId = "${spring.application.name}-cierre-del-fondo")
     public void alTerminar(ConsumerRecord<String, String> registro) {
         UUID grupo = UUID.fromString(cuerpo(registro).path("grupoId").asText());
-        var salida = cierre.cerrar(grupo, correlacion(registro));
-        BITACORA.info("cierre del fondo del grupo {} -> {}", grupo, salida.resultado());
+        boolean cerrado = cierre.intentar(grupo, correlacion(registro));
+        BITACORA.info("cierre del fondo del grupo {} -> {}", grupo, cerrado ? "hecho" : "frenado, se reintenta");
     }
 
     /** Un mensaje que no se puede leer se rechaza: no se crea ni se cierra nada sobre un dato supuesto. */

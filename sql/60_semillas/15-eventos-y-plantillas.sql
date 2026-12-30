@@ -131,7 +131,8 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('FONDO_DEL_GRUPO_EN_ATENCION', 'El fondo de garantía del grupo no alcanza o está por debajo del mínimo: se avisa a sus integrantes, sin datos de quien debe', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP', 'IN_APP', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Una plantilla por (evento, canal). Las de canal externo nacen en BORRADOR: recién pasan a APROBADA cuando el proveedor devuelve su identificador, y sin `id_plantilla_proveedor` no se pueden enviar.
@@ -479,7 +480,8 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('COBRO_CUENTA_SIN_VERIFICAR_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_SIN_VERIFICAR'), 'CORREO', 'Falta verificar tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COBRO_CUENTA_EN_ESPERA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'IN_APP', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COBRO_CUENTA_EN_ESPERA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'PUSH', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('COBRO_CUENTA_EN_ESPERA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'CORREO', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('COBRO_CUENTA_EN_ESPERA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'CORREO', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('FONDO_DEL_GRUPO_EN_ATENCION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'FONDO_DEL_GRUPO_EN_ATENCION'), 'IN_APP', 'El fondo del grupo necesita atención', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -1135,5 +1137,6 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_EN_ESPERA_PUSH'), 1, 'es-BO', 'Tu cuenta de cobro está en la espera de seguridad', '{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_EN_ESPERA_CORREO'), 1, 'es-BO', 'Tu cuenta de cobro está en la espera de seguridad', '{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'FONDO_DEL_GRUPO_EN_ATENCION_IN_APP'), 1, 'es-BO', 'El fondo de tu grupo necesita atención', 'El fondo de garantía del grupo {{grupo}} no alcanza o está por debajo del mínimo. El equipo ya fue avisado.', '{"grupo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

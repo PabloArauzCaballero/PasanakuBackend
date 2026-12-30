@@ -25,6 +25,8 @@ public class AvisarReposicionPagada {
     public static final String CONSUMIDOR = "aportes.reposicion-pagada";
     public static final String EVENTO = "aportes.reposicion_pagada";
 
+    public static final String APORTE_PAGADO = "aportes.aporte_al_fondo_pagado";
+
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000c0bf");
 
     public record Aplicada(
@@ -69,6 +71,33 @@ public class AvisarReposicionPagada {
                                     "grupoId", cuota.grupoId().toString(),
                                     "obligacionId", origen.get().toString(),
                                     "pagoId", a.pagoId().toString(),
+                                    "transaccionId", a.transaccionId().toString(),
+                                    "monto", a.monto().monto().toPlainString(),
+                                    "moneda", a.monto().moneda().name()),
+                            a.correlationId()));
+            return true;
+        });
+    }
+
+    /** El aporte al fondo ya entro a su billetera: se dice de quien es, para devolverselo al cierre. */
+    @Transactional
+    public boolean avisarAporte(Aplicada a) {
+        var ctx = ContextoSesion.deSistema(PROCESO, new Traza(a.correlationId().toString()));
+        return datos.conContexto(ctx, dsl -> {
+            var cuota = obligaciones.ver(dsl, a.obligacionId()).orElseThrow();
+            if (!CoberturaEnLaCuotaRepositorio.APORTE_AL_FONDO.equals(cuota.tipo())
+                    || !consumidos.registrar(dsl, a.eventoId(), CONSUMIDOR)) {
+                return false;
+            }
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            APORTE_PAGADO,
+                            "obligacion_aporte",
+                            cuota.id(),
+                            Map.of(
+                                    "grupoId", cuota.grupoId().toString(),
+                                    "participanteId", cuota.participanteId().toString(),
                                     "transaccionId", a.transaccionId().toString(),
                                     "monto", a.monto().monto().toPlainString(),
                                     "moneda", a.monto().moneda().name()),

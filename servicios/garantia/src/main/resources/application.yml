@@ -143,6 +143,8 @@ aportaya:
       cron: "0 20 * * * *"
     solvencia:
       cron: "0 50 9 * * *"
+    cierre:
+      cron: "0 35 * * * *"    # reintenta los cierres que quedaron frenados
 
 
 management:
