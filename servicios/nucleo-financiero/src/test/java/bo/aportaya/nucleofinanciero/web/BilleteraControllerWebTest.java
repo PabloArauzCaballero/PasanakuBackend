@@ -132,6 +132,21 @@ class BilleteraControllerWebTest {
         return Dinero.de(monto, Moneda.BOB);
     }
 
+    @Test
+    @DisplayName("reclamar un cobro · sin sesion 401; sin BILLETERA_VER 403")
+    void reclamarUnCobro() throws Exception {
+        String cuerpo = "{\"motivo\":\"No reconozco ese cobro, esa plata era mia\"}";
+        mvc.perform(post("/billetera/restituciones/{reversoId}/reclamo", TRANSACCION)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/billetera/restituciones/{reversoId}/reclamo", TRANSACCION)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isForbidden());
+    }
+
     @Nested
     @DisplayName("Tres operaciones, tres permisos — y ninguno sirve para el otro")
     class SeparacionDePermisos {

@@ -698,6 +698,10 @@ Entonces el tarifario lo propone Finanzas, lo decide Contabilidad y el administr
 Dado D-2 aplicada
 Cuando se concede a mano publicar al administrador
 Entonces la base lo rechaza
+
+Dada una persona que junta dos permisos incompatibles
+Cuando se corre el informe
+Entonces aparece con ese par y conserva sus asignaciones; con uno solo no aparece
 ```
 
 ## Ver también

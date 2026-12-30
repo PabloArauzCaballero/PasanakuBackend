@@ -84,5 +84,14 @@ export const textosRestituciones = {
     boton: 'Autorizar',
     listo: 'Autorizado.',
   },
+  reclamos: {
+    ver: 'Ver reclamos',
+    ninguno: 'Nadie reclamó.',
+    motivo: 'Qué se decide y por qué',
+    faltaMotivo: 'Contalo con al menos 20 letras.',
+    aceptar: 'Aceptar: no se cobra',
+    rechazar: 'Rechazar el reclamo',
+    estados: { ABIERTO: 'Reclamo sin resolver', ACEPTADO: 'Reclamo aceptado', RECHAZADO: 'Reclamo rechazado' },
+  },
   rechazo: { titulo: 'Rechazar este paso', boton: 'Rechazar', retiro: 'Retirar este paso', botonRetiro: 'Retirar', motivo: 'Por qué', listo: 'No se registró nada. Se puede registrar otro paso.' },
 } as const

@@ -1,0 +1,70 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "presentarReclamoDeRestitucion",
+  "metodo": "post",
+  "ruta": "/billetera/restituciones/{reversoId}/reclamo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "avisoId": "f56f4265-e08b-4525-85e4-e740d5fae78a",
+        "reversoId": "fdb00be1-3257-4ee9-8fe7-450830075aca",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "avisoId": "f56f4265-e08b-4525-85e4-e740d5fae78a",
+        "reversoId": "fdb00be1-3257-4ee9-8fe7-450830075aca",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "avisoId": "f56f4265-e08b-4525-85e4-e740d5fae78a",
+        "reversoId": "fdb00be1-3257-4ee9-8fe7-450830075aca",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "avisoId": "f56f4265-e08b-4525-85e4-e740d5fae78a",
+        "reversoId": "fdb00be1-3257-4ee9-8fe7-450830075aca",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU245-02",
+        "mensaje": "Acto no pendiente",
+        "detalle": {},
+        "trazaId": "traza-presentarReclamoDeRestitucion-rechazo"
+      }
+    }
+  }
+}

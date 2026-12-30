@@ -34,6 +34,21 @@ ALTER TABLE nucleo_financiero.acto_de_restitucion
   ADD CONSTRAINT fk_acto_de_restitucion_solicitado_por
   FOREIGN KEY (solicitado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.aviso_de_restitucion DROP CONSTRAINT IF EXISTS fk_aviso_de_restitucion_resuelto_por;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion
+  ADD CONSTRAINT fk_aviso_de_restitucion_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.aviso_de_restitucion DROP CONSTRAINT IF EXISTS fk_aviso_de_restitucion_reverso_transaccion_id;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion
+  ADD CONSTRAINT fk_aviso_de_restitucion_reverso_transaccion_id
+  FOREIGN KEY (reverso_transaccion_id) REFERENCES nucleo_financiero.reverso_transaccion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.aviso_de_restitucion DROP CONSTRAINT IF EXISTS fk_aviso_de_restitucion_usuario_id;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion
+  ADD CONSTRAINT fk_aviso_de_restitucion_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.bloqueo_saldo DROP CONSTRAINT IF EXISTS fk_bloqueo_saldo_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.bloqueo_saldo
   ADD CONSTRAINT fk_bloqueo_saldo_cuenta_billetera_id

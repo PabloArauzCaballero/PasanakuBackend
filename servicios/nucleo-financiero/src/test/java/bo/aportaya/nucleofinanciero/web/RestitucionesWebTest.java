@@ -11,6 +11,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CierreDiarioDesdeContabilidad;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRestituciones;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarTesoreria;
 import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.ReclamosDeRestitucion;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.UUID;
@@ -45,6 +46,25 @@ class RestitucionesWebTest {
 
     @MockitoBean
     private InteresEnLaBilletera interes;
+
+    @MockitoBean
+    private ReclamosDeRestitucion reclamos;
+
+    @Test
+    @DisplayName("reclamos · sin sesion 401; sin RESTITUCION_AUTORIZAR no se ven ni se resuelven")
+    void reclamos() throws Exception {
+        String lista = "/contabilidad/restituciones/{reversoId}/reclamos";
+        String resolucion = "/contabilidad/restituciones/reclamos/{avisoId}/resolucion";
+        String decision = "{\"aceptado\":true,\"motivo\":\"Se cargo el recibo equivocado\"}";
+        mvc.perform(get(lista, ID)).andExpect(status().isUnauthorized());
+        mvc.perform(con(post(resolucion, ID), decision)).andExpect(status().isUnauthorized());
+        for (String permiso : new String[] {"TESORERIA_OPERAR", "CONTABILIDAD_LIBRO_LEER", "BILLETERA_VER"}) {
+            var sesion = Sesiones.como("BACKOFFICE", permiso);
+            mvc.perform(get(lista, ID).with(sesion)).andExpect(status().isForbidden());
+            mvc.perform(con(post(resolucion, ID), decision).with(sesion)).andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(reclamos, interes);
+    }
 
     private static MockHttpServletRequestBuilder con(MockHttpServletRequestBuilder ruta, String cuerpo) {
         return ruta.header("Idempotency-Key", UUID.randomUUID().toString())

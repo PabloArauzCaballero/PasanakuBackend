@@ -39,6 +39,11 @@ public record ActoDeRestitucion(
         public boolean esCobro() {
             return this == RECUPERADA || this == PAGO;
         }
+
+        /** Los pasos con los que se le cobra a alguien: dar por perdido o corregir no le cobran a nadie. */
+        public boolean cobra() {
+            return esCobro() || this == ACUERDO;
+        }
     }
 
     public enum Estado {
