@@ -53,3 +53,6 @@ ninguna
 ## Despliegue
 1. `sql/aplicar.sql` (una columna nueva, aditiva) y `sql/60_semillas/sembrar.sql` (sin esto no hay tope). 2. `kyc`. 3. `erp` y `backoffice` **juntos**: `erp` 2.0.0 exige el número
 al confirmar. 4. Reglas de alerta.
+
+## Actualización 2026-12-30 (recorridos2)
+H3.S1.M2 (salida de plata): HECHO en la pila desechable (28/28), ver evidencia/03. Las secciones de arriba son del cierre anterior.

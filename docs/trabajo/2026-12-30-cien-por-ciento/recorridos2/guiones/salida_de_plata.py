@@ -142,6 +142,8 @@ pagado = c.esperar(f"SELECT estado FROM nucleo_financiero.orden_retiro WHERE id=
 cierto("queda pagado", pagado == "PAGADA", str(pagado))
 final = saldo()
 cierto("en total salieron 20.00", float(antes[0]) - float(final[0]) == 20 and final[1] == antes[1], f"{antes} -> {final}")
+# El asiento se escribe despues del pago: se espera por condicion a que esten los dos.
+c.esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id IN (SELECT transaccion_id FROM nucleo_financiero.orden_retiro WHERE id IN ('{o1}','{o2}'))", lambda v: v == "2", 90)
 filas = c.sql(f"""SELECT a.numero, k.codigo, m.debe, m.haber FROM nucleo_financiero.asiento_contable a
  JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id=a.id JOIN nucleo_financiero.cuenta_contable k ON k.id=m.cuenta_id
  WHERE a.origen_id IN (SELECT transaccion_id FROM nucleo_financiero.orden_retiro WHERE id IN ('{o1}','{o2}')) ORDER BY 1,2""")

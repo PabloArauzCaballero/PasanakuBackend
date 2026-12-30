@@ -27,7 +27,7 @@
 | H1.S1.M9 | Desgloses (H1.S3.M15) | — | se escribe con el primer desglose | DESCARTADO |
 | H1.S1.M10 | Contabilidad (H3.S1.M1) | Coincide con el mayor | `nucleo-financiero`, `erp` | HECHO |
 | H1.S1.M11 | Riesgos y mora (H3.S1.M2) | Coincide con consulta directa | `aportes`, `garantia` | HECHO |
-| H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | A MEDIAS |
+| H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | HECHO · 2026-12-30: pedidos vencidos decididos por el dueño y construidos (solo la cantidad, solo Cumplimiento); en la pila 13/13 y pruebas 16/16 → `evidencia/H1.S1.M12-sin-reservados.txt` |
 | H1.S1.M13 | Operaciones (H3.S1.M4) | Coincide | `kyc`, `notificaciones` | HECHO |
 | H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | HECHO |
 | H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | HECHO |
