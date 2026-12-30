@@ -81,6 +81,13 @@ INSERT INTO nucleo_financiero.transaccion_billetera (tipo, estado, moneda, monto
        clave_idempotencia, hash_registro, registrada_en)
 SELECT 'RECARGA', 'APLICADA', 'BOB', 1, 'AJUSTE', gen_random_uuid(), 'APP', 'prueba-alr07', repeat('0', 64),
        now() - make_interval(mins => :uif_sin_recibir_minutos + ({minutos}));"""
+SIN_COTIZACION = """
+UPDATE catalogo.umbral_reporte_uif SET activo = false;
+INSERT INTO cumplimiento.operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto,
+       moneda, fecha_operacion, ocurrida_en, estado, registrada_en)
+VALUES (gen_random_uuid(), 900000 + {dias}, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 1, 'BOB',
+       (now() AT TIME ZONE 'America/La_Paz')::date - {dias}, now(), 'PENDIENTE_TIPO_CAMBIO',
+       now() - make_interval(hours => :uif_pendiente_horas + 1));"""
 DEBITO_SIN_PAGO = """
 INSERT INTO nucleo_financiero.evento_dominio (id, tipo, agregado, agregado_id, payload, correlation_id)
 VALUES (gen_random_uuid(), 'nucleo_financiero.aporte_aplicado', 'obligacion_aporte', gen_random_uuid(),
@@ -183,6 +190,10 @@ CASOS = [
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
     ("ALR-07", "una operacion que Cumplimiento nunca recibio", OPERACION.format(minutos=1), 1),
     ("ALR-07", "una que todavia esta a tiempo", OPERACION.format(minutos=-1), 0),
+    ("ALR-07", "una que solo espera la cotizacion de hoy", SIN_COTIZACION.format(dias=0), 0),
+    ("ALR-07", "una que la espera hace demasiado", SIN_COTIZACION.format(dias=30), 1),
+    ("ALR-85", "una que espera la cotizacion de hoy", SIN_COTIZACION.format(dias=0), 1),
+    ("ALR-85", "una vieja ya es de ALR-07", SIN_COTIZACION.format(dias=30), 0),
     ("ALR-61", "un debito cuyo pago no existe", DEBITO_SIN_PAGO, 1),
     ("ALR-62", "dos cuotas que grupos no dejo pedir", CORRIDA.format(sin_datos=2), 2),
     ("ALR-62", "una corrida que pidio todas", CORRIDA.format(sin_datos=0), 0),
