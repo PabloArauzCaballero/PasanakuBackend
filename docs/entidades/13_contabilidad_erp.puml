@@ -373,6 +373,7 @@ package "Cuentas por cobrar" {
     - saldoPendiente: Decimal
     - fechaVencimiento: Date
     - estado: String <<PENDIENTE | COBRADA_PARCIAL | COBRADA | INCOBRABLE>>
+    - abiertaEn: DateTime
     --
     + registrarCobro(monto): CobroCuentaPorCobrar
     + marcarIncobrable(motivo)
@@ -538,6 +539,73 @@ note bottom of ActivoFijo
   acumulada) contra la cuenta que define
   CategoriaActivoFijo.
 end note
+
+
+package "Banco, gastos y contratos de la empresa" {
+  class ExtractoDeEmpresa {
+    - id: UUID
+    - moneda: String
+    - desde: Date
+    - hasta: Date
+    - huella: String
+    - lineas: Integer
+    - cargadoPor: UUID
+    - registradoEn: DateTime
+  }
+
+  class LineaDeExtractoDeEmpresa {
+    - id: UUID
+    - extractoDeEmpresaId: UUID
+    - orden: Integer
+    - fecha: Date
+    - referencia: String
+    - descripcion: String
+    - sentido: String <<INGRESO | EGRESO>>
+    - monto: Decimal
+    - moneda: String
+  }
+
+  class RendicionDeGastos {
+    - id: UUID
+    - rendidaPor: UUID
+    - motivo: String
+    - moneda: String
+    - registradaEn: DateTime
+  }
+
+  class GastoDeRendicion {
+    - id: UUID
+    - rendicionDeGastosId: UUID
+    - fecha: Date
+    - descripcion: String
+    - numeroComprobante: String
+    - monto: Decimal
+    - moneda: String
+  }
+
+  class ResolucionDeRendicion {
+    - id: UUID
+    - rendicionDeGastosId: UUID
+    - resultado: String <<APROBADA | RECHAZADA>>
+    - motivo: String
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+  }
+
+  class ContratoConProveedor {
+    - id: UUID
+    - terceroComercialId: UUID
+    - numero: String
+    - objeto: String
+    - fechaInicio: Date
+    - fechaFin: Date
+    - monto: Decimal
+    - moneda: String
+    - reemplazaA: UUID
+    - registradoPor: UUID
+    - registradoEn: DateTime
+  }
+}
 
 @enduml
 
@@ -720,6 +788,7 @@ entity "cuenta_por_cobrar" as cxc {
   fecha_vencimiento : DATE
   estado : VARCHAR(15) <<CK, IDX>>
   abierta_por : UUID <<NULL>>
+  abierta_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "cobro_cuenta_por_cobrar" as cobrocxc {
@@ -998,5 +1067,81 @@ note bottom of catact
   arma el asiento DEBE cuenta_gasto_depreciacion_id /
   HABER cuenta_depreciacion_id.
 end note
+
+
+entity "extracto_de_empresa" as extemp {
+  * id : UUID <<PK>>
+  --
+  moneda : CHAR(3)
+  desde : DATE
+  hasta : DATE
+  huella : CHAR(64) <<UQ>>
+  lineas : INTEGER <<CK: > 0>>
+  # cargado_por : UUID <<FK, IDX>>
+  registrado_en : TIMESTAMPTZ
+}
+
+entity "linea_de_extracto_de_empresa" as linext {
+  * id : UUID <<PK>>
+  --
+  # extracto_de_empresa_id : UUID <<FK, IDX>>
+  orden : INTEGER
+  fecha : DATE
+  referencia : VARCHAR(40) <<NULL>>
+  descripcion : VARCHAR(160)
+  sentido : VARCHAR(8) <<CK>>
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+}
+
+entity "rendicion_de_gastos" as rendg {
+  * id : UUID <<PK>>
+  --
+  # rendida_por : UUID <<FK, IDX>>
+  motivo : VARCHAR(300)
+  moneda : CHAR(3)
+  registrada_en : TIMESTAMPTZ
+}
+
+entity "gasto_de_rendicion" as gasto {
+  * id : UUID <<PK>>
+  --
+  # rendicion_de_gastos_id : UUID <<FK, IDX>>
+  fecha : DATE
+  descripcion : VARCHAR(160)
+  numero_comprobante : VARCHAR(40)
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+}
+
+entity "resolucion_de_rendicion" as resrend {
+  * id : UUID <<PK>>
+  --
+  # rendicion_de_gastos_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(10) <<CK>>
+  motivo : VARCHAR(300) <<NULL>>
+  # resuelta_por : UUID <<FK, IDX>>
+  resuelta_en : TIMESTAMPTZ
+}
+
+entity "contrato_con_proveedor" as contprov {
+  * id : UUID <<PK>>
+  --
+  # tercero_comercial_id : UUID <<FK, IDX>>
+  numero : VARCHAR(30)
+  objeto : VARCHAR(300)
+  fecha_inicio : DATE
+  fecha_fin : DATE
+  monto : DECIMAL(14,2) <<NULL>>
+  moneda : CHAR(3) <<NULL>>
+  reemplaza_a : UUID <<NULL>>
+  # registrado_por : UUID <<FK, IDX>>
+  registrado_en : TIMESTAMPTZ
+}
+
+extemp ||--o{ linext
+rendg ||--o{ gasto
+rendg ||--o| resrend
+tercom ||--o{ contprov
 
 @enduml

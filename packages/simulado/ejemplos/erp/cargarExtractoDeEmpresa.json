@@ -1,0 +1,54 @@
+{
+  "servicio": "erp",
+  "operacion": "cargarExtractoDeEmpresa",
+  "metodo": "post",
+  "ruta": "/erp/banco/extractos",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "extractoId": "78803581-4d11-4743-8591-12c2c5915cc4",
+        "lineas": 1
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "extractoId": "78803581-4d11-4743-8591-12c2c5915cc4",
+        "lineas": 1
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "extractoId": "78803581-4d11-4743-8591-12c2c5915cc4",
+        "lineas": 1
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "extractoId": "78803581-4d11-4743-8591-12c2c5915cc4",
+        "lineas": 1
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU106-08",
+        "mensaje": "Extracto mal formado",
+        "detalle": {},
+        "trazaId": "traza-cargarExtractoDeEmpresa-rechazo"
+      }
+    }
+  }
+}

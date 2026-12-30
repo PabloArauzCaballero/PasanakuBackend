@@ -7586,6 +7586,9 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida. Mientras una corrección recibida no tenga su nota, esa cuenta no se cobra | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle, y ninguna de las dos autoriza esos pagos. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-61 | Un mes no se cierra mientras le quede una nota de crédito de publicidad sin asentar: la corrección recibida sin su nota, o la nota que el libro todavía no tiene. Frena su mes y no otro | Código de Comercio (asientos completos del período) | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-62 | Un archivo de extracto de la empresa entra una sola vez, con sus líneas; el cruce propone y no asienta | Control interno · conciliación | [[CU-106 Generar el estado financiero del período]] |
+| R-CTB-63 | Quien rinde un gasto no lo aprueba ni lo rechaza, se resuelve una sola vez y resuelta no admite más gastos | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-64 | Un contrato por proveedor y número, que termina el día en que empieza o después; se reemplaza una sola vez y por el mismo proveedor | Control interno | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -9515,6 +9518,55 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUM
      AND f.monto < erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
      AND x.suma >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
 $$ LANGUAGE sql STABLE;
+
+-- R-CTB-62 · el extracto de la empresa entra una vez
+CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella ON extracto_de_empresa (huella);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_de_extracto_orden ON linea_de_extracto_de_empresa (extracto_de_empresa_id, orden);
+
+-- R-CTB-63 · dos personas en la rendición de gastos
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion ON resolucion_de_rendicion (rendicion_de_gastos_id);
+
+CREATE OR REPLACE FUNCTION fn_ctb_rendicion_entre_dos() RETURNS trigger AS $$
+DECLARE v_rindio UUID;
+BEGIN
+  -- Se toma la rendición: resolver y agregar un gasto a la vez se ven uno al otro.
+  SELECT rendida_por INTO v_rindio FROM erp.rendicion_de_gastos WHERE id = NEW.rendicion_de_gastos_id FOR NO KEY UPDATE;
+  IF TG_TABLE_NAME = 'resolucion_de_rendicion' THEN
+    IF NEW.resuelta_por = v_rindio THEN
+      RAISE EXCEPTION 'R-CTB-63: % rindió esos gastos; no puede además resolverlos', NEW.resuelta_por;
+    END IF;
+  ELSIF EXISTS (SELECT 1 FROM erp.resolucion_de_rendicion r WHERE r.rendicion_de_gastos_id = NEW.rendicion_de_gastos_id) THEN
+    RAISE EXCEPTION 'R-CTB-63: la rendición % ya está resuelta; no admite gastos', NEW.rendicion_de_gastos_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
+CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
+CREATE TRIGGER tg_rendicion_cerrada BEFORE INSERT ON gasto_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+
+-- R-CTB-64 · contratos con proveedores
+CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_con_proveedor_numero ON contrato_con_proveedor (tercero_comercial_id, numero);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_reemplazado ON contrato_con_proveedor (reemplaza_a) WHERE reemplaza_a IS NOT NULL;
+ALTER TABLE contrato_con_proveedor DROP CONSTRAINT IF EXISTS ck_contrato_con_proveedor_vigencia;
+ALTER TABLE contrato_con_proveedor ADD CONSTRAINT ck_contrato_con_proveedor_vigencia CHECK (
+      fecha_fin >= fecha_inicio AND (monto IS NULL) = (moneda IS NULL) AND (monto IS NULL OR monto > 0));
+
+CREATE OR REPLACE FUNCTION fn_ctb_contrato_reemplaza() RETURNS trigger AS $$
+BEGIN
+  IF NEW.reemplaza_a IS NOT NULL AND NOT EXISTS (SELECT 1 FROM erp.contrato_con_proveedor c
+       WHERE c.id = NEW.reemplaza_a AND c.tercero_comercial_id = NEW.tercero_comercial_id) THEN
+    RAISE EXCEPTION 'R-CTB-64: un contrato solo reemplaza a otro del mismo proveedor';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_contrato_reemplaza ON contrato_con_proveedor;
+CREATE TRIGGER tg_contrato_reemplaza BEFORE INSERT ON contrato_con_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_contrato_reemplaza();
 ```
 
 ---

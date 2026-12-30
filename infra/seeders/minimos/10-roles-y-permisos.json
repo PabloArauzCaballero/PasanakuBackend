@@ -594,6 +594,42 @@
           "exige_motivo": true
         },
         {
+          "codigo": "CONTABILIDAD_ERP_EXTRACTO",
+          "descripcion": "Cargar el extracto del banco de la empresa y ver su cruce",
+          "recurso": "extracto_de_empresa",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_ERP_RENDIR_GASTOS",
+          "descripcion": "Rendir gastos de la empresa",
+          "recurso": "rendicion_de_gastos",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_ERP_APROBAR_GASTOS",
+          "descripcion": "Aprobar o rechazar rendiciones de gastos ajenas",
+          "recurso": "rendicion_de_gastos",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_ERP_CONTRATOS",
+          "descripcion": "Registrar contratos con proveedores",
+          "recurso": "contrato_con_proveedor",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "CONTABILIDAD_ERP_COMPRAS",
           "descripcion": "Dar de alta terceros comerciales y aprobar órdenes de compra",
           "recurso": "orden_compra",
@@ -2541,6 +2577,76 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_ERP_COBRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_EXTRACTO"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_RENDIR_GASTOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_APROBAR_GASTOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_CONTRATOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_EXTRACTO"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_RENDIR_GASTOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_APROBAR_GASTOS"
           }
         },
         {
