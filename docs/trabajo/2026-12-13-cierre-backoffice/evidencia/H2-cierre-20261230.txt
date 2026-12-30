@@ -1,0 +1,10 @@
+# 2026-12-30
+$ :servicios:identidad:{test,integrationTest} --tests *TripleFactor*
+integrationTest/TEST-bo.aportaya.identidad.CU04TripleFactorRenovacionTest.xml: tests=5 saltadas=0 fallas=0 errores=0 2026-12-30T17:40:03.599Z
+integrationTest/TEST-bo.aportaya.identidad.CU04TripleFactorTest.xml: tests=4 saltadas=0 fallas=0 errores=0 2026-12-30T17:40:13.800Z
+test/TEST-bo.aportaya.identidad.aplicacion.TripleFactorSuperAdminTest.xml: tests=9 saltadas=0 fallas=0 errores=0 2026-12-30T17:39:48.043Z
+$ (apps/backoffice) yarn test:front
+ Test Files  388 passed (388)
+$ yarn test:a11y
+ Test Files  59 passed (59)
+$ yarn playwright test visual-l5-visuales-rotos --workers=1 → 24 passed (API doblada con page.route)
