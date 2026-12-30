@@ -243,6 +243,22 @@ auditoría es exactamente el que se generó ese día — mismo patrón que
 si el mes estaba abierto, `DEFINITIVO` si ya había cerrado. Hay a lo sumo uno de cada uno
 por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (`R-CTB-08`).
 
+## Banco de la empresa, rendiciones y contratos
+
+| Tabla | Qué es |
+| --- | --- |
+| `extracto_de_empresa` | El archivo de movimientos del banco de la empresa que alguien cargó, una sola vez. |
+| `linea_de_extracto_de_empresa` | Cada movimiento de ese archivo, tal como lo informó el banco. |
+| `rendicion_de_gastos` | Gastos que una persona pagó por la empresa y presenta para que otra los revise. |
+| `gasto_de_rendicion` | Cada gasto de una rendición, con su comprobante. |
+| `resolucion_de_rendicion` | La aprobación o el rechazo de una rendición, dado por otra persona. |
+| `contrato_con_proveedor` | Un contrato con un proveedor y su vigencia. |
+
+**Por qué debe existir**: sin el extracto guardado no se puede comparar el banco con el libro
+ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una
+persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa
+antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
+
 ## Qué decisiones de diseño se descartaron
 
 - **No se creó un "libro mayor" separado.** Se evaluó y se descartó: dos

@@ -9755,6 +9755,59 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUM
      AND x.suma >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
 $$ LANGUAGE sql STABLE;
 
+-- R-CTB-62 · el extracto de la empresa entra una vez
+CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella ON extracto_de_empresa (huella);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_de_extracto_orden ON linea_de_extracto_de_empresa (extracto_de_empresa_id, orden);
+
+-- R-CTB-63 · dos personas en la rendición de gastos
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion ON resolucion_de_rendicion (rendicion_de_gastos_id);
+
+CREATE OR REPLACE FUNCTION fn_ctb_rendicion_entre_dos() RETURNS trigger AS $$
+DECLARE v_rindio UUID;
+BEGIN
+  -- Se toma la rendición: resolver y agregar un gasto a la vez se ven uno al otro.
+  SELECT rendida_por INTO v_rindio FROM erp.rendicion_de_gastos WHERE id = NEW.rendicion_de_gastos_id FOR NO KEY UPDATE;
+  IF TG_TABLE_NAME = 'resolucion_de_rendicion' THEN
+    IF NEW.resuelta_por = v_rindio THEN
+      RAISE EXCEPTION 'R-CTB-63: % rindió esos gastos; no puede además resolverlos', NEW.resuelta_por;
+    END IF;
+  ELSIF EXISTS (SELECT 1 FROM erp.resolucion_de_rendicion r WHERE r.rendicion_de_gastos_id = NEW.rendicion_de_gastos_id) THEN
+    RAISE EXCEPTION 'R-CTB-63: la rendición % ya está resuelta; no admite gastos', NEW.rendicion_de_gastos_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
+DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
+CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
+DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
+CREATE TRIGGER tg_rendicion_cerrada BEFORE INSERT ON gasto_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+
+-- R-CTB-64 · contratos con proveedores
+CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_con_proveedor_numero ON contrato_con_proveedor (tercero_comercial_id, numero);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_reemplazado ON contrato_con_proveedor (reemplaza_a) WHERE reemplaza_a IS NOT NULL;
+ALTER TABLE contrato_con_proveedor DROP CONSTRAINT IF EXISTS ck_contrato_con_proveedor_vigencia;
+ALTER TABLE contrato_con_proveedor DROP CONSTRAINT IF EXISTS ck_contrato_con_proveedor_vigencia;
+ALTER TABLE contrato_con_proveedor ADD CONSTRAINT ck_contrato_con_proveedor_vigencia CHECK (
+      fecha_fin >= fecha_inicio AND (monto IS NULL) = (moneda IS NULL) AND (monto IS NULL OR monto > 0));
+
+CREATE OR REPLACE FUNCTION fn_ctb_contrato_reemplaza() RETURNS trigger AS $$
+BEGIN
+  IF NEW.reemplaza_a IS NOT NULL AND NOT EXISTS (SELECT 1 FROM erp.contrato_con_proveedor c
+       WHERE c.id = NEW.reemplaza_a AND c.tercero_comercial_id = NEW.tercero_comercial_id) THEN
+    RAISE EXCEPTION 'R-CTB-64: un contrato solo reemplaza a otro del mismo proveedor';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_contrato_reemplaza ON contrato_con_proveedor;
+DROP TRIGGER IF EXISTS tg_contrato_reemplaza ON contrato_con_proveedor;
+CREATE TRIGGER tg_contrato_reemplaza BEFORE INSERT ON contrato_con_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_contrato_reemplaza();
+
 -- ALR-11 · plata que un servicio ya movio o cobro y nucleo-financiero todavia no aplico o no asento. La marca de consumo es la
 -- prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus hermanos). Se mira cada par evento y
 -- consumidor: la devolucion del fondo tiene dos (el asiento y la billetera de cada persona) y puede fallar uno solo. Un evento sin

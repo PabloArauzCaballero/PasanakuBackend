@@ -95,6 +95,36 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('FACTURA_ANULACION_PEDIR', 'FACTURA_ANULACION_APROBAR')],
   },
   {
+    path: 'libros',
+    loadComponent: () => import('./empresa/pantalla-de-libros').then((m) => m.PantallaDeLibros),
+    title: 'Libro de compras y ventas · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
+    path: 'banco',
+    loadComponent: () => import('./empresa/pantalla-de-cruce').then((m) => m.PantallaDeCruce),
+    title: 'Cruce con el banco · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_EXTRACTO', 'CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
+    path: 'flujo-de-caja',
+    loadComponent: () => import('./empresa/pantalla-de-flujo').then((m) => m.PantallaDeFlujo),
+    title: 'Flujo de caja · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
+    path: 'rendiciones',
+    loadComponent: () => import('./empresa/pantalla-de-rendiciones').then((m) => m.PantallaDeRendiciones),
+    title: 'Rendición de gastos · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_RENDIR_GASTOS', 'CONTABILIDAD_ERP_APROBAR_GASTOS', 'CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
+    path: 'contratos',
+    loadComponent: () => import('./empresa/pantalla-de-contratos').then((m) => m.PantallaDeContratos),
+    title: 'Contratos con proveedores · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_CONTRATOS', 'CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',

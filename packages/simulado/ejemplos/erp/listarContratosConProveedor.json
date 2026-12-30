@@ -1,0 +1,70 @@
+{
+  "servicio": "erp",
+  "operacion": "listarContratosConProveedor",
+  "metodo": "get",
+  "ruta": "/erp/contratos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "diasDeAviso": 1,
+        "items": [
+          {
+            "contratoId": "1531939a-a85f-48f6-8d6e-0b6cbd912c90",
+            "terceroId": "35d3721c-814d-4cb8-849e-5ea4b7209ed4",
+            "proveedor": "proveedor",
+            "numero": "numero",
+            "objeto": "objeto",
+            "fechaInicio": "2026-01-15",
+            "fechaFin": "2026-01-15",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "situacion": "VENCIDO",
+            "diasParaVencer": 1
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "diasDeAviso": 0,
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "diasDeAviso": 1,
+        "items": [
+          {
+            "contratoId": "1531939a-a85f-48f6-8d6e-0b6cbd912c90",
+            "terceroId": "35d3721c-814d-4cb8-849e-5ea4b7209ed4",
+            "proveedor": "proveedor",
+            "numero": "numero",
+            "objeto": "objeto",
+            "fechaInicio": "2026-01-15",
+            "fechaFin": "2026-01-15",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "situacion": "VENCIDO",
+            "diasParaVencer": 1
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU100-01",
+        "mensaje": "Periodo ya cerrado",
+        "detalle": {},
+        "trazaId": "traza-listarContratosConProveedor-rechazo"
+      }
+    }
+  }
+}

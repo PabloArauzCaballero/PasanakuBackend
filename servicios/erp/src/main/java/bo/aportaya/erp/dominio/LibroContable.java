@@ -25,6 +25,16 @@ public interface LibroContable {
     /** Las cuentas de gasto a las que se puede asentar una factura, por codigo. Vacio: no se pudo saber. */
     Optional<List<CuentaDeGasto>> cuentasDeGasto(String moneda);
 
+    /** El banco de la empresa segun el mayor entre dos dias, inclusive. Vacio: no se pudo saber. */
+    default Optional<BancoPropio> bancoPropio(String moneda, java.time.LocalDate desde, java.time.LocalDate hasta) {
+        return Optional.empty();
+    }
+
+    record BancoPropio(
+            BigDecimal saldoInicial, BigDecimal saldoFinal, List<MovimientoDelBanco> movimientos, boolean truncado) {}
+
+    record MovimientoDelBanco(UUID asientoId, java.time.LocalDate fecha, BigDecimal debe, BigDecimal haber) {}
+
     record CuentaDeGasto(UUID id, String codigo, String nombre) {}
 
     record SaldosDelPeriodo(List<Total> totales, List<SaldoDeCuenta> saldos) {

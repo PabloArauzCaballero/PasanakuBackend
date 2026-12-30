@@ -90,6 +90,10 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CONTABILIDAD_ERP_COBRAR',
     'CONTABILIDAD_ERP_ACTIVOS_FIJOS',
     'CONTABILIDAD_ERP_REPORTES',
+    'CONTABILIDAD_ERP_EXTRACTO',
+    'CONTABILIDAD_ERP_RENDIR_GASTOS',
+    'CONTABILIDAD_ERP_APROBAR_GASTOS',
+    'CONTABILIDAD_ERP_CONTRATOS',
     // CU-245: Dirección autoriza dar por perdida una plata; con esto llega a Restituciones.
     'RESTITUCION_ASUMIR',
   ],

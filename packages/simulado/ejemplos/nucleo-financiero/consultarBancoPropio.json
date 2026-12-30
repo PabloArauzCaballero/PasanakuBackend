@@ -1,0 +1,88 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarBancoPropio",
+  "metodo": "get",
+  "ruta": "/contabilidad/banco-propio",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "saldoInicial": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "saldoFinal": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "movimientos": [
+          {
+            "asientoId": "6f9b4da2-cdf9-4760-8262-9ac23d952502",
+            "fecha": "2026-01-15",
+            "debe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "haber": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "truncado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "saldoInicial": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "saldoFinal": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "movimientos": [],
+        "truncado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "saldoInicial": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "saldoFinal": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "movimientos": [
+          {
+            "asientoId": "6f9b4da2-cdf9-4760-8262-9ac23d952502",
+            "fecha": "2026-01-15",
+            "debe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "haber": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "truncado": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU106-08",
+        "mensaje": "Extracto mal formado",
+        "detalle": {},
+        "trazaId": "traza-consultarBancoPropio-rechazo"
+      }
+    }
+  }
+}

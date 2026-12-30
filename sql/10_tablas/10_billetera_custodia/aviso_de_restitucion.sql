@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.aviso_de_restitucion (
   CONSTRAINT ck_aviso_de_restitucion_estado_del_reclamo CHECK (estado_del_reclamo IN ('ABIERTO', 'ACEPTADO', 'RECHAZADO'))
 );
 
-COMMENT ON TABLE nucleo_financiero.aviso_de_restitucion IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco';
+COMMENT ON TABLE nucleo_financiero.aviso_de_restitucion IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El aviso a una persona que debe por un reverso sin plata, con su plazo, su reclamo y lo que se resolvió.';
 COMMENT ON COLUMN nucleo_financiero.aviso_de_restitucion.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN nucleo_financiero.aviso_de_restitucion.reverso_transaccion_id IS 'FK, UQ+usuario_id';
 COMMENT ON COLUMN nucleo_financiero.aviso_de_restitucion.usuario_id IS 'FK';

@@ -26,6 +26,17 @@
 #   AP-CU100-12  SALDOS_DISTINTOS_DEL_MAYOR   · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro
 #   AP-CU100-13  NOTAS_SIN_ASENTAR            · R-CTB-61: el mes tiene notas de credito sin asentar
 #
+#   AP-CU106-08  EXTRACTO_MAL_FORMADO         · el archivo del banco no cumple el formato
+#   AP-CU106-09  EXTRACTO_YA_CARGADO          · R-CTB-62: ese archivo ya entro
+#   AP-CU106-10  LIBRO_NO_DISPONIBLE          · no se pudo leer el mayor del banco: no se propone ni se proyecta
+#   AP-CU106-11  EXTRACTO_INEXISTENTE         · ese extracto no existe
+#
+#   AP-CU103-18  RENDICION_NO_ADMITIDA        · falta un dato o un importe no es valido
+#   AP-CU103-19  QUIEN_RINDE_NO_APRUEBA       · R-CTB-63
+#   AP-CU103-20  RENDICION_YA_RESUELTA        · no existe o ya se resolvio
+#   AP-CU102-17  CONTRATO_NO_ADMITIDO         · fechas, monto o proveedor no validos
+#   AP-CU102-18  CONTRATO_REPETIDO            · R-CTB-64: numero repetido o ya reemplazado
+#
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
 #   AP-CU101-02  PRESUPUESTO_DUPLICADO        · ya hay presupuesto para ese centro y ejercicio
@@ -143,7 +154,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 2.0.0   # 2.0.0 (2026-12-27) = confirmar la cuenta de un proveedor exige `numeroCuenta` (incompatible); AP-CU102-15 y 16. Su unico consumidor es el backoffice, que cambia junto.
+  version: 2.1.0   # 2.1.0 (2026-12-30) = libros del mes, cruce con el banco, flujo de caja, rendiciones y contratos. Solo agrega.
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1312,6 +1323,205 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaPlantilla' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /erp/libros/{tipo}:
+    get:
+      operationId: consultarLibroDeErp
+      summary: El libro de compras o de ventas de un mes, con los datos que el ERP ya tiene
+      description: >-
+        Exige CONTABILIDAD_ERP_REPORTES. COMPRAS son las facturas de proveedor por fecha de emision; VENTAS son las cuentas
+        por cobrar por el dia en que se abrieron (hora de Bolivia) y sus notas de credito. Las anuladas salen marcadas. NO es
+        el formato oficial de Impuestos, que esta sin definir. Hasta 5000 renglones; si hay mas, `truncado` es true.
+      parameters:
+        - { name: tipo, in: path, required: true, schema: { type: string, enum: [COMPRAS, VENTAS] } }
+        - { name: anio, in: query, required: true, schema: { type: integer, minimum: 2000, maximum: 2999 } }
+        - { name: mes, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 12 } }
+      responses:
+        '200':
+          description: El libro del mes (vacio si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LibroDelMes' }
+        '400': { description: Parametro mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin CONTABILIDAD_ERP_REPORTES }
+
+  /erp/banco/extractos:
+    get:
+      operationId: listarExtractosDeEmpresa
+      summary: Los ultimos extractos del banco de la empresa que se cargaron
+      description: Exige CONTABILIDAD_ERP_EXTRACTO o CONTABILIDAD_ERP_REPORTES.
+      responses:
+        '200':
+          description: Hasta 50 (vacio si no hay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtractosDeEmpresa' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+    post:
+      operationId: cargarExtractoDeEmpresa
+      summary: Carga el archivo del banco de la empresa (una sola vez)
+      description: >-
+        Exige CONTABILIDAD_ERP_EXTRACTO. Formato propio separado por punto y coma con la cabecera
+        `fecha;referencia;descripcion;ingreso;egreso`. No asienta ni paga nada (R-CTB-62).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaExtractoDeEmpresa' }
+      responses:
+        '201':
+          description: Cargado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaExtractoDeEmpresa' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU106-08 EXTRACTO_MAL_FORMADO · AP-CU106-09 EXTRACTO_YA_CARGADO
+        '400': { description: Cuerpo mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin CONTABILIDAD_ERP_EXTRACTO }
+  /erp/banco/extractos/{extractoId}/cruce:
+    get:
+      operationId: consultarCruceDelExtracto
+      summary: A que asiento, pago o cobro puede corresponder cada linea del extracto
+      description: >-
+        Exige CONTABILIDAD_ERP_EXTRACTO o CONTABILIDAD_ERP_REPORTES. Solo propone. Los saldos salen del mayor
+        (cuentas 1.1.04, via nucleo-financiero); sin el mayor responde 503.
+      parameters:
+        - { name: extractoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La propuesta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CruceDelExtracto' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU106-11 EXTRACTO_INEXISTENTE
+        '503': { description: AP-CU106-10 LIBRO_NO_DISPONIBLE }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+
+  /erp/flujo-de-caja:
+    get:
+      operationId: consultarFlujoDeCaja
+      summary: El flujo de caja de la empresa en una moneda
+      description: >-
+        Exige CONTABILIDAD_ERP_REPORTES. El saldo y lo realizado (tres meses) salen del mayor, cuentas 1.1.04; lo previsto
+        (seis meses) son los saldos por cobrar y por pagar segun su vencimiento. Lo vencido se proyecta en el mes en curso y
+        se informa aparte. Sin el mayor responde 503.
+      parameters:
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
+      responses:
+        '200':
+          description: El flujo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlujoDeCaja' }
+        '503': { description: AP-CU106-10 LIBRO_NO_DISPONIBLE }
+        '400': { description: Parametro mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin CONTABILIDAD_ERP_REPORTES }
+
+  /erp/rendiciones:
+    get:
+      operationId: listarRendiciones
+      summary: Las ultimas cien rendiciones de gastos, las pendientes primero
+      description: Exige CONTABILIDAD_ERP_RENDIR_GASTOS, CONTABILIDAD_ERP_APROBAR_GASTOS o CONTABILIDAD_ERP_REPORTES.
+      responses:
+        '200':
+          description: Vacio si no hay
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RendicionesDeGastos' }
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+    post:
+      operationId: rendirGastos
+      summary: Rinde gastos de la empresa; no paga ni asienta
+      description: Exige CONTABILIDAD_ERP_RENDIR_GASTOS.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRendicion' }
+      responses:
+        '201':
+          description: Registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRendicion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU103-18 RENDICION_NO_ADMITIDA
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+  /erp/rendiciones/{rendicionId}/resolucion:
+    post:
+      operationId: resolverRendicion
+      summary: Otra persona aprueba o rechaza una rendicion (R-CTB-63)
+      description: Exige CONTABILIDAD_ERP_APROBAR_GASTOS.
+      parameters:
+        - { name: rendicionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeRendicion' }
+      responses:
+        '204': { description: Resuelta }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU103-18 · AP-CU103-19 QUIEN_RINDE_NO_APRUEBA · AP-CU103-20 RENDICION_YA_RESUELTA
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+  /erp/contratos:
+    get:
+      operationId: listarContratosConProveedor
+      summary: Los contratos con proveedores y cuales vencen pronto
+      description: Exige CONTABILIDAD_ERP_CONTRATOS, CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_REPORTES. Los dias de anticipacion son configurables; 30 es provisorio.
+      responses:
+        '200':
+          description: Hasta 500
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContratosConProveedor' }
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+    post:
+      operationId: registrarContratoConProveedor
+      summary: Registra un contrato o su reemplazo
+      description: Exige CONTABILIDAD_ERP_CONTRATOS.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaContrato' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaContrato' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU102-17 CONTRATO_NO_ADMITIDO · AP-CU102-18 CONTRATO_REPETIDO
+        '400': { description: Mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2242,6 +2452,216 @@ components:
         mensaje:  { type: string }
         detalle:  { type: object }
         trazaId:  { type: string }
+    RenglonDelLibro:
+      type: object
+      additionalProperties: false
+      required: [documentoId, clase, fecha, importe, estado]
+      properties:
+        documentoId: { type: string, format: uuid }
+        clase: { type: string, enum: [FACTURA_DE_PROVEEDOR, CUENTA_POR_COBRAR, NOTA_DE_CREDITO] }
+        fecha: { type: string, format: date }
+        numero: { type: string, maxLength: 30, description: Numero de la factura del proveedor; ausente en ventas }
+        contraparte: { type: string, maxLength: 150 }
+        documentoDeLaContraparte: { type: string, maxLength: 30 }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        iva: { $ref: '#/components/schemas/Dinero' }
+        estado: { type: string, enum: [VIGENTE, ANULADA] }
+    LibroDelMes:
+      type: object
+      additionalProperties: false
+      required: [renglones, truncado]
+      properties:
+        renglones: { type: array, maxItems: 5000, items: { $ref: '#/components/schemas/RenglonDelLibro' } }
+        truncado: { type: boolean }
+    EntradaExtractoDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [moneda, contenido]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        contenido: { type: string, minLength: 1, maxLength: 500000 }
+    SalidaExtractoDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [extractoId, lineas]
+      properties:
+        extractoId: { type: string, format: uuid }
+        lineas: { type: integer, minimum: 1 }
+    ExtractoDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [extractoId, moneda, desde, hasta, lineas, cargadoEn]
+      properties:
+        extractoId: { type: string, format: uuid }
+        moneda: { type: string }
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        lineas: { type: integer, minimum: 1 }
+        cargadoEn: { type: string, format: date-time }
+    ExtractosDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/ExtractoDeEmpresa' } }
+    PropuestaDeCruce:
+      type: object
+      additionalProperties: false
+      required: [origen, id, fecha, coincideReferencia]
+      properties:
+        origen: { type: string, enum: [ASIENTO, PAGO_A_PROVEEDOR, COBRO] }
+        id: { type: string, format: uuid }
+        fecha: { type: string, format: date }
+        coincideReferencia: { type: boolean }
+    LineaCruzada:
+      type: object
+      additionalProperties: false
+      required: [orden, fecha, descripcion, sentido, importe, situacion, propuestas]
+      properties:
+        orden: { type: integer }
+        fecha: { type: string, format: date }
+        referencia: { type: string, maxLength: 40 }
+        descripcion: { type: string, maxLength: 160 }
+        sentido: { type: string, enum: [INGRESO, EGRESO] }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        situacion: { type: string, enum: [UNA, AMBIGUA, NINGUNA] }
+        propuestas: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/PropuestaDeCruce' } }
+    MovimientoSinLinea:
+      type: object
+      additionalProperties: false
+      required: [asientoId, fecha, sentido, importe]
+      properties:
+        asientoId: { type: string, format: uuid }
+        fecha: { type: string, format: date }
+        sentido: { type: string, enum: [INGRESO, EGRESO] }
+        importe: { $ref: '#/components/schemas/Dinero' }
+    CruceDelExtracto:
+      type: object
+      additionalProperties: false
+      required: [saldoInicialSegunMayor, saldoFinalSegunMayor, lineas, movimientosSinLinea]
+      properties:
+        saldoInicialSegunMayor: { $ref: '#/components/schemas/Dinero' }
+        saldoFinalSegunMayor: { $ref: '#/components/schemas/Dinero' }
+        lineas: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/LineaCruzada' } }
+        movimientosSinLinea: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/MovimientoSinLinea' } }
+    MesRealizado:
+      type: object
+      additionalProperties: false
+      required: [mes, ingresos, egresos]
+      properties:
+        mes: { type: string, pattern: '^\d{4}-\d{2}$' }
+        ingresos: { $ref: '#/components/schemas/Dinero' }
+        egresos: { $ref: '#/components/schemas/Dinero' }
+    MesPrevisto:
+      type: object
+      additionalProperties: false
+      required: [mes, porCobrar, porPagar, saldoProyectado]
+      properties:
+        mes: { type: string, pattern: '^\d{4}-\d{2}$' }
+        porCobrar: { $ref: '#/components/schemas/Dinero' }
+        porPagar: { $ref: '#/components/schemas/Dinero' }
+        saldoProyectado: { $ref: '#/components/schemas/Dinero' }
+    FlujoDeCaja:
+      type: object
+      additionalProperties: false
+      required: [fecha, saldoHoySegunMayor, vencidoPorCobrar, vencidoPorPagar, realizado, previsto]
+      properties:
+        fecha: { type: string, format: date }
+        saldoHoySegunMayor: { $ref: '#/components/schemas/Dinero' }
+        vencidoPorCobrar: { $ref: '#/components/schemas/Dinero' }
+        vencidoPorPagar: { $ref: '#/components/schemas/Dinero' }
+        realizado: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/MesRealizado' } }
+        previsto: { type: array, maxItems: 6, items: { $ref: '#/components/schemas/MesPrevisto' } }
+    GastoRendido:
+      type: object
+      additionalProperties: false
+      required: [fecha, descripcion, numeroComprobante, monto]
+      properties:
+        fecha: { type: string, format: date }
+        descripcion: { type: string, minLength: 1, maxLength: 160 }
+        numeroComprobante: { type: string, minLength: 1, maxLength: 40 }
+        monto: { $ref: '#/components/schemas/Monto' }
+    EntradaRendicion:
+      type: object
+      additionalProperties: false
+      required: [motivo, moneda, gastos]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+        moneda: { type: string, enum: [BOB, USD] }
+        gastos: { type: array, minItems: 1, maxItems: 50, items: { $ref: '#/components/schemas/GastoRendido' } }
+    SalidaRendicion:
+      type: object
+      additionalProperties: false
+      required: [rendicionId]
+      properties:
+        rendicionId: { type: string, format: uuid }
+    EntradaResolucionDeRendicion:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [APROBADA, RECHAZADA] }
+        motivo: { type: string, maxLength: 300 }
+    RendicionDeGastos:
+      type: object
+      additionalProperties: false
+      required: [rendicionId, motivo, total, registradaEn, rendidaPorLaSesion, estado, gastos]
+      properties:
+        rendicionId: { type: string, format: uuid }
+        motivo: { type: string }
+        total: { $ref: '#/components/schemas/Dinero' }
+        registradaEn: { type: string, format: date-time }
+        rendidaPorLaSesion: { type: boolean }
+        estado: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+        respuesta: { type: string }
+        gastos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/GastoRendido' } }
+    RendicionesDeGastos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/RendicionDeGastos' } }
+    EntradaContrato:
+      type: object
+      additionalProperties: false
+      required: [terceroId, numero, objeto, fechaInicio, fechaFin]
+      properties:
+        terceroId: { type: string, format: uuid }
+        numero: { type: string, minLength: 1, maxLength: 30 }
+        objeto: { type: string, minLength: 1, maxLength: 300 }
+        fechaInicio: { type: string, format: date }
+        fechaFin: { type: string, format: date }
+        monto: { $ref: '#/components/schemas/Monto' }
+        moneda: { type: string, enum: [BOB, USD] }
+        reemplazaA: { type: string, format: uuid }
+    SalidaContrato:
+      type: object
+      additionalProperties: false
+      required: [contratoId]
+      properties:
+        contratoId: { type: string, format: uuid }
+    ContratoConProveedor:
+      type: object
+      additionalProperties: false
+      required: [contratoId, terceroId, proveedor, numero, objeto, fechaInicio, fechaFin, situacion, diasParaVencer]
+      properties:
+        contratoId: { type: string, format: uuid }
+        terceroId: { type: string, format: uuid }
+        proveedor: { type: string }
+        numero: { type: string }
+        objeto: { type: string }
+        fechaInicio: { type: string, format: date }
+        fechaFin: { type: string, format: date }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        situacion: { type: string, enum: [VENCIDO, POR_VENCER, VIGENTE, FUTURO, REEMPLAZADO] }
+        diasParaVencer: { type: integer }
+    ContratosConProveedor:
+      type: object
+      additionalProperties: false
+      required: [diasDeAviso, items]
+      properties:
+        diasDeAviso: { type: integer }
+        items: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/ContratoConProveedor' } }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

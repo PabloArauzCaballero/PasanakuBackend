@@ -1,0 +1,74 @@
+{
+  "servicio": "erp",
+  "operacion": "consultarLibroDeErp",
+  "metodo": "get",
+  "ruta": "/erp/libros/{tipo}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "renglones": [
+          {
+            "documentoId": "7af549fc-b27a-47f2-888f-0e0e2d6f91ee",
+            "clase": "FACTURA_DE_PROVEEDOR",
+            "fecha": "2026-01-15",
+            "numero": "numero",
+            "contraparte": "contraparte",
+            "documentoDeLaContraparte": "documentoDeLaContraparte",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "iva": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "VIGENTE"
+          }
+        ],
+        "truncado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "renglones": [],
+        "truncado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "renglones": [
+          {
+            "documentoId": "7af549fc-b27a-47f2-888f-0e0e2d6f91ee",
+            "clase": "FACTURA_DE_PROVEEDOR",
+            "fecha": "2026-01-15",
+            "numero": "numero",
+            "contraparte": "contraparte",
+            "documentoDeLaContraparte": "documentoDeLaContraparte",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "iva": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "VIGENTE"
+          }
+        ],
+        "truncado": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU100-01",
+        "mensaje": "Periodo ya cerrado",
+        "detalle": {},
+        "trazaId": "traza-consultarLibroDeErp-rechazo"
+      }
+    }
+  }
+}
