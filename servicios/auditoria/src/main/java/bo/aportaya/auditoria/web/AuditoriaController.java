@@ -63,21 +63,21 @@ public class AuditoriaController implements AuditoriaApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR"})
+    @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR", "LECTURA_GENERAL"})
     public ResponseEntity<List<CatalogoOperativoResumen>> listarCatalogosOperativos() {
         return ResponseEntity.ok(catalogosCasoDeUso.listarCatalogos(sesion.actual()));
     }
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR"})
+    @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR", "LECTURA_GENERAL"})
     public ResponseEntity<CatalogoOperativoDetalle> consultarCatalogoOperativo(String codigo) {
         return ResponseEntity.of(catalogosCasoDeUso.consultarCatalogo(codigo, sesion.actual()));
     }
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR"})
+    @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR", "LECTURA_GENERAL"})
     public ResponseEntity<List<ElementoCatalogoOperativo>> listarElementosCatalogo(
             String codigo, Boolean activo, String termino) {
         return ResponseEntity.of(catalogosCasoDeUso.listarElementos(codigo, activo, termino, sesion.actual()));
@@ -143,6 +143,7 @@ public class AuditoriaController implements AuditoriaApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<PaginaDeBitacora> consultarBitacora(
             String entidad,
             String accion,
@@ -169,6 +170,7 @@ public class AuditoriaController implements AuditoriaApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<EventoBitacora> consultarEventoBitacora(UUID id) {
         return bitacoraCasoDeUso
                 .buscarPorId(id, sesion.actual(), OrigenDeLaPeticion.ip(), veReservado())

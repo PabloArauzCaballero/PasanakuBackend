@@ -568,6 +568,11 @@ CREATE TRIGGER tg_reverso_sin_recargo_append_only
   BEFORE UPDATE OR DELETE ON garantia.reverso_sin_recargo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_revision_de_acceso_append_only ON identidad.revision_de_acceso;
+CREATE TRIGGER tg_revision_de_acceso_append_only
+  BEFORE UPDATE OR DELETE ON identidad.revision_de_acceso
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;
 CREATE TRIGGER tg_saldo_diario_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.saldo_diario_billetera

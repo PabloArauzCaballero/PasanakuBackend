@@ -328,6 +328,7 @@ REVOKE UPDATE, DELETE ON erp.resolucion_de_tope FROM svc_erp;
 REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON nucleo_financiero.resultado_control_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.reverso_sin_recargo FROM svc_garantia;
+REVOKE UPDATE, DELETE ON identidad.revision_de_acceso FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON erp.segunda_aprobacion_factura FROM svc_erp;
 REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;

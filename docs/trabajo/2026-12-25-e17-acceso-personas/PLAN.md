@@ -24,7 +24,7 @@
 
 **CA:** Dada una persona con su correo verificado que olvidó la clave, cuando pide el código y elige una clave nueva, entonces entra con ella, sus otras sesiones se cierran, recibe el aviso y no puede retirar por 24 horas.
 **DoD:** pruebas contra PostgreSQL con el rol `svc_identidad`, app en tres anchos y dos temas, recorrido con servicios reales, revisión de R4.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: las 30 microtareas están hechas; quedan los pasos fuera de la tabla
 
 ### H1.S1 — Servidor, por correo
 
@@ -71,7 +71,7 @@
 
 **CA:** Dado un pedido de alta con una persona menor, una fecha imposible o un nombre vacío, cuando llega al servidor, entonces no se crea nada y se señala el campo.
 **DoD:** pruebas de servicio y de base con rol real.
-**Estado:** EN CURSO (rama `-h5`, #1098: hecho y aprobado por R4; falta el CI)
+**Estado:** A MEDIAS (rama `-h5`, #1098: hecho y aprobado por R4; falta el CI)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@
 
 **CA:** Dada una cuenta suspendida con una cuota pendiente, cuando la paga, entonces queda pagada; y su sesión no puede nada más.
 **DoD:** recorrido con identidad, grupos y aportes reales, antes y después.
-**Estado:** EN CURSO (falta la revisión de R4)
+**Estado:** A MEDIAS (falta la revisión de R4)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|

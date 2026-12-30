@@ -805,6 +805,7 @@ ALTER TABLE identidad.restriccion_usuario ALTER COLUMN motivo_levantamiento DROP
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN referencia_origen_id DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN valor_limite DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE identidad.revision_de_acceso ALTER COLUMN observacion DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN clase_catalogo DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN creado_en DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN creado_por DROP NOT NULL;
@@ -821,6 +822,9 @@ ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN motivo_resolucion DROP N
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN rol_id DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN motivo_resolucion DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN completada_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN decidida_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN decidida_por DROP NOT NULL;

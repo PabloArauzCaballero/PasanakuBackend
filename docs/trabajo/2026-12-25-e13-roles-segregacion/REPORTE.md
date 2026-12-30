@@ -248,3 +248,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Los tres permisos de aprobar no los hereda `SUPER_ADMIN`, igual que los de pedir, por la misma razón.
 - `MERCHANT_OPERATIONS` sigue sin permisos: lo confirmó Pablo el 2026-12-10 (D6). La orquestadora había pedido darle lecturas, lo retiró y lo consulta.
 D-1 a D-8 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, también con Cumplimiento.
+
+## 2026-12-30 · Lote `roles`
+
+Las filas cerradas, lo que queda y las preguntas están en [el reporte del lote](../2026-12-30-cien-por-ciento/roles/REPORTE.md). Queda una fila: H4.S1.M5.

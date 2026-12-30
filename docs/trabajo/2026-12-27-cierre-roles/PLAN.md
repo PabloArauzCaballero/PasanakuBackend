@@ -25,9 +25,9 @@ No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3
 | H1.S1.M2 | Lote B: soporte H6 a H8 y SUPPORT_MANAGER | En la base con sus pruebas | suites de conversaciones, app y backoffice | HECHO |
 | H1.S1.M3 | Lote C: reclamos (aviso de devolución rechazada y mis reclamos) | En la base con sus pruebas | suites de cumplimiento, tarifas, aportes, conversaciones | HECHO |
 | H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | HECHO |
-| H1.S1.M5 | Lote E (no entró antes del corte): rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | A MEDIAS: rutas por permiso hechas en 16 más (M10); la alarma de correo existe (ALR-16) y no se ejercitó con el correo caído. Faltan el hash de la respuesta a una autoridad (pide decidir dónde vive el archivo y un número de `cumplimiento`) y `LECTURA_GENERAL` (toca los contratos de todos los servicios) |
+| H1.S1.M5 | Lote E (no entró antes del corte): rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | HECHO (2026-12-30: rutas por permiso (M10), huella de la respuesta a una autoridad (`CU45AlarmaDePlazoTest` y suites de `cumplimiento`), `LECTURA_GENERAL` (`LecturaGeneralContratoTest`) y ALR-16 ejercitada con el correo caído (`CU80AlarmaDeAvisoSinSalirTest`); evidencia en `2026-12-25-e13-roles-segregacion/evidencia/`) |
 | H1.S1.M6 | Revisiones R4 y R6 | Estado por fila | lista con motivo | HECHO |
-| H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | A MEDIAS: verificadores y pruebas dirigidas; la corrida completa la hace la CI de la unión; sin capturas nuevas |
+| H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | HECHO (2026-12-30: `verificar_*.py` en verde; `identidad`, `cumplimiento`, `notificaciones` y `comun-pruebas` corridas en local con 0 fallos; la CI completa queda para la unión) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -47,8 +47,8 @@ Base: `9547c5a3f7`. Un agente por lote, cada uno en su árbol. La semilla de rol
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M10 | Rutas por permiso fuera de identidad y conversaciones (e13 H1.S3.M3) | La lista del barrido no tiene rutas de esos servicios sin motivo | `testBarrido` y web tests | HECHO: 16 rutas de cumplimiento, notificaciones y transparencia piden su permiso; las líneas que quedan llevan motivo en `rutas-por-rol.txt` |
-| H1.S1.M11 | Identidad: e13 H1.S2.M4, M5, H1.S4.M5, H2.S1.M4, H3.S1.M1, M3, H4.S1.M1, M5, M11 | Cada fila con prueba o motivo; esquema aplicable dos veces | suites de identidad y backoffice | A MEDIAS: D-1, D-2, excepción con pantalla (H1.S2.M4) y H2.S1.M9 hechos. H1.S2.M5 sin capturas miradas; H3.S1.M1 y M3 sin recorrido con correo; H1.S4.M5, H2.S1.M4, H4.S1.M1, M5 y M11 sin empezar |
-| H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | A MEDIAS: hecho y apagado; `conversaciones` del reclamo en verde sin Docker; publicidad no se volvió a correr y falta el recorrido real con núcleo |
+| H1.S1.M11 | Identidad: e13 H1.S2.M4, M5, H1.S4.M5, H2.S1.M4, H3.S1.M1, M3, H4.S1.M1, M5, M11 | Cada fila con prueba o motivo; esquema aplicable dos veces | suites de identidad y backoffice | A MEDIAS: las filas están probadas (2026-12-30, ver el plan de e13) salvo H4.S1.M5, el recorrido desde la pantalla por cargo, que no se empezó |
+| H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | A MEDIAS: construido y apagado; `publicidad` (test 268, web 263, integración 693) y la integración de `conversaciones` corridas el 2026-12-30 sin fallos; falta el recorrido real con núcleo |
 
 ## Octava tanda (quién puede hacer qué: decisiones 3 a 8 del dueño)
 Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la Mac, sin Docker.
@@ -56,7 +56,7 @@ Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M13 | Unir la séptima y dejar en verde los controles estáticos | Sin conflictos ni divergencias de bóveda | `verificar_*.py` | HECHO |
-| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | A MEDIAS: tope, aprobación de compras y siembra probados; el caso de `CargoDireccionRepositorioTest` que pide contenedor no se corrió (la CI de la unión lo corre) |
+| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | HECHO (2026-12-30: `CargoDireccionRepositorioTest` corrido con contenedor, 1 prueba, 0 fallos; el resto ya estaba probado) |
 | H1.S1.M15 | Decisión 4: el administrador general da accesos sin dinero, tarifas, datos ocultos ni claves | Con D-1 y D-2 no le queda ninguna de esas tareas | `CU08AdministradorGeneralTest` | HECHO |
 | H1.S1.M16 | Decisión 5: Finanzas propone, Contabilidad publica, Comercial consulta | Quien consulta o propone no publica; la misma persona no hace las dos | `tarifas` (web, CU34, propuestas) y backoffice | HECHO |
 | H1.S1.M17 | Decisión 6: aprueba identidades quien ve el documento | Sin `DOCUMENTO_IDENTIDAD_VER`, 403 | `kyc:webTest` y spec del expediente | HECHO |

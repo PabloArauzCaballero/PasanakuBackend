@@ -100,10 +100,10 @@ superadministradores sin el sí del usuario.
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
-**DoD:** barrido de respuestas y recorrido real. **Estado:** TODO
+**DoD:** barrido de respuestas y recorrido real. **Estado:** A MEDIAS: las microtareas de S1 y S2 están hechas; falta el recorrido real del administrador general pantalla por pantalla mirando las respuestas de red
 
 ### H2.S1 — Padrón y lectura general
-**CA:** padrón con búsqueda, filtros y páginas, sin dato completo en la red. **DoD:** pruebas web e integración. **Estado:** TODO
+**CA:** padrón con búsqueda, filtros y páginas, sin dato completo en la red. **DoD:** pruebas web e integración. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -115,11 +115,11 @@ superadministradores sin el sí del usuario.
 | H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | HECHO (2026-12-29, decisión 6 del dueño: `kyc` 3.0.0; `QuienVeElDocumentoWebTest` y `AutorizacionNegativaTest` en verde) |
 | H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | HECHO |
 | H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | HECHO (2026-12-27: `POST /identidad/participantes/exportaciones`, mismo permiso y mismo tope horario que la búsqueda; `CU134DescargaDelPadronTest` con `svc_identidad` y `DescargaDelPadronWebTest` PASS en la corrida completa de `identidad`) |
-| H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
+| H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | HECHO (2026-12-30: 38 consultas de `identidad`, `auditoria` y `notificaciones`, lista en `lecturas-generales.txt`; matriz en `SabanaDeSeguridadWeb.java` sobre todos los servicios y `LecturaGeneralContratoTest` PASS; [evidencia](evidencia/h2s1m4-lectura-general.txt). No abre búsquedas, datos reservados ni consultas de otros lotes) |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | HECHO (2026-12-27: filtro por estado, páginas por cursor y descarga; `padron.spec.ts` PASS y `visual-padron.e2e.ts` con servidor simulado, 4 estados × 3 anchos × 2 temas, capturas miradas) |
 
 ### H2.S2 — Revelar
-**CA:** ver un dato pide permiso, motivo y segundo factor, vence y avisa. **DoD:** pruebas. **Estado:** TODO
+**CA:** ver un dato pide permiso, motivo y segundo factor, vence y avisa. **DoD:** pruebas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -141,19 +141,19 @@ superadministradores sin el sí del usuario.
 
 ## H4 — Accesos revisados y usuarios de arranque
 **CA:** Dada una revisión, cuando se da de baja un acceso, entonces la sesión abierta deja de servir.
-**DoD:** recorrido con sesión viva. **Estado:** TODO
+**DoD:** recorrido con sesión viva. **Estado:** A MEDIAS: falta H4.S1.M5
 
 ### H4.S1 — Revisión y siembra
-**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** TODO
+**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** A MEDIAS: falta H4.S1.M5
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO (no entró antes del corte. Hallazgo: ningún código de producción escribe `usuario.ultimo_acceso_en`; la última actividad sale de `identidad.sesion`. La constancia de revisión pide tabla nueva) |
+| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | HECHO (2026-12-30: sección `SIN_USO` con el último ingreso y constancia append-only (R-SEG-37), en `CU08RevisarAccesos.java` y «Revisión de accesos»; `CU08RevisarAccesosTest` PASS; [evidencia](evidencia/h4s1m1-sin-uso-y-constancia.txt). El plazo de 30 días es provisorio (D-6) y no suspende a nadie) |
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
-| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
-| H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | TODO (no entró antes del corte: la vía de dos personas puede reusar `solicitud_cambio_rol` con un tipo nuevo, que es cambio de esquema) |
+| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO (no se empezó: necesita el sistema completo en marcha con un usuario por cargo. Paso: quien tenga TEST o un entorno con los 17 servicios entra con cada cargo sembrado, hace su tarea principal desde el backoffice y anota la fila que quedó en la base) |
+| H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | HECHO (2026-12-30: `SolicitudesDeFicha.java`, R-SEG-38 y la sección «Cuentas sin ficha» de Revisión de accesos; `CU08SolicitudDeFichaTest` y `cuentas-sin-ficha.spec.ts` PASS; [evidencia](evidencia/h4s1m11-ficha-entre-dos.txt)) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

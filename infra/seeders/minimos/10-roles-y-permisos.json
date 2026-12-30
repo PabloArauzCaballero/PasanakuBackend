@@ -1080,6 +1080,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "LECTURA_GENERAL",
+          "descripcion": "Abrir las consultas internas que ya salen sin datos personales completos. No permite escribir nada (e13)",
+          "recurso": "lectura_general",
+          "accion": "LEER",
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false,
+          "requiere_mfa": false
+        },
+        {
           "codigo": "USUARIOS_INTERNOS_LEER",
           "descripcion": "Consultar usuarios internos y sus asignaciones de rol",
           "recurso": "usuario_interno",
@@ -2925,6 +2934,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "LECTURA_GENERAL"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "USUARIOS_INTERNOS_LEER"
           }
         },
@@ -4276,6 +4295,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "INCIDENTE_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "LECTURA_GENERAL"
           }
         },
         {

@@ -27,16 +27,20 @@ public class CU08InformeDeAccesos {
     private final InformeDeAccesosRepositorio informe;
     private final Reloj reloj;
     private final Duration horizonte;
+    private final Duration sinUso;
 
     public CU08InformeDeAccesos(
             Datos datos,
             InformeDeAccesosRepositorio informe,
             Reloj reloj,
-            @Value("${identidad.accesos.horizonte-por-vencer:P7D}") Duration horizonte) {
+            @Value("${identidad.accesos.horizonte-por-vencer:P7D}") Duration horizonte,
+            // D-6 (provisorio, lo confirma Cumplimiento): sin uso a los 30 dias.
+            @Value("${identidad.accesos.sin-uso:P30D}") Duration sinUso) {
         this.datos = datos;
         this.informe = informe;
         this.reloj = reloj;
         this.horizonte = horizonte;
+        this.sinUso = sinUso;
     }
 
     public record Pagina(
@@ -57,8 +61,9 @@ public class CU08InformeDeAccesos {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         OffsetDateTime hasta = ahora.plus(horizonte);
         return datos.conContexto(ctx, dsl -> {
-            int total = informe.contar(dsl, seccion, ahora, hasta);
-            List<Fila> filas = informe.pagina(dsl, seccion, ahora, hasta, (pagina - 1) * limite, limite);
+            int total = informe.contar(dsl, seccion, ahora, hasta, ahora.minus(sinUso));
+            List<Fila> filas =
+                    informe.pagina(dsl, seccion, ahora, hasta, ahora.minus(sinUso), (pagina - 1) * limite, limite);
             filas.stream()
                     .map(f -> f.usuarioId())
                     .distinct()

@@ -3591,6 +3591,8 @@ CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
 | R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-35 | Lo que se le dice a la persona sobre su medida lo revisa alguien distinto de quien lo escribió, y una vez revisado no se edita | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-36 | Lo que pasó con cada aviso de una medida se anota una sola vez por mensaje y no se edita | Debido proceso (regla 91.4) · prueba del aviso | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
+| R-SEG-37 | La constancia de una revisión de accesos la firma quien la hace, y no se edita ni se borra | Revisión periódica de accesos (NIST SP 800-53 AC-6(7)) | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-38 | Cargar la ficha de una cuenta interna la pide una persona y la aprueba otra, ninguna sobre sí misma; lo resuelto no cambia | Segregación de funciones · NIST SP 800-53 AC-5 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 | R-SEG-23 | Un derecho sobre datos personales no lo atiende quien lo pide; borrar exige dos personas y se da por cumplido solo con constancia de su ejecución; lo pedido y una confirmación no cambian, y a la persona se le contesta con un texto fijo; cerrada, la solicitud no cambia | Protección de datos · ISO/IEC 27701 | [[CU-07 Ejercer derechos sobre datos personales]] |
 | R-SEG-32 | Una tarea quitada a un cargo por decisión del dueño no vuelve con la siembra ni a mano | Segregación de funciones · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
@@ -4812,6 +4814,64 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_texto_de_medida_no_se_edita
   BEFORE UPDATE ON texto_de_medida_cuenta
   FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
+
+-- R-SEG-37 · la constancia de una revision de accesos la firma quien la hace: no se escribe a nombre de otra persona.
+CREATE OR REPLACE FUNCTION fn_seg_revision_la_firma_quien_la_hace() RETURNS trigger AS $$
+BEGIN
+  IF fn_seg_usuario_actual() IS NOT NULL AND NEW.revisada_por <> fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-SEG-37: la revision de accesos la firma quien la hace';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_revision_de_acceso_firma ON revision_de_acceso;
+CREATE TRIGGER tg_revision_de_acceso_firma
+  BEFORE INSERT ON revision_de_acceso
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_revision_la_firma_quien_la_hace();
+
+-- R-SEG-38 · cargar la ficha de una cuenta interna es de dos personas y nunca sobre uno mismo. La pide quien tiene la sesion, la
+-- resuelve otra, y lo resuelto no cambia.
+CREATE UNIQUE INDEX uq_solicitud_de_ficha_pendiente
+  ON solicitud_de_ficha (usuario_id) WHERE (estado = 'PENDIENTE');
+ALTER TABLE solicitud_de_ficha DROP CONSTRAINT IF EXISTS ck_solicitud_de_ficha_personas;
+ALTER TABLE solicitud_de_ficha DROP CONSTRAINT IF EXISTS ck_solicitud_de_ficha_resolucion;
+ALTER TABLE solicitud_de_ficha
+  ADD CONSTRAINT ck_solicitud_de_ficha_personas CHECK (
+        usuario_id <> pedida_por AND (resuelta_por IS NULL OR (resuelta_por <> pedida_por AND resuelta_por <> usuario_id))),
+  ADD CONSTRAINT ck_solicitud_de_ficha_resolucion CHECK (
+        (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL AND motivo_resolucion IS NULL)
+     OR (estado <> 'PENDIENTE' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION fn_seg_solicitud_de_ficha() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-SEG-38: una solicitud de ficha no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' OR (v_actor IS NOT NULL AND NEW.pedida_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-SEG-38: la solicitud nace pendiente y la firma quien la pide';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-SEG-38: una solicitud resuelta no cambia';
+  END IF;
+  IF (NEW.usuario_id, NEW.departamento, NEW.cargo, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+     IS DISTINCT FROM (OLD.usuario_id, OLD.departamento, OLD.cargo, OLD.motivo, OLD.pedida_por, OLD.pedida_en) THEN
+    RAISE EXCEPTION 'R-SEG-38: se aprueba lo que se pidio';
+  END IF;
+  IF v_actor IS NOT NULL AND NEW.resuelta_por IS DISTINCT FROM v_actor THEN
+    RAISE EXCEPTION 'R-SEG-38: resuelve quien firma';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_solicitud_de_ficha ON solicitud_de_ficha;
+CREATE TRIGGER tg_solicitud_de_ficha
+  BEFORE INSERT OR UPDATE OR DELETE ON solicitud_de_ficha
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_solicitud_de_ficha();
 
 -- R-SEG-36 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
 CREATE UNIQUE INDEX uq_hecho_del_aviso_de_medida

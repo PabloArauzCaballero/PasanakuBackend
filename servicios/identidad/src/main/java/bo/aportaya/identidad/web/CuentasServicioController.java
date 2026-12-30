@@ -46,7 +46,7 @@ public class CuentasServicioController implements CuentasServicioApi {
 
     @Override
     @Permiso("ACCESOS_ADMINISTRAR")
-    @PermisoAlternativo("USUARIOS_INTERNOS_LEER")
+    @PermisoAlternativo({"USUARIOS_INTERNOS_LEER", "LECTURA_GENERAL"})
     public ResponseEntity<List<CuentaDeServicio>> listarCuentasDeServicio() {
         return ResponseEntity.ok(casoDeUso.listar(sesion.actual()).stream()
                 .map(CuentasServicioController::salida)

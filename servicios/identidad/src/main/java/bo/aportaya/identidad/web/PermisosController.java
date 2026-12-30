@@ -24,7 +24,7 @@ public class PermisosController implements PermisosApi {
 
     @Override
     @Permiso("PERMISOS_INTERNOS_LEER")
-    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    @PermisoAlternativo({"ACCESOS_ADMINISTRAR", "LECTURA_GENERAL"})
     public ResponseEntity<List<PermisoCatalogo>> listarPermisos() {
         ContextoSesion ctx = sesion.actual();
         return ResponseEntity.ok(casoDeUso.listarPermisos(ctx));
