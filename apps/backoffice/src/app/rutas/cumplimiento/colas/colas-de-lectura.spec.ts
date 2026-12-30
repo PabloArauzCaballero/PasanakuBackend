@@ -96,9 +96,9 @@ describe('PantallaDeIncidentes · CU-55 listarIncidentesDeSeguridad', () => {
     expect(pantalla.celda(INCIDENTE, 'plazoReporte')).toBe('2 oct 2026, 08:00 (La Paz)')
   })
   it('dice cómo va el aviso a los afectados; el detalle lo abre Seguridad y Cumplimiento, no Auditoría', async () => {
-    for (const [rol, puede] of [['RESPONSABLE_SEGURIDAD', true], ['OFICIAL_CUMPLIMIENTO', true], ['AUDITOR_INTERNO', false]] as const) {
+    for (const [rol, puede, permiso] of [['RESPONSABLE_SEGURIDAD', true], ['OFICIAL_CUMPLIMIENTO', true], ['COMPLIANCE_MANAGER', true, 'INCIDENTE_AFECTADOS_GESTIONAR'], ['AUDITOR_INTERNO', false]] as const) {
       TestBed.resetTestingModule()
-      const { fixture, http } = montar(PantallaDeIncidentes, ['AUDITORIA_LEER'], rol)
+      const { fixture, http } = montar(PantallaDeIncidentes, permiso ? ['AUDITORIA_LEER', permiso] : ['AUDITORIA_LEER'], rol)
       http.expectOne((r) => r.url === URL).flush({ items: [{ ...INCIDENTE, aviso: 'SIN_CONSTANCIA' }] })
       await asentar(fixture)
       expect(textoDe(fixture)).toContain('Sin constancia de aviso')

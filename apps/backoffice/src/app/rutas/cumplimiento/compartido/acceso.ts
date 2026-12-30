@@ -3,7 +3,7 @@ import { CanMatchFn, Router } from '@angular/router'
 import { Sesion } from '../../../nucleo/sesion'
 
 /** CU-55 · quién ve y maneja el aviso a los afectados por un incidente (`cumplimiento.yaml` 2.5.0). */
-export const VEN_AFECTADOS = ['RESPONSABLE_SEGURIDAD', 'OFICIAL_CUMPLIMIENTO'] as const
+export const VEN_AFECTADOS = ['INCIDENTE_AFECTADOS_GESTIONAR', 'RESPONSABLE_SEGURIDAD', 'OFICIAL_CUMPLIMIENTO'] as const
 
 /**
  * Espejo, en la interfaz, de `GuardiaDePermiso` del servidor

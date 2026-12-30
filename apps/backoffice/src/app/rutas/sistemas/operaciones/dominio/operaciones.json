@@ -26139,7 +26139,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "A cuantas personas afecto el incidente y a cuantas les llego el aviso",
-    "explicacionNegocio": "Cantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige RESPONSABLE_SEGURIDAD u OFICIAL_CUMPLIMIENTO.",
+    "explicacionNegocio": "Cantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige INCIDENTE_AFECTADOS_GESTIONAR.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarAvisoALosAfectados`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -26342,7 +26342,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -26527,7 +26527,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -26629,7 +26629,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -26739,7 +26739,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -26841,7 +26841,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -26943,7 +26943,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -27045,7 +27045,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -27186,7 +27186,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -27296,7 +27296,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_AFECTADOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

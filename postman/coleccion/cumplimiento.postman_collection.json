@@ -963,7 +963,7 @@
             }
           ]
         },
-        "description": "## A cuantas personas afecto el incidente y a cuantas les llego el aviso\n\nCantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige RESPONSABLE_SEGURIDAD u OFICIAL_CUMPLIMIENTO.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarAvisoALosAfectados` |\n| **Ruta** | `GET /api/v1/cumplimiento/seguridad/incidentes/{incidenteId}/afectados` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## A cuantas personas afecto el incidente y a cuantas les llego el aviso\n\nCantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige INCIDENTE_AFECTADOS_GESTIONAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarAvisoALosAfectados` |\n| **Ruta** | `GET /api/v1/cumplimiento/seguridad/incidentes/{incidenteId}/afectados` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

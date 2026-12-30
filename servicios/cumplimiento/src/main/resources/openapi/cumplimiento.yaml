@@ -546,8 +546,8 @@ paths:
       operationId: consultarAvisoALosAfectados   # CU-55
       summary: A cuantas personas afecto el incidente y a cuantas les llego el aviso
       description: >-
-        Cantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige RESPONSABLE_SEGURIDAD
-        u OFICIAL_CUMPLIMIENTO.
+        Cantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige
+        INCIDENTE_AFECTADOS_GESTIONAR.
       parameters:
         - name: incidenteId
           in: path
@@ -563,7 +563,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 (el incidente no existe)
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
     post:
@@ -594,7 +594,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 - AP-CU55-05 LISTA_DE_AFECTADOS_INVALIDA
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -627,7 +627,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-06 LISTA_YA_RESUELTA - AP-CU55-07 MISMA_PERSONA
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -656,7 +656,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 - AP-CU55-11 ESTIMACION_INVALIDA
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -689,7 +689,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 - AP-CU55-07 MISMA_PERSONA - AP-CU55-11 ESTIMACION_INVALIDA
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -719,7 +719,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 - AP-CU55-08 SIN_ENTREGAS - AP-CU55-10 CIERRE_INVALIDO
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -752,7 +752,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 - AP-CU55-07 MISMA_PERSONA - AP-CU55-10 CIERRE_INVALIDO
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -784,7 +784,7 @@ paths:
           # AP-CU55-04 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -818,7 +818,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 - AP-CU55-09 AVISO_A_MANO_INVALIDO
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
