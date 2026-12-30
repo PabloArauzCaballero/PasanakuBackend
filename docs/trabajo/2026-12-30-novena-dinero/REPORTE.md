@@ -51,7 +51,7 @@ ninguna
 - El núcleo publica `nucleo_financiero.restitucion_por_avisar {referenciaId, usuarioId, monto, moneda}`.
 - Espera `notificaciones.aviso_guardado {tipo: "RESTITUCION_HABILITADA", referenciaId, usuarioId, guardadoEn, fechaLimite}`, con `fechaLimite` calculada del `plazo_descargo_dias` de mora.
 - El oyente de Kafka **no está escrito**: la prueba llama a `ReclamosDeRestitucion.avisoGuardado` directamente. Encender el interruptor hoy dejaría todo cobro sin poder autorizarse.
-- No hay pantalla para el reclamo ni para resolverlo.
+- Contabilidad ve y resuelve los reclamos en Restituciones («Ver reclamos»). La app **no** tiene pantalla para presentarlos.
 
 ## Cuentas propuestas para el contador
 | Cuenta lógica | Cuenta del plan | Para qué | Asiento de ejemplo (Bs 30) |
@@ -70,7 +70,7 @@ En el entorno real las tres están vacías. USD sin definir.
 - Reversa: un recargo anulado por suspensión no tenía asiento (generarlo no asienta), así que no hay contra-asiento. La reversa de una entrega hecha **no existe**.
 
 ## Evidencia
-Pruebas dirigidas con la base local y los verificadores `scripts/verificar_*.py`; la CI corre sobre el último commit.
+Corridas en la Mac antes de los últimos ajustes: contratos de `garantia` y `nucleo-financiero`, web, CU-245. **Sin correr en la Mac, quedan a la CI:** `CU245AvisoYReclamoTest.porHttpConElRolDelServicio` y `.laBaseCuidaElAviso`, las pruebas web de reclamos, y en el portal los reclamos y el último cambio del reparto. `CargoDireccionRepositorioTest` falló en la Mac porque no existe su base `cargo_direccion`.
 
 ## No cubierto
 - Navegador a mano, app y capturas.
