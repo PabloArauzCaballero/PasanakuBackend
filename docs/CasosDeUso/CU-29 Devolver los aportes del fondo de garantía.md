@@ -195,6 +195,10 @@ Entonces no se reparte nada hasta la segunda firma y con ella cada uno recibe su
 Dado un reparto preparado
 Cuando la misma persona intenta autorizarlo, o se escribe sin firmas en la base
 Entonces no se mueve nada
+
+Dado un reparto preparado
+Cuando el sobrante cambia antes de autorizarlo
+Entonces no se mueve nada, queda anotada la cifra nueva sin firmas y se puede preparar de nuevo
 ```
 
 ## Ver también

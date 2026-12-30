@@ -133,6 +133,14 @@ Entonces entra una sola vez al saldo de quien lo esperaba, con un asiento que cu
 Dado la entrega encendida y una cuenta contable sin definir
 Cuando arranca el servicio
 Entonces no arranca
+
+Dado un movimiento que salió de dos billeteras
+Cuando se recupera una parte
+Entonces cada una recibe en proporción a lo que puso y la suma es exacta
+
+Dada la billetera de quien esperaba inactiva
+Cuando se autoriza lo recuperado y después se reactiva
+Entonces se registra igual, queda listado y se entrega una sola vez
 ```
 
 ## Decisiones pendientes
