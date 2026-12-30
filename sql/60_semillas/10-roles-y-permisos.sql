@@ -526,6 +526,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_PAGAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_EXTRACTO')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_RENDIR_GASTOS')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_COBRAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'FONDO_ADMINISTRAR')),

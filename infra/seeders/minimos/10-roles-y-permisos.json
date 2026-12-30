@@ -4856,6 +4856,26 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_EXTRACTO"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_RENDIR_GASTOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "CONTABILIDAD_ERP_COBRAR"
           }
         },
