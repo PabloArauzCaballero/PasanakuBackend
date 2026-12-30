@@ -116,7 +116,7 @@ uso con `svc_cumplimiento`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S2.M1 | Página de formularios UIF en el backoffice | Solo la ve quien tiene el permiso | pruebas de `apps/backoffice` del módulo → verde | HECHO |
-| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | HECHO (2026-12-30): 36 capturas sin errores de consola, miradas; `evidencia/capturas-uif-{escritorio,tablet,movil}.png` |
+| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | HECHO (2026-12-30): 36 capturas sin errores de consola, miradas; publicadas como artifact privado: https://claude.ai/artifact/XeGyGQdypjvWqkrh6nJxFq |
 
 ## H3 — Los eventos no llevan datos sensibles y nadie delata
 **CA:** ningún evento de estos temas lleva condición PEP, nivel de riesgo ni montos; la persona no se entera.

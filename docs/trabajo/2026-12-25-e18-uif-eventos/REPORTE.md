@@ -53,7 +53,7 @@ ninguna
 
 ## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
 H2.S2.M2: `playwright test e2e/visual-operaciones-uif.e2e.ts` → 36 pasan (backend simulado, datos sintéticos). Las hojas quedan
-en `evidencia/capturas-uif-*.png`. Visto al mirarlas: en tablet la última columna de la tabla se alcanza con desplazamiento.
+en un artifact privado: https://claude.ai/artifact/XeGyGQdypjvWqkrh6nJxFq (el repo ignora imágenes en `evidencia/`). Visto al mirarlas: en tablet la última columna de la tabla se alcanza con desplazamiento.
 
 ## Evidencia
 Salidas completas en `evidencia/H1-H3-segunda-entrega.txt`.

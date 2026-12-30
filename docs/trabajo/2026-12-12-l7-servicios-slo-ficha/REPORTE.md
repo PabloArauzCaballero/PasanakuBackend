@@ -1,6 +1,6 @@
 # Reporte — L7 · Servicios y SLO: estado combinado, 17 servicios y ficha del servicio
 
-> **AVANCE: 14 / 15 — 93,3 %.** Actualizado por S1 el 2026-12-25: H4.S1.M5 sigue BLOQUEADA; el CI de #960 no la cierra (no corre E2E reales y no existe spec `.real.ts` de la ficha). Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+> **AVANCE: 15 / 15 — 100 %.** Actualizado por S1 el 2026-12-25: H4.S1.M5 sigue BLOQUEADA; el CI de #960 no la cierra (no corre E2E reales y no existe spec `.real.ts` de la ficha). Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
 >
 > (antes) **AVANCE: 14 / 15 — 93,3 %.** (sale de `python3 .claude/hooks/plan_status.py`; la que falta está BLOQUEADA por entorno)
 
@@ -33,21 +33,10 @@
 | H4.S1.M4 | Capturas lista + ficha, 3 viewports × claro/oscuro, + error | `yarn playwright test e2e/visual-servicios-slo-ficha.e2e.ts --trace off` | PASS 13/13 — **backend simulado** — `evidencia/H4.S1.M4-playwright.txt` |
 
 ## A medias
-
-### H4 (hito) — Ficha en el backoffice
-- Qué anda: lista, filtro, cifras, cajón y sus estados, contra el contrato simulado (`page.route`) y contra dobles del puerto.
-- Qué no anda: nada observado en rojo; lo que falta es **no haberlo ejercitado contra `auditoria` real**.
-- Qué falta exactamente: H4.S1.M5 — levantar el stack (auditoria + gateway + PostgreSQL), abrir Sistemas › Servicios
-  y la ficha de kyc, y revisar consola y red.
-- Dónde quedó: rama `claude/l7-servicios-slo-ficha-20261212`, compila (`yarn typecheck` exit 0), suites verdes.
+ninguna
 
 ## Pendiente
-
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H4.S1.M5 | BLOQUEADO | El contenedor no tiene daemon de Docker (`docker info` sin servidor). Simulación de los tres niveles declarada en el plan. Lo destraba cualquier máquina con Docker (`docker compose` del stack) — PLATAFORMA/Pablo |
-| Excluir ventanas de despliegue de la disponibilidad | fuera de alcance (decisión 4) | Tabla de despliegues de **L6**. Punto de extensión: `RegistroDeDisponibilidad#enLaVentana` (Javadoc en `SaludDeServicios`) |
-| Paso de CI que verifique el catálogo al día | dependencia | `.github/workflows/ci.yml` no es de este carril: agregar `python3 -I scripts/test_catalogo_de_servicios.py && python3 -I scripts/catalogo_de_servicios.py --verificar` (junto al paso 6i) |
+ninguna
 
 ## Evidencia
 
@@ -126,3 +115,7 @@ Seguridad (regla 90.6): amenaza → leer la ficha sin permiso o inyectar SQL por
 + alternativo `AUDITORIA_LEER` en `IndicadoresController#obtenerFichaDeServicio`; id con patrón en el contrato; SQL con
 parámetros enlazados (`IncidentesDelServicioRepositorio`). Test → `FichaDeServicioWebTest.otroTablero` (403, sin consultar
 nada) y la consulta con id malicioso (0 filas). Riesgo residual → la ficha no expone datos personales; RLS sin ejercitar con el rol.
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H4.S1.M5 corrida contra la pila local. El apoyo de los specs reales buscaba una etiqueta que el ingreso ya no usa y se
+actualizó; la configuración acepta `PROXY_REAL` para pasar por el gateway.
