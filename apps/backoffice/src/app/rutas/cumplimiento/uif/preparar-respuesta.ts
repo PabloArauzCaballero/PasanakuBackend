@@ -8,17 +8,19 @@ import { traducirError } from '../compartido/errores-de-cumplimiento'
 import type { Recibo } from '../dominio/cu43-reportes'
 import { accionesDeRequerimientos, validarRespuesta } from '../dominio/cu45-requerimientos'
 import { textosUif } from '../textos-uif'
+import { HuellaDeArchivo } from './huella-de-archivo'
 
 /** CU-45 · preparar la respuesta (`prepararRespuestaDeRequerimiento`). No sale hasta que otra persona la aprueba. */
 @Component({
   selector: 'ap-preparar-respuesta',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Dialogo, Campo, ErrorDeEnvio],
+  imports: [Dialogo, Campo, ErrorDeEnvio, HuellaDeArchivo],
   template: `
     <ap-dialogo [titulo]="t.titulo(requerimiento()?.numeroOficio ?? '')" [textoDeConfirmar]="t.confirmar" [abierto]="abierto()" (abiertoChange)="abierto.set($event)" [cargando]="enviando()" (confirmar)="enviar()" (cancelar)="abierto.set(false)">
       <div class="formulario">
         <p>{{ t.consecuencia }}</p>
         <ap-campo [etiqueta]="t.enlace" [(valor)]="respuestaUrl" [error]="error()" autocompletar="off" />
+        <ap-huella-de-archivo [etiqueta]="t.archivo" [(huella)]="huella" [error]="errorDeArchivo()" />
         <ap-error-de-envio [error]="errorGeneral()" />
       </div>
     </ap-dialogo>
@@ -34,6 +36,8 @@ export class PrepararRespuesta {
   readonly preparo = output<Recibo<SalidaRequerimientoDeAutoridad>>()
 
   protected readonly respuestaUrl = signal('')
+  protected readonly huella = signal('')
+  protected readonly errorDeArchivo = signal<string | undefined>(undefined)
   protected readonly enviando = signal(false)
   protected readonly error = signal<string | undefined>(undefined)
   protected readonly errorGeneral = signal<ErrorTraducido | null>(null)
@@ -43,12 +47,14 @@ export class PrepararRespuesta {
     if (this.enviando() || !requerimiento) return
     const error = validarRespuesta(this.respuestaUrl())
     this.error.set(error)
+    this.errorDeArchivo.set(this.huella() ? undefined : this.t.sinArchivo)
     this.errorGeneral.set(null)
-    if (error) return
+    if (error || !this.huella()) return
     this.enviando.set(true)
     try {
-      const recibo = await this.acciones.preparar(requerimiento.requerimientoId, { respuestaUrl: this.respuestaUrl().trim() })
+      const recibo = await this.acciones.preparar(requerimiento.requerimientoId, { respuestaUrl: this.respuestaUrl().trim(), hashRespuesta: this.huella() })
       this.respuestaUrl.set('')
+      this.huella.set('')
       this.abierto.set(false)
       this.preparo.emit(recibo)
     } catch (e) {

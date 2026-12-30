@@ -26,6 +26,8 @@ import org.yaml.snakeyaml.Yaml;
 class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
 
     private static final String URL = "https://oficios.example/r/1";
+    private static final String HUELLA = "b".repeat(64);
+    private static final String OTRA_HUELLA = "c".repeat(64);
 
     private ContextoSesion prepara;
     private ContextoSesion aprueba;
@@ -42,13 +44,13 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
     @DisplayName(
             "Dada una respuesta preparada · Cuando la aprueba otra persona · Entonces sale, y queda quien registro, quien preparo y quien aprobo")
     void dosFirmas() {
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
         assertThat(estado()).isEqualTo("EN_PROCESO");
         assertThat(eventos("cumplimiento.requerimiento_respondido"))
                 .as("todavia no salio")
                 .isZero();
 
-        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba));
+        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba));
 
         assertThat(contar(
                         """
@@ -66,16 +68,16 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
     @Test
     @DisplayName("Dada una respuesta · Cuando la aprueba quien la preparo · Entonces AP-CU45-06 y no sale")
     void quienPreparaNoAprueba() {
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
 
-        rechazaCon("AP-CU45-06", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, prepara)));
+        rechazaCon("AP-CU45-06", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, prepara)));
         assertThat(estado()).isEqualTo("EN_PROCESO");
     }
 
     @Test
     @DisplayName("Dado un oficio sin respuesta · Cuando se aprueba o se consulta · Entonces AP-CU45-07")
     void sinRespuestaNoHayQueAprobar() {
-        rechazaCon("AP-CU45-07", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba)));
+        rechazaCon("AP-CU45-07", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba)));
         rechazaCon("AP-CU45-07", () -> comoServicio(() -> acciones().respuestaPreparada(oficio, aprueba)));
     }
 
@@ -83,25 +85,47 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
     @DisplayName(
             "Dada una respuesta vista · Cuando la reemplazan antes de aprobarla · Entonces AP-CU45-08, y quien la reemplazo no aprueba la suya")
     void seApruebaLoQueSeVio() {
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
         String otra = "https://oficios.example/r/2";
-        comoServicio(() -> acciones().prepararRespuesta(oficio, otra, prepara));
-        rechazaCon("AP-CU45-08", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba)));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, otra, HUELLA, prepara));
+        rechazaCon("AP-CU45-08", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba)));
 
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, aprueba));
-        rechazaCon("AP-CU45-06", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba)));
-        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, aprueba));
+        rechazaCon("AP-CU45-06", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba)));
+        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, prepara));
         assertThat(estado()).isEqualTo("RESPONDIDO");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado el mismo enlace con otro archivo · Cuando se aprueba con la huella de lo revisado · Entonces AP-CU45-08 y no sale")
+    void cambiarElArchivoSeNota() {
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
+
+        rechazaCon(
+                "AP-CU45-08", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, OTRA_HUELLA, aprueba)));
+
+        assertThat(estado()).isEqualTo("EN_PROCESO");
+        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba));
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.requerimiento_autoridad WHERE id = ? AND hash_respuesta = ?",
+                        oficio,
+                        HUELLA))
+                .isEqualTo(1);
     }
 
     @Test
     @DisplayName("Dada una respuesta aprobada · Cuando se quiere preparar o aprobar otra · Entonces AP-CU45-01")
     void loRespondidoNoSeReabre() {
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
-        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
+        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba));
 
-        rechazaCon("AP-CU45-01", () -> comoServicio(() -> acciones().prepararRespuesta(oficio, URL + "0", aprueba)));
-        rechazaCon("AP-CU45-01", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL + "0", aprueba)));
+        rechazaCon(
+                "AP-CU45-01",
+                () -> comoServicio(() -> acciones().prepararRespuesta(oficio, URL + "0", HUELLA, aprueba)));
+        rechazaCon(
+                "AP-CU45-01",
+                () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL + "0", HUELLA, aprueba)));
         comoServicio(() -> {
             oficioCU.anotarBloqueo(oficio, null, aprueba);
             return null;
@@ -123,17 +147,17 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
                             oficio);
         });
 
-        rechazaCon("AP-CU45-07", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba)));
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
-        rechazaCon("AP-CU45-06", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, prepara)));
-        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba));
+        rechazaCon("AP-CU45-07", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba)));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
+        rechazaCon("AP-CU45-06", () -> comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, prepara)));
+        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba));
         assertThat(estado()).isEqualTo("RESPONDIDO");
     }
 
     @Test
     @DisplayName("Dada una respuesta preparada · Cuando se la consulta · Entonces queda en la bitacora quien la abrio")
     void laLecturaDejaRastro() {
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
 
         var vista = comoServicio(() -> acciones().respuestaPreparada(oficio, aprueba));
 
@@ -163,7 +187,7 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
                 "UPDATE cumplimiento.requerimiento_autoridad SET plazo_respuesta = plazo_respuesta + interval '30 days' WHERE id = ?",
                 oficio);
 
-        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(oficio, URL, HUELLA, prepara));
         rechazaLaBase(prepara, responde, prepara.usuarioId(), oficio);
         // Firmar con el nombre de otra persona tampoco.
         rechazaLaBase(prepara, responde, aprueba.usuarioId(), oficio);
@@ -184,7 +208,26 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
                 aprueba.usuarioId(),
                 oficio);
 
-        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, aprueba));
+        // Cambiar solo la huella en la escritura que aprueba, o dejar una respuesta preparada sin huella.
+        rechazaLaBase(
+                aprueba,
+                "UPDATE cumplimiento.requerimiento_autoridad SET estado = 'RESPONDIDO', hash_respuesta = ?, respondido_en = now(), respondido_por = ? WHERE id = ?",
+                OTRA_HUELLA,
+                aprueba.usuarioId(),
+                oficio);
+        rechazaLaBase(
+                prepara, "UPDATE cumplimiento.requerimiento_autoridad SET hash_respuesta = NULL WHERE id = ?", oficio);
+        rechazaLaBase(
+                prepara,
+                "UPDATE cumplimiento.requerimiento_autoridad SET hash_respuesta = 'no-es-una-huella' WHERE id = ?",
+                oficio);
+
+        comoServicio(() -> acciones().aprobarRespuesta(oficio, URL, HUELLA, aprueba));
+        rechazaLaBase(
+                aprueba,
+                "UPDATE cumplimiento.requerimiento_autoridad SET hash_respuesta = ? WHERE id = ?",
+                OTRA_HUELLA,
+                oficio);
         rechazaLaBase(
                 aprueba,
                 "UPDATE cumplimiento.requerimiento_autoridad SET respondido_por = ?, respuesta_url = 'x' WHERE id = ?",
@@ -200,10 +243,10 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
         UUID urgente = registrar(prepara, OffsetDateTime.now(ZoneOffset.UTC).plusDays(1));
         assertThat(porVencer()).isEqualTo(antes + 1);
 
-        comoServicio(() -> acciones().prepararRespuesta(urgente, URL, prepara));
+        comoServicio(() -> acciones().prepararRespuesta(urgente, URL, HUELLA, prepara));
         assertThat(porVencer()).as("falta la segunda firma: sigue avisando").isEqualTo(antes + 1);
 
-        comoServicio(() -> acciones().aprobarRespuesta(urgente, URL, aprueba));
+        comoServicio(() -> acciones().aprobarRespuesta(urgente, URL, HUELLA, aprueba));
         assertThat(porVencer()).isEqualTo(antes);
     }
 

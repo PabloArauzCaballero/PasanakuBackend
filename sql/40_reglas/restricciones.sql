@@ -3221,9 +3221,11 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
   END IF;
   IF OLD.estado = 'RESPONDIDO' THEN
-    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+    IF (NEW.estado, NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por,
+        NEW.respondido_en)
        IS DISTINCT FROM
-       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+       (OLD.estado, OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por,
+        OLD.respondido_en) THEN
       RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
     END IF;
     RETURN NEW;
@@ -3233,8 +3235,12 @@ BEGIN
     IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
       RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
     END IF;
-    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+    -- Se aprueba el contenido, no solo la direccion: el mismo enlace con otro archivo tiene otra huella.
+    IF OLD.hash_respuesta IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta se preparo sin su huella: se vuelve a preparar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en) THEN
       RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
     END IF;
     IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
@@ -3248,9 +3254,10 @@ BEGIN
   IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
     RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
   END IF;
-  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
-     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+  IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.hash_respuesta IS NULL OR NEW.hash_respuesta !~ '^[0-9a-f]{64}$'
+          OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
           OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
     RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
   END IF;

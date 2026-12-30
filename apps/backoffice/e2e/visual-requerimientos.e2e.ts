@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
@@ -15,7 +16,9 @@ const OFICIOS = [
   oficio(3, { plazoRespuesta: enHoras(-5) }),
   oficio(4, { estado: 'RESPONDIDO' }),
 ]
-const PREPARADA = { requerimientoId: OFICIOS[1]!.requerimientoId, autoridad: 'FISCALIA', numeroOficio: 'OF-SINT-2', plazoRespuesta: OFICIOS[1]!.plazoRespuesta, alcance: 'Movimientos sintéticos de enero a junio de 2026.', documentoUrl: 'https://oficios.example/of-2.pdf', respuestaUrl: 'https://oficios.example/r/of-2.pdf', preparadaPor: '0b10c0e0-0000-4000-8000-000000000999', preparadaEn: enHoras(-3), laPreparoQuienConsulta: false }
+const ARCHIVO = { name: 'respuesta-sintetica.pdf', mimeType: 'application/pdf', buffer: Buffer.from('respuesta sintética') }
+const HUELLA = createHash('sha256').update(ARCHIVO.buffer).digest('hex')
+const PREPARADA = { hashRespuesta: HUELLA, requerimientoId: OFICIOS[1]!.requerimientoId, autoridad: 'FISCALIA', numeroOficio: 'OF-SINT-2', plazoRespuesta: OFICIOS[1]!.plazoRespuesta, alcance: 'Movimientos sintéticos de enero a junio de 2026.', documentoUrl: 'https://oficios.example/of-2.pdf', respuestaUrl: 'https://oficios.example/r/of-2.pdf', preparadaPor: '0b10c0e0-0000-4000-8000-000000000999', preparadaEn: enHoras(-3), laPreparoQuienConsulta: false }
 
 const json = (page: Page, patron: RegExp, cuerpo: unknown) => page.route(patron, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(cuerpo) }))
 
@@ -38,7 +41,22 @@ for (const viewport of VIEWPORTS) {
       if (!(await aprobar.isVisible())) await page.getByRole('button', { name: /oficio OF-SINT-2/ }).first().click()
       await aprobar.click()
       await expect(page.getByRole('dialog').getByText(PREPARADA.alcance)).toBeVisible()
+      const confirmar = page.getByRole('dialog').getByRole('button', { name: 'Aprobar y entregar' })
+      await expect(confirmar).toBeDisabled()
+      const archivo = page.getByRole('dialog').locator('input[type=file]')
+      await archivo.setInputFiles({ ...ARCHIVO, buffer: Buffer.from('otro contenido') })
+      await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Este no es el archivo que se preparó')
+      await captura('otro-archivo')
+      await archivo.setInputFiles(ARCHIVO)
+      await expect(confirmar).toBeEnabled()
       await captura('aprobar')
+      await page.keyboard.press('Escape')
+      const preparar = page.getByRole('button', { name: /respuesta al oficio OF-SINT-1/ })
+      if (!(await preparar.isVisible())) await page.getByRole('button', { name: /oficio OF-SINT-1/ }).first().click()
+      await preparar.click()
+      await page.getByRole('dialog').locator('input[type=file]').setInputFiles(ARCHIVO)
+      await expect(page.getByRole('dialog').getByRole('status')).toContainText(HUELLA)
+      await captura('preparar')
       expect(errores).toEqual([])
     })
   }

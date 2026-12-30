@@ -143,7 +143,8 @@ class PermisosDeCumplimientoWebTest {
     @Test
     @DisplayName("ver un requerimiento no alcanza para registrarlo ni responderlo, y gestionarlo no abre la lista")
     void requerimientos() throws Exception {
-        String respuesta = "{\"respuestaUrl\":\"https://oficios.example/r/1\"}";
+        String respuesta =
+                "{\"respuestaUrl\":\"https://oficios.example/r/1\",\"hashRespuesta\":\"" + "d".repeat(64) + "\"}";
         rechaza(() -> get("/uif/requerimientos"), "OFICIAL_CUMPLIMIENTO", "REQUERIMIENTO_AUTORIDAD_GESTIONAR");
         rechaza(() -> escribir("/uif/requerimientos", OFICIO), "OFICIAL_CUMPLIMIENTO", "REQUERIMIENTO_AUTORIDAD_VER");
         rechaza(
@@ -156,7 +157,8 @@ class PermisosDeCumplimientoWebTest {
     @Test
     @DisplayName("preparar no es aprobar, y la respuesta es reservada: con el permiso de auditoria no se la ve")
     void laRespuestaEsReservada() throws Exception {
-        String respuesta = "{\"respuestaUrl\":\"https://oficios.example/r/1\"}";
+        String respuesta =
+                "{\"respuestaUrl\":\"https://oficios.example/r/1\",\"hashRespuesta\":\"" + "d".repeat(64) + "\"}";
         for (String codigo :
                 List.of("REQUERIMIENTO_AUTORIDAD_GESTIONAR", "REQUERIMIENTO_AUTORIDAD_VER", "AUDITORIA_LEER")) {
             mvc.perform(get("/uif/requerimientos/{id}/respuesta", ID).with(Sesiones.como(codigo)))
@@ -183,8 +185,17 @@ class PermisosDeCumplimientoWebTest {
         var ahora = OffsetDateTime.of(2026, 12, 25, 10, 0, 0, 0, ZoneOffset.UTC);
         when(acciones.respuestaPreparada(eq(ID), any()))
                 .thenReturn(new OficioConRespuesta(
-                        ID, "UIF", "SINT-1", ahora, "alcance", "https://o/1", "https://o/r", ID, ahora));
-        when(acciones.aprobarRespuesta(eq(ID), eq("https://o/r"), any()))
+                        ID,
+                        "UIF",
+                        "SINT-1",
+                        ahora,
+                        "alcance",
+                        "https://o/1",
+                        "https://o/r",
+                        "d".repeat(64),
+                        ID,
+                        ahora));
+        when(acciones.aprobarRespuesta(eq(ID), eq("https://o/r"), eq("d".repeat(64)), any()))
                 .thenReturn(new AccionesDeCumplimiento.Resultado<>(ID, true));
         String ruta = "/uif/requerimientos/" + ID + "/respuesta";
 
@@ -192,7 +203,9 @@ class PermisosDeCumplimientoWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.respuestaUrl").value("https://o/r"))
                 .andExpect(jsonPath("$.laPreparoQuienConsulta").value(false));
-        mvc.perform(escribir(ruta + "/aprobacion", "{\"respuestaUrl\":\"https://o/r\"}")
+        mvc.perform(escribir(
+                                ruta + "/aprobacion",
+                                "{\"respuestaUrl\":\"https://o/r\",\"hashRespuesta\":\"" + "d".repeat(64) + "\"}")
                         .with(Sesiones.como("REQUERIMIENTO_AUTORIDAD_APROBAR")))
                 .andExpect(status().isCreated());
     }

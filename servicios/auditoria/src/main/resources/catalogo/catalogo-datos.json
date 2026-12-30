@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 69,
    "tablasDeNegocio": 64,
-   "columnas": 787,
+   "columnas": 788,
    "relaciones": 136,
    "appendOnly": 8,
    "conDatosPersonales": 13,
@@ -33779,6 +33779,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "hash_respuesta",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de respuesta.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
      "nombre": "preparada_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -33859,7 +33869,7 @@
     "personales": 1,
     "financieros": 1,
     "secretos": 0,
-    "derivados": 1
+    "derivados": 2
    },
    "operaciones": [
     {

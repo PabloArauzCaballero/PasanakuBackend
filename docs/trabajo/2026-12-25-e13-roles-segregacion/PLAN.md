@@ -96,7 +96,7 @@ superadministradores sin el sí del usuario.
 | H1.S4.M2 | Pantalla de preparar y aprobar, con el plazo a la vista | Tres anchos y dos temas | `visual-requerimientos.e2e.ts` y capturas miradas | HECHO |
 | H1.S4.M3 | Alarma antes de que venza el plazo | La alarma existe con su guía | `testBarrido` | HECHO |
 | H1.S4.M4 | El plazo no se corre y un oficio sin responder no se archiva | La base lo rechaza con el rol del servicio | `CU45DosPersonasRolRealTest` | HECHO |
-| H1.S4.M5 | Se aprueba el contenido, no solo la dirección: guardar el hash de la respuesta | Cambiar el archivo se nota | `integrationTest` | TODO |
+| H1.S4.M5 | Se aprueba el contenido, no solo la dirección: guardar el hash de la respuesta | Cambiar el archivo se nota | `integrationTest` | HECHO (2026-12-30: columna `hash_respuesta`, R-UIF-15 en la base, `cumplimiento` 6.0.0 y las dos pantallas; `RequerimientoRepositorio.java`, `huella-de-archivo.ts`. `cumplimiento` 1005 pruebas sin fallos con el caso «otro archivo»; [evidencia](evidencia/h1s4m5-huella-de-la-respuesta.txt). El archivo no se guarda: se guarda su SHA-256) |
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.

@@ -32394,6 +32394,13 @@
           "descripcion": "Campo respuestaUrl de la operación"
         },
         {
+          "nombre": "hashRespuesta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Huella SHA-256 de la respuesta preparada. Falta en las preparadas de antes"
+        },
+        {
           "nombre": "preparadaPor",
           "tipo": "string (uuid)",
           "requerido": true,
@@ -32427,6 +32434,7 @@
       "alcance": "Ejemplo de texto",
       "documentoUrl": "Ejemplo de texto",
       "respuestaUrl": "Ejemplo de texto",
+      "hashRespuesta": "Ejemplo de texto",
       "preparadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "preparadaEn": "2026-10-20T14:30:00Z",
       "laPreparoQuienConsulta": true
@@ -32525,6 +32533,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 255",
           "descripcion": "Campo respuestaUrl de la operación"
+        },
+        {
+          "nombre": "hashRespuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$; Máx: 64",
+          "descripcion": "Huella SHA-256 del archivo de la respuesta."
         }
       ]
     },
@@ -32541,7 +32556,8 @@
       ]
     },
     "payloadEjemplo": {
-      "respuestaUrl": "Ejemplo de texto"
+      "respuestaUrl": "Ejemplo de texto",
+      "hashRespuesta": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "requerimientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -32596,7 +32612,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Aprobar la respuesta que preparo otra persona",
-    "explicacionNegocio": "La respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.",
+    "explicacionNegocio": "La respuesta sale recien aca (R-UIF-15). El cuerpo lleva el enlace que vio quien aprueba y la huella del archivo que reviso: si el enlace o el archivo cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `aprobarRespuestaDeRequerimiento`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -32646,6 +32662,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 255",
           "descripcion": "Campo respuestaUrl de la operación"
+        },
+        {
+          "nombre": "hashRespuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$; Máx: 64",
+          "descripcion": "Huella SHA-256 del archivo de la respuesta."
         }
       ]
     },
@@ -32662,7 +32685,8 @@
       ]
     },
     "payloadEjemplo": {
-      "respuestaUrl": "Ejemplo de texto"
+      "respuestaUrl": "Ejemplo de texto",
+      "hashRespuesta": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "requerimientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"

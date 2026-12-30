@@ -20,7 +20,7 @@ public class AccionesDeCumplimientoRepositorio {
         return dsl.fetchOptional(
                         """
                 SELECT id, autoridad, numero_oficio, plazo_respuesta, alcance, documento_url, estado, hash_documento,
-                       registrado_por, preparada_por, preparada_en, respondido_por, respuesta_url
+                       registrado_por, preparada_por, preparada_en, respondido_por, respuesta_url, hash_respuesta
                   FROM cumplimiento.requerimiento_autoridad
                  WHERE numero_oficio = ?
                 """,
@@ -32,7 +32,7 @@ public class AccionesDeCumplimientoRepositorio {
         return dsl.fetchOptional(
                         """
                 SELECT id, autoridad, numero_oficio, plazo_respuesta, alcance, documento_url, estado, hash_documento,
-                       registrado_por, preparada_por, preparada_en, respondido_por, respuesta_url
+                       registrado_por, preparada_por, preparada_en, respondido_por, respuesta_url, hash_respuesta
                   FROM cumplimiento.requerimiento_autoridad
                  WHERE id = ?
                 """,
@@ -91,7 +91,8 @@ public class AccionesDeCumplimientoRepositorio {
                 f.get("preparada_por", UUID.class),
                 f.get("preparada_en", OffsetDateTime.class),
                 f.get("respondido_por", UUID.class),
-                f.get("respuesta_url", String.class));
+                f.get("respuesta_url", String.class),
+                f.get("hash_respuesta", String.class));
     }
 
     public record OficioGuardado(
@@ -107,7 +108,8 @@ public class AccionesDeCumplimientoRepositorio {
             UUID preparadaPor,
             OffsetDateTime preparadaEn,
             UUID respondidoPor,
-            String respuestaUrl) {
+            String respuestaUrl,
+            String hashRespuesta) {
 
         /** Respondido o archivado: ya no se prepara ni se aprueba. */
         public boolean cerrado() {

@@ -4342,7 +4342,7 @@
         "description": "## Preparar la respuesta a un requerimiento de autoridad\n\nDeja la respuesta lista y no la entrega: la aprueba otra persona (R-UIF-15). Prepararla de nuevo reemplaza la anterior. El plazo y el numero de oficio son los registrados. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `prepararRespuestaDeRequerimiento` |\n| **Ruta** | `POST /api/v1/uif/requerimientos/{requerimientoId}/respuesta` |\n| **Permiso** | `REQUERIMIENTO_AUTORIDAD_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -4432,10 +4432,10 @@
             }
           ]
         },
-        "description": "## Aprobar la respuesta que preparo otra persona\n\nLa respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `aprobarRespuestaDeRequerimiento` |\n| **Ruta** | `POST /api/v1/uif/requerimientos/{requerimientoId}/respuesta/aprobacion` |\n| **Permiso** | `REQUERIMIENTO_AUTORIDAD_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar la respuesta que preparo otra persona\n\nLa respuesta sale recien aca (R-UIF-15). El cuerpo lleva el enlace que vio quien aprueba y la huella del archivo que reviso: si el enlace o el archivo cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `aprobarRespuestaDeRequerimiento` |\n| **Ruta** | `POST /api/v1/uif/requerimientos/{requerimientoId}/respuesta/aprobacion` |\n| **Permiso** | `REQUERIMIENTO_AUTORIDAD_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
           "options": {
             "raw": {
               "language": "json"

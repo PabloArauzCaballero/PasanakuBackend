@@ -74,34 +74,50 @@ public class RequerimientoRepositorio {
 
     /** Deja la respuesta lista para que otra persona la apruebe. Prepararla de nuevo reemplaza la anterior y su firma. */
     public boolean preparar(
-            DSLContext dsl, UUID requerimientoId, UUID quien, String respuestaUrl, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID requerimientoId,
+            UUID quien,
+            String respuestaUrl,
+            String hashRespuesta,
+            OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE cumplimiento.requerimiento_autoridad
-                           SET estado = 'EN_PROCESO', respuesta_url = ?, preparada_por = ?, preparada_en = ?::timestamptz
+                           SET estado = 'EN_PROCESO', respuesta_url = ?, hash_respuesta = ?, preparada_por = ?,
+                               preparada_en = ?::timestamptz
                          WHERE id = ? AND estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
                         """,
                         respuestaUrl,
+                        hashRespuesta,
                         quien,
                         ahora,
                         requerimientoId)
                 == 1;
     }
 
-    /** La respuesta sale: solo si sigue siendo la que vio quien aprueba y no la preparo esa misma persona (R-UIF-15). */
+    /**
+     * La respuesta sale: solo si siguen siendo el enlace y la huella que vio quien aprueba, y no la preparo esa misma persona
+     * (R-UIF-15).
+     */
     public boolean aprobar(
-            DSLContext dsl, UUID requerimientoId, UUID quien, String respuestaUrl, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID requerimientoId,
+            UUID quien,
+            String respuestaUrl,
+            String hashRespuesta,
+            OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE cumplimiento.requerimiento_autoridad
                            SET estado = 'RESPONDIDO', respondido_por = ?, respondido_en = ?::timestamptz
                          WHERE id = ? AND estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
-                           AND respuesta_url = ? AND preparada_por <> ?
+                           AND respuesta_url = ? AND hash_respuesta = ? AND preparada_por <> ?
                         """,
                         quien,
                         ahora,
                         requerimientoId,
                         respuestaUrl,
+                        hashRespuesta,
                         quien)
                 == 1;
     }

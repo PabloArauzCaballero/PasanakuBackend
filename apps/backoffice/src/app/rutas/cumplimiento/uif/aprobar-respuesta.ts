@@ -9,6 +9,7 @@ import { traducirError } from '../compartido/errores-de-cumplimiento'
 import type { Recibo } from '../dominio/cu43-reportes'
 import { accionesDeRequerimientos } from '../dominio/cu45-requerimientos'
 import { textosUif } from '../textos-uif'
+import { HuellaDeArchivo } from './huella-de-archivo'
 
 /**
  * CU-45 · la segunda firma (`aprobarRespuestaDeRequerimiento`, R-UIF-15). Muestra qué pidió la autoridad y qué se va a
@@ -17,9 +18,9 @@ import { textosUif } from '../textos-uif'
 @Component({
   selector: 'ap-aprobar-respuesta',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Dialogo, ErrorDeEnvio],
+  imports: [Alerta, Dialogo, ErrorDeEnvio, HuellaDeArchivo],
   template: `
-    <ap-dialogo [titulo]="t.titulo(requerimiento()?.numeroOficio ?? '')" [textoDeConfirmar]="t.confirmar" [abierto]="abierto()" (abiertoChange)="abierto.set($event)" [cargando]="enviando()" [confirmarDeshabilitado]="!preparada() || !!preparada()?.laPreparoQuienConsulta" (confirmar)="enviar()" (cancelar)="abierto.set(false)">
+    <ap-dialogo [titulo]="t.titulo(requerimiento()?.numeroOficio ?? '')" [textoDeConfirmar]="t.confirmar" [abierto]="abierto()" (abiertoChange)="abierto.set($event)" [cargando]="enviando()" [confirmarDeshabilitado]="!sePuedeAprobar()" (confirmar)="enviar()" (cancelar)="abierto.set(false)">
       <div class="contenido">
         @if (preparada(); as p) {
           @if (p.laPreparoQuienConsulta) { <ap-alerta tono="aviso">{{ t.propia }}</ap-alerta> } @else { <p>{{ t.consecuencia }}</p> }
@@ -31,6 +32,8 @@ import { textosUif } from '../textos-uif'
             }
             <dt>{{ t.preparada }}</dt><dd>{{ fecha(p.preparadaEn) }}</dd>
           </dl>
+          @if (!p.hashRespuesta) { <ap-alerta tono="aviso">{{ t.sinHuella }}</ap-alerta> }
+          @else if (!p.laPreparoQuienConsulta) { <ap-huella-de-archivo [etiqueta]="t.archivo" [(huella)]="huella" [error]="huella() && huella() !== p.hashRespuesta ? t.otroArchivo : undefined" /> }
         } @else if (!errorGeneral()) { <p role="status">{{ t.cargando }}</p> }
         <ap-error-de-envio [error]="errorGeneral()" />
       </div>
@@ -54,6 +57,7 @@ export class AprobarRespuesta {
   readonly aprobo = output<Recibo<SalidaRequerimientoDeAutoridad>>()
 
   protected readonly preparada = signal<RespuestaPreparada | null>(null)
+  protected readonly huella = signal('')
   protected readonly enviando = signal(false)
   protected readonly errorGeneral = signal<ErrorTraducido | null>(null)
   protected readonly fecha = (iso: string) => formatearFecha(iso)
@@ -62,6 +66,12 @@ export class AprobarRespuesta {
     { titulo: this.t.oficio, enlace: p.documentoUrl },
     { titulo: this.t.respuesta, enlace: p.respuestaUrl },
   ]
+
+  /** Se aprueba con el archivo delante: su huella tiene que ser la que dejó quien la preparó. */
+  protected readonly sePuedeAprobar = () => {
+    const p = this.preparada()
+    return !!p && !p.laPreparoQuienConsulta && !!p.hashRespuesta && this.huella() === p.hashRespuesta
+  }
 
   constructor() {
     effect(() => {
@@ -72,6 +82,7 @@ export class AprobarRespuesta {
 
   private async cargar(requerimientoId: string): Promise<void> {
     this.preparada.set(null)
+    this.huella.set('')
     this.errorGeneral.set(null)
     try {
       const leida = await this.acciones.consultar(requerimientoId)
@@ -83,11 +94,11 @@ export class AprobarRespuesta {
 
   async enviar(): Promise<void> {
     const p = this.preparada()
-    if (this.enviando() || !p || p.laPreparoQuienConsulta) return
+    if (this.enviando() || !p || !this.sePuedeAprobar()) return
     this.errorGeneral.set(null)
     this.enviando.set(true)
     try {
-      const recibo = await this.acciones.aprobar(p.requerimientoId, { respuestaUrl: p.respuestaUrl })
+      const recibo = await this.acciones.aprobar(p.requerimientoId, { respuestaUrl: p.respuestaUrl, hashRespuesta: this.huella() })
       this.abierto.set(false)
       this.aprobo.emit(recibo)
     } catch (e) {

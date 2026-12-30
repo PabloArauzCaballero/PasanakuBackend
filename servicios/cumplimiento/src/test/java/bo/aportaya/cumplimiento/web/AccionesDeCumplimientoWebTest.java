@@ -164,16 +164,16 @@ class AccionesDeCumplimientoWebTest {
     @Test
     @DisplayName("201: se prepara la respuesta de un requerimiento solo con su URL")
     void responde() throws Exception {
-        when(acciones.prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), any()))
+        when(acciones.prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), eq("d".repeat(64)), any()))
                 .thenReturn(new Resultado<>(ID, true));
 
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
-                        "{\"respuestaUrl\":\"https://oficios.bo/r/1\"}",
+                        "{\"respuestaUrl\":\"https://oficios.bo/r/1\",\"hashRespuesta\":\"" + "d".repeat(64) + "\"}",
                         "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.requerimientoId").value(ID.toString()));
-        verify(acciones).prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), any());
+        verify(acciones).prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), eq("d".repeat(64)), any());
     }
 
     @Test
@@ -181,9 +181,23 @@ class AccionesDeCumplimientoWebTest {
     void plazoEnElCuerpo() throws Exception {
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
-                        "{\"respuestaUrl\":\"https://oficios.bo/r/1\",\"plazoRespuesta\":\"2099-01-01T00:00:00Z\"}",
+                        "{\"respuestaUrl\":\"https://oficios.bo/r/1\",\"hashRespuesta\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"plazoRespuesta\":\"2099-01-01T00:00:00Z\"}",
                         "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(acciones);
+    }
+
+    @Test
+    @DisplayName("400: sin la huella de la respuesta, o con una mal formada, no se prepara")
+    void sinHuella() throws Exception {
+        for (String huella :
+                java.util.List.of("", ",\"hashRespuesta\":\"abc\"", ",\"hashRespuesta\":\"" + "Z".repeat(64) + "\"")) {
+            pedir(
+                            "/uif/requerimientos/" + ID + "/respuesta",
+                            "{\"respuestaUrl\":\"https://oficios.bo/r/1\"" + huella + "}",
+                            "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
+                    .andExpect(status().isBadRequest());
+        }
         verifyNoInteractions(acciones);
     }
 

@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 /** CU-45 por HTTP (carril A · H9): registrar y responder un oficio con el plazo y el actor que corresponden. */
 class CU45AccionesTest extends EscenarioDeAcciones {
 
+    private static final String HUELLA = "d".repeat(64);
+
     private static final String ALCANCE =
             "Movimientos de la cuenta del titular entre el 1 de enero y el 30 de junio de 2026.";
 
@@ -44,9 +46,9 @@ class CU45AccionesTest extends EscenarioDeAcciones {
         var oficial = operador(fixtura.usuario());
 
         String url = "https://oficios.bo/r/" + oficio;
-        transaccion.execute(t -> acciones().prepararRespuesta(id, url, operador(fixtura.usuario())));
+        transaccion.execute(t -> acciones().prepararRespuesta(id, url, HUELLA, operador(fixtura.usuario())));
 
-        var r = transaccion.execute(t -> acciones().aprobarRespuesta(id, url, oficial));
+        var r = transaccion.execute(t -> acciones().aprobarRespuesta(id, url, HUELLA, oficial));
 
         assertThat(r.esNuevo()).isTrue();
         assertThat(contar(
@@ -87,19 +89,19 @@ class CU45AccionesTest extends EscenarioDeAcciones {
         String url = "https://oficios.bo/r/" + oficio;
 
         assertThat(transaccion
-                        .execute(t -> acciones().prepararRespuesta(id, url, prepara))
+                        .execute(t -> acciones().prepararRespuesta(id, url, HUELLA, prepara))
                         .esNuevo())
                 .isTrue();
         assertThat(transaccion
-                        .execute(t -> acciones().prepararRespuesta(id, url, prepara))
+                        .execute(t -> acciones().prepararRespuesta(id, url, HUELLA, prepara))
                         .esNuevo())
                 .isFalse();
         assertThat(transaccion
-                        .execute(t -> acciones().aprobarRespuesta(id, url, aprueba))
+                        .execute(t -> acciones().aprobarRespuesta(id, url, HUELLA, aprueba))
                         .esNuevo())
                 .isTrue();
         assertThat(transaccion
-                        .execute(t -> acciones().aprobarRespuesta(id, url, aprueba))
+                        .execute(t -> acciones().aprobarRespuesta(id, url, HUELLA, aprueba))
                         .esNuevo())
                 .isFalse();
     }
@@ -122,6 +124,7 @@ class CU45AccionesTest extends EscenarioDeAcciones {
         rechazaCon(
                 "AP-CU45-01",
                 () -> transaccion.execute(t -> acciones()
-                        .prepararRespuesta(UUID.randomUUID(), "https://oficios.bo/r/x", operador(fixtura.usuario()))));
+                        .prepararRespuesta(
+                                UUID.randomUUID(), "https://oficios.bo/r/x", HUELLA, operador(fixtura.usuario()))));
     }
 }

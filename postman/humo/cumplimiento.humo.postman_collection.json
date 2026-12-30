@@ -12521,7 +12521,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12626,7 +12626,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"respuestaUrl\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"respuestaUrl\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12697,7 +12697,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12772,7 +12772,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12853,7 +12853,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12959,7 +12959,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"respuestaUrl\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"respuestaUrl\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13031,7 +13031,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+              "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13107,7 +13107,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

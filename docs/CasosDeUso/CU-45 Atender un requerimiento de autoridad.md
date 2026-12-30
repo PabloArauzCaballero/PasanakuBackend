@@ -127,6 +127,10 @@ con el mismo hash es un reintento (200); con otro documento, `AP-CU45-01`.
 | `requerimiento.recibido` | Plazo en el tablero y asignación a legal | `OFICIAL_CUMPLIMIENTO` |
 | `requerimiento.respondido` | Archivo de la respuesta con su hash | — |
 
+Al preparar se guarda la huella SHA-256 del archivo de la respuesta (`hash_respuesta`) y quien aprueba manda la del archivo que
+revisó: el mismo enlace con otro contenido no se aprueba. El archivo no se guarda en la plataforma; la huella permite comprobar
+después que el entregado es el aprobado.
+
 ## Interfaz
 
 - **App:** Sin pantalla; si hay bloqueo, el titular ve el número de oficio.
@@ -186,6 +190,10 @@ Entonces AP-CU45-07
 Dada una respuesta vista
 Cuando la reemplazan antes de aprobarla
 Entonces AP-CU45-08, y quien la reemplazo no aprueba la suya
+
+Dado el mismo enlace con otro archivo
+Cuando se aprueba con la huella de lo revisado
+Entonces AP-CU45-08 y no sale
 
 Dada una respuesta aprobada
 Cuando se quiere preparar o aprobar otra
