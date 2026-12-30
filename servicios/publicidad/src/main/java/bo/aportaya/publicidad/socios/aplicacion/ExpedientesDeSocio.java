@@ -76,6 +76,7 @@ public class ExpedientesDeSocio {
             boolean abiertoPorMi,
             boolean cargadoPorMi,
             Optional<String> nombreDelRepresentante,
+            Optional<Boolean> verificacionPendiente,
             List<BeneficiarioFinal> beneficiarios,
             String umbralDeParticipacion,
             Optional<PaqueteDeSocio.Vigente> paquete,
@@ -130,6 +131,7 @@ public class ExpedientesDeSocio {
                     f.abiertoPor().equals(ctx.usuarioId()),
                     f.abiertoPor().equals(ctx.usuarioId()) || carga.cargo(dsl, socioId, ctx.usuarioId()),
                     Optional.empty(),
+                    Optional.empty(),
                     carga.beneficiarios(dsl, socioId),
                     config.umbralDeParticipacion().toPlainString(),
                     paquete,
@@ -140,15 +142,17 @@ public class ExpedientesDeSocio {
         return conNombre(vista);
     }
 
-    /** El nombre del representante lo tiene identidad; si no responde, la ficha se muestra igual sin el. */
+    /**
+     * El nombre y el nivel del representante los tiene identidad; si no responde, la ficha se muestra igual sin ellos.
+     * Quien ya representa a un negocio con un nivel menor al exigido no pierde el acceso: queda marcado como pendiente.
+     */
     private Vista conNombre(Vista v) {
         UUID representante = v.ficha().representanteLegalId();
         if (representante == null) {
             return v;
         }
-        var nombre = identidad
-                .consultar(List.of(representante))
-                .flatMap(ps -> ps.stream().findFirst().map(AccesosDeIdentidad.Persona::nombreCorto));
+        var persona = identidad.consultar(List.of(representante)).flatMap(ps -> ps.stream()
+                .findFirst());
         return new Vista(
                 v.ficha(),
                 v.documentos(),
@@ -156,7 +160,8 @@ public class ExpedientesDeSocio {
                 v.faltantes(),
                 v.abiertoPorMi(),
                 v.cargadoPorMi(),
-                nombre,
+                persona.map(AccesosDeIdentidad.Persona::nombreCorto),
+                persona.map(x -> !config.kycAlcanza(x.nivelKyc())),
                 v.beneficiarios(),
                 v.umbralDeParticipacion(),
                 v.paquete(),

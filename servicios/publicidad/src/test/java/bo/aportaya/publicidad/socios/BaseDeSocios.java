@@ -103,10 +103,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         datos = new Datos(dsl);
         tx = new TransaccionDeSocios(datos, transacciones);
         config = new ConfiguracionDeSocios(
-                List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"),
-                "INTERMEDIO",
-                new java.math.BigDecimal("20"),
-                true);
+                List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"), new java.math.BigDecimal("20"), true);
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
         // La categoria HOGAR de la semilla 27 (aplicar.sql no siembra): la misma fila, idempotente.
@@ -223,7 +220,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
 
     /**
      * Un expediente listo para decidir: los tres documentos obligatorios, un representante con KYC (el doble de
-     * identidad lo informa INTERMEDIO) y el cribado que fije el doble de cumplimiento. Devuelve el socio.
+     * identidad lo informa COMPLETO) y el cribado que fije el doble de cumplimiento. Devuelve el socio.
      */
     UUID expedienteCompleto(UUID operador) {
         UUID socio = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador))
@@ -234,7 +231,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                     socio, tipo, ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
         }
         UUID representante = usuario();
-        identidad.niveles.put(representante, "INTERMEDIO");
+        identidad.niveles.put(representante, "COMPLETO");
         designar(socio, representante, sesionDe(operador));
         beneficiarioUnico(socio, operador);
         cribar(socio, UUID.randomUUID().toString(), sesionDe(operador));

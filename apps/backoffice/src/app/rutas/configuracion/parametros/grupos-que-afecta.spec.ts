@@ -58,7 +58,19 @@ describe('GruposQueAfecta · cuatro estados y sin permiso [UI con API simulada]'
     await resolver(f)
     expect(texto(f)).toContain('2 grupos recibirían el cambio · 1 grupo conserva lo congelado')
     expect(texto(f)).toContain('Grupo sintético 1')
-    expect(texto(f)).toContain('Grupo sintético 3')
+    expect(texto(f)).not.toContain('Grupo sintético 3')
+  })
+
+  it('con la moneda del monto, solo los que no arrancaron en esa moneda', async () => {
+    const f = TestBed.createComponent(GruposQueAfecta)
+    f.componentRef.setInput('moneda', 'USD')
+    f.detectChanges()
+    http.expectOne((r) => r.url === URL).flush([grupo(1, 'BORRADOR'), { ...grupo(2, 'BORRADOR'), moneda: 'USD' }, { ...grupo(3, 'EN_CURSO'), moneda: 'USD' }])
+    await resolver(f)
+    expect(texto(f)).toContain('1 grupo recibiría el cambio · 1 grupo conserva lo congelado')
+    expect(texto(f)).toContain('Grupo sintético 2')
+    expect(texto(f)).not.toContain('Grupo sintético 1')
+    expect(texto(f)).not.toContain('Grupo sintético 3')
   })
 
   it('con datos pero ninguno por iniciar: orienta en vez de quedar mudo', async () => {

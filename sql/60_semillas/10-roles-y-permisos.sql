@@ -56,7 +56,7 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación', 'DUPLICADO'),
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
   ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
-  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas', NULL)
+  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros, las compras grandes y la anulación de facturas; no paga ni administra personas', NULL)
 ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
   WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
 
@@ -205,6 +205,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_PROCESAR', 'Correr el devengo de las inversiones, reintentar sus instrucciones al libro y ver sus corridas', 'corrida_inversion', 'PROCESAR', TRUE, 'CRITICO', TRUE),
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
+  ('FACTURA_ANULACION_PEDIR', 'Pedir que se anule una factura (CU-32)', 'factura', 'PEDIR_ANULACION', TRUE, 'CRITICO', TRUE),
+  ('FACTURA_ANULACION_APROBAR', 'Aprobar o rechazar, desde Dirección, la anulación de una factura que pidió Contabilidad (CU-32)', 'factura', 'APROBAR_ANULACION', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
   ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
   ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
@@ -620,6 +622,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_PROCESAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_SINCRONIZAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_ANULACION_PEDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_ANULACION_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'LIQUIDACION_COMISIONES_CERRAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_ADMINISTRADOR_SUSTITUIR')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
@@ -652,9 +656,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_MENSAJERIA_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CALCULAR')),
   ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'RESENA_MODERAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
-  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PROPONER')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
@@ -678,6 +681,11 @@ UPDATE permiso p SET descripcion = v.descripcion
   FROM (VALUES ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros')) AS v(codigo, descripcion)
  WHERE p.codigo = v.codigo
    AND p.descripcion IS DISTINCT FROM v.descripcion;
+
+-- Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: estos DELETE lo retiran y son re-ejecutables.
+DELETE FROM rol_permiso
+ WHERE permiso_id = (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')
+   AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
 DELETE FROM rol_permiso

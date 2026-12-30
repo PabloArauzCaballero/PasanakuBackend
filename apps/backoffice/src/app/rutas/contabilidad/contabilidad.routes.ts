@@ -88,6 +88,13 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER', 'RESTITUCION_ASUMIR')],
   },
   {
+    // CU-32: la pide una persona de Contabilidad y la resuelve otra.
+    path: 'anulacion-de-facturas',
+    loadComponent: () => import('./anulacion-de-facturas/pantalla-de-anulacion-de-facturas').then((m) => m.PantallaDeAnulacionDeFacturas),
+    title: 'Anular facturas de comisión · AportaYa',
+    canMatch: [requierePermiso('FACTURA_ANULACION_PEDIR', 'FACTURA_ANULACION_APROBAR')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',

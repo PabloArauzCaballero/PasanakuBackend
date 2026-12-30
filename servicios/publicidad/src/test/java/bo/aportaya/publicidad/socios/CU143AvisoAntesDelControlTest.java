@@ -52,7 +52,7 @@ class CU143AvisoAntesDelControlTest extends BaseDeSocios {
     private UUID sinCribar(UUID operador, String clave, UUID cribado) {
         UUID socio = socioNuevo();
         UUID rep = usuario();
-        identidad.niveles.put(rep, "INTERMEDIO");
+        identidad.niveles.put(rep, "COMPLETO");
         designar(socio, rep, sesionDe(operador));
         cumplimiento.porClave.put(
                 clave,
@@ -111,7 +111,7 @@ class CU143AvisoAntesDelControlTest extends BaseDeSocios {
         UUID socio = sinCribar(operador, clave, cribado);
         cribar(socio, clave, sesionDe(operador));
         UUID otro = usuario();
-        identidad.niveles.put(otro, "INTERMEDIO");
+        identidad.niveles.put(otro, "COMPLETO");
         designar(socio, otro, sesionDe(operador));
         String antes = resultado(socio);
         UUID evento = UUID.randomUUID();

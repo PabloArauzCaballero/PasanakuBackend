@@ -141,7 +141,7 @@ class CU145VinculoConElNegocioTest extends BaseDeSocios {
         UUID segundo = usuario();
         UUID tercero = usuario();
         for (UUID persona : java.util.List.of(segundo, tercero)) {
-            identidad.niveles.put(persona, "INTERMEDIO");
+            identidad.niveles.put(persona, "COMPLETO");
         }
         designar(socio, primero, sesionDe(operador));
         assertThat(contar(

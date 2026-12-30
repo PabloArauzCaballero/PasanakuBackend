@@ -209,10 +209,10 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 36,
-   "tablasDeNegocio": 29,
-   "columnas": 420,
-   "relaciones": 67,
+   "tablas": 37,
+   "tablasDeNegocio": 30,
+   "columnas": 430,
+   "relaciones": 68,
    "appendOnly": 2,
    "conDatosPersonales": 4,
    "servicio": "tarifas"
@@ -115533,6 +115533,16 @@
     "entrantes": [
      {
       "columna": "factura_id",
+      "tabla": "pedido_anulacion_factura",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_pedido_anulacion_factura_factura_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "factura_id",
       "tabla": "nota_credito_debito",
       "esquema": "tarifas",
       "columnaDestino": "id",
@@ -115553,7 +115563,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de datos_facturacion, devengo_comision, evento_significativo_sin, identidad.usuario, lote_envio_sin. La referencian nota_credito_debito, publicidad.factura_publicidad. Reglas nombradas: uq_factura_cuf, uq_factura_correlativo, uq_factura_devengo_viva, ck_factura_offline_evento.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de datos_facturacion, devengo_comision, evento_significativo_sin, identidad.usuario, lote_envio_sin. La referencian nota_credito_debito, pedido_anulacion_factura, publicidad.factura_publicidad. Reglas nombradas: uq_factura_cuf, uq_factura_correlativo, uq_factura_devengo_viva, ck_factura_offline_evento.",
    "clasificacion": {
     "personales": 1,
     "financieros": 3,
@@ -116464,6 +116474,154 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "pedido_anulacion_factura",
+   "esquema": "tarifas",
+   "tipo": "NEGOCIO",
+   "modulo": "11",
+   "nombreModulo": "Tarifas, Comisiones, Impuestos y Facturación",
+   "servicio": "tarifas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El pedido de anular una factura ya emitida: una persona de Contabilidad lo pide y otra lo aprueba o lo rechaza.",
+    "negocio": "Que nadie deje sin efecto un documento fiscal por su cuenta, y que quede quién, cuándo y por qué.",
+    "porQue": "La factura no se edita ni se borra; la decisión de anularla necesita su propio rastro."
+   },
+   "notaDeSistema": "estado ∈ PEDIDA/APROBADA/RECHAZADA; resuelto no cambia (R-TAR-33). Aprobarlo no pasa la factura a ANULADA: falta definir el registro ante el SIN. Nace apagado (aportaya.tarifas.anulacion-de-facturas-habilitada).\n\n*Fuente: decisión del dueño, 2026-12-30; servicios/tarifas/.../CU32AnularFactura.java.*",
+   "reglas": [
+    "ck_pedido_anulacion_dos_personas",
+    "ck_pedido_anulacion_resuelto",
+    "uq_pedido_anulacion_vivo"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_electronica",
+     "negocio": "Referencia por clave foránea a la entidad factura_electronica.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a factura_electronica, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "tarifas"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(200)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(200), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pedida_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa pedida por en el modelo de pedido_anulacion_factura.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pedida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de pedida en pedido_anulacion_factura.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa resuelta por en el modelo de pedido_anulacion_factura.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en pedido_anulacion_factura.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de pedido_anulacion_factura.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_id",
+      "tabla": "factura_electronica",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_pedido_anulacion_factura_factura_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de factura_electronica. Reglas nombradas: ck_pedido_anulacion_dos_personas, ck_pedido_anulacion_resuelto, uq_pedido_anulacion_vivo.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "politica_redondeo",

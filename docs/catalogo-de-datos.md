@@ -14421,7 +14421,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Casos de uso que la nombran.** CU-32 Emitir factura electrónica (`emitirFactura`) · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `datos_facturacion`, `devengo_comision`, `evento_significativo_sin`, `identidad.usuario`, `lote_envio_sin`. La referencian `nota_credito_debito`, `publicidad.factura_publicidad`. Reglas nombradas: `uq_factura_cuf`, `uq_factura_correlativo`, `uq_factura_devengo_viva`, `ck_factura_offline_evento`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `datos_facturacion`, `devengo_comision`, `evento_significativo_sin`, `identidad.usuario`, `lote_envio_sin`. La referencian `nota_credito_debito`, `pedido_anulacion_factura`, `publicidad.factura_publicidad`. Reglas nombradas: `uq_factura_cuf`, `uq_factura_correlativo`, `uq_factura_devengo_viva`, `ck_factura_offline_evento`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -14575,6 +14575,29 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 | `descripcion` | VARCHAR(200) | Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. | VARCHAR(200), obligatoria. | NINGUNA |
 | `unidad` | VARCHAR(12) | Atributo que representa unidad en el modelo de `parametro_financiero`. | VARCHAR(12), opcional. | NINGUNA |
 | `por_nivel` | BOOLEAN | Atributo que representa por nivel en el modelo de `parametro_financiero`. | BOOLEAN, obligatoria. | NINGUNA |
+
+### `pedido_anulacion_factura`
+
+**Qué es.** El pedido de anular una factura ya emitida: una persona de Contabilidad lo pide y otra lo aprueba o lo rechaza.
+
+**Para qué sirve.** Que nadie deje sin efecto un documento fiscal por su cuenta, y que quede quién, cuándo y por qué.
+
+**Por qué existe.** La factura no se edita ni se borra; la decisión de anularla necesita su propio rastro.
+
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `factura_electronica`. Reglas nombradas: `ck_pedido_anulacion_dos_personas`, `ck_pedido_anulacion_resuelto`, `uq_pedido_anulacion_vivo`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `factura_id` | UUID | Referencia por clave foránea a la entidad `factura_electronica`. | UUID, obligatoria, referencia a `factura_electronica`, índice b-tree. | NINGUNA |
+| `motivo` | VARCHAR(200) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(200), obligatoria. | NINGUNA |
+| `pedida_por` | UUID | Atributo que representa pedida por en el modelo de `pedido_anulacion_factura`. | UUID, obligatoria. | NINGUNA |
+| `pedida_en` | TIMESTAMPTZ | Marca temporal o fecha de pedida en `pedido_anulacion_factura`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `pedido_anulacion_factura`. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `pedido_anulacion_factura`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `pedido_anulacion_factura`. | VARCHAR(500), opcional. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
 
 ### `politica_redondeo`
 

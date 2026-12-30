@@ -46,6 +46,7 @@ final class VistaDeExpediente {
                 true,
                 true,
                 Optional.empty(),
+                Optional.empty(),
                 List.of(new BeneficiarioFinal(
                         UUID.randomUUID(),
                         "Persona Duena",

@@ -138,7 +138,7 @@
           </section>
         </article>
       }
-      <ap-grupos-que-afecta />
+      <ap-grupos-que-afecta [moneda]="monedaEnRevision()" />
     </section>
     @if (revision.enAprobacion(); as v) {
       <ap-dialogo-de-confirmacion

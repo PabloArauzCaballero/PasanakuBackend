@@ -30,7 +30,7 @@ class CU143ListasSimuladasTest extends BaseDeSocios {
     /** La misma ficha, vista por el servicio con el perfil de produccion. */
     private ExpedientesDeSocio comoEnProduccion() {
         var config = new ConfiguracionDeSocios(
-                List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"), "INTERMEDIO", new BigDecimal("20"), false);
+                List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"), new BigDecimal("20"), false);
         return new ExpedientesDeSocio(
                 tx, expedientesRepo, cargaRepo, controlesRepo, paquetesRepo, accesos, nucleo, config);
     }
@@ -93,7 +93,6 @@ class CU143ListasSimuladasTest extends BaseDeSocios {
                     .withPropertyValues(
                             "spring.profiles.active=" + perfiles[i],
                             "aportaya.socios.kyb.documentos-obligatorios=NIT",
-                            "aportaya.socios.kyb.nivel-kyc-minimo=BASICO",
                             "aportaya.socios.kyb.umbral-participacion=20")
                     .run(c -> assertThat(c.getBean(ConfiguracionDeSocios.class).admiteListasSimuladas())
                             .isEqualTo(esperado));

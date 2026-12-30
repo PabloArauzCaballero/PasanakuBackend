@@ -67,6 +67,8 @@ aportaya:
     # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
   tarifas:
+    # CU-32 · pedir y aprobar la anulacion de una factura. APAGADO hasta definir como se registra ante el SIN.
+    anulacion-de-facturas-habilitada: ${TARIFAS_ANULACION_DE_FACTURAS_HABILITADA:false}
     # R-TAR-08: encendido, el preaviso corre desde que consta que la gente tiene el aviso. Apagado hasta que
     # notificaciones lo envie: encendido sin ese envio, ningun aumento entra en vigencia.
     preaviso-desde-constancia: ${TARIFAS_PREAVISO_DESDE_CONSTANCIA:false}

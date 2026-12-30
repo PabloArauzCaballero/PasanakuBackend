@@ -137067,6 +137067,699 @@
     }
   },
   {
+    "id": "tarifas-consultarAnulacionesDeFactura",
+    "servicio": "tarifas",
+    "metodo": "GET",
+    "ruta": "/facturas/anulaciones",
+    "operationId": "consultarAnulacionesDeFactura",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Los pedidos de anulacion y si la funcion esta habilitada",
+    "explicacionNegocio": "Los pedidos de anulacion y si la funcion esta habilitada",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `consultarAnulacionesDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `catalogo_hecho_generador` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "PedidosAnulacion",
+      "campos": [
+        {
+          "nombre": "habilitada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo habilitada de la operación"
+        },
+        {
+          "nombre": "pedidos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "habilitada": true,
+      "pedidos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los ultimos 50 pedidos, primero los que esperan una firma",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-pedirAnulacionDeFactura",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/facturas/anulaciones",
+    "operationId": "pedirAnulacionDeFactura",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Pedir que se anule una factura validada",
+    "explicacionNegocio": "Queda PEDIDA hasta que OTRA persona la resuelve. La factura no cambia. Repetir la misma clave con el mismo contenido devuelve el mismo pedido. 422: AP-CU32-07 apagada, AP-CU32-08 no hay factura validada con ese numero, AP-CU32-09 ya hay un pedido, AP-CU32-12 la clave es de otro pedido.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `pedirAnulacionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `pedirAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoAnulacion",
+      "campos": [
+        {
+          "nombre": "numeroFactura",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo numeroFactura de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo sucursal de la operación"
+        },
+        {
+          "nombre": "puntoVenta",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo puntoVenta de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S.{8,}\\S\\s*$; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PedidoAnulacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "numeroFactura",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroFactura de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sucursal de la operación"
+        },
+        {
+          "nombre": "puntoVenta",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puntoVenta de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "laPediVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo laPediVos de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "numeroFactura": 1,
+      "sucursal": 0,
+      "puntoVenta": 0,
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroFactura": 1,
+      "sucursal": 1,
+      "puntoVenta": 1,
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "motivo": "Ejemplo de texto",
+      "estado": "PEDIDA",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "laPediVos": true,
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Pedida (o la misma, si es un reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-aprobarAnulacionDeFactura",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/facturas/anulaciones/{pedidoId}/aprobacion",
+    "operationId": "aprobarAnulacionDeFactura",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Aprobar un pedido (otra persona, con su propio token)",
+    "explicacionNegocio": "NO pasa la factura a ANULADA ni habla con el SIN. 422: AP-CU32-07 apagada, AP-CU32-10 la pidio quien aprueba, AP-CU32-11 no existe o ya la resolvio otra persona.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `aprobarAnulacionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `aprobarAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarAnulacionDeFactura",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro pedidoId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PedidoAnulacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "numeroFactura",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroFactura de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sucursal de la operación"
+        },
+        {
+          "nombre": "puntoVenta",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puntoVenta de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "laPediVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo laPediVos de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pedidoId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroFactura": 1,
+      "sucursal": 1,
+      "puntoVenta": 1,
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "motivo": "Ejemplo de texto",
+      "estado": "PEDIDA",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "laPediVos": true,
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Aprobada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-rechazarAnulacionDeFactura",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/facturas/anulaciones/{pedidoId}/rechazo",
+    "operationId": "rechazarAnulacionDeFactura",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Rechazar un pedido, con motivo (otra persona)",
+    "explicacionNegocio": "422: AP-CU32-07, AP-CU32-10 o AP-CU32-11, como al aprobar.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `rechazarAnulacionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `rechazarAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoAnulacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S.{8,}\\S\\s*$; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PedidoAnulacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "numeroFactura",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroFactura de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sucursal de la operación"
+        },
+        {
+          "nombre": "puntoVenta",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puntoVenta de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "laPediVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo laPediVos de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroFactura": 1,
+      "sucursal": 1,
+      "puntoVenta": 1,
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "motivo": "Ejemplo de texto",
+      "estado": "PEDIDA",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "laPediVos": true,
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "tarifas-solicitarDevolucionDeComision",
     "servicio": "tarifas",
     "metodo": "POST",

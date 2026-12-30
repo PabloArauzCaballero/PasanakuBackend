@@ -445,6 +445,18 @@ que ser el final: la comisión de Bs 18 es Bs 18, impuestos incluidos.
 
 ---
 
+### `PedidoAnulacionFactura` / `pedido_anulacion_factura`
+
+**Qué es.** El pedido de anular una factura ya emitida: una persona de Contabilidad lo pide y otra lo aprueba o lo rechaza.
+
+**Para qué sirve (negocio).** Que nadie deje sin efecto un documento fiscal por su cuenta, y que quede quién, cuándo y por qué.
+
+**Por qué debe existir.** La factura no se edita ni se borra; la decisión de anularla necesita su propio rastro.
+
+**A nivel de sistema.** `estado` ∈ PEDIDA/APROBADA/RECHAZADA; resuelto no cambia (R-TAR-33). Aprobarlo **no** pasa la factura a ANULADA: falta definir el registro ante el SIN. Nace apagado (`aportaya.tarifas.anulacion-de-facturas-habilitada`).
+
+*Fuente: decisión del dueño, 2026-12-30; `servicios/tarifas/.../CU32AnularFactura.java`.*
+
 ### `DatosFacturacion` / `datos_facturacion`, `FacturaElectronica` / `factura_electronica`, `NotaCreditoDebito` / `nota_credito_debito`, `LoteEnvioSin` / `lote_envio_sin`
 
 **Qué son.** El documento fiscal y su ciclo de vida.

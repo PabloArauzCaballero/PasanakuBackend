@@ -229,6 +229,10 @@ DE_DESARROLLO = {
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
+    # notificaciones · el aviso de un precio nuevo (CU-34). Apagado: falta el contrato de a quienes les va a regir.
+    "NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO": "false",
+    # tarifas · pedir y aprobar la anulacion de una factura (CU-32). Apagado: falta definir el registro ante el SIN.
+    "TARIFAS_ANULACION_DE_FACTURAS_HABILITADA": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
     # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
@@ -279,7 +283,6 @@ DE_DESARROLLO = {
     "CRIBADO_DOBLE_SIN_RESPUESTA": "Empresa Sintetica Sin Fuente SRL",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
@@ -759,6 +762,10 @@ DE_ENTORNO = {
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",
+    # notificaciones · el aviso de un precio nuevo (CU-34). Apagado: falta el contrato de a quienes les va a regir.
+    "NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO": "${NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO:-false}",
+    # tarifas · pedir y aprobar la anulacion de una factura (CU-32). Apagado: falta definir el registro ante el SIN.
+    "TARIFAS_ANULACION_DE_FACTURAS_HABILITADA": "${TARIFAS_ANULACION_DE_FACTURAS_HABILITADA:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): ENCENDIDO por omision desde el 2026-12-25. Apagado, la compra en
     # la tienda y el retiro del negocio mueven plata sin asiento, y nadie lo cargaba en TEST. Produccion no queda abierta:
     # sin CUENTAS_LOGICAS_APTO_PRODUCCION=true el servicio no arranca (GuardiaDeCuentasLogicas). Apagarlo con el consumo de
@@ -827,7 +834,6 @@ DE_ENTORNO = {
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
     # CU-167 · secreto de los codigos de entrega (32 caracteres o mas). Vacio: con PERFIL_SPRING=production el servicio NO
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",

@@ -673,6 +673,7 @@ VALORES = {
         ["RECIBIDO", "EN_PROCESO", "RESPONDIDO", "VENCIDO", "ARCHIVADO"],
     ("tipo_cambio", "fuente"): ["BCB", "PROVEEDOR", "MANUAL"],
     ("cotizacion_manual", "estado"): ["PEDIDA", "AUTORIZADA", "RECHAZADA", "REEMPLAZADA"],
+    ("pedido_anulacion_factura", "estado"): ["PEDIDA", "APROBADA", "RECHAZADA"],
 
     # --- la extension del carnet boliviano -------------------------------------
     # El numero de CI NO es unico por si solo: se repite entre departamentos, y lo

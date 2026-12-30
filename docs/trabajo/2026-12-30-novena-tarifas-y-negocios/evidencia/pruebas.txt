@@ -1,0 +1,17 @@
+tarifas:test tests=6 skipped=0 failures=0 errors=0
+tarifas:webTest tests=20 skipped=0 failures=0 errors=0
+tarifas:integrationTest tests=183 skipped=0 failures=0 errors=0
+publicidad:test tests=7 skipped=0 failures=0 errors=0
+publicidad:webTest tests=12 skipped=0 failures=0 errors=0
+publicidad:integrationTest tests=113 skipped=0 failures=1 errors=0
+conversaciones:test tests=6 skipped=0 failures=0 errors=0
+conversaciones:webTest tests=2 skipped=0 failures=0 errors=0
+--- unica falla (sin Docker ni Kafka en esta Mac):
+CU143AvisoAntesDelControlTest > fuera de orden con Kafka real: el que llega antes se aplica al reintentar, y el que nunca aparece queda en la cola de fallos sin frenar a los demás FAILED
+    java.lang.IllegalStateException: Could not find a valid Docker environment. Please see logs and check configuration
+--
+--- backoffice (yarn ng test: matriz de roles, libro, socios)
+ Test Files  15 passed (15)
+      Tests  134 passed (134)
+--- verificadores
+19 verificadores corridos

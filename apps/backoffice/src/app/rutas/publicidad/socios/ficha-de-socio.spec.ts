@@ -111,4 +111,17 @@ describe('FichaDeSocio · CU-143', () => {
     await esperar(f)
     expect(texto(f)).toContain('Panadería Sintética SRL')
   })
+
+  it('límite · quien ya representa con una verificación incompleta figura marcado; con la completa, no', async () => {
+    const persona = { usuarioId: 'u-1', nombre: 'Persona Sintética', kycAprobado: true, verificacionPendiente: true }
+    const { f } = await abrir({ representanteLegal: persona }, 'personas')
+    expect(texto(f)).toContain('Falta la verificación completa')
+  })
+
+  it('correcto · con la verificación completa no hay marca', async () => {
+    const persona = { usuarioId: 'u-1', nombre: 'Persona Sintética', kycAprobado: true, verificacionPendiente: false }
+    const { f } = await abrir({ representanteLegal: persona }, 'personas')
+    expect(texto(f)).toContain('Persona Sintética')
+    expect(texto(f)).not.toContain('Falta la verificación completa')
+  })
 })

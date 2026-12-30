@@ -10,10 +10,15 @@ import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura;
 import bo.aportaya.tarifas.aplicacion.ConsultarImpuestos;
 import bo.aportaya.tarifas.web.generado.FacturasApi;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaFactura;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaPedidoAnulacion;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoAnulacion;
 import bo.aportaya.tarifas.web.generado.modelo.ImpuestoDelImporte;
 import bo.aportaya.tarifas.web.generado.modelo.ImpuestosDeUnImporte;
+import bo.aportaya.tarifas.web.generado.modelo.PedidoAnulacion;
+import bo.aportaya.tarifas.web.generado.modelo.PedidosAnulacion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaFactura;
 import java.time.LocalDate;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,7 +38,14 @@ public class FacturasController implements FacturasApi {
     private final ConsultarImpuestos impuestos;
     private final SesionDeLaPeticion sesion;
 
-    public FacturasController(CU32EmitirFactura cu32, ConsultarImpuestos impuestos, SesionDeLaPeticion sesion) {
+    private final AnulacionesWeb anulaciones;
+
+    public FacturasController(
+            CU32EmitirFactura cu32,
+            ConsultarImpuestos impuestos,
+            SesionDeLaPeticion sesion,
+            AnulacionesWeb anulaciones) {
+        this.anulaciones = anulaciones;
         this.cu32 = cu32;
         this.impuestos = impuestos;
         this.sesion = sesion;
@@ -86,5 +98,31 @@ public class FacturasController implements FacturasApi {
         respuesta.setEstadoFiscal(SalidaFactura.EstadoFiscalEnum.fromValue(salida.estadoFiscal()));
         respuesta.setEventoSignificativoId(salida.eventoSignificativoId());
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    @Override
+    @Permiso("FACTURA_ANULACION_PEDIR")
+    @PermisoAlternativo("FACTURA_ANULACION_APROBAR")
+    public ResponseEntity<PedidosAnulacion> consultarAnulacionesDeFactura() {
+        return ResponseEntity.ok(anulaciones.panorama());
+    }
+
+    @Override
+    @Permiso("FACTURA_ANULACION_PEDIR")
+    public ResponseEntity<PedidoAnulacion> pedirAnulacionDeFactura(UUID idempotencyKey, EntradaPedidoAnulacion cuerpo) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(anulaciones.pedir(idempotencyKey, cuerpo));
+    }
+
+    @Override
+    @Permiso("FACTURA_ANULACION_APROBAR")
+    public ResponseEntity<PedidoAnulacion> aprobarAnulacionDeFactura(UUID pedidoId, UUID idempotencyKey) {
+        return ResponseEntity.ok(anulaciones.aprobar(pedidoId));
+    }
+
+    @Override
+    @Permiso("FACTURA_ANULACION_APROBAR")
+    public ResponseEntity<PedidoAnulacion> rechazarAnulacionDeFactura(
+            UUID pedidoId, UUID idempotencyKey, EntradaRechazoAnulacion cuerpo) {
+        return ResponseEntity.ok(anulaciones.rechazar(pedidoId, cuerpo.getMotivo()));
     }
 }

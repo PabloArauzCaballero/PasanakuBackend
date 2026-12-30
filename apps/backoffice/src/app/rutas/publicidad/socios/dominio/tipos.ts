@@ -89,7 +89,7 @@ export type ExpedienteDeSocio = {
   estadoSocio: 'POSTULADO' | 'ACTIVO' | 'SUSPENDIDO' | 'DADO_DE_BAJA'
   estado: EstadoExpediente
   documentos: DocumentoDeSocio[]
-  representanteLegal?: { usuarioId: string; nombre: string; kycAprobado: boolean } | null
+  representanteLegal?: { usuarioId: string; nombre: string; kycAprobado: boolean; verificacionPendiente?: boolean } | null
   cribado?: { cribadoId: string; resultado: ResultadoDeCribado } | null
   /** Algún control en listas se hizo contra registros inventados (TEST). */
   listasSimuladas?: boolean

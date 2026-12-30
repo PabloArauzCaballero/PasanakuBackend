@@ -52,6 +52,10 @@ class FacturasControllerWebTest {
     @MockitoBean
     private CU32EmitirFactura cu32;
 
+    // CU-32 · anulaciones: comparte controlador; no se llama aca.
+    @MockitoBean
+    private AnulacionesWeb anulaciones;
+
     @MockitoBean
     private bo.aportaya.tarifas.aplicacion.ConsultarImpuestos impuestos;
 

@@ -89,10 +89,10 @@ public final class MapeoDeExpedientes {
                         .toList())
                 .resueltoEn(f.resueltoEn());
         if (f.representanteLegalId() != null) {
-            salida.representanteLegal(new ExpedienteDeSocioRepresentanteLegal(
-                    f.representanteLegalId(),
-                    v.nombreDelRepresentante().orElse(NOMBRE_NO_DISPONIBLE),
-                    f.kycAprobado()));
+            var representante = new ExpedienteDeSocioRepresentanteLegal(
+                    f.representanteLegalId(), v.nombreDelRepresentante().orElse(NOMBRE_NO_DISPONIBLE), f.kycAprobado());
+            v.verificacionPendiente().ifPresent(representante::setVerificacionPendiente);
+            salida.representanteLegal(representante);
         }
         if (f.cribadoId() != null) {
             salida.cribado(new ExpedienteDeSocioCribado(
