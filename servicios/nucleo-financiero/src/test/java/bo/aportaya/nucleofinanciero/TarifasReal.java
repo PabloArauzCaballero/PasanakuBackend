@@ -179,58 +179,63 @@ final class TarifasReal {
     static String tarifario(DSLContext dsl, String hecho, String tasa) {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         UUID tarifario = UUID.randomUUID();
-        // Nace vigente, como el de la semilla: ponerlo en vigencia despues pide dos personas (R-TAR-30).
-        dsl.execute(
-                """
-                INSERT INTO catalogo.tarifario
-                    (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso, publicado_en,
-                     url_publicacion, hash_documento)
-                VALUES (?, ?, 1, 'Sintetico', 'VIGENTE', 'BOB', now() - interval '1 day', 30,
-                        now() - interval '1 day', 'https://aportaya.test/tarifario', repeat('a', 64))
-                """,
-                tarifario,
-                "REAL-" + sufijo);
-        dsl.execute(
-                """
-                INSERT INTO tarifas.catalogo_hecho_generador
-                    (id, codigo, descripcion, entidad_evento, campo_monto_base, unidad_conteo, modulo_origen, activo)
-                SELECT gen_random_uuid(), ?, 'Sintetico', 'transaccion', 'monto', 'OPERACION', '11', true
-                 WHERE NOT EXISTS (SELECT 1 FROM tarifas.catalogo_hecho_generador WHERE codigo = ?)
-                """,
-                hecho,
-                hecho);
-        dsl.execute(
-                """
-                INSERT INTO tarifas.politica_redondeo (id, codigo, moneda, unidad_minima, modo, aplica_a)
-                VALUES (gen_random_uuid(), ?, 'BOB', 0.01, 'BANCARIO', 'COMISION')
-                """,
-                "REAL-" + sufijo);
-        dsl.execute(
-                """
-                INSERT INTO nucleo_financiero.cuenta_contable
-                    (id, codigo, nombre, tipo, naturaleza, nivel, es_cuenta_de_movimiento, saldo)
-                VALUES (gen_random_uuid(), ?, 'Ingreso sintetico', 'INGRESO', 'ACREEDORA', 4, true, 0)
-                """,
-                "4R" + sufijo);
-        dsl.execute(
-                """
-                INSERT INTO tarifas.concepto_tarifa
-                    (id, tarifario_id, hecho_generador_id, politica_redondeo_id, cuenta_ingreso_id, codigo,
-                     nombre_comercial, descripcion_usuario, metodo_calculo, base_calculo, valor_porcentual,
-                     sujeto_obligado, forma_cobro, momento_cobro, gravado_iva, gravado_it, precio_incluye_impuesto,
-                     orden_aplicacion, activo)
-                VALUES (gen_random_uuid(), ?, (SELECT id FROM tarifas.catalogo_hecho_generador WHERE codigo = ?),
-                        (SELECT id FROM tarifas.politica_redondeo WHERE codigo = ?),
-                        (SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = ?), 'COM-REAL',
-                        'Comision sintetica', 'Comision sintetica', 'PORCENTUAL', 'MONTO_BOLSA_BRUTO', ?::numeric,
-                        'BENEFICIARIO_DEL_TURNO', 'DEDUCCION_DE_ENTREGA', 'AL_LIQUIDAR_ENTREGA', false, false, false,
-                        1, true)
-                """,
-                tarifario,
-                hecho,
-                "REAL-" + sufijo,
-                "4R" + sufijo,
-                tasa);
+        // Nace vigente, como el de la semilla: ponerlo en vigencia despues pide dos personas (R-TAR-30). La base solo se lo
+        // deja a la siembra (R-TAR-08), que se declara y vale hasta el final de la transaccion.
+        dsl.transaction(c -> {
+            DSLContext t = c.dsl();
+            t.execute("SELECT set_config('aportaya.semilla', 'si', true)");
+            t.execute(
+                    """
+                    INSERT INTO catalogo.tarifario
+                        (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso, publicado_en,
+                         url_publicacion, hash_documento)
+                    VALUES (?, ?, 1, 'Sintetico', 'VIGENTE', 'BOB', now() - interval '1 day', 30,
+                            now() - interval '1 day', 'https://aportaya.test/tarifario', repeat('a', 64))
+                    """,
+                    tarifario,
+                    "REAL-" + sufijo);
+            t.execute(
+                    """
+                    INSERT INTO tarifas.catalogo_hecho_generador
+                        (id, codigo, descripcion, entidad_evento, campo_monto_base, unidad_conteo, modulo_origen, activo)
+                    SELECT gen_random_uuid(), ?, 'Sintetico', 'transaccion', 'monto', 'OPERACION', '11', true
+                     WHERE NOT EXISTS (SELECT 1 FROM tarifas.catalogo_hecho_generador WHERE codigo = ?)
+                    """,
+                    hecho,
+                    hecho);
+            t.execute(
+                    """
+                    INSERT INTO tarifas.politica_redondeo (id, codigo, moneda, unidad_minima, modo, aplica_a)
+                    VALUES (gen_random_uuid(), ?, 'BOB', 0.01, 'BANCARIO', 'COMISION')
+                    """,
+                    "REAL-" + sufijo);
+            t.execute(
+                    """
+                    INSERT INTO nucleo_financiero.cuenta_contable
+                        (id, codigo, nombre, tipo, naturaleza, nivel, es_cuenta_de_movimiento, saldo)
+                    VALUES (gen_random_uuid(), ?, 'Ingreso sintetico', 'INGRESO', 'ACREEDORA', 4, true, 0)
+                    """,
+                    "4R" + sufijo);
+            t.execute(
+                    """
+                    INSERT INTO tarifas.concepto_tarifa
+                        (id, tarifario_id, hecho_generador_id, politica_redondeo_id, cuenta_ingreso_id, codigo,
+                         nombre_comercial, descripcion_usuario, metodo_calculo, base_calculo, valor_porcentual,
+                         sujeto_obligado, forma_cobro, momento_cobro, gravado_iva, gravado_it, precio_incluye_impuesto,
+                         orden_aplicacion, activo)
+                    VALUES (gen_random_uuid(), ?, (SELECT id FROM tarifas.catalogo_hecho_generador WHERE codigo = ?),
+                            (SELECT id FROM tarifas.politica_redondeo WHERE codigo = ?),
+                            (SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = ?), 'COM-REAL',
+                            'Comision sintetica', 'Comision sintetica', 'PORCENTUAL', 'MONTO_BOLSA_BRUTO', ?::numeric,
+                            'BENEFICIARIO_DEL_TURNO', 'DEDUCCION_DE_ENTREGA', 'AL_LIQUIDAR_ENTREGA', false, false, false,
+                            1, true)
+                    """,
+                    tarifario,
+                    hecho,
+                    "REAL-" + sufijo,
+                    "4R" + sufijo,
+                    tasa);
+        });
         return "REAL-" + sufijo;
     }
 

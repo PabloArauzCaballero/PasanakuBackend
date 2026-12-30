@@ -66,7 +66,7 @@ class EnvioDelCodigoALaVezRepositorioTest extends BaseDeReplicasDeIdentidad {
                                 termino.completeExceptionally(error);
                             }
                         }))
-                .enviar(usuario, "CORREO", DESTINO, UUID.randomUUID().toString());
+                .enviar(usuario, "CORREO", DESTINO, "10.0.0.8", UUID.randomUUID().toString());
         return termino;
     }
 
