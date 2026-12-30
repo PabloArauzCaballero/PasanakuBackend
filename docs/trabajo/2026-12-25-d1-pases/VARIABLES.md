@@ -13,9 +13,11 @@
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | `true` |
 | `CONSUMO_DE_ASIENTOS_HABILITADO` y `CONSUMO_DE_SOCIOS_HABILITADO` | `true` |
 | `APORTAYA_RETENCION_VENCIMIENTO_CRON` | `-` (un guion). Se borra después de `comprobar` |
-| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` |
+| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `true`: decisión D39 del dueño, solo TEST |
 | `RETIRO_DESEMBOLSO_MODO` | `prueba` |
-| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `BASICO` |
+| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | Ya no se lee: borrarla |
+| `ERP_ARCHIVOS_USUARIO` y `ERP_ARCHIVOS_CLAVE` 🔒 | Las de `almacen-test.env` (son diez con las otras ocho) |
+| `DOCUMENTO_HUELLA_CLAVE` 🔒, `CRIBADO_HUELLA_CLAVE` 🔒 y `ERP_LLAVE_CIFRADO_CUENTAS` 🔒 | Al azar, una distinta para cada una. La última no se cambia nunca más |
 | `CUENTA_LOGICA_BANCO_PROPIO_BOB` | `1.1.04` |
 | `NOTIFICATION_EMAIL_PROVIDER` y `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` en las dos |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` 🔒, `GMAIL_REFRESH_TOKEN` 🔒 y `GMAIL_FROM_EMAIL` | Las de la cuenta de correo de la empresa. Si ya están cargadas, no tocarlas. Si falta alguna, se le pide a quien administra esa cuenta; no se inventan. `pase.sh correo` prueba que sirvan |
