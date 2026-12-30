@@ -75,18 +75,21 @@ info:
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    4.9.0 (2026-12-30) · CU-14 y condicion 84. `autorizarReverso` que sacaria plata de un negocio frenado responde 422
+    AP-CU14-15 (espera) y 503 AP-CU14-18 si no se pudo saber. Rutas nuevas `pedirPermisoDeDevolucion` y
+    `aprobarPermisoDeDevolucion` (CUMPLIMIENTO_CASOS_DECIDIR): el permiso de una sola vez, con dos personas, apagado;
+    `consultarPermisoDeDevolucion` muestra importe y destino antes de firmar.
+    Aditivo: `TitularDeRetiroPendiente.socioId` y AP-CU11-29 al firmar la liberacion de un retiro (falta declarar que no se
+    tiene relacion con el negocio; solo con esa regla encendida en publicidad).
+
     4.6.0 (2026-12-30) · ADITIVO (CU-34). `listarTitularesConBilleteraActiva`: solo `SERVICIO_NOTIFICACIONES`, identificadores de
     las personas con billetera activa o limitada, por paginas, para avisar un precio nuevo. Sin saldos ni datos personales.
+
+    4.8.0 (2026-12-30) · ADITIVO (CU-245). `listarMisCobrosPorReclamar`: quien debe ve sus cobros avisados y su plazo.
 
     4.3.0 (2026-12-28) · ADITIVO, salvo un permiso (CU-14, CU-245). La operacion del libro dice si se puede pedir su reverso; las
     solicitudes de reverso dicen quien pidio y quien resolvio; restituciones: lista, ficha, pedido, autorizacion y rechazo.
     `solicitarReverso` exige REVERSO_SOLICITAR: quien solo autoriza ya no pide.
-
-    4.9.0 (2026-12-30) · CU-14 y condicion 84. `autorizarReverso` que sacaria plata de un negocio frenado responde 422
-    AP-CU14-15 (espera) y 503 AP-CU14-18 si no se pudo saber. Rutas nuevas `pedirPermisoDeDevolucion` y
-    `aprobarPermisoDeDevolucion` (CUMPLIMIENTO_CASOS_DECIDIR): el permiso de una sola vez, con dos personas, apagado.
-    Aditivo: `TitularDeRetiroPendiente.socioId` y AP-CU11-29 al firmar la liberacion de un retiro (falta declarar que no se
-    tiene relacion con el negocio; solo con esa regla encendida en publicidad).
 
     4.2.0 (2026-12-28) · CU-14, decision 9 del dueno: `autorizarReverso` de una cuota por QR puede rechazar con AP-CU14-14
     (CUOTA_SIN_DEVOLUCION_POSIBLE). Sigue apagado (`REVERSO_DE_CUOTA_CON_QR_HABILITADO=false`).
@@ -2847,6 +2850,23 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/restituciones/por-reclamar:
+    get:
+      operationId: listarMisCobrosPorReclamar         # CU-245
+      summary: Mis cobros por un pago anulado, con su plazo para reclamar
+      description: >-
+        Solo los de quien pregunta, con el aviso ya guardado y algo por cobrar. Del mas nuevo al mas viejo, hasta 50. Exige BILLETERA_VER.
+      responses:
+        '200':
+          description: Hecho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeCobrosPorReclamar' }
+        '403':
+          description: Sin el permiso de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/restituciones/{reversoId}/reclamos:
     get:
       operationId: listarReclamosDeRestitucion        # CU-245
@@ -4891,6 +4911,26 @@ components:
         solicitudId: { type: string, format: uuid }
         socioId: { type: string, format: uuid }
         estado: { type: string, enum: [PEDIDO, APROBADO, USADO] }
+    CobroPorReclamar:
+      type: object
+      additionalProperties: false
+      required: [reversoId, porCobrar, fechaLimite, delNegocio]
+      properties:
+        reversoId: { type: string, format: uuid }
+        porCobrar: { $ref: '#/components/schemas/Dinero' }
+        fechaLimite: { type: string, format: date-time }
+        delNegocio: { type: boolean, description: 'El cobro es del negocio que la persona representa, no suyo.' }
+        estado: { type: string, enum: [ABIERTO, ACEPTADO, RECHAZADO] }
+        motivo: { type: string, maxLength: 300 }
+    ListaDeCobrosPorReclamar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/CobroPorReclamar' }
     EntradaDebitoInversion:
       type: object
       additionalProperties: false

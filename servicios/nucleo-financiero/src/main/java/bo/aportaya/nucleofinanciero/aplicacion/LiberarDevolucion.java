@@ -158,14 +158,16 @@ public class LiberarDevolucion {
 
     /**
      * Antes de gastar el permiso: que quienes lo firmaron sigan sin parte en el negocio. Se pregunta fuera de la transaccion
-     * que mueve la plata. Sin permiso aprobado no hay nada que comprobar: el consumo lo rechaza solo.
+     * que mueve la plata. Sin permiso aprobado no hay nada que comprobar: el consumo lo rechaza solo. Si el negocio ya no
+     * esta frenado, el reverso no usa el permiso y no se pregunta por nadie.
      */
     public void exigirFirmasAjenas(UUID solicitudId, ContextoSesion ctx) {
         if (!habilitado) {
             return;
         }
         var aprobado = enTransaccion(ctx, dsl -> permisos.deLaSolicitud(dsl, solicitudId)
-                .filter(p -> p.aprobadaPor() != null && !p.usada()));
+                .filter(p -> p.aprobadaPor() != null && !p.usada())
+                .filter(p -> permisos.estaFrenado(dsl, p.socioId())));
         aprobado.ifPresent(p -> {
             var parte = new QuienTieneParte(vinculos, PREGUNTAR);
             exigirAjena(p.socioId(), p.pedidaPor(), parte);

@@ -1,0 +1,30 @@
+./gradlew ... integrationTest (base en la Mac, sin Kafka). Extraído de build/test-results:
+
+<testsuite name="bo.aportaya.notificaciones.AvisoDeAnulacionRepositorioTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:34:32.937Z">
+  <testcase name="anulado sin aviso de apertura a esa persona: no se le nombra un caso que no conoce" time="1.02"/>
+  <testcase name="DESCARGO" time="0.219"/>
+  <testcase name="APELACION" time="0.223"/>
+  <testcase name="limite: a quien representa un negocio se le dice que el cobro es del negocio, no suyo" time="0.488"/>
+  <testcase name="invalido: un origen desconocido se rechaza y queda en la cola de fallos" time="0.216"/>
+  <testcase name="limite: el aviso previo de un cobro sale una vez, con el plazo del descargo y su constancia" time="0.403"/>
+  <testcase name="anulado con la apertura guardada en una bandeja que no puede abrir y sin salir por fuera: no hubo aviso" time="0.303"/>
+  <testcase name="anulado: a quien se le aviso la apertura se le dice una sola vez, aunque el evento se repita" time="0.359"/>
+<testsuite name="bo.aportaya.notificaciones.AvisosDeRestriccionYRecargoRepositorioTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:34:36.545Z">
+  <testcase name="restringida: se entera una vez, sabe que puede pagar igual, y otra cuando se la levantan" time="0.338"/>
+  <testcase name="el importe del recargo no esta en la plantilla del telefono, si en la app y en el correo" time="0.19"/>
+  <testcase name="si el levantamiento llego antes, no se le dice que esta restringida" time="0.255"/>
+  <testcase name="limite: el recargo que vuelve avisa una vez, y un «lo quitamos» que llega después ya no sale" time="0.332"/>
+  <testcase name="un recargo avisa una vez, con su importe en la app; sin persona no avisa a nadie" time="0.239"/>
+  <testcase name="si el recargo ya se quito, el aviso de que se sumo no sale" time="0.178"/>
+
+<testsuite name="bo.aportaya.nucleofinanciero.CU245AvisoYReclamoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:34:59.012Z">
+  <testcase name="Dado un reclamo presentado dentro del plazo · Cuando se quiere cobrar antes y después de rechazarlo · Entonces primero no se cobra y después sí" time="1.161"/>
+  <testcase name="Dado el aviso previo encendido · Cuando se quiere cobrar sin aviso guardado o con el plazo corriendo · Entonces no se cobra; vencido sin reclamo, sí" time="0.435"/>
+  <testcase name="rechaza mostrar cobros ajenos, sin sesión o sin permiso" time="0.416"/>
+  <testcase name="rechaza por R-BIL-64 en la base: un aviso no se borra, no queda sin plazo y lo guardado no se edita" time="0.343"/>
+  <testcase name="rechaza una constancia de reclamo sin fecha límite o sin cabecera" time="0.287"/>
+  <testcase name="Dado un aviso de otra persona, del futuro, repetido o un reclamo fuera de plazo · Cuando llegan · Entonces no cambian nada" time="0.324"/>
+  <testcase name="Dado el rol real del servicio · Cuando quien debe reclama y alguien sin parte lo ve y lo acepta · Entonces queda aceptado y no se cobra" time="0.394"/>
+
+BUILD SUCCESSFUL in 1m 12s
+169 actionable tasks: 22 executed, 2 from cache, 145 up-to-date

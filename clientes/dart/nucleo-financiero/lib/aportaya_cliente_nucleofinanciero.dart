@@ -24,6 +24,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_de_clave.dart
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_diario_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/clase_de_operacion.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_por_reclamar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/comparacion_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
@@ -98,6 +99,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/item_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_de_asiento_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_del_contra_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_del_mayor.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_de_cobros_por_reclamar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_de_reclamos_de_restitucion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_movimientos_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/masa_del_grupo.dart';

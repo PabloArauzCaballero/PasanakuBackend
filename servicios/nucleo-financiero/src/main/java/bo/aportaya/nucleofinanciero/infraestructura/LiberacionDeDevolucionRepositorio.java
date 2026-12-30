@@ -96,6 +96,19 @@ public class LiberacionDeDevolucionRepositorio {
                 .map(f -> f.get("socio_comercial_id", UUID.class)));
     }
 
+    public boolean estaFrenado(DSLContext dsl, UUID socioId) {
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchOne(
+                                """
+                                SELECT 1 FROM nucleo_financiero.cuenta_billetera
+                                 WHERE socio_comercial_id = ? AND tipo = 'SOCIO_COMERCIAL' AND frenada_en IS NOT NULL
+                                 LIMIT 1
+                                """,
+                                socioId)
+                        != null);
+    }
+
     /** El negocio frenado dueño de esa billetera; vacio si es de una persona, de un grupo o de un negocio libre. */
     public Optional<UUID> negocioFrenado(DSLContext dsl, UUID cuentaId) {
         return Datos.comoSistema(dsl, () -> Optional.ofNullable(dsl.fetchOne(

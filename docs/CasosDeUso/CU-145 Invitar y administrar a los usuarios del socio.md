@@ -249,6 +249,11 @@ Entonces quien es parte no puede declarar, sin marcar no queda nada y apagada no
 Dado una declaración guardada
 Cuando por fuera de la aplicación se la edita, se la borra o se la guarda por más de un año
 Entonces la base lo rechaza
+
+Dado la regla apagada
+Cuando alguien intenta declarar
+Entonces se rechaza y no se guarda nada
+
 ```
 
 ## Ver también

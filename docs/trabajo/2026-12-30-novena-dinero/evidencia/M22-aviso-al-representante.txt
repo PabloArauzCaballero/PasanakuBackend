@@ -1,0 +1,13 @@
+./gradlew ... integrationTest (base en la Mac, sin Kafka). Extraído de build/test-results:
+
+<testsuite name="bo.aportaya.nucleofinanciero.CU245CobroAUnNegocioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:35:14.819Z">
+  <testcase name="Dado un aviso guardado por otro negocio · Cuando se quiere cobrar al que debe · Entonces no se cobra hasta avisar también por él" time="0.469"/>
+  <testcase name="Dada una billetera de un negocio · Cuando se quiere cobrarle · Entonces se avisa a quien lo representa y no se cobra hasta que venza su plazo" time="0.412"/>
+  <testcase name="Dado un caso de un negocio ya cerrado · Cuando llega quién lo representa · Entonces no se pide ningún aviso" time="0.348"/>
+  <testcase name="rechaza que quien dejó de representar al negocio vea o reclame su cobro" time="0.399"/>
+
+<testsuite name="bo.aportaya.publicidad.socios.CobroAUnNegocioRepositorioTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:34:48.823Z">
+  <testcase name="Dado un cobro a un negocio · Cuando llega el pedido, aun repetido · Entonces sale una sola vez hacia quienes manejan su caja" time="1.254"/>
+
+BUILD SUCCESSFUL in 1m 12s
+169 actionable tasks: 22 executed, 2 from cache, 145 up-to-date

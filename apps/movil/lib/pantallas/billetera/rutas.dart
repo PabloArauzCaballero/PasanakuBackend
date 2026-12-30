@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../navegacion/acceso_a_rutas.dart';
+import '../../pantallas/billetera/pantalla_de_cobros_por_reclamar.dart';
 import '../../pantallas/billetera/pantalla_de_saldo.dart';
 import '../../pantallas/billetera/pantalla_extracto.dart';
 import '../../pantallas/billetera/pantalla_pagar_qr.dart';
@@ -27,6 +28,11 @@ final List<RouteBase> rutasBilletera = [
     name: 'billetera.inicio',
     builder: (context, state) =>
         PantallaDeSaldo(cuentaId: state.uri.queryParameters['cuenta']),
+  ),
+  GoRoute(
+    path: '/billetera/cobros-por-reclamar',
+    name: 'billetera.cobros-por-reclamar',
+    builder: (context, state) => const PantallaDeCobrosPorReclamar(),
   ),
   GoRoute(
     path: '/billetera/recargar',

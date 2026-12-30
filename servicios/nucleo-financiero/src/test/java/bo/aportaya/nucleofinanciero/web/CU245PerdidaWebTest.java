@@ -77,7 +77,7 @@ class CU245PerdidaWebTest {
         mvc.perform(con(post("/contabilidad/restituciones/actos/{actoId}/autorizacion", ID), "{}")
                         .with(Sesiones.como("BACKOFFICE", "RESTITUCION_AUTORIZAR")))
                 .andExpect(status().isForbidden());
-        verify(cerrar, never()).autorizar(any(), any(), any());
+        verify(cerrar, never()).autorizar(any(), any(), any(), any());
     }
 
     @Test
@@ -90,6 +90,6 @@ class CU245PerdidaWebTest {
         mvc.perform(con(post("/contabilidad/restituciones/actos/{actoId}/autorizacion", ID), "{}")
                         .with(Sesiones.como("BACKOFFICE", "RESTITUCION_ASUMIR")))
                 .andExpect(status().isForbidden());
-        verify(cerrar, never()).autorizar(any(), any(), any());
+        verify(cerrar, never()).autorizar(any(), any(), any(), any());
     }
 }

@@ -227,6 +227,8 @@ DE_DESARROLLO = {
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "false",
     "RESTITUCION_DEVOLVER_HABILITADO": "false",
     "RESTITUCION_AVISO_PREVIO_HABILITADO": "false",
+    # El plazo del descargo de la mora y el del reclamo de un cobro (CU-245): uno solo.
+    "DIAS_HABILES_DE_DESCARGO": "5",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
@@ -767,6 +769,8 @@ DE_ENTORNO = {
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:-false}",
     "RESTITUCION_DEVOLVER_HABILITADO": "${RESTITUCION_DEVOLVER_HABILITADO:-false}",
     "RESTITUCION_AVISO_PREVIO_HABILITADO": "${RESTITUCION_AVISO_PREVIO_HABILITADO:-false}",
+    # El plazo del descargo de la mora y el del reclamo de un cobro (CU-245): uno solo.
+    "DIAS_HABILES_DE_DESCARGO": "${DIAS_HABILES_DE_DESCARGO:-5}",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",

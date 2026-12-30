@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -122,6 +123,26 @@ public class InteresEnLaBilletera {
     /** Antes de contestar por el banco de prueba el retiro de un negocio: que quien contesta no sea de ese negocio. */
     public void exigirNegocioAjenoAlSimular(UUID negocio, UUID operador) {
         exigirNegocioAjeno(negocio, operador, SinInteres.AL_SIMULAR_UN_RETIRO);
+    }
+
+    /**
+     * De esos negocios, los que la persona representa HOY. Si no se puede saber se rechaza: mostrar u ocultar a ciegas seria
+     * peor que reintentar.
+     */
+    public Set<UUID> representadosHoy(Set<UUID> negocios, UUID persona) {
+        return negocios.stream()
+                .filter(negocio -> {
+                    try {
+                        exigirNegocioAjeno(negocio, persona, SinInteres.EN_EL_REVERSO);
+                        return false;
+                    } catch (ErrorDeNegocio motivo) {
+                        if (SinInteres.EN_EL_REVERSO.esPorTenerParte(motivo)) {
+                            return true;
+                        }
+                        throw motivo;
+                    }
+                })
+                .collect(Collectors.toSet());
     }
 
     private Ajenos comprobar(Ajenos de, Set<UUID> personas, SinInteres regla) {

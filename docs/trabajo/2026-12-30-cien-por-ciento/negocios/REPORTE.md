@@ -70,6 +70,7 @@ Orden: `sql/aplicar.sql` (tablas `liberacion_de_devolucion` y `declaracion_sin_v
 - El recorrido encontró que la regla de la declaración alcanzaba también a quien resuelve una coincidencia; se corrigió para que solo la pida quien firma plata, con su prueba.
 
 ## Riesgos residuales
+- **Antes de encender:** que los dos firmantes sigan sin parte se comprueba antes de abrir la transacción que gasta el permiso (se pregunta a `publicidad`, y no se llama a otro servicio con la transacción abierta). Queda una ventana de esa duración en la que alguien podría pasar a tener parte.
 - **Antes de encender:** el permiso de una sola devolución no vence ni se revoca; una vez aprobado queda disponible hasta usarse. Al gastarlo se vuelve a comprobar que quienes firmaron sigan sin parte.
 - Con la configuración de hoy, una venta a un negocio casi no tiene reverso a mano (compra entregada y pago con QR están cerrados): el permiso sirve cuando alguno de esos caminos se habilite o llegue el reverso por reclamo.
 - Al encender la declaración, quien firma sin documento comparable no puede firmar hasta declarar.

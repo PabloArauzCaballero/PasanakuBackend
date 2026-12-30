@@ -366,6 +366,19 @@ Entonces la cuota se puede devolver otra vez, una sola
 Dada una cuota pagada por la billetera
 Cuando se reversa su aporte
 Entonces el aviso a aportes dice qué pago se devolvió
+
+Dado un permiso aprobado
+Cuando una de las dos personas que firmaron pasa a tener parte en el negocio
+Entonces no se lo puede gastar y queda sin usar
+
+Dado un permiso aprobado y un firmante que pasó a tener parte
+Cuando se autoriza el reverso
+Entonces responde AP-CU14-17, no se mueve plata y el permiso queda sin usar
+
+Dado un reverso de un negocio frenado
+Cuando se mira antes de firmar
+Entonces se ve el importe, la moneda y a qué billetera vuelve, y la solicitud con permiso no cambia de transacción
+
 ```
 
 ## Ver también
