@@ -1,9 +1,9 @@
-> **AVANCE: 12 / 14 — 85,7 %.**
+> **AVANCE: 14 / 14 — 100 %.** La CI tiene una falla en `entregas`, fuera de este lote.
 
 # Reporte — novena tanda, identidad y datos
 
 - Fecha: 2026-12-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-novena-identidad-y-datos-20261230`
-- Peldaño: backend `TESTED` (pruebas dirigidas); portal y app `WRITTEN` hasta que corra la CI.
+- Peldaño: `TESTED` en kyc, identidad, portal y app (pruebas dirigidas y CI sobre `10df72525`). Sin recorrido en un entorno vivo.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -13,34 +13,21 @@
 | H3 | Borrado de identidad y kyc apagado: dos personas, reanudable, solo UPDATE, constancia sin datos | `BorradoDeDatosRepositorioTest` | PASS |
 | H4.S1.M1 | Pedir el nivel completo; solo lo decide otra persona con permiso del documento; nace apagado | `CUNivelCompletoTest` (8), `UsuariosNivelCompletoWebTest` (4), módulo kyc | PASS (ver evidencia) |
 | H4.S1.M2 | La aprobación sube `nivel_kyc` de una cuenta activa y nunca lo baja | `CUActivacionPorKycTest` (8) | PASS |
-| H4.S1.M5 | Contrato kyc, catálogo, Postman, simulado, compose y `TEST.md` | `scripts/verificar_*.py` | ver `evidencia/verificadores.txt` |
-
-## A medias
-### H4.S1.M3 — Portal
-- Qué anda: cola, ficha y archivo exportado dicen «Qué pide»; `yarn lint` pasó.
-- Qué no anda: sin prueba en verde. La corrida local falló al compilar por clientes Angular generados en paralelo, que se pisan entre servicios (`--no-parallel`).
-- Qué falta exactamente: que la CI corra las pruebas y el typecheck del portal.
-- Dónde quedó: `apps/backoffice/src/app/rutas/cumplimiento/`.
-
-### H4.S1.M4 — App
-- Qué anda: entrada en la tarjeta de identidad y pantalla con cargando, datos, vacío y error, escritas con su prueba.
-- Qué no anda: la prueba no llegó a ejecutarse (clientes Dart locales sin generar).
-- Qué falta exactamente: CI en verde (analyze, pruebas y goldens) y mirar las capturas.
-- Dónde quedó: `apps/movil/lib/pantallas/identidad/`. Sin prueba visual.
-
-## Pendiente
-ninguna microtarea sin empezar. El borrado no tiene quién lo dispare: ver «No cubierto».
-
-## Evidencia
+| H4.S1.M3 | La cola, la ficha y el archivo del portal dicen «Qué pide» | CI: f1, f2, f3, f4 | PASS |
+| H4.S1.M4 | Entrada en la app y pantalla con cargando, datos, vacío y error | CI: análisis, pruebas, accesibilidad y goldens | PASS |
+| H4.S1.M5 | Contrato kyc, catálogo, Postman, simulado, compose y `TEST.md` | `scripts/verificar_*.py` | ver `evidencia/verificadores.txt`: corrida local; `verificar_seguridad.py` salió en rojo por SQL concatenado en una prueba nueva, se
+corrigió y la CI lo da en verde.
+`evidencia/ci-10df72525.txt`: todos los trabajos en verde salvo `Corredores (parte 4 de 4)` (y su resumen «Los cinco corredores»):
 ```text
-kyc: integrationTest 102/0 · webTest 124/0 · test 28/0 · contractTest 15/0 (BUILD SUCCESSFUL)
-CUNivelCompletoTest tests="8" skipped="0" failures="0"
-CUActivacionPorKycTest tests="8" skipped="0" failures="0"
+CU133ReintentoDeLaEntregaTest > limite: al sexto intento queda a la vista ... FAILED
+    expected: 0.0 but was: NaN   (servicios/entregas, línea 89)
+459 tests completed, 1 failed
 ```
-`evidencia/verificadores.txt`: esa corrida marcó `verificar_seguridad.py` en rojo por SQL concatenado en una prueba nueva; se corrigió y
-al repetirlo no dio fallas. La prueba corregida se vuelve a correr en la CI.
+Este lote no toca `entregas`, y ese mismo trabajo había pasado en la corrida anterior (`c311c9e41`): parece intermitente. No se
+reintentó ni se tocó; es de quien lleve `entregas`.
 
 ## No cubierto
+- Las pantallas nuevas (app y portal) no tienen capturas inspeccionadas: sin prueba visual.
 - Kafka y Docker: el recorrido kyc → identidad corre solo en la CI.
 - `verificar_rol_real.py` no se repitió después del nivel completo (no hay tablas ni permisos de base nuevos).
 - El diagnóstico de cuentas con dos cargos no se corrió en ningún servidor.
