@@ -693,10 +693,26 @@ UPDATE permiso p SET descripcion = v.descripcion
  WHERE p.codigo = v.codigo
    AND p.descripcion IS DISTINCT FROM v.descripcion;
 
--- Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: estos DELETE lo retiran y son re-ejecutables.
-DELETE FROM rol_permiso
- WHERE permiso_id = (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')
-   AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));
+-- Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: esto lo retira solo si hay alguien activo de Tesoreria que pueda confirmar; si no, avisa y no toca nada. Re-ejecutable.
+DO $retiro$
+DECLARE
+  v_permiso UUID := (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR');
+  v_viejos  UUID[] := ARRAY(SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM rol_permiso WHERE permiso_id = v_permiso AND rol_id = ANY (v_viejos)) THEN
+    RETURN;
+  END IF;
+  IF NOT EXISTS (
+       SELECT 1 FROM asignacion_rol a
+         JOIN usuario u ON u.id = a.usuario_id AND u.estado = 'ACTIVO'
+         JOIN rol r ON r.id = a.rol_id AND r.codigo IN ('TESORERIA', 'FINANCE_MANAGER')
+         JOIN rol_permiso rp ON rp.rol_id = r.id AND rp.permiso_id = v_permiso
+        WHERE a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())) THEN
+    RAISE WARNING 'No se retiro «confirmar reclamo» a soporte ni a riesgos: nadie activo de Tesoreria puede confirmarlo. Asigne el cargo y vuelva a sembrar.';
+    RETURN;
+  END IF;
+  DELETE FROM rol_permiso WHERE permiso_id = v_permiso AND rol_id = ANY (v_viejos);
+END $retiro$;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
 DELETE FROM rol_permiso

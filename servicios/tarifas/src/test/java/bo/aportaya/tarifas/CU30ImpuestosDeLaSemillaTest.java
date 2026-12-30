@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Con la semilla cargada rigen los importes de siempre; el metodo por tipo entra solo con la correccion versionada. */
+/** Con la semilla cargada el IVA va por dentro (provisorio); volver a «por fuera» es una correccion versionada. */
 class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
 
     private final LocalDate hoy = LocalDate.now(Reloj.ZONA);
@@ -42,23 +42,24 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("cuadre: con la semilla, 10,50 incluido lleva 1,21 de IVA y 0,31 de IT, y un neto de 10,00 suma 11,60")
+    @DisplayName("cuadre: con la semilla el IVA va por dentro: 10,50 lleva IVA 1,37 e IT 0,27 y la persona paga 10,50")
     void comoHoy() {
-        espera(hoy, "10.50", true, "1.21", "0.31", "10.50");
-        espera(hoy, "10.00", false, "1.30", "0.30", "11.60");
+        espera(hoy, "10.50", true, "1.37", "0.27", "10.50");
+        espera(hoy, "10.00", false, "1.54", "0.30", "11.84");
     }
 
     @Test
-    @DisplayName("cuadre: la correccion enciende el metodo desde manana y hoy no cambia; repetirla no hace nada")
+    @DisplayName(
+            "cuadre: con el mismo guion se pasa a «por fuera» desde manana y hoy no cambia; repetirlo no hace nada")
     void desdeManana() {
         corregir("0.13", "si", manana);
         corregir("0.13", "si", manana);
 
         assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
                 .isEqualTo(2);
-        espera(hoy, "10.50", true, "1.21", "0.31", "10.50");
-        espera(manana, "10.50", true, "1.37", "0.27", "10.50");
-        espera(manana, "10.00", false, "1.54", "0.30", "11.84");
+        espera(hoy, "10.50", true, "1.37", "0.27", "10.50");
+        espera(manana, "10.50", true, "1.18", "0.27", "10.50");
+        espera(manana, "10.00", false, "1.30", "0.30", "11.60");
     }
 
     @Test
@@ -79,7 +80,7 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
                         "cambio.alicuota",
                         alicuota,
                         "cambio.tipo_calculo",
-                        "INCLUIDO_EN_PRECIO",
+                        "SOBRE_PRECIO",
                         "cambio.por_tipo",
                         porTipo,
                         "cambio.base_legal",
