@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../dominio/errores.dart' show ErrorDeApi;
 import '../dominio/rechazos_definitivos.dart';
+import 'sesion.dart';
+
+typedef Intentos = Map<String, ({String huella, String clave})>;
 
 /// Una clave de idempotencia por **intento de negocio** (F1.L6.M12).
 ///
@@ -17,12 +20,28 @@ import '../dominio/rechazos_definitivos.dart';
 /// - Ante la **duda** (todo lo demás: timeout, 5xx, 409, un código desconocido) la clave se conserva: si el
 ///   servidor alcanzó a procesar, el reintento con la misma clave no duplica.
 /// - Ante el éxito se cierra: la próxima vez es otra operación.
-class Idempotencia
-    extends Notifier<Map<String, ({String huella, String clave})>> {
+/// - Las claves son de una persona: si en el mismo teléfono entra otra, no las hereda, y
+///   quien las pidió las retoma al volver. Sin sesión no se cambia de dueño.
+class Idempotencia extends Notifier<Intentos> {
+  String? _dueno;
+  final _deOtros = <String, Intentos>{};
+
   @override
-  Map<String, ({String huella, String clave})> build() => {};
+  Intentos build() => {};
+
+  void _deQuienEsta() {
+    final actual = ref.read(sesionProvider).usuarioIdActual;
+    if (actual == null || actual == _dueno) return;
+    final anterior = _dueno;
+    _dueno = actual;
+    // Lo pedido antes de que hubiera dueño (el alta) queda para quien entra.
+    if (anterior == null) return;
+    _deOtros[anterior] = state;
+    state = _deOtros.remove(actual) ?? {};
+  }
 
   String claveDe(String formularioId, {String contenido = ''}) {
+    _deQuienEsta();
     final existente = state[formularioId];
     if (existente != null && existente.huella == contenido) {
       return existente.clave;
@@ -35,13 +54,22 @@ class Idempotencia
   /// Vuelve a usar una clave que sobrevivió a un cierre de la app: el servidor
   /// reconoce la misma operación y no la repite.
   void restaurar(String formularioId, String clave, {String contenido = ''}) {
+    _deQuienEsta();
     state = {...state, formularioId: (huella: contenido, clave: clave)};
   }
 
   /// Solo cuando el efecto se confirmó, o cuando el servidor lo rechazó sin efecto.
   /// Con [clave], solo si sigue siendo esa: una respuesta que llega tarde no cierra un intento posterior.
   void cerrar(String formularioId, {String? clave}) {
-    if (clave != null && state[formularioId]?.clave != clave) return;
+    _deQuienEsta();
+    if (clave != null && state[formularioId]?.clave != clave) {
+      for (final intentos in _deOtros.values) {
+        if (intentos[formularioId]?.clave == clave) {
+          intentos.remove(formularioId);
+        }
+      }
+      return;
+    }
     state = {...state}..remove(formularioId);
   }
 
@@ -97,11 +125,9 @@ bool _rechazadoCon(Object error, Set<String> codigos) {
   return (estado: estado, codigo: codigo);
 }
 
-final idempotenciaProvider =
-    NotifierProvider<
-      Idempotencia,
-      Map<String, ({String huella, String clave})>
-    >(Idempotencia.new);
+final idempotenciaProvider = NotifierProvider<Idempotencia, Intentos>(
+  Idempotencia.new,
+);
 
 String _uuidV4() {
   final r = Random.secure();

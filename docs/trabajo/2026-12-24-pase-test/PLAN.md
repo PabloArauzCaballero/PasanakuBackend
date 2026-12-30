@@ -62,8 +62,8 @@
 | H4.S1.M1 | Fusionar `origin/test` en la rama | `git merge-base --is-ancestor origin/test HEAD` | exit 0 | HECHO |
 | H4.S1.M2 | Demostrar que no se pierde nada de `test` | cada archivo tocado por `test` explicado | `evidencia/h4-nada-se-pierde.txt` | HECHO |
 | H4.S1.M3 | #961 y #940: absorbidos o no | veredicto con prueba | `evidencia/h4-prs.txt` | HECHO |
-| H4.S1.M4 | Compilar y probar | BUILD SUCCESSFUL o fallos listados | `./gradlew check` | TODO |
-| H4.S1.M5 | Controles locales | `testBarrido` y `verificar_criterios` corridos | salida | TODO |
+| H4.S1.M4 | Compilar y probar | BUILD SUCCESSFUL o fallos listados | `./gradlew check` | HECHO — secuencia del CI con rc=0 → `evidencia/h4-ci-local.txt`; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
+| H4.S1.M5 | Controles locales | `testBarrido` y `verificar_criterios` corridos | salida | HECHO — `testBarrido` rc=0 y `verificar_criterios` sin divergencias → `evidencia/h4-ci-local.txt`; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
 
 ## H5 — Imágenes y stack de la rama
 **CA:** 17 servicios, esquema, kong, backoffice, web y movil-web construyen y quedan sanos; se ingresa y consulta por el gateway.
@@ -74,9 +74,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Construir las 22 imágenes, de a una | todas exit 0 | tabla de tiempos | TODO |
-| H5.S1.M2 | Levantar y medir salud | todos healthy | `docker ps` | TODO |
-| H5.S1.M3 | Ingreso sintético y consulta por el gateway | 200 con token; 401 sin él | salida enmascarada | TODO |
+| H5.S1.M1 | Construir las 22 imágenes, de a una | todas exit 0 | tabla de tiempos | HECHO — 22 imágenes → `evidencia/h5-stack.txt`, commit `99d4c2f0a3`; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
+| H5.S1.M2 | Levantar y medir salud | todos healthy | `docker ps` | HECHO — stack sano → `evidencia/h5-stack.txt`; repetido hoy sobre `dev` con 18 de 18 sanos; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
+| H5.S1.M3 | Ingreso sintético y consulta por el gateway | 200 con token; 401 sin él | salida enmascarada | HECHO — ingreso con token y 401 sin él → `evidencia/h5-stack.txt`; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
 
 ## H6 — Entrega
 **CA:** PR en borrador contra `test` con plan, reporte y guía. **DoD:** URL del PR.
@@ -86,9 +86,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | `GUIA-PASE.md` | respaldo, orden, comprobaciones, vuelta atrás | archivo | TODO |
-| H6.S1.M2 | `REPORTE.md` | tres secciones + avance | `report_gate.py` | TODO |
-| H6.S1.M3 | PR borrador y aviso | URL | `gh api` | TODO |
+| H6.S1.M1 | `GUIA-PASE.md` | respaldo, orden, comprobaciones, vuelta atrás | archivo | HECHO — `GUIA-PASE.md`; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
+| H6.S1.M2 | `REPORTE.md` | tres secciones + avance | `report_gate.py` | HECHO — `REPORTE.md`; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
+| H6.S1.M3 | PR borrador y aviso | URL | `gh api` | HECHO — PR #1003 en borrador (abierto al 2026-12-30). Los pases posteriores a TEST (#1233 a #1245) lo dejaron atrás: cerrarlo lo decide el dueño; comprobado el 2026-12-30 en `claude/n4-pase-test-20261224` (la copia de `dev` había quedado sin actualizar; reporte traído a esta carpeta) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

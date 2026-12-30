@@ -1,6 +1,6 @@
-> **AVANCE: 52 / 62 — 83,9 %.**
+> **AVANCE: 53 / 62 — 85,5 %.**
 
-Corregido en la unión (2026-12-30): dos filas que figuraban `HECHO` pasan a `A MEDIAS`.
+Corregido en la unión (2026-12-30): una fila que figuraba `HECHO` pasa a `A MEDIAS` (`tanda-seis` H1.S2.M4).
 
 # Reporte — lote plata-hecha
 
@@ -29,7 +29,7 @@ Corregido en la unión (2026-12-30): dos filas que figuraban `HECHO` pasan a `A 
 | `2026-12-26-e1-transferencia-igual-avisa` | H1.S1.M5 | 1 | `../../2026-12-26-e1-transferencia-igual-avisa/PLAN.md` y su `evidencia/` |
 | `2026-12-26-e13-ultima-union-para-test` | H1.S1.M6 | 1 | `../../2026-12-26-e13-ultima-union-para-test/PLAN.md` y su `evidencia/` |
 | `2026-12-27-cierre-dinero` | H1.S1.M13 | 1 | `../../2026-12-27-cierre-dinero/PLAN.md` y su `evidencia/` |
-| `2026-12-27-arreglos-dinero-2` | H1.S1.M6, H1.S1.M8 | 2 | `../../2026-12-27-arreglos-dinero-2/PLAN.md` y su `evidencia/` |
+| `2026-12-27-arreglos-dinero-2` | H1.S1.M6, H1.S1.M7, H1.S1.M8 | 3 | `../../2026-12-27-arreglos-dinero-2/PLAN.md` y su `evidencia/` |
 | `2026-12-27-tanda-seis` | H1.S2.M2, H1.S2.M3 | 2 | `../../2026-12-27-tanda-seis/PLAN.md` y su `evidencia/` |
 | `2026-12-28-reversos-octava` | H2.S1.M4, H3.S1.M3, H4.S1.M1, H4.S1.M2, H4.S1.M4 | 5 | `../../2026-12-28-reversos-octava/PLAN.md` y su `evidencia/` |
 | `2026-12-28-cribado-apagado` | H1.S2.M2 | 1 | `../../2026-12-28-cribado-apagado/PLAN.md` y su `evidencia/` |
@@ -44,12 +44,6 @@ No se encontró ningún error de plata en las pruebas: no hubo nada que anotar p
 - Qué no anda: el visto de revisión sobre el SHA no quedó registrado.
 - Qué falta exactamente: que quien revisó lo deje anotado, o una revisión nueva sobre ese SHA.
 - Dónde quedó: `../../2026-12-27-tanda-seis/PLAN.md`.
-
-### `arreglos-dinero-2` H1.S1.M7 — `flutter test` completo
-- Qué anda: 2933 pruebas en verde y 4 salteadas en la Mac; la captura de la cuota en duda.
-- Qué no anda: 538 comparaciones de imagen fallan en la Mac (los maestros son de Linux).
-- Qué falta exactamente: correr la suite completa en Linux sobre el commit de la unión.
-- Dónde quedó: `../../2026-12-27-arreglos-dinero-2/evidencia/cien-plata-hecha-20261230.txt`.
 
 ### Hitos sin fila propia que también quedan a medias
 - `e11-cerrar-una-restitucion` H1: faltan las mutaciones. La fila H1.S1.M4 se cumplió en la unión (tres bases, 0 diferencias).

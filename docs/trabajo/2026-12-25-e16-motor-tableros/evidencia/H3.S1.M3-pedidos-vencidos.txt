@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:cumplimiento:{test,integrationTest,webTest} --tests *PedidosVencidos* *CU45Cola* *CUIndicadoresDeCumplimiento*  → rc=0
+integrationTest/TEST-bo.aportaya.cumplimiento.CU45ColaTest.xml: tests=3 saltadas=0 fallas=0 errores=0 2026-12-30T17:14:01.070Z
+integrationTest/TEST-bo.aportaya.cumplimiento.CUIndicadoresDeCumplimientoTest.xml: tests=5 saltadas=0 fallas=0 errores=0 2026-12-30T17:14:25.662Z
+webTest/TEST-bo.aportaya.cumplimiento.web.PedidosVencidosControllerWebTest.xml: tests=8 saltadas=0 fallas=0 errores=0 2026-12-30T17:17:14.368Z

@@ -1,0 +1,16 @@
+Revisado el 2026-12-30. Artifacts `web-e2e-reporte` existentes: 4 (gh api actions/artifacts?name=web-e2e-reporte). Desde este entorno no se
+pueden descargar (el proxy niega el almacén de artifacts); los logs de los jobs sí se leen (gh api actions/jobs/<id>/logs).
+
+Page.captureScreenshot: Unable to capture screenshot
+  run 48196672466 (artifact 16236043049, 2026-12-09) invitacion.e2e.ts:35  «con secreto en el fragmento», 2 workers, 36 pruebas
+  run 48480161733 (artifact 16370379924, 2026-12-10) invitacion.e2e.ts:35  «con secreto en el fragmento», 2 workers, 36 pruebas
+  run 51708965914 (artifact 17820696075, 2026-12-25) aceptacion/a-invitacion (apoyo/capturas.ts), 2 workers, 44 pruebas
+  (más la ya conocida: run 47517719090, sin trace)
+El cuarto artifact (run 51731237933, 2026-12-25) es otra prueba: accesibilidad-teclado, no esta falla.
+
+En común: page.screenshot({ fullPage: true }) sobre la página de invitación, justo después de setViewportSize y cambio de tema,
+con las fuentes ya cargadas. La causa NO está demostrada.
+
+Reproducción local 2026-12-30: yarn playwright test invitacion.e2e --workers=2 --repeat-each=60 --retries=0 → 300 passed (1.9m).
+Detección puesta: apps/backoffice/e2e/apoyo/captura-diagnosticada.ts (deja CAPTURA-FALLIDA {...} en el log y relanza el error; sin
+reintento). Caso inválido ejercitado: ruta que es una carpeta → escribe la línea y falla.

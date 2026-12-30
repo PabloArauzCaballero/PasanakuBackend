@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import path from 'node:path'
+import { capturaDiagnosticada } from '../../../backoffice/e2e/apoyo/captura-diagnosticada'
 
 /**
  * H12.S1.M4/M5 · enlace de invitación en el sitio público: el secreto sale de la URL.
@@ -16,7 +17,7 @@ const VIEWPORTS = { movil: { width: 360, height: 740 }, tablet: { width: 768, he
 async function capturar(page: Page, nombre: string, vp: keyof typeof VIEWPORTS, tema: 'light' | 'dark'): Promise<void> {
   await page.setViewportSize(VIEWPORTS[vp])
   await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), tema)
-  await page.screenshot({ path: path.join(CAPTURAS, `web-${nombre}-${vp}-${tema}.png`), fullPage: true })
+  await capturaDiagnosticada(page, path.join(CAPTURAS, `web-${nombre}-${vp}-${tema}.png`))
   const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(desborde, `${nombre} ${vp} ${tema}: sin desplazamiento horizontal`).toBeLessThanOrEqual(0)
 }

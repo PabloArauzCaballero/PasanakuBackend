@@ -1,0 +1,23 @@
+aportaya-aportes	Up 57 minutes (healthy)	aportaya/aportes:local
+aportaya-auditoria	Up 57 minutes (healthy)	aportaya/auditoria:local
+aportaya-conversaciones	Up 57 minutes (healthy)	aportaya/conversaciones:local
+aportaya-cumplimiento	Up 57 minutes (healthy)	aportaya/cumplimiento:local
+aportaya-entregas	Up 56 minutes (healthy)	aportaya/entregas:local
+aportaya-erp	Up 56 minutes (healthy)	aportaya/erp:local
+aportaya-garantia	Up 56 minutes (healthy)	aportaya/garantia:local
+aportaya-gateway	Up 55 minutes (healthy)	aportaya/kong:local
+aportaya-grupos	Up 56 minutes (healthy)	aportaya/grupos:local
+aportaya-identidad	Up 57 minutes (healthy)	aportaya/identidad:local
+aportaya-inversiones	Up 56 minutes (healthy)	aportaya/inversiones:local
+aportaya-kafka	Up About an hour (healthy)	confluentinc/cp-kafka:8.2.5
+aportaya-kyc	Up 56 minutes (healthy)	aportaya/kyc:local
+aportaya-notificaciones	Up 56 minutes (healthy)	aportaya/notificaciones:local
+aportaya-nucleo-financiero	Up 56 minutes (healthy)	aportaya/nucleo-financiero:local
+aportaya-organizador	Up 56 minutes (healthy)	aportaya/organizador:local
+aportaya-pgbouncer	Up About an hour (healthy)	edoburu/pgbouncer:latest
+aportaya-postgres	Up About an hour (healthy)	postgres:16
+aportaya-publicidad	Up 56 minutes (healthy)	aportaya/publicidad:local
+aportaya-redis	Up About an hour (healthy)	redis:7.4.2-alpine
+aportaya-s3-doble	Up About an hour	adobe/s3mock:4.7.0
+aportaya-tarifas	Up 56 minutes (healthy)	aportaya/tarifas:local
+aportaya-transparencia	Up 55 minutes (healthy)	aportaya/transparencia:local
