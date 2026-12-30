@@ -172,7 +172,7 @@ public class AvisoAlDeudor {
                                 "usuarioId", usuario.toString(),
                                 "monto", falta.monto().toPlainString(),
                                 "moneda", falta.moneda().name(),
-                                "diasHabilesDeDescargo", Integer.toString(diasDeDescargo),
+                                "diasHabilesDeDescargo", String.valueOf(diasDeDescargo),
                                 "delNegocio", Boolean.toString(delNegocio)),
                         UUID.fromString(traza)));
         return true;
