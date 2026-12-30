@@ -454,7 +454,7 @@ backoffice, arriba de las fotos.
 **Todo lo decide una persona.** No hay proveedor biométrico, ni puntaje, ni regla que
 apruebe sola: el alta abre la verificación en `EN_REVISION` y lo único que la resuelve es
 `POST /identidad/verificaciones/{id}/decision`, que exige el permiso
-`VERIFICACION_RESOLVER` y guarda en `revisada_por` quién decidió. Rechazar sin motivo no
+`VERIFICACION_RESOLVER` junto con `DOCUMENTO_IDENTIDAD_VER` (decide solo quien puede ver el documento) y guarda en `revisada_por` quién decidió. Rechazar sin motivo no
 se admite. Eso es exactamente lo que hace útil al corpus: cada expediente queda con una
 etiqueta puesta por alguien con nombre.
 
@@ -650,6 +650,7 @@ openssl rand -hex 32     # 64 caracteres hex; el servicio exige al menos 32
 | `ENTREGAS_LLAVE_CIFRADO_CUENTAS` — desde F1.L2.M07 (2026-11-21) | `entregas` | **no arranca** (`CU18RegistrarCuentaDestino`: «llave-cifrado-cuentas falta o es igual a la pimienta»; si falta la variable, Spring no resuelve el placeholder) | contenedor de entregas en `restarting`; `/api/v1/entregas`, `/desembolsos` y `/cuentas-bancarias` dan 503. Tiene que ser **distinta** de `SEGURIDAD_PIMIENTA`. Las cuentas registradas antes quedaron cifradas con la pimienta (datos sintéticos, P-14): hoy no las descifra nadie |
 | `INVITACIONES_CLAVE` | `identidad` | arranca (UP) pero **toda invitacion falla en runtime** con 500: `SecretoDeInvitacion.firmar` lanza `IllegalStateException` si la clave tiene menos de 32 caracteres | readiness verde: el problema solo aparece al emitir/validar/consumir una invitacion |
 | `DOCUMENTO_HUELLA_CLAVE` (32 caracteres o más, la **misma** en los dos) | `identidad` y `kyc` | arrancan, pero no se puede contestar si alguien es dueño de un negocio (condición 190) y **nadie puede firmar por un negocio con dueños declarados**. Además, cada documento que se cargue mientras falte queda sin huella para siempre, porque el número no se guarda: conviene ponerla antes de desplegar. Si tiene menos de 32 caracteres, **no arrancan** | `kyc` contesta 503 `AP-CU143-17` y `publicidad`, 503 `AP-CU143-08` |
+| `CRIBADO_HUELLA_CLAVE` (32 caracteres o más) | `cumplimiento` | arranca; sin ella cambia cómo se revisan las coincidencias (los parámetros los define Cumplimiento) |
 
 **Cuenta de servicio de `grupos` (F1.L4.M19, dec11 lote8).** Desde M19 `grupos` busca a una persona por teléfono
 preguntándole a `identidad` con su propia cuenta de servicio (rol `SERVICIO_GRUPOS`); sin esa credencial **la búsqueda por
@@ -883,6 +884,18 @@ ensaya con `despliegue/host/pruebas/probar_vuelta_atras_con_apartados.sh`.
 
 No es producción ni se le parece: una réplica por servicio, sin respaldo
 automático de la base y con el segundo factor de desarrollo encendido.
+
+## Antes de desplegar CU-19 al saldo: reembolsos ejecutados sin devolver (obligatorio)
+
+Antes del despliegue, en la base del entorno (TEST o producción), con el rol dueño:
+
+```bash
+psql -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql
+```
+
+**Si devuelve alguna fila, no se despliega** hasta que dos personas la hayan resuelto una por una (qué se le debe a quién y por qué
+vía). No hay reemisión automática, y no se corrige a mano en la base. Se anota el resultado, sin importes ni identificadores en el
+repositorio.
 
 ## Antes de promover a `test`: variables obligatorias
 

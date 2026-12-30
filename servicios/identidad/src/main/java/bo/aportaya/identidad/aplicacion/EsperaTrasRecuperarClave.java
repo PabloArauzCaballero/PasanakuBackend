@@ -57,14 +57,14 @@ public class EsperaTrasRecuperarClave {
             Duration plazo,
             Instant ahora,
             ContextoSesion ctx) {
-        if (SIN_FRENO.contains(proposito)) {
-            return;
-        }
         // Como sistema: la decision no puede depender de lo que la persona alcanza a ver de sus propios codigos.
         datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
-                    exigirCumplida(dsl, accesos, ctx.usuarioId(), plazo, ahora);
+                    FirmaSegunLaCuenta.exigir(dsl, accesos, ctx.usuarioId());
+                    if (!SIN_FRENO.contains(proposito)) {
+                        exigirCumplida(dsl, accesos, ctx.usuarioId(), plazo, ahora);
+                    }
                     return null;
                 }));
     }

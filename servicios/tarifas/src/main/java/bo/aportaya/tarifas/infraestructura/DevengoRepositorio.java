@@ -170,6 +170,19 @@ public class DevengoRepositorio {
         return id;
     }
 
+    /** El IVA que quedo anotado al devengar; vacio si ese devengo no lo tiene. */
+    public Optional<BigDecimal> ivaAnotado(DSLContext dsl, UUID devengoId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT sum(c.monto_impuesto) FROM tarifas.calculo_impuesto c
+                          JOIN catalogo.impuesto i ON i.id = c.impuesto_id
+                         WHERE c.devengo_id = ? AND i.codigo = 'IVA'
+                        HAVING count(*) > 0
+                        """,
+                        devengoId)
+                .map(f -> f.get(0, BigDecimal.class));
+    }
+
     public void registrarImpuesto(
             DSLContext dsl,
             UUID devengoId,
@@ -201,7 +214,8 @@ public class DevengoRepositorio {
                 DSL.field("monto_total", BigDecimal.class),
                 DSL.field("moneda", String.class),
                 estadoCorriente(),
-                DSL.field("periodo_contable", String.class));
+                DSL.field("periodo_contable", String.class),
+                DSL.field("fecha_devengo", OffsetDateTime.class));
     }
 
     /**
@@ -228,7 +242,8 @@ public class DevengoRepositorio {
                 Dinero.de(f.get("monto_comision", BigDecimal.class), moneda),
                 Dinero.de(f.get("monto_total", BigDecimal.class), moneda),
                 f.get("estado", String.class),
-                f.get("periodo_contable", String.class));
+                f.get("periodo_contable", String.class),
+                f.get("fecha_devengo", OffsetDateTime.class));
     }
 
     public record Devengo(
@@ -238,5 +253,6 @@ public class DevengoRepositorio {
             Dinero montoComision,
             Dinero montoTotal,
             String estado,
-            String periodoContable) {}
+            String periodoContable,
+            OffsetDateTime devengadoEn) {}
 }

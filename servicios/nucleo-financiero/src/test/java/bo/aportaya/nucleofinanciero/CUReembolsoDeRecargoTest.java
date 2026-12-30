@@ -41,6 +41,7 @@ class CUReembolsoDeRecargoTest extends BaseDeRecargo {
                     Reloj.delSistema()),
             new AsientoRepositorio(),
             new CuentaContableRepositorio(),
+            ReversosDePrueba.destinoDelReembolso(),
             new Outbox("nucleo_financiero"),
             Reloj.delSistema());
 

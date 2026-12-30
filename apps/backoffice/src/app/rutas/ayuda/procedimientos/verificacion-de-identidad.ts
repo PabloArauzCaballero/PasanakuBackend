@@ -52,7 +52,7 @@ Cada decisión queda con el nombre de quien la tomó (revisada_por) y, si es un 
 - Las fotos las abren los cargos de Cumplimiento (DOCUMENTO_IDENTIDAD_VER). La administración de la plataforma ve la cola con el nombre, el teléfono y el correo ocultos, y sin las fotos.
 - Las fotos se reciben como binario desde el servicio dueño, que valida sesión y permiso antes de leer un byte. Al salir de la ficha se borran de la memoria del navegador.
 - Descargar la cola en CSV o JSON exige un permiso aparte: el archivo lleva nombres, teléfonos y correos sin enmascarar.
-- Ocultar un botón no protege nada: el permiso de resolver (VERIFICACION_RESOLVER) lo vuelve a exigir el servidor en cada pedido.`,
+- Ocultar un botón no protege nada: aprobar o rechazar pide VERIFICACION_RESOLVER y DOCUMENTO_IDENTIDAD_VER, y el servidor lo vuelve a exigir en cada pedido: decide solo quien puede ver el documento.`,
     fuente: 'identidad.yaml · ExpedienteEnRevision.documento, verContenidoDeFoto; ADR-034',
   },
   {

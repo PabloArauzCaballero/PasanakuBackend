@@ -189,9 +189,10 @@ export const ErroresCU08 = {
 | `EXCEPCION_NO_ADMITIDA` | `AP-CU08-21` · no hay conflicto que cubrir o esas funciones no se juntan nunca (ADR-095) |
 | `EXCEPCION_NO_VIGENTE` | `AP-CU08-22` · la excepción ya se resolvió o venció |
 | `PLAZO_DE_EXCEPCION_INVALIDO` | `AP-CU08-23` · el vencimiento no es futuro o pasa de 24 horas (valor provisorio, D-4) |
+| `CORREO_CON_ALIAS` | `AP-CU08-24` · en producción el correo del operador no lleva alias: una persona por cargo (D-7) |
 
 Decisión D-1 (2026-12-27): una vez aplicada, los administradores no reciben de nuevo las tareas que dejaron (`R-SEG-32`), y
-Seguridad no baja de dos personas activas sin nombrar antes a otra (`R-SEG-33`); hoy la base rechaza el cambio como dato inválido.
+ni Seguridad ni quienes dan accesos bajan de dos personas activas sin nombrar antes a otra (`R-SEG-33`); hoy la base rechaza el cambio como dato inválido.
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
@@ -646,6 +647,30 @@ Entonces se rechaza
 Dado D-1 aplicada
 Cuando hay relevo nombrado o se contiene una cuenta comprometida
 Entonces no se bloquea
+
+Dado D-1 aplicada
+Cuando la penultima persona que da accesos pierde el cargo sin relevo
+Entonces se rechaza
+
+Dado el entorno de prueba
+Cuando se da de alta un operador con alias
+Entonces se admite
+
+Dado produccion
+Cuando se da de alta un operador con alias
+Entonces AP-CU08-24
+
+Dado D-1 y D-2 aplicadas
+Cuando se mira al administrador general
+Entonces da accesos y no mueve plata, publica tarifas, ve datos ocultos ni reinicia claves
+
+Dado personas en Finanzas y Contabilidad
+Cuando se aplica D-2
+Entonces el tarifario lo propone Finanzas, lo decide Contabilidad y el administrador y Comercial dejan de hacerlo
+
+Dado D-2 aplicada
+Cuando se concede a mano publicar al administrador
+Entonces la base lo rechaza
 ```
 
 ## Ver también

@@ -20,6 +20,7 @@
 #   AP-CU21-18  PAGO_EN_PROCESO        · esa cuota ya tiene un pago esperando el debito (3.0.0)
 #   AP-CU21-19  SALDO_COMPROMETIDO     · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)
 #   AP-CU21-16  PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)
+#   AP-CU21-20  OBLIGACION_INEXISTENTE · 404: la obligacion que pregunta otro servicio no existe (3.2.0)
 #   AP-CU21-04  PERIODO_CERRADO       · el periodo del grupo ya no admite cobros
 #
 # CU-19 · Reembolsar un pago y atender una disputa
@@ -30,7 +31,7 @@
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
-#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo, o su devolucion quedo pendiente (R-BIL-51)
 #   AP-CU19-08  MOTIVO_INSUFICIENTE   · el rechazo no explica que paso
 #   AP-CU19-09  TIENE_PARTE           · quien pago la cuota, o es su titular, no decide su reembolso (R-BIL-57)
 #   AP-CU25-18  SIN_RECARGO_POR_DEVOLVER · ese pago no es de un recargo que haya que devolver
@@ -81,11 +82,24 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.16.0
+  version: 5.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    5.2.0 (2026-12-28) · TODOS LOS REEMBOLSOS (CU-19), aditivo: `listarReembolsos`, lo pedido en cualquier estado, con quien lo
+    pidio y quien lo resolvio. Exige CONTABILIDAD_LIBRO_LEER. Consumidor: backoffice.
+
+    5.1.0 (2026-12-28) · REEMBOLSOS POR DEVOLVER (CU-19), aditivo: `listarReembolsosPorDevolver`, lo aprobado que el libro
+    todavia no confirmo. Consumidor: backoffice.
+
+    5.0.0 (2026-12-29, ROMPE: INCOMPATIBLE) · `generarObligacionesDelPeriodo` exige `motivo` (10 a 500 caracteres) y lo deja en
+    la bitacora.
+    No tiene pantalla: la usan los ensayos y quien opera a mano. Ademas, `fijarMiPagoAutomatico` con `activo: true` responde
+    AP-CU21-16 a quien todavia no firmo.
+
+    4.20.0 (2026-12-29, compatible) · el 404 de `consultarObligacionParaDeclaracion` lleva cuerpo con AP-CU21-20, como ya decia el
+    contrato: salia vacio. Quien pregunta puede distinguirlo de una ruta que falta.
     4.16.0 (2026-12-27, compatible) · `cerrarClaveDePagoDeCuota` (condicion 194): quien no recibio respuesta pregunta con la misma
     `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Pagar con una clave cerrada responde 409 AP-CU00-06, y ese
     rechazo es definitivo: se paga con una clave nueva.
@@ -293,6 +307,31 @@ paths:
         # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
         # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
 
+  /pagos/reembolsos:
+    get:
+      operationId: listarReembolsos              # CU-19
+      summary: Todo reembolso pedido, en cualquier estado, del mas nuevo al mas viejo
+      description: >-
+        Con quien lo pidio, quien lo resolvio y, si se rechazo, por que. No autoriza nada. Cursor (solicitadoEn, id) descendente.
+        Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
+      parameters:
+        - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeReembolso' } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReembolsos' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango, estado desconocido o cursor a medias
+        '403':
+          description: Sin CONTABILIDAD_LIBRO_LEER
+        '401':
+          description: Sin sesion
+
   /pagos/reembolsos/pendientes:
     get:
       operationId: listarReembolsosPendientes    # CU-19
@@ -315,6 +354,30 @@ paths:
           description: AP-VAL-02 · limite fuera de rango o cursor a medias
         '403':
           description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /pagos/reembolsos/por-devolver:
+    get:
+      operationId: listarReembolsosPorDevolver   # CU-19
+      summary: Los reembolsos aprobados cuya plata todavia no llego
+      description: >-
+        El mas viejo primero: los mismos que cuenta ALR-75. No mueve plata ni dice de quien son. Cursor (aprobadoEn,
+        reembolsoId) ascendente. Exige TESORERIA_OPERAR o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no falta que llegue nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReembolsosPorDevolver' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin TESORERIA_OPERAR ni AUDITORIA_LEER
         '401':
           description: Sin sesion
 
@@ -1092,7 +1155,7 @@ paths:
         desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino
         o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda
         viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
-        obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
+        obligacion inexistente es 404 con AP-CU21-20; cualquier otro 404 no dice nada de la obligacion.
       parameters:
         - name: obligacionId
           in: path
@@ -1115,7 +1178,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '404':
-          description: La obligacion no existe
+          description: La obligacion no existe (AP-CU21-20)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1126,9 +1189,9 @@ paths:
       summary: Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)
       description: >-
         Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas
-        contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La
+        contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La
         obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la
-        vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.
+        vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.
 
         `fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como
         vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se
@@ -1139,6 +1202,11 @@ paths:
           required: true
           schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaGeneracionDeObligaciones' }
       responses:
         '200':
           description: El calendario de obligaciones del periodo (nuevas y ya existentes)
@@ -1407,6 +1475,16 @@ components:
       properties:
         fecha:  { type: string, format: date }
         motivo: { type: string }
+    EntradaGeneracionDeObligaciones:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 500
+          description: Por qué se generan a mano, si nacen solas al abrirse el período. Sin datos personales.
     CalendarioDeObligaciones:
       type: object
       additionalProperties: false
@@ -1724,6 +1802,35 @@ components:
       required: [motivo]
       properties:
         motivo: { type: string, minLength: 20, maxLength: 300 }
+    EstadoDeReembolso:
+      type: string
+      enum: [SOLICITADO, APROBADO, EJECUTADO, RECHAZADO]
+    PaginaDeReembolsos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ReembolsoEnLista' } }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    ReembolsoEnLista:
+      type: object
+      additionalProperties: false
+      required: [reembolsoId, pagoId, obligacionId, motivo, monto, moneda, estado, solicitadoPor, solicitadoEn, porLaBilletera]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pagoId: { type: string, format: uuid }
+        obligacionId: { type: string, format: uuid, description: La cuota }
+        motivo: { type: string, enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO] }
+        monto: { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda: { type: string, enum: [BOB, USD] }
+        estado: { $ref: '#/components/schemas/EstadoDeReembolso' }
+        solicitadoPor: { type: string, format: uuid }
+        solicitadoEn: { type: string, format: date-time }
+        resueltoPor: { type: string, format: uuid, description: Ausente si sigue pendiente o si lo resolvio el sistema }
+        resueltoEn: { type: string, format: date-time }
+        motivoRechazo: { type: string }
+        porLaBilletera: { type: boolean, description: Si el pago salio de la billetera. Uno que no paso por ella no tiene movimiento en el libro }
     PaginaDeReembolsosPendientes:
       type: object
       additionalProperties: false
@@ -1860,6 +1967,25 @@ components:
         activo: { type: boolean }
         soportaWebhook: { type: boolean }
         prioridad: { type: integer }
+    PaginaDeReembolsosPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ReembolsoPorDevolver' } }
+        proximoDespuesDe:   { type: string, format: date-time }
+        proximoDespuesDeId: { type: string, format: uuid }
+    ReembolsoPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [reembolsoId, pagoId, canal, monto, motivo, aprobadoEn]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pagoId:      { type: string, format: uuid }
+        canal:       { type: string, maxLength: 30, description: Por donde se pago la cuota }
+        monto:       { $ref: '#/components/schemas/Dinero' }
+        motivo:      { type: string, maxLength: 30 }
+        aprobadoEn:  { type: string, format: date-time }
     WebhookRecibido:
       type: object
       additionalProperties: false

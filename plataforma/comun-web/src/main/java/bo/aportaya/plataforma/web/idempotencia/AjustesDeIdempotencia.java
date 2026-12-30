@@ -12,9 +12,14 @@ import java.util.Set;
  *     idempotente con esa clave. Si el proceso muere a mitad de una, el reintento la retoma pasado {@code enProceso} en
  *     vez de recibir 409 hasta que venza la respuesta.
  * @param enProceso cuanto se espera a una operacion retomable: mas que lo que puede tardar viva.
+ * @param llaveDeHuella con la que se sella la huella que se guarda; vacia = sin llave ({@link HuellaDeLaPeticion}).
  */
 public record AjustesDeIdempotencia(
-        Set<String> camposQueAutorizan, Set<String> operacionesRetomables, Duration enProceso) {
+        Set<String> camposQueAutorizan, Set<String> operacionesRetomables, Duration enProceso, String llaveDeHuella) {
+
+    public AjustesDeIdempotencia(Set<String> autorizan, Set<String> retomables, Duration enProceso) {
+        this(autorizan, retomables, enProceso, "");
+    }
 
     public AjustesDeIdempotencia {
         camposQueAutorizan = Set.copyOf(camposQueAutorizan);

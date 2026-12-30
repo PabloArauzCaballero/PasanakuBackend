@@ -21,7 +21,9 @@
  },
  "camposOpcionales": {
   "pagoId": "uuid del pago de aportes que se devolvio; presente cuando la original era el aporte de una cuota (E11, aditivo)",
-  "asientoContraId": "uuid del contra-asiento en el mayor (lo escribe nucleo; aportes no escribe asientos)"
+  "asientoContraId": "uuid del contra-asiento en el mayor (lo escribe nucleo; aportes no escribe asientos)",
+  "solicitadaPor": "uuid de quien pidio el reverso (E11, aditivo); los eventos anteriores no lo llevan",
+  "autorizadaPor": "uuid de quien lo autorizo, siempre otra persona (E11, aditivo); los eventos anteriores no lo llevan"
  },
  "consumidorExige": [
   "transaccionOriginalId",
@@ -39,7 +41,9 @@
   "monto": "25.00",
   "moneda": "BOB",
   "asientoContraId": "f0000000-0000-4000-8000-000000000004",
-  "pagoId": "f0000000-0000-4000-8000-000000000005"
+  "pagoId": "f0000000-0000-4000-8000-000000000005",
+  "solicitadaPor": "f0000000-0000-4000-8000-000000000006",
+  "autorizadaPor": "f0000000-0000-4000-8000-000000000007"
  },
  "garantias": [
   "si el evento sale, ningun reembolso de ese pago movio ni va a mover plata: la base de nucleo no devuelve dos veces lo mismo (R-BIL-51)",

@@ -31,6 +31,10 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
 
     private static final String PROPOSITO = "SEGUNDO_FACTOR";
     private static final String CANAL = "CORREO";
+    /** Los de entrar por un lado y los de confirmar por otro. Uno sin proposito (version anterior) cuenta en los dos. */
+    private static final String DEL_MISMO_LADO =
+            " AND (proposito_operacion IS NULL OR (proposito_operacion = 'INGRESO') = ?)";
+
     private static final String VIVO_CON_LOCK =
             """
             SELECT id, hash_token FROM identidad.token_verificacion
@@ -89,10 +93,12 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
                     UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,
                     motivo_invalidacion = 'REEMITIDO_POR_NUEVO_DESAFIO'
                     WHERE usuario_id = ? AND proposito = ? AND estado IN ('EMITIDO','ENVIADO')
-                    """,
+                    """
+                            + DEL_MISMO_LADO,
                     utc(ahora),
                     usuarioId,
-                    PROPOSITO);
+                    PROPOSITO,
+                    operacion.esIngreso());
             UUID id = UUID.randomUUID();
             dsl.execute(
                     """
@@ -121,22 +127,24 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
     }
 
     @Override
-    public void marcarEntregado(UUID usuarioId, Instant ahora) {
+    public void marcarEntregado(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
         Datos.comoSistema(
                 dsl,
                 () -> dsl.execute(
                         """
                 UPDATE identidad.token_verificacion SET estado = 'ENVIADO', enviado_en = ?::timestamptz
                 WHERE usuario_id = ? AND proposito = ? AND estado = 'EMITIDO' AND expira_en > ?::timestamptz
-                """,
+                """
+                                + DEL_MISMO_LADO,
                         utc(ahora),
                         usuarioId,
                         PROPOSITO,
-                        utc(ahora)));
+                        utc(ahora),
+                        operacion.esIngreso()));
     }
 
     @Override
-    public void descartar(UUID usuarioId, Instant ahora) {
+    public void descartar(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
         Datos.comoSistema(
                 dsl,
                 () -> dsl.execute(
@@ -144,10 +152,12 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
                 UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,
                 motivo_invalidacion = 'CANAL_NO_ENTREGO'
                 WHERE usuario_id = ? AND proposito = ? AND estado IN ('EMITIDO','ENVIADO')
-                """,
+                """
+                                + DEL_MISMO_LADO,
                         utc(ahora),
                         usuarioId,
-                        PROPOSITO));
+                        PROPOSITO,
+                        operacion.esIngreso()));
     }
 
     @Override
@@ -169,14 +179,16 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
     }
 
     @Override
-    public Optional<Instant> ultimoSinUsar(UUID usuarioId) {
+    public Optional<Instant> ultimoSinUsar(UUID usuarioId, OperacionAConfirmar operacion) {
         return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
                         """
                                 SELECT max(enviado_en) FROM identidad.token_verificacion
                                  WHERE usuario_id = ? AND proposito = ? AND estado <> 'CONSUMIDO'
-                                """,
+                                """
+                                + DEL_MISMO_LADO,
                         usuarioId,
-                        PROPOSITO)
+                        PROPOSITO,
+                        operacion.esIngreso())
                 .map(fila -> fila.get(0, OffsetDateTime.class))
                 .map(OffsetDateTime::toInstant));
     }

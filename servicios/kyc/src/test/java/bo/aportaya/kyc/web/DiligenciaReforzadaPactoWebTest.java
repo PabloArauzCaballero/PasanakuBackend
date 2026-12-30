@@ -48,6 +48,9 @@ class DiligenciaReforzadaPactoWebTest {
     @Autowired
     private MockMvc mvc;
 
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas comparacionDeListas;
+
     @Autowired
     private ObjectMapper json;
 

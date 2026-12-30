@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.tarifas.dominio.IvaDeLaNota;
 import bo.aportaya.tarifas.dominio.MaximoDevolvible;
 import bo.aportaya.tarifas.infraestructura.DevengoRepositorio;
 import bo.aportaya.tarifas.infraestructura.DevolucionRepositorio;
@@ -195,8 +196,10 @@ public class CU33DevolverComision {
             }
 
             String cuf = emisorDeCuf.paraNota(factura.id(), ahora);
+            var devueltoAntes = devoluciones.devueltoAntesDe(dsl, devolucion.devengoId(), devolucion);
+            var iva = IvaDeLaNota.de(factura.montoIva(), factura.montoTotal(), devueltoAntes, devolucion.monto());
             UUID notaId = devoluciones.emitirNotaDeCredito(
-                    dsl, factura.id(), devolucion.id(), devolucion.motivo(), devolucion.monto(), cuf, ahora);
+                    dsl, factura.id(), devolucion.id(), devolucion.motivo(), devolucion.monto(), iva, cuf, ahora);
 
             // El devengo NO se edita: es append-only (R-AUD-01). La devolucion vive en
             // su propia fila y el estado corriente se DERIVA de ella. Borrar el ingreso

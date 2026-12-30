@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · kyc",
-    "description": "# AportaYa · kyc\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**17 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · kyc\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**19 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -362,7 +362,7 @@
             }
           ]
         },
-        "description": "## Aprobar o rechazar la verificacion, a mano\n\nLa decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `resolverVerificacion` |\n| **Ruta** | `POST /api/v1/identidad/verificaciones/{verificacionId}/decision` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-08` | Expediente ya resuelto |\n| `AP-CU01-09` | Fotos incompletas |\n| `AP-CU01-10` | Documento sin vencimiento |\n| `AP-CU01-11` | Documento vencido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar o rechazar la verificacion, a mano\n\nLa decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que. Exige VERIFICACION_RESOLVER y ademas DOCUMENTO_IDENTIDAD_VER: decide solo quien puede ver el documento.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `resolverVerificacion` |\n| **Ruta** | `POST /api/v1/identidad/verificaciones/{verificacionId}/decision` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-08` | Expediente ya resuelto |\n| `AP-CU01-09` | Fotos incompletas |\n| `AP-CU01-10` | Documento sin vencimiento |\n| `AP-CU01-11` | Documento vencido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"APROBAR\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -860,6 +860,166 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "compararDocumentosDeListas · [INTERNA · SOLO cumplimiento] Quienes tienen alguno de estos documentos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/kyc/documentos/coincidencias",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "kyc",
+            "documentos",
+            "coincidencias"
+          ],
+          "variable": []
+        },
+        "description": "## [INTERNA · SOLO cumplimiento] Quienes tienen alguno de estos documentos\n\nCondicion 125: cumplimiento manda los documentos de las listas y kyc contesta que personas los tienen y si coincide solo el numero o tambien la extension y el complemento. El documento de una persona nunca sale de kyc. Un documento rechazado no cuenta. A lo sumo 200 por pedido. Cada persona devuelta deja su rastro de lectura. Exige la identidad de servicio SERVICIO_CUMPLIMIENTO; cualquier otra sesion recibe 403.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `compararDocumentosDeListas` |\n| **Ruta** | `POST /api/v1/kyc/documentos/coincidencias` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `401`, `403`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentos\": [\n    {\n      \"numero\": \"numero-de-prueba\",\n      \"extension\": \"extension-de-prueba\",\n      \"complemento\": \"complemento-de-prueba\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarDocumentosSinComparar · [INTERNA · SOLO cumplimiento] De estas personas, las que no tienen un documento que se pueda comparar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/kyc/documentos/sin-comparar",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "kyc",
+            "documentos",
+            "sin-comparar"
+          ],
+          "variable": []
+        },
+        "description": "## [INTERNA · SOLO cumplimiento] De estas personas, las que no tienen un documento que se pueda comparar\n\nCondicion 125: un documento guardado antes de las huellas, o con otra clave, no se puede comparar. Esas personas se cuentan aparte y nunca quedan por limpias. Cada una de las que vuelven deja su rastro de lectura. A lo sumo 200 por pedido. Exige SERVICIO_CUMPLIMIENTO.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarDocumentosSinComparar` |\n| **Ruta** | `POST /api/v1/kyc/documentos/sin-comparar` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `401`, `403`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioIds\": [\n    \"{{usuarioIds}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

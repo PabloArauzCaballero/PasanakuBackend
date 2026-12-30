@@ -9,7 +9,7 @@ Escala a: `CONTABILIDAD`. Umbral **provisorio**: 30 minutos.
 
 ## Diagnóstico
 
-Cuántos y desde cuándo (sólo conteos):
+Cuáles son: backoffice, Operación › Reversos › «Reembolsos por devolver». Cuántos y desde cuándo (sólo conteos):
 
 ```sql
 SELECT * FROM aportes.fn_ops_reembolsos_sin_confirmar(30);

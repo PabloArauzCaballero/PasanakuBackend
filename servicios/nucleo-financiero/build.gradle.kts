@@ -61,6 +61,9 @@ dependencies {
 // *ContraTarifasRealTest levanta el jar REAL de `tarifas` sobre la PostgreSQL de la prueba (regla 98.8), igual que garantia
 // con `grupos`: no depende de su codigo, solo de su artefacto desplegable.
 tasks.named<Test>("integrationTest") {
+    // Cada configuracion distinta de Spring queda cargada hasta el final de la corrida: con los 512 MB que Gradle da por
+    // defecto, la suite (1.584 pruebas) se quedo sin memoria en la CI el 2026-12-30.
+    maxHeapSize = "1g"
     dependsOn(":servicios:tarifas:bootJar")
     systemProperty(
         "aportaya.pruebas.tarifas-jar-dir",

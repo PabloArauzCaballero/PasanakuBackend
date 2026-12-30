@@ -46,7 +46,7 @@ describe('Retirar con segundo factor (CU-149)', () => {
     expect(el.querySelector<HTMLInputElement>('ap-campo-monto input')!.value).toBe('1840.50')
   })
 
-  it('camino completo: desafío de RETIRO (contrato v1, sin atadura) → código → retiro con la evidencia y Idempotency-Key, sin doble envío', async () => {
+  it('camino completo: desafío de RETIRO (para esa cuenta, ese monto y esa clave) → código → retiro con la evidencia y Idempotency-Key, sin doble envío', async () => {
     const { ctrl, el } = await montar()
     await hastaElCodigo(el, ctrl)
     await escribirCodigo(el, '123456')

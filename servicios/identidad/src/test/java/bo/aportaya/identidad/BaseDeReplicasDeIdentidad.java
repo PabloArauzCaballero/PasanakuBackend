@@ -37,7 +37,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * step-up (F1.L4.M16/M17). El canal de correo y el correo verificado son dobles declarados; la base, el emisor y los dos
  * adaptadores son los reales.
  */
-abstract class BaseDeReplicasDeIdentidad {
+public abstract class BaseDeReplicasDeIdentidad {
 
     protected static final String PEPPER = "pepper-de-prueba-de-al-menos-32-caracteres";
     protected static final String DESTINO = "ana@example.com";
@@ -58,7 +58,7 @@ abstract class BaseDeReplicasDeIdentidad {
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeIdentidad(siembra);
         PoliticaDeSegundoFactor.sembrar(siembra);
-        accesos = mock(AccesoRepositorio.class);
+        accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("CORREO"));
         when(accesos.factorReinscritoDesde(any(), any(), any())).thenReturn(false);
         // El correo verificado de la persona: lo que el alta confirma. Doble declarado; el envio real es del canal.

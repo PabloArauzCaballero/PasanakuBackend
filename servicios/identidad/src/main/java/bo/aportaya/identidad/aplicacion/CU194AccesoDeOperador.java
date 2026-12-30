@@ -86,13 +86,11 @@ public class CU194AccesoDeOperador {
             return Optional.empty();
         }
         if (entrada.codigoCorreo().isEmpty()) {
-            desafio.emitir(usuario, CORREO, destino.get());
+            var emision = desafio.emitirParaIngresar(usuario, CORREO, destino.get(), entrada.ip());
             return Optional.of(
-                    desafio.entregaPorCorreoConfirmada(usuario)
+                    emision.id() != null
                             ? ResultadoDeAutenticacion.enrolamientoPendiente()
-                            : ResultadoDeAutenticacion.rechazado(
-                                    CierreDeIntento.CORREO_NO_ENVIADO,
-                                    "No pudimos enviar el codigo. Volve a intentarlo."));
+                            : CierreDeIntento.codigoQueNoSalio(emision, ahora, CierreDeIntento.CORREO_NO_ENVIADO));
         }
         if (!desafio.validar(usuario, CORREO, entrada.codigoCorreo().get())) {
             return Optional.of(ResultadoDeAutenticacion.rechazado(

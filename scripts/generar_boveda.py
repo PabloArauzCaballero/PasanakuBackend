@@ -61,6 +61,7 @@ APPEND_ONLY = {
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision",
     "registro_operacion_relevante", "evento_riesgo_operativo",
+    "medicion_corregida_uif", "formulario_medido_de_nuevo_uif",
     "acta_comite",
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
     "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
@@ -119,6 +120,7 @@ OVERRIDES = {
     "transaccion_id": "transaccion_billetera",
     "transaccion_origen_id": "transaccion_billetera",
     "transaccion_original_id": "transaccion_billetera",
+    "acto_id": "acto_de_restitucion",
     "transaccion_reverso_id": "transaccion_billetera",
     "cuenta_billetera_origen_id": "cuenta_billetera",
     "cuenta_billetera_destino_id": "cuenta_billetera",
@@ -127,7 +129,7 @@ OVERRIDES = {
     "limite_id": "limite_operativo_billetera",
     # --- M11: tarifas y comisiones ---
     "hecho_generador_id": "catalogo_hecho_generador",
-    "tarifario_anterior_id": "tarifario", "tarifario_nuevo_id": "tarifario",
+    "tarifario_anterior_id": "tarifario", "tarifario_nuevo_id": "tarifario", "tarifario_base_id": "tarifario",
     "segmento_id": "segmento_comercial",
     "cotizacion_id": "cotizacion_comision",
     "devengo_id": "devengo_comision",
@@ -148,6 +150,7 @@ OVERRIDES = {
     "control_id": "control_interno",
     "umbral_reporte_id": "umbral_reporte_uif",
     "operacion_inicio_ventana_id": "registro_operacion_relevante",
+    "registro_operacion_id": "registro_operacion_relevante",
     "declaracion_origen_fondos_id": "declaracion_origen_fondos",
     "propietario_id": "usuario", "custodio_id": "usuario",
     "responsable_id": "usuario", "analista_id": "usuario",
@@ -163,6 +166,7 @@ OVERRIDES = {
 }
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    ("10", "corrige_id"): "acto_de_restitucion", ("11", "corrige_id"): "cotizacion_manual",
     # (H5.S1.M3: el override de `kyc_reforzado_id` se fue con la tabla diligencia_reforzada_comprobada.)
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",

@@ -1,9 +1,54 @@
 # Reporte — Cierre de roles, acceso de personas y soporte
 
-> **AVANCE: 20 / 44 — 45,5 %.** (filas del área en PENDIENTES.txt; además 2 descartadas, 7 bloqueadas, 4 a medias y 11 sin empezar)
+> **AVANCE: 14 / 19 — 73,7 %.** (microtareas del plan. Filas viejas del área: 22 / 44.)
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-roles-20261227`
 - Peldaño de evidencia: TESTED (suites y backoffice). Sin Kafka, correo, Kong, teléfono ni servidor reales salvo lo que cada fila dice.
+
+## Cierre de la octava (2026-12-29)
+Unido `ed537ea0e`. Números: `identidad` 2.46.0 (3.1.0 en la unión), `tarifas` 7.0.0 (incompatible), `kyc` 3.0.0 (incompatible). Estado por microtarea en el PLAN.
+
+- Sumado: 16 rutas pasan del nombre del cargo a un permiso ya sembrado (`INCIDENTE_SEGURIDAD_GESTIONAR`, `AVISO_INTERNO_EMITIR`, `PLANTILLA_MENSAJE_*`, `PROVEEDOR_MENSAJERIA_*`, `REPUTACION_CALCULAR`, `RESENA_MODERAR`). Nadie gana ni pierde acceso (`RutasConvertidasContratoTest`). El backoffice sigue preguntando por el cargo.
+- Arreglado: `SalidasDeDineroDeclaradas` no conocía las rutas de propuestas del tarifario.
+- Sin Docker antes del cierre: `kyc` `integrationTest` 91/91 y `contractTest` con recorrido 14/14; `conversaciones` reclamos 18/18 y `webTest` 150/150.
+- No corrido: integración completa de `identidad`, `tarifas`, `aportes`, `auditoria`; `*ContraTarifasRealTest`; publicidad; Kafka, e2e. Los corre la CI de la unión. `CU152MemoriaMinioRealTest` falló en la Mac (pide MinIO; la rama no lo toca).
+- Corrida de cierre: `spotlessCheck testClasses testBarrido`, `test`/`webTest` y `comun-pruebas` `BUILD SUCCESSFUL`; verificadores 17/17; backoffice `typecheck` 0 y `lint` 0. Por tarea (pasan/total): aportes:testBarrido 4/4, auditoria:test 144/144, auditoria:testBarrido 2/2, auditoria:webTest 184/184, comun-mensajeria:testBarrido 2/2, comun-pruebas:contractTest 118/118, comun-pruebas:test 84/84, comun-pruebas:testBarrido 11/11, comun-web:testBarrido 3/3, conversaciones:testBarrido 2/2, cumplimiento:test 73/73, cumplimiento:testBarrido 2/2, cumplimiento:webTest 167/167, entregas:testBarrido 2/2, erp:testBarrido 2/2, garantia:testBarrido 2/2, grupos:testBarrido 2/2, identidad:test 374/374, identidad:testBarrido 4/4, identidad:webTest 286/286, inversiones:testBarrido 2/2, kyc:test 28/28, kyc:testBarrido 2/2, kyc:webTest 118/118, notificaciones:test 245/245, notificaciones:testBarrido 2/2, notificaciones:webTest 111/111, nucleo-financiero:testBarrido 4/4, organizador:test 21/21, organizador:testBarrido 2/2, publicidad:testBarrido 2/2, tarifas:test 94/94, tarifas:testBarrido 2/2, tarifas:webTest 122/122, transparencia:test 67/67, transparencia:testBarrido 2/2, transparencia:webTest 83/83.
+- Despliegue: `sql/aplicar.sql` → siembra → servicios. Sin la siembra, esas 16 rutas responden 403. Sin variables de entorno nuevas en la octava.
+
+## Octava tanda (decisiones 3 a 8 del dueño)
+
+Al empezar, la rama no tenía ninguna corrida de CI (ni en la punta ni en sus 60 commits), así que las fallas se buscaron corriendo en la Mac, sin Docker.
+
+**Fallas encontradas y arregladas:** un cuerpo de prueba web de `tarifas` sin el borde de propuestas (la sábana de seguridad no levantaba); pruebas que ponían en vigencia sin segunda persona contra R-TAR-30; consultas armadas pegando cadenas; dos casos de uso sin sus criterios; una tabla sin narrativa; cifras de los planes; archivos de más de 300 líneas; una ruta sin prueba negativa y un repositorio sin prueba con el rol real.
+
+### Completado
+| ID | Qué se logró | Prueba | Resultado |
+|---|---|---|---|
+| M13 | Unión con la séptima y controles estáticos | `verificar_*.py`; `sembrar.sql` dos veces sobre base nueva | 17/17; salida 0 y 0 (con los avisos de que D-1 y D-2 esperan gente en los cargos) |
+| M15 | Administrador general con D-1 y D-2 sin dinero, tarifas, datos ocultos ni claves | `CU08AdministradorGeneralTest` | 1/1 |
+| M16 | Proponer, publicar y consultar el tarifario con personas y permisos distintos | `tarifas`: `test`, `integrationTest` de `*CU34*` y `*Propuestas*`, web; backoffice | 94/94; 104/104; sábana y 403 en verde |
+| M17 | Decide una identidad solo quien ve el documento (contrato de `kyc` 3.0.0) | `kyc:webTest` `*Verificaciones*` y `*QuienVeElDocumento*`; specs del expediente | 27/27 |
+| M18 | La base no deja bajar de dos en Seguridad ni de dos que den accesos; sin alias en producción (`AP-CU08-24`) | `identidad:integrationTest` `*CU08*`; `CU08AliasDeCorreoTest` | 135 con 1 falla por Docker (es de M14) |
+| M19 | Cuatro tareas pasan a Tesorería | `CU08GuardaDeAdministradoresTest` (dentro de la corrida anterior) | en verde |
+
+Al final: `identidad` `test` 374/374 y `webTest` 286/286; `auditoria` `test` 144/144 y `webTest` 184/184.
+
+Backoffice: typecheck salida 0 y 675/675 en `nucleo`, `configuracion` y `cumplimiento/verificaciones`.
+
+### A medias
+#### M14 — Dirección aprueba metas y compras desde Bs 10.000
+- Qué anda: `CU103TopeSembradoTest` 2/2, `CompraGrandeWebTest` 4/4; en la base sembrada, las dos tareas las tiene solo `DIRECCION`.
+- Qué no anda: nada observado.
+- Qué falta: correr con Docker el caso de `CargoDireccionRepositorioTest` que lo pide; correr las pruebas de metas de `auditoria` que usan base real.
+- Dónde quedó: sin cambios de código en la octava para esta decisión.
+
+### Sin correr (necesitan Docker o no se corrieron)
+- `AutorizacionNegativaTest` de `kyc`, `*ContraTarifasRealTest` de `aportes` y `nucleo-financiero`, contrato y arranque de `tarifas`.
+- `integrationTest` entera de `identidad`, `tarifas` (la corrida completa previa solo falló por lo arreglado arriba y por Docker), `aportes`, `auditoria`; `ng lint`; E2E; Kafka, correo, Kong y servidor.
+
+### Decisiones pendientes del dueño
+- ¿Una misma cuenta puede tener dos cargos en producción? Hoy no se bloquea: «una persona por cargo» se aplicó solo como prohibición de alias.
+- Siguen abiertas las de la sección 6 de CONTINUAR.
 
 ## Completado
 | Carpeta | Filas | Prueba (detalle en el PLAN.md de cada carpeta) |
@@ -78,6 +123,8 @@ Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimient
 **No hecho (octava):** D-2, parámetros del tarifario, propuesta → publicación del tarifario y H2.S1.M9. D-1 en tarifas se completa en la octava. También H1.S4.M5, H2.S1.M4, H3.S1.M1, H3.S1.M3, H4.S1.M1, H4.S1.M5 y H4.S1.M11.
 
 **Decisión del dueño:** vencimiento de las descargas del padrón. Hoy el sistema no guarda el archivo, así que no hay nada que venza. Recomendación: no guardarlo. No se construyó nada.
+
+**Regla de la carrera del reclamo** (acordada con la sesión coordinadora): si el código del cliente y la confirmación de Soporte se cruzan, gana lo que se escribe primero en la compra; así el ticket y la plata terminan iguales.
 
 **Pendiente de decisión del dueño:** qué cargos confirman un reclamo de entrega. Hoy quedó `RECLAMO_DE_ENTREGA_CONFIRMAR` en `SUPPORT_MANAGER`, `RESPONSABLE_RIESGOS` y `RISK_MANAGER`, por indicación de la sesión coordinadora; no hay constancia de que el dueño haya decidido que confirme la jefatura de soporte.
 

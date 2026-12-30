@@ -12,6 +12,8 @@ import { configurarPruebas, GW, USUARIO, dialogo, escribir } from './acciones.pr
 import { ProponerMedida } from './proponer-medida';
 import { RevelarDato } from './revelar-dato';
 
+const HECHOS = 'El 3 de noviembre hubo ingresos desde un equipo que no habías usado antes.';
+
 describe('CU-134 · revelar un dato y proponer una medida', () => {
   let http: HttpTestingController;
   beforeEach(() => {
@@ -81,6 +83,9 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
     radio.click();
     escribir(d, 'Motivo', 'Movimientos inusuales confirmados por el equipo de riesgo.');
     escribir(d, 'Evidencia', 'Ticket RIE-0001 sintético');
+    d.querySelector<HTMLInputElement>('input[type="radio"][value="NINGUNA"]')!.click();
+    await estabilizar(f);
+    escribir(d, 'Hechos para la persona', HECHOS);
     await estabilizar(f);
     pulsar(d, 'Proponer');
     const req = http.expectOne(`${GW}/identidad/participantes/${USUARIO}/medidas`);
@@ -90,6 +95,7 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
       cautelar: false,
       motivo: 'Movimientos inusuales confirmados por el equipo de riesgo.',
       evidencias: [{ descripcion: 'Ticket RIE-0001 sintético' }],
+      hechosParaLaPersona: { relacionConCumplimiento: 'NINGUNA', texto: HECHOS },
     });
     expect(req.request.headers.has('Idempotency-Key')).toBe(true);
     req.flush(

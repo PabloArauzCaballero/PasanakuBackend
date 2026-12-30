@@ -23,6 +23,8 @@ public class IndicadoresDelMayorRepositorio {
     /**
      * Lo movido por las transacciones de un tipo, en el periodo. Un reverso (CU-14) resta el dia en que OCURRE, con la fecha de
      * su contra-asiento, y no cambia el dia de la operacion: es como lo cuenta el libro, y lo ya publicado queda como estaba.
+     * Un reverso que no movio plata no resta; lo que se va recuperando (CU-245) si, el dia en que se asienta. Lo que la empresa asumio
+     * como perdida no: esa plata no volvio.
      */
     public Total porTipoDeTransaccion(DSLContext dsl, String tipo, Periodo periodo, Moneda moneda) {
         org.jooq.Record r = dsl.fetchSingle(
@@ -36,10 +38,19 @@ public class IndicadoresDelMayorRepositorio {
                   FROM (SELECT id, signo, fecha FROM suyos
                         UNION ALL
                         SELECT c.id, -1, c.fecha FROM suyos s
-                          JOIN nucleo_financiero.asiento_contable c ON c.asiento_reversa_id = s.id) x
+                          JOIN nucleo_financiero.asiento_contable c ON c.asiento_reversa_id = s.id
+                        UNION ALL
+                        SELECT e.id, CASE a.tipo WHEN 'CORRECCION' THEN 1 ELSE -1 END, e.fecha
+                          FROM nucleo_financiero.acto_de_restitucion a
+                          JOIN nucleo_financiero.reverso_transaccion r ON r.id = a.reverso_transaccion_id
+                          JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_original_id AND t.tipo = ?
+                          JOIN nucleo_financiero.asiento_contable e ON e.id = a.asiento_id
+                          LEFT JOIN nucleo_financiero.acto_de_restitucion c ON c.id = a.corrige_id
+                         WHERE a.estado = 'AUTORIZADO' AND COALESCE(c.tipo, a.tipo) IN ('RECUPERADA', 'PAGO')) x
                   JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = x.id AND m.moneda = ?
                  WHERE (x.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                 """,
+                tipo,
                 tipo,
                 moneda.name(),
                 periodo.inicio(),

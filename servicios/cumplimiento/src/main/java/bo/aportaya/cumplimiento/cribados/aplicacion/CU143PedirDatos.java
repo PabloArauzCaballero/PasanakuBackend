@@ -49,6 +49,11 @@ public class CU143PedirDatos {
             }
             FichaDeCribado f = pendiente.get();
             CU143ResolverCribado.exigirPendiente(f);
+            if (!"PERSONA_JURIDICA".equals(f.tipo())) {
+                // El pedido lo escucha publicidad: el de una persona no sale de Cumplimiento (deber de reserva).
+                throw new CU143ResolverCribado.Conflicto(
+                        CU143ResolverCribado.NADA_QUE_RESOLVER, "El pedido de datos es solo de un negocio.");
+            }
             bitacora.pedidoDeDatos(
                     dsl, cribadoId, pedidos, fundamento, ctx, reloj.ahora().atOffset(ZoneOffset.UTC));
             outbox.emitir(

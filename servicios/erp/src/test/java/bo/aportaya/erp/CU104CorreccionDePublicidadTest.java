@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCobro;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCuenta;
+import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Resultado;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo;
 import bo.aportaya.erp.aplicacion.NotaDeCreditoDePublicidad;
 import bo.aportaya.erp.aplicacion.NotaDeCreditoDePublicidad.Correccion;
@@ -90,19 +91,59 @@ class CU104CorreccionDePublicidadTest extends EscenarioDeAnulacion {
                 .contains("R-CTB-59");
     }
 
+    private int avisos(UUID cuenta, String tipo) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*) FROM erp.evento_dominio
+                         WHERE agregado_id = ? AND tipo = ? AND payload->>'cuentaPorCobrarId' = agregado_id::text
+                           AND payload->>'facturaPublicidadId' = ?
+                        """,
+                        cuenta,
+                        tipo,
+                        factura.toString())
+                .get(0, Integer.class);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada la cuenta de una factura de publicidad · Cuando se confirma su anulación · Entonces publicidad recibe el aviso; pedida y sin confirmar, no")
+    void anulada() {
+        UUID cuenta = abrir(factura);
+        pedir(Tipo.CUENTA_POR_COBRAR, cuenta, pide);
+        assertThat(avisos(cuenta, "erp.cuenta_de_publicidad_anulada")).isZero();
+        resolver(Tipo.CUENTA_POR_COBRAR, cuenta, Resultado.CONFIRMADA, confirma);
+        assertThat(dsl.fetchOne(
+                                "SELECT payload->>'facturaPublicidadId' FROM erp.evento_dominio WHERE agregado_id = ? AND tipo = 'erp.cuenta_de_publicidad_anulada'",
+                                cuenta)
+                        .get(0, String.class))
+                .isEqualTo(factura.toString());
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta ya anulada · Cuando llega la nota de su corrección · Entonces queda atendida sin emitirla y el aviso se repite")
+    void notaSobreCuentaAnulada() {
+        UUID cuenta = abrir(factura);
+        anular(Tipo.CUENTA_POR_COBRAR, cuenta);
+
+        assertThat(llega()).isEqualTo(NotaDeCreditoDePublicidad.Resultado.SIN_EFECTO);
+        assertThat(avisos(cuenta, "erp.cuenta_de_publicidad_anulada")).isEqualTo(2);
+        assertThat(avisos(cuenta, "erp.nota_de_publicidad_emitida")).isZero();
+    }
+
     @Test
     @DisplayName("cuadre: factura, corrección y nueva liquidación dejan el total por cobrar una sola vez")
     void unaSolaVez() {
         UUID vieja = abrir(factura);
         assertThat(llega()).isEqualTo(NotaDeCreditoDePublicidad.Resultado.EMITIDA);
-        assertThat(dsl.fetchOne(
-                                "SELECT count(*) FROM erp.evento_dominio WHERE agregado_id = ? AND tipo = 'erp.nota_de_publicidad_emitida'",
-                                vieja)
-                        .get(0, Integer.class))
+        assertThat(avisos(vieja, "erp.nota_de_publicidad_emitida"))
                 .as("publicidad espera este aviso para volver a facturar")
                 .isEqualTo(1);
         UUID nueva = abrir(fixtura.facturaDePublicidad(UUID.randomUUID(), "125.50", "BOB"));
         assertThat(llega()).as("repetida").isEqualTo(NotaDeCreditoDePublicidad.Resultado.YA_EMITIDA);
+        assertThat(avisos(vieja, "erp.nota_de_publicidad_emitida"))
+                .as("el aviso se repite")
+                .isEqualTo(2);
 
         assertThat(porCobrar(vieja).add(porCobrar(nueva))).isEqualByComparingTo(TOTAL);
         assertThatThrownBy(() -> cobrar(vieja, "0.01")).hasMessageContaining("excede el saldo pendiente (0.00)");
@@ -121,6 +162,7 @@ class CU104CorreccionDePublicidadTest extends EscenarioDeAnulacion {
         noSeCobra(cuenta);
 
         anular(Tipo.COBRO, cobro);
+        assertThat(avisos(cuenta, "erp.cuenta_de_publicidad_sin_cobros")).isEqualTo(1);
         noSeCobra(cuenta);
         assertThat(llega()).as("el mismo mensaje, reprocesado").isEqualTo(NotaDeCreditoDePublicidad.Resultado.EMITIDA);
         assertThat(porCobrar(cuenta)).isEqualByComparingTo("0");

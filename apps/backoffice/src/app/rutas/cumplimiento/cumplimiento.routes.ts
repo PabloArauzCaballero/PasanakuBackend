@@ -3,19 +3,19 @@ import { aterrizaje } from '../../nucleo/permisos'
 import { requiereAlguno } from './compartido/acceso'
 import { ENTRADAS_DE_CUMPLIMIENTO } from './compartido/navegacion'
 import { rutasDeCoincidencias } from './coincidencias/coincidencias.routes'
+import { rutasDeDerechos } from './derechos/derechos.routes'
 import { rutasDeDescargos } from './descargos/descargos.routes'
+import { rutasDeIncidentes } from './incidentes/incidentes.routes'
 
 /** La guardia de una bandeja: los códigos de su entrada en `ENTRADAS_DE_CUMPLIMIENTO`, la misma lista que usa el menú. */
 const guardiaDe = (ruta: string) => requiereAlguno(...(ENTRADAS_DE_CUMPLIMIENTO.find((e) => e.ruta === `/cumplimiento/${ruta}`)?.codigos ?? ['__sin_entrada__']))
 
 /**
- * Las rutas del dominio cumplimiento. **Este archivo lo posee el carril B (lote L2)**; el shell
- * solo lo carga por `loadChildren`. Cada pantalla tiene su propio id en la URL, para poder
- * pegar el enlace en un expediente (mismo patrón que `operacion`).
+ * Las rutas del dominio cumplimiento. **Este archivo lo posee el carril B (lote L2)**; el shell solo lo carga por
+ * `loadChildren`. Cada pantalla tiene su id en la URL, para pegar el enlace en un expediente (como `operacion`).
  *
  * Cada bandeja lleva en `canMatch` los MISMOS códigos que exige su operación en
- * `cumplimiento.yaml` (y `GuardiaDePermiso` del servidor: un código alcanza si es el rol o un
- * permiso de la sesión). El rol oculta, no protege: el servidor vuelve a decidir.
+ * `cumplimiento.yaml` (y `GuardiaDePermiso`: alcanza el rol o un permiso de la sesión). El rol oculta, no protege.
  * `alertas/:alertaId` (CU-97), `actas/:actaId` (detalle de CU-94) y `reclamos/:reclamoId`
  * Desde 2026-10-26 los códigos de cada bandeja salen de `ENTRADAS_DE_CUMPLIMIENTO` (`compartido/navegacion.ts`), la
  * misma lista con la que el shell dibuja las pestañas: la pestaña se ve si y solo si la guardia deja entrar
@@ -104,6 +104,20 @@ export const rutasCumplimiento: Routes = [
     title: 'Caso de cumplimiento · AportaYa',
   },
   {
+    // CU-06: `listarCribadosDePersonas` y `verCribadoDePersona`. `full` por el mismo motivo que `casos`.
+    path: 'cribados',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('cribados')],
+    loadComponent: () => import('./cribados/bandeja-de-cribados').then((m) => m.BandejaDeCribados),
+    title: 'Coincidencias con listas · AportaYa',
+  },
+  {
+    path: 'cribados/:cribadoId',
+    canMatch: [guardiaDe('cribados')],
+    loadComponent: () => import('./cribados/pantalla-de-cribado').then((m) => m.PantallaDeCribado),
+    title: 'Coincidencia con listas · AportaYa',
+  },
+  {
     // CU-17: los mismos códigos que `listarBloqueosPorAutoridad` (nucleo-financiero.yaml); levantar exige además
     // `BLOQUEO_AUTORIDAD_LEVANTAR`, y eso lo decide la bandeja por fila y el servidor por petición.
     path: 'bloqueos',
@@ -111,6 +125,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./bloqueos/bandeja-de-bloqueos').then((m) => m.BandejaDeBloqueos),
     title: 'Bloqueos de autoridad · AportaYa',
   },
+  ...rutasDeDerechos(guardiaDe),
   {
     // CU-134: los códigos de `buscarParticipantes` y `abrirFichaDeParticipante` (identidad.yaml).
     path: 'participantes',
@@ -167,12 +182,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./colas/pantalla-de-eventos').then((m) => m.PantallaDeEventos),
     title: 'Eventos de riesgo operativo · AportaYa',
   },
-  {
-    path: 'seguridad/incidentes',
-    canMatch: [guardiaDe('seguridad/incidentes')],
-    loadComponent: () => import('./colas/pantalla-de-incidentes').then((m) => m.PantallaDeIncidentes),
-    title: 'Incidentes de seguridad · AportaYa',
-  },
+  ...rutasDeIncidentes(guardiaDe('seguridad/incidentes')),
   {
     path: 'reclamos/:reclamoId',
     loadComponent: () => import('./reclamos/contenedor-de-reclamo').then((m) => m.ContenedorDeReclamo),

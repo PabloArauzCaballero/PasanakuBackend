@@ -114,7 +114,7 @@ public class AutorizacionDePago {
         return switch (proposito) {
             case TRANSFERENCIA -> exigirEnTransferencia;
             case COMPRA -> exigirEnCompra;
-            case PAGO_QR, RETIRO -> true;
+            case PAGO_QR, RETIRO, CAMBIO_CUENTA -> true;
         };
     }
 

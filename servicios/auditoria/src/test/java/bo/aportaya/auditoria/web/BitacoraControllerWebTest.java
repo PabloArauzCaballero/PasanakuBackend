@@ -42,7 +42,7 @@ class BitacoraControllerWebTest {
     private bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos catalogosCasoDeUso;
 
     @MockitoBean
-    private bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos cu07;
+    private DerechosDeDatosWeb derechos;
 
     @Test
     @DisplayName("401: sin sesion no lee la bitacora")
@@ -63,22 +63,15 @@ class BitacoraControllerWebTest {
     @DisplayName("200: con AUDITORIA_LEER lista eventos de la bitacora")
     void listarEventosExitoso() throws Exception {
         EventoBitacora evento = new EventoBitacora(
-                EVENTO_ID,
-                101L,
-                "USUARIO",
-                ENTIDAD_ID,
-                "ACTUALIZACION",
-                "PANEL_ADMIN",
-                CORRELATION_ID,
-                "hash1234567890abcdef",
-                FECHA);
+                EVENTO_ID, "USUARIO", ENTIDAD_ID, "ACTUALIZACION", "PANEL_ADMIN", CORRELATION_ID, FECHA);
         evento.setActorRol("ADMIN_PLATAFORMA");
+        evento.setHashRegistro("hash1234567890abcdef");
         evento.setMotivo("Actualizacion de perfil");
 
         PaginaDeBitacora pagina = new PaginaDeBitacora(List.of(evento));
         pagina.setTotalAproximado(1);
 
-        when(consultarBitacora.listar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(consultarBitacora.listar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), eq(false)))
                 .thenReturn(pagina);
 
         mvc.perform(get("/auditoria/bitacora")
@@ -98,18 +91,12 @@ class BitacoraControllerWebTest {
     @DisplayName("200: consulta un evento de bitacora por ID")
     void consultarEventoPorId() throws Exception {
         EventoBitacora evento = new EventoBitacora(
-                EVENTO_ID,
-                101L,
-                "CONFIGURACION",
-                ENTIDAD_ID,
-                "CAMBIO_CONFIGURACION",
-                "PANEL_ADMIN",
-                CORRELATION_ID,
-                "hashRegistroX",
-                FECHA);
+                EVENTO_ID, "CONFIGURACION", ENTIDAD_ID, "CAMBIO_CONFIGURACION", "PANEL_ADMIN", CORRELATION_ID, FECHA);
+        evento.setHashRegistro("hashRegistroX");
         evento.setHashAnterior("hashAnteriorY");
 
-        when(consultarBitacora.buscarPorId(eq(EVENTO_ID), any(), any())).thenReturn(Optional.of(evento));
+        when(consultarBitacora.buscarPorId(eq(EVENTO_ID), any(), any(), eq(false)))
+                .thenReturn(Optional.of(evento));
 
         mvc.perform(get("/auditoria/bitacora/{id}", EVENTO_ID).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
@@ -123,9 +110,38 @@ class BitacoraControllerWebTest {
     @DisplayName("404: evento de bitacora inexistente")
     void consultarEventoInexistente() throws Exception {
         UUID idInexistente = UUID.randomUUID();
-        when(consultarBitacora.buscarPorId(eq(idInexistente), any(), any())).thenReturn(Optional.empty());
+        when(consultarBitacora.buscarPorId(eq(idInexistente), any(), any(), eq(false)))
+                .thenReturn(Optional.empty());
 
         mvc.perform(get("/auditoria/bitacora/{id}", idInexistente).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("con BITACORA_RESERVADA_LEER pide tambien lo reservado; ese permiso solo, sin AUDITORIA_LEER, es 403")
+    void loReservadoPideSuPermiso() throws Exception {
+        when(consultarBitacora.buscarPorId(eq(EVENTO_ID), any(), any(), eq(true)))
+                .thenReturn(Optional.empty());
+        mvc.perform(get("/auditoria/bitacora/{id}", EVENTO_ID)
+                        .with(Sesiones.como("SUPERVISOR", "AUDITORIA_LEER", "BITACORA_RESERVADA_LEER")))
+                .andExpect(status().isNotFound());
+        org.mockito.Mockito.verify(consultarBitacora).buscarPorId(eq(EVENTO_ID), any(), any(), eq(true));
+
+        mvc.perform(get("/auditoria/bitacora/{id}", EVENTO_ID)
+                        .with(Sesiones.como("SUPERVISOR", "BITACORA_RESERVADA_LEER")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("403: una persona ajena al personal no lee la bitacora, ni por la lista ni por id")
+    void personaAjena() throws Exception {
+        for (var sesionAjena : List.of(
+                Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"),
+                Sesiones.como("PARTICIPANTE", "BITACORA_RESERVADA_LEER"))) {
+            mvc.perform(get("/auditoria/bitacora").with(sesionAjena)).andExpect(status().isForbidden());
+            mvc.perform(get("/auditoria/bitacora/{id}", EVENTO_ID).with(sesionAjena))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(consultarBitacora);
     }
 }

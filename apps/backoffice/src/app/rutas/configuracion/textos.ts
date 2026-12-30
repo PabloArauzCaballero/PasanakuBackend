@@ -14,8 +14,8 @@ export const textosConfiguracion = {
     titulo: 'Configuración',
     proposito: 'Consultar la configuración de tarifas, mensajes y reportes; administrar parámetros financieros con aprobación a cuatro ojos.',
     secciones: [
-      { ruta: 'tarifario', texto: 'Tarifario', descripcion: 'Versiones publicadas, vigencia, preaviso y simulación de impacto.', permisos: ['TARIFARIO_PUBLICAR', 'AUDITORIA_LEER'], icono: 'etiqueta' as NombreDeIcono },
-      { ruta: 'parametros-financieros', texto: 'Parámetros financieros', descripcion: 'Propuestas, aprobaciones a cuatro ojos e historial de versiones.', permisos: ['TARIFARIO_ADMINISTRAR'], icono: 'moneda' as NombreDeIcono },
+      { ruta: 'tarifario', texto: 'Tarifario', descripcion: 'Versiones publicadas, vigencia, preaviso y simulación de impacto.', permisos: ['TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'AUDITORIA_LEER'], icono: 'etiqueta' as NombreDeIcono },
+      { ruta: 'parametros-financieros', texto: 'Parámetros financieros', descripcion: 'Propuestas, aprobaciones a cuatro ojos e historial de versiones.', permisos: ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR'], icono: 'moneda' as NombreDeIcono },
       { ruta: 'mensajeria', texto: 'Mensajería', descripcion: 'Plantillas vigentes y auditoría de envíos, sin destinatarios.', permisos: ['AUDITORIA_LEER'], icono: 'mensaje' as NombreDeIcono },
       { ruta: 'reportes', texto: 'Reportes', descripcion: 'Catálogo de reportes e historial de ejecuciones.', permisos: ['AUDITORIA_LEER'], icono: 'documento' as NombreDeIcono },
     ],
@@ -38,7 +38,7 @@ export const textosConfiguracion = {
   parametros: {
     titulo: 'Parámetros financieros',
     proposito: 'Consultar las versiones vigentes, proponer cambios con su procedencia y aprobarlos entre dos personas distintas.',
-    cuatroOjos: 'Proponer y aprobar usan TARIFARIO_ADMINISTRAR. La persona que aprueba debe ser distinta de quien propuso; el servidor verifica las dos sesiones.',
+    cuatroOjos: 'Proponer usa TARIFARIO_ADMINISTRAR y aprobar, TARIFARIO_PARAMETRO_DECIDIR. La persona que aprueba debe ser distinta de quien propuso; el servidor verifica las dos sesiones.',
     cargando: 'Cargando el catálogo de parámetros…',
     vacio: 'No hay parámetros disponibles.',
     vacioAyuda: 'El catálogo está cerrado y no se completa desde esta pantalla. Pedí que revisen la definición del catálogo.',

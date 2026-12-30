@@ -71,7 +71,7 @@ class StepUpV2ContratoCambiarProveedorTest {
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
         when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         datos = ContextoSinBase.datos();
-        accesos = mock(AccesoRepositorio.class);
+        accesos = bo.aportaya.identidad.AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
                 datos,

@@ -32,10 +32,10 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
     @Autowired
     private CU12TransferirSaldo transferencias;
 
-    private Http operador(MockHttpServletRequestBuilder operacion, String cuerpo) {
+    private Http operador(MockHttpServletRequestBuilder operacion, String cuerpo, String permiso) {
         UUID quien = fixtura.usuario();
         otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{\"codigo\":\"AP-VAL-05\"}");
-        return como(quien, operacion, cuerpo, "REVERSO_AUTORIZAR");
+        return como(quien, operacion, cuerpo, permiso);
     }
 
     private Http como(UUID quien, MockHttpServletRequestBuilder operacion, String cuerpo, String permiso) {
@@ -57,11 +57,12 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
         return operador(
                 post("/billetera/reversos"),
                 "{\"transaccionOriginalId\":\"%s\",\"tipo\":\"ERROR_OPERATIVO\",\"motivo\":\"%s\"}"
-                        .formatted(transaccion, MOTIVO));
+                        .formatted(transaccion, MOTIVO),
+                "REVERSO_SOLICITAR");
     }
 
     private Http autoriza(UUID solicitud) {
-        return operador(post("/billetera/reversos/{id}/autorizacion", solicitud), "");
+        return operador(post("/billetera/reversos/{id}/autorizacion", solicitud), "", "REVERSO_AUTORIZAR");
     }
 
     /** Una solicitud pedida antes de esta regla, todavia pendiente. */
@@ -112,7 +113,8 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
 
         var rechazo = operador(
                 post("/billetera/reversos/{id}/rechazo", pendiente),
-                "{\"motivo\":\"El caso queda registrado en soporte.\"}");
+                "{\"motivo\":\"El caso queda registrado en soporte.\"}",
+                "REVERSO_AUTORIZAR");
         assertThat(rechazo.estado()).as(rechazo.crudo()).isEqualTo(200);
         assertThat(estadoDe(pendiente)).isEqualTo("RECHAZADA");
     }

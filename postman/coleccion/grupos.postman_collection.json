@@ -49,7 +49,7 @@
             }
           ]
         },
-        "description": "## Canjear invitación y solicitar ingreso sin activar membresía\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `canjearInvitacion` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones/{invitacionId}/canje` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Canjear invitación y solicitar ingreso sin activar membresía\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `canjearInvitacion` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones/{invitacionId}/canje` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n| `AP-CU68-21` | Admision sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"cuposSolicitados\": 1,\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -68,7 +68,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2453,7 +2453,7 @@
           ],
           "variable": []
         },
-        "description": "## Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe\n\nMismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Repetir devuelve la misma solicitud pendiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarIngresoPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/enlace-del-grupo/solicitudes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-11` | Enlace invalido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe\n\nMismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Repetir devuelve la misma solicitud pendiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarIngresoPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/enlace-del-grupo/solicitudes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-11` | Enlace invalido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n| `AP-CU68-21` | Admision sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigo\": \"111111111111111111111111111111111111.1111111111111111111111111111111111111111111111111111111111111111\",\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -2472,7 +2472,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2534,7 +2534,7 @@
           ],
           "variable": []
         },
-        "description": "## Ver grupo y reglamento de una invitación válida para mi teléfono\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/consultar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Ver grupo y reglamento de una invitación válida para mi teléfono\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/consultar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-21` | Admision sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tokenId\": \"{{tokenId}}\",\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
@@ -2553,7 +2553,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2620,7 +2620,7 @@
           ],
           "variable": []
         },
-        "description": "## Firmar el reglamento y ocupar un cupo usando el enlace una sola vez\n\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422 `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de backoffice. Apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aceptarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/aceptar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU69-10` | Admision humana obligatoria |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Firmar el reglamento y ocupar un cupo usando el enlace una sola vez\n\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422 `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de backoffice. Apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aceptarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/aceptar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU69-10` | Admision humana obligatoria |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n| `AP-CU68-21` | Admision sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tokenId\": \"{{tokenId}}\",\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"hashReglamento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"aceptaReglamento\": true\n}",
@@ -2639,7 +2639,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -3483,7 +3483,7 @@
             }
           ]
         },
-        "description": "## Postular a un grupo, con el motivo legible del puntaje\n\nEl postulante ve POR QUE se le propuso ese grupo —monto compatible, gente de su zona, riesgo parecido— y nunca los datos de los demas. Un puntaje sin explicacion es un numero que nadie puede discutir, y un emparejamiento que nadie puede discutir es uno que se acepta por resignacion.\nLos pesos del criterio son datos CON VIGENCIA, no constantes: hay que poder explicar con que pesos se armo un grupo de hace seis meses.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `postularAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/postulaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-16` | Ingreso solo por invitacion |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-05` | Concentracion de riesgo |\n| `AP-CU68-06` | Solicitud duplicada |\n| `AP-CU68-07` | Propuesta expirada |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Postular a un grupo, con el motivo legible del puntaje\n\nEl postulante ve POR QUE se le propuso ese grupo —monto compatible, gente de su zona, riesgo parecido— y nunca los datos de los demas. Un puntaje sin explicacion es un numero que nadie puede discutir, y un emparejamiento que nadie puede discutir es uno que se acepta por resignacion.\nLos pesos del criterio son datos CON VIGENCIA, no constantes: hay que poder explicar con que pesos se armo un grupo de hace seis meses.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `postularAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/postulaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-16` | Ingreso solo por invitacion |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-05` | Concentracion de riesgo |\n| `AP-CU68-06` | Solicitud duplicada |\n| `AP-CU68-07` | Propuesta expirada |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n| `AP-CU68-21` | Admision sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"cuposSolicitados\": 1,\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -3502,7 +3502,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -3566,7 +3566,7 @@
           ],
           "variable": []
         },
-        "description": "## Crear el grupo y disparar el congelamiento del tarifario\n\nEl grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de una persona.\nQuien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `crearGrupo` |\n| **Ruta** | `POST /api/v1/grupos` |\n| **Permiso** | `GRUPO_CREAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU20-01` | Sin tarifario vigente |\n| `AP-CU20-02` | Clave de otra creacion |\n| `AP-CU20-03` | Tarifa ya congelada |\n| `AP-CU20-04` | Servicio no autorizado |\n| `AP-CU20-05` | Kyc insuficiente del creador |\n| `AP-CU20-07` | Desbloqueo de etapa excedido |\n| `AP-CU20-08` | Etapa minima invalida |\n| `AP-CU20-09` | Limite del piloto de grupos |\n| `AP-CU20-11` | Tope del recargo invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Crear el grupo y disparar el congelamiento del tarifario\n\nEl grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de una persona.\nQuien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `crearGrupo` |\n| **Ruta** | `POST /api/v1/grupos` |\n| **Permiso** | `GRUPO_CREAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU20-01` | Sin tarifario vigente |\n| `AP-CU20-02` | Clave de otra creacion |\n| `AP-CU20-03` | Tarifa ya congelada |\n| `AP-CU20-04` | Servicio no autorizado |\n| `AP-CU20-05` | Kyc insuficiente del creador |\n| `AP-CU20-07` | Desbloqueo de etapa excedido |\n| `AP-CU20-08` | Etapa minima invalida |\n| `AP-CU20-09` | Limite del piloto de grupos |\n| `AP-CU20-11` | Tope del recargo invalido |\n| `AP-CU20-10` | Verificacion sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\",\n  \"topeRecargoMora\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  }\n}",
@@ -3585,7 +3585,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [202, 422];",
+              "const esperadas = [202, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -4038,7 +4038,7 @@
             }
           ]
         },
-        "description": "## De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO\n\n[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarTitularParaCobro` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro` |\n| **Permiso** | `SERVICIO_APORTES` |\n| **Respuestas** | `200`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO\n\n[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa (solo ACTIVO, EN_MORA o SUSPENDIDO). No se busca por usuario ni se lista.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarTitularParaCobro` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro` |\n| **Permiso** | `SERVICIO_APORTES` |\n| **Respuestas** | `200`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

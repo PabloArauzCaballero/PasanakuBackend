@@ -14,7 +14,6 @@ const GW = 'http://gw/api/v1'
 const URL = `${GW}/tarifas/tarifarios`
 // L9 · Synthetic rows shaped like `TarifarioEnLista` (HttpTestingController double of `tarifas`, rule 65).
 const VIGENTE = { tarifarioId: 't-2', codigo: 'TAR-EJEMPLO', version: 2, nombre: 'Ejemplo', estado: 'VIGENTE', monedaBase: 'BOB', vigenteDesde: '2026-11-01T04:00:00Z', diasPreaviso: 0 }
-const NUEVA = { ...VIGENTE, tarifarioId: 't-3', version: 3, estado: 'EN_PREAVISO', vigenteDesde: '2027-01-11T04:00:00Z', diasPreaviso: 30 }
 
 async function pintar(fixture: { whenStable: () => Promise<unknown>; detectChanges: () => void }) {
   await new Promise<void>((r) => queueMicrotask(r))
@@ -39,6 +38,7 @@ async function montar(permisos: string[]) {
   await fixture.whenStable()
   const http = TestBed.inject(HttpTestingController)
   http.expectOne((r) => r.url === URL && r.method === 'GET').flush({ items: [VIGENTE] })
+  http.expectOne((r) => r.url === `${URL}/propuestas`).flush({ items: [] })
   await pintar(fixture)
   return { fixture, http, raiz: fixture.nativeElement as HTMLElement }
 }
@@ -74,37 +74,36 @@ const enviar = (raiz: HTMLElement) => raiz.querySelector('ap-formulario-nueva-ve
 describe('PantallaDeTarifario · «Nueva versión» (L9, contra HTTP simulado)', () => {
   afterEach(() => olvidarIntentos())
 
-  it('correcto: desde la fila VIGENTE publica la siguiente con clave de idempotencia, avisa la fecha y recarga el historial', async () => {
-    const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
+  it('correcto: desde la fila VIGENTE propone la siguiente con clave de idempotencia y queda pendiente, sin cambiar el historial', async () => {
+    const { fixture, http, raiz } = await montar(['TARIFARIO_PROPONER'])
     await completar(fixture, raiz)
     expect(raiz.textContent).toContain('entraría en vigencia el')
     enviar(raiz)
     enviar(raiz) // double submit: must not send twice
     await pintar(fixture)
-    const req = http.expectOne((r) => r.url === URL && r.method === 'POST')
+    const req = http.expectOne((r) => r.url === `${URL}/propuestas` && r.method === 'POST')
     expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
     expect(req.request.body).toEqual({
       tarifarioBaseId: 't-2', nombre: 'Tarifario 2027', tipoCambio: 'INCREMENTO', diasPreaviso: 30, actaComite: 'ACTA-2026-12',
       urlPublicacion: 'https://aportaya.test/tarifario/v3', hashDocumento: 'b'.repeat(64), canalAviso: 'CORREO', permiteRescisionSinCosto: false,
       deltaIngresoEstimado: '1200.00', moneda: 'BOB',
     })
-    req.flush({ tarifarioNuevoId: 't-3', cambioId: 'c-1', version: 3, estado: 'EN_PREAVISO', entraEnVigencia: NUEVA.vigenteDesde, requierePreaviso: true }, { status: 201, statusText: 'Created' })
+    req.flush({ id: 'p-1' }, { status: 201, statusText: 'Created' })
     await pintar(fixture)
-    expect(raiz.textContent).toContain('TAR-EJEMPLO v3 quedó publicada en preaviso')
+    expect(raiz.textContent).toContain('La propuesta para TAR-EJEMPLO quedó pendiente')
     expect(raiz.querySelector('ap-formulario-nueva-version')).toBeNull()
-    http.expectOne((r) => r.url === URL && r.method === 'GET').flush({ items: [NUEVA, VIGENTE] })
+    http.expectOne((r) => r.url === `${URL}/propuestas` && r.method === 'GET').flush({ items: [] })
     await pintar(fixture)
-    expect(raiz.textContent).toContain('En preaviso')
     http.verify()
   })
 
-  it('límite: sin TARIFARIO_PUBLICAR no hay «Nueva versión» (el servidor vuelve a exigir el permiso)', async () => {
+  it('límite: sin TARIFARIO_PROPONER no hay «Nueva versión» (el servidor vuelve a exigir el permiso)', async () => {
     const { raiz } = await montar(['AUDITORIA_LEER'])
     expect(boton(raiz, 'Nueva versión')).toBeUndefined()
   })
 
   it('inválido (cliente): un formulario incompleto no llama al servidor y señala cada campo', async () => {
-    const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
+    const { fixture, http, raiz } = await montar(['TARIFARIO_PROPONER'])
     boton(raiz, 'Nueva versión')!.click()
     await pintar(fixture)
     enviar(raiz)
@@ -115,7 +114,7 @@ describe('PantallaDeTarifario · «Nueva versión» (L9, contra HTTP simulado)',
   })
 
   it('inválido (servidor): AP-CU34-07 se explica sin texto crudo y conserva lo escrito', async () => {
-    const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
+    const { fixture, http, raiz } = await montar(['TARIFARIO_PROPONER'])
     await completar(fixture, raiz)
     enviar(raiz)
     http.expectOne((r) => r.method === 'POST').flush({ codigo: 'AP-CU34-07', mensaje: 'crudo del backend', trazaId: 't' }, { status: 422, statusText: 'x' })
@@ -123,11 +122,11 @@ describe('PantallaDeTarifario · «Nueva versión» (L9, contra HTTP simulado)',
     expect(raiz.textContent).toContain('ya tiene una versión siguiente publicada')
     expect(raiz.textContent).not.toContain('crudo del backend')
     expect(control(raiz, 'Nombre de la versión').value).toBe('Tarifario 2027')
-    expect(boton(raiz, 'Publicar versión')?.disabled).toBe(false)
+    expect(boton(raiz, 'Proponer versión')?.disabled).toBe(false)
   })
 
   it('inválido (servidor): AP-CU34-01 al publicar se pega a los días de preaviso', async () => {
-    const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
+    const { fixture, http, raiz } = await montar(['TARIFARIO_PROPONER'])
     await completar(fixture, raiz)
     enviar(raiz)
     http.expectOne((r) => r.method === 'POST').flush({ codigo: 'AP-CU34-01', mensaje: 'crudo del backend', trazaId: 't' }, { status: 422, statusText: 'x' })
@@ -137,7 +136,7 @@ describe('PantallaDeTarifario · «Nueva versión» (L9, contra HTTP simulado)',
   })
 
   it('inválido (servidor): AP-VAL-01 de la moneda se pega al campo del delta', async () => {
-    const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
+    const { fixture, http, raiz } = await montar(['TARIFARIO_PROPONER'])
     await completar(fixture, raiz)
     enviar(raiz)
     http.expectOne((r) => r.method === 'POST').flush({ codigo: 'AP-VAL-01', trazaId: 't' }, { status: 400, statusText: 'x' })

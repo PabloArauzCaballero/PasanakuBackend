@@ -261,6 +261,18 @@ quede rastro (DECISIONES, tanda 6).
 
 ---
 
+### `CotizacionManual` / `cotizacion_manual`
+
+**Qué es.** El pedido de cargar a mano cuántos bolivianos vale un dólar un día en que falta la cotización oficial.
+
+**Para qué sirve (negocio).** Si la página del Banco Central no responde varios días, las operaciones en bolivianos quedan sin medir contra los umbrales. Tesorería puede cargar el valor publicado, con su fuente a la vista.
+
+**Por qué debe existir.** Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió.
+
+**A nivel de sistema.** `estado` ∈ PEDIDA/AUTORIZADA/RECHAZADA/REEMPLAZADA; resuelta no se toca (R-TAR-28). Si el valor se aparta de la última oficial, quien autoriza escribe por qué. Una equivocada se corrige con otra (`corrige_id`), también entre dos personas: la anterior queda REEMPLAZADA. Al autorizarla se escribe en `catalogo.tipo_cambio` con `fuente = 'MANUAL'`, en la misma transacción. Una sola autorizada por día, y una sola pedida. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).
+
+*Fuente: condición 102; `servicios/tarifas/.../CargarCotizacionManual.java`.*
+
 ### `VersionParametro` / `version_parametro`
 
 **Qué es.** Un valor de un parámetro, con su vigencia, su procedencia, quién lo propuso y quién —otra persona— lo
@@ -300,6 +312,18 @@ decisión informada y deja constancia de que se evaluó el impacto.
 de preaviso, fecha y canal del aviso, cuántos usuarios fueron notificados y si el
 cambio habilita rescindir sin costo. Un aumento de comisiones sin aviso previo
 documentado es una observación segura.
+
+---
+
+### `PropuestaTarifario` / `propuesta_tarifario`
+
+**Qué es.** Una versión nueva del tarifario escrita por una persona y todavía sin decidir. No rige ni cobra nada.
+
+**Para qué sirve (negocio).** Separa quién pide el cambio de precios de quién lo publica: la jefatura de Finanzas propone y
+Contabilidad publica o devuelve con un motivo (R-TAR-31). La versión del tarifario nace recién al publicarse.
+
+**Por qué debe existir.** Sin ella, proponer y publicar serían el mismo acto y una sola persona cambiaría los precios. Lo
+propuesto no se corrige ni se borra: se devuelve y se propone de nuevo.
 
 ---
 

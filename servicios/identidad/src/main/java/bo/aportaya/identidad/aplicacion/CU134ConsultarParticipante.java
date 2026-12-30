@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.Enmascarado;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeParticipante.Fila;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
@@ -248,6 +249,15 @@ public class CU134ConsultarParticipante {
     @Transactional(readOnly = true)
     public Optional<UUID> medidaQueRetiene(UUID usuarioId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> medidas.vigenteQueRetiene(dsl, usuarioId, ahora()));
+    }
+
+    /** El expediente de la persona y si ya contesto. Es de {@link CU134ConsultarMiMedida}. */
+    public record MiMedida(
+            RegistroDeMedida.Expediente expediente, boolean descargoPresentado, List<LoQueLeeLaPersona.Texto> textos) {}
+
+    @Transactional(readOnly = true)
+    public Optional<MiMedida> laMia(ContextoSesion ctx) {
+        return new CU134ConsultarMiMedida(datos, medidas).ejecutar(ctx);
     }
 
     static void exigirJustificacion(String justificacion) {

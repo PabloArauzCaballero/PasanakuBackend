@@ -41,7 +41,7 @@ class CU41RechazosTest extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal(monto),
                 "USD",
-                BigDecimal.ONE,
+                null,
                 BigDecimal.ZERO,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),
@@ -162,7 +162,6 @@ class CU41RechazosTest extends BaseDeCumplimiento {
         // el año que viene daria otro monto.
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
         UUID cuentaBob = uif.cuentaBilletera(usuario, "BOB");
-        uif.tipoDeCambio("BOB", "0.143678");
         UUID tx = uif.transaccionConUmbralApagado(umbralId, cuentaBob, "6960.00", "BOB", "RECARGA", ahora);
 
         assertThatThrownBy(() -> transaccion.execute(t -> pccCU.registrar(
@@ -254,6 +253,16 @@ class CU41RechazosTest extends BaseDeCumplimiento {
         assertThat(
                         contar(
                                 "SELECT count(*)::int FROM pg_proc WHERE proname = 'fn_uif_formularios_faltantes' AND provolatile = 's' AND NOT prosecdef"))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza por R-UIF-24")
+    void rechazaRUIF24() {
+        // Lo que entro en un reporte no se cambia ni se borra: taparia un registro que quedo afuera.
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM pg_trigger WHERE tgname = 'tg_registro_en_reporte_append_only' AND tgenabled = 'O'"))
                 .isEqualTo(1);
     }
 

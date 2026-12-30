@@ -36,6 +36,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     private static final String DISPOSITIVOS = "/identidad/dispositivos";
     private static final String ACCESO = "/identidad/contrasena";
     static final String AYUDA = "/soporte/ayuda";
+    static final String CUENTA_DE_COBRO = "/pasanaku/mi-cuenta-de-cobro";
     /** Frenar una recuperacion que no se pidio: pide la sesion de la duena y no mueve dinero. */
     private static final String RECUPERACION = "/identidad/recuperacion";
 
@@ -55,7 +56,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             AYUDA,
             MIS_COMPRAS,
             EXPEDIENTES,
-            RECUPERACION);
+            RECUPERACION,
+            CUENTA_DE_COBRO);
 
     private static final Map<String, AvisoEnPantallaBloqueada> DE_CUENTA_Y_DINERO = Map.ofEntries(
             // Seguridad
@@ -89,6 +91,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Hay un caso sin resolver",
                     "Miralo en la bandeja del equipo.",
                     BANDEJA),
+            hecho("INCIDENTE_CON_TUS_DATOS", "Un aviso de seguridad para vos", "Leelo en la app.", BANDEJA),
             hecho("TELEFONO_CAMBIADO", "Tu teléfono cambió", "Si no lo cambiaste vos, avisanos ahora.", PERFIL),
             hecho(
                     "DISPOSITIVO_AUTORIZADO",

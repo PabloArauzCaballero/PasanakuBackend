@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * CU-19 frente al cierre del grupo (R-BIL-51): una cuota se devuelve una sola vez, y quien decide es el libro.
  *
  * <ul>
- *   <li>{@code nucleo_financiero.aporte_cerrado}: la cuota vuelve con el reparto. Desde ahi no se pide ni se aprueba un
+ *   <li>{@code nucleo_financiero.aporte_cerrado}: la cuota se cierra (vuelve con el reparto, o su devolucion quedo pendiente). Desde ahi no se pide ni se aprueba un
  *       reembolso de ese pago, y los que estaban pedidos quedan {@code RECHAZADO}.
  *   <li>{@code nucleo_financiero.reembolso_rechazado}: se aprobo un reembolso que el libro no hizo. Pasa a {@code RECHAZADO} y
  *       la cuota recupera lo pagado: esa plata nunca salio.
@@ -33,7 +33,13 @@ public class CU19SeguirElCierre {
 
     public static final String CONSUMIDOR_DE_APLICADOS = "aportes.reembolsos-aplicados";
 
-    public record AporteCerrado(UUID correlationId, UUID pagoId) {}
+    /** {@code motivo}: por que no admite reembolso. Un aviso sin motivo es el de la cuota que vuelve con el reparto. */
+    public record AporteCerrado(UUID correlationId, UUID pagoId, String motivo) {
+
+        public AporteCerrado(UUID correlationId, UUID pagoId) {
+            this(correlationId, pagoId, "APORTE_YA_DEVUELTO");
+        }
+    }
 
     public record ReembolsoAplicado(UUID eventoId, UUID correlationId, UUID reembolsoId, UUID pagoId) {}
 
@@ -68,8 +74,11 @@ public class CU19SeguirElCierre {
             if (!consumidos.registrar(dsl, e.pagoId(), CierreDeAportesRepositorio.MARCA_PAGO_CERRADO)) {
                 return 0;
             }
+            if ("APORTE_EN_RESTITUCION".equals(e.motivo())) {
+                consumidos.registrar(dsl, e.pagoId(), CierreDeAportesRepositorio.MARCA_PAGO_EN_RESTITUCION);
+            }
             return reembolsos
-                    .cerrarPedidos(dsl, e.pagoId(), "APORTE_YA_DEVUELTO", e.correlationId())
+                    .cerrarPedidos(dsl, e.pagoId(), e.motivo(), e.correlationId())
                     .size();
         });
     }

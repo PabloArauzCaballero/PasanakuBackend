@@ -212,7 +212,9 @@ public class CU19ReembolsarPago {
     /** AP-CU19-07 · R-BIL-51. */
     static void exigirSinCerrar(org.jooq.DSLContext dsl, UUID pagoId) {
         if (CierreDeAportesRepositorio.estaCerrado(dsl, pagoId)) {
-            throw PagoReembolsable.devueltoAlTerminarElGrupo();
+            throw CierreDeAportesRepositorio.estaEnRestitucion(dsl, pagoId)
+                    ? PagoReembolsable.conDevolucionPendiente()
+                    : PagoReembolsable.devueltoAlTerminarElGrupo();
         }
     }
 

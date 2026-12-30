@@ -40,6 +40,7 @@ final class LecturaDeMovimientos {
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String CUENTA_EN_REVISION = "aportaya.entregas.cuenta_destino_revision_pedida";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
+    static final String COBRO_SIN_CUENTA = "aportaya.entregas.cobro_sin_cuenta";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
@@ -124,6 +125,7 @@ final class LecturaDeMovimientos {
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
                     // A quien pago, nunca a quien pidio el reembolso: puede ser alguien de soporte.
                     case REEMBOLSO_ATENDIDO -> aSuPersona("REEMBOLSO_ATENDIDO_POR_REVERSA", cuerpo);
+                    case COBRO_SIN_CUENTA -> LecturaDelCobro.sinCuenta(cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
                     case TURNOS -> LecturaDelGrupo.turnos(cuerpo);
                     case VOTACION_FRENADA -> LecturaDelGrupo.votacionFrenada(cuerpo);

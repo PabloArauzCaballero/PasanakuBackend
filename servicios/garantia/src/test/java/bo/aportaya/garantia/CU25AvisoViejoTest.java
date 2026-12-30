@@ -5,11 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
+import bo.aportaya.garantia.infraestructura.ObligacionesEnMoraPorHttp;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 /**
  * CU-25 · Condicion 124: garantia puede leer un aviso de mora de hace dias. Pregunta cuanto se debe hoy antes de acusar a
@@ -73,6 +78,37 @@ class CU25AvisoViejoTest extends BaseDeAvisoDeMora {
                                 cuota.obligacionId())
                         .get(0, String.class))
                 .isEqualTo("120.00");
+    }
+
+    @Test
+    @DisplayName("reintento: un 404 que no es de aportes (ruta que falta o vacío) no da la cuota por saldada")
+    void unCuatrocientosCuatroNoSaldaLaCuota() throws Exception {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        try (var aportes = new DependidoDeEnsayo()) {
+            var pregunta = new ObligacionesEnMoraPorHttp(
+                    RestClient.builder(),
+                    aportes.urlBase(),
+                    ConfiguracionDeCircuito.porOmision(),
+                    CredencialDeServicio.fija("cuenta-de-garantia"));
+            for (String cuerpo : new String[] {"", "{\"codigo\":\"AP-VAL-05\",\"mensaje\":\"Esa ruta no existe.\"}"}) {
+                aportes.responder(404, cuerpo);
+                assertThat(procesar(cuota, c, pregunta)).isEqualTo(Resultado.EN_ESPERA);
+            }
+            assertThat(expedientes(cuota.obligacionId())).isZero();
+
+            aportes.responder(200, loQueSeDebe(cuota));
+            assertThat(procesar(cuota, c, pregunta)).isEqualTo(Resultado.ABIERTO);
+        }
+        assertThat(expedientes(cuota.obligacionId())).isEqualTo(1);
+    }
+
+    private static String loQueSeDebe(CuotaEnMora c) {
+        return """
+                {"obligacionId":"%s","grupoId":"%s","periodoId":"%s","cupoId":"%s","participanteId":"%s",
+                 "saldoPendiente":"120.00","moneda":"BOB","diasMora":1,"estado":"EN_MORA","finDeGracia":"2026-01-01",
+                 "pagoEnProceso":false}"""
+                .formatted(c.obligacionId(), c.grupoId(), c.periodoId(), c.cupoId(), c.participanteId());
     }
 
     @Test

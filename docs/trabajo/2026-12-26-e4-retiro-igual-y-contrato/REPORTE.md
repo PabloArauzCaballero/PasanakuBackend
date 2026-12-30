@@ -1,8 +1,8 @@
 # Reporte — El retiro igual se explica y la app vieja se entera de que hay una nueva
 
-> **AVANCE: 2 / 3 — 66,7 %.**
+> **AVANCE: 4 / 4 — 100 %.**
 
-- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h27`
+- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h27` y `-h28` (M4)
 - Peldaño de evidencia alcanzado: `TESTED`
 
 ## Completado
@@ -10,14 +10,14 @@
 |---|---|---|---|
 | H1.S1.M1 | «No pedimos otro retiro»: dice que hay uno igual, cuánto esperar o que cambie el importe; sin botón de reintentar, con el monto cargado, y el aviso se va al cambiarlo | `flutter test` de retiro, unidad, contrato y billetera | PASS |
 | H1.S1.M3 | La app y los tres Kong dicen contrato «3»; Kong lo generó el guion | `python3 -I scripts/test_generar_gateway.py` | PASS; con la app en «2» falla |
+| H1.S1.M2 | El aviso se lee entero en celular, claro y oscuro | guion de navegador contra el servidor real | PASS; en la base quedó un solo retiro |
+| H1.S1.M4 | El aviso se va al volver a cotizar, y se releen los retiros y el saldo | `flutter test test/widget/pantalla_retirar_segundo_factor_test.dart` | PASS; al quitar cada parte, falla |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M2 | TODO | Correrlo; no depende de nadie |
+ninguna
 
 ## Evidencia
 ```text
@@ -26,12 +26,13 @@ pantalla_retirar_segundo_factor + unidad + contrato + billetera   01:09 +756: Al
 scripts/test_generar_gateway.py                              Ran 40 tests in 48.428s  OK
   con la app en 2 y el gateway en 3                          FAILED (failures=1)
 verificacion_contrato_test.dart                              +9: All tests passed!
+sobre -h28 con M4: app +2511 · accesibilidad +32 · diseño +466 · goldens +56 y +510: All tests passed!
 ```
-- Artifact de capturas: ninguno todavía.
+- Artifact de capturas: ninguno publicado; se miraron en la sesión.
 
 ## No cubierto
 - El aviso de versión nueva con una app instalada de verdad.
-- El rechazo contestado por el servidor real, la app completa, lint del repositorio, accesibilidad y goldens.
+- El aviso en tablet y escritorio; el arreglo M4 en el navegador; que el aviso se vaya al ir a cambiar la cuenta (escrito, sin prueba).
 
 ## Desvíos del plan
 ninguno

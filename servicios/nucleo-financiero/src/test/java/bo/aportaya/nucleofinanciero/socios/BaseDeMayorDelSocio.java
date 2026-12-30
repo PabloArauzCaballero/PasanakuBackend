@@ -240,6 +240,7 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
                                 new AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
                                 Reloj.delSistema()),
-                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()));
+                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()),
+                bo.aportaya.nucleofinanciero.ReversosDePrueba.cuotaPorQr());
     }
 }

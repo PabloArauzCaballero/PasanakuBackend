@@ -35,6 +35,9 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
             bo.aportaya.identidad.aplicacion.CU134GestionarMedida.class,
             bo.aportaya.identidad.aplicacion.CU134ExportarPadron.class,
             bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class,
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
+            bo.aportaya.identidad.aplicacion.CU134ExplicarMedida.class,
+            bo.aportaya.identidad.aplicacion.CU134ResolverApelacion.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
             bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class,
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class

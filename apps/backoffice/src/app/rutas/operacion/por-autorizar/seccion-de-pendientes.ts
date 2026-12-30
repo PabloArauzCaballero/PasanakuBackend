@@ -1,25 +1,21 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, Injector, type OnInit, afterNextRender, computed, inject, input, runInInjectionContext, signal, viewChild } from '@angular/core'
-import { Alerta } from '@aportaya/ui/alerta/alerta'
-import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
-import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { montoComoSeVe } from '../comun/como-se-ve'
+import { DialogoDeMotivo } from './dialogo-de-motivo'
 import { esMia, pendientesDe, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
 import { TarjetaDePendiente } from './tarjeta-de-pendiente'
 import { textosPorAutorizar } from './textos'
-
-const MOTIVO_MINIMO = 20
 
 /** Una de las tres clases, con su propia carga: si su servicio no contesta, las otras dos se siguen viendo. */
 @Component({
   selector: 'ap-seccion-de-pendientes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AreaDeTexto, Boton, Dialogo, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, TarjetaDePendiente],
+  imports: [Boton, DialogoDeConfirmacion, DialogoDeMotivo, Esqueleto, EstadoDeError, EstadoVacio, TarjetaDePendiente],
   template: `
     <header><h2>{{ c().titulo }}</h2><p>{{ c().explica }}</p></header>
     @if (items() !== null) { <ap-boton variante="fantasma" (pulsado)="actualizar()">{{ t.actualizar }} {{ c().titulo.toLowerCase() }}</ap-boton> }
@@ -39,18 +35,13 @@ const MOTIVO_MINIMO = 20
       @if (siguiente()) { <ap-boton [cargando]="trayendoMas()" (pulsado)="masFilas()">{{ t.mas }}</ap-boton> }
     }
     <ap-dialogo-de-confirmacion [titulo]="t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
-    <ap-dialogo [titulo]="r().titulo" [textoDeConfirmar]="r().boton" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
-      <p class="separado">{{ c().alRechazar }}</p>
-      <ap-area-de-texto [etiqueta]="r().motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
-      @if (errorEn(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
-    </ap-dialogo>
+    <ap-dialogo-de-motivo [titulo]="r().titulo" [boton]="r().boton" [etiqueta]="r().motivo" [explica]="c().alRechazar" [ocupado]="enCurso() !== null" [error]="errorEn()?.mensaje" [(abierto)]="rechazando" (confirmar)="rechazar($event)" />
   `,
   styles: `
     :host { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
     h2, p { margin: 0; }
     h2 { font: var(--t-titulo-3); color: var(--text); }
     header p { color: var(--text-2); }
-    .separado { margin-block-end: var(--s4); }
     .aviso:empty { display: none; }
     ul { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
     ap-boton { justify-self: start; }
@@ -71,8 +62,6 @@ export class SeccionDePendientes implements OnInit {
   protected readonly aviso = signal('')
   protected readonly firmando = signal(false)
   protected readonly rechazando = signal(false)
-  protected readonly motivo = signal('')
-  protected readonly faltaMotivo = signal(false)
   private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
   private readonly elegido = signal<Pendiente | null>(null)
   /** Retirar lo propio y rechazar lo ajeno son el mismo acto con otras palabras. */
@@ -123,22 +112,16 @@ export class SeccionDePendientes implements OnInit {
     this.elegido.set(p)
     this.errorEn.set(null)
     this.aviso.set('')
-    this.faltaMotivo.set(false)
     if (que === 'firma') this.firmando.set(true)
-    else {
-      this.motivo.set('')
-      this.rechazando.set(true)
-    }
+    else this.rechazando.set(true)
   }
 
   protected firmar(): Promise<void> {
     return this.resolver((id) => this.servicio.firmar(id), this.t.autorizado)
   }
 
-  protected async rechazar(): Promise<void> {
-    const motivo = this.motivo().trim()
-    this.faltaMotivo.set(motivo.length < MOTIVO_MINIMO)
-    if (!this.faltaMotivo()) await this.resolver((id) => this.servicio.rechazar(id, motivo), this.r().listo)
+  protected rechazar(motivo: string): Promise<void> {
+    return this.resolver((id) => this.servicio.rechazar(id, motivo), this.r().listo)
   }
 
   /** Un acto por vez. Si falla, se dice por qué, la tarjeta sigue y lo escrito en el rechazo no se pierde; si sale, se va de la lista. */

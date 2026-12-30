@@ -72,7 +72,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("AVISO_INTERNO_EMITIR")
     @PermisoAlternativo({"ALARMA_EMITIR"})
     public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-80", "emitir-aviso-interno");

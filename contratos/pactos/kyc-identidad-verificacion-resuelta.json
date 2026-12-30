@@ -7,23 +7,34 @@
   "topico": "aportaya.kyc.verificacion_resuelta",
   "tipo": "kyc.verificacion_resuelta",
   "agregado": "verificacion_kyc",
-  "cabeceras": ["event_id", "correlation_id"],
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
   "campos": {
     "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
     "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
     "decision": "APROBADA | RECHAZADA",
     "nivelKyc": "BASICO | INTERMEDIO | COMPLETO | NINGUNO (NINGUNO cuando la decision es RECHAZADA)",
     "revisadaPor": "uuid del usuario interno que decidio",
-    "resueltaEn": "ISO-8601 con zona, UTC"
+    "resueltaEn": "ISO-8601 con zona, UTC",
+    "primeraAprobacionEn": "ISO-8601 con zona, UTC: cuando kyc aprobo por primera vez a esa persona; en su primera aprobacion es la misma hora que resueltaEn. No va si nunca se la aprobo"
   },
-  "consumidorExige": ["verificacionId", "usuarioId", "decision", "nivelKyc", "revisadaPor"],
+  "consumidorExige": [
+    "verificacionId",
+    "usuarioId",
+    "decision",
+    "nivelKyc",
+    "revisadaPor"
+  ],
   "ejemplo": {
     "verificacionId": "f1000000-0000-4000-8000-000000000001",
     "usuarioId": "f1000000-0000-4000-8000-000000000002",
     "decision": "APROBADA",
     "nivelKyc": "INTERMEDIO",
     "revisadaPor": "f1000000-0000-4000-8000-000000000003",
-    "resueltaEn": "2026-12-04T12:00:00Z"
+    "resueltaEn": "2026-12-04T12:00:00Z",
+    "primeraAprobacionEn": "2026-12-04T12:00:00Z"
   },
   "garantias": [
     "kyc publica el evento en la misma transaccion que escribe la decision (outbox): si la decision no se confirma, el evento no existe",

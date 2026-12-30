@@ -25,6 +25,8 @@ La operación de la persona ya se completó en los tres casos: esto no frena ni 
   llega a `nucleo-financiero`: la puesta al día corre cada pocos minutos y avisa en su bitácora cuando el libro no responde.
 - `sin_medir`: revisar si hay cotización cargada hasta esa fecha (`catalogo.tipo_cambio`) y si el catálogo tiene un umbral
   vigente ese día (`catalogo.umbral_reporte_uif`).
+- **La puesta al día estuvo parada más de 30 días:** volver a medir solo mira las cotizaciones cargadas en los últimos 30. Una
+  corrección más vieja que esa parada no se vuelve a medir sola: avisar a quien mantiene `cumplimiento` antes de dar el mes por cerrado.
 - `sin_registro`: es un defecto del motor. El control mide aparte, sin usar su código.
 
 ## Acciones seguras

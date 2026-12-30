@@ -3,18 +3,19 @@ import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
-import type { EntradaNuevaVersion, SalidaNuevaVersion } from '../nueva-version/modelo'
+import type { EntradaNuevaVersion } from '../nueva-version/modelo'
+import type { PropuestaDeTarifario } from './propuestas-de-tarifario'
 
 /**
- * CU-34 · `publicarTarifario` (`POST /tarifas/tarifarios`, TARIFARIO_PUBLICAR). The idempotency key is tied to the
- * business attempt (the base version): if the response is lost and the person sends again, even after fixing a typo,
- * the server answers with the version it already published instead of cloning another (`Idempotency-Key`, 2.1.0).
+ * CU-34 · `proponerTarifario` (`POST /tarifas/tarifarios/propuestas`, TARIFARIO_PROPONER). The idempotency key is tied to
+ * the business attempt (the base version): if the response is lost and the person sends again, the server answers with
+ * the proposal it already stored (`Idempotency-Key`). Nothing proposed applies until another person publishes it.
  */
-export function crearPublicarTarifario(): (entrada: EntradaNuevaVersion) => Observable<SalidaNuevaVersion> {
+export function crearProponerTarifario(): (entrada: EntradaNuevaVersion) => Observable<PropuestaDeTarifario> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return (entrada) =>
-    http.post<SalidaNuevaVersion>(`${gateway}/tarifas/tarifarios`, entrada, {
+    http.post<PropuestaDeTarifario>(`${gateway}/tarifas/tarifarios/propuestas`, entrada, {
       context: contextoIdempotente(`nueva-version-de:${entrada.tarifarioBaseId}`),
     })
 }

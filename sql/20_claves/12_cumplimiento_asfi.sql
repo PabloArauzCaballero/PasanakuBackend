@@ -154,6 +154,21 @@ ALTER TABLE cumplimiento.caso_investigacion_lft
   ADD CONSTRAINT fk_caso_investigacion_lft_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.cierre_aviso_incidente DROP CONSTRAINT IF EXISTS fk_cierre_aviso_incidente_incidente_seguridad_id;
+ALTER TABLE cumplimiento.cierre_aviso_incidente
+  ADD CONSTRAINT fk_cierre_aviso_incidente_incidente_seguridad_id
+  FOREIGN KEY (incidente_seguridad_id) REFERENCES cumplimiento.incidente_seguridad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.cierre_aviso_incidente DROP CONSTRAINT IF EXISTS fk_cierre_aviso_incidente_pedido_por;
+ALTER TABLE cumplimiento.cierre_aviso_incidente
+  ADD CONSTRAINT fk_cierre_aviso_incidente_pedido_por
+  FOREIGN KEY (pedido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.cierre_aviso_incidente DROP CONSTRAINT IF EXISTS fk_cierre_aviso_incidente_resuelto_por;
+ALTER TABLE cumplimiento.cierre_aviso_incidente
+  ADD CONSTRAINT fk_cierre_aviso_incidente_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_lista_id;
 ALTER TABLE cumplimiento.coincidencia_lista
   ADD CONSTRAINT fk_coincidencia_lista_lista_id
@@ -179,10 +194,25 @@ ALTER TABLE cumplimiento.contrato_tercero
   ADD CONSTRAINT fk_contrato_tercero_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS fk_control_de_personas_aprobado_por;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT fk_control_de_personas_aprobado_por
+  FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS fk_control_de_personas_propuesto_por;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT fk_control_de_personas_propuesto_por
+  FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.control_interno DROP CONSTRAINT IF EXISTS fk_control_interno_responsable_id;
 ALTER TABLE cumplimiento.control_interno
   ADD CONSTRAINT fk_control_interno_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS fk_cribado_contraparte_decision_previa_id;
+ALTER TABLE cumplimiento.cribado_contraparte
+  ADD CONSTRAINT fk_cribado_contraparte_decision_previa_id
+  FOREIGN KEY (decision_previa_id) REFERENCES cumplimiento.cribado_contraparte (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS fk_cribado_contraparte_liberado_por;
 ALTER TABLE cumplimiento.cribado_contraparte
@@ -289,6 +319,21 @@ ALTER TABLE cumplimiento.envio_regulatorio
   ADD CONSTRAINT fk_envio_regulatorio_reporte_regulatorio_id
   FOREIGN KEY (reporte_regulatorio_id) REFERENCES cumplimiento.reporte_regulatorio (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS fk_estimacion_afectados_incidente_incidente_seguridad_id;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente
+  ADD CONSTRAINT fk_estimacion_afectados_incidente_incidente_seguridad_id
+  FOREIGN KEY (incidente_seguridad_id) REFERENCES cumplimiento.incidente_seguridad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS fk_estimacion_afectados_incidente_pedida_por;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente
+  ADD CONSTRAINT fk_estimacion_afectados_incidente_pedida_por
+  FOREIGN KEY (pedida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS fk_estimacion_afectados_incidente_resuelta_por;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente
+  ADD CONSTRAINT fk_estimacion_afectados_incidente_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto DROP CONSTRAINT IF EXISTS fk_evaluacion_riesgo_producto_aprobada_por;
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto
   ADD CONSTRAINT fk_evaluacion_riesgo_producto_aprobada_por
@@ -334,6 +379,16 @@ ALTER TABLE cumplimiento.factor_riesgo_evaluado
   ADD CONSTRAINT fk_factor_riesgo_evaluado_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.formulario_medido_de_nuevo_uif DROP CONSTRAINT IF EXISTS fk_formulario_medido_de_nuevo_uif_registro_operacion_id;
+ALTER TABLE cumplimiento.formulario_medido_de_nuevo_uif
+  ADD CONSTRAINT fk_formulario_medido_de_nuevo_uif_registro_operacion_id
+  FOREIGN KEY (registro_operacion_id) REFERENCES cumplimiento.registro_operacion_relevante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.freno_de_salidas DROP CONSTRAINT IF EXISTS fk_freno_de_salidas_liberado_por;
+ALTER TABLE cumplimiento.freno_de_salidas
+  ADD CONSTRAINT fk_freno_de_salidas_liberado_por
+  FOREIGN KEY (liberado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.hallazgo_auditoria DROP CONSTRAINT IF EXISTS fk_hallazgo_auditoria_responsable_id;
 ALTER TABLE cumplimiento.hallazgo_auditoria
   ADD CONSTRAINT fk_hallazgo_auditoria_responsable_id
@@ -368,6 +423,21 @@ ALTER TABLE catalogo.licencia_regulatoria DROP CONSTRAINT IF EXISTS fk_licencia_
 ALTER TABLE catalogo.licencia_regulatoria
   ADD CONSTRAINT fk_licencia_regulatoria_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.lista_afectados_incidente DROP CONSTRAINT IF EXISTS fk_lista_afectados_incidente_cargada_por;
+ALTER TABLE cumplimiento.lista_afectados_incidente
+  ADD CONSTRAINT fk_lista_afectados_incidente_cargada_por
+  FOREIGN KEY (cargada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.lista_afectados_incidente DROP CONSTRAINT IF EXISTS fk_lista_afectados_incidente_incidente_seguridad_id;
+ALTER TABLE cumplimiento.lista_afectados_incidente
+  ADD CONSTRAINT fk_lista_afectados_incidente_incidente_seguridad_id
+  FOREIGN KEY (incidente_seguridad_id) REFERENCES cumplimiento.incidente_seguridad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.lista_afectados_incidente DROP CONSTRAINT IF EXISTS fk_lista_afectados_incidente_resuelta_por;
+ALTER TABLE cumplimiento.lista_afectados_incidente
+  ADD CONSTRAINT fk_lista_afectados_incidente_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.matriz_riesgo_lft DROP CONSTRAINT IF EXISTS fk_matriz_riesgo_lft_aprobada_por;
 ALTER TABLE cumplimiento.matriz_riesgo_lft
@@ -484,6 +554,16 @@ ALTER TABLE cumplimiento.reclamo_cliente
   ADD CONSTRAINT fk_reclamo_cliente_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.registro_en_reporte DROP CONSTRAINT IF EXISTS fk_registro_en_reporte_registro_operacion_id;
+ALTER TABLE cumplimiento.registro_en_reporte
+  ADD CONSTRAINT fk_registro_en_reporte_registro_operacion_id
+  FOREIGN KEY (registro_operacion_id) REFERENCES cumplimiento.registro_operacion_relevante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.registro_en_reporte DROP CONSTRAINT IF EXISTS fk_registro_en_reporte_reporte_regulatorio_id;
+ALTER TABLE cumplimiento.registro_en_reporte
+  ADD CONSTRAINT fk_registro_en_reporte_reporte_regulatorio_id
+  FOREIGN KEY (reporte_regulatorio_id) REFERENCES cumplimiento.reporte_regulatorio (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.registro_operacion_relevante DROP CONSTRAINT IF EXISTS fk_registro_operacion_relevante_declaracion_origen_fondos_id;
 ALTER TABLE cumplimiento.registro_operacion_relevante
   ADD CONSTRAINT fk_registro_operacion_relevante_declaracion_origen_fondos_id
@@ -593,3 +673,23 @@ ALTER TABLE cumplimiento.tarea_de_reclamo DROP CONSTRAINT IF EXISTS fk_tarea_de_
 ALTER TABLE cumplimiento.tarea_de_reclamo
   ADD CONSTRAINT fk_tarea_de_reclamo_reclamo_id
   FOREIGN KEY (reclamo_id) REFERENCES cumplimiento.reclamo_cliente (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.titular_afectado DROP CONSTRAINT IF EXISTS fk_titular_afectado_avisado_a_mano_por;
+ALTER TABLE cumplimiento.titular_afectado
+  ADD CONSTRAINT fk_titular_afectado_avisado_a_mano_por
+  FOREIGN KEY (avisado_a_mano_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.titular_afectado DROP CONSTRAINT IF EXISTS fk_titular_afectado_incidente_seguridad_id;
+ALTER TABLE cumplimiento.titular_afectado
+  ADD CONSTRAINT fk_titular_afectado_incidente_seguridad_id
+  FOREIGN KEY (incidente_seguridad_id) REFERENCES cumplimiento.incidente_seguridad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.titular_afectado DROP CONSTRAINT IF EXISTS fk_titular_afectado_lista_afectados_incidente_id;
+ALTER TABLE cumplimiento.titular_afectado
+  ADD CONSTRAINT fk_titular_afectado_lista_afectados_incidente_id
+  FOREIGN KEY (lista_afectados_incidente_id) REFERENCES cumplimiento.lista_afectados_incidente (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.titular_afectado DROP CONSTRAINT IF EXISTS fk_titular_afectado_usuario_id;
+ALTER TABLE cumplimiento.titular_afectado
+  ADD CONSTRAINT fk_titular_afectado_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;

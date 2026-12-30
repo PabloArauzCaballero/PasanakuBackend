@@ -28,7 +28,6 @@ sin-pantalla POST /automatizacion/reglas
 sin-pantalla POST /automatizacion/reglas/{reglaId}/activacion
 sin-pantalla POST /billetera/bloqueos
 sin-pantalla POST /billetera/recargas/{ordenId}/acreditacion
-sin-pantalla POST /billetera/reversos
 sin-pantalla POST /cobranza/restricciones/{restriccionId}/levantamiento
 sin-pantalla POST /comisiones/{devengoId}/devoluciones
 sin-pantalla POST /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos
@@ -47,7 +46,6 @@ sin-pantalla POST /erp/presupuestos
 sin-pantalla POST /erp/presupuestos/{presupuestoId}/aprobacion
 sin-pantalla POST /facturas
 sin-pantalla POST /grupos/{grupoId}/administrador/sustitucion
-sin-pantalla POST /identidad/medidas-cuenta/{expedienteId}/notificacion
 sin-pantalla POST /inversiones/devengos
 sin-pantalla POST /inversiones/instrucciones/reintento
 sin-pantalla POST /inversiones/productos/sincronizacion

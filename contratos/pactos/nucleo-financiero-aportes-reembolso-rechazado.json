@@ -3,7 +3,7 @@
   "consumidor": "aportes",
   "version": 1,
   "estado": "VIGENTE desde 2026-12-25 (E11, R-BIL-51)",
-  "descripcion": "El libro no hizo un reembolso que aportes ya habia aprobado, porque esa plata volvio por otro camino. Es definitivo: aportes lo pasa a RECHAZADO y la cuota recupera lo pagado.",
+  "descripcion": "El libro no hizo un reembolso que aportes ya habia aprobado, porque esa plata volvio por otro camino (APORTE_YA_DEVUELTO) o porque su devolucion quedo pendiente y no se pago (APORTE_EN_RESTITUCION). Es definitivo: aportes lo pasa a RECHAZADO y la cuota recupera lo pagado.",
   "topico": "aportaya.nucleo_financiero.reembolso_rechazado",
   "tipo": "nucleo_financiero.reembolso_rechazado",
   "agregado": "reembolso",
@@ -14,7 +14,7 @@
   "campos": {
     "reembolsoId": "uuid del reembolso de aportes",
     "pagoId": "uuid del pago que se queria devolver",
-    "motivo": "APORTE_YA_DEVUELTO"
+    "motivo": "APORTE_YA_DEVUELTO | APORTE_EN_RESTITUCION; un valor desconocido se cierra sin decir que se devolvio"
   },
   "consumidorExige": [
     "reembolsoId",

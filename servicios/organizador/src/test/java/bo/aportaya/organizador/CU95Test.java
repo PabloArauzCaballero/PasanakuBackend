@@ -44,7 +44,7 @@ class CU95Test extends BaseDeOrganizador {
 
         SalidaRegla definida =
                 transaccion.execute(t -> reglaCU.definir(regla("ENVIAR_RECORDATORIO", false, 10, "CRON"), ctx));
-        SalidaRegla activa = transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
+        SalidaRegla activa = transaccion.execute(t -> reglaCU.activar(definida.reglaId(), otraPersona()));
 
         // Mandar un recordatorio de mas molesta; no mueve plata de nadie. Esas si
         // pueden correr solas.
@@ -118,14 +118,14 @@ class CU95Test extends BaseDeOrganizador {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         SalidaRegla primera =
                 transaccion.execute(t -> reglaCU.definir(regla("ENVIAR_RECORDATORIO", false, 20, "CRON"), ctx));
-        transaccion.execute(t -> reglaCU.activar(primera.reglaId(), ctx));
+        transaccion.execute(t -> reglaCU.activar(primera.reglaId(), otraPersona()));
         SalidaRegla segunda =
                 transaccion.execute(t -> reglaCU.definir(regla("GENERAR_COBROS", false, 20, "CRON"), ctx));
 
         // Dos reglas activas con el mismo disparador y prioridad hacen que el orden de
         // ejecucion dependa de como la base devuelva las filas: dos corridas del mismo
         // dia harian cosas distintas.
-        assertThatThrownBy(() -> transaccion.execute(t -> reglaCU.activar(segunda.reglaId(), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> reglaCU.activar(segunda.reglaId(), otraPersona())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("prioridad 20");
         assertThat(
@@ -143,8 +143,8 @@ class CU95Test extends BaseDeOrganizador {
         SalidaRegla definida =
                 transaccion.execute(t -> reglaCU.definir(regla("ENVIAR_RECORDATORIO", false, 30, "CRON"), ctx));
 
-        SalidaRegla a = transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
-        SalidaRegla b = transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
+        SalidaRegla a = transaccion.execute(t -> reglaCU.activar(definida.reglaId(), otraPersona()));
+        SalidaRegla b = transaccion.execute(t -> reglaCU.activar(definida.reglaId(), otraPersona()));
 
         assertThat(b.reglaId()).isEqualTo(a.reglaId());
         assertThat(contar(
@@ -162,7 +162,7 @@ class CU95Test extends BaseDeOrganizador {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         SalidaRegla primera =
                 transaccion.execute(t -> reglaCU.definir(regla("ENVIAR_RECORDATORIO", false, 40, "CRON"), ctx));
-        transaccion.execute(t -> reglaCU.activar(primera.reglaId(), ctx));
+        transaccion.execute(t -> reglaCU.activar(primera.reglaId(), otraPersona()));
 
         assertThat(rechazaLaBase(
                         """

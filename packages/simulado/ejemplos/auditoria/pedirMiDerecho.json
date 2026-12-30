@@ -1,0 +1,82 @@
+{
+  "servicio": "auditoria",
+  "operacion": "pedirMiDerecho",
+  "metodo": "post",
+  "ruta": "/auditoria/mis-derechos",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "solicitudId": "13e40c91-79b7-43d3-8a53-ff428d9c0064",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "respondemosHasta": "2026-01-15T10:30:00Z",
+        "borradoAprobado": true,
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "solicitudId": "13e40c91-79b7-43d3-8a53-ff428d9c0064",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "respondemosHasta": "2026-01-15T10:30:00Z",
+        "borradoAprobado": false,
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "solicitudId": "13e40c91-79b7-43d3-8a53-ff428d9c0064",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "respondemosHasta": "2026-01-15T10:30:00Z",
+        "borradoAprobado": true,
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "solicitudId": "13e40c91-79b7-43d3-8a53-ff428d9c0064",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "respondemosHasta": "2026-01-15T10:30:00Z",
+        "borradoAprobado": true,
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU07-04",
+        "mensaje": "Ya hay una abierta",
+        "detalle": {},
+        "trazaId": "traza-pedirMiDerecho-rechazo"
+      }
+    }
+  }
+}

@@ -91,6 +91,25 @@ class CU121Test extends BaseDeInversiones {
 
     @Test
     @DisplayName(
+            "Dada una billetera de la que no sale dinero · Cuando ordena · Entonces la orden termina rechazada, no se reintenta y el saldo sigue igual")
+    void billeteraQueNoOpera() {
+        conSaldo("5000.00");
+        libro.sinSalidas(cuenta);
+
+        VistaOrden orden = ordenar(PRODUCTO_DPF, "1000.00");
+
+        assertThat(orden.estado()).isEqualTo("RECHAZADA");
+        assertThat(orden.mensaje().toLowerCase(java.util.Locale.ROOT)).doesNotContain("lista", "cumplimiento", "uif");
+        assertThat(contar(
+                        "select count(*)::int from inversiones.instruccion_libro where origen_id = ? and estado = 'PENDIENTE'",
+                        orden.ordenId()))
+                .isZero();
+        assertThat(libro.retenido(cuenta)).isEqualByComparingTo("0.00");
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("5000.00");
+    }
+
+    @Test
+    @DisplayName(
             "Dado un saldo afectado a un pozo · Cuando intenta invertirlo · Entonces rechaza AP-CU121-05 y no crea orden; en el borde exacto de lo invertible, pasa")
     void criterioBloqueoDePozo() {
         conSaldo("5000.00");

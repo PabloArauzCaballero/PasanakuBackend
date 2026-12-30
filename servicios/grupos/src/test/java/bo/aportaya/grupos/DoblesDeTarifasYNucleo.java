@@ -21,22 +21,26 @@ final class DoblesDeTarifasYNucleo {
 
     /** Un tarifario publicado, para que la congelacion tenga a que apuntar. */
     UUID publicarTarifario(UUID id) {
-        dsl.execute(
-                """
-                INSERT INTO catalogo.tarifario
-                    (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
-                     publicado_en, url_publicacion, hash_documento)
-                -- Un tarifario VIGENTE sin publicar no existe: ck_tarifario_publicado
-                -- exige fecha, direccion y hash. Es lo que hace oponible el precio.
-                VALUES (?, ?, 1, ?, 'BORRADOR', 'BOB', now(), 30,
-                        now(), 'local://tarifarios/prueba', repeat('d', 64))
-                ON CONFLICT DO NOTHING
-                """,
-                id,
-                "TAR-" + id.toString().substring(0, 8),
-                "tarifario-" + id.toString().substring(0, 8));
-        // R-TAR-08: una version no nace rigiendo; entra por el cambio de estado.
-        dsl.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ? AND estado = 'BORRADOR'", id);
+        // Nace vigente, como el de la siembra, que se declara y vale solo en esta transaccion (R-TAR-08).
+        // Ponerlo en vigencia despues pide dos personas (R-TAR-30): aca no se prueba eso.
+        dsl.transaction(c -> {
+            DSLContext t = c.dsl();
+            t.execute("SELECT set_config('aportaya.semilla', 'si', true)");
+            t.execute(
+                    """
+                    INSERT INTO catalogo.tarifario
+                        (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
+                         publicado_en, url_publicacion, hash_documento)
+                    -- Un tarifario VIGENTE sin publicar no existe: ck_tarifario_publicado
+                    -- exige fecha, direccion y hash. Es lo que hace oponible el precio.
+                    VALUES (?, ?, 1, ?, 'VIGENTE', 'BOB', now(), 30,
+                            now(), 'local://tarifarios/prueba', repeat('d', 64))
+                    ON CONFLICT DO NOTHING
+                    """,
+                    id,
+                    "TAR-" + id.toString().substring(0, 8),
+                    "tarifario-" + id.toString().substring(0, 8));
+        });
         return id;
     }
 

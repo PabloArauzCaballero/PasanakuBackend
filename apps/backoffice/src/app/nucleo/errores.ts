@@ -1,4 +1,6 @@
+import { desdeCuando } from '@aportaya/ui/fecha/fecha'
 import { ERRORES_DE_LA_EMPRESA } from './errores-de-la-empresa'
+import { ERRORES_DE_LOS_ENLACES } from './errores-de-los-enlaces'
 
 /**
  * Traducción de `AP-CU<NN>-<nn>` a lenguaje humano. Un `403` responde «no tenés acceso»
@@ -8,6 +10,7 @@ export type ErrorTraducido = { mensaje: string; /** `detalle.razon` del contrato
 
 const CATALOGO: Readonly<Record<string, string>> = {
   ...ERRORES_DE_LA_EMPRESA,
+  ...ERRORES_DE_LOS_ENLACES,
   // La clave de idempotencia (comun-web): ninguno de los dos dice que la operación haya fallado.
   'AP-CU00-01': 'Ya mandaste esta operación con otros datos y pudo haber quedado registrada. Revisá su estado antes de repetirla.',
   'AP-CU00-02': 'La operación todavía se está procesando. Esperá un momento y volvé a intentar: si la repetís igual, no se duplica.',
@@ -27,6 +30,13 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-14': 'Te enviamos un código a tu correo para activar tu autenticador.',
   'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y volvé a intentar.',
   'AP-CU04-16': 'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
+  'AP-CU30-07': 'Ese pedido ya se había enviado con otros datos. Actualizá la página y volvé a cargarlo.',
+  'AP-CU30-08': 'Ese día ya tiene la cotización oficial: no hace falta cargarla.',
+  'AP-CU30-09': 'Solo se puede cargar la de hoy, la de los últimos días o la de un día con operaciones esperando. Revisá la lista y probá de nuevo.',
+  'AP-CU30-10': 'La pediste vos: la tiene que resolver otra persona de Tesorería.',
+  'AP-CU30-11': 'Otra persona ya resolvió ese pedido. Actualizamos la lista.',
+  'AP-CU30-12': 'Ese día ya tiene una cotización pedida o autorizada. Mirá la lista.',
+  'AP-CU30-13': 'Falta explicar por qué ese valor es correcto, con al menos 10 caracteres. Hace falta cuando se aparta de la última oficial o no hay ninguna con qué compararlo.',
   // CU-68 · el servidor reutiliza 06, 08, 09 y 10 en operaciones distintas: el texto cubre los dos sentidos.
   // AP-CU34-01 habla del plazo y también del precio: una suba sin aviso, o por encima de lo avisado, tampoco entra.
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario, o cobra más que el que rige o que lo que se avisó. Si falta el plazo, esperá a que venza; si sube un precio, se avisa como incremento.',
@@ -34,6 +44,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU34-03': 'Este tarifario no tiene expediente de cambio aprobado: no se puede poner en vigencia.',
   'AP-CU34-07': 'Ya rige una versión más nueva de este tarifario: no se vuelve a una anterior. Actualizá la lista.',
   'AP-CU34-08': 'A esta versión le falta la tarifa de una operación que hoy se cobra, o de algunos importes. Sigue rigiendo la anterior. Cargá lo que falta, aunque sea gratuito, y volvé a intentar.',
+  'AP-CU34-09': 'Lo tiene que poner en vigencia otra persona: quien publicó un tarifario no puede ponerlo a regir.',
   'AP-CU68-01': 'La persona tiene una restricción vigente y no puede entrar a un grupo hasta que se levante.',
   'AP-CU68-02': 'La persona necesita elevar su nivel de verificación antes de entrar a este grupo.',
   'AP-CU68-03': 'La reputación de la persona todavía no alcanza para este grupo.',
@@ -85,6 +96,13 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU33-05': 'Esa devolución ya se resolvió. Actualizá la lista.',
   'AP-CU33-06': 'Esa comisión la pagaste vos: su devolución la resuelven otras personas.',
   'AP-CU33-07': 'Contá por qué, con al menos 20 letras.',
+  'AP-CU07-03': 'La ley obliga a conservar esos datos: todavía no se pueden borrar.',
+  'AP-CU07-04': 'Ya hay un pedido abierto por ese mismo derecho: se atiende ese.',
+  'AP-CU07-05': 'Este pedido ya cambió o no existe. Mirá cómo quedó.',
+  'AP-CU07-06': 'Tiene que hacerlo otra persona: no podés atender tu propio pedido ni confirmar un borrado que propusiste.',
+  'AP-CU07-07': 'Ese resultado no corresponde a este pedido. Un borrado se cumple con dos firmas y la constancia de que se hizo.',
+  'AP-CU07-08': 'Todavía no se puede aprobar un borrado. El pedido queda abierto: se puede contestar o rechazar.',
+  'AP-CU07-09': 'Esa persona ya tiene un borrado registrado: no se puede aprobar otro.',
   'AP-CU52-03': 'Un reclamo favorable no se cierra sin registrar la reparación.',
   // Carril B · bandejas y acciones de los contratos de carril A (textos propuestos por cada lote; el código sale del YAML).
   'AP-CU11-14': 'No pudimos seguir la bandeja desde donde estaba. Volvé a la primera página.',
@@ -109,6 +127,15 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU51-08': 'Aportes no informó el recaudo de ese día: no se cierra a ciegas. Probá de nuevo en un momento.',
   'AP-CU51-09': 'Los días se cierran en orden, sin saltear ninguno. Cerrá el que sigue al último cerrado.',
   'AP-CU14-04': 'No pudimos seguir el listado de reversos con ese filtro. Volvé a la primera página.',
+  // CU-245 · cerrar una restitución.
+  'AP-CU245-01': 'Ese reverso no existe o no dejó nada pendiente. Actualizá la lista.',
+  'AP-CU245-02': 'Ya hay un paso esperando autorización, o el que querés resolver ya se resolvió. Actualizá la lista.',
+  'AP-CU245-03': 'El importe no coincide con lo que falta. Actualizá la lista y revisalo.',
+  'AP-CU245-04': 'Este paso lo tiene que resolver otra persona: vos lo registraste, o pediste o autorizaste el reverso.',
+  'AP-CU245-05': 'Contabilidad todavía no definió con qué cuentas se registra. No se guardó nada.',
+  'AP-CU245-06': 'Esa constancia ya respalda otro pago. Revisá el número.',
+  'AP-CU245-07': 'Falta un dato o alguno no corresponde a lo que elegiste. Revisá el formulario.',
+  'AP-CU245-08': 'Asumir la pérdida no está habilitado. No se guardó nada.',
   'AP-CU28-07': 'Ese filtro de desembolsos no es válido. Quitá los filtros y volvé a la primera página.',
   // CU-240 y CU-241 · tableros armados por la gente del backoffice.
   'AP-CU98-08': 'Ese período ya empezó: la meta se propone y se aprueba antes.',
@@ -123,25 +150,6 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU240-04': 'Ya llegaste al máximo de tableros. Borrá alguno para guardar otro.',
   'AP-CU240-05': 'Solo quien armó el tablero puede cambiarlo. Podés hacer una copia.',
   'AP-CU241-01': 'Esa área no puede ver todos los indicadores del tablero. Sacá los que no ve o elegí otra.',
-  // CU-185 · enlaces cortos. Los de un campo (01, 05 y 07) los reparte además `rutas/enlaces/dominio/cu185-enlaces.ts`.
-  'AP-CU185-01': 'Ese destino no se puede usar. Tiene que ser una dirección https de un sitio público.',
-  'AP-CU185-02': 'Otra persona cambió este enlace mientras lo tenías abierto. Volvé a cargarlo y revisá antes de guardar; lo que escribiste sigue acá.',
-  'AP-CU185-03': 'Este destino lo pediste vos: lo tiene que decidir otra persona.',
-  'AP-CU185-04': 'Ese destino ya se decidió o se cambió por otro. Volvé a cargar el enlace.',
-  'AP-CU185-05': 'Contá por qué. Queda en el historial.',
-  'AP-CU185-06': 'Este enlace todavía no tiene un destino aprobado: no hay nada que pausar ni reanudar.',
-  'AP-CU185-07': 'El vencimiento tiene que ser una fecha futura.',
-  'AP-CU185-08': 'No pudimos seguir la lista desde donde estaba. Volvé a la primera página.',
-  'AP-CU185-09': 'No encontramos ese enlace. Buscalo en la lista.',
-  // CU-186 y CU-187 · páginas de enlaces y aperturas.
-  'AP-CU186-01': 'Hay un bloque que no se puede usar. Revisá el que quedó marcado.',
-  'AP-CU186-02': 'Otra persona cambió esta página mientras la tenías abierta. Volvé a cargarla y revisá antes de guardar; lo que escribiste sigue acá.',
-  'AP-CU186-03': 'Esta publicación la pediste vos: la tiene que decidir otra persona.',
-  'AP-CU186-04': 'Esa versión ya se decidió o se cambió por otra. Volvé a cargar la página.',
-  'AP-CU186-05': 'Contá por qué. Queda en el historial.',
-  'AP-CU186-06': 'No hay nada nuevo para publicar: la página está vacía o igual a la publicada.',
-  'AP-CU186-09': 'No encontramos esa página. Buscala en la lista.',
-  'AP-CU187-01': 'Ese rango de fechas no sirve: como máximo un año, y el comienzo antes del final.',
   // GU-C · cuenta del operador (`/cuenta/*`). Cada pantalla de `rutas/acceso` los mapea además a su campo.
   'AP-CU230-01': 'Ese caso no existe.',
   'AP-CU230-02': 'Este caso ya cambió. Cerrá y volvé a abrirlo para ver cómo está.',
@@ -161,7 +169,12 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU08-18': 'Ya se mandó una invitación hace poco o se llegó al máximo del día. Esperá antes de mandar otra.',
 }
 
-export function mensajeDe(codigo: string | undefined, estado: number): string {
+/** El código por correo no salió porque falta esperar: `detalle.desde` dice desde cuándo pedir otro. */
+const FALTA_ESPERAR = new Set(['AP-CU04-15', 'AP-CU04-17'])
+
+export function mensajeDe(codigo: string | undefined, estado: number, detalle?: Record<string, unknown>): string {
+  const desde = codigo && FALTA_ESPERAR.has(codigo) ? desdeCuando(detalle?.['desde']) : null
+  if (desde) return `Por ahora no podemos mandarte otro código. Volvé a pedirlo a partir del ${desde}.`
   if (codigo && CATALOGO[codigo]) return CATALOGO[codigo]
   switch (estado) {
     case 401: return 'Tu sesión venció. Volvé a ingresar.'

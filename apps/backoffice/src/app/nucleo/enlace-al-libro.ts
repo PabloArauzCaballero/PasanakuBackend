@@ -19,7 +19,7 @@ import { Sesion } from './sesion'
 })
 export class EnlaceAlLibro {
   /** Con qué identificador se nombra la operación (`ClaseDeOperacion` de nucleo-financiero.yaml). */
-  readonly clase = input.required<'RECARGA' | 'RETIRO' | 'COMPRA' | 'APORTE' | 'ENTREGA' | 'TRANSFERENCIA' | 'INVERSION' | 'RESCATE' | 'MOVIMIENTO'>()
+  readonly clase = input.required<'RECARGA' | 'RETIRO' | 'COMPRA' | 'APORTE' | 'REEMBOLSO' | 'ENTREGA' | 'TRANSFERENCIA' | 'INVERSION' | 'RESCATE' | 'MOVIMIENTO'>()
   readonly operacionId = input.required<string>()
   private readonly sesion = inject(Sesion)
   protected readonly puede = computed(() => this.sesion.puede('ver:contabilidad') && this.sesion.puede('CONTABILIDAD_LIBRO_LEER'))

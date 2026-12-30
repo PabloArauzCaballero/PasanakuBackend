@@ -148,13 +148,19 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
 9. **Cautelar.** Si la causal lo admite y quien propone marca `cautelar`, en la misma
    transacción: se cambia `usuario.estado`, se crea [[bloqueo_cuenta]], se revocan sus
    [[sesion]] vivas y sus refrescos (`R-SEG-09`), y el expediente pasa a `CAUTELAR`.
-10. **Notificar.** Se envía por [[CU-80 Despachar una notificación]] la causal, la evidencia
-    que la persona puede ver, la medida, **cómo presentar descargo** y el plazo. **El plazo
-    corre desde la entrega probada** con [[evento_entrega_mensaje]], no desde el envío; si
-    la persona no tiene canal verificado activo, el plazo **no corre** hasta acreditar el
-    aviso por otra vía. La fecha límite se calcula en días hábiles
-    ([[CU-59 Mantener el calendario de días no hábiles]]) **al notificar y se guarda**; nunca
-    se recalcula.
+10. **Notificar.** Primero un analista escribe lo que la persona va a leer y **otra persona lo revisa** (`R-SEG-35`); si el
+    caso tiene relación con Cumplimiento o no se sabe, lee un texto general. Al aprobarse, se avisa por
+    [[CU-80 Despachar una notificación]] con un mensaje igual para todos: sin la causal ni el plazo. **El plazo corre desde
+    que la persona queda avisada**, no desde el envío: cuando el aviso se le mostró en su bandeja o, si la configuración lo
+    permite, el día hábil siguiente a un correo aceptado. Vale lo primero. Si ese correo vuelve, el plazo se detiene. Lo que
+    pasa con cada aviso queda anotado y no se edita (`R-SEG-36`). Sin aviso, el plazo **no corre** y el caso está en la lista
+    de Cumplimiento con su antigüedad (ALR-58). La fecha límite se calcula en días hábiles
+    ([[CU-59 Mantener el calendario de días no hábiles]]) al quedar avisada **y se guarda**.
+    *PROVISORIO: las dos formas de quedar avisada las confirman Cumplimiento y Legal; el correo solo está apagado.*
+    Todo plazo de defensa, también el de apelación, cuenta solo días hábiles —ni sábados, ni domingos, ni feriados
+    nacionales— y termina a las 23:59:59 de La Paz del último. Si faltan cargar los feriados de un año, no se calcula: falla
+    con aviso. Los que se guardaron con otra cuenta se recalculan una vez, sin acortar ninguno, con
+    `docs/operacion/plazos-de-medida-recalcular.sql`.
 11. **Descargo.** El participante presenta su argumento y evidencias desde la app. Con
     `SUSPENDIDO` la app **no** se le cierra del todo (ver paso 15 y D-6): puede entrar en
     modo restringido para ver la medida y defenderse. Con `BLOQUEADO_SEGURIDAD` por cuenta
@@ -216,6 +222,7 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
 | :-: | --- | --- |
 | 1a | El operador busca sin justificación o con menos de 10 caracteres | Se rechaza con `JUSTIFICACION_INSUFICIENTE`; no se ejecuta la búsqueda |
 | 2a | No se puede escribir el registro de lectura | No se muestra la ficha: sin rastro no hay lectura (`R-SEG-02`) |
+| 2c | Quien mira atiende en el mostrador (sin `PARTICIPANTES_MEDIDA_MOTIVO_LEER`) | Ve que hay una medida, su causal, su etapa y sus plazos; no el motivo ni el fundamento. Abrir la ficha deja rastro igual, y revelar un dato sigue pidiendo justificación y segundo factor |
 | 2b | El operador abre su propia ficha de participante | Se rechaza con `ACTUA_SOBRE_SI_MISMO`; su cuenta la ve en la app |
 | 3a | Revela un dato sin segundo factor reciente | Se rechaza con `SEGUNDO_FACTOR_REQUERIDO` (`R-SEG-12`) |
 | 6a | Se intenta suspender por mora, por orden de autoridad o por sospecha LGI/FT | Se rechaza con `CAUSAL_FUERA_DE_CATALOGO` y se indica el caso que corresponde, sin mencionar cumplimiento al operador de soporte |
@@ -320,6 +327,8 @@ export const ErroresCU134 = {
   EXPEDIENTE_PRESCRITO:       'AP-CU134-10',
   RECLAMO_EN_CURSO:           'AP-CU134-11',
   ENTREGA_NO_RETENIDA:        'AP-CU134-12',
+  SIN_TEXTO_PARA_LA_PERSONA:  'AP-CU134-13',
+  TEXTO_NO_CORRESPONDE:       'AP-CU134-14',
 } as const
 ```
 
@@ -337,6 +346,8 @@ export const ErroresCU134 = {
 | `EXPEDIENTE_PRESCRITO` | Venció `prescribe_en_dias` sin decisión: no se reabre por el mismo hecho |
 | `RECLAMO_EN_CURSO` | Hay un reclamo en revisión contra la medida: no queda firme mientras tanto (regla 91.4) |
 | `ENTREGA_NO_RETENIDA` | Se intenta liberar la entrega de un expediente que no llegó a firme (liberar dos veces es idempotente: devuelve el expediente sin otro evento) |
+| `SIN_TEXTO_PARA_LA_PERSONA` | Se registra el aviso, o se confirma la medida, sin un texto revisado para la persona; o el acuse es de un aviso anterior al último texto |
+| `TEXTO_NO_CORRESPONDE` | Hay otro texto esperando revisión, la medida ya se decidió, o se escribe un texto propio en un caso que va con el texto general |
 
 ## Descomposición atómica
 
@@ -487,6 +498,14 @@ Cuando la lectura se sirve
 Entonces el rastro queda a nombre del operador de la sesión
 Y el rastro no contiene el correo ni el teléfono leídos
 
+Dada una cuenta suspendida con el plazo de descargo abierto
+Cuando la persona consulta su medida
+Entonces ve la causal, el estado y hasta cuándo puede contestar, y nunca el motivo ni quién lo decidió
+
+Dada una cuenta frenada por algo que no se le puede contar
+Cuando la persona consulta su medida
+Entonces la respuesta es la misma que si no tuviera ninguna
+
 Dado un operador que abre la ficha de un participante
 Cuando la lectura se sirve
 Entonces no se escribe nada en la bitácora de escritura
@@ -525,8 +544,8 @@ Cuando se confirma
 Entonces se avisa a Sistemas y Seguridad, sin el dato ni la persona
 
 Dado un operador
-Cuando otro lo lista, abre su ficha o lo busca por el correo
-Entonces el correo y el telefono nunca salen completos y el correo no lo encuentra
+Cuando otro lo lista o abre su ficha
+Entonces el correo y el telefono nunca salen completos
 
 Dado un reloj fijo
 Cuando se revela un dato

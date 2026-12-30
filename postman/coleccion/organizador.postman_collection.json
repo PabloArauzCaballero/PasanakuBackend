@@ -373,7 +373,7 @@
             }
           ]
         },
-        "description": "## Encender la regla\n\nSe revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `activarRegla` |\n| **Ruta** | `POST /api/v1/automatizacion/reglas/{reglaId}/activacion` |\n| **Permiso** | `AUTOMATIZACION_REGLA_ACTIVAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Encender la regla\n\nSe revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas. La enciende otra persona que quien la definio (R-ORG-09): si es la misma, 422 AP-CU95-07 y la regla sigue apagada.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `activarRegla` |\n| **Ruta** | `POST /api/v1/automatizacion/reglas/{reglaId}/activacion` |\n| **Permiso** | `AUTOMATIZACION_REGLA_ACTIVAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

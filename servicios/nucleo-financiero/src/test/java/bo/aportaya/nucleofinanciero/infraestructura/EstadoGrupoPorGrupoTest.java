@@ -148,8 +148,8 @@ class EstadoGrupoPorGrupoTest {
         losEstados = 500;
 
         assertThat(comprometido()).isEmpty();
-        // Las ocho en vuelo y las que alcanzaron a salir detras de la primera.
-        assertThat(consultasDeEstado.get()).isLessThan(30);
+        // Como mucho las ocho que ya estaban en vuelo: detras de una que fallo no sale ninguna.
+        assertThat(consultasDeEstado.get()).isLessThanOrEqualTo(8);
     }
 
     @Test

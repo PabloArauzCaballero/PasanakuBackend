@@ -24,4 +24,10 @@ public enum EstadoDeParticipante {
 
     public static final Set<EstadoDeParticipante> VINCULADOS =
             EnumSet.of(ACEPTADO_PENDIENTE_FIRMA, ACTIVO, EN_MORA, SUSPENDIDO);
+
+    /**
+     * A quienes se les puede cobrar sola una cuota (CU-21): firmaron y siguen en el grupo. Quien todavia no firmo esta
+     * vinculado, pero no se le debita nada. Lista cerrada: un estado nuevo no se cobra hasta que alguien lo decida.
+     */
+    public static final Set<EstadoDeParticipante> COBRABLES = EnumSet.of(ACTIVO, EN_MORA, SUSPENDIDO);
 }

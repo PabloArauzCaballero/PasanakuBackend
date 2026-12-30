@@ -10,8 +10,10 @@ import java.util.UUID;
  * <p>La ausencia de contexto es un defecto, no un caso: no se «asume el usuario del
  * sistema». Un trabajo programado o un consumidor de Kafka usan {@link #deSistema},
  * que es un rol con sus propias politicas de fila, no una excepcion a las politicas.
+ *
+ * @param sesion la sesion firmada en el token (reclamo {@code sesion_id}); nula en los procesos y en un token sin ella.
  */
-public record ContextoSesion(UUID usuarioId, String rol, Traza traza, String dispositivo) {
+public record ContextoSesion(UUID usuarioId, String rol, Traza traza, String dispositivo, UUID sesion) {
 
     /** El rol de los trabajos y los consumidores. Tiene politicas, no privilegios. */
     public static final String ROL_SISTEMA = "sistema";
@@ -22,6 +24,11 @@ public record ContextoSesion(UUID usuarioId, String rol, Traza traza, String dis
         if (rol == null || rol.isBlank()) {
             throw new SinContextoDeSesion("sin rol");
         }
+    }
+
+    /** Sin sesion: un proceso, o quien no la necesita. */
+    public ContextoSesion(UUID usuarioId, String rol, Traza traza, String dispositivo) {
+        this(usuarioId, rol, traza, dispositivo, null);
     }
 
     public static ContextoSesion de(UUID usuarioId, String rol, Traza traza) {
@@ -40,7 +47,7 @@ public record ContextoSesion(UUID usuarioId, String rol, Traza traza, String dis
      * {@link #usuarioId()}; solo cambia el rol con el que la base lo ve.
      */
     public ContextoSesion comoSistema() {
-        return new ContextoSesion(usuarioId, ROL_SISTEMA, traza, dispositivo);
+        return new ContextoSesion(usuarioId, ROL_SISTEMA, traza, dispositivo, sesion);
     }
 
     public boolean esSistema() {

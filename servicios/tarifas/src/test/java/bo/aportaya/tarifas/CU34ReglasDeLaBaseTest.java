@@ -28,8 +28,9 @@ class CU34ReglasDeLaBaseTest extends BaseDeTarifas {
         assertThat(rechazaLaBase(nace)).contains("R-TAR-08");
         assertThat(rechazaLaBase("SET LOCAL aportaya.semilla = 'si'; %s".formatted(nace)))
                 .isEmpty();
+        // A un servicio lo frena antes la regla de las dos personas (R-TAR-30), con o sin la marca de la siembra.
         assertThat(rechazaLaBase("SET LOCAL aportaya.semilla = 'si'; SET LOCAL ROLE svc_tarifas; %s".formatted(nace)))
-                .contains("R-TAR-08");
+                .contains("R-TAR-30");
     }
 
     @Test

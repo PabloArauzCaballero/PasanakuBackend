@@ -107,6 +107,17 @@ class ReputacionPermisosWebTest {
     }
 
     @Test
+    @DisplayName("CU-71 · moderar pide RESENA_MODERAR: el cargo solo responde 403")
+    void moderarSinElPermiso() throws Exception {
+        mvc.perform(post("/reputacion/resenas/{id}/moderacion", USUARIO)
+                        .with(Sesiones.como("MODERADOR_CONTENIDO"))
+                        .header("Idempotency-Key", USUARIO.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"OCULTAR\",\"motivo\":\"prueba\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("CU-97 · cerrar una alerta de riesgo es de cumplimiento, no de soporte: 403")
     void cerrarAlertaEsDeCumplimiento() throws Exception {
         mvc.perform(post("/reputacion/riesgo/alertas/{id}/cierre", USUARIO)

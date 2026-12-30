@@ -76,7 +76,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
-| 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61) |
+| 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61). La app dice «No sabemos si tu pago salió» y ofrece «Comprobar el pago»: el primer minuto repite ese mismo pago; después, pregunta. Si no salió lo dice, y pagar de nuevo es otro pago |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
 ## Postcondiciones
@@ -135,6 +135,7 @@ export const ErroresCU21 = {
   GRUPO_POSTERIOR_A_LA_CLAVE: 'AP-CU21-17',
   PAGO_EN_PROCESO: 'AP-CU21-18',
   SALDO_COMPROMETIDO: 'AP-CU21-19',
+  OBLIGACION_INEXISTENTE: 'AP-CU21-20',
 } as const
 ```
 
@@ -147,7 +148,7 @@ export const ErroresCU21 = {
 | `PERIODO_CERRADO` | El período ya se liquidó, o no está abierto al generar las obligaciones |
 | `RECAUDO_INCONSISTENTE` | El período no tiene obligaciones, o mezcla monedas, al medir el recaudo |
 | `OBLIGACION_AJENA` | La obligación no es de quien paga |
-| `NO_VERIFICABLE` | `grupos` no contesta al verificar la obligación: se deniega |
+| `NO_VERIFICABLE` | `grupos` no contesta al verificar la obligación: se deniega. Repetir un pago propio con su misma clave no le pregunta: devuelve el original |
 | `PERIODO_NO_CONFIRMADO` | `grupos` no confirma el período o sus cupos al generar las obligaciones |
 | `CALENDARIO_NO_DISPONIBLE` | No hay calendario de feriados cargado para el año del vencimiento |
 | `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
@@ -155,10 +156,11 @@ export const ErroresCU21 = {
 | `COMISION_NO_DISPONIBLE` | (`AP-CU21-12`) `tarifas` no informa la comisión: no se emite la orden de cobro |
 | `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Reservado para la confirmación con segundo factor; todavía no se emite |
 | `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) Reservado para la confirmación con segundo factor; todavía no se emite |
-| `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota |
+| `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota, o la persona no firmó el reglamento |
 | `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) Reservado para la espera tras recuperar la clave; todavía no se emite |
 | `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
 | `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
+| `OBLIGACION_INEXISTENTE` | (404, `AP-CU21-20`) Otro servicio pregunta por una obligación que no está. Solo ese código quiere decir «no existe»: un 404 sin él es «no contestó» y no da por saldada ninguna cuota |
 
 ## Descomposición atómica
 
@@ -247,6 +249,10 @@ Dada una obligación de Bs 100 con Bs 30 ya pagados
 Cuando el participante paga la cuota con saldo
 Entonces se registra un pago de Bs 70 y la obligación queda PAGADO
 
+Dada una cuota ya pagada con saldo
+Cuando la persona repite el pago con grupos y nucleo caídos
+Entonces recibe el mismo pago y no se cobra otra vez
+
 Dadas dos obligaciones con la misma clave de idempotencia
 Cuando se acredita cada pago
 Entonces cada obligación recibe un pago distinto
@@ -284,6 +290,10 @@ Y el evento avisa al grupo del corrimiento
 Dadas las obligaciones de un período ya generadas
 Cuando se generan otra vez, también a la vez
 Entonces no se crea ninguna obligación nueva ni un segundo evento
+
+Dado que una persona genera a mano las obligaciones de un período
+Cuando lo pide, aunque ya existan
+Entonces la bitácora dice quién lo pidió, por qué y cuántas se crearon
 
 Dado un pago a las 21:00 de La Paz del último día de gracia, que en UTC ya es el día siguiente
 Cuando se acredita el pago parcial

@@ -24,18 +24,19 @@ export const textosNuevaVersion = {
     usuariosImpactados: 'Usuarios impactados (opcional)',
   },
   tipos: { INCREMENTO: 'Incremento', REDUCCION: 'Reducción', NUEVO_CONCEPTO: 'Concepto nuevo', ELIMINACION: 'Eliminación' },
-  entraria: (fecha: string) => `Si la publicás ahora entraría en vigencia el ${fecha}.`,
-  enviar: 'Publicar versión',
-  enviando: 'Publicando…',
+  entraria: (fecha: string) => `Si se publicara hoy entraría en vigencia el ${fecha}.`,
+  enviar: 'Proponer versión',
+  enviando: 'Enviando…',
   cancelar: 'Cancelar',
-  publicada: (codigo: string, version: number, fecha: string) =>
-    `${codigo} v${version} quedó publicada en preaviso. Entra en vigencia el ${fecha}; hasta entonces sigue la versión anterior.`,
+  propuesta: (codigo: string) => `La propuesta para ${codigo} quedó pendiente. No rige hasta que otra persona la publique.`,
   revisarCampos: 'Revisá los campos señalados.',
   errores: {
     'AP-CU34-01': 'Un incremento o un concepto nuevo lleva al menos un día de preaviso.',
     'AP-CU34-02': 'La versión de base ya no existe. Actualizá la lista y volvé a intentar.',
     'AP-CU34-03': 'Falta el acta del comité: no se publica un tarifario sin acta.',
     'AP-CU34-07': 'Esta versión ya tiene una versión siguiente publicada. Actualizá la lista y publicá desde la última.',
+    'AP-CU34-10': 'Esa propuesta ya fue resuelta. Actualizá la lista.',
+    'AP-CU34-11': 'La propusiste vos: la decide otra persona con su propia sesión.',
     'AP-VAL-01': 'La moneda del delta no coincide con la del tarifario.',
   } as Record<string, string>,
   validacion: {
@@ -50,5 +51,5 @@ export const textosNuevaVersion = {
     usuarios: 'Un número entero, 0 o más.',
   },
   ayudaDeAcciones:
-    'En la versión vigente, «Nueva versión» crea la siguiente en preaviso. Las versiones en preaviso se ponen en vigencia cuando vence su preaviso.',
+    'En la versión vigente, «Nueva versión» deja una propuesta que otra persona publica o devuelve. Las versiones en preaviso se ponen en vigencia cuando vence su preaviso.',
 }

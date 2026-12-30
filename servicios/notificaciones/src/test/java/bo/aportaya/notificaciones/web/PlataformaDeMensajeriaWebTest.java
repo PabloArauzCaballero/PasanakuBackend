@@ -125,6 +125,12 @@ class PlataformaDeMensajeriaWebTest {
     }
 
     @Test
+    @DisplayName("proveedores · el cargo sin el permiso de proponer no propone un cambio: 403")
+    void proponerSinElPermisoEsProhibido() throws Exception {
+        mvc.perform(con(CAMBIO, "{}").with(Sesiones.como("ADMIN_PLATAFORMA"))).andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("operacion · lo que no se midio no viene en la respuesta: ni cero ni null")
     void operacionSinMedicion() throws Exception {
         when(operacionDeProveedores.consultar(any()))
@@ -179,7 +185,7 @@ class PlataformaDeMensajeriaWebTest {
                 CUERPO.replace("APAGAR", "BORRAR"),
                 CUERPO.replace("\"motivo\"", "\"prioridad\":101,\"motivo\""),
                 CUERPO.replace("\"motivo\"", "\"aprobadoPor\":\"" + ID + "\",\"motivo\""))) {
-            mvc.perform(con(CAMBIO, malo).with(Sesiones.como("ADMIN_PLATAFORMA")))
+            mvc.perform(con(CAMBIO, malo).with(Sesiones.como("ADMIN_PLATAFORMA", "PROVEEDOR_MENSAJERIA_PROPONER")))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(gobernarProveedores);

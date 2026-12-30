@@ -18,6 +18,8 @@ import bo.aportaya.tarifas.aplicacion.CU36ResolverPrecio;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import bo.aportaya.tarifas.aplicacion.MonedaQueNoCoincide;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -41,6 +43,7 @@ import org.springframework.test.web.servlet.ResultActions;
  * {@code TarifasControllerWebTest} y {@code SeguridadWebTest}; aca, la forma del JSON y los rechazos de moneda.
  */
 @PruebaWeb(TarifasController.class)
+@org.springframework.context.annotation.Import(PropuestasWeb.class)
 class TarifasMonedaWebTest {
 
     private static final UUID TARIFARIO = UUID.fromString("b8000000-0000-4000-8000-000000000001");
@@ -63,6 +66,9 @@ class TarifasMonedaWebTest {
     private ParametrosWeb parametrosWeb;
 
     @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
+    @MockitoBean
     private bo.aportaya.tarifas.aplicacion.ConsultarCostosDeProveedor consultarCostos;
 
     @MockitoBean
@@ -75,14 +81,42 @@ class TarifasMonedaWebTest {
     private CU34PublicarTarifario cu34;
 
     @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario cu34Propuesta;
+
+    @MockitoBean
     private CU35CerrarLiquidacion cu35;
 
     @MockitoBean
     private CU36ResolverPrecio cu36;
 
+    private static bo.aportaya.tarifas.dominio.Propuesta propuesta() {
+        return new bo.aportaya.tarifas.dominio.Propuesta(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "TAR",
+                "Tarifario sintetico",
+                "INCREMENTO",
+                30,
+                "ACTA-SINT",
+                "https://ejemplo.invalid/t",
+                "ab".repeat(32),
+                "CORREO",
+                true,
+                BigDecimal.ZERO,
+                "BOB",
+                0,
+                "PROPUESTA",
+                UUID.randomUUID(),
+                OffsetDateTime.now(ZoneOffset.UTC),
+                null,
+                null,
+                null,
+                null);
+    }
+
     private ResultActions publicar(String monedaJson) throws Exception {
-        return mvc.perform(post("/tarifas/tarifarios")
-                .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"))
+        return mvc.perform(post("/tarifas/tarifarios/propuestas")
+                .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PROPONER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(PUBLICACION.formatted("ab".repeat(32), monedaJson)));
     }
@@ -110,35 +144,31 @@ class TarifasMonedaWebTest {
     @ValueSource(strings = {"BOB", "USD"})
     @DisplayName("CU-34 · la moneda opcional del delta llega al caso de uso tal cual")
     void laMonedaDelDeltaLlega(String moneda) throws Exception {
-        when(cu34.publicar(any(), any(), any()))
-                .thenReturn(
-                        new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 2, "EN_PREAVISO", null, true));
+        when(cu34Propuesta.proponer(any(), any(), any())).thenReturn(propuesta());
 
         publicar(",\"moneda\":\"" + moneda + "\"").andExpect(status().isCreated());
 
         var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-        verify(cu34).publicar(capturada.capture(), any(), any());
+        verify(cu34Propuesta).proponer(capturada.capture(), any(), any());
         assertThat(capturada.getValue().moneda()).isEqualTo(moneda);
     }
 
     @Test
     @DisplayName("CU-34 · sin moneda el delta queda en la del tarifario base: al caso de uso llega null")
     void sinMonedaLlegaNull() throws Exception {
-        when(cu34.publicar(any(), any(), any()))
-                .thenReturn(
-                        new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 2, "EN_PREAVISO", null, true));
+        when(cu34Propuesta.proponer(any(), any(), any())).thenReturn(propuesta());
 
         publicar("").andExpect(status().isCreated());
 
         var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-        verify(cu34).publicar(capturada.capture(), any(), any());
+        verify(cu34Propuesta).proponer(capturada.capture(), any(), any());
         assertThat(capturada.getValue().moneda()).isNull();
     }
 
     @Test
     @DisplayName("CU-34 · 400 AP-VAL-01 en el campo moneda cuando contradice la del tarifario base")
     void monedaQueContradiceLaBase() throws Exception {
-        when(cu34.publicar(any(), any(), any()))
+        when(cu34Propuesta.proponer(any(), any(), any()))
                 .thenThrow(new MonedaQueNoCoincide(
                         "moneda", "La moneda del delta (BOB) no es la del tarifario base (USD)."));
 
@@ -153,7 +183,7 @@ class TarifasMonedaWebTest {
     @DisplayName("CU-34 · 400: una moneda que el contrato no enumera no llega al caso de uso")
     void monedaFueraDelContrato() throws Exception {
         publicar(",\"moneda\":\"EUR\"").andExpect(status().isBadRequest());
-        org.mockito.Mockito.verifyNoInteractions(cu34);
+        org.mockito.Mockito.verifyNoInteractions(cu34Propuesta);
     }
 
     @ParameterizedTest(name = "{0}")

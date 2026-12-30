@@ -27,7 +27,7 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
 
     @BeforeEach
     void armarPreferencia() {
-        preferencia = preferencia(CONECTADO);
+        preferencia = preferencia(conectado);
     }
 
     private PagoAutomaticoDeLaPersona preferencia(DatosAjenosDelPagoAutomatico ajenos) {
@@ -46,8 +46,8 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
                 transaccionesDelServicio);
     }
 
-    /** Doble: del otro lado hay alguien. Encender no le pregunta nada mas. */
-    private static final DatosAjenosDelPagoAutomatico CONECTADO = new DatosAjenosDelPagoAutomatico() {
+    /** Doble de grupos: la duena de la participacion ya firmo. */
+    private final DatosAjenosDelPagoAutomatico conectado = new DatosAjenosDelPagoAutomatico() {
         @Override
         public boolean conectado() {
             return true;
@@ -55,7 +55,7 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
 
         @Override
         public Optional<Titular> titular(UUID participanteId, UUID periodoId) {
-            throw new AssertionError("encender no le pregunta nada a grupos");
+            return Optional.of(new Titular(grupos.duenoDe.get(participanteId), true, Optional.empty()));
         }
     };
 

@@ -111,6 +111,10 @@ export const ErroresCU13 = {
 | `RECLAMO_DE_OTRA_COMPRA` | La compra ya tiene otro reclamo, no tiene ninguno, o ese reclamo es de otra compra |
 | `COMPRA_EN_RECLAMO` | Se quiso cancelar una compra con un reclamo de entrega abierto |
 
+Apartar saldo para gastarlo (cuota, inversión, compra) tiene además el rechazo `AP-CU13-20` (`CUENTA_NO_DISPONIBLE`): de esa
+billetera no sale dinero por ahora ([[salidas_de_persona]]). Es el mismo sea cual sea la causa, y no la dice. Las retenciones
+que pone la plataforma o una autoridad no lo miran.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |

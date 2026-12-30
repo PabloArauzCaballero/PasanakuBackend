@@ -55,7 +55,7 @@
       },
       "respuesta": {
         "estado": 404,
-        "nota": "no existe, no es de ese grupo, o la persona se retiro o fue removida: no se cobra. Sin cuerpo; un 404 CON cuerpo es de una ruta que no existe y aportes lo toma como que no contesto"
+        "nota": "no existe, no es de ese grupo, o la persona no firmo, se retiro o fue removida: no se cobra. Sin cuerpo; un 404 CON cuerpo es de una ruta que no existe y aportes lo toma como que no contesto"
       }
     },
     {

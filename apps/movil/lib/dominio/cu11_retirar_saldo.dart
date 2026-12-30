@@ -9,6 +9,7 @@ import 'cu11_cotizar_retiro.dart';
 import 'cu11_mis_retiros.dart';
 import 'cu11_segundo_factor_de_retiro.dart';
 import 'cu13_consultar_saldo.dart';
+import 'errores.dart';
 import 'operacion_en_duda.dart';
 import 'operacion_sin_respuesta.dart';
 
@@ -131,6 +132,13 @@ class RetirarSaldo extends AsyncNotifier<SalidaRetiro?> {
       if (!ref.mounted) return;
       if (esRechazoDefinitivo(e)) ref.invalidate(cotizarRetiroProvider);
       state = AsyncError(error, StackTrace.current);
+      // Ya hay uno igual, quizás pedido desde otro teléfono: que se vea en la lista y en el saldo.
+      if (error case ErrorDeApi(codigo: 'AP-CU11-25')) {
+        ref
+          ..invalidate(saldoProvider(cuentaId))
+          ..invalidate(movimientosBilleteraProvider(cuentaId))
+          ..invalidate(misRetirosProvider(cuentaId));
+      }
     }
   }
 }

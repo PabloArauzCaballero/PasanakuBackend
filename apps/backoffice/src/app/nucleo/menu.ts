@@ -77,11 +77,14 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/operacion/repartos', texto: 'Pagos al terminar un grupo', icono: 'grupo', requiere: [OPERACION, p('TESORERIA_OPERAR')] }] },
           { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', grupo: [ // Lo que espera la segunda firma, y lo ya hecho.
               { ruta: '/operacion/por-autorizar', texto: 'Por autorizar', icono: 'deshacer', requiere: [OPERACION, p('REVERSO_AUTORIZAR')] },
-              { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] }] },
+              { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+              { ruta: '/operacion/reembolsos-por-devolver', texto: 'Reembolsos por devolver', icono: 'reloj', requiere: [OPERACION, p('TESORERIA_OPERAR', 'AUDITORIA_LEER')] }] },
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
           // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (sus permisos de conciliar y cerrar). En la entrada
           // Contabilidad le mostraban esa sección a roles sin `ver:contabilidad` (el administrador de plataforma).
-          { ruta: '/operacion/custodia', texto: 'Conciliación de custodia', icono: 'banco', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+          { ruta: '/operacion/custodia', texto: 'Custodia y cotización', icono: 'banco', grupo: [ // Agrupadas: máx. ocho pestañas.
+              { ruta: '/operacion/custodia', texto: 'Conciliación de custodia', icono: 'banco', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+              { ruta: '/operacion/cotizacion-del-dolar', texto: 'Cotización del dólar', icono: 'moneda', requiere: [OPERACION, p('TESORERIA_OPERAR')] }] },
           { ruta: '/operacion/cierres-diarios', texto: 'Cierres diarios', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] },
           // Los grupos y quién entra: a un grupo (CU-68). Agrupadas para no pasar de ocho pestañas.
           { ruta: '/admisiones', texto: 'Grupos y admisiones', icono: 'grupo', grupo: [
@@ -160,8 +163,8 @@ export const MENU: readonly Grupo[] = [
         texto: 'Configuración',
         prefijos: ['/configuracion'],
         pantallas: [
-          { ruta: '/configuracion/tarifario', texto: 'Tarifario', icono: 'etiqueta', requiere: [CONFIGURACION, p('TARIFARIO_PUBLICAR', 'AUDITORIA_LEER')] },
-          { ruta: '/configuracion/parametros-financieros', texto: 'Parámetros financieros', icono: 'moneda', requiere: [CONFIGURACION, p('TARIFARIO_ADMINISTRAR')] },
+          { ruta: '/configuracion/tarifario', texto: 'Tarifario', icono: 'etiqueta', requiere: [CONFIGURACION, p('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'AUDITORIA_LEER')] },
+          { ruta: '/configuracion/parametros-financieros', texto: 'Parámetros financieros', icono: 'moneda', requiere: [CONFIGURACION, p('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR')] },
           { ruta: '/configuracion/mensajeria', texto: 'Mensajería', icono: 'correo', requiere: [CONFIGURACION, p('AUDITORIA_LEER')] },
           { ruta: '/configuracion/reportes', texto: 'Reportes', icono: 'documento', requiere: [CONFIGURACION, p('AUDITORIA_LEER')] },
           sis('catalogos-operativos', 'Catálogos operativos', 'engranaje'),

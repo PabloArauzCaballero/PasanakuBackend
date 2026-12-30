@@ -1,13 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core'
-import { map, of, switchMap, type Observable } from 'rxjs'
+import { switchMap } from 'rxjs'
 import type { RetiroDeSocio } from 'clientes/angular/nucleo-financiero'
 import { crearApiDelSocio } from '../../../nucleo/api-del-socio'
-import { ClaveDeOperacion } from '../../../nucleo/clave-de-operacion'
 import { sinConfirmar, type ErrorTraducido } from '../../../nucleo/errores'
 import type { Plano } from '../../../nucleo/plano'
 import { desenlace } from '../../../nucleo/rechazos'
 import { SocioActivo } from '../../../nucleo/socio-activo'
-import { ANTES_DE_LA_CLAVE, CAMPO_POR_CODIGO, PIDE_CODIGO_NUEVO, retiroIgual, validarMonto, YA_REGISTRADO, type RetiroIgual } from './retiro'
+import { CodigoDelRetiro } from './codigo-del-retiro'
+import { ANTES_DE_LA_CLAVE, CAMBIO_LA_CUENTA, CAMPO_POR_CODIGO, DESAFIO_GASTADO, loQueSeConfirma, PIDE_CODIGO_NUEVO, retiroIgual, SIN_CUENTA, validarMonto, YA_REGISTRADO, type Billetera, type RetiroIgual } from './retiro'
 import { RetirosEnDuda } from './retiros-en-duda'
 
 type Campo = 'monto' | 'codigo'
@@ -19,17 +19,14 @@ type Retiro = Plano<RetiroDeSocio>
  * viaja a la vez (`enviando`). Si no sabemos si el retiro llegó (sin red, plazo, 5xx, «en proceso» o un código que no
  * conocemos), queda EN DUDA: el monto no se cambia y el reintento reusa la MISMA `Idempotency-Key`, aunque la persona haya
  * salido, recargado o vuelto a ingresar o haya que pedirle otro código. El servidor devuelve la misma orden y no retiene dos veces (91.1.4).
- * El desafío va con el contrato v1 de identidad (solo `proposito`): la atadura a monto/recurso (v2) es solo para
- * firmas de operador (`ADMIN`) y con `RETIRO` responde 422 AP-CU04-12 (`identidad.yaml`, `EntradaDesafioDeStepUp`).
+ * El código confirma ESTE retiro (`CodigoDelRetiro`): si cambia la cuenta de destino, se pide otro.
  */
 @Injectable()
 export class FlujoDeRetiro {
   private readonly api = crearApiDelSocio()
-  private readonly claveDesafio = new ClaveDeOperacion()
+  private readonly segundoFactor = new CodigoDelRetiro()
   private readonly dudas = inject(RetirosEnDuda)
   private readonly socio = inject(SocioActivo)
-  private desafioId: string | null = null
-  private evidencia: string | null = null
   /** El negocio de este retiro: el que estaba elegido al empezar, aunque después se cambie. */
   private socioId = ''
   private pidiendoRetiro = false
@@ -46,6 +43,8 @@ export class FlujoDeRetiro {
   readonly enDuda = computed(() => this.dudas.monto(this.socio.elegidoId() ?? ''))
   /** Un retiro igual y reciente que el servidor ya tiene (AP-CU11-25): se pregunta, nunca se decide solo. */
   readonly igual = signal<RetiroIgual | null>(null)
+  /** Sube cuando el servidor no aceptó la confirmación: lo que se ve de la billetera pudo cambiar y hay que leerlo de nuevo. */
+  readonly releer = signal(0)
   private readonly error = signal<{ campo?: Campo; mensaje: string } | null>(null)
 
   errorDe(campo: Campo): string | undefined {
@@ -67,19 +66,20 @@ export class FlujoDeRetiro {
     this.limpiar()
   }
 
-  /** Paso 1 → 2: valida el monto contra el disponible (sin float) y abre el desafío de RETIRO (contrato v1). */
-  continuar(disponible: string): void {
+  /** Paso 1 → 2: valida el monto contra el disponible (sin float) y abre el desafío de ESTE retiro. */
+  continuar(b: Billetera): void {
     if (this.enviando()) return
     const enDuda = this.enDuda() // ese monto ya se validó, y si el retiro se hizo el disponible ya bajó
-    const r = enDuda ? { contrato: enDuda } : validarMonto(this.montoEscrito(), disponible)
+    const r = enDuda ? { contrato: enDuda } : validarMonto(this.montoEscrito(), b.disponible.monto)
     if ('error' in r) return this.error.set({ campo: 'monto', mensaje: r.error })
     this.montoContrato.set(r.contrato)
     this.socioId = this.socio.elegidoId() ?? ''
     this.pidiendoRetiro = false
-    this.desafioId = null
-    this.evidencia = null
+    this.segundoFactor.soltar()
+    const ligadura = this.ligadura(b)
+    if (!ligadura) return this.error.set({ mensaje: SIN_CUENTA })
     this.enviando.set(true)
-    this.abrirDesafio().subscribe({
+    this.segundoFactor.abrir(ligadura).subscribe({
       next: () => {
         this.enviando.set(false)
         this.paso.set(2)
@@ -89,20 +89,22 @@ export class FlujoDeRetiro {
   }
 
   /** Paso 2 → 3: código → evidencia → retiro. Si la evidencia anterior quedó sin confirmar, se reusa. */
-  confirmar(esOtro = false): void {
+  confirmar(b: Billetera, esOtro = false): void {
     if (this.enviando()) return
-    if (!this.evidencia && !/^\d{6}$/.test(this.codigo())) return this.error.set({ campo: 'codigo', mensaje: 'Escribí los 6 dígitos que muestra tu aplicación.' })
+    const ligadura = this.ligadura(b)
+    if (!ligadura) return this.error.set({ mensaje: SIN_CUENTA })
+    if (this.segundoFactor.confirmaOtraCosa(ligadura)) {
+      this.segundoFactor.soltar()
+      this.codigo.set('')
+      this.igual.set(null)
+      return this.error.set({ mensaje: CAMBIO_LA_CUENTA })
+    }
+    if (!this.segundoFactor.verificado() && !/^\d{6}$/.test(this.codigo())) return this.error.set({ campo: 'codigo', mensaje: 'Escribí los 6 dígitos que muestra tu aplicación.' })
     this.enviando.set(true)
     this.error.set(null)
     this.igual.set(null)
-    const evidencia$: Observable<string> = this.evidencia
-      ? of(this.evidencia)
-      : (this.desafioId ? of(this.desafioId) : this.abrirDesafio()).pipe(
-          switchMap((id) => this.api.verificarDesafio(id, this.codigo())),
-          map((v) => (this.evidencia = v.evidencia)),
-        )
     this.pidiendoRetiro = false
-    const retiro$ = evidencia$.pipe(
+    const retiro$ = this.segundoFactor.evidenciaDe(ligadura, this.codigo()).pipe(
       switchMap((ev) => {
         this.pidiendoRetiro = true
         this.habiaDuda = this.dudas.monto(this.socioId) !== null
@@ -114,8 +116,7 @@ export class FlujoDeRetiro {
     retiro$.subscribe({
       next: (r) => {
         this.dudas.resolver(this.socioId)
-        this.evidencia = null
-        this.desafioId = null
+        this.segundoFactor.soltar()
         this.enviando.set(false)
         this.retiro.set(r)
         this.paso.set(3)
@@ -127,8 +128,7 @@ export class FlujoDeRetiro {
   /** Era el mismo retiro: este no se hizo y no se pide. */
   esElMismo(): void {
     this.dudas.resolver(this.socioId)
-    this.evidencia = null
-    this.desafioId = null
+    this.segundoFactor.soltar()
     this.reiniciar()
   }
 
@@ -150,20 +150,15 @@ export class FlujoDeRetiro {
     this.paso.set(1)
   }
 
-  private abrirDesafio(): Observable<string> {
-    return this.api.abrirDesafio({ proposito: 'RETIRO' }, this.claveDesafio.valor()).pipe(
-      map((d) => {
-        this.claveDesafio.cerrar()
-        return (this.desafioId = d.desafioId)
-      }),
-    )
+  private ligadura(b: Billetera) {
+    return loQueSeConfirma(b, this.montoContrato()!, this.dudas.clave(this.socioId))
   }
 
   private fallar(e: ErrorTraducido): void {
     this.enviando.set(false)
     const pedido = this.pidiendoRetiro
     this.pidiendoRetiro = false
-    if (!pedido) this.claveDesafio.cerrar(e) // falló el código o su desafío: del retiro no dice nada
+    if (!pedido) this.segundoFactor.fallo(e) // falló el código o su desafío: del retiro no dice nada
     const fin = !pedido || (this.habiaDuda && e.codigo && (ANTES_DE_LA_CLAVE.has(e.codigo) || e.codigo.startsWith('AP-VAL-'))) ? 'noDiceNada' : desenlace(e)
     if (fin === 'enDuda') {
       // No sabemos si llegó: se conserva todo (clave, evidencia, monto) y reintentar es seguro.
@@ -175,14 +170,11 @@ export class FlujoDeRetiro {
     else if (pedido && !this.habiaDuda) this.dudas.olvidar(this.socioId)
     if (e.codigo === 'AP-CU11-25') return this.igual.set(retiroIgual(e.detalle)) // no se gastó el código: si es otro, sirve
     const pideCodigo = !!e.codigo && PIDE_CODIGO_NUEVO.has(e.codigo)
-    if (fin === 'rechazada' || pideCodigo) this.evidencia = null
-    if (pideCodigo) this.desafioId = null
+    if (fin === 'rechazada' || pideCodigo || (e.codigo && DESAFIO_GASTADO.has(e.codigo))) this.segundoFactor.soltar()
+    if (pideCodigo) this.releer.update((n) => n + 1)
     const campo = e.codigo ? CAMPO_POR_CODIGO[e.codigo] : undefined
     if (campo === 'codigo' || pideCodigo) this.codigo.set('')
-    if (campo === 'monto') {
-      this.desafioId = null
-      this.paso.set(1)
-    }
+    if (campo === 'monto') this.paso.set(1)
     this.error.set({ campo, mensaje: e.mensaje })
   }
 }

@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -39,6 +40,15 @@ public class CuentaPropia {
             }
             return cuenta.moneda();
         });
+    }
+
+    /** Si hoy puede salir dinero de esa billetera, para decirlo antes de que cargue. No dice por que no. */
+    @Transactional(readOnly = true)
+    public boolean puedeSacar(UUID cuentaId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> cuentas.ver(dsl, cuentaId)
+                .filter(c -> ctx.usuarioId().equals(c.usuarioId()))
+                .filter(SalidaDeDinero::puedeSacar)
+                .isPresent());
     }
 
     /**

@@ -1567,7 +1567,7 @@
             }
           ]
         },
-        "description": "## Restringir al deudor\n\nUna restriccion vigente por usuario (R-GAR-05). **No le cierra la puerta a pagar ni a ver su estado**: bloquear al deudor de todo, incluido el camino para regularizarse, garantiza que no se regularice.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `restringirDeudor` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/restriccion` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Restringir al deudor\n\nUna restriccion vigente por usuario (R-GAR-05). **No le cierra la puerta a pagar ni a ver su estado**: bloquear al deudor de todo, incluido el camino para regularizarse, garantiza que no se regularice.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `restringirDeudor` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/restriccion` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nivel\": \"OBSERVACION\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"duracionDias\": 1\n}",
@@ -1586,7 +1586,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2441,7 +2441,7 @@
             }
           ]
         },
-        "description": "## Si alguien esta en la lista de restriccion interna\n\nLa pregunta CU-68 de `grupos` antes de aceptar a alguien. La lista es de este servicio y nadie mas la puede leer (invariante 11).\nDevuelve tambien cuanto tendria que pagar para salir: una restriccion sin salida es una condena, y quien consulta necesita poder decirle a la persona que hacer, no solo que no puede entrar.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `consultarRestriccion` |\n| **Ruta** | `GET /api/v1/cobranza/restricciones/vigentes/{usuarioId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si alguien esta en la lista de restriccion interna\n\nLa pregunta CU-68: `grupos` la hace con el token de quien postula o acepta. Cada persona consulta SOLO lo suyo; por otra, 403 con cualquier rol y exista o no.\nDevuelve tambien cuanto tendria que pagar para salir: una restriccion sin salida es una condena, y quien consulta necesita poder decirle a la persona que hacer, no solo que no puede entrar.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `consultarRestriccion` |\n| **Ruta** | `GET /api/v1/cobranza/restricciones/vigentes/{usuarioId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2451,7 +2451,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200];",
+              "const esperadas = [200, 403];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

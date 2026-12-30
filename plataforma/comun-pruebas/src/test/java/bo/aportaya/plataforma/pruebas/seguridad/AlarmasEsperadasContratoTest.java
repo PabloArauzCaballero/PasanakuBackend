@@ -23,6 +23,8 @@ class AlarmasEsperadasContratoTest {
             "proveedor_fallando",
             "servicio_sin_senal",
             "mensajes_en_cola_muerta",
+            "mensajes_entre_servicios_sin_procesar",
+            "correcciones_de_publicidad_sin_confirmar",
             "compras_trabadas",
             "errores_de_la_app_sin_registrar",
             "dinero_sin_asentar",
@@ -66,7 +68,10 @@ class AlarmasEsperadasContratoTest {
             "huella_de_documento_sin_comparar",
             "reembolso_sin_confirmar",
             "precio_sin_aviso",
-            "cargo_bajo_su_minimo");
+            "cargo_bajo_su_minimo",
+            "recorrido_a_medias",
+            "registros_fuera_de_reporte",
+            "control_de_personas_apagado");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

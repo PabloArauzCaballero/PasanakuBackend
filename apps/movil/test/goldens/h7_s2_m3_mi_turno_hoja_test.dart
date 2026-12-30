@@ -41,9 +41,10 @@ void main() {
           addTearDown(t.platformDispatcher.clearAllTestValues);
           await t.pumpWidget(
             conApp(
-              const Scaffold(
+              Scaffold(
                 body: SingleChildScrollView(
                   child: VistaDelCobro(
+                    ahora: DateTime.utc(2026, 12, 1),
                     cobro: _cobro,
                     nombre: 'Pasanaku de prueba',
                   ),

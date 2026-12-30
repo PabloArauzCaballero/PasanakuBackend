@@ -74,6 +74,20 @@ export const rutasContabilidad: Routes = [
     canMatch: [leeElLibro],
   },
   {
+    // CU-14 · CU-19: lo pedido, lo hecho y lo rechazado. Autorizar está en `/operacion/por-autorizar`.
+    path: 'devoluciones',
+    loadComponent: () => import('./devoluciones/pantalla-de-devoluciones').then((m) => m.PantallaDeDevoluciones),
+    title: 'Devoluciones · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    // CU-245: mirarlas, con el libro o con TESORERIA_OPERAR; registrar y autorizar, solo con el segundo.
+    path: 'restituciones',
+    loadComponent: () => import('./restituciones/pantalla-de-restituciones').then((m) => m.PantallaDeRestituciones),
+    title: 'Restituciones · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',

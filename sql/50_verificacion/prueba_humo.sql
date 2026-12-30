@@ -208,9 +208,11 @@ $q$);
 -- 108 → 109 al sellar grupos.freno_acuerdo (R-GRP-25).
 -- 109 → 111 al unir ramas: nucleo_financiero.clave_cerrada (R-BIL-60) y aportes.clave_de_pago_cerrada (R-BIL-61).
 -- 111 → 113 al unir tableros: garantia.propuesta_de_anulacion y garantia.decision_de_anulacion (CU-25).
-SELECT CASE WHEN count(*) = 113
-            THEN 'OK    · R-AUD-01 las 113 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 113 tablas selladas' END
+-- 113 → 116: cumplimiento.registro_en_reporte (R-UIF-24), la medida corregida y el formulario medido de nuevo (R-UIF-23).
+-- 116 → 117 al unir la octava tanda: identidad.hecho_del_aviso_de_medida (aviso de una medida sobre la cuenta).
+SELECT CASE WHEN count(*) = 117
+            THEN 'OK    · R-AUD-01 las 117 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 117 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -293,17 +295,27 @@ SELECT pg_temp.debe_fallar('R-UIF-01 umbral acumulado sin ventana', $q$
           TRUE, 'Prueba de humo — acumulado sin ventana', current_date, TRUE)
 $q$);
 
--- --- R-UIF-04 · sin tipo de cambio no hay conversión reproducible -----
--- XTS es el código ISO reservado para pruebas: nunca lo siembra un catálogo.
-SELECT pg_temp.debe_fallar('R-UIF-04 conversión sin tipo de cambio cargado', $q$
-  SELECT (fn_fx_a_usd(100, 'XTS', current_date)).monto_usd
+-- --- R-UIF-22 · una medicion en bolivianos dice que cotizacion uso ----
+SELECT pg_temp.debe_fallar('R-UIF-22 medición en bolivianos sin su cotización', $q$
+  INSERT INTO operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto,
+      moneda, tipo_cambio_aplicado, monto_equivalente_usd, fecha_operacion, ocurrida_en, estado, evaluada_en, registrada_en)
+  VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, 100, current_date, now(),
+      'EVALUADA', now(), now())
 $q$);
 
-SELECT pg_temp.debe_pasar('R-UIF-04 conversión con tipo de cambio cargado', $q$
-  INSERT INTO tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio,
-      fuente, cargado_en)
-  VALUES ('XTS', 'USD', current_date, 0.500000, 'MANUAL', now());
-  SELECT (fn_fx_a_usd(100, 'XTS', current_date)).monto_usd;
+SELECT pg_temp.debe_pasar('R-UIF-22 medición en bolivianos con su cotización', $q$
+  INSERT INTO operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto,
+      moneda, tipo_cambio_aplicado, cotizacion_id, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion,
+      ocurrida_en, estado, evaluada_en, registrada_en)
+  VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, gen_random_uuid(), current_date, 'MANUAL', 100,
+      current_date, now(), 'EVALUADA', now(), now());
+$q$);
+
+-- --- R-UIF-23 · la medida corregida se guarda una vez, contra otra cotizacion, y no se edita ----
+SELECT pg_temp.debe_fallar('R-UIF-23 corregir con la misma cotización', $q$
+  INSERT INTO medicion_corregida_uif (transaccion_id, cotizacion_anterior_id, usuario_id, cambio_anterior, usd_anterior,
+      medida_anterior_en, cotizacion_nueva_id, cambio_nuevo, usd_nuevo, corregida_en)
+  SELECT gen_random_uuid(), x.id, gen_random_uuid(), 0.7, 1000, now(), x.id, 7, 100, now() FROM (SELECT gen_random_uuid() AS id) x
 $q$);
 
 -- --- R-UIF-06 · el reporte en cero tiene que ser coherente ------------
@@ -1020,6 +1032,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-LIC-02 ck_sandbox_limites',            'ck_sandbox_limites'),
       ('R-LIC-03 ck_politica_acta',              'ck_politica_acta'),
       ('R-AUD-05 tg_asiento_cuadrado',           'tg_asiento_cuadrado'),
+      ('R-AUD-18 tg_bitacora_evento_reservada',  'tg_bitacora_evento_reservada'),
       ('R-AUD-07 uq_saldo_diario_cuenta_fecha',  'uq_saldo_diario_cuenta_fecha'),
       ('R-BIL-17 uq_cuenta_benef_hash',          'uq_cuenta_benef_hash'),
       ('R-BIL-17 uq_cuenta_benef_principal',     'uq_cuenta_benef_principal'),

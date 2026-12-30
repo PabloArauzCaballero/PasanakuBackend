@@ -68,6 +68,7 @@ public class CU114CorregirFactura {
     public NotaDeCredito solicitar(UUID facturaId, String motivo, ContextoSesion ctx) {
         return datos.conContexto(CU114LiquidarPublicidad.comoProceso(ctx), dsl -> {
             var factura = facturaBloqueada(dsl, facturaId);
+            exigirSinComprobanteFiscal(factura);
             exigirSinCobros(dsl, facturaId, factura.estado());
             var vigente = notas.vigenteDe(dsl, facturaId);
             if (vigente.isPresent()) {
@@ -105,6 +106,7 @@ public class CU114CorregirFactura {
             }
             var factura = facturaBloqueada(dsl, nota.facturaId());
             if (aprobar) {
+                exigirSinComprobanteFiscal(factura);
                 exigirSinCobros(dsl, nota.facturaId(), factura.estado());
             }
             String estado = aprobar ? "APROBADA" : "RECHAZADA";
@@ -136,6 +138,15 @@ public class CU114CorregirFactura {
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(114, 12), "Esa factura no existe."));
         anunciantes.cuentaBloqueada(dsl, factura.cuentaId());
         return factura;
+    }
+
+    /** Sin nota de credito fiscal, corregirla dejaria vigente el comprobante ante Impuestos y se facturaria otra vez. */
+    private static void exigirSinComprobanteFiscal(NotaDeCreditoRepositorio.Factura factura) {
+        if (factura.conComprobanteFiscal()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(114, 19),
+                    "Esa factura tiene comprobante fiscal y todavia no se puede emitir su nota: la resuelve Contabilidad.");
+        }
     }
 
     private void exigirSinCobros(DSLContext dsl, UUID facturaId, String estado) {

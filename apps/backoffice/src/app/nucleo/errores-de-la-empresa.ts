@@ -1,5 +1,10 @@
 /** Los errores de lo que la empresa administra: contabilidad, compras, publicidad, catálogo de datos y parámetros. */
 export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
+  'AP-CU02-07': 'Por ahora no se puede subir de nivel: lo está revisando el equipo correspondiente.',
+  'AP-CU08-24': 'Usá el correo propio de la persona. Un alias, con el signo +, no cuenta como otra persona.',
+  'AP-CU14-14': 'Esa cuota no se puede devolver al saldo: la persona no tiene una billetera activa, o la cuota no está en el libro. Abrí un caso para Finanzas. No se movió nada.',
+  'AP-CU32-05': 'El IVA informado no es el que corresponde a esa comisión en su fecha.',
+  'AP-CU32-06': 'No hay un IVA cargado para esa fecha. Contabilidad lo tiene que cargar antes de facturar.',
   'AP-CU100-04': 'Hoy no cae dentro de ningún período contable: no hay un ejercicio abierto para este año.',
   'AP-CU100-05': 'Ese ejercicio fiscal no existe. Elegí uno de la lista.',
   'AP-CU100-06': 'No pudimos leer el libro contable, así que el mes no se cerró. Probá de nuevo en unos minutos.',

@@ -1,0 +1,130 @@
+{
+  "servicio": "tarifas",
+  "operacion": "devolverPropuestaDeTarifario",
+  "metodo": "post",
+  "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/devolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "b17c67be-5f97-4728-8eeb-e0961113eee6",
+        "tarifarioBaseId": "fd5e048a-450b-43e0-8855-776a4269786a",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "tipoCambio": "INCREMENTO",
+        "diasPreaviso": 1,
+        "actaComite": "actaComite",
+        "urlPublicacion": "urlPublicacion",
+        "hashDocumento": "hashDocumento",
+        "canalAviso": "canalAviso",
+        "permiteRescisionSinCosto": true,
+        "deltaIngresoEstimado": "4.44",
+        "moneda": "BOB",
+        "usuariosImpactados": 1,
+        "estado": "PROPUESTA",
+        "propuestaPor": "bf653c37-0d5d-45f9-8238-e9ceccc31230",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "82d50a21-f3c0-4f97-8115-45b6769559b8",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDevolucion": "motivoDevolucion",
+        "tarifarioId": "8264aa07-36b8-4fb1-84dc-35b6b91d49b8"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "b17c67be-5f97-4728-8eeb-e0961113eee6",
+        "tarifarioBaseId": "fd5e048a-450b-43e0-8855-776a4269786a",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "tipoCambio": "INCREMENTO",
+        "diasPreaviso": 0,
+        "actaComite": "actaComite",
+        "urlPublicacion": "urlPublicacion",
+        "hashDocumento": "hashDocumento",
+        "canalAviso": "canalAviso",
+        "permiteRescisionSinCosto": false,
+        "deltaIngresoEstimado": "0.00",
+        "moneda": "BOB",
+        "usuariosImpactados": 0,
+        "estado": "PROPUESTA",
+        "propuestaPor": "bf653c37-0d5d-45f9-8238-e9ceccc31230",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "82d50a21-f3c0-4f97-8115-45b6769559b8",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDevolucion": "motivoDevolucion",
+        "tarifarioId": "8264aa07-36b8-4fb1-84dc-35b6b91d49b8"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "b17c67be-5f97-4728-8eeb-e0961113eee6",
+        "tarifarioBaseId": "fd5e048a-450b-43e0-8855-776a4269786a",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "tipoCambio": "INCREMENTO",
+        "diasPreaviso": 1,
+        "actaComite": "actaComite",
+        "urlPublicacion": "urlPublicacion",
+        "hashDocumento": "hashDocumento",
+        "canalAviso": "canalAviso",
+        "permiteRescisionSinCosto": true,
+        "deltaIngresoEstimado": "4.44",
+        "moneda": "BOB",
+        "usuariosImpactados": 1,
+        "estado": "PROPUESTA",
+        "propuestaPor": "bf653c37-0d5d-45f9-8238-e9ceccc31230",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "82d50a21-f3c0-4f97-8115-45b6769559b8",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDevolucion": "motivoDevolucion",
+        "tarifarioId": "8264aa07-36b8-4fb1-84dc-35b6b91d49b8"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "b17c67be-5f97-4728-8eeb-e0961113eee6",
+        "tarifarioBaseId": "fd5e048a-450b-43e0-8855-776a4269786a",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "tipoCambio": "INCREMENTO",
+        "diasPreaviso": 1,
+        "actaComite": "actaComite",
+        "urlPublicacion": "urlPublicacion",
+        "hashDocumento": "hashDocumento",
+        "canalAviso": "canalAviso",
+        "permiteRescisionSinCosto": true,
+        "deltaIngresoEstimado": "4.44",
+        "moneda": "BOB",
+        "usuariosImpactados": 1,
+        "estado": "PROPUESTA",
+        "propuestaPor": "bf653c37-0d5d-45f9-8238-e9ceccc31230",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "82d50a21-f3c0-4f97-8115-45b6769559b8",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDevolucion": "motivoDevolucion",
+        "tarifarioId": "8264aa07-36b8-4fb1-84dc-35b6b91d49b8"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU34-01",
+        "mensaje": "Preaviso no cumplido",
+        "detalle": {},
+        "trazaId": "traza-devolverPropuestaDeTarifario-rechazo"
+      }
+    }
+  }
+}

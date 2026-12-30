@@ -52,9 +52,11 @@ import org.springframework.transaction.annotation.Transactional;
  *       mora, el dinero sale de la billetera del FONDO y garantia tiene que descontarlo del suyo.
  *   <li><b>Una devolucion por aporte</b> (R-BIL-51): si la cuota ya volvio al terminar el grupo o por un reverso, se rechaza
  *       para siempre y se avisa por {@code nucleo_financiero.reembolso_rechazado}.
- *   <li><b>Alcance</b>: solo el canal {@code BILLETERA_MOVIL} paso por una billetera. En los demas canales el reembolso
- *       sale por el proveedor y aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}). Si el canal
- *       dice billetera y el cobro todavia no se consumio, se rechaza para reintentarse (AP-CU24-06).
+ *   <li><b>La cuota pagada por QR</b> tambien vuelve al saldo de la persona ({@code D grupos / H usuarios}): entro desde un
+ *       banco, pero esta en la custodia. Antes el evento se descartaba: {@code aportes} decia EJECUTADO y nadie devolvia nada.
+ *       <i>Provisorio: el destino lo confirma el usuario.</i>
+ *   <li><b>Alcance</b>: en cualquier otro canal no se inventa una contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}). Si
+ *       el cobro todavia no se consumio, se rechaza para reintentarse (AP-CU24-06).
  * </ul>
  */
 @Service
@@ -91,6 +93,7 @@ public class ConsumoDeReembolsos {
     private final CU24RegistrarAsiento cu24;
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
+    private final DestinoDelReembolso destinoDelReembolso;
     private final Outbox outbox;
     private final Reloj reloj;
     private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
@@ -104,6 +107,7 @@ public class ConsumoDeReembolsos {
             CU24RegistrarAsiento cu24,
             AsientoRepositorio asientos,
             CuentaContableRepositorio plan,
+            DestinoDelReembolso destinoDelReembolso,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -113,6 +117,7 @@ public class ConsumoDeReembolsos {
         this.cu24 = cu24;
         this.asientos = asientos;
         this.plan = plan;
+        this.destinoDelReembolso = destinoDelReembolso;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -122,11 +127,10 @@ public class ConsumoDeReembolsos {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(r.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
-            if (!consumidos.registrar(dsl, r.eventoId(), CONSUMIDOR)) {
-                return Salida.sinEfecto(Resultado.DUPLICADO);
-            }
-            if (!CANAL_BILLETERA.equals(r.canal())) {
-                return Salida.sinEfecto(Resultado.CANAL_SIN_BILLETERA);
+            boolean nuevo = consumidos.registrar(dsl, r.eventoId(), CONSUMIDOR);
+            boolean porQr = ConsumoDeAportes.CANAL_QR.equals(r.canal());
+            if (!CANAL_BILLETERA.equals(r.canal()) && !porQr) {
+                return Salida.sinEfecto(nuevo ? Resultado.CANAL_SIN_BILLETERA : Resultado.DUPLICADO);
             }
             if (r.monto().esCero() || r.monto().esNegativo()) {
                 throw new ErrorDeNegocio(CodigoError.de(24, 7), "El reembolso no es por un importe positivo.");
@@ -136,7 +140,15 @@ public class ConsumoDeReembolsos {
             libro.bloquearIdempotencia(dsl, sinTitular, ORIGEN_TRANSACCION, clave);
             var previa = libro.porClaveIdempotencia(dsl, sinTitular, ORIGEN_TRANSACCION, clave);
             if (previa.isPresent()) {
-                return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
+                // Un pedido NUEVO de lo ya pagado: quien lo manda no se entero, se repite el aviso sin mover nada.
+                // La reentrega del mismo evento no publica: su aviso ya salio con el outbox (pacto con garantia).
+                if (nuevo) {
+                    volverAConfirmar(dsl, r, previa.get());
+                }
+                return new Salida(nuevo ? Resultado.YA_APLICADO : Resultado.DUPLICADO, previa, Optional.empty());
+            }
+            if (!nuevo) {
+                return Salida.sinEfecto(Resultado.DUPLICADO);
             }
 
             var aporte = aportes.delPago(dsl, r.pagoId())
@@ -160,16 +172,17 @@ public class ConsumoDeReembolsos {
                         Map.of("pagoId", r.pagoId().toString()));
             }
 
+            var reciben = destinoDelReembolso.para(dsl, r, porQr, aporte, () -> codigo(dsl, delPagador.cuentaId()));
+            UUID quienRecibe = reciben.billetera();
+
             // Las dos billeteras, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
-            List.of(aporte.cuentaDelPagador(), aporte.cuentaDestino()).stream()
-                    .sorted()
-                    .forEach(id -> cuentas.bloquear(dsl, id));
+            List.of(quienRecibe, aporte.cuentaDestino()).stream().sorted().forEach(id -> cuentas.bloquear(dsl, id));
             // Con las billeteras tomadas: el cierre del grupo toma las mismas, asi que ya decidio o todavia no empezo.
             if (r.monto().monto().compareTo(devoluciones.devolvible(dsl, aporte.transaccionId())) > 0) {
-                outbox.emitir(dsl, rechazo(r));
+                outbox.emitir(dsl, rechazo(r, devoluciones.dejoRestitucion(dsl, aporte.transaccionId())));
                 return Salida.sinEfecto(Resultado.RECHAZADO);
             }
-            var pagador = cuentas.ver(dsl, aporte.cuentaDelPagador()).orElseThrow();
+            var pagador = cuentas.ver(dsl, quienRecibe).orElseThrow();
             var destino = cuentas.ver(dsl, aporte.cuentaDestino()).orElseThrow();
             if (!pagador.operativa() || !destino.operativa()) {
                 throw new ErrorDeNegocio(
@@ -201,7 +214,7 @@ public class ConsumoDeReembolsos {
                                             BigDecimal.ZERO,
                                             r.monto().moneda()),
                                     new Partida(
-                                            codigo(dsl, delPagador.cuentaId()),
+                                            reciben.cuentaContable(),
                                             BigDecimal.ZERO,
                                             monto,
                                             r.monto().moneda())),
@@ -220,7 +233,7 @@ public class ConsumoDeReembolsos {
                     sinTitular,
                     List.of(
                             Pata.debito(aporte.cuentaDestino(), r.monto(), glosa),
-                            Pata.credito(aporte.cuentaDelPagador(), r.monto(), glosa)),
+                            Pata.credito(quienRecibe, r.monto(), glosa)),
                     new Vinculos(Optional.of(r.grupoId()), Optional.of(asiento.asientoId())),
                     ahora);
             outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, delDestino.haber(), transaccionId));
@@ -229,7 +242,18 @@ public class ConsumoDeReembolsos {
         });
     }
 
-    private static EventoDominio rechazo(ReembolsoEjecutado r) {
+    private void volverAConfirmar(org.jooq.DSLContext dsl, ReembolsoEjecutado r, UUID devolucion) {
+        var aporte = aportes.delPago(dsl, r.pagoId()).orElseThrow();
+        var original = asientos.movimientosDe(dsl, aporte.asientoId()).stream()
+                .filter(m -> m.haber().signum() > 0)
+                .findFirst()
+                .orElseThrow()
+                .haber();
+        outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, original, devolucion));
+    }
+
+    /** Con restitucion la persona no recibio nada: no se dice que ya se devolvio. */
+    private static EventoDominio rechazo(ReembolsoEjecutado r, boolean enRestitucion) {
         return new EventoDominio(
                 "nucleo_financiero.reembolso_rechazado",
                 "reembolso",
@@ -237,7 +261,7 @@ public class ConsumoDeReembolsos {
                 Map.of(
                         "reembolsoId", r.reembolsoId().toString(),
                         "pagoId", r.pagoId().toString(),
-                        "motivo", "APORTE_YA_DEVUELTO"),
+                        "motivo", String.valueOf(enRestitucion ? "APORTE_EN_RESTITUCION" : "APORTE_YA_DEVUELTO")),
                 r.correlationId());
     }
 

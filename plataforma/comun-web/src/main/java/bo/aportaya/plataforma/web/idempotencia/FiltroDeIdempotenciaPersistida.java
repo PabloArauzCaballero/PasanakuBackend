@@ -11,11 +11,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Part;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Set;
 import java.util.UUID;
@@ -74,6 +71,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
     private final SesionDeLaPeticion sesion;
     private final HandlerExceptionResolver errores;
     private final CuerpoQueIdentifica identifica;
+    private final HuellaDeLaPeticion huellas;
     private final AjustesDeIdempotencia ajustes;
     private final PermisoAntesDeRecibir permiso;
 
@@ -91,6 +89,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         this.sesion = sesion;
         this.errores = errores;
         this.identifica = new CuerpoQueIdentifica(ajustes.camposQueAutorizan());
+        this.huellas = new HuellaDeLaPeticion(ajustes.llaveDeHuella());
         this.ajustes = ajustes;
         this.permiso = permiso;
     }
@@ -123,7 +122,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
             // respondia 400 (E7, C10). Se dejan armar primero y la huella sale de ellas: ademas, el separador del
             // multipart cambia en cada reintento y con los bytes crudos la misma subida parecia otra.
             try {
-                huella = huellaDePartes(peticion);
+                huella = huellas.dePartes(peticion);
             } catch (IllegalStateException | IOException | ServletException ilegible) {
                 // Archivo mayor al tope o partes rotas: el contenedor repite el mismo rechazo cuando Spring las pide.
                 cadena.doFilter(peticion, respuesta);
@@ -133,7 +132,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         } else {
             byte[] cuerpo = peticion.getInputStream().readAllBytes();
             repetible = new PeticionRepetible(peticion, cuerpo);
-            huella = huellaDe(peticion, identifica.de(cuerpo));
+            huella = huellas.de(peticion, identifica.de(cuerpo));
         }
         String operacion = operacionDe(peticion.getMethod(), peticion.getRequestURI());
         ClaveIdempotencia clave = claveDe(claveCruda.strip());
@@ -232,52 +231,12 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         return new ClaveIdempotencia("h:" + sha256(cruda).substring(0, 62));
     }
 
-    /** La huella cubre metodo, ruta completa, consulta y cuerpo: otra ruta con la misma clave es otra peticion. */
-    private static String huellaDe(HttpServletRequest peticion, byte[] cuerpo) {
-        MessageDigest resumen = resumen();
-        resumen.update(cabezaDe(peticion));
-        resumen.update(cuerpo);
-        return HexFormat.of().formatHex(resumen.digest());
-    }
-
-    private static byte[] cabezaDe(HttpServletRequest peticion) {
-        String cabeza = peticion.getMethod() + " " + peticion.getRequestURI() + "?"
-                + (peticion.getQueryString() == null ? "" : peticion.getQueryString()) + "\n";
-        return cabeza.getBytes(StandardCharsets.UTF_8);
-    }
-
     private static boolean esMultipart(HttpServletRequest peticion) {
         String tipo = peticion.getContentType();
         return tipo != null && tipo.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/");
     }
 
-    /** Cada parte aporta su nombre, su largo y el resumen de su contenido, en el orden en que llego. */
-    private static String huellaDePartes(HttpServletRequest peticion) throws IOException, ServletException {
-        MessageDigest resumen = resumen();
-        resumen.update(cabezaDe(peticion));
-        byte[] tramo = new byte[8192];
-        for (Part parte : peticion.getParts()) {
-            MessageDigest contenido = resumen();
-            try (var flujo = parte.getInputStream()) {
-                for (int n = flujo.read(tramo); n >= 0; n = flujo.read(tramo)) {
-                    contenido.update(tramo, 0, n);
-                }
-            }
-            resumen.update((parte.getName() + "\n" + parte.getSize() + "\n").getBytes(StandardCharsets.UTF_8));
-            resumen.update(contenido.digest());
-        }
-        return HexFormat.of().formatHex(resumen.digest());
-    }
-
     private static String sha256(String texto) {
-        return HexFormat.of().formatHex(resumen().digest(texto.getBytes(StandardCharsets.UTF_8)));
-    }
-
-    private static MessageDigest resumen() {
-        try {
-            return MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 no disponible", e);
-        }
+        return HexFormat.of().formatHex(HuellaDeLaPeticion.resumen().digest(texto.getBytes(StandardCharsets.UTF_8)));
     }
 }

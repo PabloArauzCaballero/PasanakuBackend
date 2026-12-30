@@ -49,6 +49,12 @@ class AutorizacionNegativaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
@@ -199,6 +205,9 @@ class AutorizacionNegativaWebTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private AfectadosPorIncidenteWeb afectadosPorIncidente;
+
     // MKT Ola 2 · L3: los casos de uso de CribadosController (su matriz vive en CribadosControllerWebTest).
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte cu143Cribar;
@@ -208,4 +217,7 @@ class AutorizacionNegativaWebTest {
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia cu143Decidir;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas liberarSalidas;
 }

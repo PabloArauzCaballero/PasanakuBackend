@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:entregas:{test,webTest,contractTest,integrationTest,testBarrido}   -> BUILD SUCCESSFUL
+ReservaDelCribadoRepositorioTest
+  PASS la persona, el grupo y quien opera ven lo mismo sea cual sea la causa de la espera
+  Compara, sin identificadores: lo que lee la persona en «mi cobro», sus deducciones, los eventos que salen (solo
+  entregas.pozo_fondeado), la fila entera de la entrega, la cantidad de ordenes de pago (0) y el estado de la saga.
+  Cuatro causas: sin cuenta de cobro, con una medida, sin salidas y sin proveedor.
+TurnoRetenidoRepositorioTest: 5 PASS
+
+$ flutter analyze: No issues found!
+$ flutter test test/widget/mi_turno_llego_test.dart
+  PASS correcto: PROGRAMADA / AUTORIZADA con la fecha pasada
+  PASS limite: el mismo dia todavia no es demora
+  PASS invalido: ya en camino o entregada no se dice
+  All tests passed!
+Capturas de la tarjeta a 360, 412 y 768, en claro y oscuro: miradas. Van como adjunto del PR.

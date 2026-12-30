@@ -9,8 +9,10 @@ import bo.aportaya.publicidad.dominio.ConsumoSinFacturar;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio.Cobro;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio.Consumo;
+import bo.aportaya.publicidad.infraestructura.NotaDeCreditoRepositorio;
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,6 +42,7 @@ public class ConsultarLiquidacionesPendientes {
     private final Datos datos;
     private final FacturacionRepositorio facturacion;
     private final Reloj reloj;
+    private final NotaDeCreditoRepositorio notas = new NotaDeCreditoRepositorio();
 
     public ConsultarLiquidacionesPendientes(Datos datos, FacturacionRepositorio facturacion, Reloj reloj) {
         this.datos = datos;
@@ -91,6 +94,13 @@ public class ConsultarLiquidacionesPendientes {
                             .distinct()
                             .toList());
         });
+    }
+
+    /** Correcciones aprobadas hace mas de {@code horas} que {@code erp} no confirmo. */
+    @Transactional(readOnly = true)
+    public List<UUID> correccionesSinConfirmar(int horas, ContextoSesion ctx) {
+        var antesDe = reloj.ahora().atOffset(ZoneOffset.UTC).minusHours(horas);
+        return datos.conContexto(CU114LiquidarPublicidad.comoProceso(ctx), dsl -> notas.sinConfirmar(dsl, antesDe));
     }
 
     private List<Consumo> consumos(DSLContext dsl) {

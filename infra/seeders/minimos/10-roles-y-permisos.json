@@ -684,6 +684,24 @@
           "exige_motivo": true
         },
         {
+          "codigo": "CRIBADO_VER",
+          "descripcion": "Consultar el cribado de una persona o de una contraparte contra listas (CU-06, CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CRIBADO_RESOLVER",
+          "descripcion": "Resolver una coincidencia contra listas de una persona o de una contraparte, y devolver las salidas (CU-06, CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "OPERACIONES_RELEVANTES_VER",
           "descripcion": "Ver los formularios de operaciones y las que faltan medir",
           "recurso": "registro_operacion_relevante",
@@ -706,6 +724,15 @@
           "descripcion": "Consultar documentos y cuentas de clientes",
           "recurso": "documento_identidad",
           "accion": "LEER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "DERECHOS_DATOS_ATENDER",
+          "descripcion": "Atender los pedidos de las personas sobre sus datos personales",
+          "recurso": "solicitud_datos_personales",
+          "accion": "RESOLVER",
           "requiere_mfa": true,
           "nivel_riesgo": "ALTO",
           "exige_motivo": true
@@ -864,6 +891,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "REVERSO_SOLICITAR",
+          "descripcion": "Pedir el reverso de una transacción desde el libro (CU-14); no autoriza: lo firma otra persona",
+          "recurso": "transaccion_billetera",
+          "accion": "SOLICITAR_REVERSO",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "REVERSO_AUTORIZAR",
           "descripcion": "Autorizar el reverso de una transacción",
           "recurso": "transaccion_billetera",
@@ -907,6 +943,33 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "TARIFARIO_PROPONER",
+          "descripcion": "Proponer un tarifario nuevo; lo publica o devuelve otra persona (CU-34, R-TAR-31)",
+          "recurso": "tarifario",
+          "accion": "PROPONER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "TARIFARIO_PARAMETRO_DECIDIR",
+          "descripcion": "Aprobar o rechazar el valor de un parámetro financiero que propuso otra persona (CU-132)",
+          "recurso": "tarifario",
+          "accion": "DECIDIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "TARIFARIO_CONSULTAR",
+          "descripcion": "Consultar tarifarios, propuestas y parámetros financieros, sin cambiarlos",
+          "recurso": "tarifario",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
         },
         {
           "codigo": "VERIFICACION_RESOLVER",
@@ -1287,6 +1350,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER",
+          "descripcion": "Leer el motivo y el fundamento de una medida sobre una cuenta; sin él se ve que la medida existe, su causal y sus plazos (CU-134)",
+          "recurso": "expediente_medida_cuenta",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "PARTICIPANTES_MEDIDA_PROPONER",
           "descripcion": "Proponer una suspensión o un bloqueo cautelar de la cuenta de un participante (CU-134)",
           "recurso": "expediente_medida_cuenta",
@@ -1557,24 +1629,6 @@
           "exige_motivo": false
         },
         {
-          "codigo": "CRIBADO_VER",
-          "descripcion": "Consultar el cribado de una contraparte contra listas (CU-143)",
-          "recurso": "cribado_contraparte",
-          "accion": "LEER",
-          "requiere_mfa": false,
-          "nivel_riesgo": "ALTO",
-          "exige_motivo": false
-        },
-        {
-          "codigo": "CRIBADO_RESOLVER",
-          "descripcion": "Resolver una coincidencia del cribado de una contraparte contra listas (CU-143)",
-          "recurso": "cribado_contraparte",
-          "accion": "RESOLVER",
-          "requiere_mfa": true,
-          "nivel_riesgo": "CRITICO",
-          "exige_motivo": true
-        },
-        {
           "codigo": "DILIGENCIA_ELEVAR",
           "descripcion": "Elevar la debida diligencia de una persona",
           "recurso": "debida_diligencia",
@@ -1609,6 +1663,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "INCIDENTE_AFECTADOS_GESTIONAR",
+          "descripcion": "Cargar y confirmar a quiénes afectó un incidente de seguridad, y seguir su aviso (CU-55)",
+          "recurso": "incidente_seguridad",
+          "accion": "GESTIONAR_AFECTADOS",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": false
         },
         {
           "codigo": "INCIDENTE_TITULARES_NOTIFICAR",
@@ -1744,7 +1807,16 @@
         {"codigo": "PROVEEDOR_MENSAJERIA_DECIDIR", "descripcion": "Aprobar o rechazar el cambio de proveedor que propuso otra persona", "recurso": "proveedor_mensajeria", "accion": "DECIDIR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
         {"codigo": "REPUTACION_CALCULAR", "descripcion": "Registrar eventos de reputacion, recalcular puntajes, tomar instantaneas y evaluar insignias", "recurso": "reputacion", "accion": "CALCULAR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": true},
         {"codigo": "RESENA_MODERAR", "descripcion": "Moderar una resena", "recurso": "resena", "accion": "MODERAR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
-        {"codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR", "descripcion": "Confirmar, como segunda persona, el reclamo de una entrega publicitaria", "recurso": "reclamo_entrega", "accion": "CONFIRMAR", "requiere_mfa": true, "nivel_riesgo": "ALTO", "exige_motivo": true}
+        {"codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR", "descripcion": "Confirmar, como segunda persona, el reclamo de una entrega publicitaria", "recurso": "reclamo_entrega", "accion": "CONFIRMAR", "requiere_mfa": true, "nivel_riesgo": "ALTO", "exige_motivo": true},
+        {
+          "codigo": "BITACORA_RESERVADA_LEER",
+          "descripcion": "Ver en la bitácora los registros reservados de Cumplimiento",
+          "recurso": "bitacora_evento",
+          "accion": "LEER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
     },
@@ -1833,6 +1905,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "CUMPLIMIENTO_ALERTAS"
           }
         },
@@ -1863,7 +1945,57 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "OPERACIONES_RELEVANTES_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
           }
         },
         {
@@ -1914,6 +2046,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
           }
         },
         {
@@ -3589,6 +3731,96 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FRAUD_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "FRAUD_ANALYST"
           },
           "permiso_id": {
@@ -4343,6 +4575,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "CUMPLIMIENTO_ALERTAS"
           }
         },
@@ -4634,6 +4876,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_SOLICITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_SOLICITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_SOLICITAR"
           }
         },
         {
@@ -5269,26 +5541,6 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "OFICIAL_CUMPLIMIENTO"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CRIBADO_VER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "OFICIAL_CUMPLIMIENTO"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CRIBADO_RESOLVER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
             "codigo": "ANALISTA_CUMPLIMIENTO"
           },
           "permiso_id": {
@@ -5339,11 +5591,21 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "COMPLIANCE_MANAGER"
+            "codigo": "RESPONSABLE_SEGURIDAD"
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "CRIBADO_VER"
+            "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
           }
         },
         {
@@ -5353,7 +5615,7 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "CRIBADO_RESOLVER"
+            "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
           }
         },
         {
@@ -5726,7 +5988,45 @@
         {"rol_id": {"$ref": "rol", "codigo": "MODERADOR_CONTENIDO"}, "permiso_id": {"$ref": "permiso", "codigo": "RESENA_MODERAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPPORT_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "RESPONSABLE_RIESGOS"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
-        {"rol_id": {"$ref": "rol", "codigo": "RISK_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}}
+        {"rol_id": {"$ref": "rol", "codigo": "RISK_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PROPONER"}},
+        {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PARAMETRO_DECIDIR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_CONSULTAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PROPONER"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PARAMETRO_DECIDIR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_CONSULTAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "COMERCIAL"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PARAMETRO_DECIDIR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "COMERCIAL"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_CONSULTAR"}},
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BITACORA_RESERVADA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPERVISOR_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BITACORA_RESERVADA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BITACORA_RESERVADA_LEER"
+          }
+        }
       ]
     },
     {
@@ -5752,6 +6052,10 @@
     {
       "comentario": "D-1 (decisión del dueño, 2026-12-27): el administrador general ve todo y da accesos, pero no mueve plata ni restablece claves; procesar inversiones, generar obligaciones, dar de alta al proveedor de pago y el pago simulado (cerrado en producción por perfil) pasan a Tesorería y, salvo el simulado, a la jefatura de Finanzas. La primera vez solo se aplica si cada tarea que pierde tiene a otra persona activa; si falta, avisa el cargo y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.",
       "sql": "-- GUARDA D-1\nDO $$\nDECLARE\n  v_falta TEXT[] := '{}';\nBEGIN\n  IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-1') THEN\n    IF (SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()) > 0 THEN\n      RAISE WARNING 'D-1 sigue aplicada y algún cargo quedó bajo su mínimo (ALR-79): hay que nombrar gente. No se devuelve ninguna tarea.';\n    END IF;\n    RETURN;\n  END IF;\n  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a\n        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id\n       WHERE r.codigo IN ('RESPONSABLE_SEGURIDAD') AND a.revocada_en IS NULL\n         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN\n    v_falta := array_append(v_falta, 'Responsable de seguridad de la información (RESPONSABLE_SEGURIDAD), que restablece accesos y nadie decide el suyo: 2 o más');\n  END IF;\n  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a\n        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id\n       WHERE r.codigo IN ('TESORERIA') AND a.revocada_en IS NULL\n         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 1 THEN\n    v_falta := array_append(v_falta, 'Tesorería (TESORERIA): 1 o más');\n  END IF;\n  IF cardinality(v_falta) > 0 THEN\n    RAISE WARNING 'D-1 NO se aplica y todo queda como estaba. Faltan personas activas en: %. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql', array_to_string(v_falta, '; ');\n    RETURN;\n  END IF;\n  INSERT INTO rol_permiso (rol_id, permiso_id)\n  SELECT r.id, p.id FROM rol r, permiso p\n   WHERE r.codigo = 'TESORERIA' AND p.codigo IN ('INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR')\n  ON CONFLICT DO NOTHING;\n  INSERT INTO rol_permiso (rol_id, permiso_id)\n  SELECT r.id, p.id FROM rol r, permiso p\n   WHERE r.codigo = 'FINANCE_MANAGER' AND p.codigo IN ('INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR')\n  ON CONFLICT DO NOTHING;\n  DELETE FROM rol_permiso\n   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))\n     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR', 'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR'));\n  INSERT INTO decision_de_acceso (codigo) VALUES ('D-1');\nEND\n$$;"
+    },
+    {
+      "comentario": "D-2 (decisión del dueño, 2026-12-28): la jefatura de Finanzas propone el tarifario y sus parámetros y Contabilidad los publica, devuelve o decide; Comercial solo consulta y el administrador general deja de proponer y de publicar. Solo se aplica si hay personas activas en los cargos que reciben la tarea; si faltan, avisa cuáles y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.",
+      "sql": "-- GUARDA D-2\nDO $$\nDECLARE\n  v_falta TEXT[] := '{}';\nBEGIN\n  IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-2') THEN\n    RETURN;\n  END IF;\n  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a\n        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id\n       WHERE r.codigo = 'FINANCE_MANAGER' AND a.revocada_en IS NULL\n         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 1 THEN\n    v_falta := array_append(v_falta, 'Jefatura de Finanzas (FINANCE_MANAGER), que propone el tarifario y sus parámetros: 1 o más');\n  END IF;\n  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a\n        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id\n       WHERE r.codigo = 'CONTABILIDAD' AND a.revocada_en IS NULL\n         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN\n    v_falta := array_append(v_falta, 'Contabilidad (CONTABILIDAD), que publica el tarifario y, con otra persona, lo pone en vigencia: 2 o más');\n  END IF;\n  IF cardinality(v_falta) > 0 THEN\n    RAISE WARNING 'D-2 NO se aplica y todo queda como estaba. Faltan personas activas en: %. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql', array_to_string(v_falta, '; ');\n    RETURN;\n  END IF;\n  INSERT INTO rol_permiso (rol_id, permiso_id)\n  SELECT r.id, p.id FROM rol r, permiso p\n   WHERE r.codigo = 'FINANCE_MANAGER' AND p.codigo IN ('TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_CONSULTAR')\n  ON CONFLICT DO NOTHING;\n  INSERT INTO rol_permiso (rol_id, permiso_id)\n  SELECT r.id, p.id FROM rol r, permiso p\n   WHERE r.codigo = 'CONTABILIDAD' AND p.codigo IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR')\n  ON CONFLICT DO NOTHING;\n  DELETE FROM rol_permiso\n   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))\n     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'));\n  DELETE FROM rol_permiso\n   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('COMERCIAL'))\n     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'));\n  INSERT INTO decision_de_acceso (codigo) VALUES ('D-2');\nEND\n$$;"
     }
   ]
 }

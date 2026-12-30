@@ -28,11 +28,12 @@ describe('VistaDecisionDelExpediente · quién no ve el documento', () => {
   it('correcto: quien lo ve decide sin avisos de cargo', async () => {
     const el = await montar(['VERIFICACION_RESOLVER', 'DOCUMENTO_IDENTIDAD_VER'])
     expect(el.textContent).not.toContain('lo resuelve alguien de Cumplimiento')
-    expect(el.textContent).toContain('Aprobar')
+    expect(el.querySelector('ap-decision-de-expediente')).not.toBeNull()
   })
 
   it('inválido: quien no lo ve lee que lo resuelve Cumplimiento', async () => {
     const el = await montar(['VERIFICACION_RESOLVER'])
     expect(el.textContent).toContain('Este expediente lo resuelve alguien de Cumplimiento')
+    expect(el.querySelector('ap-decision-de-expediente')).toBeNull()
   })
 })

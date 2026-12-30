@@ -103,7 +103,8 @@ class MiCobroWebTest {
                         new BigDecimal("5850.00"),
                         "BOB")),
                 List.of(new Deduccion(
-                        "DEUDA_VENCIDA_PROPIA", "Cuota vencida propia", new BigDecimal("150.00"), true, null)));
+                        "DEUDA_VENCIDA_PROPIA", "Cuota vencida propia", new BigDecimal("150.00"), true, null)),
+                Optional.empty());
         when(miCobro.ver(eq(GRUPO), anyString(), any())).thenReturn(cobro);
 
         mvc.perform(get("/entregas/mi-cobro")
@@ -120,6 +121,25 @@ class MiCobroWebTest {
                 .andExpect(jsonPath("$.entrega.deducciones[0].monto.monto").value("150.00"))
                 .andExpect(jsonPath("$.cuentaDestino.numeroEnmascarado").value("****8899"))
                 .andExpect(jsonPath("$.cuentaDestino.titular").doesNotExist())
-                .andExpect(jsonPath("$.cuentaDestino.numero").doesNotExist());
+                .andExpect(jsonPath("$.cuentaDestino.numero").doesNotExist())
+                .andExpect(jsonPath("$.enProceso").value(false));
+    }
+
+    @Test
+    @DisplayName("6.3.0 · en proceso sin entrega: dice el turno y nada del motivo")
+    void enProceso() throws Exception {
+        UUID turno = UUID.randomUUID();
+        when(miCobro.ver(eq(GRUPO), anyString(), any()))
+                .thenReturn(new ConsultarMiCobro.MiCobro(
+                        GRUPO, Optional.empty(), Optional.empty(), List.of(), Optional.of(turno)));
+
+        mvc.perform(get("/entregas/mi-cobro")
+                        .param("grupoId", GRUPO.toString())
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enProceso").value(true))
+                .andExpect(jsonPath("$.turnoId").value(turno.toString()))
+                .andExpect(jsonPath("$.motivo").doesNotExist())
+                .andExpect(jsonPath("$.espera").doesNotExist());
     }
 }

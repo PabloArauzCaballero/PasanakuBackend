@@ -115,6 +115,7 @@ python3 scripts/verificar_narrativas.py
 python3 scripts/verificar_pruebas_web.py
 python3 scripts/verificar_contratos_limites.py
 python3 scripts/verificar_rutas_frontend.py
+python3 scripts/verificar_rutas_llamadas.py
 python3 scripts/validar_flujos.py
 python3 scripts/verificar_eventos_sin_oyente.py
 python3 scripts/verificar_identidad_local.py

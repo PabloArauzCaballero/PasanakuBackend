@@ -9,10 +9,22 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.2.0
+  version: 3.0.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.0.0 (2026-12-29) · CU-07. INCOMPATIBLE: `ejercerDerechos` pasa de `DATOS_SENSIBLES_LEER` a `DERECHOS_DATOS_ATENDER` y cambia
+    de conducta: ya no resuelve nada al abrir, el pedido queda RECIBIDA hasta que alguien lo atiende (`ultimaActividad` pasa a ser
+    opcional). Ademas, la persona pide y sigue sus derechos (`pedirMiDerecho`, `listarMisDerechos`) y Cumplimiento los atiende
+    (`listarDerechos`, `consultarDerecho`, `responderDerecho` y las tres de un borrado, que confirma otra persona). Aprobar un
+    borrado nace apagado (`BORRADO_DE_DATOS_HABILITADO`): 422 AP-CU07-08.
+
+    2.0.0 (2026-12-29) · INCOMPATIBLE (96.4.1): en la bitacora, `secuencia` y `hashRegistro` dejan de ser
+    obligatorios y solo viajan con `BITACORA_RESERVADA_LEER`; las filas reservadas no se entregan sin ese permiso.
+    Motivo: con la secuencia o los hash se podia contar lo reservado. Unico consumidor: el backoffice, que cambia
+    en el mismo PR.
 
 servers:
   - url: /api/v1
@@ -33,24 +45,87 @@ servers:
   #         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
 paths:
+  /auditoria/mis-derechos:
+    get:
+      operationId: listarMisDerechos    # CU-07
+      summary: Mis pedidos sobre mis datos personales, con su plazo y su respuesta
+      description: >-
+        Los ultimos 50 de quien tiene la sesion, del mas nuevo al mas viejo, y lo que la ley obliga a conservar aunque pida borrar.
+      responses:
+        '200':
+          description: Mis pedidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MisDerechos' }
+        '403':
+          description: La sesion no es de una persona usuaria
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: pedirMiDerecho    # CU-07
+      summary: Pedir ver, corregir, llevarme, oponerme o borrar mis datos
+      description: >-
+        El titular sale del token. El pedido queda abierto hasta que alguien lo contesta; repetir la clave devuelve el mismo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMiDerecho' }
+      responses:
+        '201':
+          description: Pedido abierto (o el mismo, si es un reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiDerecho' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-04 YA_HAY_UNA_ABIERTA
+        '403':
+          description: La sesion no es de una persona usuaria
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /auditoria/derechos:
+    get:
+      operationId: listarDerechos    # CU-07
+      summary: Los pedidos sobre datos personales, primero el que vence antes
+      description: >-
+        No trae lo que escribio la persona ni quien es: para eso se abre la solicitud, y queda registrado. Cursor (vencimiento, id).
+      parameters:
+        - { name: abiertas, in: query, required: false, schema: { type: boolean, default: true } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Una pagina de la cola
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDerechos' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # sin codigos propios
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: ejercerDerechos            # CU-07
-      summary: Atiende un derecho del titular sobre sus datos personales
+      summary: Abrir el pedido de una persona que lo hizo por otro canal
       description: >-
-        Acceso, rectificacion, oposicion, portabilidad y cancelacion. El plazo legal
-        se calcula al abrir y SE GUARDA: recalcularlo al consultar lo haria moverse
-        solo, y basta que alguien declare un feriado despues para que el vencimiento
-        cambie sin que nadie lo decida.
-
-        La cancelacion NO elige entre el derecho y la obligacion de conservar: reparte.
-        Borra lo que ya vencio, seudonimiza lo que la ley obliga a guardar, y devuelve
-        la lista de lo que quedo con su base legal. Responder «no se puede borrar
-        nada» seria mentirle al titular; borrar todo seria un incumplimiento.
-
-        Por eso el estado puede ser PARCIAL: decir ATENDIDA sobre una solicitud que no
-        se cumplio entera es la forma mas rapida de que el reclamo vuelva con la razon
-        del otro lado.
+        Lo carga quien atiende, despues de verificar quien pide. El plazo se calcula al abrir y SE GUARDA. Ningun pedido se resuelve al
+        abrirlo: queda RECIBIDA hasta que alguien lo atiende.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -60,14 +135,149 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaDerechos' }
       responses:
         '201':
-          description: Solicitud abierta, con su plazo y su desenlace
+          description: Solicitud abierta, con su plazo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDerechos' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU07-01 IDENTIDAD_NO_VERIFICADA · AP-CU07-02 RELACION_VIGENTE
-          # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-04 REQUERIMIENTO_ABIERTO
+          # AP-CU07-04 YA_HAY_UNA_ABIERTA
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /auditoria/derechos/{solicitudId}:
+    get:
+      operationId: consultarDerecho    # CU-07
+      summary: Abrir una solicitud para atenderla
+      description: Queda registrado quien la abrio y de quien es.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La solicitud
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleDeDerecho' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /auditoria/derechos/{solicitudId}/respuesta:
+    post:
+      operationId: responderDerecho    # CU-07
+      summary: Contestar y cerrar una solicitud
+      description: La persona lee la respuesta en la app. Un pedido de borrar solo se puede rechazar por aca.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaDeDerecho' }
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-07 RESPUESTA_NO_CORRESPONDE
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /auditoria/derechos/{solicitudId}/borrado:
+    post:
+      operationId: proponerBorradoDeDatos    # CU-07
+      summary: Proponer que se borren los datos (primera firma)
+      description: Queda en proceso hasta que OTRA persona lo confirma o lo descarta.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBorradoDeDatos' }
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-07 RESPUESTA_NO_CORRESPONDE
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /auditoria/derechos/{solicitudId}/borrado/confirmacion:
+    post:
+      operationId: confirmarBorradoDeDatos    # CU-07
+      summary: Confirmar el borrado propuesto (otra persona)
+      description: Deja listo el plan. La solicitud sigue EN_PROCESO hasta que conste que se ejecuto.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-08 BORRADO_APAGADO · AP-CU07-09 YA_TIENE_BORRADO
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /auditoria/derechos/{solicitudId}/borrado/descarte:
+    post:
+      operationId: descartarBorradoDeDatos    # CU-07
+      summary: Descartar el borrado propuesto (otra persona)
+      description: La solicitud sigue abierta.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Como quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DerechoAtendido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA
+        '403':
+          description: Sin DERECHOS_DATOS_ATENDER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -82,6 +292,8 @@ paths:
         Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto
         (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer.
         Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.
+        Hay filas que ademas piden BITACORA_RESERVADA_LEER: sin el, no vienen, no se cuentan y por id responden 404; en
+        las demas no viajan `secuencia` ni los hash de la cadena.
       parameters:
         - name: entidad
           in: query
@@ -147,7 +359,7 @@ paths:
         '403':
           description: Sin permiso AUDITORIA_LEER
         '404':
-          description: Evento de bitacora no encontrado
+          description: Evento de bitacora no encontrado, o que pide BITACORA_RESERVADA_LEER y quien pregunta no lo tiene
 
   /auditoria/catalogos:
     get:
@@ -1616,7 +1828,7 @@ components:
           type: array
           maxItems: 2000
           items: { $ref: '#/components/schemas/MensajeSinProcesar' }
-        recortada: { type: boolean, description: Hay mensajes mas viejos que no se revisaron }
+        recortada: { type: boolean, description: No se miro toda la cola, por cantidad por particion o por tiempo }
         ultimosPorParticion: { type: integer, format: int32, minimum: 0, description: Cuantos se leen por particion }
     MensajeSinProcesar:
       type: object
@@ -2300,10 +2512,131 @@ components:
         hashResultado: { type: string }
         iniciadaEn: { type: string, format: date-time }
         finalizadaEn: { type: string, format: date-time }
+    EntradaMiDerecho:
+      type: object
+      additionalProperties: false
+      required: [tipo, descripcion]
+      properties:
+        tipo: { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        descripcion: { type: string, minLength: 10, maxLength: 400, pattern: '^\s*\S[\s\S]*\S\s*$' }
+    MiDerecho:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, tipo, descripcion, estado, recibidaEn, respondemosHasta, borradoAprobado]
+      properties:
+        solicitudId:      { type: string, format: uuid }
+        tipo:             { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        descripcion:      { type: string }
+        estado:           { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        recibidaEn:       { type: string, format: date-time }
+        respondemosHasta: { type: string, format: date-time, description: Compromiso de AportaYa. }
+        borradoAprobado:  { type: boolean, description: El borrado se aprobo y todavia no consta que se haya hecho. }
+        respuesta:        { type: [string, 'null'] }
+        atendidaEn:       { type: [string, 'null'], format: date-time }
+    MisDerechos:
+      type: object
+      additionalProperties: false
+      required: [diasHabilesDePlazo, pedidos, seConserva]
+      properties:
+        diasHabilesDePlazo: { type: integer, minimum: 1 }
+        pedidos:    { type: array, maxItems: 50, items: { $ref: '#/components/schemas/MiDerecho' } }
+        seConserva: { type: array, items: { $ref: '#/components/schemas/DatoQueSeConserva' } }
+    DatoQueSeConserva:
+      type: object
+      additionalProperties: false
+      required: [que, anios, bases]
+      properties:
+        que:   { type: string }
+        anios: { type: integer, minimum: 0, description: Hasta cuantos años se guarda. }
+        bases: { type: array, items: { type: string } }
+    FilaDeDerecho:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, titularEnmascarado, tipo, estado, recibidaEn, vence, esperaConfirmacion, borradoAprobado]
+      properties:
+        solicitudId:        { type: string, format: uuid }
+        titularEnmascarado: { type: string }
+        tipo:               { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        estado:             { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        recibidaEn:         { type: string, format: date-time }
+        vence:              { type: string, format: date-time }
+        esperaConfirmacion: { type: boolean, description: Alguien propuso el borrado y falta la segunda firma. }
+        borradoAprobado:    { type: boolean }
+    PaginaDeDerechos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/FilaDeDerecho' } }
+        proximoDespuesDe:   { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    DetalleDeDerecho:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, titularId, tipo, descripcion, estado, recibidaEn, vence, esPropia, propuestoPorVos, esperaConfirmacion, borradoAprobado, retenidoPorLey, respuestasPosibles, borradoHabilitado]
+      properties:
+        solicitudId:     { type: string, format: uuid }
+        titularId:       { type: string, format: uuid }
+        tipo:            { type: string, enum: [ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD, CANCELACION] }
+        descripcion:     { type: string }
+        estado:          { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        recibidaEn:      { type: string, format: date-time }
+        vence:           { type: string, format: date-time }
+        respuesta:       { type: [string, 'null'] }
+        atendidaEn:      { type: [string, 'null'], format: date-time }
+        esPropia:        { type: boolean, description: La pidio quien mira y no la puede atender. }
+        propuestoPorVos: { type: boolean, description: Quien mira propuso el borrado y no lo puede confirmar. }
+        esperaConfirmacion: { type: boolean, description: Hay un borrado propuesto que falta confirmar. A quien lo pidio no se le dice. }
+        borradoAprobado: { type: boolean }
+        borradoHabilitado: { type: boolean, description: "Si el ambiente permite confirmar un borrado." }
+        notaInterna:     { type: [string, 'null'], description: 'Lo que dejo escrito quien contesto. Nunca se le muestra a quien pidio.' }
+        respuestasPosibles:
+          type: array
+          description: Lo que se le puede contestar a ese pedido. Vacio si esta cerrado o es de quien mira.
+          items: { $ref: '#/components/schemas/RespuestaPosible' }
+        motivoDelBorrado: { type: [string, 'null'] }
+        ultimaActividad: { type: [string, 'null'], format: date }
+        retenidoPorLey:
+          type: array
+          description: Lo que quedaria guardado con la fecha propuesta, con su base legal.
+          items: { type: string }
+    DerechoAtendido:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, estado, borradoAprobado]
+      properties:
+        solicitudId:     { type: string, format: uuid }
+        estado:          { type: string, enum: [RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL, RECHAZADA] }
+        borradoAprobado: { type: boolean }
+    EntradaRespuestaDeDerecho:
+      type: object
+      additionalProperties: false
+      required: [respuesta]
+      properties:
+        respuesta:
+          type: string
+          description: Una de `respuestasPosibles`. El texto que lee la persona es fijo; nadie lo escribe.
+          enum: [CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO, YA_ESTABA_ASI, POR_LEY, CUENTA_CON_PENDIENTES, NO_ES_SOBRE_DATOS]
+        notaInterna: { type: [string, 'null'], maxLength: 2000, description: La persona nunca la ve. }
+    RespuestaPosible:
+      type: object
+      additionalProperties: false
+      required: [respuesta, resultado, texto]
+      properties:
+        respuesta: { type: string, enum: [CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO, YA_ESTABA_ASI, POR_LEY, CUENTA_CON_PENDIENTES, NO_ES_SOBRE_DATOS] }
+        resultado: { type: string, enum: [ATENDIDA, PARCIAL, RECHAZADA] }
+        texto: { type: string, description: Lo que va a leer la persona, tal cual. }
+    EntradaBorradoDeDatos:
+      type: object
+      additionalProperties: false
+      required: [ultimaActividad, motivo]
+      properties:
+        ultimaActividad: { type: string, format: date, description: Desde cuando corre la conservacion legal. }
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^\s*\S[\s\S]*\S\s*$' }
     EntradaDerechos:
       type: object
       additionalProperties: false
-      required: [usuarioId, tipo, descripcion, ultimaActividad]
+      required: [usuarioId, tipo, descripcion]
       properties:
         usuarioId: { type: string, format: uuid }
         tipo:
@@ -2569,10 +2902,13 @@ components:
     EventoBitacora:
       type: object
       additionalProperties: false
-      required: [id, secuencia, entidad, entidadId, accion, origen, correlationId, hashRegistro, fechaHora]
+      description: >-
+        Los controles reservados de Cumplimiento vienen sin actor, valores ni motivo, y con entidadId y correlationId en ceros,
+        para cualquier permiso; tampoco aparecen al filtrar por actor.
+      required: [id, entidad, entidadId, accion, origen, correlationId, fechaHora]
       properties:
         id: { type: string, format: uuid }
-        secuencia: { type: integer, format: int64 }
+        secuencia: { type: integer, format: int64, description: Solo con BITACORA_RESERVADA_LEER. }
         entidad: { type: string }
         entidadId: { type: string, format: uuid }
         accion: { type: string }
@@ -2586,8 +2922,8 @@ components:
         valorNuevo: { type: object }
         camposModificados: { type: string }
         motivo: { type: string }
-        hashRegistro: { type: string }
-        hashAnterior: { type: string }
+        hashRegistro: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
+        hashAnterior: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
         fechaHora: { type: string, format: date-time }
 
     CatalogoOperativoResumen:

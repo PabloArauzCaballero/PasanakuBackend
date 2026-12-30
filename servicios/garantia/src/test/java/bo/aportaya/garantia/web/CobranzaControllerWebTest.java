@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -63,8 +65,8 @@ class CobranzaControllerWebTest {
                 .thenReturn(
                         new ConsultarRestriccion.Restriccion(true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB))));
 
-        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
-                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.vigente").value(true))
                 .andExpect(jsonPath("$.nivel").value("TOTAL"))
@@ -79,8 +81,8 @@ class CobranzaControllerWebTest {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
 
-        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
-                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.vigente").value(false))
                 // Cero y no ausente: el contrato lo marca obligatorio, y un cliente que
@@ -99,8 +101,8 @@ class CobranzaControllerWebTest {
                 .thenReturn(new ConsultarRestriccion.Restriccion(
                         true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB))));
 
-        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
-                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.moneda").value("BOB"))
                 .andExpect(jsonPath("$.montoQueLaLevanta").value("700.00"))
@@ -116,8 +118,8 @@ class CobranzaControllerWebTest {
                 .thenReturn(new ConsultarRestriccion.Restriccion(
                         true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD))));
 
-        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
-                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.moneda").value("USD"))
                 .andExpect(jsonPath("$.montoQueLaLevanta").value("45.50"))
@@ -134,8 +136,8 @@ class CobranzaControllerWebTest {
                 .thenReturn(new ConsultarRestriccion.Restriccion(
                         true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD))));
 
-        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
-                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasKey("moneda")))
                 .andExpect(jsonPath("$.moneda").value(nullValue()))
@@ -220,11 +222,28 @@ class CobranzaControllerWebTest {
                 .andExpect(jsonPath("$.vigente").value(false));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "PARTICIPANTE, PARTICIPANTE",
+        "PARTICIPANTE, GRUPO_ADMINISTRAR",
+        "ORGANIZADOR, GRUPO_ADMINISTRAR",
+        "BACKOFFICE, GRUPO_ADMINISTRAR",
+        "BACKOFFICE, COBRANZA_GESTIONAR"
+    })
+    @DisplayName("CU-27 · 403: la restricción de otra persona no la consulta nadie, con ningún rol, y no se lee nada")
+    void nadieConsultaLaDeOtro(String rol, String permiso) throws Exception {
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
+                        .with(Sesiones.como(rol, "PARTICIPANTE", permiso)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.vigente").doesNotExist())
+                .andExpect(jsonPath("$.montoQueLaLevanta").doesNotExist());
+        verifyNoInteractions(restricciones);
+    }
+
     @Test
-    @DisplayName("CU-27 · 403: un participante no consulta la restricción de otra persona")
-    void participanteNoConsultaLaDeOtro() throws Exception {
-        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO).with(Sesiones.como("PARTICIPANTE")))
-                .andExpect(status().isForbidden());
+    @DisplayName("CU-27 · 401: sin sesión no se consulta ninguna")
+    void sinSesion() throws Exception {
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)).andExpect(status().isUnauthorized());
         verifyNoInteractions(restricciones);
     }
 }

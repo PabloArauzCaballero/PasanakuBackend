@@ -28,6 +28,8 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU11-11',
   'AP-CU11-12',
   'AP-CU11-25',
+  // De esa billetera no sale dinero por ahora: no se hizo nada y repetir no lo cambia.
+  'AP-CU11-22', 'AP-CU13-20',
   'AP-CU24-02',
   // Transferir y pagar por QR.
   'AP-CU12-01', 'AP-CU12-02', 'AP-CU12-03', 'AP-CU12-04', 'AP-CU12-05',
@@ -59,6 +61,8 @@ const codigosDeRechazoDefinitivo = <String>{
   // repetirla no sirve. Queda AFUERA -06: la clave ya es de otra invitación.
   'AP-CU69-01', 'AP-CU69-03', 'AP-CU69-05', 'AP-CU69-07', 'AP-CU69-08',
   'AP-CU69-09', 'AP-CU69-17',
+  // Mis datos: ya hay un pedido abierto de ese derecho.
+  'AP-CU07-04',
   // Soporte: llegó al máximo de tickets sin cerrar.
   'AP-CU160-01',
   // Vacío, ticket cerrado, foto que no sirve o ya usada, identificador de otro ticket. Quedan AFUERA -04 (muchos
@@ -78,6 +82,10 @@ const codigosQueNoResuelven = <String>{
   'AP-CU21-08',
   'AP-CU21-09',
   'AP-CU21-12',
+  // No se pudo leer el saldo, o ya hay un pago en proceso (de esta cuota o de otra).
+  'AP-CU21-15',
+  'AP-CU21-18',
+  'AP-CU21-19',
 };
 
 /// Rechazos del segundo factor (identidad). El desafío consumido no se reusa y suelta SU clave,

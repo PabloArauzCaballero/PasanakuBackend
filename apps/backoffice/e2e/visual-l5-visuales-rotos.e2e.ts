@@ -108,7 +108,7 @@ for (const viewport of VIEWPORTS) for (const tema of TEMAS) {
     await json(page, /\/auditoria\/catalogos(\?|$)/, [CATALOGO_OPERATIVO])
     await json(page, /\/auditoria\/catalogos\/CIERRE_SINTETICO$/, CATALOGO_OPERATIVO)
     await json(page, /\/auditoria\/catalogos\/CIERRE_SINTETICO\/elementos(\?|$)/, [])
-    await iniciarSesionDePrueba(page, ['ver:configuracion', 'ver:sistemas', 'TARIFARIO_PUBLICAR', 'AUDITORIA_LEER', 'ADMIN_PLATAFORMA', 'CATALOGO_EDITAR', 'TABLERO_SISTEMAS_VER'])
+    await iniciarSesionDePrueba(page, ['ver:configuracion', 'ver:sistemas', 'TARIFARIO_PROPONER', 'AUDITORIA_LEER', 'ADMIN_PLATAFORMA', 'CATALOGO_EDITAR', 'TABLERO_SISTEMAS_VER'])
     await navegarSinRecargar(page, '/configuracion/tarifario')
     await page.getByRole('button', { name: 'Nueva versión', exact: true }).click()
     await expect(page.getByRole('heading', { level: 2, name: /Nueva versión de TAR-SINTETICO/ })).toBeVisible()

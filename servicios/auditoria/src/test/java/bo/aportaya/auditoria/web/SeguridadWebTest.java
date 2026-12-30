@@ -1,6 +1,5 @@
 package bo.aportaya.auditoria.web;
 
-import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
 import bo.aportaya.auditoria.aplicacion.CU58DescargarExportacion;
 import bo.aportaya.auditoria.aplicacion.CU58EjecutarReporte;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero;
@@ -24,7 +23,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
-    private CU07EjercerDerechos cu07EjercerDerechos;
+    private DerechosDeDatosWeb derechos;
 
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.EndpointsDelDia endpointsDelDia;

@@ -1,6 +1,6 @@
 # Reporte — `tar` 8.1.6 y `node-gyp` 13.2.0
 
-> **AVANCE: 3 / 4 — 75,0 %.** Falta la CI.
+> **AVANCE: 4 / 4 — 100,0 %.** En `dev` desde `2a7de421b` (#1230).
 
 - Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/dep-tar-20261229`
 - Peldaño: escrito (2) en el repo; la descarga de cabeceras, observada fuera de él.
@@ -11,14 +11,13 @@
 | H1.S1.M1 | `tar` pasa de 8.0.2 a 8.1.6, la mínima sin avisos | `yarn install --mode=update-lockfile` | solo cambian `tar` y `node-gyp` |
 | H1.S1.M2 | 8.1.6 no tiene avisos | `POST api.osv.dev/v1/query` | lista vacía |
 | H1.S1.M2a | `node-gyp` 13.2.0 descarga las cabeceras de Node | `node-gyp install --devdir=<carpeta>` | 13.0.1: `extract needs input or file`, 0 cabeceras; 13.2.0: `ok` |
+| H1.S1.M3 | La CI pasa | corridas 52610524826 y 52610524517 sobre `dev` | en verde; el job de iOS se relanzó una vez porque GitHub no asignó una Mac |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M3 | TODO | la corrida del PR |
+ninguno
 
 ## Evidencia
 ```text

@@ -9,6 +9,7 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pag
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pedido;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
 import bo.aportaya.cumplimiento.infraestructura.FormulariosDeOperacionesRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.MedicionCorregidaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -40,7 +41,12 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
     @BeforeEach
     void armarConsulta() {
         consulta = new ConsultarFormulariosDeOperaciones(
-                new Datos(dsl), new FormulariosDeOperacionesRepositorio(), Reloj.delSistema(), 400);
+                new Datos(dsl),
+                new FormulariosDeOperacionesRepositorio(),
+                new MedicionCorregidaRepositorio(),
+                Reloj.delSistema(),
+                400,
+                5);
         oficial = fixtura.usuario();
     }
 
@@ -61,7 +67,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
 
     private ConsultarFormulariosDeOperaciones.Control control(String rol) {
         var ctx = ContextoSesion.de(oficial, rol, new Traza(UUID.randomUUID().toString()));
-        return transaccion.execute(t -> consulta.control(ctx));
+        return transaccion.execute(t -> consulta.control(ctx, "127.0.0.1"));
     }
 
     private Optional<Formulario> elDe(Pagina pagina, UUID transaccion) {
@@ -106,7 +112,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
                 "CARGA_BILLETERA",
                 new java.math.BigDecimal("1500.00"),
                 "USD",
-                java.math.BigDecimal.ONE,
+                null,
                 java.math.BigDecimal.ZERO,
                 null,
                 null,
@@ -190,7 +196,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
             assertThat(o.transaccionId()).isEqualTo(carga);
             assertThat(o.estado()).isEqualTo("PENDIENTE_TIPO_CAMBIO");
         });
-        EvaluacionDeOperacionesRepositorioTest.cotizacion("2026-11-01", "0.143678");
+        cotizacion("2026-11-08", "6.96");
         puestaAlDia().ejecutar();
         assertThat(control("BACKOFFICE").totalSinMedir()).isZero();
         assertThat(control("BACKOFFICE").totalSinFormulario()).isZero();

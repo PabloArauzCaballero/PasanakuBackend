@@ -26,6 +26,8 @@ class AlarmasDeDineroContratoTest {
             "ConsumidorDeDiligenciasElevadasKafka.java",
             // Frena o libera al negocio. Si el aviso se pierde, el retiro lo pregunta igual antes de salir.
             "ConsumidorDeFrenosDeSociosKafka.java",
+            // Frena o libera las salidas de una persona: no asienta plata.
+            "ConsumidorDeSalidasDePersonaKafka.java",
             // Los hechos de la empresa los vigila ALR-59.
             "ConsumidorDeHechosDelErpKafka.java");
 

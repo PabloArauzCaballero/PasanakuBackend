@@ -51,6 +51,15 @@ function esLegible(iso: string | null | undefined): iso is string {
 }
 
 /**
+ * Desde cuándo se puede algo, para decirlo en una frase: sin segundos y sin adelantarse, así que se redondea al minuto
+ * siguiente. `null` si no vino un instante legible: ahí se usa el mensaje sin fecha.
+ */
+export function desdeCuando(instante: unknown): string | null {
+  if (typeof instante !== 'string' || DIA.test(instante) || !esLegible(instante)) return null
+  return formatearFecha(new Date(Math.ceil(new Date(instante).getTime() / 60_000) * 60_000).toISOString())
+}
+
+/**
  * «2026-09-10T18:05:00Z» → «10 sep 2026, 14:05 (La Paz)». Sin fecha, o ilegible → «—». Un día sin hora («2027-05-10») se
  * muestra tal cual: no tiene zona que convertir.
  */

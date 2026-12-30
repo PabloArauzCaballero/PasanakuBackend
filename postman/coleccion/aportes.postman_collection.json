@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · aportes",
-    "description": "# AportaYa · aportes\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**41 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · aportes\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**43 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -344,6 +344,98 @@
       ]
     },
     {
+      "name": "listarReembolsos · Todo reembolso pedido, en cualquier estado, del mas nuevo al mas viejo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/pagos/reembolsos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "pagos",
+            "reembolsos"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "estado",
+              "value": "SOLICITADO",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "antesDe",
+              "value": "{{momento_ahora}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "antesDeId",
+              "value": "{{antesDeId}}",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Todo reembolso pedido, en cualquier estado, del mas nuevo al mas viejo\n\nCon quien lo pidio, quien lo resolvio y, si se rechazo, por que. No autoriza nada. Cursor (solicitadoEn, id) descendente. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarReembolsos` |\n| **Ruta** | `GET /api/v1/pagos/reembolsos` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "listarReembolsosPendientes · Reembolsos que esperan la segunda firma, del mas viejo al mas nuevo",
       "request": {
         "method": "GET",
@@ -386,6 +478,93 @@
           ]
         },
         "description": "## Reembolsos que esperan la segunda firma, del mas viejo al mas nuevo\n\nCada uno con su importe, su motivo, quien lo pidio, el importe del pago, lo de sus otros reembolsos y lo que queda. `impedimento` dice por que quien mira no puede aprobarlo; ausente no lo garantiza: el servidor comprueba todo otra vez. Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarReembolsosPendientes` |\n| **Ruta** | `GET /api/v1/pagos/reembolsos/pendientes` |\n| **Permiso** | `REVERSO_AUTORIZAR` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarReembolsosPorDevolver · Los reembolsos aprobados cuya plata todavia no llego",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/pagos/reembolsos/por-devolver",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "pagos",
+            "reembolsos",
+            "por-devolver"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{momento_ahora}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDeId",
+              "value": "{{despuesDeId}}",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los reembolsos aprobados cuya plata todavia no llego\n\nEl mas viejo primero: los mismos que cuenta ALR-75. No mueve plata ni dice de quien son. Cursor (aprobadoEn, reembolsoId) ascendente. Exige TESORERIA_OPERAR o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarReembolsosPorDevolver` |\n| **Ruta** | `GET /api/v1/pagos/reembolsos/por-devolver` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2722,7 +2901,7 @@
             }
           ]
         },
-        "description": "## Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)\n\nLo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `consultarObligacionParaDeclaracion` |\n| **Ruta** | `GET /api/v1/aportes/obligaciones/{obligacionId}/para-declaracion` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `200`, `403`, `401`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)\n\nLo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404 con AP-CU21-20; cualquier otro 404 no dice nada de la obligacion.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `consultarObligacionParaDeclaracion` |\n| **Ruta** | `GET /api/v1/aportes/obligaciones/{obligacionId}/para-declaracion` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `200`, `403`, `401`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2773,6 +2952,10 @@
         "method": "POST",
         "header": [
           {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
             "key": "Idempotency-Key",
             "value": "{{$guid}}",
             "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -2801,7 +2984,16 @@
             }
           ]
         },
-        "description": "## Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)\n\nQuien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `generarObligacionesDelPeriodo` |\n| **Ruta** | `POST /api/v1/aportes/periodos/{periodoId}/obligaciones` |\n| **Permiso** | `OBLIGACIONES_GENERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)\n\nQuien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `generarObligacionesDelPeriodo` |\n| **Ruta** | `POST /api/v1/aportes/periodos/{periodoId}/obligaciones` |\n| **Permiso** | `OBLIGACIONES_GENERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
       "response": [],
       "event": [
@@ -3271,6 +3463,10 @@
     }
   ],
   "variable": [
+    {
+      "key": "antesDeId",
+      "value": ""
+    },
     {
       "key": "base_url",
       "value": ""

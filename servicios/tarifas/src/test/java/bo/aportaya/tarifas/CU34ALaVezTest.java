@@ -22,6 +22,9 @@ class CU34ALaVezTest extends BaseDeTarifas {
     private UUID uno;
     private ContextoSesion ctx;
 
+    /** R-TAR-30: la pone en vigencia alguien distinto de quien la publico. */
+    private ContextoSesion activa;
+
     /** Rige la version 1, con un concepto. */
     @BeforeEach
     void rigeLaUno() {
@@ -39,6 +42,7 @@ class CU34ALaVezTest extends BaseDeTarifas {
                 false);
         fixtura.activar(uno);
         ctx = contextoDe(fixtura.usuario());
+        activa = otraPersona();
     }
 
     @AfterEach
@@ -54,7 +58,7 @@ class CU34ALaVezTest extends BaseDeTarifas {
         var salida = new CountDownLatch(2);
         var publicar = aLaPar(salida, () -> publicada(dos, "REDUCCION", 0));
         var activar = aLaPar(salida, () -> transaccion
-                .execute(t -> tarifarioCU.ponerVigente(dos, ctx))
+                .execute(t -> tarifarioCU.ponerVigente(dos, activa))
                 .tarifarioId());
 
         UUID tres = publicar.orTimeout(30, TimeUnit.SECONDS).join();
@@ -95,7 +99,10 @@ class CU34ALaVezTest extends BaseDeTarifas {
             dslFixtura.execute(
                     "UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = clock_timestamp() WHERE id = ?",
                     uno);
-            dslFixtura.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", dos);
+            dslFixtura.execute(
+                    "UPDATE catalogo.tarifario SET estado = 'VIGENTE', puesto_vigente_por = ? WHERE id = ?",
+                    activa.usuarioId(),
+                    dos);
             return otro;
         });
         segundo.orTimeout(30, TimeUnit.SECONDS).join();
@@ -141,7 +148,9 @@ class CU34ALaVezTest extends BaseDeTarifas {
     }
 
     private UUID relevar(UUID version) {
-        return transaccion.execute(t -> tarifarioCU.ponerVigente(version, ctx)).tarifarioId();
+        return transaccion
+                .execute(t -> tarifarioCU.ponerVigente(version, activa))
+                .tarifarioId();
     }
 
     /** El codigo del error de negocio, o el mensaje si no era uno. */

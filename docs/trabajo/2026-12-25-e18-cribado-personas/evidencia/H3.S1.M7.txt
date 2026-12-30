@@ -1,0 +1,1 @@
+Salida recortada: los nombres de los casos describían parámetros. Se repite con DecisionAnteriorRepositorioTest y HuellaDeCoincidenciasTest.

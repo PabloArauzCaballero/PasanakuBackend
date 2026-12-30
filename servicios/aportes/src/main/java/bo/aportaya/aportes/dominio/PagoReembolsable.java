@@ -31,6 +31,13 @@ public final class PagoReembolsable {
                 "Esa cuota se devuelve con el reparto al terminar el grupo: no se puede reembolsar aparte.");
     }
 
+    /** R-BIL-51 · esa cuota quedo como restitucion (CU-245): no se le ha pagado, y tampoco se pide por aca. */
+    public static ErrorDeNegocio conDevolucionPendiente() {
+        return new ErrorDeNegocio(
+                CodigoError.de(19, 7),
+                "La devolucion de esa cuota esta pendiente y todavia no se pago: no se puede reembolsar aparte.");
+    }
+
     public static void exigir(String estadoVigente) {
         if ("REVERSADO".equals(estadoVigente)) {
             throw reversado();

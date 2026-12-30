@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.dominio;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,7 +35,9 @@ public record ResultadoDeAutenticacion(
         Optional<CodigoError> codigo,
         String mensaje,
         /** CU-194: presente solo cuando lo unico que se puede hacer es enrolar el primer autenticador. */
-        Optional<PermisoDeEnrolamiento> enrolamiento) {
+        Optional<PermisoDeEnrolamiento> enrolamiento,
+        /** Presente solo cuando el codigo no salio porque falta esperar: desde cuando se puede pedir otro. */
+        Optional<Instant> desde) {
 
     public ResultadoDeAutenticacion(
             boolean exitoso,
@@ -56,6 +59,7 @@ public record ResultadoDeAutenticacion(
                 esOperador,
                 codigo,
                 mensaje,
+                Optional.empty(),
                 Optional.empty());
     }
 
@@ -85,7 +89,8 @@ public record ResultadoDeAutenticacion(
                 false,
                 Optional.empty(),
                 "",
-                Optional.of(permiso));
+                Optional.of(permiso),
+                Optional.empty());
     }
 
     /**
@@ -148,6 +153,22 @@ public record ResultadoDeAutenticacion(
                 false,
                 Optional.of(CodigoError.de(4, 10)),
                 "Te enviamos el codigo a tu correo verificado. Escribilo para terminar de entrar.");
+    }
+
+    /** El codigo no salio porque falta esperar: el mensaje dice desde cuando, y {@code desde} lo lleva exacto. */
+    public static ResultadoDeAutenticacion codigoDesde(CodigoError codigo, String mensaje, Instant desde) {
+        return new ResultadoDeAutenticacion(
+                false,
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                false,
+                false,
+                false,
+                Optional.of(codigo),
+                mensaje,
+                Optional.empty(),
+                Optional.of(desde));
     }
 
     public static ResultadoDeAutenticacion rechazado(CodigoError codigo, String mensaje) {

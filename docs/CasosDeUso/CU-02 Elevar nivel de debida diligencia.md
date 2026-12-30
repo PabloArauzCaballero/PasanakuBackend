@@ -51,7 +51,7 @@ normas: [UIF EBR, límites BCB]
 | :-: | --- | --- |
 | 3a | Documentación insuficiente | `debida_diligencia.estado='OBSERVADA'` con `observaciones`; el nivel no cambia |
 | 3b | El usuario es PEP | Se fuerza `tipo='REFORZADA'` y aprobación de nivel superior (`R-UIF-10`) |
-| 4a | Existe [[coincidencia_lista]] pendiente | Se bloquea la elevación hasta resolverla |
+| 4a | Cumplimiento está revisando a la persona | El pedido queda `PENDIENTE_2DA` y no se completa hasta que termine. Quien opera ve lo mismo que en cualquier diligencia que espera, sin el motivo |
 | — | La debida diligencia vence (`vence_en < now()`) | La cuenta pasa a `LIMITADA`: puede recibir y retirar su saldo, no puede aumentar posición |
 
 ## Postcondiciones
@@ -90,7 +90,8 @@ export const ErroresCU02 = {
 | `REQUIERE_SEGUNDA_REVISION` | Ya no se emite: el PEP queda `PENDIENTE_2DA` (dec6) |
 | `MISMA_PERSONA` (`AP-CU02-05`) | Quien aprobó primero intenta dar la segunda revisión |
 | `NO_ESPERA_SEGUNDA_REVISION` (`AP-CU02-06`) | La diligencia no está en `PENDIENTE_2DA` |
-| `COINCIDENCIA_PENDIENTE` | Hay coincidencia de lista sin resolver |
+| `COINCIDENCIA_PENDIENTE` | Ya no se emite: el pedido queda `PENDIENTE_2DA`, sin decir por qué |
+| `EN_REVISION` (`AP-CU02-07`) | Se quiere dar la segunda revisión y todavía hay otra sin terminar. Responde «lo está revisando el equipo correspondiente»: ni quién ni por qué |
 | `NIVEL_NO_ASCENDENTE` | El destino no es superior al actual |
 
 ## Descomposición atómica
@@ -132,6 +133,15 @@ Dado un usuario en nivel SIMPLIFICADA
 Cuando completa la documentación de nivel ESTANDAR y un analista la aprueba
 Entonces existe una única calificacion_riesgo_cliente vigente con nivel_dd_requerido ESTANDAR
 Y la calificación anterior conserva su vigente_hasta
+
+# Revisión de Cumplimiento en curso (contrato 2.4.0): el pedido espera y nada dice por qué
+Dado una persona con un caso abierto o con las salidas detenidas
+Cuando un analista pide subirla de nivel
+Entonces la respuesta y lo guardado son los de cualquier diligencia que espera
+
+Dado una diligencia que esperaba por una revisión de Cumplimiento
+Cuando la revisión terminó y otra persona da la segunda
+Entonces se completa con el riesgo que le toca
 
 # Cuatro ojos reales (dec6, contrato 2.0.0): la primera firma y la segunda salen del token
 Dado un usuario marcado como PEP

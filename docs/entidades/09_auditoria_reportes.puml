@@ -94,6 +94,7 @@ package "Bitacora y Trazabilidad" {
     - valorNuevo: JSON
     - camposModificados: List<String>
     - motivo: String
+    - reservada: Boolean <<solo la ve quien tiene el permiso>>
     - grupoId: UUID <<para filtrar por grupo>>
     - hashRegistro: String
     - hashAnterior: String <<encadenamiento>>
@@ -458,6 +459,13 @@ package "Datos Personales y Soporte" {
     - atendidaPor: UUID
     - recibidaEn: DateTime
     - atendidaEn: DateTime
+    - claveIdempotencia: UUID
+    - ultimaActividad: Date <<desde cuando corre la conservacion>>
+    - borradoPropuestoPor: UUID
+    - borradoPropuestoEn: DateTime
+    - borradoMotivo: String
+    - borradoConfirmadoPor: UUID <<otra persona>>
+    - borradoConfirmadoEn: DateTime
     --
     + validarIdentidad(): Boolean
     + ejecutar(): ExportacionReporte
@@ -707,6 +715,7 @@ entity "bitacora_evento" as bit {
   valor_nuevo : JSONB <<NULL>>
   campos_modificados : VARCHAR(400) <<NULL>>
   motivo : VARCHAR(300) <<NULL>>
+  reservada : BOOLEAN
   # grupo_id : UUID <<FK, NULL, IDX>>
   hash_registro : VARCHAR(64) <<UQ>>
   hash_anterior : VARCHAR(64)
@@ -1107,8 +1116,17 @@ entity "solicitud_datos_personales" as soldatos {
   estado : VARCHAR(15) <<CK, IDX>>
   fecha_limite_legal : TIMESTAMPTZ <<IDX>>
   respuesta : TEXT <<NULL>>
+  respuesta_fija : VARCHAR(30) <<CK, NULL>>
+  nota_interna : VARCHAR(2000) <<NULL>>
   recibida_en : TIMESTAMPTZ
   atendida_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : UUID <<UQ, NULL>>
+  ultima_actividad : DATE <<NULL>>
+  borrado_propuesto_por : UUID <<NULL>>
+  borrado_propuesto_en : TIMESTAMPTZ <<NULL>>
+  borrado_motivo : VARCHAR(500) <<NULL>>
+  borrado_confirmado_por : UUID <<NULL>>
+  borrado_confirmado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "proceso_anonimizacion" as anonim {

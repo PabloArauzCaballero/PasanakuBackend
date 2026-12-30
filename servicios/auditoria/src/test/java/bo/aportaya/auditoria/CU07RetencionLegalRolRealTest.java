@@ -3,10 +3,8 @@ package bo.aportaya.auditoria;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos.EntradaDerechos;
 import bo.aportaya.auditoria.infraestructura.AnonimizacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** R-SEG-06 con {@code svc_auditoria}: la base frena el borrado total de quien tiene retencion legal vigente. */
-class CU07RetencionLegalRolRealTest extends BaseDeAuditoria {
+class CU07RetencionLegalRolRealTest extends BaseDeDerechos {
 
     private static final LocalDate EN_DIEZ_ANOS = LocalDate.now().plusYears(10);
 
@@ -56,14 +54,16 @@ class CU07RetencionLegalRolRealTest extends BaseDeAuditoria {
     @DisplayName("rechaza con AP-CU07-03: el catalogo ya no retiene pero el expediente si, y no queda nada a medias")
     void elCasoDeUsoLoTraduce() {
         UUID titular = conRetencionHasta(EN_DIEZ_ANOS);
-        var entrada = new EntradaDerechos(
-                titular, "SUPRESION", "Pido la supresion", LocalDate.now().minusYears(30));
+        var pedido = pedir(sesion(titular, "PARTICIPANTE"), "SUPRESION", UUID.randomUUID());
+        proponer(pedido.id(), LocalDate.now().minusYears(40), una);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> derechosCU.ejecutar(entrada, contexto())))
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU07-03"));
+        assertThat(codigoDe(() -> confirmar(pedido.id(), otra))).isEqualTo("AP-CU07-03");
         assertThat(procesosDe(titular)).isZero();
+        assertThat(hacer(() -> atenderCU.abrir(pedido.id(), otra, "127.0.0.1"))
+                        .solicitud()
+                        .borradoConfirmado())
+                .as("la segunda firma se deshizo")
+                .isFalse();
     }
 
     private static UUID conRetencionHasta(LocalDate hasta) {

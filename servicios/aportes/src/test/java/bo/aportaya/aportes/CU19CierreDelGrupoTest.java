@@ -169,6 +169,44 @@ class CU19CierreDelGrupoTest extends BaseDeAportes {
         }
     }
 
+    private static String porQue(UUID reembolso) {
+        return String.valueOf(dslFixtura.fetchValue(
+                "SELECT motivo FROM aportes.historial_estado_reembolso WHERE reembolso_id = ? ORDER BY fecha_hora DESC LIMIT 1",
+                reembolso));
+    }
+
+    @Test
+    @DisplayName(
+            "compensa: un rechazo del libro por restitucion dice que la devolucion esta pendiente, no que se devolvio")
+    void elLibroRechazaPorRestitucion() {
+        Caso c = pagada();
+        UUID reembolso = pedir(c, "200.00");
+        aprobar(reembolso);
+
+        assertThat(rechazar(new ReembolsoRechazado(
+                        UUID.randomUUID(), UUID.randomUUID(), reembolso, c.pago(), "APORTE_EN_RESTITUCION")))
+                .isTrue();
+
+        assertThat(porQue(reembolso)).isEqualTo("La devolucion de esa cuota esta pendiente: todavia no se pago");
+        assertThat(cuota(c)).isEqualTo("PAGADO/500.00");
+    }
+
+    @Test
+    @DisplayName("rechaza: cerrada con la devolucion pendiente, ni lo pedido ni lo nuevo dicen que ya se devolvio")
+    void cerradaEnRestitucion() {
+        Caso c = pagada();
+        UUID pedido = pedir(c, "200.00");
+
+        int cerrados = transaccion.execute(
+                t -> seguir.cerrado(new AporteCerrado(UUID.randomUUID(), c.pago(), "APORTE_EN_RESTITUCION")));
+        assertThat(cerrados).isEqualTo(1);
+
+        assertThat(porQue(pedido)).isEqualTo("La devolucion de esa cuota esta pendiente: todavia no se pago");
+        var rechazo = catchThrowableOfType(ErrorDeNegocio.class, () -> pedir(c, "100.00"));
+        assertThat(rechazo.codigo().toString()).isEqualTo("AP-CU19-07");
+        assertThat(rechazo).hasMessageContaining("todavia no se pago");
+    }
+
     private void seFue(Caso c) {
         UUID participante = (UUID) dslFixtura.fetchValue(
                 "SELECT participante_id FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion());

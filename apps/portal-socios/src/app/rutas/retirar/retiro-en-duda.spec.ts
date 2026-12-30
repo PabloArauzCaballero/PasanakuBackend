@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { estabilizar, fallar, pedido } from '../../../../pruebas/entorno'
 import { error } from '../../../../pruebas/doble/comunes'
 import { billetera, desafio, evidencia, retiro } from '../../../../pruebas/doble/nucleo'
-import { BILLETERA, DESAFIOS, RETIROS, VERIFICACION, boton, escribirCodigo, hastaElCodigo, montar } from '../../../../pruebas/retiro'
+import { BILLETERA, DESAFIOS, LIGADURA, RETIROS, VERIFICACION, boton, escribirCodigo, hastaElCodigo, montar } from '../../../../pruebas/retiro'
 import { VistaDeRetiro } from './vista-de-retiro'
 
 type Montado = Awaited<ReturnType<typeof montar>>
@@ -66,6 +66,10 @@ describe('Un retiro en duda no se convierte en dos (CU-149)', () => {
     await estabilizar()
     await escribirCodigo(m.el, '654321')
     boton(m.el, 'Confirmar retiro')?.click()
+    await estabilizar()
+    const reabierto = pedido(m.ctrl, 'POST', DESAFIOS)
+    expect(reabierto.request.body.ligadura).toEqual({ ...LIGADURA, claveIdempotencia: clave })
+    reabierto.flush(desafio)
     await estabilizar()
     pedido(m.ctrl, 'POST', VERIFICACION).flush(evidencia)
     await estabilizar()

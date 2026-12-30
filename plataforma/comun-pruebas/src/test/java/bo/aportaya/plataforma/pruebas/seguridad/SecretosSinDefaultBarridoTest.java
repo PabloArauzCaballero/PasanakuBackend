@@ -42,6 +42,9 @@ class SecretosSinDefaultBarridoTest {
             Map.entry(
                     "INVITACIONES_CLAVE",
                     "identidad: default vacio; la longitud minima (32) se valida recien al primer uso (SecretoDeInvitacion), no al arrancar"),
+            Map.entry(
+                    "CRIBADO_HUELLA_CLAVE",
+                    "cumplimiento: OPCIONAL por diseno: vacia = no se guarda la huella y un descarte no se reutiliza, asi que la coincidencia vuelve a una persona (falla cerrado); con menos caracteres que el minimo el servicio NO arranca (HuellaDeCoincidencias)"),
             Map.entry("GMAIL_CLIENT_SECRET", "identidad: el correo de verificacion queda deshabilitado sin ella"),
             Map.entry("GMAIL_REFRESH_TOKEN", "identidad: idem"),
             Map.entry(

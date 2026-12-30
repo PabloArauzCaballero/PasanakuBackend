@@ -19,6 +19,8 @@ parametros:
   uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
   uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
   uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
+  cribado_espera_minutos: 30 # minutos que una persona puede esperar su control de alta (sintetico)
+  cribado_recorrido_horas: 4 # horas que puede durar el recorrido de todas las personas (sintetico)
   requerimiento_horas: 48   # horas antes de vencer el plazo de una autoridad     (sintetico)
   activacion_minutos: 15    # minutos entre la verificacion aprobada y la cuenta activa   (sintetico)
   hecho_minutos: 30         # minutos que una compra, pago, venta o cobro de la empresa puede tardar en asentarse; el libro reintenta cada 10 (provisorio)
@@ -48,6 +50,7 @@ parametros:
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
   reembolso_minutos: 30     # minutos que un reembolso aprobado puede estar en camino; el libro reintenta antes (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
+  medida_sin_aviso_dias: 3           # dias que una medida de cuenta puede esperar sin que conste el aviso  (sintetico)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
 # lectura suelta no despierta a nadie y una condicion que va y viene si. Se da por resuelta con `vueltas_en_calma` seguidas; si
@@ -318,6 +321,42 @@ reglas:
     detector: |
       max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
 
+  # CU-114: mensajes de Kafka que nadie pudo procesar. Cuenta lo que SIGUE sin atender (lo mide auditoria contra el broker).
+  - id: ALR-83
+    nombre: mensajes_entre_servicios_sin_procesar
+    aviso: "Hay un mensaje entre sistemas que no se pudo procesar. Algo quedó a medias: revisalo en mensajes sin procesar."
+    enlace: /sistemas/mensajes-sin-procesar
+    descripcion: >-
+      Hay mas de :cola_muerta_maximo mensajes sin atender en una cola muerta de Kafka.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-83-mensajes-entre-servicios-sin-procesar.md
+    fuente: prometheus
+    detector: |
+      count(max by (topico) (aportaya_kafka_cola_muerta_pendientes) > :cola_muerta_maximo)
+
+  # CU-114: una correccion aprobada que erp no confirma deja ese consumo sin volver a facturar.
+  - id: ALR-84
+    nombre: correcciones_de_publicidad_sin_confirmar
+    aviso: "Hay correcciones de facturas de publicidad que Contabilidad no confirmó. Ese consumo no se está volviendo a facturar."
+    enlace: /sistemas/mensajes-sin-procesar
+    descripcion: >-
+      Alguna correccion aprobada lleva mas de las horas configuradas (24) sin que erp la confirme.
+    cuenta_casos: true
+    severidad: NORMAL
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-84-correcciones-de-publicidad-sin-confirmar.md
+    fuente: prometheus
+    detector: |
+      count(max(aportaya_publicidad_correcciones_sin_confirmar) > 0)
+
   - id: ALR-09
     nombre: compras_trabadas
     aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio. Alguien tiene que revisar la causa."
@@ -536,11 +575,11 @@ reglas:
 
   - id: ALR-19
     nombre: restituciones_pendientes
-    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que verlos."
-    enlace: /operacion/reversos
+    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que cerrarlos: recuperar lo que falta o acordar pagos. Asumir la pérdida no está habilitado."
+    enlace: /contabilidad/restituciones
     descripcion: >-
       Hace mas de :pendiente_horas horas que un reverso autorizado quedo como restitucion pendiente: no se movio nada (AP-CU14-03).
-      No se cobra solo ni afecta a la persona.
+      No se cobra solo ni afecta a la persona. No cuenta lo ya cerrado ni un acuerdo que va al dia (CU-245).
     cuenta_casos: true
     severidad: ALTA
     reservada: false
@@ -1182,6 +1221,23 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()
 
+  - id: ALR-58
+    nombre: medida_de_cuenta_sin_aviso
+    aviso: "Hay medidas sobre cuentas de personas que esperan que conste el aviso."
+    descripcion: >-
+      Hay una medida sobre la cuenta de una persona que hace mas de :medida_sin_aviso_dias dias espera que conste el aviso,
+      o cuyo correo volvio despues de decidirse. Mientras tanto su plazo para defenderse no corre y el caso no avanza.
+    severidad: ALTA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_MEDIDA_SIN_AVISO
+    runbook: docs/operacion/alarmas/ALR-58-medida-de-cuenta-sin-aviso.md
+    detector: |
+      SELECT cuantas FROM aportes.fn_ops_medidas_sin_aviso(:medida_sin_aviso_dias)
+    evidencia: |
+      SELECT cuantas, desde FROM aportes.fn_ops_medidas_sin_aviso(:medida_sin_aviso_dias)
+
   - id: ALR-78
     nombre: huella_de_documento_sin_comparar
     aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
@@ -1199,14 +1255,33 @@ reglas:
     detector: |
       ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
 
+  - id: ALR-08
+    nombre: recorrido_a_medias
+    aviso: "Un control de Cumplimiento quedó a medias. Entrá a Cumplimiento para revisarlo."
+    enlace: /cumplimiento
+    descripcion: >-
+      Un control de cumplimiento sobre personas quedo a medias: hay altas que lo esperan hace mas de :cribado_espera_minutos
+      minutos, o el recorrido de todas las personas lleva mas de :cribado_recorrido_horas horas sin terminar. La evidencia son
+      conteos y nunca nombra una persona.
+    severidad: CRITICA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_RECORRIDO_INCOMPLETO
+    runbook: docs/operacion/alarmas/ALR-08-recorrido-a-medias.md
+    detector: |
+      SELECT altas_en_espera + recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
+    evidencia: |
+      SELECT altas_en_espera, recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
+
   # D-1 (decision del duenio, 2026-12-27): aplicada, la siembra no devuelve tareas; si falta gente, hay que nombrarla.
   - id: ALR-79
     nombre: cargo_bajo_su_minimo
     aviso: "Un cargo que recibió tareas del administrador general quedó con menos personas de las necesarias. Nombrá a alguien."
     enlace: /sistemas/usuarios-internos
     descripcion: >-
-      Con D-1 aplicada, Seguridad quedo con menos de dos personas activas o Tesoreria sin ninguna. Las tareas no vuelven a los
-      administradores: se resuelve dando el cargo. Cuenta cargos.
+      Con D-1 aplicada, Seguridad o quienes dan accesos quedaron con menos de dos personas activas, o Tesoreria sin ninguna.
+      Las tareas no vuelven a los administradores: se resuelve dando el cargo. Cuenta cargos.
     cuenta_casos: true
     severidad: ALTA
     reservada: false
@@ -1218,6 +1293,43 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo()
+
+  - id: ALR-40
+    nombre: registros_fuera_de_reporte
+    aviso: "Hay registros que quedaron fuera de un reporte ya generado. Entrá a Cumplimiento."
+    enlace: /cumplimiento
+    descripcion: >-
+      Hay registros de un mes ya reportado que no estan en ningun reporte (R-UIF-24). Va aparte de ALR-07 porque puede seguir
+      abierta hasta que Cumplimiento decida como informarlos. La evidencia es un conteo y desde que dia, sin nombres,
+      importes ni operaciones.
+    severidad: CRITICA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_FUERA_DE_REPORTE
+    runbook: docs/operacion/alarmas/ALR-40-registros-fuera-de-reporte.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_registros_fuera_de_reporte()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_registros_fuera_de_reporte()
+
+  - id: ALR-42
+    nombre: control_de_personas_apagado
+    aviso: "Un control de Cumplimiento está apagado donde se exige. Entrá a Cumplimiento."
+    enlace: /cumplimiento
+    descripcion: >-
+      El control de Cumplimiento sobre las personas esta apagado en un ambiente donde es exigido (R-UIF-28). No se puede operar
+      con dinero real asi. Donde no es exigido no suena.
+    severidad: CRITICA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_CONTROL_APAGADO
+    runbook: docs/operacion/alarmas/ALR-42-control-de-personas-apagado.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_controles_apagados()
+    evidencia: |
+      SELECT cuantos FROM aportes.fn_ops_controles_apagados()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

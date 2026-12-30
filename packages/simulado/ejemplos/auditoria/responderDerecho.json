@@ -1,0 +1,58 @@
+{
+  "servicio": "auditoria",
+  "operacion": "responderDerecho",
+  "metodo": "post",
+  "ruta": "/auditoria/derechos/{solicitudId}/respuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "13e117f8-1db0-4dd2-8e51-da2a3191e5ca",
+        "estado": "RECIBIDA",
+        "borradoAprobado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "13e117f8-1db0-4dd2-8e51-da2a3191e5ca",
+        "estado": "RECIBIDA",
+        "borradoAprobado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "13e117f8-1db0-4dd2-8e51-da2a3191e5ca",
+        "estado": "RECIBIDA",
+        "borradoAprobado": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "solicitudId": "13e117f8-1db0-4dd2-8e51-da2a3191e5ca",
+        "estado": "RECIBIDA",
+        "borradoAprobado": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU07-05",
+        "mensaje": "Solicitud no resoluble",
+        "detalle": {},
+        "trazaId": "traza-responderDerecho-rechazo"
+      }
+    }
+  }
+}

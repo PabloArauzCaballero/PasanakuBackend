@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
-import { Fecha, formatearDia, formatearFecha } from './fecha'
+import { Fecha, desdeCuando, formatearDia, formatearFecha } from './fecha'
 
 /** Mismo formato que `Fecha.formatear` en Flutter: hora de La Paz, zona visible. */
 describe('formatearFecha', () => {
@@ -40,6 +40,23 @@ describe('formatearDia', () => {
   })
   it.each([null, undefined, '', '2027-05', '2027-13-01', 'x'])('sin día legible (%s) muestra «—»', (dia) => {
     expect(formatearDia(dia)).toBe('—')
+  })
+})
+
+/** Desde cuándo se puede volver a pedir algo: nunca antes de la hora real, así que se redondea hacia arriba. */
+describe('desdeCuando', () => {
+  it('redondea al minuto siguiente, en hora de La Paz', () => {
+    expect(desdeCuando('2026-09-10T18:05:01Z')).toBe('10 sep 2026, 14:06 (La Paz)')
+    expect(desdeCuando('2026-09-10T18:05:59.999Z')).toBe('10 sep 2026, 14:06 (La Paz)')
+  })
+  it('un minuto exacto no se corre', () => {
+    expect(desdeCuando('2026-09-10T18:05:00Z')).toBe('10 sep 2026, 14:05 (La Paz)')
+  })
+  it('el redondeo cruza el día cuando corresponde', () => {
+    expect(desdeCuando('2027-01-01T03:59:30Z')).toBe('1 ene 2027, 00:00 (La Paz)')
+  })
+  it.each([null, undefined, 0, {}, '', 'pronto', '2027-05-10'])('sin instante legible (%s) no inventa una hora', (dato) => {
+    expect(desdeCuando(dato)).toBeNull()
   })
 })
 

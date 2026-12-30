@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
@@ -123,6 +124,11 @@ public class BitacoraRepositorio {
                 .execute();
     }
 
+    /**
+     * {@code veReservado}: lo que pide otro permiso queda fuera en la misma consulta, asi que ni el tamano de la pagina ni
+     * los filtros lo delatan. Las filas de antes de la marca no se pueden corregir (append-only): se reconocen por lo que
+     * escribian los dos servicios que anotan algo reservado.
+     */
     public List<RegistroEvento> listar(
             DSLContext dsl,
             String entidad,
@@ -132,7 +138,8 @@ public class BitacoraRepositorio {
             OffsetDateTime hasta,
             OffsetDateTime antesDe,
             UUID antesDeId,
-            int limite) {
+            int limite,
+            boolean veReservado) {
         return dsl.fetch(
                         """
                 SELECT id, secuencia, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen,
@@ -142,10 +149,16 @@ public class BitacoraRepositorio {
                   FROM comun.bitacora_evento
                  WHERE (?::varchar IS NULL OR entidad = ?::varchar)
                    AND (?::varchar IS NULL OR accion = ?::varchar)
-                   AND (?::uuid IS NULL OR actor_usuario_id = ?::uuid)
+                   AND (?::uuid IS NULL
+                        OR (actor_usuario_id = ?::uuid AND entidad NOT IN ('cribado_contraparte', 'freno_de_salidas', 'control_de_personas')))
                    AND (?::timestamptz IS NULL OR fecha_hora >= ?::timestamptz)
                    AND (?::timestamptz IS NULL OR fecha_hora <= ?::timestamptz)
                    AND (?::timestamptz IS NULL OR (fecha_hora, id) < (?::timestamptz, ?::uuid))
+                   AND (?::boolean
+                        OR NOT (reservada
+                                OR entidad IN ('cribado_contraparte', 'freno_de_salidas', 'control_de_personas',
+                                           'requerimiento_autoridad', 'evaluacion_de_limites')
+                                OR coalesce(motivo, '') = 'Cumplimiento elevo la debida diligencia'))
                  ORDER BY fecha_hora DESC, id DESC
                  LIMIT ?
                 """,
@@ -162,11 +175,12 @@ public class BitacoraRepositorio {
                         antesDe,
                         antesDe,
                         antesDeId,
+                        veReservado,
                         limite)
                 .map(this::mapearRegistro);
     }
 
-    public Optional<RegistroEvento> buscarPorId(DSLContext dsl, UUID id) {
+    public Optional<RegistroEvento> buscarPorId(DSLContext dsl, UUID id, boolean veReservado) {
         return dsl.fetchOptional(
                         """
                 SELECT id, secuencia, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen,
@@ -175,13 +189,50 @@ public class BitacoraRepositorio {
                        campos_modificados, motivo, hash_registro, hash_anterior, fecha_hora
                   FROM comun.bitacora_evento
                  WHERE id = ?
+                   AND (?::boolean
+                        OR NOT (reservada
+                                OR entidad IN ('cribado_contraparte', 'freno_de_salidas', 'control_de_personas',
+                                           'requerimiento_autoridad', 'evaluacion_de_limites')
+                                OR coalesce(motivo, '') = 'Cumplimiento elevo la debida diligencia'))
                  LIMIT 1
                 """,
-                        id)
+                        id,
+                        veReservado)
                 .map(this::mapearRegistro);
     }
 
+    /**
+     * Los controles de Cumplimiento sobre personas salen de aca sin quien, sobre que ni por que, para TODOS: el detalle se ve
+     * solo en cumplimiento, que sabe a quien no mostrarselo. Queda la fila, para que la cadena se vea entera. Tampoco se
+     * encuentran filtrando por actor: seria decirlo.
+     */
+    private static final Set<String> RESERVADAS =
+            Set.of("cribado_contraparte", "freno_de_salidas", "control_de_personas");
+
+    private static final UUID SIN_DETALLE = new UUID(0, 0);
+
     private RegistroEvento mapearRegistro(Record r) {
+        if (RESERVADAS.contains(r.get("entidad", String.class))) {
+            return new RegistroEvento(
+                    r.get("id", UUID.class),
+                    r.get("secuencia", Long.class),
+                    r.get("entidad", String.class),
+                    SIN_DETALLE,
+                    r.get("accion", String.class),
+                    null,
+                    null,
+                    r.get("origen", String.class),
+                    null,
+                    null,
+                    SIN_DETALLE,
+                    null,
+                    null,
+                    null,
+                    null,
+                    r.get("hash_registro", String.class),
+                    r.get("hash_anterior", String.class),
+                    r.get("fecha_hora", OffsetDateTime.class));
+        }
         return new RegistroEvento(
                 r.get("id", UUID.class),
                 r.get("secuencia", Long.class),

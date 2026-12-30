@@ -114,6 +114,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
+    // Condición 102 · la cotización del dólar: tarifas exige TESORERIA_OPERAR para verla, pedirla y resolverla.
+    path: 'cotizacion-del-dolar',
+    loadComponent: () => import('./cotizacion/pantalla-de-cotizacion-del-dolar').then((m) => m.PantallaDeCotizacionDelDolar),
+    title: 'Cotización del dólar · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR')],
+  },
+  {
     // CU-51 · `listarCierresDiarios` exige AUDITORIA_LEER; cerrar (`ejecutarCierreDiario`) exige el rol CONTABILIDAD.
     path: 'cierres-diarios',
     loadComponent: () => import('./cierres/pantalla-de-cierres').then((m) => m.PantallaDeCierres),
@@ -140,6 +147,13 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./reversos/listado-de-reversos').then((m) => m.ListadoDeReversos),
     title: 'Reversos · AportaYa',
     canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
+    // CU-19 · `listarReembolsosPorDevolver` exige TESORERIA_OPERAR o AUDITORIA_LEER.
+    path: 'reembolsos-por-devolver',
+    loadComponent: () => import('./reembolsos/reembolsos-por-devolver').then((m) => m.ReembolsosPorDevolver),
+    title: 'Reembolsos por devolver · AportaYa',
+    canMatch: [requiereAlguno('TESORERIA_OPERAR', 'AUDITORIA_LEER')],
   },
   {
     // CU-28 · `listarDesembolsos` (entregas) exige ENTREGA_EJECUTAR o AUDITORIA_LEER.

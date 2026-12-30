@@ -25,7 +25,7 @@ normas: [UIF — Instructivo EIF, art. 52 (modificado por R.A. UIF/050/2026)]
 
 1. [[umbral_reporte_uif]] está sembrado con las filas vigentes (`formulario='PCC-01'`,
    por inciso), cada una con `base_normativa`.
-2. Existe tipo de cambio del día para convertir a dólares.
+2. Existe una cotización oficial del dólar del día, o de hasta 5 días antes (configurable, provisorio). Sin ella la operación se completa y queda pendiente de medir.
 
 ## Flujo principal
 
@@ -60,6 +60,7 @@ normas: [UIF — Instructivo EIF, art. 52 (modificado por R.A. UIF/050/2026)]
 | — | Operación exenta (operativa propia entre entidades reguladas, pago con tarjeta, bonos sociales, servicios básicos, impuestos, tasas y regalías) | `exento=true` + `motivo_exencion`; **queda registrada igual**, no se omite |
 | 3a | Cambia el umbral por norma nueva | Se cierra la vigencia de la fila anterior y se crea una nueva; las operaciones pasadas conservan `umbral_aplicado_usd` |
 | 1a | Falta la cotización o no regía ningún umbral ese día | La operación de la persona ya se completó. Queda `PENDIENTE_TIPO_CAMBIO` o `PENDIENTE_UMBRAL` en [[operacion_evaluada_uif]], se ve en el control y se mide sola cuando aparece lo que falta |
+| 1b | Se corrige la cotización con que ya se había medido, o la del día (o la oficial) llega después de medir (R-UIF-23) | La puesta al día vuelve a medir lo medido con otra y guarda las dos medidas en [[medicion_corregida_uif]]. Los formularios existentes no se tocan ni se repiten; lo que dan ahora queda en [[formulario_medido_de_nuevo_uif]]. El que ya no alcanza deja de cerrar la ventana. Si falta uno, nace. Todo se ve en el control |
 | 1b | El aviso llega repetido, tarde o desordenado | El resultado es el mismo: hay una fila por operación y un registro por operación y umbral |
 | 5c | La declaración llega después | El registro no se edita (R-AUD-01): la declaración queda en [[declaracion_origen_fondos]], con origen y destino, y se une por la operación |
 | 5b | El usuario se niega a declarar | Se registra la negativa; es un factor de riesgo que alimenta [[CU-44 De alerta de monitoreo a reporte de operación sospechosa]] |
@@ -94,7 +95,7 @@ export const ErroresCU41 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `SIN_TIPO_DE_CAMBIO` | No hay cotización del día: el umbral no sería reproducible (R-UIF-04) |
+| `SIN_TIPO_DE_CAMBIO` | No hay cotización vigente: el umbral no sería reproducible (R-UIF-04) |
 | `TITULAR_NO_IDENTIFICADO` | La operación es de operativa propia y queda exenta |
 | `REGISTRO_DUPLICADO` | Esa transacción ya registró ese umbral (R-UIF-13) |
 | `SOLO_SERVICIO` | Alguien que no es `cumplimiento` pide a `nucleo-financiero` las operaciones confirmadas |
@@ -105,7 +106,7 @@ export const ErroresCU41 = {
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
 | Átomo | `acumularEnVentana` | Suma desde el reinicio de la ventana; puro y reproducible |
-| Átomo | `convertirAUsd` | Aplica el tipo de cambio del día y lo devuelve para guardarlo |
+| Átomo | `convertirAUsd` | Divide por la cotización vigente, a 2 decimales y al par, y la devuelve con su fecha y su fuente para guardarlas |
 | Molécula | `UmbralUifRepositorio` | Umbrales vigentes por concepto |
 | Molécula | `OperacionRelevanteRepositorio` | Alta del registro con su ventana |
 | Molécula | `TipoCambioRepositorio` | Cotización vigente a la fecha |
@@ -131,7 +132,7 @@ Escucha `nucleo_financiero.transaccion_aplicada`. Trabajo: puesta al día cada p
 
 ## Restricciones aplicables
 
-`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-13` · `R-UIF-20` · `R-UIF-21` · `R-AUD-01`
+`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-13` · `R-UIF-20` · `R-UIF-21` · `R-UIF-22` · `R-UIF-23` · `R-UIF-24` · `R-AUD-01`
 
 ## Evidencia que deja
 

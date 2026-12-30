@@ -89,7 +89,7 @@ class ReportesHistorialWebTest {
     @Test
     @DisplayName("200: el historial trae quien pidio, estado y hash, sin parametros ni mensaje de error")
     void historial() throws Exception {
-        when(historial.ejecuciones(any(), any(), any(), anyInt(), any()))
+        when(historial.ejecuciones(any(), any(), any(), anyInt(), any(), any()))
                 .thenReturn(new Pagina<>(
                         List.of(new Ejecucion(
                                 ID, ID, ID, "COMPLETADA", 3, 12, Optional.of("a".repeat(64)), EN, Optional.of(EN))),
@@ -130,7 +130,7 @@ class ReportesHistorialWebTest {
     @Test
     @DisplayName("422: un estado desconocido sale con AP-CU58-07, nunca como 500")
     void estadoDesconocido() throws Exception {
-        when(historial.ejecuciones(any(), any(), any(), anyInt(), any()))
+        when(historial.ejecuciones(any(), any(), any(), anyInt(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(58, 7), "Filtro de listado invalido."));
 
         mvc.perform(get("/reportes/ejecuciones")
@@ -146,5 +146,24 @@ class ReportesHistorialWebTest {
         mvc.perform(get("/reportes").param("limite", "101").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(historial);
+    }
+
+    @Test
+    @DisplayName("200: el historial se pide con los permisos de la sesion, los que deciden que corridas trae")
+    void historialConLosPermisosDeLaSesion() throws Exception {
+        when(historial.ejecuciones(any(), any(), any(), anyInt(), any(), any()))
+                .thenReturn(new Pagina<>(List.of(), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/reportes/ejecuciones").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
+                .andExpect(status().isOk());
+
+        org.mockito.Mockito.verify(historial)
+                .ejecuciones(
+                        any(),
+                        any(),
+                        any(),
+                        anyInt(),
+                        any(),
+                        org.mockito.ArgumentMatchers.eq(java.util.Set.of("AUDITORIA_LEER")));
     }
 }

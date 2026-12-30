@@ -53,7 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU04StepUp {
     private static final Set<String> PROPOSITOS = Stream.concat(
-                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"))
+                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("ADMIN"))
             .collect(Collectors.toUnmodifiableSet());
     private static final Duration VIDA_DEL_DESAFIO = Duration.ofMinutes(5);
     /** Contrato: {@code exp - iat <= PT5M}. Una configuracion mas larga no arranca (regla 90.3.4). */
@@ -186,7 +186,9 @@ public class CU04StepUp {
         String huella = ligadura.map(LigaduraDeRetiro::huella).orElse(null);
         UUID id = "CORREO".equals(tipo)
                 ? codigos.mandar(
-                        OperacionAConfirmar.de(proposito, atadura.orElse(null), huella), ligadura.isPresent(), ctx)
+                        OperacionAConfirmar.de(proposito, atadura.orElse(null), huella, ctx.sesion()),
+                        ligadura.isPresent(),
+                        ctx)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
         // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
@@ -238,7 +240,7 @@ public class CU04StepUp {
         // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
         EsperaTrasRecuperarClave.exigirCumplida(
                 datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
-        var operacion = OperacionAConfirmar.de(a.proposito(), a.atadura(), a.huellaDeLigadura());
+        var operacion = OperacionAConfirmar.de(a.proposito(), a.atadura(), a.huellaDeLigadura(), ctx.sesion());
         if (!desafio.validarPara(operacion, ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }

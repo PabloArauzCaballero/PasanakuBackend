@@ -18,9 +18,9 @@ import {
   type BorradorNuevaVersion,
   type CampoNuevaVersion,
   type ErroresNuevaVersion,
-  type SalidaNuevaVersion,
 } from './modelo'
-import { crearPublicarTarifario } from '../dominio/publicar-tarifario'
+import { crearProponerTarifario } from '../dominio/publicar-tarifario'
+import type { PropuestaDeTarifario } from '../dominio/propuestas-de-tarifario'
 import { textosNuevaVersion } from './textos'
 
 const DIA_MS = 86_400_000
@@ -77,10 +77,10 @@ export class FormularioNuevaVersion {
   protected readonly tipos = TIPOS_DE_CAMBIO.map((v) => ({ valor: v, texto: textosNuevaVersion.tipos[v] }))
 
   readonly base = input.required<TarifarioEnLista>()
-  readonly publicada = output<SalidaNuevaVersion>()
+  readonly publicada = output<PropuestaDeTarifario>()
   readonly cerrar = output<void>()
 
-  private readonly publicar = crearPublicarTarifario()
+  private readonly publicar = crearProponerTarifario()
   protected readonly b = signal<BorradorNuevaVersion>(borradorVacio())
   protected readonly errores = signal<ErroresNuevaVersion>({})
   protected readonly enviando = signal(false)

@@ -169,6 +169,8 @@ DE_DESARROLLO = {
     "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "",
     # publicidad · CU-162: el reclamo de entrega nace apagado (docs/operacion/Encendido del reclamo de entrega.md).
     "PUBLICIDAD_RECLAMOS_HABILITADOS": "false",
+    # auditoria · CU-07: aprobar un borrado nace apagado (docs/operacion/Derechos sobre datos personales.md).
+    "BORRADO_DE_DATOS_HABILITADO": "false",
     # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
@@ -219,6 +221,8 @@ DE_DESARROLLO = {
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
     "REVERSO_DE_PAGO_CON_QR_HABILITADO": "false",
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "false",
+    # nucleo-financiero · dar por perdido lo que un reverso no pudo devolver (CU-245): apagado hasta que lo decida el dueno.
+    "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "false",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
@@ -237,8 +241,8 @@ DE_DESARROLLO = {
     "SOCIOS_RETIROS_DESPACHO_DESDE": "",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
-    # Hasta que el portal pida el codigo con `ligadura`; con eso en dev, a true.
-    "SOCIOS_RETIRO_EXIGIR_LIGADO": "false",
+    # El codigo del retiro del negocio dice la cuenta, el destino, el importe y la clave: sin eso, el servidor no lo acepta.
+    "SOCIOS_RETIRO_EXIGIR_LIGADO": "true",
     # nucleo-financiero · desarrollo: «simular desembolso» encendido (perfil local). El QR de negocio de prueba necesita un socio
     # ACTIVO: el de 61_dev/28-socios-demo.sql.
     "RETIRO_DESEMBOLSO_MODO": "prueba",
@@ -258,6 +262,8 @@ DE_DESARROLLO = {
     "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "false",
     "CRIBADO_LISTAS_SIMULADAS": "true",
     "CRIBADO_DOBLE_DISPONIBLE": "true",
+    "CRIBADO_PERSONAS_HABILITADO": "false",
+    "CRIBADO_HUELLA_CLAVE": "huella-local-no-es-la-de-produccion-0001",
     # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
     "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
@@ -332,6 +338,13 @@ DE_DESARROLLO = {
     "CUENTA_LOGICA_POR_COBRAR_OTRO_USD": "",
     "CUENTA_LOGICA_INGRESO_OTRO_BOB": "",
     "CUENTA_LOGICA_INGRESO_OTRO_USD": "",
+    # CU-245: vacias hasta que Contabilidad diga las cuentas; sin ellas no se puede cerrar ninguna restitucion.
+    "CUENTA_LOGICA_RESTITUCION_COBRADA_BOB": "",
+    "CUENTA_LOGICA_RESTITUCION_COBRADA_USD": "",
+    "CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB": "",
+    "CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_USD": "",
+    "CUENTA_LOGICA_RESTITUCION_PERDIDA_BOB": "",
+    "CUENTA_LOGICA_RESTITUCION_PERDIDA_USD": "",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB": "",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD": "",
     "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB": "",
@@ -362,10 +375,13 @@ DE_DESARROLLO = {
     "IDENTIDAD_CORREO_ALTA": "35",
     "IDENTIDAD_CORREO_RECUPERACION": "15",
     "IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA": "3",
+    "IDENTIDAD_CORREO_RECUPERACION_POR_RED": "6",
     "IDENTIDAD_CORREO_INGRESO": "20",
     "IDENTIDAD_CORREO_INGRESO_POR_PERSONA": "4",
+    "IDENTIDAD_CORREO_INGRESO_POR_RED": "8",
     "IDENTIDAD_CORREO_DINERO": "200",
     "IDENTIDAD_CORREO_DINERO_POR_PERSONA": "10",
+    "IDENTIDAD_MEDIDAS_CORREO_ALCANZA": "false",
     "IDENTIDAD_CORREO_SOCIO": "10",
     "IDENTIDAD_CORREO_SOCIO_POR_PERSONA": "2",
     "IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO": "4",
@@ -434,6 +450,8 @@ DE_DESARROLLO = {
     # D14: tipo de cambio oficial del tarifario. La antiguedad maxima es PROPUESTA (confirmar con negocio/cumplimiento).
     "TIPO_CAMBIO_FUENTE": "BCB",
     "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "5",
+    # Condicion 102: desvio (%) de una cotizacion manual desde el que autorizarla exige motivo. PROVISORIO (Cumplimiento).
+    "TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO": "10",
     # D29: la cotizacion oficial se descarga de la portada del BCB (formato verificado el 2026-12-09) a las 08:00 y 12:00 La Paz.
     "TIPO_CAMBIO_BCB_URL": "https://www.bcb.gob.bo/",
     "TIPO_CAMBIO_BCB_CRON": "0 0 8,12 * * *",
@@ -579,10 +597,13 @@ DE_ENTORNO = {
     "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-35}",
     "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-15}",
     "IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA": "${IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA:-3}",
+    "IDENTIDAD_CORREO_RECUPERACION_POR_RED": "${IDENTIDAD_CORREO_RECUPERACION_POR_RED:-6}",
     "IDENTIDAD_CORREO_INGRESO": "${IDENTIDAD_CORREO_INGRESO:-20}",
     "IDENTIDAD_CORREO_INGRESO_POR_PERSONA": "${IDENTIDAD_CORREO_INGRESO_POR_PERSONA:-4}",
+    "IDENTIDAD_CORREO_INGRESO_POR_RED": "${IDENTIDAD_CORREO_INGRESO_POR_RED:-8}",
     "IDENTIDAD_CORREO_DINERO": "${IDENTIDAD_CORREO_DINERO:-200}",
     "IDENTIDAD_CORREO_DINERO_POR_PERSONA": "${IDENTIDAD_CORREO_DINERO_POR_PERSONA:-10}",
+    "IDENTIDAD_MEDIDAS_CORREO_ALCANZA": "${IDENTIDAD_MEDIDAS_CORREO_ALCANZA:-false}",
     "IDENTIDAD_CORREO_SOCIO": "${IDENTIDAD_CORREO_SOCIO:-10}",
     "IDENTIDAD_CORREO_SOCIO_POR_PERSONA": "${IDENTIDAD_CORREO_SOCIO_POR_PERSONA:-2}",
     "IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO": "${IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO:-4}",
@@ -724,6 +745,7 @@ DE_ENTORNO = {
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
     "REVERSO_DE_PAGO_CON_QR_HABILITADO": "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}",
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}",
+    "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:-false}",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",
@@ -751,9 +773,9 @@ DE_ENTORNO = {
     "SOCIOS_RETIROS_DESPACHO_DESDE": "${SOCIOS_RETIROS_DESPACHO_DESDE:-}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
-    # CONVIVENCIA TRANSITORIA (condicion 108): el portal todavia pide el codigo del retiro sin importe ni destino. Con el portal
-    # nuevo se pone en true. En produccion hay que ponerlo en true: con false no arranca (GuardiaDeSimulaciones).
-    "SOCIOS_RETIRO_EXIGIR_LIGADO": "${SOCIOS_RETIRO_EXIGIR_LIGADO:-false}",
+    # Condicion 108, cerrada: el portal pide el codigo del retiro con cuenta, destino, importe y clave, y el servidor lo exige.
+    # Fijo a proposito: Coolify no lo puede bajar, y en produccion con false no arranca (GuardiaDeSimulaciones).
+    "SOCIOS_RETIRO_EXIGIR_LIGADO": "true",
     # nucleo-financiero · simulaciones de dinero (E1): APAGADAS por omision, este archivo lo comparten TEST y produccion. TEST
     # las enciende en Coolify con RETIRO_DESEMBOLSO_MODO=prueba y el id de un socio ACTIVO en QR_NEGOCIO_DE_PRUEBA_SOCIO.
     # Fuera de los perfiles local/test, con cualquiera de las dos el servicio no arranca (GuardiaDeSimulaciones).
@@ -784,6 +806,8 @@ DE_ENTORNO = {
     "CRIBADO_DOBLE_SIN_RESPUESTA": "${CRIBADO_DOBLE_SIN_RESPUESTA:-Empresa Sintetica Sin Fuente SRL}",
     # Vacia no traba el arranque: los documentos nuevos quedan sin comparar y se avisa en la bitacora.
     "DOCUMENTO_HUELLA_CLAVE": "${DOCUMENTO_HUELLA_CLAVE:-}",
+    "CRIBADO_PERSONAS_HABILITADO": "${CRIBADO_PERSONAS_HABILITADO:-false}",
+    "CRIBADO_HUELLA_CLAVE": "${CRIBADO_HUELLA_CLAVE:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
@@ -800,6 +824,8 @@ DE_ENTORNO = {
     "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
     # CU-114: APAGADO hasta que erp cierre la cuenta por cobrar de la factura corregida.
     "PUBLICIDAD_RECLAMOS_HABILITADOS": "${PUBLICIDAD_RECLAMOS_HABILITADOS:-false}",
+    # auditoria · CU-07: APAGADO hasta que cada servicio ejecute el borrado (condicion 248).
+    "BORRADO_DE_DATOS_HABILITADO": "${BORRADO_DE_DATOS_HABILITADO:-false}",
     "PUBLICIDAD_APROBAR_CORRECCIONES": "${PUBLICIDAD_APROBAR_CORRECCIONES:-false}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
@@ -871,6 +897,12 @@ DE_ENTORNO = {
     "CUENTA_LOGICA_POR_COBRAR_OTRO_USD": "${CUENTA_LOGICA_POR_COBRAR_OTRO_USD:-}",
     "CUENTA_LOGICA_INGRESO_OTRO_BOB": "${CUENTA_LOGICA_INGRESO_OTRO_BOB:-}",
     "CUENTA_LOGICA_INGRESO_OTRO_USD": "${CUENTA_LOGICA_INGRESO_OTRO_USD:-}",
+    "CUENTA_LOGICA_RESTITUCION_COBRADA_BOB": "${CUENTA_LOGICA_RESTITUCION_COBRADA_BOB:-}",
+    "CUENTA_LOGICA_RESTITUCION_COBRADA_USD": "${CUENTA_LOGICA_RESTITUCION_COBRADA_USD:-}",
+    "CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB": "${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB:-}",
+    "CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_USD": "${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_USD:-}",
+    "CUENTA_LOGICA_RESTITUCION_PERDIDA_BOB": "${CUENTA_LOGICA_RESTITUCION_PERDIDA_BOB:-}",
+    "CUENTA_LOGICA_RESTITUCION_PERDIDA_USD": "${CUENTA_LOGICA_RESTITUCION_PERDIDA_USD:-}",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB": "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB:-}",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD": "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD:-}",
     "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB": "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB:-}",
@@ -902,6 +934,7 @@ DE_ENTORNO = {
     "CONGELAMIENTO_CONSUMO_HABILITADO": "${CONGELAMIENTO_CONSUMO_HABILITADO:-true}",
     "TIPO_CAMBIO_FUENTE": "${TIPO_CAMBIO_FUENTE:-BCB}",
     "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:-5}",
+    "TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO": "${TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO:-10}",
     "TIPO_CAMBIO_BCB_URL": "${TIPO_CAMBIO_BCB_URL:-https://www.bcb.gob.bo/}",
     "TIPO_CAMBIO_BCB_CRON": "${TIPO_CAMBIO_BCB_CRON:-0 0 8,12 * * *}",
     "APERTURA_CONSUMO_HABILITADO": "${APERTURA_CONSUMO_HABILITADO:-true}",

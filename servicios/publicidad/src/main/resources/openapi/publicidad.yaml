@@ -60,6 +60,7 @@
 #   AP-CU114-16  SIN_CORRECCION_PENDIENTE    · no existe o ya se resolvio
 #   AP-CU114-17  COBROS_SIN_CONFIRMAR        · erp no aviso la cuenta por cobrar de la factura: no se corrige
 #   AP-CU114-18  APROBACION_APAGADA           · erp todavia no cierra la cuenta anterior: no se aprueba
+#   AP-CU114-19  FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -141,10 +142,15 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.11.0
+  version: 5.12.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.12.0 (2026-12-29) · CU-114: `publicidad` recibe de `erp` la anulacion de una cuenta y de un cobro, y rechaza corregir
+    una factura con comprobante fiscal (AP-CU114-19). CU-186: `bloqueId` pasa a
+    texto y uno que no es un identificador responde 404 «no disponible», no 400.
 
 
     5.10.0 (2026-12-27) · CU-186: el boton de una pagina publica se abre por `bloqueId`, no por posicion. Rompe la ruta
@@ -1832,6 +1838,10 @@ paths:
   #   AP-CU143-16  NADA_QUE_LIBERAR               · lo emite cumplimiento: solo se libera una coincidencia confirmada, y una vez
   #   AP-CU143-17  COMPARACION_NO_DISPONIBLE      · lo emite kyc: sin la clave no compara un documento; no es «no coincide»
   #   AP-CU143-18  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio, o es parte del negocio, no decide
+  #   AP-CU143-19  COINCIDENCIA_SIN_DESCARTAR     · lo emite cumplimiento: no se liberan salidas sin descartar antes
+  #   AP-CU143-20  MISMA_PERSONA                  · lo emite cumplimiento: libera o aprueba alguien distinto
+  #   AP-CU143-21  NADA_QUE_DECIDIR               · lo emite cumplimiento: el control de personas no esta para proponer ni aprobar
+  #   AP-CU143-22  CURSOR_INCOMPLETO              · lo emite cumplimiento: el cursor de la bandeja va completo o no va
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -3855,7 +3865,7 @@ paths:
       security: []
       parameters:
         - { name: codigo, in: path, required: true, schema: { type: string } }
-        - { name: bloqueId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: bloqueId, in: path, required: true, schema: { type: string }, description: Identificador del bloque (UUID); cualquier otra cosa es 404 }
       responses:
         '302':
           description: Al destino publicado

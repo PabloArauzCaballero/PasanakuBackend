@@ -38,9 +38,9 @@ import org.springframework.http.ResponseEntity;
  * {@link NotificacionesController} extends it (same pattern as {@code ListadosDeErpController}). The name ends in
  * {@code Controller} because {@code scripts/generar_postman.py} reads the {@code @Permiso} of those files.
  *
- * <p>Writing needs {@code ADMIN_PLATAFORMA}: there is no messaging permission seeded (assumption A1 of the L11 plan,
- * to confirm with the owner). Being an administrator does not let anyone approve their own proposal: that is checked
- * in the write itself ({@link RevisarPlantillas}).
+ * <p>Writing needs its own permission ({@code PLANTILLA_MENSAJE_*}, {@code PROVEEDOR_MENSAJERIA_*}), seeded to
+ * {@code ADMIN_PLATAFORMA}. Holding it does not let anyone approve their own proposal: that is checked in the write
+ * itself ({@link RevisarPlantillas}).
  */
 abstract class PlantillasYProveedoresController implements NotificacionesApi {
 
@@ -67,7 +67,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PLANTILLA_MENSAJE_PROPONER")
     public ResponseEntity<VersionPropuesta> proponerPlantilla(UUID idempotencyKey, EntradaPlantillaNueva e) {
         Traza.marcarCasoDeUso("CU-80", "proponer-plantilla");
         var nueva = new RevisarPlantillas.PlantillaNueva(
@@ -82,7 +82,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PLANTILLA_MENSAJE_PROPONER")
     public ResponseEntity<VersionPropuesta> proponerVersionDePlantilla(
             UUID idempotencyKey, UUID plantillaId, EntradaVersionDePlantilla e) {
         Traza.marcarCasoDeUso("CU-80", "proponer-version");
@@ -100,7 +100,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PLANTILLA_MENSAJE_DECIDIR")
     public ResponseEntity<VersionDePlantillaDetalle> aprobarVersionDePlantilla(UUID versionId) {
         Traza.marcarCasoDeUso("CU-80", "aprobar-version");
         var ctx = sesion.actual();
@@ -108,7 +108,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PLANTILLA_MENSAJE_DECIDIR")
     public ResponseEntity<VersionDePlantillaDetalle> rechazarVersionDePlantilla(
             UUID versionId, EntradaRechazoDeVersion e) {
         Traza.marcarCasoDeUso("CU-80", "rechazar-version");
@@ -129,7 +129,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PROVEEDOR_MENSAJERIA_PROPONER")
     public ResponseEntity<ProveedorDeMensajeriaResumen> darDeAltaProveedorDeMensajeria(
             UUID idempotencyKey, EntradaProveedorDeMensajeria e) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "notificaciones/proveedores/alta");
@@ -166,7 +166,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PROVEEDOR_MENSAJERIA_PROPONER")
     public ResponseEntity<CambioDeProveedor> proponerCambioDeProveedor(
             UUID idempotencyKey, UUID proveedorId, EntradaCambioDeProveedor e) {
         Traza.marcarCasoDeUso("CU-83", "proponer-cambio-de-proveedor");
@@ -182,7 +182,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PROVEEDOR_MENSAJERIA_DECIDIR")
     public ResponseEntity<CambioDeProveedor> aprobarCambioDeProveedor(UUID cambioId, EntradaAprobacionDeCambio e) {
         Traza.marcarCasoDeUso("CU-83", "aprobar-cambio-de-proveedor");
         var ctx = sesion.actual();
@@ -191,7 +191,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PROVEEDOR_MENSAJERIA_DECIDIR")
     public ResponseEntity<CambioDeProveedor> rechazarCambioDeProveedor(UUID cambioId, EntradaRechazoDeCambio e) {
         Traza.marcarCasoDeUso("CU-83", "rechazar-cambio-de-proveedor");
         var ctx = sesion.actual();

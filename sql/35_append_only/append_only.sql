@@ -298,6 +298,11 @@ CREATE TRIGGER tg_factura_publicidad_append_only
   BEFORE UPDATE OR DELETE ON publicidad.factura_publicidad
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_formulario_medido_de_nuevo_uif_append_only ON cumplimiento.formulario_medido_de_nuevo_uif;
+CREATE TRIGGER tg_formulario_medido_de_nuevo_uif_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.formulario_medido_de_nuevo_uif
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_foto_expediente_append_only ON kyc.foto_expediente;
 CREATE TRIGGER tg_foto_expediente_append_only
   BEFORE UPDATE OR DELETE ON kyc.foto_expediente
@@ -311,6 +316,11 @@ CREATE TRIGGER tg_freno_acuerdo_append_only
 DROP TRIGGER IF EXISTS tg_hecho_contable_recibido_append_only ON nucleo_financiero.hecho_contable_recibido;
 CREATE TRIGGER tg_hecho_contable_recibido_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.hecho_contable_recibido
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_hecho_del_aviso_de_medida_append_only ON identidad.hecho_del_aviso_de_medida;
+CREATE TRIGGER tg_hecho_del_aviso_de_medida_append_only
+  BEFORE UPDATE OR DELETE ON identidad.hecho_del_aviso_de_medida
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_historial_enlace_append_only ON publicidad.historial_enlace;
@@ -376,6 +386,11 @@ CREATE TRIGGER tg_linea_factura_publicidad_append_only
 DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;
 CREATE TRIGGER tg_logro_de_grupo_append_only
   BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_medicion_corregida_uif_append_only ON cumplimiento.medicion_corregida_uif;
+CREATE TRIGGER tg_medicion_corregida_uif_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.medicion_corregida_uif
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_mensaje_ticket_append_only ON conversaciones.mensaje_ticket;
@@ -461,6 +476,11 @@ CREATE TRIGGER tg_reembolso_append_only
 DROP TRIGGER IF EXISTS tg_registro_acceso_datos_append_only ON comun.registro_acceso_datos;
 CREATE TRIGGER tg_registro_acceso_datos_append_only
   BEFORE UPDATE OR DELETE ON comun.registro_acceso_datos
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_registro_en_reporte_append_only ON cumplimiento.registro_en_reporte;
+CREATE TRIGGER tg_registro_en_reporte_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.registro_en_reporte
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_registro_incumplimiento_append_only ON garantia.registro_incumplimiento;

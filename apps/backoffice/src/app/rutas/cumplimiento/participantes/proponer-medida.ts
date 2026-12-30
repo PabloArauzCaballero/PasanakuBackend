@@ -22,9 +22,11 @@ import {
 } from '../../sistemas/dominio/errores-de-gobierno';
 import { accionesDeParticipantes } from '../dominio/cu134-acciones';
 import { textosAcciones } from '../textos-acciones-participantes';
+import { errorDeHechos, HechosDeLaPersona, hechosDe } from './hechos-para-la-persona';
 import { textosParticipantes } from '../textos-participantes';
 
 const T = textosAcciones.proponer;
+type Campos = 'causal' | 'cautelar' | 'motivo' | 'evidencia' | 'hechos';
 const opciones = (mapa: Record<string, string>): OpcionDeRadio[] =>
   Object.entries(mapa).map(([valor, texto]) => ({ valor, texto }));
 /** El error del servidor va al campo que corresponde (regla 95.3.2). */
@@ -40,7 +42,15 @@ const CAMPO_DEL_CODIGO: Record<string, 'causal' | 'cautelar' | 'motivo'> = {
 @Component({
   selector: 'ap-proponer-medida',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Campo, Casilla, Dialogo, ErrorDeEnvio, GrupoRadio],
+  imports: [
+    AreaDeTexto,
+    Campo,
+    Casilla,
+    Dialogo,
+    ErrorDeEnvio,
+    GrupoRadio,
+    HechosDeLaPersona,
+  ],
   template: `
     <ap-dialogo
       [titulo]="T.titulo"
@@ -75,6 +85,11 @@ const CAMPO_DEL_CODIGO: Record<string, 'causal' | 'cautelar' | 'motivo'> = {
           [(valor)]="evidencia"
           [error]="errorDe('evidencia')"
         />
+        <ap-hechos-para-la-persona
+          [(relacion)]="relacion"
+          [(texto)]="hechos"
+          [error]="errorDe('hechos')"
+        />
       </div>
       <ap-error-de-envio [error]="errorGeneral()" />
     </ap-dialogo>
@@ -105,15 +120,14 @@ export class ProponerMedida {
   protected readonly cautelar = signal(false);
   protected readonly motivo = signal('');
   protected readonly evidencia = signal('');
+  protected readonly relacion = signal<string | null>(null);
+  protected readonly hechos = signal('');
   protected readonly enviando = signal(false);
-  private readonly errores = signal<
-    Partial<Record<'causal' | 'cautelar' | 'motivo' | 'evidencia', string>>
-  >({});
+  private readonly errores = signal<Partial<Record<Campos, string>>>({});
   private readonly error = signal<ErrorDeGobierno | null>(null);
   protected readonly puedeCerrar = () => !this.enviando();
   protected readonly errorGeneral = computed(() => this.error());
-  protected readonly errorDe = (campo: 'causal' | 'cautelar' | 'motivo' | 'evidencia') =>
-    this.errores()[campo];
+  protected readonly errorDe = (campo: Campos) => this.errores()[campo];
 
   constructor() {
     effect(() => {
@@ -127,7 +141,9 @@ export class ProponerMedida {
 
   protected enviar(): void {
     if (this.enviando()) return;
-    const errores: Partial<Record<'causal' | 'motivo' | 'evidencia', string>> = {};
+    const errores: Partial<Record<Campos, string>> = {};
+    const falta = errorDeHechos(this.relacion(), this.hechos());
+    if (falta) errores.hechos = falta;
     if (!this.causal()) errores.causal = 'Elegí la causal.';
     if (this.motivo().trim().length < 30) errores.motivo = T.errorMotivo;
     if (!this.evidencia().trim()) errores.evidencia = T.errorEvidencia;
@@ -140,6 +156,7 @@ export class ProponerMedida {
       cautelar: this.cautelar(),
       motivo: this.motivo().trim(),
       evidencias: [{ descripcion: this.evidencia().trim() }],
+      hechosParaLaPersona: hechosDe(this.relacion() ?? '', this.hechos()),
     };
     this.enviando.set(true);
     this.api.proponer(this.usuarioId(), entrada).subscribe({

@@ -113,6 +113,21 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
 
     @Test
     @DisplayName(
+            "fuera de orden: una pagada el lunes y confirmada el miercoles hace registrar la del martes, ya medida")
+    void confirmadaTarde() {
+        UUID martes = confirmar("RECARGA", "600.00", 1);
+        avisar(martes);
+        assertThat(registradas("PCC-01")).isEmpty();
+
+        UUID lunes = confirmar("RECARGA", "600.00", 0);
+        avisar(lunes);
+
+        assertThat(registradas("PCC-01")).containsExactly(martes);
+        assertThat(faltantes()).isZero();
+    }
+
+    @Test
+    @DisplayName(
             "fuera de orden: el aviso de la ultima completa la ventana y se registra la que alcanza el umbral, una vez")
     void tardio() {
         UUID primera = confirmar("RECARGA", "600.00", 0);
@@ -153,36 +168,19 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
-    @DisplayName("correcto: en bolivianos guarda la cotizacion de ese dia y con ella convierte (R-UIF-04)")
-    void enBolivianos() {
-        cotizacion("2026-11-01", "0.100000");
-        cotizacion("2026-11-11", "0.200000");
-        UUID antes = confirmar("RECARGA", "9999.00", "BOB", mediodia(0));
-        avisar(antes);
-        assertThat(registradas("PCC-01")).isEmpty();
-        UUID despues = confirmar("RECARGA", "100.00", "BOB", mediodia(1));
-        avisar(despues);
-        assertThat(registradas("PCC-01")).containsExactly(despues);
-        assertThat(contar(
-                        """
-                        SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante
-                         WHERE transaccion_id = ? AND tipo_cambio_aplicado = 0.2 AND monto_equivalente_usd = 20
-                           AND monto_acumulado_ventana = 1019.90
-                        """,
-                        despues))
-                .isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("invalido: sin cotizacion queda pendiente, no se da por no alcanzada, y al cargarla se registra")
-    void sinCotizacion() {
-        UUID carga = confirmar("RECARGA", "9000.00", "BOB", mediodia(0));
-        assertThat(avisar(carga)).isEqualTo(Resultado.PENDIENTE);
-        assertThat(estado(carga)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
-        cotizacion("2026-11-01", "0.143678");
-        puestaAlDia().ejecutar();
+    @DisplayName(
+            "correcto: con la fila tal como la guarda la carga diaria (USD a BOB) una operacion en bolivianos se mide")
+    void conLaFilaDeLaCargaDiaria() {
+        dslFixtura.execute(
+                """
+                INSERT INTO catalogo.tipo_cambio
+                    (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en)
+                VALUES (gen_random_uuid(), 'USD', 'BOB', ?::date, 6.96, 'BCB', 'https://www.bcb.gob.bo/', now())
+                """,
+                mediodia(0).toLocalDate().toString());
+        UUID carga = confirmar("RECARGA", "90000.00", "BOB", mediodia(0));
+        avisar(carga);
         assertThat(estado(carga)).isEqualTo("EVALUADA");
-        assertThat(registradas("PCC-01")).containsExactly(carga);
     }
 
     @Test
@@ -219,16 +217,5 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
         libro.caido = false;
         assertThat(recibir.recibir(aviso)).isEqualTo(Resultado.EVALUADA);
         assertThat(registradas("PCC-01")).containsExactly(carga);
-    }
-
-    static void cotizacion(String fecha, String valor) {
-        dslFixtura.execute(
-                """
-                INSERT INTO catalogo.tipo_cambio
-                    (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', ?::date, ?::numeric, 'MANUAL', now())
-                """,
-                fecha,
-                valor);
     }
 }

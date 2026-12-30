@@ -110,6 +110,8 @@ const Map<String, String> cuentaDestino = {
       'Falta confirmar la cuenta con tu código. No cambió nada: guardala de nuevo.',
   'AP-CU18-18':
       'Esa confirmación ya no sirve. No cambió nada: guardá de nuevo y pedí otro código.',
+  'AP-CU18-21':
+      'No pudimos comprobar los datos ahora. Tu cuenta no cambió: probá de nuevo más tarde.',
 };
 
 /// CU-137 · orden de cobro por la calificación, al iniciar el grupo (grupos 2.0.0,

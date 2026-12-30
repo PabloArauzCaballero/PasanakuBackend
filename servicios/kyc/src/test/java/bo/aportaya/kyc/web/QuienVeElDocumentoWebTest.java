@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,12 +21,14 @@ import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -72,6 +75,20 @@ class QuienVeElDocumentoWebTest {
         }
         verify(revision, never()).foto(any(), any(), any(), any(), any());
         verify(revision, never()).contenido(any(), any(), any(), any(), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ADMIN_PLATAFORMA", "SUPER_ADMIN"})
+    @DisplayName("rechaza: quien no puede ver el documento no aprueba ni rechaza, aunque trabaje la cola (403)")
+    void sinVerElDocumentoNoDecide(String cargo) throws Exception {
+        mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
+                        .with(SesionDeCargo.de(cargo))
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\": \"APROBAR\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        verify(revision, never()).resolver(any(), any(), any(), any());
     }
 
     @ParameterizedTest

@@ -84,36 +84,37 @@ class EfectoDeReclamosPorHttpTest {
     }
 
     @Test
-    @DisplayName("LIMITE · un «no frena» que es de OTRA persona, o que no dice de quien es, FRENA")
+    @DisplayName("LIMITE · un «no frena» que es de OTRA persona, o que no dice de quien es, no dice nada")
     void deOtraPersona() throws IOException {
         JsonNode libre = ejemplo("sin-reclamo-que-frene");
         try (var cumplimiento = new DependidoDeEnsayo().responder(200, libre.toString())) {
-            assertThat(contra(cumplimiento).sobreLaDeudaDe(UUID.randomUUID())).isEqualTo(Decision.FRENA);
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(UUID.randomUUID())).isEqualTo(Decision.NO_SE_SUPO);
             cumplimiento.responder(200, "{\"frena\":false}");
-            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.FRENA);
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.NO_SE_SUPO);
         }
     }
 
     @Test
-    @DisplayName("INVALIDO · sin credencial FRENA y no se llama a nadie")
+    @DisplayName("INVALIDO · sin credencial no se sabe y no se llama a nadie")
     void sinCredencial() throws IOException {
         JsonNode libre = ejemplo("sin-reclamo-que-frene");
         try (var cumplimiento = new DependidoDeEnsayo().responder(200, libre.toString())) {
             var efecto = contra(cumplimiento, Duration.ofSeconds(1), java.util.Optional::empty);
-            assertThat(efecto.sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.FRENA);
+            assertThat(efecto.sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.NO_SE_SUPO);
             assertThat(cumplimiento.peticionesRecibidas()).isZero();
         }
     }
 
     @Test
-    @DisplayName("INVALIDO · 401, 403, 404, 500 y 503 FRENAN, y tambien un cuerpo que no es el del pacto")
+    @DisplayName(
+            "INVALIDO · 401, 403, 404, 500 y 503, o un cuerpo que no es el del pacto, son «no se supo»: ni hay ni no hay reclamo")
     void loQueNoSeEntiende() throws IOException {
         UUID persona = persona(ejemplo("sin-reclamo-que-frene"));
         for (int estado : new int[] {401, 403, 404, 500, 503}) {
             try (var cumplimiento = new DependidoDeEnsayo().responder(estado, "{}")) {
                 assertThat(contra(cumplimiento).sobreLaDeudaDe(persona))
                         .as("%s", estado)
-                        .isEqualTo(Decision.FRENA);
+                        .isEqualTo(Decision.NO_SE_SUPO);
             }
         }
         String mio = "{\"usuarioId\":\"" + persona + "\"";
@@ -129,35 +130,35 @@ class EfectoDeReclamosPorHttpTest {
             try (var cumplimiento = new DependidoDeEnsayo().responder(200, cuerpo)) {
                 assertThat(contra(cumplimiento).sobreLaDeudaDe(persona))
                         .as("«%s»", cuerpo)
-                        .isEqualTo(Decision.FRENA);
+                        .isEqualTo(Decision.NO_SE_SUPO);
             }
         }
     }
 
     @Test
-    @DisplayName("INVALIDO · cumplimiento mas lento que el tiempo maximo y cumplimiento caido FRENAN")
+    @DisplayName("INVALIDO · cumplimiento mas lento que el tiempo maximo y cumplimiento caido son «no se supo»")
     void lentoOCaido() throws IOException {
         JsonNode libre = ejemplo("sin-reclamo-que-frene");
         try (var cumplimiento =
                 new DependidoDeEnsayo().responder(200, libre.toString()).tardar(1500)) {
             assertThat(contra(cumplimiento, Duration.ofMillis(300), CUENTA).sobreLaDeudaDe(persona(libre)))
-                    .isEqualTo(Decision.FRENA);
+                    .isEqualTo(Decision.NO_SE_SUPO);
             cumplimiento.caer();
-            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.FRENA);
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.NO_SE_SUPO);
         }
     }
 
     @Test
-    @DisplayName("INVALIDO · con la ventana llena de caidas el circuito se abre y deja de llamar, y FRENA igual")
+    @DisplayName("INVALIDO · con la ventana llena de caidas el circuito se abre y deja de llamar, y sigue sin saberse")
     void circuitoAbiertoNoLlama() throws IOException {
         UUID persona = persona(ejemplo("sin-reclamo-que-frene"));
         try (var cumplimiento = new DependidoDeEnsayo().responder(503, "{}")) {
             var efecto = contra(cumplimiento);
             for (int i = 0; i < 10; i++) {
-                assertThat(efecto.sobreLaDeudaDe(persona)).isEqualTo(Decision.FRENA);
+                assertThat(efecto.sobreLaDeudaDe(persona)).isEqualTo(Decision.NO_SE_SUPO);
             }
             int llamadas = cumplimiento.peticionesRecibidas();
-            assertThat(efecto.sobreLaDeudaDe(persona)).isEqualTo(Decision.FRENA);
+            assertThat(efecto.sobreLaDeudaDe(persona)).isEqualTo(Decision.NO_SE_SUPO);
             assertThat(efecto.estadoDelCircuito())
                     .isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.OPEN);
             assertThat(cumplimiento.peticionesRecibidas()).isEqualTo(llamadas);

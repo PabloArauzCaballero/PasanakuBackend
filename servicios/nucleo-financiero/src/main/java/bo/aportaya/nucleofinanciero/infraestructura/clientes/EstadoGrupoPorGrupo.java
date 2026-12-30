@@ -13,6 +13,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import org.slf4j.MDC;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -73,9 +74,18 @@ final class EstadoGrupoPorGrupo {
     private <T> Optional<List<T>> juntar(long limite, List<Supplier<Optional<T>>> consultas) {
         BlockingQueue<Optional<T>> llegadas = new LinkedBlockingQueue<>();
         List<Future<?>> pedidas = new ArrayList<>();
+        // La marca de este pedido: cancelar desde el hilo de la peticion llega tarde si los trabajadores ya vaciaron la
+        // fila.
+        var falto = new AtomicBoolean();
         try {
             for (var consulta : consultas) {
-                pedidas.add(aLaVez.submit(conLaSesionDeQuienPregunta(() -> llegadas.add(sinExcepcion(consulta)))));
+                pedidas.add(aLaVez.submit(conLaSesionDeQuienPregunta(() -> {
+                    Optional<T> llegada = falto.get() ? Optional.empty() : sinExcepcion(consulta);
+                    if (llegada.isEmpty()) {
+                        falto.set(true);
+                    }
+                    llegadas.add(llegada);
+                })));
             }
             List<T> todas = new ArrayList<>();
             while (todas.size() < consultas.size()) {

@@ -65,7 +65,7 @@ class FixturaDeUif {
         if (existente != null) {
             UUID previo = existente.get(0, UUID.class);
             dsl.execute(
-                    "UPDATE catalogo.umbral_reporte_uif SET activo = false, vigente_desde = current_date - 400 WHERE id = ?",
+                    "UPDATE catalogo.umbral_reporte_uif SET activo = false, vigente_desde = current_date - 1200 WHERE id = ?",
                     previo);
             return previo;
         }
@@ -76,7 +76,7 @@ class FixturaDeUif {
                     (id, formulario, inciso, concepto_operacion, es_acumulado, umbral_usd,
                      ventana_dias_calendario, exige_declaracion_origen_destino, reinicia_tras_superar,
                      base_normativa, vigente_desde, activo)
-                VALUES (?, ?, ?, ?, ?, ?::numeric, ?, ?, true, ?, current_date - 400, false)
+                VALUES (?, ?, ?, ?, ?, ?::numeric, ?, ?, true, ?, current_date - 1200, false)
                 """,
                 id,
                 formulario,
@@ -110,24 +110,6 @@ class FixturaDeUif {
         } finally {
             activarUmbral(umbralId);
         }
-    }
-
-    /**
-     * La cotizacion del dia.
-     *
-     * <p>Sin ella {@code fn_fx_a_usd} corta cualquier operacion en moneda distinta de
-     * dolares, y con razon: un umbral que no se puede convertir no se puede reportar
-     * (R-UIF-04).
-     */
-    void tipoDeCambio(String origen, String cotizacion) {
-        dsl.execute(
-                """
-                INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), ?, 'USD', current_date, ?::numeric, 'MANUAL', now())
-                ON CONFLICT DO NOTHING
-                """,
-                origen,
-                cotizacion);
     }
 
     UUID catalogoDeReporte(String codigo, String organismo, int plazoDias) {

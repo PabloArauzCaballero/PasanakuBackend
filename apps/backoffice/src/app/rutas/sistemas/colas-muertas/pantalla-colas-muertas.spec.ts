@@ -52,12 +52,18 @@ describe('PantallaColasMuertas · CU-191', () => {
     await listar({ disponible: true, recortada: false, ultimosPorParticion: 100, mensajes: [mensaje(), mensaje('ESTACIONADO')].map((m, i) => ({ ...m, posicion: i })) })
     for (const t of [TOPICO, 'La base de datos falló', 'Pendiente', 'Apartado', 'Se revisa a mano']) expect(texto()).toContain(t)
     expect((await axe(vista.nativeElement)).violations).toEqual([])
-    expect(texto()).not.toContain('Se leen solo')
+    expect(texto()).not.toContain('No se revisó toda la cola')
   })
 
   it('si la lectura se recortó lo dice, y no lo dice cuando entró todo', async () => {
     await listar({ disponible: true, recortada: true, ultimosPorParticion: 100, mensajes: [mensaje()] })
-    expect(texto()).toContain('Se leen solo los últimos 100')
+    expect(texto()).toContain('los últimos 100 registros')
+  })
+
+  it('recortada y sin nada para mostrar: no afirma que no hay pendientes', async () => {
+    await listar({ disponible: true, recortada: true, ultimosPorParticion: 100, mensajes: [] })
+    expect(texto()).toContain('No hay pendientes en lo que se revisó')
+    expect(texto()).not.toContain('No hay mensajes sin procesar')
   })
 
   it('vacía', async () => {

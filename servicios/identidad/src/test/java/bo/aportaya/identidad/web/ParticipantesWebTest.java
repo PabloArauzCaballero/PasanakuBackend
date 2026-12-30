@@ -37,13 +37,14 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
             bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class
         })
 class ParticipantesWebTest {
 
     private static final UUID PARTICIPANTE = UUID.fromString("33333333-4444-4555-8666-777777777777");
-    private static final UUID EXPEDIENTE = UUID.fromString("44444444-5555-4666-8777-888888888888");
+    static final UUID EXPEDIENTE = UUID.fromString("44444444-5555-4666-8777-888888888888");
     private static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-11-25T10:00:00-04:00");
 
     @Autowired
@@ -63,6 +64,12 @@ class ParticipantesWebTest {
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU134ExportarPadron padron;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExplicarMedida textos;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ResolverApelacion apelaciones;
 
     @Test
     @DisplayName("buscar: 200 con el directorio, sin contacto")
@@ -215,7 +222,7 @@ class ParticipantesWebTest {
         String cuerpo = "{\"resultado\":\"CONFIRMADA\",\"fundamento\":\""
                 + "La evidencia del sistema y el descargo se ponderaron y sostienen la medida propuesta.\","
                 + "\"evidenciaMfa\":\"evidencia-de-step-up-de-prueba\"}";
-        when(medidas.decidir(eq(EXPEDIENTE), anyString(), anyString(), anyString(), any()))
+        when(medidas.decidir(eq(EXPEDIENTE), anyString(), anyString(), any(), anyString(), any()))
                 .thenReturn(vista("DECIDIDA"))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(134, 8), "Quien propuso no decide."));
 
@@ -236,34 +243,12 @@ class ParticipantesWebTest {
                 .andExpect(jsonPath("$.codigo").value("AP-CU134-08"));
     }
 
-    @Test
-    @DisplayName("medida vigente: 200 con el booleano y sin la causal")
-    void medidaVigente() throws Exception {
-        when(consulta.medidaQueRetiene(eq(PARTICIPANTE), any())).thenReturn(Optional.of(EXPEDIENTE));
-
-        mvc.perform(get("/identidad/participantes/{id}/medida-vigente", PARTICIPANTE)
-                        .with(Sesiones.como("SERVICIO_ENTREGAS", "PARTICIPANTES_MEDIDA_VIGENTE_LEER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.retenerEntrega").value(true))
-                .andExpect(jsonPath("$.causal").doesNotExist());
-    }
-
-    @Test
-    @DisplayName("medida vigente: la credencial de entregas no abre la ficha ni el directorio (403)")
-    void credencialDeEntregasNoLeeFichas() throws Exception {
-        mvc.perform(post("/identidad/participantes/{id}/ficha", PARTICIPANTE)
-                        .with(Sesiones.como("SERVICIO_ENTREGAS", "PARTICIPANTES_MEDIDA_VIGENTE_LEER"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"justificacion\":\"Ticket SOP-0001 de prueba\"}"))
-                .andExpect(status().isForbidden());
-    }
-
     private static RegistroDeParticipante.Fila fila() {
         return new RegistroDeParticipante.Fila(
                 PARTICIPANTE, "AY-33333333", "Juana", "Perez", "ACTIVO", "BASICO", AHORA, false, false, false);
     }
 
-    private static CU134GestionarMedida.Vista vista(String estado) {
+    static CU134GestionarMedida.Vista vista(String estado) {
         var e = new RegistroDeMedida.Expediente(
                 EXPEDIENTE,
                 PARTICIPANTE,
@@ -290,6 +275,7 @@ class ParticipantesWebTest {
                 e,
                 List.of(new RegistroDeMedida.Hito(null, "CAUTELAR", null, AHORA)),
                 Optional.empty(),
-                "BLOQUEADO_SEGURIDAD");
+                "BLOQUEADO_SEGURIDAD",
+                List.of());
     }
 }

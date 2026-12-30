@@ -41,7 +41,10 @@
         "identidad": "SERVICIO_GARANTIA",
         "cabeceras": ["Authorization", "X-Request-Id"]
       },
-      "respuesta": { "estado": 404 }
+      "respuesta": {
+        "estado": 404,
+        "ejemplo": { "codigo": "AP-CU21-20", "mensaje": "Esa obligacion no existe." }
+      }
     },
     {
       "id": "otra-identidad",

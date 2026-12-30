@@ -139,6 +139,11 @@ ALTER TABLE tarifas.cotizacion_comision
   ADD CONSTRAINT fk_cotizacion_comision_tarifario_id
   FOREIGN KEY (tarifario_id) REFERENCES catalogo.tarifario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE tarifas.cotizacion_manual DROP CONSTRAINT IF EXISTS fk_cotizacion_manual_corrige_id;
+ALTER TABLE tarifas.cotizacion_manual
+  ADD CONSTRAINT fk_cotizacion_manual_corrige_id
+  FOREIGN KEY (corrige_id) REFERENCES tarifas.cotizacion_manual (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE tarifas.cuenta_por_cobrar_comision DROP CONSTRAINT IF EXISTS fk_cuenta_por_cobrar_comision_devengo_id;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision
   ADD CONSTRAINT fk_cuenta_por_cobrar_comision_devengo_id
@@ -289,6 +294,26 @@ ALTER TABLE tarifas.parametro_congelado_grupo
   ADD CONSTRAINT fk_parametro_congelado_grupo_version_parametro_id
   FOREIGN KEY (version_parametro_id) REFERENCES tarifas.version_parametro (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE tarifas.propuesta_tarifario DROP CONSTRAINT IF EXISTS fk_propuesta_tarifario_propuesta_por;
+ALTER TABLE tarifas.propuesta_tarifario
+  ADD CONSTRAINT fk_propuesta_tarifario_propuesta_por
+  FOREIGN KEY (propuesta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE tarifas.propuesta_tarifario DROP CONSTRAINT IF EXISTS fk_propuesta_tarifario_resuelta_por;
+ALTER TABLE tarifas.propuesta_tarifario
+  ADD CONSTRAINT fk_propuesta_tarifario_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE tarifas.propuesta_tarifario DROP CONSTRAINT IF EXISTS fk_propuesta_tarifario_tarifario_base_id;
+ALTER TABLE tarifas.propuesta_tarifario
+  ADD CONSTRAINT fk_propuesta_tarifario_tarifario_base_id
+  FOREIGN KEY (tarifario_base_id) REFERENCES catalogo.tarifario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE tarifas.propuesta_tarifario DROP CONSTRAINT IF EXISTS fk_propuesta_tarifario_tarifario_id;
+ALTER TABLE tarifas.propuesta_tarifario
+  ADD CONSTRAINT fk_propuesta_tarifario_tarifario_id
+  FOREIGN KEY (tarifario_id) REFERENCES catalogo.tarifario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE tarifas.regla_tarifa DROP CONSTRAINT IF EXISTS fk_regla_tarifa_concepto_tarifa_id;
 ALTER TABLE tarifas.regla_tarifa
   ADD CONSTRAINT fk_regla_tarifa_concepto_tarifa_id
@@ -323,6 +348,11 @@ ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS fk_tarifario_aprobado_p
 ALTER TABLE catalogo.tarifario
   ADD CONSTRAINT fk_tarifario_aprobado_por
   FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS fk_tarifario_puesto_vigente_por;
+ALTER TABLE catalogo.tarifario
+  ADD CONSTRAINT fk_tarifario_puesto_vigente_por
+  FOREIGN KEY (puesto_vigente_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS fk_tarifario_tarifario_anterior_id;
 ALTER TABLE catalogo.tarifario

@@ -571,7 +571,7 @@ def paso5_aportes(prep: dict) -> None:
     est_per = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per}'")
     # EJEC8 (B-15): grupos abre el periodo 1 al iniciar; el 2 (fecha futura) sigue PROGRAMADO y aportes se niega a generarlo.
     est_per2 = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{CTX['periodos'][1]}'")
-    inv_per2 = http("POST", f"/aportes/periodos/{CTX['periodos'][1]}/obligaciones", token=tok_adm, idem=True,
+    inv_per2 = http("POST", f"/aportes/periodos/{CTX['periodos'][1]}/obligaciones", token=tok_adm, idem=True, cuerpo={"motivo": "Recorrido de prueba"},
                     etiqueta="INVALIDO real: periodo 2 sigue PROGRAMADO hasta su fecha")
     ok_ap = est_per == "ABIERTO" and est_per2 == "PROGRAMADO" and inv_per2.estado == 422 and inv_per2.get("codigo") == "AP-CU21-04"
     B.veredicto("P5·apertura", "PASS" if ok_ap else "FAIL",
@@ -920,12 +920,12 @@ def reversa_del_aporte(prep: dict) -> None:
     gid = CTX["grupo"]
     tx = uno(f"SELECT a.origen_id FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'PAGO' AND a.grupo_id = '{gid}' ORDER BY a.numero LIMIT 1")
     marca = uno("SELECT coalesce(max(numero), 0) FROM nucleo_financiero.asiento_contable")
-    tok_r1, _ = ingresar(prep["ops"]["riesgos"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos"][1], etiqueta="sesion RESPONSABLE_RIESGOS 1")
-    tok_r2, _ = ingresar(prep["ops"]["riesgos2"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos2"][1], etiqueta="sesion RESPONSABLE_RIESGOS 2")
+    tok_r1, _ = ingresar(prep["ops"]["tesoreria"][0], prep["clave"], prep["huella"], prep["ops"]["tesoreria"][1], etiqueta="sesion TESORERIA (pide el reverso)")
+    tok_r2, _ = ingresar(prep["ops"]["riesgos2"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos2"][1], etiqueta="sesion RESPONSABLE_RIESGOS 2 (lo autoriza)")
     sol = http("POST", "/billetera/reversos", token=tok_r1, idem=True, cuerpo={"transaccionOriginalId": tx, "tipo": "ERROR_OPERATIVO",
                "motivo": "Prueba de reversa del recorrido de punta a punta (datos sinteticos)"}, etiqueta="solicitar reverso")
     sid = sol.get("solicitudId") or sol.get("id")
-    misma = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r1, etiqueta="INVALIDO autoriza la misma persona")
+    misma = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r1, etiqueta="INVALIDO autoriza quien lo pidio (su cargo no autoriza)")
     aut = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="autoriza OTRA persona")
     otra = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="LIMITE autorizar otra vez")
     txr = aut.get("transaccionReversoId")
@@ -948,7 +948,7 @@ def reversa_del_aporte(prep: dict) -> None:
     firma = (f"solicitar {sol.estado}; misma persona {misma.estado} {misma.get('codigo')}; otra persona {aut.estado}; otra vez {otra.estado} "
              f"{otra.get('codigo')}; reverso={estado_rev}; espejo en billetera={en_billetera}; contra-asientos en el mayor={len(nuevos)}; "
              f"espejo exacto={espejo}")
-    ok = sol.estado in (200, 201, 202) and misma.estado == 422 and aut.estado in (200, 201) and otra.estado == 422 and espejo and original == "1"
+    ok = sol.estado in (200, 201, 202) and misma.estado == 403 and aut.estado in (200, 201) and otra.estado == 422 and espejo and original == "1"
     B.veredicto("Reversa", "PASS" if ok else "FAIL",
                 f"{firma}; el asiento original sigue ({original})" + ("" if nuevos else
                 "; B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor"), firma)
@@ -1025,7 +1025,7 @@ def paso7_periodo2(prep: dict) -> None:
             f"aportes.obligaciones_generadas del periodo 2={generaciones}")
     duplicado_real_ok = republicado == "PUBLICADO" and dup_log and cuantas_dup == cuantas and generaciones == "1"
     tok_adm = CTX["tok_adm"]
-    inv3 = http("POST", f"/aportes/periodos/{per3}/obligaciones", token=tok_adm, idem=True, etiqueta="INVALIDO periodo 3 (PROGRAMADO)")
+    inv3 = http("POST", f"/aportes/periodos/{per3}/obligaciones", token=tok_adm, idem=True, cuerpo={"motivo": "Recorrido de prueba"}, etiqueta="INVALIDO periodo 3 (PROGRAMADO)")
     filas_obl = sql(f"""SELECT o.id, o.participante_id FROM aportes.obligacion_aporte o
                          WHERE o.periodo_id = '{per2}' AND o.tipo = 'APORTE_PERIODICO'""")
     obls = {f[1]: {"obligacionId": f[0]} for f in filas_obl}

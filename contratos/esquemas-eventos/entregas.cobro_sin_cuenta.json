@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.cobro_sin_cuenta",
+  "description": "Carga de aportaya.entregas.cobro_sin_cuenta. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/AvisarCobroSinCuenta.java",
+  "type": "object",
+  "properties": {
+    "causa": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "momento": {
+      "type": "string"
+    },
+    "periodoId": {
+      "type": "string"
+    },
+    "saleDesde": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "causa",
+    "grupoId",
+    "momento",
+    "periodoId",
+    "saleDesde",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

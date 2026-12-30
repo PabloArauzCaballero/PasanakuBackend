@@ -47,7 +47,8 @@ normas: [Gobernanza del grupo, ASFI Consumidor Financiero, control interno]
 4. Antes de activar se simula sobre los últimos períodos: cuántas veces habría
    disparado y sobre qué. Una regla que dispara todos los días sobre todos no
    automatiza, satura.
-5. Activada, queda con su `prioridad`: si dos reglas disparan sobre el mismo hecho,
+5. La enciende **otra persona** que quien la definió, y queda escrito quién y cuándo
+   (`R-ORG-09`). Activada, queda con su `prioridad`: si dos reglas disparan sobre el mismo hecho,
    corre la de mayor prioridad y la otra se registra como no aplicada, con motivo.
 6. Las reglas se versionan; desactivar escribe la fecha y **no borra la fila**. Hay
    que poder explicar por qué el sistema hizo algo en marzo.
@@ -62,6 +63,7 @@ normas: [Gobernanza del grupo, ASFI Consumidor Financiero, control interno]
 | 2a | Se pide automatizar una acción que exige confirmación | Se crea igual, pero con `requiere_confirmacion_humana = true` forzado; el sistema prepara la acción y **espera** |
 | 3a | La condición referencia un grupo ajeno | La política de fila devuelve conjunto vacío; la regla nunca dispara y se avisa al definirla |
 | 4a | La simulación muestra disparos excesivos | La activación se bloquea hasta recalibrar |
+| 4b | La enciende quien la definió | Se rechaza y la regla sigue apagada (`R-ORG-09`) |
 | 5a | Dos reglas de la misma prioridad sobre el mismo hecho | Rechazo al crear la segunda: el empate se resuelve al definir |
 | — | Una regla causa un perjuicio | Se desactiva, se registra [[evento_riesgo_operativo]] y se revisan todas las de la misma acción |
 | — | El organizador es suspendido | Sus reglas quedan inactivas mientras dure la suspensión; las de plataforma siguen |
@@ -112,6 +114,7 @@ export const ErroresCU95 = {
   PRIORIDAD_DUPLICADA:     'AP-CU95-04',
   SIMULACION_REQUERIDA:    'AP-CU95-05',
   ORGANIZADOR_SUSPENDIDO:  'AP-CU95-06',
+  MISMA_PERSONA:           'AP-CU95-07',
 } as const
 ```
 
@@ -123,6 +126,7 @@ export const ErroresCU95 = {
 | `PRIORIDAD_DUPLICADA` | Otra regla activa comparte prioridad y disparador |
 | `SIMULACION_REQUERIDA` | Se intenta activar sin simular, o la simulación supera el techo |
 | `ORGANIZADOR_SUSPENDIDO` | Está suspendido y no puede definir reglas nuevas |
+| `MISMA_PERSONA` | Quien definió la regla intenta encenderla, o no consta quién la definió (`R-ORG-09`) |
 
 ## Descomposición atómica
 
@@ -153,7 +157,7 @@ export const ErroresCU95 = {
 
 ## Restricciones aplicables
 
-`R-SEG-03` · `R-SEG-04` · `R-ORG-06` · `R-AUD-01` · `R-AUD-04`
+`R-SEG-03` · `R-SEG-04` · `R-ORG-06` · `R-ORG-09` · `R-AUD-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
@@ -178,6 +182,15 @@ Entonces se rechaza con AMBITO_AJENO
 Dadas dos reglas activas con la misma prioridad y disparador
 Cuando se intenta crear la segunda
 Entonces se rechaza con PRIORIDAD_DUPLICADA
+
+# Dos personas para encender una regla (R-ORG-09)
+Dada una regla definida por una persona
+Cuando esa misma persona la enciende
+Entonces AP-CU95-07 y la regla sigue apagada
+
+Dada una regla definida por una persona
+Cuando otra persona la enciende
+Entonces queda activa y escrito quién la definió y quién la encendió
 ```
 
 ## Ver también

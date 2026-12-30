@@ -16,6 +16,17 @@ public class CierreDeAportesRepositorio {
      */
     public static final String MARCA_PAGO_CERRADO = "aportes.aportes-cerrados.pago-devuelto";
 
+    /** Ademas de cerrado: su devolucion quedo pendiente (CU-245), no vuelve con el reparto. */
+    public static final String MARCA_PAGO_EN_RESTITUCION = "aportes.aportes-cerrados.pago-en-restitucion";
+
+    public static boolean estaEnRestitucion(DSLContext dsl, UUID pagoId) {
+        return dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM aportes.evento_consumido WHERE id_evento = ? AND consumidor = ?)",
+                        pagoId,
+                        MARCA_PAGO_EN_RESTITUCION)
+                .get(0, Boolean.class);
+    }
+
     public static boolean estaCerrado(DSLContext dsl, UUID pagoId) {
         return dsl.fetchOne(
                         "SELECT EXISTS (SELECT 1 FROM aportes.evento_consumido WHERE id_evento = ? AND consumidor = ?)",

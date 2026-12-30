@@ -23,8 +23,9 @@ void main() {
   ];
 
   Future<(LecturaDelPeriodo, List<Map<String, dynamic>>)> leer(
-    Map<String, Object> Function(Map<String, dynamic> q) responder,
-  ) async {
+    Map<String, Object> Function(Map<String, dynamic> q) responder, {
+    DateTime? hasta,
+  }) async {
     final pedidos = <Map<String, dynamic>>[];
     final dio = Dio()
       ..interceptors.add(
@@ -51,7 +52,7 @@ void main() {
     final clave = (
       cuentaId: 'c1',
       desde: DateTime(2026, 9, 1),
-      hasta: DateTime(2026, 9, 30),
+      hasta: hasta ?? DateTime(2026, 9, 30),
     );
     caja.listen(lecturaDelPeriodoProvider(clave), (_, _) {});
     while (caja.read(lecturaDelPeriodoProvider(clave)).isLoading) {
@@ -94,6 +95,17 @@ void main() {
     final (r, _) = await leer((q) => {'movimientos': recientes});
     expect(r.corta, isTrue);
   });
+
+  test(
+    'un servidor anterior y un período que llega hasta hoy: también se avisa',
+    () async {
+      final (r, _) = await leer(
+        (q) => {'movimientos': recientes},
+        hasta: DateTime(2026, 11, 30),
+      );
+      expect(r.corta, isTrue);
+    },
+  );
 
   test('un período con más de lo que se pide queda marcado', () async {
     final (r, pedidos) = await leer(

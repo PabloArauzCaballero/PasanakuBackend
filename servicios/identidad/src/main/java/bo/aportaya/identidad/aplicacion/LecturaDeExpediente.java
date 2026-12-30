@@ -1,12 +1,13 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
-import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.access.AccessDeniedException;
@@ -38,12 +39,13 @@ record LecturaDeExpediente(
         });
     }
 
-    /** Lo que ve la titular: ni notas de trabajo, ni quien propuso o decidio. */
+    /** Lo que ve la titular: lo escrito para ella y revisado; ni motivo, ni notas, ni linea de tiempo internas. */
     static CU134GestionarMedida.Vista paraLaTitular(CU134GestionarMedida.Vista v) {
         return new CU134GestionarMedida.Vista(
-                v.expediente().paraLaTitular(),
-                v.lineaDeTiempo().stream().map(RegistroDeMedida.Hito::sinMotivo).toList(),
+                v.expediente().paraLaTitular(v.textos()),
+                List.of(),
                 v.apelacion(),
-                v.estadoCuenta());
+                v.estadoCuenta(),
+                LoQueLeeLaPersona.visibles(v.textos()));
     }
 }

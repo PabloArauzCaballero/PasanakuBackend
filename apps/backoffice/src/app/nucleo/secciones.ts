@@ -36,6 +36,9 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'RECARGA_ACREDITAR',
     'CUSTODIA_CONCILIAR',
     'CIERRE_DIARIO_EJECUTAR',
+    'TESORERIA',
+    'TESORERIA_OPERAR',
+    'CONTABILIDAD',
   ],
   // CU-161 (ADR-075): los tickets de soporte. Un permiso propio: atenderlos no da reclamos ni billeteras, ni al revés.
   // CU-63: detener una votación también la abre Riesgos, que no atiende tickets. Cada pantalla vuelve a exigir el suyo.
@@ -53,10 +56,15 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     // CU-17 (pedido de L1): la bandeja de bloqueos por orden de autoridad la abren los mismos dos permisos que su listado.
     'BLOQUEO_AUTORIDAD_REGISTRAR',
     'BLOQUEO_AUTORIDAD_LEVANTAR',
+    // CU-07: atender los pedidos sobre datos personales.
+    'DERECHOS_DATOS_ATENDER',
     // CU-134: el directorio y la ficha del participante.
     'PARTICIPANTES_LEER',
     'CUMPLIMIENTO_REPORTAR',
     'OPERACIONES_RELEVANTES_VER',
+    // CU-06 y CU-143: el cribado contra listas.
+    'CRIBADO_VER',
+    'CRIBADO_RESOLVER',
     'OFICIAL_CUMPLIMIENTO',
     'RESPONSABLE_RIESGOS',
     'RESPONSABLE_SEGURIDAD',
@@ -90,7 +98,7 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
   // Tarifario, mensajería y reportes: `listarTarifarios` pide TARIFARIO_PUBLICAR o AUDITORIA_LEER (tarifas.yaml); los listados de
   // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y quien tiene AUDITORIA_LEER, que es lo que
   // el servidor pide para ver y correr reportes (2026-12-25: once roles podían y no llegaban); `TARIFARIO_ADMINISTRAR` abre la sección solo para CU-132.
-  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_ADMINISTRAR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
+  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
 }
 
 /**

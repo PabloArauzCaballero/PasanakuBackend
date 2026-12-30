@@ -24,10 +24,10 @@ import { DialogoReprocesar } from './dialogo-reprocesar'
       <ap-cabecera-de-pagina eyebrow="Sistemas" [titulo]="t.titulo" [descripcion]="t.proposito">
         <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="bandeja.isLoading()" (pulsado)="bandeja.reload()">Volver a consultar</ap-boton>
       </ap-cabecera-de-pagina>
-      @if (recortada(); as cuantos) { <ap-alerta tono="aviso" titulo="Puede haber más mensajes">Se leen solo los últimos {{ cuantos }} de cada partición de cada cola: hay anteriores que no se revisaron, y las cifras no los cuentan.</ap-alerta> }
+      @if (recortada(); as cuantos) { <ap-alerta tono="aviso" titulo="Puede haber más mensajes">No se revisó toda la cola: se miran los últimos {{ cuantos }} registros de cada partición, atendidos o no, y la consulta se corta a los 10 segundos. Las cifras cuentan solo lo revisado.</ap-alerta> }
       @if (aviso(); as texto) { <p class="nota" role="status">{{ texto }}</p> }
       <ap-cifras-de-sistemas etiqueta="Resumen de la bandeja" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por cola, motivo o evento." [exportables]="exportables" nombreDeRegistros="mensajes" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="bandeja.reload()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por cola, motivo o evento." [exportables]="exportables" nombreDeRegistros="mensajes" [textoVacio]="recortada() ? t.vacioRecortado : t.vacio" [explicacionVacio]="recortada() ? t.explicacionVacioRecortado : t.explicacionVacio" (reintentar)="bandeja.reload()">
         <ng-template #celda let-f let-c="columna">
           @switch (c.clave) {
             @case ('estacionado') { <ap-chip-estado [tono]="f.estacionado ? 'error' : 'aviso'">{{ f.estacionado ? 'Apartado' : 'Pendiente' }}</ap-chip-estado> }

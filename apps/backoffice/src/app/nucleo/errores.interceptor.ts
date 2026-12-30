@@ -14,8 +14,7 @@ export const erroresInterceptor: HttpInterceptorFn = (req, next) =>
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse)) return throwError(() => error)
       const traducir = (cuerpo: Cuerpo): ErrorTraducido => ({
-        ...(typeof cuerpo.detalle?.['razon'] === 'string' ? { razon: cuerpo.detalle['razon'] } : {}),
-        mensaje: mensajeDe(cuerpo.codigo, error.status),
+        mensaje: mensajeDe(cuerpo.codigo, error.status, cuerpo.detalle ?? undefined),
         codigo: cuerpo.codigo,
         ...(typeof cuerpo.detalle?.['razon'] === 'string' ? { razon: cuerpo.detalle['razon'] } : {}),
         ...(typeof cuerpo.detalle?.['posicion'] === 'number' ? { posicion: cuerpo.detalle['posicion'] } : {}),

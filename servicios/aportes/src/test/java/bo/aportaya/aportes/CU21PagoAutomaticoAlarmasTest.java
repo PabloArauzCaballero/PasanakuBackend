@@ -7,6 +7,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,8 +15,10 @@ import org.junit.jupiter.api.Test;
 /** ALR-61 y ALR-62 sobre la base real, con el rol que las consulta ({@code rol_alarmas}). */
 class CU21PagoAutomaticoAlarmasTest extends BaseDePagoAutomatico {
 
-    /** Lejos de cualquier otra prueba: las constancias no se borran. */
-    private final LocalDate dia = LocalDate.of(2040, 1, 1).plusDays(Math.floorMod(System.nanoTime() / 1000, 100_000L));
+    private static final AtomicInteger SERIE = new AtomicInteger();
+
+    /** Uno distinto y posterior para cada prueba: las constancias no se borran, y con un dia al azar dos podian coincidir. */
+    private final LocalDate dia = LocalDate.of(2040, 1, 1).plusDays(10L * SERIE.incrementAndGet());
 
     @AfterEach
     void borrarLosDebitos() {
@@ -107,7 +110,7 @@ class CU21PagoAutomaticoAlarmasTest extends BaseDePagoAutomatico {
     void seApaga() {
         UUID participante = encendidaDesde(dia.minusDays(1));
         corrida(dia, "00:30", false, 1, 0);
-        assertThat(alarma(dia, "02:00")).containsExactlyInAnyOrder("SIN_TERMINAR 1", "SIN_PEDIR 1");
+        assertThat(alarma(dia, "02:00")).as("dia %s", dia).containsExactlyInAnyOrder("SIN_TERMINAR 1", "SIN_PEDIR 1");
 
         dslFixtura.execute(
                 "UPDATE aportes.preferencia_pago_automatico SET activo = false WHERE participante_id = ?",

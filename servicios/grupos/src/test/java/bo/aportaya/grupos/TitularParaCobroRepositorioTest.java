@@ -102,7 +102,10 @@ class TitularParaCobroRepositorioTest extends BaseDeInicio {
         "SUSPENDIDO,true",
         "RETIRADO,false",
         "EXPULSADO,false",
-        "REEMPLAZADO,false"
+        "REEMPLAZADO,false",
+        "ACEPTADO_PENDIENTE_FIRMA,false",
+        "INVITADO,false",
+        "POSTULANTE,false"
     })
     void estadoDelParticipante(String estado, boolean hay) {
         UUID grupo = iniciado("Pasanaku sintetico participante");

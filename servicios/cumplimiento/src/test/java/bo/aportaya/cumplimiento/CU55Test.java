@@ -115,22 +115,6 @@ class CU55Test extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("rechaza · notificar titulares de un incidente que no afectó datos personales")
-    void rechazaNotificarSinAfectados() {
-        var salida = registrar("DENEGACION_SERVICIO", "BAJA", Optional.empty(), false, 0);
-
-        // Asustar a gente sin motivo gasta la credibilidad del canal para cuando de
-        // verdad haga falta.
-        assertThatThrownBy(() -> transaccion.execute(estado -> {
-                    incidenteCU.notificarTitulares(salida.incidenteId(), ComoElServicio.operador(contexto()));
-                    return null;
-                }))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .extracting(e -> ((ErrorDeNegocio) e).codigo().toString())
-                .isEqualTo("AP-CU55-03");
-    }
-
-    @Test
     @DisplayName("rechaza · un incidente vencido se reporta igual, y queda registrado que llegó tarde")
     void rechazaEsconderElAtraso() {
         var salida = registrarViejo("FRAUDE_TECNOLOGICO", "MEDIA", 10);

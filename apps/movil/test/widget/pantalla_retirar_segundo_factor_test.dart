@@ -29,6 +29,9 @@ void main() {
   late List<({String ruta, Map<String, dynamic> cuerpo, String? clave})>
   pedidos;
 
+  /// Todo lo que viajó, en orden.
+  late List<String> viajes;
+
   Future<void> montar(
     WidgetTester tester, {
     String? tipoDeFactor = 'TOTP',
@@ -43,6 +46,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     pedidos = [];
+    viajes = [];
     final (:dio, :adaptador) = dioSimulado();
     // La red se corta ANTES de que el doble responda: las primeras N veces que se pide esa ruta no llega nada. Va
     // primero en la cadena para que los interceptores reales de la app traduzcan el error como en producción.
@@ -71,6 +75,7 @@ void main() {
       0,
       InterceptorsWrapper(
         onRequest: (o, h) {
+          viajes.add('${o.method} ${o.path}');
           if (o.method == 'POST') {
             final d = o.data;
             pedidos.add((
@@ -398,6 +403,25 @@ void main() {
           pedidos.where((p) => p.ruta == '/billetera/retiros'),
           hasLength(1),
         );
+
+        // Vuelve a leer la lista: el otro retiro pudo salir desde otro teléfono.
+        final trasElRechazo = viajes.sublist(
+          viajes.lastIndexOf('POST /billetera/retiros') + 1,
+        );
+        expect(trasElRechazo, contains('GET /billetera/$_cuenta/retiros'));
+
+        // Otro intento con el MISMO importe: el aviso del anterior ya no corresponde.
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Ver cuánto recibís'),
+        );
+        await asentar(tester);
+        expect(find.text('No pedimos otro retiro'), findsNothing);
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+        );
+        await asentar(tester);
+        await escribirElCodigo(tester, '123456');
+        expect(find.text('No pedimos otro retiro'), findsOneWidget);
 
         await teclearMonto(tester, '1');
         await tester.pump();
