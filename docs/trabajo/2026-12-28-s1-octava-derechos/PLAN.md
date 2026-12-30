@@ -29,4 +29,4 @@
 | H1.S1.M12 | Quién descartó y quién cargó por otro | queda en la bitácora | `integrationTest` | HECHO |
 | H1.S1.M13 | Un borrado ya registrado no da 500 | responde `AP-CU07-09` | `integrationTest` | HECHO |
 | H1.S1.M14 | Reporte con salidas y pendientes del dueño | están | lectura | HECHO |
-| H1.S1.M15 | Revisión de los arreglos M9 a M13 | veredicto | mensaje | TODO |
+| H1.S1.M15 | Revisión de los arreglos M9 a M13 | veredicto | mensaje | HECHO (2026-12-30, plata-hecha): revisado por una sesión que no escribió los cambios: sirve para dev y test; una observación menor. `servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/AtenderDerechosDeDatos.java:37`. Veredicto: `evidencia/revision-m9-m13.md` |
