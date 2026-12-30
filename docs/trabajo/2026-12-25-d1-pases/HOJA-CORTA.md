@@ -40,11 +40,11 @@ Nada de esto corta, construye ni arranca servicios.
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
 ```bash
-I=abe480cc81cb31752c4e99ff64494777d3314f5c; cd /opt/aportaya
+I=a3cb2c488c96bf1c57a71aa38987109c3173b1ab; cd /opt/aportaya
 git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
-El paso 1 termina con: `codigo del pase: eec213297 · guia: b4d3e9d90e2b8111f99980f18f2cab4a4eec56f4` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
+El paso 1 termina con: `codigo del pase: eec213297 · guia: 66c545953cff094cfdf2db09dbf1d23f5b798f55` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
 ## MAÑANA · desde las 08:00
 
