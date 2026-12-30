@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { crearConsulta } from './consulta'
 import { crearEnvio } from './enviar'
 import { conDecimales } from './nueva-rendicion'
+import { ApiDeContratos } from '../dominio/api-de-contratos'
 
 /** Alta de un contrato. El proveedor se elige entre los ya dados de alta en Compras. */
 @Component({
@@ -47,6 +48,7 @@ import { conDecimales } from './nueva-rendicion'
 export class NuevoContrato {
   readonly contratos = input.required<{ contratoId: string; terceroId: string; numero: string; proveedor: string; situacion: string }[]>()
   readonly registrado = output<void>()
+  private readonly api = inject(ApiDeContratos)
   protected readonly proveedor = signal('')
   protected readonly numero = signal('')
   protected readonly objeto = signal('')
@@ -63,7 +65,7 @@ export class NuevoContrato {
   protected readonly anteriores = computed(() => this.contratos().filter((c) => c.terceroId === this.proveedor() && c.situacion !== 'REEMPLAZADO'))
 
   constructor() {
-    this.proveedores.pedir('/erp/proveedores', { limite: 100 })
+    this.proveedores.pedir(this.api.proveedores<{ items: { terceroId: string; razonSocial: string }[] }>())
   }
 
   protected enviar(): void {
@@ -85,7 +87,7 @@ export class NuevoContrato {
       ...(monto ? { monto: conDecimales(monto), moneda: 'BOB' } : {}),
       ...(this.reemplaza() ? { reemplazaA: this.reemplaza() } : {}),
     }
-    this.envio.enviar('/erp/contratos', cuerpo, () => {
+    this.envio.enviar(this.api.registrarContrato(cuerpo), () => {
       for (const campo of [this.numero, this.objeto, this.inicio, this.fin, this.monto, this.reemplaza]) campo.set('')
       this.registrado.emit()
     })

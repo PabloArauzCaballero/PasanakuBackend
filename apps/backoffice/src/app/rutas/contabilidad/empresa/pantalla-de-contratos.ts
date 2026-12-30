@@ -8,6 +8,7 @@ import { textoDeImporte, type Importe } from '../dominio/contrato-erp'
 import { crearConsulta } from './consulta'
 import { DibujarConsulta } from './dibujar-consulta'
 import { NuevoContrato } from './nuevo-contrato'
+import { ApiDeContratos } from '../dominio/api-de-contratos'
 
 export type Contrato = {
   contratoId: string
@@ -51,6 +52,7 @@ export function situacionDe(c: Contrato): string {
 export class PantallaDeContratos {
   protected readonly puedeRegistrar = inject(Sesion).puede('CONTABILIDAD_ERP_CONTRATOS')
   protected readonly proposito = PROPOSITO
+  private readonly api = inject(ApiDeContratos)
   protected readonly contratos = crearConsulta<{ diasDeAviso: number; items: Contrato[] }>()
   private readonly datos = computed(() => {
     const e = this.contratos.estado()
@@ -76,6 +78,6 @@ export class PantallaDeContratos {
   }
 
   protected pedir(): void {
-    this.contratos.pedir('/erp/contratos')
+    this.contratos.pedir(this.api.contratos<{ diasDeAviso: number; items: Contrato[] }>())
   }
 }

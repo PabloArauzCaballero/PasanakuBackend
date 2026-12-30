@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** R-CTB-62 · el extracto entra una vez y el cruce no escribe; sin el mayor no propone. */
-class CruceBancarioTest extends BaseDeErp {
+class CU106CruceBancarioTest extends BaseDeErp {
 
     private CruceConElBanco cruce() {
         // El doble del libro no sabe del banco: es el caso «no se pudo leer el mayor».
@@ -22,12 +22,12 @@ class CruceBancarioTest extends BaseDeErp {
     }
 
     private static String archivo() {
-        return ExtractoDeBanco.CABECERA + "\n2026-12-10;" + UUID.randomUUID().toString().substring(0, 8)
-                + ";Alquiler;;100.00";
+        return ExtractoDeBanco.CABECERA + "\n2026-12-10;"
+                + UUID.randomUUID().toString().substring(0, 8) + ";Alquiler;;100.00";
     }
 
     @Test
-    @DisplayName("el mismo archivo cargado dos veces no duplica líneas")
+    @DisplayName("rechaza el mismo archivo cargado dos veces")
     void unaSolaVez() {
         var quien = contextoDe(fixtura.usuario());
         var contenido = archivo();
@@ -44,11 +44,13 @@ class CruceBancarioTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("sin el mayor del banco no se propone nada")
+    @DisplayName("rechaza proponer un cruce sin el mayor del banco")
     void sinMayor() {
         var quien = contextoDe(fixtura.usuario());
         var cargado = transaccion.execute(t -> cruce().cargar("BOB", archivo(), quien));
 
+        var cargados = transaccion.execute(t -> cruce().cargados(quien));
+        assertThat(cargados).isNotEmpty();
         assertThatThrownBy(() -> transaccion.execute(t -> cruce().cruce(cargado.extractoId(), quien)))
                 .isInstanceOf(ServicioNoDisponible.class);
     }

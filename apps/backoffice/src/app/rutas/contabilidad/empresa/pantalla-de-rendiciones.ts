@@ -11,6 +11,7 @@ import { crearConsulta } from './consulta'
 import { DibujarConsulta } from './dibujar-consulta'
 import { crearEnvio } from './enviar'
 import { NuevaRendicion } from './nueva-rendicion'
+import { ApiDeRendiciones } from '../dominio/api-de-rendiciones'
 
 export type Rendicion = {
   rendicionId: string
@@ -69,6 +70,7 @@ const ESTADOS = { PENDIENTE: { tono: 'aviso', texto: 'Pendiente' }, APROBADA: { 
 })
 export class PantallaDeRendiciones {
   private readonly sesion = inject(Sesion)
+  private readonly api = inject(ApiDeRendiciones)
   protected readonly puedeRendir = this.sesion.puede('CONTABILIDAD_ERP_RENDIR_GASTOS')
   protected readonly puedeAprobar = this.sesion.puede('CONTABILIDAD_ERP_APROBAR_GASTOS')
   protected readonly proposito = PROPOSITO
@@ -88,7 +90,7 @@ export class PantallaDeRendiciones {
   }
 
   protected pedir(): void {
-    this.rendiciones.pedir('/erp/rendiciones')
+    this.rendiciones.pedir(this.api.rendiciones<{ items: Rendicion[] }>())
   }
 
   protected escribir(id: string, valor: string): void {
@@ -101,6 +103,6 @@ export class PantallaDeRendiciones {
       this.envio.rechazar('Para rechazar, escribí el motivo.')
       return
     }
-    this.envio.enviar(`/erp/rendiciones/${r.rendicionId}/resolucion`, { resultado, ...(motivo ? { motivo } : {}) }, () => this.pedir())
+    this.envio.enviar(this.api.resolver(r.rendicionId, { resultado, ...(motivo ? { motivo } : {}) }), () => this.pedir())
   }
 }

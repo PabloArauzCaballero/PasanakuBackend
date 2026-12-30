@@ -12,7 +12,7 @@ import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
 import bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.aplicacion.ContratosConProveedores;
-import bo.aportaya.erp.infraestructura.ContratosRepositorio.Alta;
+import bo.aportaya.erp.dominio.AltaDeContrato;
 import bo.aportaya.erp.web.generado.modelo.ContratoConProveedor;
 import bo.aportaya.erp.web.generado.modelo.ContratosConProveedor;
 import bo.aportaya.erp.web.generado.modelo.EntradaContrato;
@@ -76,7 +76,8 @@ abstract class ContratosController extends RendicionesController {
                                             c.situacion().name()))
                                     .diasParaVencer(c.diasParaVencer());
                             if (d.monto() != null) {
-                                salida.monto(Importes.dinero(d.monto(), d.moneda().strip()));
+                                salida.monto(
+                                        Importes.dinero(d.monto(), d.moneda().strip()));
                             }
                             return salida;
                         })
@@ -87,16 +88,19 @@ abstract class ContratosController extends RendicionesController {
     @Permiso("CONTABILIDAD_ERP_CONTRATOS")
     public ResponseEntity<SalidaContrato> registrarContratoConProveedor(UUID idempotencyKey, EntradaContrato cuerpo) {
         Traza.marcarCasoDeUso("CU-102", cuerpo.getTerceroId().toString());
-        var id = contratos.getObject()
+        var id = contratos
+                .getObject()
                 .registrar(
-                        new Alta(
+                        new AltaDeContrato(
                                 cuerpo.getTerceroId(),
                                 cuerpo.getNumero().strip(),
                                 cuerpo.getObjeto().strip(),
                                 cuerpo.getFechaInicio(),
                                 cuerpo.getFechaFin(),
                                 cuerpo.getMonto() == null ? null : new BigDecimal(cuerpo.getMonto()),
-                                cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue(),
+                                cuerpo.getMoneda() == null
+                                        ? null
+                                        : cuerpo.getMoneda().getValue(),
                                 cuerpo.getReemplazaA()),
                         sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(new SalidaContrato().contratoId(id));

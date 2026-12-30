@@ -1,7 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.RenglonDeLibro;
 import bo.aportaya.erp.infraestructura.LibrosRepositorio;
-import bo.aportaya.erp.infraestructura.LibrosRepositorio.Renglon;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.YearMonth;
@@ -36,5 +36,5 @@ public class ConsultarLibrosDeErp {
         return new Libro(filas.stream().limit(TOPE).toList(), filas.size() > TOPE);
     }
 
-    public record Libro(List<Renglon> renglones, boolean truncado) {}
+    public record Libro(List<RenglonDeLibro> renglones, boolean truncado) {}
 }

@@ -1,5 +1,6 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.RenglonDeLibro;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class LibrosRepositorio {
 
-    public List<Renglon> compras(DSLContext dsl, LocalDate desde, LocalDate hasta, int limite) {
+    public List<RenglonDeLibro> compras(DSLContext dsl, LocalDate desde, LocalDate hasta, int limite) {
         return dsl.fetch(
                         """
                 SELECT f.id, 'FACTURA_DE_PROVEEDOR' AS clase, f.fecha_emision AS fecha, f.numero_factura AS numero,
@@ -31,7 +32,7 @@ public class LibrosRepositorio {
     }
 
     /** Las ventas van por el dia en que se abrieron; las abiertas antes de guardarlo no tienen fecha y no se inventa. */
-    public List<Renglon> ventas(DSLContext dsl, LocalDate desde, LocalDate hasta, int limite) {
+    public List<RenglonDeLibro> ventas(DSLContext dsl, LocalDate desde, LocalDate hasta, int limite) {
         return dsl.fetch(
                         """
                 SELECT v.* FROM (
@@ -56,8 +57,8 @@ public class LibrosRepositorio {
                 .map(LibrosRepositorio::renglon);
     }
 
-    private static Renglon renglon(Record f) {
-        return new Renglon(
+    private static RenglonDeLibro renglon(Record f) {
+        return new RenglonDeLibro(
                 f.get("id", UUID.class),
                 f.get("clase", String.class),
                 f.get("fecha", LocalDate.class),
@@ -69,16 +70,4 @@ public class LibrosRepositorio {
                 f.get("moneda", String.class).strip(),
                 f.get("anulada", Boolean.class));
     }
-
-    public record Renglon(
-            UUID documentoId,
-            String clase,
-            LocalDate fecha,
-            String numero,
-            String contraparte,
-            String documentoDeLaContraparte,
-            BigDecimal monto,
-            BigDecimal iva,
-            String moneda,
-            boolean anulada) {}
 }

@@ -1,5 +1,7 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.GastoDeRendicion;
+import bo.aportaya.erp.dominio.RendicionPresentada;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -15,7 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class RendicionesRepositorio {
 
-    public UUID rendir(DSLContext dsl, String motivo, String moneda, List<Gasto> gastos, UUID quien) {
+    public UUID rendir(DSLContext dsl, String motivo, String moneda, List<GastoDeRendicion> gastos, UUID quien) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 "INSERT INTO erp.rendicion_de_gastos (id, rendida_por, motivo, moneda) VALUES (?::uuid, ?::uuid, ?, ?)",
@@ -53,8 +55,8 @@ public class RendicionesRepositorio {
     }
 
     /** Las ultimas cien, las que esperan respuesta primero. */
-    public List<Rendicion> ultimas(DSLContext dsl, UUID sesion) {
-        Map<UUID, Rendicion> porId = new LinkedHashMap<>();
+    public List<RendicionPresentada> ultimas(DSLContext dsl, UUID sesion) {
+        Map<UUID, RendicionPresentada> porId = new LinkedHashMap<>();
         dsl.fetch(
                         """
                 WITH r AS (
@@ -71,7 +73,7 @@ public class RendicionesRepositorio {
                         sesion)
                 .forEach(f -> porId.computeIfAbsent(
                                 f.get("id", UUID.class),
-                                id -> new Rendicion(
+                                id -> new RendicionPresentada(
                                         id,
                                         f.get("motivo", String.class),
                                         f.get("moneda", String.class).strip(),
@@ -81,28 +83,11 @@ public class RendicionesRepositorio {
                                         f.get("respuesta", String.class),
                                         new ArrayList<>()))
                         .gastos()
-                        .add(new Gasto(
+                        .add(new GastoDeRendicion(
                                 f.get("fecha", LocalDate.class),
                                 f.get("descripcion", String.class),
                                 f.get("numero_comprobante", String.class),
                                 f.get("monto", BigDecimal.class))));
         return List.copyOf(porId.values());
-    }
-
-    public record Gasto(LocalDate fecha, String descripcion, String numeroComprobante, BigDecimal monto) {}
-
-    public record Rendicion(
-            UUID id,
-            String motivo,
-            String moneda,
-            OffsetDateTime registradaEn,
-            boolean propia,
-            String estado,
-            String respuesta,
-            List<Gasto> gastos) {
-
-        public BigDecimal total() {
-            return gastos.stream().map(Gasto::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
     }
 }

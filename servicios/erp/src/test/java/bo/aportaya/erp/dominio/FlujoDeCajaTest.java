@@ -37,7 +37,8 @@ class FlujoDeCajaTest {
         assertThat(flujo.previsto())
                 .extracting(p -> p.saldoProyectado().toPlainString())
                 .containsExactly("800.00", "-100.00");
-        assertThat(flujo.realizado()).singleElement().satisfies(r -> assertThat(r.ingresos()).isEqualByComparingTo("500"));
+        assertThat(flujo.realizado()).singleElement().satisfies(r -> assertThat(r.ingresos())
+                .isEqualByComparingTo("500"));
     }
 
     @Test
@@ -46,8 +47,7 @@ class FlujoDeCajaTest {
         var flujo = FlujoDeCaja.armar(bs("10.00"), List.of(), List.of(), HOY, 3);
 
         assertThat(flujo.realizado()).isEmpty();
-        assertThat(flujo.previsto())
-                .hasSize(3)
-                .allSatisfy(p -> assertThat(p.saldoProyectado()).isEqualByComparingTo("10.00"));
+        assertThat(flujo.previsto()).hasSize(3).allSatisfy(p -> assertThat(p.saldoProyectado())
+                .isEqualByComparingTo("10.00"));
     }
 }

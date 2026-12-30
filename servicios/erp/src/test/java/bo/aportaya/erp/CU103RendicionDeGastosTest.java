@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.RendirGastos;
+import bo.aportaya.erp.dominio.GastoDeRendicion;
 import bo.aportaya.erp.infraestructura.RendicionesRepositorio;
-import bo.aportaya.erp.infraestructura.RendicionesRepositorio.Gasto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -19,15 +19,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** R-CTB-63 · quien rinde no aprueba, se resuelve una vez y resuelta no admite gastos. */
-class RendicionDeGastosTest extends BaseDeErp {
+class CU103RendicionDeGastosTest extends BaseDeErp {
 
     private RendirGastos rendiciones() {
         return new RendirGastos(
                 new Datos(dsl), new RendicionesRepositorio(), Reloj.fijo(Instant.parse("2026-12-20T12:00:00Z")));
     }
 
-    private static Gasto gasto(String monto) {
-        return new Gasto(LocalDate.of(2026, 12, 10), "Taxi", "C-1", new BigDecimal(monto));
+    private static GastoDeRendicion gasto(String monto) {
+        return new GastoDeRendicion(LocalDate.of(2026, 12, 10), "Taxi", "C-1", new BigDecimal(monto));
     }
 
     private UUID rendir(ContextoSesion quien) {
@@ -40,7 +40,7 @@ class RendicionDeGastosTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("la aprueba otra persona, una sola vez")
+    @DisplayName("rechaza que apruebe quien rindió y una segunda resolución")
     void dosPersonas() {
         var rinde = contextoDe(fixtura.usuario());
         var aprueba = contextoDe(fixtura.usuario());
@@ -64,32 +64,37 @@ class RendicionDeGastosTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("ni por SQL: la base frena al que rindió y los gastos agregados después")
+    @DisplayName("rechaza por SQL al que rindió y los gastos agregados después")
     void laBaseLoSostiene() {
         var rinde = contextoDe(fixtura.usuario());
         UUID id = rendir(rinde);
 
         assertThat(rechazaLaBase(
-                        "INSERT INTO erp.resolucion_de_rendicion (rendicion_de_gastos_id, resultado, resuelta_por, resuelta_en)"
-                                + " VALUES (?::uuid, 'APROBADA', ?::uuid, now())",
+                        """
+                        INSERT INTO erp.resolucion_de_rendicion
+                            (rendicion_de_gastos_id, resultado, resuelta_por, resuelta_en)
+                        VALUES (?::uuid, 'APROBADA', ?::uuid, now())
+                        """,
                         id,
                         rinde.usuarioId()))
                 .contains("R-CTB-63");
         resolver(id, false, contextoDe(fixtura.usuario()));
         assertThat(rechazaLaBase(
-                        "INSERT INTO erp.gasto_de_rendicion"
-                                + " (rendicion_de_gastos_id, fecha, descripcion, numero_comprobante, monto, moneda)"
-                                + " VALUES (?::uuid, '2026-12-10', 'x', 'y', 1, 'BOB')",
+                        """
+                        INSERT INTO erp.gasto_de_rendicion
+                            (rendicion_de_gastos_id, fecha, descripcion, numero_comprobante, monto, moneda)
+                        VALUES (?::uuid, '2026-12-10', 'x', 'y', 1, 'BOB')
+                        """,
                         id))
                 .contains("R-CTB-63");
     }
 
     @Test
-    @DisplayName("sin gastos, con importe cero o con fecha futura no se registra")
+    @DisplayName("rechaza la rendición sin gastos, con importe cero o fecha futura")
     void datosNoValidos() {
         var quien = contextoDe(fixtura.usuario());
-        var futuro = new Gasto(LocalDate.of(2026, 12, 21), "Taxi", "C-2", BigDecimal.ONE);
-        for (var malos : List.of(List.<Gasto>of(), List.of(gasto("0.00")), List.of(futuro))) {
+        var futuro = new GastoDeRendicion(LocalDate.of(2026, 12, 21), "Taxi", "C-2", BigDecimal.ONE);
+        for (var malos : List.of(List.<GastoDeRendicion>of(), List.of(gasto("0.00")), List.of(futuro))) {
             assertThatThrownBy(() -> transaccion.execute(t -> rendiciones().rendir("Visita", "BOB", malos, quien)))
                     .isInstanceOf(ErrorDeNegocio.class);
         }

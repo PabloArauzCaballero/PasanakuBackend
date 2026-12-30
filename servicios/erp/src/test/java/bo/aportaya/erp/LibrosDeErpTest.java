@@ -2,9 +2,10 @@ package bo.aportaya.erp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCuenta;
 import bo.aportaya.erp.aplicacion.ConsultarLibrosDeErp;
+import bo.aportaya.erp.dominio.RenglonDeLibro;
 import bo.aportaya.erp.infraestructura.LibrosRepositorio;
-import bo.aportaya.erp.infraestructura.LibrosRepositorio.Renglon;
 import bo.aportaya.plataforma.datos.Datos;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,8 +24,7 @@ class LibrosDeErpTest extends EscenarioDeAnulacion {
     private UUID cuentaPorCobrar(String monto) {
         var abre = contextoDe(fixtura.usuario());
         return transaccion.execute(t -> cobroCU.abrir(
-                new EntradaCuenta("OTRO", UUID.randomUUID(), null, new BigDecimal(monto), "BOB", enPeriodo(2)),
-                abre));
+                new EntradaCuenta("OTRO", UUID.randomUUID(), null, new BigDecimal(monto), "BOB", enPeriodo(2)), abre));
     }
 
     @Test
@@ -61,6 +61,6 @@ class LibrosDeErpTest extends EscenarioDeAnulacion {
 
         var libro = transaccion.execute(t -> libros().del(false, 2000, 1, pide));
 
-        assertThat(libro.renglones()).extracting(Renglon::documentoId).doesNotContain(cuenta);
+        assertThat(libro.renglones()).extracting(RenglonDeLibro::documentoId).doesNotContain(cuenta);
     }
 }

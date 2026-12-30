@@ -15,7 +15,8 @@ import java.util.UUID;
  */
 public final class CruceDeBanco {
 
-    public record Candidato(String origen, UUID id, LocalDate fecha, String sentido, BigDecimal monto, String referencia) {}
+    public record Candidato(
+            String origen, UUID id, LocalDate fecha, String sentido, BigDecimal monto, String referencia) {}
 
     public record Propuesta(Candidato candidato, boolean coincideReferencia) {}
 
@@ -25,7 +26,10 @@ public final class CruceDeBanco {
     public record Resultado(List<Cruzada> lineas, List<Candidato> delMayorSinLinea) {}
 
     public static Resultado cruzar(
-            List<ExtractoDeBanco.Linea> lineas, List<Candidato> mayor, List<Candidato> documentos, int diasDeTolerancia) {
+            List<ExtractoDeBanco.Linea> lineas,
+            List<Candidato> mayor,
+            List<Candidato> documentos,
+            int diasDeTolerancia) {
         List<List<Candidato>> por = new ArrayList<>();
         Map<UUID, Integer> reclamos = new HashMap<>();
         for (var linea : lineas) {
@@ -48,12 +52,15 @@ public final class CruceDeBanco {
                     situacion,
                     hallados.stream()
                             .map(c -> new Propuesta(
-                                    c, linea.referencia() != null && linea.referencia().equalsIgnoreCase(c.referencia())))
+                                    c,
+                                    linea.referencia() != null
+                                            && linea.referencia().equalsIgnoreCase(c.referencia())))
                             .limit(10)
                             .toList()));
         }
         return new Resultado(
-                cruzadas, mayor.stream().filter(c -> !reclamos.containsKey(c.id())).toList());
+                cruzadas,
+                mayor.stream().filter(c -> !reclamos.containsKey(c.id())).toList());
     }
 
     private static List<Candidato> parecidos(ExtractoDeBanco.Linea linea, List<Candidato> candidatos, int dias) {

@@ -1,27 +1,23 @@
-import { HttpClient } from '@angular/common/http'
-import { inject, signal } from '@angular/core'
+import { signal } from '@angular/core'
+import type { Observable } from 'rxjs'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { GATEWAY } from '../../../nucleo/gateway'
-import { contextoConClave } from '../dominio/contrato-erp'
 
-/** Un envío con efecto: con su clave de idempotencia, uno a la vez y con el rechazo del servidor a la vista. */
+/** Un envío con efecto: uno a la vez y con el rechazo del servidor a la vista. */
 export function crearEnvio() {
-  const http = inject(HttpClient)
-  const gateway = inject(GATEWAY)
   const enviando = signal(false)
   const fallo = signal<string | null>(null)
   return {
     enviando: enviando.asReadonly(),
     fallo: fallo.asReadonly(),
     rechazar: (mensaje: string): void => fallo.set(mensaje),
-    enviar(ruta: string, cuerpo: object, listo: () => void): void {
+    enviar<T>(envio: Observable<T>, listo: (salida: T) => void): void {
       if (enviando()) return
       enviando.set(true)
       fallo.set(null)
-      http.post(`${gateway}${ruta}`, cuerpo, { context: contextoConClave() }).subscribe({
-        next: () => {
+      envio.subscribe({
+        next: (salida) => {
           enviando.set(false)
-          listo()
+          listo(salida)
         },
         error: (e: ErrorTraducido) => {
           enviando.set(false)

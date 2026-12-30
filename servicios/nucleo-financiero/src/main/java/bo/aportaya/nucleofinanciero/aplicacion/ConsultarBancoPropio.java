@@ -1,7 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.MovimientoDeBancoPropio;
 import bo.aportaya.nucleofinanciero.infraestructura.BancoPropioRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.BancoPropioRepositorio.Movimiento;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -39,5 +39,8 @@ public class ConsultarBancoPropio {
     }
 
     public record Banco(
-            BigDecimal saldoInicial, BigDecimal saldoFinal, List<Movimiento> movimientos, boolean truncado) {}
+            BigDecimal saldoInicial,
+            BigDecimal saldoFinal,
+            List<MovimientoDeBancoPropio> movimientos,
+            boolean truncado) {}
 }

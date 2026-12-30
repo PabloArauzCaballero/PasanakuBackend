@@ -30,7 +30,8 @@ class CruceDeBancoTest {
         var mayor = asiento("100.00", "EGRESO", DIA.plusDays(3));
         var salida = CruceDeBanco.cruzar(extracto("2026-12-10;A1;Alquiler;;100"), List.of(mayor), List.of(), 3);
 
-        assertThat(salida.lineas()).singleElement().satisfies(l -> assertThat(l.situacion()).isEqualTo("UNA"));
+        assertThat(salida.lineas()).singleElement().satisfies(l -> assertThat(l.situacion())
+                .isEqualTo("UNA"));
         assertThat(salida.delMayorSinLinea()).isEmpty();
     }
 

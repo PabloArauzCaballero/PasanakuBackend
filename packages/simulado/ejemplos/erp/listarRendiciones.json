@@ -1,0 +1,77 @@
+{
+  "servicio": "erp",
+  "operacion": "listarRendiciones",
+  "metodo": "get",
+  "ruta": "/erp/rendiciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "rendicionId": "e19e02c7-ac8e-466b-8d10-04ac8e2c0932",
+            "motivo": "motivo",
+            "total": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "registradaEn": "2026-01-15T10:30:00Z",
+            "rendidaPorLaSesion": true,
+            "estado": "PENDIENTE",
+            "respuesta": "respuesta",
+            "gastos": [
+              {
+                "fecha": "2026-01-15",
+                "descripcion": "descripcion",
+                "numeroComprobante": "numeroComprobante",
+                "monto": "4.44"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "rendicionId": "e19e02c7-ac8e-466b-8d10-04ac8e2c0932",
+            "motivo": "motivo",
+            "total": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "registradaEn": "2026-01-15T10:30:00Z",
+            "rendidaPorLaSesion": true,
+            "estado": "PENDIENTE",
+            "respuesta": "respuesta",
+            "gastos": [
+              {
+                "fecha": "2026-01-15",
+                "descripcion": "descripcion",
+                "numeroComprobante": "numeroComprobante",
+                "monto": "4.44"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU100-01",
+        "mensaje": "Periodo ya cerrado",
+        "detalle": {},
+        "trazaId": "traza-listarRendiciones-rechazo"
+      }
+    }
+  }
+}

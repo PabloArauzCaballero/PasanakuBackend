@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { crearEnvio } from './enviar'
+import { ApiDeRendiciones } from '../dominio/api-de-rendiciones'
 
 type Gasto = { fecha: string; descripcion: string; numeroComprobante: string; monto: string }
 const vacio = (): Gasto => ({ fecha: '', descripcion: '', numeroComprobante: '', monto: '' })
@@ -41,6 +42,7 @@ const IMPORTE = /^\d{1,11}(\.\d{1,2})?$/
 })
 export class NuevaRendicion {
   readonly registrada = output<void>()
+  private readonly api = inject(ApiDeRendiciones)
   protected readonly motivo = signal('')
   protected readonly gastos = signal<Gasto[]>([vacio()])
   protected readonly envio = crearEnvio()
@@ -61,7 +63,7 @@ export class NuevaRendicion {
       return
     }
     const cuerpo = { motivo: this.motivo().trim(), moneda: 'BOB', gastos: gastos.map((g) => ({ ...g, monto: conDecimales(g.monto) })) }
-    this.envio.enviar('/erp/rendiciones', cuerpo, () => {
+    this.envio.enviar(this.api.rendir(cuerpo), () => {
       this.motivo.set('')
       this.gastos.set([vacio()])
       this.registrada.emit()

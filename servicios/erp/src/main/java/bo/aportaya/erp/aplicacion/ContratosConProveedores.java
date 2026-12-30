@@ -1,9 +1,9 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.AltaDeContrato;
+import bo.aportaya.erp.dominio.ContratoRegistrado;
 import bo.aportaya.erp.dominio.VigenciaDeContrato;
 import bo.aportaya.erp.infraestructura.ContratosRepositorio;
-import bo.aportaya.erp.infraestructura.ContratosRepositorio.Alta;
-import bo.aportaya.erp.infraestructura.ContratosRepositorio.Contrato;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -44,20 +44,20 @@ public class ContratosConProveedores {
         var items = datos.conContexto(ctx, contratos::todos).stream()
                 .map(c -> new ConVigencia(
                         c,
-                        VigenciaDeContrato.de(
-                                c.datos().inicio(), c.datos().fin(), c.reemplazado(), hoy, diasDeAviso),
+                        VigenciaDeContrato.de(c.datos().inicio(), c.datos().fin(), c.reemplazado(), hoy, diasDeAviso),
                         (int) ChronoUnit.DAYS.between(hoy, c.datos().fin())))
                 .toList();
         return new Lista(diasDeAviso, items);
     }
 
     @Transactional
-    public UUID registrar(Alta alta, ContextoSesion ctx) {
+    public UUID registrar(AltaDeContrato alta, ContextoSesion ctx) {
         if (alta.numero().isBlank() || alta.objeto().isBlank() || alta.fin().isBefore(alta.inicio())) {
             throw noAdmitido("Lleva numero, objeto y una fecha de fin igual o posterior a la de inicio.");
         }
         if ((alta.monto() == null) != (alta.moneda() == null)
-                || (alta.monto() != null && (alta.monto().signum() <= 0 || alta.monto().scale() > 2))) {
+                || (alta.monto() != null
+                        && (alta.monto().signum() <= 0 || alta.monto().scale() > 2))) {
             throw noAdmitido("El monto es opcional; si va, es mayor que cero y con su moneda.");
         }
         try {
@@ -85,7 +85,7 @@ public class ContratosConProveedores {
         return new ErrorDeNegocio(CodigoError.de(102, 17), motivo);
     }
 
-    public record ConVigencia(Contrato contrato, VigenciaDeContrato situacion, int diasParaVencer) {}
+    public record ConVigencia(ContratoRegistrado contrato, VigenciaDeContrato situacion, int diasParaVencer) {}
 
     public record Lista(int diasDeAviso, List<ConVigencia> items) {}
 }

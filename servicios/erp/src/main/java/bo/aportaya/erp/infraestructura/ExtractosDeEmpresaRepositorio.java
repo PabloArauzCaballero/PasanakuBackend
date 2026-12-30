@@ -1,6 +1,7 @@
 package bo.aportaya.erp.infraestructura;
 
 import bo.aportaya.erp.dominio.CruceDeBanco.Candidato;
+import bo.aportaya.erp.dominio.ExtractoCargado;
 import bo.aportaya.erp.dominio.ExtractoDeBanco.Linea;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -51,14 +52,16 @@ public class ExtractosDeEmpresaRepositorio {
         return id;
     }
 
-    public List<Extracto> ultimos(DSLContext dsl) {
+    public List<ExtractoCargado> ultimos(DSLContext dsl) {
         return dsl.fetch(
-                        "SELECT id, moneda, desde, hasta, lineas, registrado_en FROM erp.extracto_de_empresa"
-                                + " ORDER BY registrado_en DESC, id DESC LIMIT 50")
+                        """
+                        SELECT id, moneda, desde, hasta, lineas, registrado_en FROM erp.extracto_de_empresa
+                         ORDER BY registrado_en DESC, id DESC LIMIT 50
+                        """)
                 .map(ExtractosDeEmpresaRepositorio::extracto);
     }
 
-    public Optional<Extracto> uno(DSLContext dsl, UUID id) {
+    public Optional<ExtractoCargado> uno(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(
                         "SELECT id, moneda, desde, hasta, lineas, registrado_en FROM erp.extracto_de_empresa WHERE id = ?::uuid",
                         id)
@@ -67,8 +70,11 @@ public class ExtractosDeEmpresaRepositorio {
 
     public List<Linea> lineas(DSLContext dsl, UUID extractoId) {
         return dsl.fetch(
-                        "SELECT orden, fecha, referencia, descripcion, sentido, monto FROM erp.linea_de_extracto_de_empresa"
-                                + " WHERE extracto_de_empresa_id = ?::uuid ORDER BY orden",
+                        """
+                        SELECT orden, fecha, referencia, descripcion, sentido, monto
+                          FROM erp.linea_de_extracto_de_empresa
+                         WHERE extracto_de_empresa_id = ?::uuid ORDER BY orden
+                        """,
                         extractoId)
                 .map(f -> new Linea(
                         f.get("orden", Integer.class),
@@ -108,8 +114,8 @@ public class ExtractosDeEmpresaRepositorio {
                         f.get("referencia", String.class)));
     }
 
-    private static Extracto extracto(Record f) {
-        return new Extracto(
+    private static ExtractoCargado extracto(Record f) {
+        return new ExtractoCargado(
                 f.get("id", UUID.class),
                 f.get("moneda", String.class).strip(),
                 f.get("desde", LocalDate.class),
@@ -117,7 +123,4 @@ public class ExtractosDeEmpresaRepositorio {
                 f.get("lineas", Integer.class),
                 f.get("registrado_en", OffsetDateTime.class));
     }
-
-    public record Extracto(
-            UUID id, String moneda, LocalDate desde, LocalDate hasta, int lineas, OffsetDateTime cargadoEn) {}
 }

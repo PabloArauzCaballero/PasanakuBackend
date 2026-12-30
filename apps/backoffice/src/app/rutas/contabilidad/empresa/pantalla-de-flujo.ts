@@ -7,6 +7,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { textoDeImporte, type Importe } from '../dominio/contrato-erp'
 import { crearConsulta } from './consulta'
 import { DibujarConsulta } from './dibujar-consulta'
+import { ApiDeFlujo } from '../dominio/api-de-flujo'
 
 type Flujo = {
   fecha: string
@@ -52,6 +53,7 @@ export class PantallaDeFlujo {
   protected readonly proposito = PROPOSITO
   protected readonly importe = textoDeImporte
   protected readonly moneda = signal('BOB')
+  private readonly api = inject(ApiDeFlujo)
   protected readonly flujo = crearConsulta<Flujo>()
   protected readonly datos = computed(() => {
     const e = this.flujo.estado()
@@ -78,7 +80,7 @@ export class PantallaDeFlujo {
   }
 
   protected pedir(): void {
-    this.flujo.pedir('/erp/flujo-de-caja', { moneda: this.moneda() })
+    this.flujo.pedir(this.api.flujo<Flujo>(this.moneda()))
   }
 
   protected elegir(moneda: string): void {

@@ -2,10 +2,10 @@ package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CruceDeBanco;
 import bo.aportaya.erp.dominio.CruceDeBanco.Candidato;
+import bo.aportaya.erp.dominio.ExtractoCargado;
 import bo.aportaya.erp.dominio.ExtractoDeBanco;
 import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.infraestructura.ExtractosDeEmpresaRepositorio;
-import bo.aportaya.erp.infraestructura.ExtractosDeEmpresaRepositorio.Extracto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -46,14 +46,15 @@ public class CruceConElBanco {
     @Transactional
     public Cargado cargar(String moneda, String contenido, ContextoSesion ctx) {
         var lineas = ExtractoDeBanco.leer(contenido);
-        var huella = huella(moneda + "\n" + String.join("\n", contenido.replace("\uFEFF", "").strip().split("\\R")));
+        var huella = huella(moneda + "\n"
+                + String.join("\n", contenido.replace("\uFEFF", "").strip().split("\\R")));
         var id = datos.conContexto(ctx, dsl -> extractos.cargar(dsl, moneda, huella, lineas, ctx.usuarioId()))
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(106, 9), "Ese archivo ya se habia cargado."));
         return new Cargado(id, lineas.size());
     }
 
     @Transactional(readOnly = true)
-    public List<Extracto> cargados(ContextoSesion ctx) {
+    public List<ExtractoCargado> cargados(ContextoSesion ctx) {
         return datos.conContexto(ctx, extractos::ultimos);
     }
 
@@ -104,7 +105,7 @@ public class CruceConElBanco {
     public record Cargado(UUID extractoId, int lineas) {}
 
     public record Cruce(
-            Extracto extracto,
+            ExtractoCargado extracto,
             java.math.BigDecimal saldoInicial,
             java.math.BigDecimal saldoFinal,
             CruceDeBanco.Resultado resultado) {}

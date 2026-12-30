@@ -1414,7 +1414,7 @@ paths:
         (seis meses) son los saldos por cobrar y por pagar segun su vencimiento. Lo vencido se proyecta en el mes en curso y
         se informa aparte. Sin el mayor responde 503.
       parameters:
-        - { name: moneda, in: query, required: true, schema: { type: string, enum: [BOB, USD] } }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
       responses:
         '200':
           description: El flujo

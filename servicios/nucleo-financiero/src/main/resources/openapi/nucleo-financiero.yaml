@@ -3774,7 +3774,7 @@ paths:
         Lectura de SOLO servicio para `erp` (cruce con el extracto y flujo de caja). Solo las cuentas 1.1.04 (banco propio,
         R-CTB-24); no incluye asientos en borrador. Hasta 2000 movimientos; si hay mas, `truncado` es true. Exige SERVICIO_ERP.
       parameters:
-        - { name: moneda, in: query, required: true, schema: { type: string, enum: [BOB, USD] } }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
         - { name: desde, in: query, required: true, schema: { type: string, format: date } }
         - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
       responses:

@@ -59,8 +59,7 @@ abstract class CruceBancarioController extends LibrosController {
     public ResponseEntity<SalidaExtractoDeEmpresa> cargarExtractoDeEmpresa(
             UUID idempotencyKey, EntradaExtractoDeEmpresa cuerpo) {
         Traza.marcarCasoDeUso("CU-106", "extracto-de-empresa");
-        var cargado = cruce.getObject()
-                .cargar(cuerpo.getMoneda().getValue(), cuerpo.getContenido(), sesion.actual());
+        var cargado = cruce.getObject().cargar(cuerpo.getMoneda().getValue(), cuerpo.getContenido(), sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new SalidaExtractoDeEmpresa()
                         .extractoId(cargado.extractoId())
@@ -100,7 +99,8 @@ abstract class CruceBancarioController extends LibrosController {
                                 .fecha(c.linea().fecha())
                                 .referencia(c.linea().referencia())
                                 .descripcion(c.linea().descripcion())
-                                .sentido(LineaCruzada.SentidoEnum.fromValue(c.linea().sentido()))
+                                .sentido(LineaCruzada.SentidoEnum.fromValue(
+                                        c.linea().sentido()))
                                 .importe(Importes.dinero(c.linea().monto(), moneda))
                                 .situacion(LineaCruzada.SituacionEnum.fromValue(c.situacion()))
                                 .propuestas(c.propuestas().stream()

@@ -1,5 +1,7 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.AltaDeContrato;
+import bo.aportaya.erp.dominio.ContratoRegistrado;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -11,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ContratosRepositorio {
 
-    public UUID registrar(DSLContext dsl, Alta alta, UUID quien) {
+    public UUID registrar(DSLContext dsl, AltaDeContrato alta, UUID quien) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
@@ -41,7 +43,7 @@ public class ContratosRepositorio {
     }
 
     /** Hasta 500, los que terminan antes primero y los reemplazados al final. */
-    public List<Contrato> todos(DSLContext dsl) {
+    public List<ContratoRegistrado> todos(DSLContext dsl) {
         return dsl.fetch(
                         """
                 SELECT c.id, c.tercero_comercial_id, t.razon_social, c.numero, c.objeto, c.fecha_inicio, c.fecha_fin,
@@ -52,9 +54,9 @@ public class ContratosRepositorio {
                  ORDER BY reemplazado, c.fecha_fin, c.id
                  LIMIT 500
                 """)
-                .map(f -> new Contrato(
+                .map(f -> new ContratoRegistrado(
                         f.get("id", UUID.class),
-                        new Alta(
+                        new AltaDeContrato(
                                 f.get("tercero_comercial_id", UUID.class),
                                 f.get("numero", String.class),
                                 f.get("objeto", String.class),
@@ -66,16 +68,4 @@ public class ContratosRepositorio {
                         f.get("razon_social", String.class),
                         f.get("reemplazado", Boolean.class)));
     }
-
-    public record Alta(
-            UUID terceroId,
-            String numero,
-            String objeto,
-            LocalDate inicio,
-            LocalDate fin,
-            BigDecimal monto,
-            String moneda,
-            UUID reemplazaA) {}
-
-    public record Contrato(UUID id, Alta datos, String proveedor, boolean reemplazado) {}
 }

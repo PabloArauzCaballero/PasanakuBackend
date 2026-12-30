@@ -9,6 +9,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { textoDeImporte, type Importe } from '../dominio/contrato-erp'
 import { crearConsulta, hoyEnBolivia } from './consulta'
 import { DibujarConsulta } from './dibujar-consulta'
+import { ApiDeLibros } from '../dominio/api-de-libros'
 
 export type Renglon = {
   documentoId: string
@@ -83,6 +84,7 @@ export class PantallaDeLibros {
   protected readonly identidad = (f: Fila) => f.id
   protected readonly tipo = signal<'COMPRAS' | 'VENTAS'>('COMPRAS')
   protected readonly mes = signal(hoyEnBolivia().slice(0, 7))
+  private readonly api = inject(ApiDeLibros)
   protected readonly libro = crearConsulta<Libro>()
   private readonly datos = computed(() => {
     const e = this.libro.estado()
@@ -97,8 +99,8 @@ export class PantallaDeLibros {
   }
 
   protected pedir(): void {
-    const [anio, mes] = this.mes().split('-').map(Number)
-    this.libro.pedir(`/erp/libros/${this.tipo()}`, { anio, mes })
+    const [anio = 0, mes = 0] = this.mes().split('-').map(Number)
+    this.libro.pedir(this.api.libro<Libro>(this.tipo(), anio, mes))
   }
 
   protected elegirTipo(tipo: 'COMPRAS' | 'VENTAS'): void {

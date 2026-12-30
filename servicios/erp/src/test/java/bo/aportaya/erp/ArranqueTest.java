@@ -62,6 +62,7 @@ class ArranqueTest {
         // periodos de un ejercicio y documento sellado del estado financiero; + 5 listados (carril A · A6):
         // partidas, ordenes de compra, facturas de proveedor, cuentas por cobrar y activos fijos.
         // Las 3 ultimas son de la cuenta bancaria del proveedor (CU-102).
-        assertThat(delContrato).isEqualTo(51);
+        // + 10 de la empresa: libros, extractos y cruce, flujo de caja, rendiciones y contratos.
+        assertThat(delContrato).isEqualTo(61);
     }
 }

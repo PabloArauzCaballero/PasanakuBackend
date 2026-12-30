@@ -244,9 +244,8 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio> consultarBancoPropio(
             String moneda, java.time.LocalDate desde, java.time.LocalDate hasta) {
         Traza.marcarCasoDeUso("CU-106", "banco-propio");
-        var banco = bancoPropio
-                .getObject()
-                .de(moneda, desde, hasta, IdentidadDeServicio.como(sesionDelLibro, SERVICIO));
+        var banco =
+                bancoPropio.getObject().de(moneda, desde, hasta, IdentidadDeServicio.como(sesionDelLibro, SERVICIO));
         var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio();
         respuesta.setSaldoInicial(dinero(banco.saldoInicial(), moneda));
         respuesta.setSaldoFinal(dinero(banco.saldoFinal(), moneda));

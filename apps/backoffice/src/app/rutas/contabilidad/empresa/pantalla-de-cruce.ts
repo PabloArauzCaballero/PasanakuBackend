@@ -1,17 +1,16 @@
-import { HttpClient } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
-import type { ErrorTraducido } from '../../../nucleo/errores'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import { GATEWAY } from '../../../nucleo/gateway'
 import { Sesion } from '../../../nucleo/sesion'
-import { contextoConClave, textoDeImporte } from '../dominio/contrato-erp'
+import { textoDeImporte } from '../dominio/contrato-erp'
 import { crearConsulta } from './consulta'
 import { aFilaDeCruce, aFilaSinLinea, type Cruce, type Extracto, type FilaDeCruce, type FilaSinLinea } from './cruce'
 import { DibujarConsulta } from './dibujar-consulta'
+import { crearEnvio } from './enviar'
+import { ApiDeCruce } from '../dominio/api-de-cruce'
 
 const PROPOSITO = 'Compara el extracto del banco de la empresa con el libro. Solo propone: no asienta ni paga.'
 const CABECERA = 'fecha;referencia;descripcion;ingreso;egreso'
@@ -27,12 +26,12 @@ const CABECERA = 'fecha;referencia;descripcion;ingreso;egreso'
       @if (puedeCargar) {
         <div class="carga">
           <label>Moneda <select [value]="moneda()" (change)="moneda.set($any($event.target).value)"><option value="BOB">BOB</option><option value="USD">USD</option></select></label>
-          <label>Archivo del banco <input type="file" accept=".csv,text/csv" [disabled]="enviando()" (change)="cargar($event)" /></label>
+          <label>Archivo del banco <input type="file" accept=".csv,text/csv" [disabled]="envio.enviando()" (change)="cargar($event)" /></label>
           <small>Separado por punto y coma, con la cabecera: {{ cabecera }}</small>
         </div>
       }
       @if (aviso(); as a) { <ap-alerta tono="ok">{{ a }}</ap-alerta> }
-      @if (fallo(); as f) { <ap-alerta tono="error">{{ f }}</ap-alerta> }
+      @if (envio.fallo(); as f) { <ap-alerta tono="error">{{ f }}</ap-alerta> }
       <ap-dibujar-consulta [consulta]="extractos.estado()" nombre="los extractos" [vacia]="lista().length === 0" tituloVacio="Todavía no se cargó ningún extracto." explicacionVacio="Cargá el archivo del banco para ver las propuestas." (reintentar)="pedirExtractos()">
         <div class="lista">
           @for (e of lista(); track e.extractoId) {
@@ -56,16 +55,14 @@ const CABECERA = 'fecha;referencia;descripcion;ingreso;egreso'
   `,
 })
 export class PantallaDeCruce {
-  private readonly http = inject(HttpClient)
-  private readonly gateway = inject(GATEWAY)
+  private readonly api = inject(ApiDeCruce)
   protected readonly puedeCargar = inject(Sesion).puede('CONTABILIDAD_ERP_EXTRACTO')
   protected readonly proposito = PROPOSITO
   protected readonly cabecera = CABECERA
   protected readonly importe = textoDeImporte
   protected readonly moneda = signal('BOB')
-  protected readonly enviando = signal(false)
   protected readonly aviso = signal<string | null>(null)
-  protected readonly fallo = signal<string | null>(null)
+  protected readonly envio = crearEnvio()
   protected readonly elegido = signal<string | null>(null)
   protected readonly extractos = crearConsulta<{ items: Extracto[] }>()
   protected readonly cruce = crearConsulta<Cruce>()
@@ -101,34 +98,25 @@ export class PantallaDeCruce {
   }
 
   protected pedirExtractos(): void {
-    this.extractos.pedir('/erp/banco/extractos')
+    this.extractos.pedir(this.api.extractos<{ items: Extracto[] }>())
   }
 
   protected ver(extractoId: string): void {
     this.elegido.set(extractoId)
-    this.cruce.pedir(`/erp/banco/extractos/${extractoId}/cruce`)
+    this.cruce.pedir(this.api.cruce<Cruce>(extractoId))
   }
 
   protected async cargar(e: Event): Promise<void> {
     const input = e.target as HTMLInputElement
     const archivo = input.files?.[0]
-    if (!archivo || this.enviando()) return
-    this.enviando.set(true)
+    if (!archivo || this.envio.enviando()) return
     this.aviso.set(null)
-    this.fallo.set(null)
     const contenido = await archivo.text()
     input.value = ''
-    this.http.post<{ extractoId: string; lineas: number }>(`${this.gateway}/erp/banco/extractos`, { moneda: this.moneda(), contenido }, { context: contextoConClave() }).subscribe({
-      next: (s) => {
-        this.enviando.set(false)
-        this.aviso.set(`Extracto cargado: ${s.lineas} movimientos.`)
-        this.pedirExtractos()
-        this.ver(s.extractoId)
-      },
-      error: (x: ErrorTraducido) => {
-        this.enviando.set(false)
-        this.fallo.set(x.mensaje)
-      },
+    this.envio.enviar(this.api.cargarExtracto(this.moneda(), contenido), (s) => {
+      this.aviso.set(`Extracto cargado: ${s.lineas} movimientos.`)
+      this.pedirExtractos()
+      this.ver(s.extractoId)
     })
   }
 }

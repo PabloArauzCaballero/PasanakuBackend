@@ -9,7 +9,7 @@ import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
 import bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura;
 import bo.aportaya.erp.aplicacion.ConsultarLibrosDeErp;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
-import bo.aportaya.erp.infraestructura.LibrosRepositorio.Renglon;
+import bo.aportaya.erp.dominio.RenglonDeLibro;
 import bo.aportaya.erp.web.generado.modelo.LibroDelMes;
 import bo.aportaya.erp.web.generado.modelo.RenglonDelLibro;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -50,11 +50,12 @@ abstract class LibrosController extends FacturasDeProveedorController {
         Traza.marcarCasoDeUso("CU-106", "libro-" + tipo);
         var libro = libros.getObject().del("COMPRAS".equals(tipo), anio, mes, sesion.actual());
         return ResponseEntity.ok(new LibroDelMes()
-                .renglones(libro.renglones().stream().map(LibrosController::mapear).toList())
+                .renglones(
+                        libro.renglones().stream().map(LibrosController::mapear).toList())
                 .truncado(libro.truncado()));
     }
 
-    private static RenglonDelLibro mapear(Renglon r) {
+    private static RenglonDelLibro mapear(RenglonDeLibro r) {
         var salida = new RenglonDelLibro()
                 .documentoId(r.documentoId())
                 .clase(RenglonDelLibro.ClaseEnum.fromValue(r.clase()))

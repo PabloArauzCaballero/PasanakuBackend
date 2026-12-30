@@ -15,15 +15,16 @@
 
 ## H1 — Los cinco bloques
 **CA:** dado el permiso, cada bloque se consulta u opera desde el backoffice; sin permiso, 403.
-**DoD:** CI del PR en verde (pruebas de erp, nucleo-financiero y backoffice).
+**DoD:** CI del PR en verde (pruebas de erp, nucleo-financiero, backoffice y E2E).
+**Estado:** A MEDIAS (falta la CI)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Libro de compras y ventas | lista y exporta por mes; anuladas marcadas | pruebas `LibrosDeErp*` y spec de la pantalla | TODO |
-| H1.S2.M1 | Cruce con el banco | carga un archivo una sola vez y propone sin escribir | pruebas `CruceBancario*` y spec | TODO |
-| H1.S3.M1 | Flujo de caja | saldo del mayor + vencimientos por tramo | pruebas `FlujoDeCaja*` y spec | TODO |
-| H1.S4.M1 | Rendición de gastos | quien rinde no aprueba, ni por SQL | pruebas `Rendicion*` y spec | TODO |
-| H1.S5.M1 | Contratos con proveedores | marca por vencer y vencido; reemplazado no avisa | pruebas `Contratos*` y spec | TODO |
+| H1.S1.M1 | Libro de compras y ventas | lista y exporta por mes; anuladas marcadas | pruebas `LibrosDeErp*` y spec de la pantalla en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
+| H1.S2.M1 | Cruce con el banco | carga un archivo una sola vez y propone sin escribir | pruebas `CruceBancario*` y spec en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
+| H1.S3.M1 | Flujo de caja | saldo del mayor + vencimientos por tramo | pruebas `FlujoDeCaja*` y spec en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
+| H1.S4.M1 | Rendición de gastos | quien rinde no aprueba, ni por SQL | pruebas `Rendicion*` y spec en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
+| H1.S5.M1 | Contratos con proveedores | marca por vencer y vencido; reemplazado no avisa | pruebas `Contratos*` y spec en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

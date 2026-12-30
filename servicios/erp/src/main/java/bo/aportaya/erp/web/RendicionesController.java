@@ -12,8 +12,8 @@ import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
 import bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.aplicacion.RendirGastos;
-import bo.aportaya.erp.infraestructura.RendicionesRepositorio.Gasto;
-import bo.aportaya.erp.infraestructura.RendicionesRepositorio.Rendicion;
+import bo.aportaya.erp.dominio.GastoDeRendicion;
+import bo.aportaya.erp.dominio.RendicionPresentada;
 import bo.aportaya.erp.web.generado.modelo.EntradaRendicion;
 import bo.aportaya.erp.web.generado.modelo.EntradaResolucionDeRendicion;
 import bo.aportaya.erp.web.generado.modelo.GastoRendido;
@@ -31,7 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-/** Rendicion de gastos. Abstracta por lo mismo que {@link ListadosDeErpController}. */
+/** RendicionPresentada de gastos. Abstracta por lo mismo que {@link ListadosDeErpController}. */
 abstract class RendicionesController extends FlujoDeCajaController {
 
     private ObjectProvider<RendirGastos> rendiciones;
@@ -72,7 +72,7 @@ abstract class RendicionesController extends FlujoDeCajaController {
     public ResponseEntity<SalidaRendicion> rendirGastos(UUID idempotencyKey, EntradaRendicion cuerpo) {
         Traza.marcarCasoDeUso("CU-103", "rendicion");
         var gastos = cuerpo.getGastos().stream()
-                .map(g -> new Gasto(
+                .map(g -> new GastoDeRendicion(
                         g.getFecha(),
                         g.getDescripcion().strip(),
                         g.getNumeroComprobante().strip(),
@@ -99,7 +99,7 @@ abstract class RendicionesController extends FlujoDeCajaController {
         return ResponseEntity.noContent().build();
     }
 
-    private static RendicionDeGastos mapear(Rendicion r) {
+    private static RendicionDeGastos mapear(RendicionPresentada r) {
         return new RendicionDeGastos()
                 .rendicionId(r.id())
                 .motivo(r.motivo())

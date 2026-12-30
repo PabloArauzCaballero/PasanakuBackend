@@ -1,14 +1,13 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.GastoDeRendicion;
+import bo.aportaya.erp.dominio.RendicionPresentada;
 import bo.aportaya.erp.infraestructura.RendicionesRepositorio;
-import bo.aportaya.erp.infraestructura.RendicionesRepositorio.Gasto;
-import bo.aportaya.erp.infraestructura.RendicionesRepositorio.Rendicion;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -17,7 +16,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Rendicion de gastos con dos personas. Aprobar no paga ni asienta: eso lo decide Contabilidad aparte. */
+/** RendicionPresentada de gastos con dos personas. Aprobar no paga ni asienta: eso lo decide Contabilidad aparte. */
 @Service
 public class RendirGastos {
 
@@ -32,12 +31,12 @@ public class RendirGastos {
     }
 
     @Transactional(readOnly = true)
-    public List<Rendicion> ultimas(ContextoSesion ctx) {
+    public List<RendicionPresentada> ultimas(ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> rendiciones.ultimas(dsl, ctx.usuarioId()));
     }
 
     @Transactional
-    public UUID rendir(String motivo, String moneda, List<Gasto> gastos, ContextoSesion ctx) {
+    public UUID rendir(String motivo, String moneda, List<GastoDeRendicion> gastos, ContextoSesion ctx) {
         var hoy = LocalDate.ofInstant(reloj.ahora(), ZoneId.of("America/La_Paz"));
         if (motivo.isBlank() || gastos.isEmpty()) {
             throw noAdmitida("La rendicion lleva su motivo y al menos un gasto.");
@@ -46,7 +45,9 @@ public class RendirGastos {
             if (g.monto().signum() <= 0 || g.monto().scale() > 2) {
                 throw noAdmitida("Cada gasto lleva un importe mayor que cero, con hasta dos decimales.");
             }
-            if (g.fecha().isAfter(hoy) || g.descripcion().isBlank() || g.numeroComprobante().isBlank()) {
+            if (g.fecha().isAfter(hoy)
+                    || g.descripcion().isBlank()
+                    || g.numeroComprobante().isBlank()) {
                 throw noAdmitida("Cada gasto lleva fecha no futura, descripcion y numero de comprobante.");
             }
         }

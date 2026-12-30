@@ -8,9 +8,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.ContratosConProveedores;
+import bo.aportaya.erp.dominio.AltaDeContrato;
 import bo.aportaya.erp.dominio.VigenciaDeContrato;
 import bo.aportaya.erp.infraestructura.ContratosRepositorio;
-import bo.aportaya.erp.infraestructura.ContratosRepositorio.Alta;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** R-CTB-64 · contratos: el aviso de vencimiento y el reemplazo. */
-class ContratosConProveedoresTest extends BaseDeErp {
+class CU102ContratosTest extends BaseDeErp {
 
     private static final LocalDate HOY = LocalDate.of(2026, 12, 20);
 
@@ -32,7 +32,7 @@ class ContratosConProveedoresTest extends BaseDeErp {
     }
 
     private UUID registrar(UUID tercero, String numero, LocalDate fin, UUID reemplaza, ContextoSesion quien) {
-        var alta = new Alta(tercero, numero, "Hosting", HOY.minusYears(1), fin, null, null, reemplaza);
+        var alta = new AltaDeContrato(tercero, numero, "Hosting", HOY.minusYears(1), fin, null, null, reemplaza);
         return transaccion.execute(t -> contratos().registrar(alta, quien));
     }
 
@@ -45,10 +45,11 @@ class ContratosConProveedoresTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("marca vencido, por vencer en el borde de los días y vigente; el reemplazado deja de avisar")
+    @DisplayName("cuadre · vencido, por vencer en el borde de los días, vigente y reemplazado")
     void vigencias() {
         var quien = contextoDe(fixtura.usuario());
-        var tercero = fixtura.tercero("PROVEEDOR", "C-" + UUID.randomUUID().toString().substring(0, 8));
+        var tercero =
+                fixtura.tercero("PROVEEDOR", "C-" + UUID.randomUUID().toString().substring(0, 8));
         var vencido = registrar(tercero, "V-1", HOY.minusDays(1), null, quien);
         var borde = registrar(tercero, "B-1", HOY.plusDays(30), null, quien);
         var lejos = registrar(tercero, "L-1", HOY.plusDays(31), null, quien);
@@ -62,10 +63,11 @@ class ContratosConProveedoresTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("número repetido, fechas al revés o tercero que no es proveedor se rechazan")
+    @DisplayName("rechaza número repetido, fechas al revés o un tercero que no es proveedor")
     void rechazos() {
         var quien = contextoDe(fixtura.usuario());
-        var tercero = fixtura.tercero("PROVEEDOR", "C-" + UUID.randomUUID().toString().substring(0, 8));
+        var tercero =
+                fixtura.tercero("PROVEEDOR", "C-" + UUID.randomUUID().toString().substring(0, 8));
         registrar(tercero, "R-1", HOY, null, quien);
 
         assertThatThrownBy(() -> registrar(tercero, "R-1", HOY, null, quien)).isInstanceOf(ErrorDeNegocio.class);
