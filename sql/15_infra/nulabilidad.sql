@@ -614,6 +614,10 @@ ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN reemplaza_a_id DROP NO
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN reportado_por DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN responsable_gestion DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN resumen_resolucion DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN autorizado_en DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN autorizado_por DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN preparado_en DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN preparado_por DROP NOT NULL;
 ALTER TABLE garantia.sancion ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
 ALTER TABLE garantia.sancion ALTER COLUMN aplicada_por DROP NOT NULL;
 ALTER TABLE garantia.sancion ALTER COLUMN firme_en DROP NOT NULL;

@@ -99,9 +99,9 @@ class RestitucionesWebTest {
     }
 
     @Test
-    @DisplayName("pedir · quien solo aprueba no pide: 403 sin TESORERIA_OPERAR")
+    @DisplayName("pedir · quien solo aprueba no pide un pago: 403 sin TESORERIA_OPERAR")
     void contabilidadNoPide() throws Exception {
-        mvc.perform(con(post("/contabilidad/restituciones/{reversoId}/actos", ID), ACTO)
+        mvc.perform(con(post("/contabilidad/restituciones/{reversoId}/actos", ID), ACTO.replace("ASUMIDA", "PAGO"))
                         .with(Sesiones.como("BACKOFFICE", "RESTITUCION_AUTORIZAR")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cerrar, consulta, interes);

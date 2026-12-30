@@ -5900,6 +5900,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-30 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado —por error nuestro, con motivo de lista cerrada, o a mano entre dos personas (R-GAR-32)— y que nadie reemplazó. El sistema solo no reabre lo anulado a mano: lo retoma una persona | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-31 | Una cuota tiene un solo aviso de mora, y un expediente que nació de él no se muestra ni se comunica hasta que `aportes` confirme otra vez que se debe | Debido proceso (regla 91.4): a nadie se le dice que debe sin haberlo confirmado | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-32 | Un expediente se anula a mano con dos personas: una propone con motivo y **otra** confirma; rechazar la propuesta lo hace una sola. Ninguna es la persona del expediente, hay a lo sumo una propuesta sin decidir por expediente, no se anula si ya se movió dinero por él (cobertura o deuda), y sin confirmación no existe un «anulado por error» hecho por una persona. Propuestas y decisiones no se editan ni se borran | Debido proceso (regla 91.4) · cuatro ojos | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-33 | Los recargos sobrantes de un fondo no se reparten sin dos firmas de personas distintas: una prepara y otra autoriza, y lo repartido no supera lo autorizado | Dinero (regla 91.4) · cuatro ojos | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -5958,6 +5959,32 @@ ALTER TABLE devolucion_fondo
 
 CREATE UNIQUE INDEX uq_devolucion_fondo_participante
   ON devolucion_fondo (fondo_id, participante_id);
+
+-- R-GAR-33 · repartir los recargos que sobraron pide dos personas: una prepara y otra autoriza.
+ALTER TABLE reparto_de_recargos
+  ADD CONSTRAINT ck_reparto_recargos_monto CHECK (monto > 0),
+  ADD CONSTRAINT ck_reparto_recargos_firmas CHECK (
+        (preparado_por IS NULL) = (preparado_en IS NULL)
+    AND (autorizado_por IS NULL) = (autorizado_en IS NULL)
+    AND (autorizado_por IS NULL OR (preparado_por IS NOT NULL AND autorizado_por <> preparado_por)));
+
+CREATE OR REPLACE FUNCTION garantia.fn_gar_reparto_autorizado() RETURNS trigger AS $$
+BEGIN
+  IF COALESCE(NEW.monto_por_recargos, 0) > 0 AND NOT EXISTS (
+       SELECT 1 FROM garantia.reparto_de_recargos r
+        WHERE r.fondo_id = NEW.fondo_id AND r.autorizado_por IS NOT NULL
+          AND r.monto >= NEW.monto_por_recargos + COALESCE((SELECT sum(d.monto_por_recargos) FROM garantia.devolucion_fondo d
+                                                             WHERE d.fondo_id = NEW.fondo_id AND d.id <> NEW.id), 0)) THEN
+    RAISE EXCEPTION 'R-GAR-33: el reparto de recargos del fondo % no esta autorizado por ese importe', NEW.fondo_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_devolucion_reparto_autorizado
+  BEFORE INSERT OR UPDATE ON devolucion_fondo
+  FOR EACH ROW EXECUTE FUNCTION garantia.fn_gar_reparto_autorizado();
 
 -- R-GAR-07 · una alerta abierta por causa, y el cierre lleva desenlace
 CREATE UNIQUE INDEX uq_alerta_temprana_abierta

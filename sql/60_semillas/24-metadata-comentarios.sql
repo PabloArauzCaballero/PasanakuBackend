@@ -2538,6 +2538,17 @@ COMMENT ON COLUMN garantia.devolucion_fondo.monto_por_recargos IS '[NEGOCIO] Imp
 COMMENT ON COLUMN garantia.devolucion_fondo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.devolucion_fondo.motivo_retencion IS '[NEGOCIO] Atributo que representa motivo retencion en el modelo de `devolucion_fondo`. [SISTEMA] varchar(200), opcional.';
 COMMENT ON COLUMN garantia.devolucion_fondo.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE garantia.reparto_de_recargos IS '[NEGOCIO] Entidad del módulo 08. Entidad de negocio reprec [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
+COMMENT ON COLUMN garantia.reparto_de_recargos.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN garantia.reparto_de_recargos.fondo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `fondo_garantia`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `fondo_garantia`, restricción UNIQUE.';
+COMMENT ON COLUMN garantia.reparto_de_recargos.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.reparto_de_recargos.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN garantia.reparto_de_recargos.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.reparto_de_recargos.anotado_en IS '[NEGOCIO] Marca temporal o fecha de anotado en `reparto_de_recargos`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.reparto_de_recargos.preparado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN garantia.reparto_de_recargos.preparado_en IS '[NEGOCIO] Marca temporal o fecha de preparado en `reparto_de_recargos`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN garantia.reparto_de_recargos.autorizado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN garantia.reparto_de_recargos.autorizado_en IS '[NEGOCIO] Marca temporal o fecha de autorizado en `reparto_de_recargos`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE garantia.registro_incumplimiento IS '[NEGOCIO] El expediente completo de un hecho de incumplimiento.. **Esta es la entidad más importante del módulo y posiblemente del sistema entero.** Su justificación es directa:
 
 > Un booleano `es_moroso` no responde: **cuánto** debe, **desde cuándo**, **qué se > hizo** para cobrarle, **quién autorizó** la cobertura, **qué dijo él** en su > descargo, **qué sanción** se le aplicó y **si la apeló**. > El expediente responde todo eso, y es la prueba ante un reclamo o una auditoría.

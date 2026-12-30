@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.4.0
+  version: 4.5.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2669,6 +2669,7 @@ paths:
           # AP-CU245-01 RESTITUCION_NO_ENCONTRADA · AP-CU245-02 ACTO_NO_PENDIENTE (ya hay uno esperando)
           # AP-CU245-03 IMPORTE_NO_COINCIDE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-05 SIN_DEFINICION_CONTABLE
           # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO · AP-CU245-08 PERDIDA_NO_HABILITADA
+          # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO · AP-CU245-09  ENTREGA_NO_POSIBLE      · lo recuperado no se le puede entregar a quien lo esperaba, o ya se entrego
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
           description: Sin TESORERIA_OPERAR

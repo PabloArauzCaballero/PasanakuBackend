@@ -5,6 +5,7 @@ import bo.aportaya.garantia.dominio.DevolucionDelFondo;
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
 import bo.aportaya.garantia.infraestructura.DevolucionSinSaldoRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
+import bo.aportaya.garantia.infraestructura.RepartosPorFirmarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -108,7 +109,8 @@ public class CU29DevolverFondo {
                         fondo.totalAportado(),
                         Dinero.cero(fondo.moneda()),
                         fondo.totalAportado(),
-                        List.of());
+                        List.of(),
+                        false);
             }
 
             var aportantes = fondos.aportantes(dsl, fondo.id(), fondo.moneda()).stream()
@@ -122,6 +124,29 @@ public class CU29DevolverFondo {
                     recargos.sumar(dsl, fondo.id(), entrada.grupoId(), fondo.saldoDisponible(), reparto.devoluciones());
             if (lineas.isEmpty()) {
                 throw new ErrorDeNegocio(CodigoError.de(29, 3), "No hay aportantes a quienes devolver.");
+            }
+
+            // R-GAR-33 · con recargos para repartir y sin las dos firmas no se devuelve nada: queda anotado
+            // esperandolas.
+            var porRecargos = lineas.stream()
+                    .map(DevolucionDelFondo.Devolucion::porRecargos)
+                    .reduce(Dinero.cero(fondo.moneda()), Dinero::mas);
+            var porFirmar = new RepartosPorFirmarRepositorio();
+            if (!porRecargos.esCero() && !porFirmar.autorizado(dsl, fondo.id(), porRecargos.monto())) {
+                porFirmar.anotar(
+                        dsl,
+                        fondo.id(),
+                        entrada.grupoId(),
+                        porRecargos.monto(),
+                        fondo.moneda().name(),
+                        ahora);
+                return new SalidaDevolucion(
+                        fondo.id(),
+                        fondo.totalAportado(),
+                        Dinero.cero(fondo.moneda()),
+                        Dinero.cero(fondo.moneda()),
+                        List.of(),
+                        true);
             }
 
             // D24 · cada beneficiario necesita su usuario para que el mayor acredite SU billetera. Se resuelve ANTES de
@@ -208,7 +233,7 @@ public class CU29DevolverFondo {
                                     "devoluciones", cargaDeDevoluciones(lineas, usuarios)),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaDevolucion(fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, lineas);
+            return new SalidaDevolucion(fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, lineas, false);
         });
     }
 
@@ -259,5 +284,6 @@ public class CU29DevolverFondo {
             Dinero totalAportado,
             Dinero totalDevuelto,
             Dinero consumidoPorCoberturas,
-            List<DevolucionDelFondo.Devolucion> devoluciones) {}
+            List<DevolucionDelFondo.Devolucion> devoluciones,
+            boolean enEsperaDeFirmas) {}
 }

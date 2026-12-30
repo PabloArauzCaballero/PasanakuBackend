@@ -15,7 +15,7 @@ normas: [ASFI riesgo operativo, contabilidad]
 ## Actores y disparador
 
 - **Actor principal:** una persona de Tesorería que pide el acto.
-- **Actor secundario:** otra persona de Tesorería que lo autoriza.
+- **Actor secundario:** una persona de Contabilidad que lo autoriza. Dar por perdida la plata es distinto: la pide Contabilidad y la autoriza Dirección, y sigue apagado.
 - **Disparador:** un reverso autorizado que no movió plata ([[CU-14 Reversar una transacción]], `AP-CU14-03`).
 
 ## Precondiciones
@@ -47,7 +47,7 @@ normas: [ASFI riesgo operativo, contabilidad]
 
 ## Postcondiciones
 
-- No se descontó ni se acreditó ninguna billetera: nunca se cobra solo del saldo de una persona.
+- Nunca se cobra solo del saldo de una persona. Con `RESTITUCION_DEVOLVER_HABILITADO` (apagado), lo recuperado entra al saldo de quien lo esperaba; si no se le puede entregar, `AP-CU245-09` y no se registra nada.
 - Lo que falta está a la vista, con cada pago.
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
@@ -113,6 +113,26 @@ Entonces esa parte queda como pérdida y la restitución se cierra
 Dado un acuerdo cuyo primer pago no llegó
 Cuando pasan sus días de tolerancia
 Entonces vuelve a la alarma de Tesorería, y registrar el pago atrasado la saca
+
+Dado alguien de Tesorería
+Cuando intenta pedir que se dé por perdida una plata
+Entonces recibe 403 y no se guarda nada: la pide Contabilidad y la autoriza Dirección
+
+Dado un pedido de dar por perdida una plata
+Cuando Contabilidad intenta autorizarlo
+Entonces recibe 403: hace falta Dirección
+
+Dado un pago registrado que espera autorización
+Cuando Dirección intenta autorizarlo
+Entonces recibe 403: lo aprueba Contabilidad
+
+Dado un pago recuperado y la entrega encendida
+Cuando otra persona lo autoriza, y se repite la autorización
+Entonces entra una sola vez al saldo de quien lo esperaba, con un asiento que cuadra
+
+Dado la entrega encendida y una cuenta contable sin definir
+Cuando arranca el servicio
+Entonces no arranca
 ```
 
 ## Decisiones pendientes

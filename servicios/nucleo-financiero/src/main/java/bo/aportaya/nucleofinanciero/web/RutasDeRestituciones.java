@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.web;
 import bo.aportaya.nucleofinanciero.aplicacion.CU245CerrarRestitucion;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRestituciones;
 import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
+import bo.aportaya.nucleofinanciero.dominio.ActoDeRestitucion.Tipo;
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ActoDeRestitucion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaActoDeRestitucion;
@@ -45,7 +46,7 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
 
     @Override
     @Permiso("TESORERIA_OPERAR")
-    @PermisoAlternativo("CONTABILIDAD_LIBRO_LEER")
+    @PermisoAlternativo({"CONTABILIDAD_LIBRO_LEER", "RESTITUCION_ASUMIR"})
     public ResponseEntity<PaginaDeRestituciones> listarRestituciones(
             Boolean cerradas, Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-245", "listado");
@@ -61,10 +62,13 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
 
     @Override
     @Permiso("TESORERIA_OPERAR")
+    @PermisoAlternativo("RESTITUCION_AUTORIZAR")
     public ResponseEntity<ActoDeRestitucion> pedirActoDeRestitucion(
             UUID idempotencyKey, UUID reversoId, EntradaActoDeRestitucion cuerpo) {
         Traza.marcarCasoDeUso("CU-245", reversoId.toString());
         var ctx = sesionDeRestituciones.actual();
+        // Dar por perdida la pide Contabilidad y la autoriza Direccion; todo lo demas lo pide Tesoreria.
+        exigir(cuerpo.getTipo().getValue().equals("ASUMIDA") ? "RESTITUCION_AUTORIZAR" : "TESORERIA_OPERAR", ctx);
         var acto = cerrar.getObject()
                 .pedir(MapeoDeRestituciones.pedido(reversoId, idempotencyKey, cuerpo), sinParte(reversoId, ctx), ctx);
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeRestituciones.acto(acto));
@@ -72,31 +76,37 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
 
     @Override
     @Permiso("RESTITUCION_AUTORIZAR")
+    @PermisoAlternativo("RESTITUCION_ASUMIR")
     public ResponseEntity<ActoDeRestitucion> autorizarActoDeRestitucion(UUID actoId) {
         Traza.marcarCasoDeUso("CU-245", actoId.toString());
         var ctx = sesionDeRestituciones.actual();
         var pedido = cerrar.getObject().ver(actoId, ctx);
+        exigir(pedido.tipo() == Tipo.ASUMIDA ? "RESTITUCION_ASUMIR" : "RESTITUCION_AUTORIZAR", ctx);
         return ResponseEntity.ok(MapeoDeRestituciones.acto(
                 cerrar.getObject().autorizar(actoId, sinParte(pedido.reversoId(), ctx), ctx)));
     }
 
     @Override
     @Permiso("TESORERIA_OPERAR")
-    @PermisoAlternativo("RESTITUCION_AUTORIZAR")
+    @PermisoAlternativo({"RESTITUCION_AUTORIZAR", "RESTITUCION_ASUMIR"})
     public ResponseEntity<ActoDeRestitucion> rechazarActoDeRestitucion(UUID actoId, EntradaRechazoDeActo cuerpo) {
         Traza.marcarCasoDeUso("CU-245", actoId.toString());
         var ctx = sesionDeRestituciones.actual();
         var pedido = cerrar.getObject().ver(actoId, ctx);
         // Quien lo pidio puede retirarlo siempre; otra persona, solo con RESTITUCION_AUTORIZAR y sin parte.
         boolean propio = pedido.solicitadoPor().equals(ctx.usuarioId());
-        if (!propio
-                && !"RESTITUCION_AUTORIZAR".equals(ctx.rol())
-                && !sesionDeRestituciones.permisos().contains("RESTITUCION_AUTORIZAR")) {
-            throw new AccessDeniedException("falta RESTITUCION_AUTORIZAR");
+        if (!propio) {
+            exigir(pedido.tipo() == Tipo.ASUMIDA ? "RESTITUCION_ASUMIR" : "RESTITUCION_AUTORIZAR", ctx);
         }
         var ajenos = propio ? Ajenos.NINGUNO : sinParte(pedido.reversoId(), ctx);
         return ResponseEntity.ok(
                 MapeoDeRestituciones.acto(cerrar.getObject().rechazar(actoId, cuerpo.getMotivo(), ajenos, ctx)));
+    }
+
+    private void exigir(String permiso, ContextoSesion ctx) {
+        if (!permiso.equals(ctx.rol()) && !sesionDeRestituciones.permisos().contains(permiso)) {
+            throw new AccessDeniedException("falta " + permiso);
+        }
     }
 
     /** A los duenos de los negocios y grupos se les pregunta afuera de la transaccion que escribe. */

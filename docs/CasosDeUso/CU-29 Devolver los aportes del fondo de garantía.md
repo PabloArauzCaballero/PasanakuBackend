@@ -56,7 +56,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El consumido supera lo aportado | `monto_a_devolver` es cero y la diferencia queda como [[deuda_participante]] en cobranza |
-| 4a | La suma de devoluciones no coincide con el saldo del fondo | **La transacción no confirma**; se abre [[descuadre_custodia]] y se resuelve antes de repartir (`R-GAR-06`) |
+| 4a | La suma de devoluciones no coincide con el saldo del fondo | **La transacción no confirma**; se abre [[descuadre_custodia]] y se resuelve antes de repartir (`R-GAR-06` · `R-GAR-33`) |
 | 1a | Hay una cobertura en curso | La devolución no arranca: repartir con una cobertura viva es repartir plata que puede hacer falta mañana |
 | 6a | El participante tiene deuda con otro grupo | **No se compensa**: los fondos de garantía son por grupo y la deuda ajena no se cobra con plata de este grupo |
 | — | Disolución anticipada | La devolución del fondo entra en la prelación del reglamento, después de reponer las coberturas consumidas |
@@ -187,6 +187,14 @@ Entonces el centavo que sobra queda asignado y la segunda vez no escribe nada
 Dado un recargo reversado
 Cuando se cierra el fondo
 Entonces solo se reparten los recargos que siguen en pie
+
+Dado un grupo que terminó con recargos sobrantes y el reparto encendido
+Cuando el sistema cierra el fondo y después una persona lo prepara y otra lo autoriza
+Entonces no se reparte nada hasta la segunda firma y con ella cada uno recibe su parte una sola vez
+
+Dado un reparto preparado
+Cuando la misma persona intenta autorizarlo, o se escribe sin firmas en la base
+Entonces no se mueve nada
 ```
 
 ## Ver también

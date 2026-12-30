@@ -6039,6 +6039,35 @@ ALTER TABLE devolucion_fondo
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_fondo_participante
   ON devolucion_fondo (fondo_id, participante_id);
 
+-- R-GAR-33 · repartir los recargos que sobraron pide dos personas: una prepara y otra autoriza.
+ALTER TABLE reparto_de_recargos DROP CONSTRAINT IF EXISTS ck_reparto_recargos_monto;
+ALTER TABLE reparto_de_recargos DROP CONSTRAINT IF EXISTS ck_reparto_recargos_firmas;
+ALTER TABLE reparto_de_recargos
+  ADD CONSTRAINT ck_reparto_recargos_monto CHECK (monto > 0),
+  ADD CONSTRAINT ck_reparto_recargos_firmas CHECK (
+        (preparado_por IS NULL) = (preparado_en IS NULL)
+    AND (autorizado_por IS NULL) = (autorizado_en IS NULL)
+    AND (autorizado_por IS NULL OR (preparado_por IS NOT NULL AND autorizado_por <> preparado_por)));
+
+CREATE OR REPLACE FUNCTION garantia.fn_gar_reparto_autorizado() RETURNS trigger AS $$
+BEGIN
+  IF COALESCE(NEW.monto_por_recargos, 0) > 0 AND NOT EXISTS (
+       SELECT 1 FROM garantia.reparto_de_recargos r
+        WHERE r.fondo_id = NEW.fondo_id AND r.autorizado_por IS NOT NULL
+          AND r.monto >= NEW.monto_por_recargos + COALESCE((SELECT sum(d.monto_por_recargos) FROM garantia.devolucion_fondo d
+                                                             WHERE d.fondo_id = NEW.fondo_id AND d.id <> NEW.id), 0)) THEN
+    RAISE EXCEPTION 'R-GAR-33: el reparto de recargos del fondo % no esta autorizado por ese importe', NEW.fondo_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_reparto_autorizado ON devolucion_fondo;
+CREATE TRIGGER tg_devolucion_reparto_autorizado
+  BEFORE INSERT OR UPDATE ON devolucion_fondo
+  FOR EACH ROW EXECUTE FUNCTION garantia.fn_gar_reparto_autorizado();
+
 -- R-GAR-07 · una alerta abierta por causa, y el cierre lleva desenlace
 CREATE UNIQUE INDEX IF NOT EXISTS uq_alerta_temprana_abierta
   ON alerta_temprana (usuario_id, COALESCE(grupo_id, '00000000-0000-0000-0000-000000000000'::uuid), codigo)

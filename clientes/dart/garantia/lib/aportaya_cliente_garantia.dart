@@ -46,6 +46,7 @@ export 'package:aportaya_cliente_garantia/src/model/pagina_de_mis_expedientes.da
 export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/propuesta_de_anulacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/reemplazo_y_disolucion.dart';
+export 'package:aportaya_cliente_garantia/src/model/reparto_de_recargos.dart';
 export 'package:aportaya_cliente_garantia/src/model/restriccion_vigente.dart';
 export 'package:aportaya_cliente_garantia/src/model/resumen_de_anulacion_pendiente.dart';
 export 'package:aportaya_cliente_garantia/src/model/resumen_de_apelacion_pendiente.dart';

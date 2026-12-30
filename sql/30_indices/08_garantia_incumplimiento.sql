@@ -30,6 +30,9 @@ CREATE INDEX IF NOT EXISTS ix_devolucion_sin_saldo_fondo_id
 CREATE INDEX IF NOT EXISTS ix_devolucion_fondo_fondo_id
   ON garantia.devolucion_fondo (fondo_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_de_recargos_fondo_id
+  ON garantia.reparto_de_recargos (fondo_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_codigo_expediente
   ON garantia.registro_incumplimiento (codigo_expediente);
 

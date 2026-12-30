@@ -9,6 +9,7 @@ import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.ReemplazoYDisolucion;
+import bo.aportaya.garantia.web.generado.modelo.RepartoDeRecargos;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCancelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCierreDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDevolucionFondo;
@@ -41,6 +42,15 @@ public class GarantiaController implements GarantiaApi {
     private final SesionDeLaPeticion sesion;
     private final AdministradorDelGrupo administrador;
 
+    /** Por setter y perezoso: las pruebas web de este controlador no lo necesitan. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void conFirmas(
+            org.springframework.beans.factory.ObjectProvider<bo.aportaya.garantia.aplicacion.FirmasDelReparto> f) {
+        this.firmas = f;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<bo.aportaya.garantia.aplicacion.FirmasDelReparto> firmas;
+
     public GarantiaController(
             CU66ReemplazarParticipante cu66,
             CU67DisolverGrupo cu67,
@@ -66,6 +76,23 @@ public class GarantiaController implements GarantiaApi {
         throw new OperacionRetirada(
                 CodigoError.de(29, 6),
                 "El fondo ya no se devuelve a pedido: lo devuelve el sistema al cerrar el ciclo.");
+    }
+
+    @Override
+    @Permiso("FONDO_ADMINISTRAR")
+    public ResponseEntity<RepartoDeRecargos> prepararRepartoDeRecargos(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-29", grupoId.toString());
+        var reparto = firmas.getObject().preparar(grupoId, sesion.actual());
+        return ResponseEntity.ok(new RepartoDeRecargos(grupoId, reparto.monto().toPlainString()));
+    }
+
+    @Override
+    @Permiso("REPARTO_RECARGOS_AUTORIZAR")
+    public ResponseEntity<RepartoDeRecargos> autorizarRepartoDeRecargos(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-29", grupoId.toString());
+        var salida = firmas.getObject().autorizar(grupoId, sesion.actual());
+        return ResponseEntity.ok(
+                new RepartoDeRecargos(grupoId, salida.totalDevuelto().monto().toPlainString()));
     }
 
     @Override
