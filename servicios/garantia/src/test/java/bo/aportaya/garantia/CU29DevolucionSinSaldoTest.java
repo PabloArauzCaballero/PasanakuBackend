@@ -213,7 +213,9 @@ class CU29DevolucionSinSaldoTest extends BaseDeRecargoYReverso {
                 (grupo, moneda) -> java.util.Optional.of(Dinero.de("10.00", moneda)),
                 (grupo, aportantes) -> java.util.Optional.of(java.util.Map.of()),
                 new bo.aportaya.plataforma.mensajeria.Outbox("garantia"),
-                bo.aportaya.plataforma.dominio.Reloj.delSistema());
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                new bo.aportaya.garantia.aplicacion.RepartoDeRecargosSobrantes(
+                        false, (g, m) -> java.util.Optional.empty()));
         assertThatThrownBy(() -> cierre.cerrar(c.grupo(), Moneda.BOB, true, UUID.randomUUID()))
                 .hasMessageContaining("Tesoreria");
         assertThat(saldo(c)).isEqualByComparingTo("10.00");

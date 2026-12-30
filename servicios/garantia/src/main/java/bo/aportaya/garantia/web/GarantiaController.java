@@ -16,6 +16,7 @@ import bo.aportaya.garantia.web.generado.modelo.SalidaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -91,6 +92,10 @@ public class GarantiaController implements GarantiaApi {
     public ResponseEntity<RepartoDeRecargos> autorizarRepartoDeRecargos(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-29", grupoId.toString());
         var salida = firmas.getObject().autorizar(grupoId, sesion.actual());
+        // Se lanza aca, ya confirmada la transaccion: la cifra nueva queda anotada para prepararla otra vez.
+        if (salida.enEsperaDeFirmas()) {
+            throw new ErrorDeNegocio(CodigoError.de(29, 8), "El importe cambio: hay que prepararlo de nuevo.");
+        }
         return ResponseEntity.ok(
                 new RepartoDeRecargos(grupoId, salida.totalDevuelto().monto().toPlainString()));
     }

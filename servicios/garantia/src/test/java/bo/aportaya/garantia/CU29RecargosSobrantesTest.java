@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo.EntradaDevolucion;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo.SalidaDevolucion;
+import bo.aportaya.garantia.aplicacion.CierreDelCicloDelFondo;
 import bo.aportaya.garantia.aplicacion.FirmasDelReparto;
 import bo.aportaya.garantia.aplicacion.RepartoDeRecargosSobrantes;
 import bo.aportaya.garantia.dominio.puertos.AportadoPorParticipante;
@@ -77,7 +78,9 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
                 new Datos(dsl),
                 cu29(aportado, encendido),
                 new RepartoDeRecargosSobrantes(encendido, aportado),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new org.springframework.beans.factory.support.StaticListableBeanFactory()
+                        .getBeanProvider(CierreDelCicloDelFondo.class));
     }
 
     private SalidaDevolucion sistema(Caso c, AportadoPorParticipante aportado) {
@@ -150,6 +153,29 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
                         c.uno()))
                 .hasMessageContaining("R-GAR-33");
         assertThat(devueltos(c)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un reparto preparado · Cuando el sobrante cambia antes de autorizarlo · Entonces no se mueve nada, queda anotada la cifra nueva sin firmas y se puede preparar de nuevo")
+    void elImporteCambia() {
+        Caso c = caso("15.00");
+        movimiento(c.fondoId(), "RECARGO_MORA", "TRANSACCION_BILLETERA", "10.00");
+        AportadoPorParticipante uno = (g, m) -> Optional.of(Map.of(c.uno(), new BigDecimal("100.00")));
+        sistema(c, uno);
+        transaccion.execute(t -> firmas(uno, true).preparar(c.grupoId(), contextoDe(fixtura.usuario())));
+        movimiento(c.fondoId(), "RECARGO_MORA", "TRANSACCION_BILLETERA", "5.00");
+
+        var salida = transaccion.execute(t -> firmas(uno, true).autorizar(c.grupoId(), contextoDe(fixtura.usuario())));
+
+        assertThat(salida.enEsperaDeFirmas()).isTrue();
+        assertThat(devueltos(c)).isZero();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM garantia.reparto_de_recargos WHERE fondo_id = ? AND monto = 15.00"
+                                + " AND preparado_por IS NULL AND autorizado_por IS NULL",
+                        c.fondoId()))
+                .isEqualTo(1);
+        assertThat(devolver(c, uno).devoluciones()).hasSize(1);
     }
 
     private BigDecimal leVuelve(Caso c, UUID participante) {
