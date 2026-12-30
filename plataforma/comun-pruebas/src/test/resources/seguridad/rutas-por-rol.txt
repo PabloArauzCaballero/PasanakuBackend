@@ -4,9 +4,6 @@
 # La lista solo puede achicarse: RutasPorRolContratoTest falla si aparece una linea nueva.
 # Lo convierte el lote de conversaciones.
 conversaciones ArmadoDeTickets a-mano SOPORTE
-# No abre ninguna ruta: es la lista de cargos que el oficial de cumplimiento no puede tener a la vez.
-cumplimiento ConfiguracionDeCumplimiento a-mano COMERCIAL
-cumplimiento ConfiguracionDeCumplimiento a-mano TESORERIA
 # Espera un permiso nuevo en la siembra (docs/trabajo/2026-12-27-cierre-roles/filas-de-semilla-lote-a.md).
 # Lo convierte el lote de identidad.
 identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA
