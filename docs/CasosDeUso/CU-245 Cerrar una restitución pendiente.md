@@ -111,6 +111,10 @@ Dado un aviso guardado por otro negocio
 Cuando se quiere cobrar al que debe
 Entonces no se cobra hasta avisar también por él
 
+Dado un caso de un negocio ya cerrado
+Cuando llega quién lo representa
+Entonces no se pide ningún aviso
+
 Dado un reverso que no se pudo hacer por falta de saldo
 Cuando una persona de Tesorería registra lo recuperado y otra lo autoriza
 Entonces queda un asiento que cuadra, no falta nada y ninguna billetera se movió

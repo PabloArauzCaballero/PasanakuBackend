@@ -174,7 +174,8 @@ class CU245CobroAUnNegocioTest extends BaseDeRestituciones {
     }
 
     @Test
-    @DisplayName("limite: un caso ya cerrado no pide avisos a nadie")
+    @DisplayName(
+            "Dado un caso de un negocio ya cerrado · Cuando llega quién lo representa · Entonces no se pide ningún aviso")
     void conElCasoCerradoNoSeAvisa() {
         String acto = pedido(cobro("PAGO", "100.00", "deposito G-" + UUID.randomUUID()));
         oyente.alSaberQuienes(mensaje(quienes(socio)));

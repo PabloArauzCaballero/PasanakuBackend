@@ -6,8 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Resultado;
 import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -266,32 +264,6 @@ class AvisosQueFaltabanRepositorioTest extends BaseDeMovimientos {
         llega("aportes.recargo_por_devolver", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
         assertThat(bandeja(persona)).hasSize(2).anySatisfy(m -> assertThat(m.toString())
                 .contains("Te vamos a devolver el recargo", "10.00 BOB"));
-    }
-
-    @Test
-    @DisplayName("limite: el recargo que vuelve avisa una vez, y un «lo quitamos» que llega después ya no sale")
-    void recargoRepuesto() throws Exception {
-        dslFixtura.execute(Files.readString(Path.of("")
-                .toAbsolutePath()
-                .resolve("../../sql/60_semillas/15-eventos-y-plantillas.sql")
-                .normalize()));
-        UUID persona = fixtura.usuario();
-        UUID evento = UUID.randomUUID();
-        UUID recargo = UUID.randomUUID();
-        String cuerpo = "{\"obligacionId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"10.00\",\"moneda\":\"BOB\"}"
-                .formatted(recargo, persona);
-
-        llega("aportes.recargo_repuesto", evento, recargo, DE_NOCHE, cuerpo);
-        assertThat(llega("aportes.recargo_repuesto", evento, recargo, DE_NOCHE, cuerpo))
-                .isEqualTo(Resultado.YA_PROCESADO);
-        assertThat(llega("aportes.recargo_anulado", UUID.randomUUID(), recargo, DE_NOCHE, cuerpo))
-                .isEqualTo(Resultado.SUPERADO);
-
-        assertThat(bandeja(persona))
-                .singleElement()
-                .asString()
-                .startsWith("Volvemos a sumar un recargo |")
-                .contains("10.00 BOB", "vuelve a quedar por pagar");
     }
 
     @Test

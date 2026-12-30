@@ -565,6 +565,14 @@ Dado un recargo anulado que se repone
 Cuando la vuelta llega atrasada y se repite
 Entonces sale un solo aviso de reposición
 
+Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó
+Cuando llega la vuelta atrasada
+Entonces no se repone
+
+Dado un recargo anulado antes de que existiera la reposición
+Cuando llega la vuelta atrasada
+Entonces queda como estaba
+
 Dado un recargo ya sumado
 Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite
 Entonces el recargo sin pagar se anula una sola vez y no vuelve mientras siga suspendida

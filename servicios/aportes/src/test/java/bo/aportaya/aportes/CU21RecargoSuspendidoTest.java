@@ -209,7 +209,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: no revive el recargo si la cuota ya no lo sostiene o su atraso se desestimó")
+    @DisplayName(
+            "Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó · Cuando llega la vuelta atrasada · Entonces no se repone")
     void sinSostenNoSeRepone() {
         String anulada = "UPDATE aportes.obligacion_aporte SET estado = 'ANULADO' WHERE id = ?";
         String desestimada =
@@ -231,7 +232,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: uno anulado antes de que existiera la reposición queda como estaba")
+    @DisplayName(
+            "Dado un recargo anulado antes de que existiera la reposición · Cuando llega la vuelta atrasada · Entonces queda como estaba")
     void losAnuladosDeAntesNoSeTocan() {
         UUID usuario = fixtura.usuario();
         UUID obligacion = cuotaVencida(usuario);
