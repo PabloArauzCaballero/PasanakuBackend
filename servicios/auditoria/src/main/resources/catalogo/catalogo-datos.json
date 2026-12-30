@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 43,
    "tablasDeNegocio": 38,
-   "columnas": 342,
+   "columnas": 343,
    "relaciones": 77,
    "appendOnly": 27,
    "conDatosPersonales": 5,
@@ -42766,7 +42766,9 @@
     "queEs": "Cada gasto de una rendición, con su comprobante.",
     "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
    },
-   "reglas": [],
+   "reglas": [
+    "ix_gasto_de_rendicion_comprobante"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -42798,6 +42800,16 @@
      "negocio": "Fecha calendario correspondiente al devengo o ejecución de la operación.",
      "origenNegocio": "convencion",
      "sistema": "DATE, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "emisor",
+     "tipo": "VARCHAR(120)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa emisor en el modelo de gasto_de_rendicion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -42856,7 +42868,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de rendicion_de_gastos.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de rendicion_de_gastos. Reglas nombradas: ix_gasto_de_rendicion_comprobante.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -45052,9 +45064,7 @@
     "queEs": "La aprobación o el rechazo de una rendición, dado por otra persona.",
     "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
    },
-   "reglas": [
-    "uq_resolucion_de_rendicion"
-   ],
+   "reglas": [],
    "columnas": [
     {
      "nombre": "id",
@@ -45147,7 +45157,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, rendicion_de_gastos. Reglas nombradas: uq_resolucion_de_rendicion.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, rendicion_de_gastos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

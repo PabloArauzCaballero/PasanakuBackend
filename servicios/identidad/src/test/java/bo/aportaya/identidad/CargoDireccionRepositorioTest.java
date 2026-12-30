@@ -51,7 +51,10 @@ class CargoDireccionRepositorioTest {
                         // CU-245 (decision del dueno): la segunda firma de dar plata por perdida.
                         "RESTITUCION_ASUMIR",
                         // Decision del dueno (2026-12-30): la anulacion que pide Contabilidad la aprueba Direccion.
-                        "FACTURA_ANULACION_APROBAR");
+                        "FACTURA_ANULACION_APROBAR",
+                        // Decision del dueno (2026-12-30): las rendiciones de gastos las aprueban Contabilidad o
+                        // Direccion.
+                        "CONTABILIDAD_ERP_APROBAR_GASTOS");
         // La segunda aprobacion de compras grandes (CU-211) es decision del dueno: la tiene solo Direccion y no la
         // junta
         // nadie que compre, apruebe o pague.

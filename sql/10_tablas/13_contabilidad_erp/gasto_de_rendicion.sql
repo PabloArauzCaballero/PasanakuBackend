@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS erp.gasto_de_rendicion (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   rendicion_de_gastos_id             UUID NOT NULL,
   fecha                              DATE NOT NULL,
+  emisor                             VARCHAR(120),
   descripcion                        VARCHAR(160) NOT NULL,
   numero_comprobante                 VARCHAR(40) NOT NULL,
   monto                              NUMERIC(14,2) NOT NULL,

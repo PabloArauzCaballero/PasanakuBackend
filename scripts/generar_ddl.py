@@ -286,6 +286,8 @@ COLUMNAS_AGREGADAS = {
     ("factura_proveedor", "cargada_en"),
     # 2026-12-30 · el dia de apertura, para el libro de ventas. NULL en las de antes: no se guardaba, y no se inventa.
     ("cuenta_por_cobrar", "abierta_en"),
+    # 2026-12-30 · quien emitio el comprobante rendido (R-CTB-65). NULL en los de antes.
+    ("gasto_de_rendicion", "emisor"),
     ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),

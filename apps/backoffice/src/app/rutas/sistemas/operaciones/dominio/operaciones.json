@@ -41382,7 +41382,7 @@
       {
         "codigo": "AP-CU103-18",
         "http": null,
-        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "condicion": "RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -41395,6 +41395,12 @@
         "codigo": "AP-CU103-20",
         "http": null,
         "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-21",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_RENDIDO · R-CTB-65",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -44550,7 +44556,7 @@
       {
         "codigo": "AP-CU103-18",
         "http": null,
-        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "condicion": "RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -44563,6 +44569,12 @@
         "codigo": "AP-CU103-20",
         "http": null,
         "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-21",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_RENDIDO · R-CTB-65",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -44828,7 +44840,7 @@
       {
         "codigo": "AP-CU103-18",
         "http": null,
-        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "condicion": "RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -44841,6 +44853,12 @@
         "codigo": "AP-CU103-20",
         "http": null,
         "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-21",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_RENDIDO · R-CTB-65",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -45106,7 +45124,7 @@
       {
         "codigo": "AP-CU103-18",
         "http": null,
-        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "condicion": "RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -45119,6 +45137,12 @@
         "codigo": "AP-CU103-20",
         "http": null,
         "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-21",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_RENDIDO · R-CTB-65",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -46108,7 +46132,7 @@
       {
         "codigo": "AP-CU103-18",
         "http": null,
-        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "condicion": "RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -46121,6 +46145,12 @@
         "codigo": "AP-CU103-20",
         "http": null,
         "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-21",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_RENDIDO · R-CTB-65",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -46411,7 +46441,7 @@
       {
         "codigo": "AP-CU103-18",
         "http": null,
-        "condicion": "RENDICION_NO_ADMITIDA · falta un dato o un importe no es valido",
+        "condicion": "RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -46424,6 +46454,12 @@
         "codigo": "AP-CU103-20",
         "http": null,
         "condicion": "RENDICION_YA_RESUELTA · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-21",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_RENDIDO · R-CTB-65",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -48408,6 +48444,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo truncado de la operación"
+        },
+        {
+          "nombre": "ventasSinFecha",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cuentas por cobrar sin fecha de apertura"
         }
       ]
     },
@@ -48420,7 +48463,8 @@
       "renglones": [
         {}
       ],
-      "truncado": true
+      "truncado": true,
+      "ventasSinFecha": 1
     },
     "decisiones": [
       {
@@ -49299,6 +49343,13 @@
       "nombre": "ContratosConProveedor",
       "campos": [
         {
+          "nombre": "truncado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo truncado de la operación"
+        },
+        {
           "nombre": "diasDeAviso",
           "tipo": "integer",
           "requerido": true,
@@ -49316,6 +49367,7 @@
     },
     "payloadEjemplo": null,
     "payloadRespuesta": {
+      "truncado": true,
       "diasDeAviso": 1,
       "items": [
         {}
@@ -109145,6 +109197,13 @@
       "nombre": "BancoPropio",
       "campos": [
         {
+          "nombre": "meses",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo meses de la operación"
+        },
+        {
           "nombre": "saldoInicial",
           "tipo": "Dinero",
           "requerido": true,
@@ -109180,6 +109239,9 @@
       "hasta": "1"
     },
     "payloadRespuesta": {
+      "meses": [
+        {}
+      ],
       "saldoInicial": {
         "monto": {},
         "moneda": {}

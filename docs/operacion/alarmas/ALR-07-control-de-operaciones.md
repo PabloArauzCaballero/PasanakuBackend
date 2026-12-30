@@ -13,7 +13,7 @@ La evidencia trae la fecha desde la que rigen los umbrales (`umbrales_desde`) y 
 | Motivo | Qué significa |
 |---|---|
 | `sin_registro` | Una operación medida debía dejar registro (CU-41 o CU-42) y no lo tiene |
-| `sin_medir` | Una operación sigue pendiente: falta la cotización de esa moneda o no regía ningún umbral ese día |
+| `sin_medir` | Una operación sigue pendiente: falta la cotización de esa moneda o no regía ningún umbral ese día. La evidencia incluye las que solo esperan una cotización reciente: esas no hacen sonar esta alarma sino [[ALR-85-falta-cotizacion]] |
 | `sin_recibir` | Una operación confirmada en el libro no llegó a cumplimiento |
 | `anteriores_informativo` | Sin medir y anteriores a esa fecha. Es un dato: no hace sonar la alarma |
 

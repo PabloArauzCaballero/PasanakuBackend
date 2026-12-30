@@ -42,8 +42,8 @@ public class ContratosRepositorio {
                 .isPresent();
     }
 
-    /** Hasta 500, los que terminan antes primero y los reemplazados al final. */
-    public List<ContratoRegistrado> todos(DSLContext dsl) {
+    /** Los que terminan antes primero y los reemplazados al final, hasta el limite pedido. */
+    public List<ContratoRegistrado> todos(DSLContext dsl, int limite) {
         return dsl.fetch(
                         """
                 SELECT c.id, c.tercero_comercial_id, t.razon_social, c.numero, c.objeto, c.fecha_inicio, c.fecha_fin,
@@ -52,8 +52,9 @@ public class ContratosRepositorio {
                   FROM erp.contrato_con_proveedor c
                   JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
                  ORDER BY reemplazado, c.fecha_fin, c.id
-                 LIMIT 500
-                """)
+                 LIMIT ?
+                """,
+                        limite)
                 .map(f -> new ContratoRegistrado(
                         f.get("id", UUID.class),
                         new AltaDeContrato(

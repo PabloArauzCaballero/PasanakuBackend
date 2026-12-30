@@ -89,16 +89,11 @@ abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {
         cuenta = uif.cuentaBilletera(usuario, "USD");
         cuentaBob = uif.cuentaBilletera(usuario, "BOB");
         libro = new LibroDeEnsayo();
-        // Las pruebas del mecanismo usan una ventana de 5 dias; la configurada es 0 (decision 38).
-        motorConVigencia(5);
-    }
-
-    protected void motorConVigencia(int dias) {
         var datos = new Datos(dsl);
         motor = new EvaluarOperacionUif(
                 datos,
                 new OperacionEvaluadaRepositorio(),
-                new CotizacionDelDolarRepositorio(dias),
+                new CotizacionDelDolarRepositorio(5),
                 new OperacionRelevanteRepositorio(),
                 new MedicionCorregidaRepositorio(),
                 new MedirVentanasUif(

@@ -23,11 +23,12 @@ class MedicionConOtraCotizacionRepositorioTest extends EscenarioDeCorreccion {
     @Test
     @DisplayName("la oficial del dia llega despues de medir: la medida no depende de la hora en que se cargo")
     void llegaLaDelDia() {
-        cotizacion("2026-11-09", "10.00", "BCB");
-        UUID temprana = cargar("9000.00", "BOB", 0);
+        // Domingo 1 de noviembre: se mide con la del viernes hasta que aparece una de ese mismo dia.
+        cotizacion("2026-10-30", "10.00", "BCB");
+        UUID temprana = cargar("9000.00", "BOB", -9);
         assertThat(registradas("PCC-01")).isEmpty();
-        cotizacion("2026-11-10", "9.00", "BCB");
-        UUID tarde = confirmar("RETIRO", "4.50", "BOB", mediodia(0).plusHours(2));
+        cotizacion("2026-11-01", "9.00", "BCB");
+        UUID tarde = confirmar("RETIRO", "4.50", "BOB", mediodia(-9).plusHours(2));
         avisar(tarde);
         puestaAlDia().ejecutar();
         assertThat(medidas(temprana)).containsExactly("900.00 -> 1000.00");

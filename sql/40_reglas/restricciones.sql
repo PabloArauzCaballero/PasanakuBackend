@@ -2865,6 +2865,16 @@ ALTER TABLE registro_operacion_relevante
 -- la oficial del catálogo y guarda en cada medición con cuál lo hizo. Se retira la que vivía en la base.
 DROP FUNCTION IF EXISTS fn_fx_a_usd(NUMERIC, CHAR, DATE);
 
+-- R-UIF-04 · desde que fecha sirve una cotizacion para el dia de una operacion (decision del dueno, 2026-12-30, provisoria): un dia
+-- habil, solo la suya; en fin de semana o feriado nacional, la ultima publicada, que es la del ultimo dia habil. `p_dias` es el tope
+-- de antiguedad y sale de la configuracion del servicio.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cotizacion_desde(p_dia DATE, p_dias INTEGER) RETURNS DATE AS $$
+  SELECT COALESCE(max(p_dia - i), p_dia - p_dias)
+    FROM generate_series(0, p_dias) AS i
+   WHERE extract(isodow FROM p_dia - i) < 6
+     AND NOT EXISTS (SELECT 1 FROM catalogo.dia_no_habil n WHERE n.fecha = p_dia - i AND n.alcance = 'NACIONAL')
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 -- Mapeo del tipo de transacción al concepto de operación del instructivo
 CREATE OR REPLACE FUNCTION fn_uif_concepto(p_tipo TEXT) RETURNS TEXT AS $$
 BEGIN
@@ -9770,8 +9780,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella ON extracto_de_e
 CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_de_extracto_orden ON linea_de_extracto_de_empresa (extracto_de_empresa_id, orden);
 
 -- R-CTB-63 · dos personas en la rendición de gastos
-CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion ON resolucion_de_rendicion (rendicion_de_gastos_id);
-
 CREATE OR REPLACE FUNCTION fn_ctb_rendicion_entre_dos() RETURNS trigger AS $$
 DECLARE v_rindio UUID;
 BEGIN
@@ -9787,6 +9795,8 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+-- El unico de una resolucion por rendicion lo crea el modelo con otro nombre; este quedaba repetido en una base ya actualizada.
+DROP INDEX IF EXISTS erp.uq_resolucion_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
 CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
@@ -9795,6 +9805,30 @@ DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
 CREATE TRIGGER tg_rendicion_cerrada BEFORE INSERT ON gasto_de_rendicion
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+
+-- R-CTB-65 · un comprobante se rinde una sola vez (salvo que su rendición se haya rechazado)
+CREATE INDEX IF NOT EXISTS ix_gasto_de_rendicion_comprobante
+  ON gasto_de_rendicion (fecha, (lower(btrim(numero_comprobante))));
+
+CREATE OR REPLACE FUNCTION fn_ctb_comprobante_una_vez() RETURNS trigger AS $$
+BEGIN
+  -- Dos cargas a la vez del mismo comprobante hacen fila acá. Las filas sin emisor (anteriores) chocan por número y fecha.
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'ctb-comprobante:' || lower(btrim(NEW.numero_comprobante)) || ':' || NEW.fecha::text, 0));
+  IF EXISTS (SELECT 1 FROM erp.gasto_de_rendicion g
+              WHERE g.fecha = NEW.fecha AND lower(btrim(g.numero_comprobante)) = lower(btrim(NEW.numero_comprobante))
+                AND (g.emisor IS NULL OR NEW.emisor IS NULL OR lower(btrim(g.emisor)) = lower(btrim(NEW.emisor)))
+                AND NOT EXISTS (SELECT 1 FROM erp.resolucion_de_rendicion r
+                                 WHERE r.rendicion_de_gastos_id = g.rendicion_de_gastos_id AND r.resultado = 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-CTB-65: ese comprobante ya está en otra rendición';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_comprobante_una_vez ON gasto_de_rendicion;
+DROP TRIGGER IF EXISTS tg_comprobante_una_vez ON gasto_de_rendicion;
+CREATE TRIGGER tg_comprobante_una_vez BEFORE INSERT ON gasto_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_comprobante_una_vez();
 
 -- R-CTB-64 · contratos con proveedores
 CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_con_proveedor_numero ON contrato_con_proveedor (tercero_comercial_id, numero);
@@ -9967,6 +10001,17 @@ RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteri
            WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL') AND fecha_operacion < rige.desde),
          rige.desde
     FROM rige
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-85 · lo que solo espera una cotizacion reciente: avisa aparte y ALR-07 lo descuenta. Mismo recorte que `sin_medir` de ALR-07;
+-- pasados `p_dias` desde el dia de la operacion deja de contar aca y vuelve a ser de ALR-07.
+CREATE OR REPLACE FUNCTION fn_ops_sin_cotizacion(p_horas INTEGER, p_dias INTEGER)
+RETURNS TABLE (cuantas BIGINT, desde DATE) AS $$
+  SELECT count(*), min(o.fecha_operacion) FROM cumplimiento.operacion_evaluada_uif o
+   WHERE o.estado = 'PENDIENTE_TIPO_CAMBIO'
+     AND o.registrada_en < now() - make_interval(hours => p_horas)
+     AND o.fecha_operacion >= coalesce((SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo), '-infinity')
+     AND o.fecha_operacion >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.
@@ -10144,6 +10189,8 @@ REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_sin_cotizacion(INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_sin_cotizacion(INTEGER, INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;

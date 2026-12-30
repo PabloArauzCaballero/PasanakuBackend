@@ -26,14 +26,16 @@
             "estado": "VIGENTE"
           }
         ],
-        "truncado": true
+        "truncado": true,
+        "ventasSinFecha": 0
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "renglones": [],
-        "truncado": false
+        "truncado": false,
+        "ventasSinFecha": 0
       }
     },
     "adverso": {
@@ -58,7 +60,8 @@
             "estado": "VIGENTE"
           }
         ],
-        "truncado": true
+        "truncado": true,
+        "ventasSinFecha": 0
       }
     },
     "rechazo": {
