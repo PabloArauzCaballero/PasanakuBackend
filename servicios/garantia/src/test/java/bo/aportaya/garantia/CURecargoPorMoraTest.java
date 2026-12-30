@@ -10,6 +10,7 @@ import bo.aportaya.garantia.aplicacion.RecargoPorMoraAutomatico;
 import bo.aportaya.garantia.aplicacion.RecargoPorMoraAutomatico.Resultado;
 import bo.aportaya.garantia.infraestructura.CoberturaRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -84,6 +85,8 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
                     new Datos(dsl),
                     new FondoRepositorio(),
                     new CoberturaRepositorio(),
+                    new ExpedienteRepositorio(),
+                    firmeza,
                     new Outbox("garantia"),
                     Reloj.delSistema(),
                     30,
