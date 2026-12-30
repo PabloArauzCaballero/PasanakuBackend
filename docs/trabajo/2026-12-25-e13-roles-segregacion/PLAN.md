@@ -29,7 +29,7 @@ superadministradores sin el sí del usuario.
 
 ## H1 — Nadie junta funciones incompatibles
 **CA:** Dado un operador, cuando se le quiere dar un rol que completa un par, entonces el servidor y la base lo rechazan, salvo excepción vigente aprobada por otra persona.
-**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** HECHO
+**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** A MEDIAS
 
 ### H1.S1 — Catálogo
 **CA:** ningún rol de personal junta un par. **DoD:** prueba sobre la semilla. **Estado:** HECHO
@@ -59,13 +59,13 @@ superadministradores sin el sí del usuario.
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | HECHO (2026-12-30: el diálogo muestra el choque y no deja enviar; pedido y bandeja de excepciones; `aviso-de-conflicto.ts`, `visual-segregacion.e2e.ts` 12/12 y capturas miradas; [evidencia](evidencia/h1s2m5-h1s3m3.txt)) |
 
 ### H1.S3 — Puertas por permiso
-**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** HECHO
+**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
-| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | HECHO (2026-12-30: ninguna ruta pide un cargo; `RutasPorRolContratoTest` y `testBarrido` PASS. La lista no quedó vacía: sus 18 líneas son menciones que no abren rutas, cada una con su motivo; [evidencia](evidencia/h1s2m5-h1s3m3.txt)) |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS (2026-12-30): anda: ninguna ruta pide un cargo y una nueva hace fallar el build (`RutasPorRolContratoTest`, `testBarrido` PASS). No cumple el CA: la lista del barrido no quedó vacía, tiene 18 menciones que no abren rutas, cada una con su motivo. Falta: quitarlas de la lista o que el dueño del plan cambie el CA; [evidencia](evidencia/h1s2m5-h1s3m3.txt) |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
@@ -127,16 +127,16 @@ superadministradores sin el sí del usuario.
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.
-**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** HECHO
+**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** A MEDIAS
 
 ### H3.S1 — Correo obligatorio
-**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** HECHO
+**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | HECHO (2026-12-30: identidad publica el correo confirmado y notificaciones lo registra como canal verificado; 28 avisos de acceso salieron a los dos superusuarios; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
 | H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
-| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | HECHO (2026-12-30: reintentos, agotado a cola muerta y ALR-16 en la campana. El recorrido halló que ALR-16 contaba también lo enviado: corregida, `CU80AlarmaDeAvisoSinSalirTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
+| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | A MEDIAS (2026-12-30): anda: reintentos, agotado a cola muerta, ALR-16 y el aviso que devuelve `GET /notificaciones/avisos-internos`. Falta: verlo en la pantalla del backoffice contra el servicio real, que es lo que pide el CA; solo se miró la API. [recorrido](evidencia/h3-h4-correo-recorrido.txt) |
 | H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | HECHO (rama `claude/e13-aviso-superusuarios-20261225`; el evaluador es de E6) |
 
 ## H4 — Accesos revisados y usuarios de arranque

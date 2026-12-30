@@ -88,9 +88,9 @@
 | H5.S1.M4 | Variables en el compose | compose generado sin diferencias | `generar_compose.py` | HECHO |
 
 ## H6 — Cierre
-**CA:** otra persona lo revisa y el usuario sabe cómo entrar. **DoD:** gates y reporte. **Estado:** HECHO
+**CA:** otra persona lo revisa y el usuario sabe cómo entrar. **DoD:** gates y reporte. **Estado:** A MEDIAS
 ### H6.S1 — Documentación y gates
-**CA:** gates en verde. **DoD:** salidas pegadas. **Estado:** HECHO
+**CA:** gates en verde. **DoD:** salidas pegadas. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | ADR-092 y CU-194 a 197 | bóveda y criterios sin errores | `verificar_boveda.py`, `verificar_criterios.py` | HECHO |
@@ -98,7 +98,7 @@
 | H6.S1.M3 | Regresión de identidad y backoffice | 0 fallos | Gradle y `test:front` | HECHO |
 | H6.S1.M4 | Capturas en tres anchos y dos temas | miradas, sin versionar | Playwright | HECHO |
 | H6.S1.M6 | Recuperación real con dos personas, desde la pantalla (agregada tras R4) | aprueba otra, se corta la sesión, 24 h sin firmar | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
-| H6.S1.M7 | El aviso de seguridad llega al correo | correo recibido | guion local con `notificaciones` | HECHO (2026-12-30: el canal ya se registra y el aviso obligatorio de seguridad llega al doble de Gmail; [recorrido](../2026-12-25-e13-roles-segregacion/evidencia/h3-h4-correo-recorrido.txt). No es un correo real) |
+| H6.S1.M7 | El aviso de seguridad llega al correo | correo recibido | guion local con `notificaciones` | A MEDIAS (2026-12-30): anda: el canal de correo se registra y el aviso obligatorio de seguridad llega a un doble local de Gmail. Falta: el correo recibido de verdad que pide el DoD, con la cuenta real de envío. [recorrido](../2026-12-25-e13-roles-segregacion/evidencia/h3-h4-correo-recorrido.txt) |
 | H6.S1.M5 | Recorrido real con el servicio, la base, Kafka y el navegador (agregada en curso) | una persona invitada por la siembra entra con su autenticador | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
 
 ## Riesgos

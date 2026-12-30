@@ -1,4 +1,4 @@
-> **AVANCE: 49 / 64 — 76,6 %.**
+> **AVANCE: 59 / 65 — 90,8 %.** Al 2026-12-30; ver «Cierre del 2026-12-30».
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -42,6 +42,22 @@
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
 Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`, `-h13`. `-h12` puede entrar apenas esté `-h5`, y `-h14` cuando esté #978. `-h3` y `-h4` entran dentro de `-h6`.
+
+## Cierre del 2026-12-30
+
+El número sale de las filas de [PLAN.md](./PLAN.md). Las secciones de abajo son las de sus fechas y no se reescribieron.
+
+### A medias
+| ID | Qué anda | Qué no anda y qué falta | Dónde quedó |
+|---|---|---|---|
+| H1.S3.M3 | Ninguna ruta pide un cargo; una nueva hace fallar el build | La lista del barrido tiene 18 menciones que no abren rutas y el CA la pide vacía | `RutasPorRolContratoTest`; `evidencia/h1s2m5-h1s3m3.txt` |
+| H3.S1.M3 | El fallo agotado llega a cola muerta, dispara ALR-16 y se lee por la API | Falta verlo en la pantalla del backoffice contra el servicio real | `evidencia/h3-h4-correo-recorrido.txt` |
+
+### Pendiente
+H2.S1.M4, H4.S1.M1, H4.S1.M5 y H4.S1.M11: TODO, como dice el plan.
+
+### Pregunta para el dueño
+Los pares de funciones incompatibles quedan como están. ¿Se cambia alguno? Esta unión no los toca.
 
 ## 2026-12-27 · D-1 y D-7 decididas y aplicadas
 
