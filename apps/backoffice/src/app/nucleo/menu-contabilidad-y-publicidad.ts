@@ -22,7 +22,9 @@ export const ENTRADA_DE_CONTABILIDAD: Entrada = {
         { ruta: '/contabilidad/anulacion-de-facturas', texto: 'Anular facturas', icono: 'recibo', requiere: [CONTABILIDAD, p('FACTURA_ANULACION_PEDIR', 'FACTURA_ANULACION_APROBAR')] }] },
     { ruta: '/contabilidad/presupuesto', texto: 'Presupuesto', icono: 'grafico', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_PRESUPUESTO')] },
     { ruta: '/contabilidad/compras', texto: 'Compras y cuentas por pagar', icono: 'recibo', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')] },
-    { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },
+    { ruta: '/contabilidad/cobros', texto: 'Cobros y banco', icono: 'moneda', grupo: [
+        { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },
+        { ruta: '/contabilidad/banco', texto: 'Cruce con el banco', icono: 'banco', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_EXTRACTO', 'CONTABILIDAD_ERP_REPORTES')] },] },
     { ruta: '/contabilidad/estados', texto: 'Estados y libros', icono: 'balanza', grupo: [
         { ruta: '/contabilidad/estados', texto: 'Estados financieros', icono: 'balanza', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_REPORTES')] },
         { ruta: '/contabilidad/libros', texto: 'Compras y ventas', icono: 'libro', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_REPORTES')] },] },

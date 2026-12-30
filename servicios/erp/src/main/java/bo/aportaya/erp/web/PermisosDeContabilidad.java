@@ -19,6 +19,8 @@ final class PermisosDeContabilidad {
     /** Provisorio (condicion 163): el nombre y los roles los fija el catalogo de permisos. */
     static final String COMPRA_GRANDE = "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE";
 
+    static final String EXTRACTO = "CONTABILIDAD_ERP_EXTRACTO";
+
     static final String REPORTES = "CONTABILIDAD_ERP_REPORTES";
 
     private PermisosDeContabilidad() {}

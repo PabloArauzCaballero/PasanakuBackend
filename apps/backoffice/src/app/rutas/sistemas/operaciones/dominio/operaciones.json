@@ -47578,6 +47578,30 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU106-08",
+        "http": null,
+        "condicion": "EXTRACTO_MAL_FORMADO · AP-CU106-09 EXTRACTO_YA_CARGADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-09",
+        "http": null,
+        "condicion": "EXTRACTO_YA_CARGADO · R-CTB-62: ese archivo ya entro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-10",
+        "http": null,
+        "condicion": "LIBRO_NO_DISPONIBLE · no se pudo leer el mayor del banco: no se propone ni se proyecta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-11",
+        "http": null,
+        "condicion": "EXTRACTO_INEXISTENTE · ese extracto no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU106-01",
         "http": null,
         "condicion": "YA_GENERADO_PARA_ESE_PERIODO · uno definitivo y uno provisorio por periodo y tipo (R-CTB-08)",
@@ -47748,6 +47772,30 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-08",
+        "http": null,
+        "condicion": "EXTRACTO_MAL_FORMADO · AP-CU106-09 EXTRACTO_YA_CARGADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-09",
+        "http": null,
+        "condicion": "EXTRACTO_YA_CARGADO · R-CTB-62: ese archivo ya entro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-10",
+        "http": null,
+        "condicion": "LIBRO_NO_DISPONIBLE · no se pudo leer el mayor del banco: no se propone ni se proyecta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-11",
+        "http": null,
+        "condicion": "EXTRACTO_INEXISTENTE · ese extracto no existe",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -48001,6 +48049,30 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU106-08",
+        "http": null,
+        "condicion": "EXTRACTO_MAL_FORMADO · AP-CU106-09 EXTRACTO_YA_CARGADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-09",
+        "http": null,
+        "condicion": "EXTRACTO_YA_CARGADO · R-CTB-62: ese archivo ya entro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-10",
+        "http": null,
+        "condicion": "LIBRO_NO_DISPONIBLE · no se pudo leer el mayor del banco: no se propone ni se proyecta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-11",
+        "http": null,
+        "condicion": "EXTRACTO_INEXISTENTE · ese extracto no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU106-01",
         "http": null,
         "condicion": "YA_GENERADO_PARA_ESE_PERIODO · uno definitivo y uno provisorio por periodo y tipo (R-CTB-08)",
@@ -48157,6 +48229,332 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin CONTABILIDAD_ERP_REPORTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarExtractosDeEmpresa",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/banco/extractos",
+    "operationId": "listarExtractosDeEmpresa",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Los ultimos extractos del banco de la empresa que se cargaron",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_EXTRACTO o CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarExtractosDeEmpresa`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ExtractosDeEmpresa",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Hasta 50 (vacio si no hay)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-cargarExtractoDeEmpresa",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/banco/extractos",
+    "operationId": "cargarExtractoDeEmpresa",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "Carga el archivo del banco de la empresa (una sola vez)",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_EXTRACTO. Formato propio separado por punto y coma con la cabecera `fecha;referencia;descripcion;ingreso;egreso`. No asienta ni paga nada (R-CTB-62).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `cargarExtractoDeEmpresa`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ejercicio_fiscal` al invocar `cargarExtractoDeEmpresa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaExtractoDeEmpresa",
+      "campos": [
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "contenido",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500000",
+          "descripcion": "Campo contenido de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaExtractoDeEmpresa",
+      "campos": [
+        {
+          "nombre": "extractoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo extractoId de la operación"
+        },
+        {
+          "nombre": "lineas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo lineas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "moneda": "BOB",
+      "contenido": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "extractoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "lineas": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Cargado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_EXTRACTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-consultarCruceDelExtracto",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/banco/extractos/{extractoId}/cruce",
+    "operationId": "consultarCruceDelExtracto",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "A que asiento, pago o cobro puede corresponder cada linea del extracto",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_EXTRACTO o CONTABILIDAD_ERP_REPORTES. Solo propone. Los saldos salen del mayor (cuentas 1.1.04, via nucleo-financiero); sin el mayor responde 503.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `consultarCruceDelExtracto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCruceDelExtracto",
+      "campos": [
+        {
+          "nombre": "extractoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro extractoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CruceDelExtracto",
+      "campos": [
+        {
+          "nombre": "saldoInicialSegunMayor",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoInicialSegunMayor de la operación"
+        },
+        {
+          "nombre": "saldoFinalSegunMayor",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoFinalSegunMayor de la operación"
+        },
+        {
+          "nombre": "lineas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo lineas de la operación"
+        },
+        {
+          "nombre": "movimientosSinLinea",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo movimientosSinLinea de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "extractoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "saldoInicialSegunMayor": {
+        "monto": {},
+        "moneda": {}
+      },
+      "saldoFinalSegunMayor": {
+        "monto": {},
+        "moneda": {}
+      },
+      "lineas": [
+        {}
+      ],
+      "movimientosSinLinea": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La propuesta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU106-10 LIBRO_NO_DISPONIBLE",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -107244,6 +107642,145 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarBancoPropio",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/banco-propio",
+    "operationId": "consultarBancoPropio",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El banco de la empresa segun el mayor, con su saldo y sus movimientos",
+    "explicacionNegocio": "Lectura de SOLO servicio para `erp` (cruce con el extracto y flujo de caja). Solo las cuentas 1.1.04 (banco propio, R-CTB-24); no incluye asientos en borrador. Hasta 2000 movimientos; si hay mas, `truncado` es true. Exige SERVICIO_ERP.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarBancoPropio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarBancoPropio",
+      "campos": [
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "BancoPropio",
+      "campos": [
+        {
+          "nombre": "saldoInicial",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoInicial de la operación"
+        },
+        {
+          "nombre": "saldoFinal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoFinal de la operación"
+        },
+        {
+          "nombre": "movimientos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo movimientos de la operación"
+        },
+        {
+          "nombre": "truncado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo truncado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "moneda": "1",
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "saldoInicial": {
+        "monto": {},
+        "moneda": {}
+      },
+      "saldoFinal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "movimientos": [
+        {}
+      ],
+      "truncado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Saldos y movimientos (vacios si no hay)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Parametro mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin SERVICIO_ERP",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

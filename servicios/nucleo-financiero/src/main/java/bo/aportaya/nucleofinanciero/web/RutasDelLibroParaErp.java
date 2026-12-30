@@ -231,6 +231,39 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         return ResponseEntity.ok(respuesta);
     }
 
+    private ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarBancoPropio> bancoPropio;
+
+    @Autowired
+    void conBancoPropio(ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarBancoPropio> bancoPropio) {
+        this.bancoPropio = bancoPropio;
+    }
+
+    /** erp cruza el extracto del banco y arma el flujo de caja con el saldo del mayor (cuentas 1.1.04). */
+    @Override
+    @Permiso("SERVICIO_ERP")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio> consultarBancoPropio(
+            String moneda, java.time.LocalDate desde, java.time.LocalDate hasta) {
+        Traza.marcarCasoDeUso("CU-106", "banco-propio");
+        var banco = bancoPropio
+                .getObject()
+                .de(moneda, desde, hasta, IdentidadDeServicio.como(sesionDelLibro, SERVICIO));
+        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio();
+        respuesta.setSaldoInicial(dinero(banco.saldoInicial(), moneda));
+        respuesta.setSaldoFinal(dinero(banco.saldoFinal(), moneda));
+        respuesta.setTruncado(banco.truncado());
+        respuesta.setMovimientos(banco.movimientos().stream()
+                .map(m -> {
+                    var x = new bo.aportaya.nucleofinanciero.web.generado.modelo.MovimientoDelBanco();
+                    x.setAsientoId(m.asientoId());
+                    x.setFecha(m.fecha());
+                    x.setDebe(dinero(m.debe(), moneda));
+                    x.setHaber(dinero(m.haber(), moneda));
+                    return x;
+                })
+                .toList());
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** Cadena con dos decimales y su moneda: un importe no viaja como number ni sin moneda (regla 91.1). */
     private static Dinero dinero(BigDecimal monto, String moneda) {
         var dinero = new Dinero();

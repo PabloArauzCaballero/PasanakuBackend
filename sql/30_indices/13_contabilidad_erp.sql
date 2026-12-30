@@ -192,3 +192,30 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_asiento_documento_origen_id_hecho_or
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_asiento_documento_asiento_contable_id
   ON erp.enlace_asiento_documento (asiento_contable_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella
+  ON erp.extracto_de_empresa (huella);
+
+CREATE INDEX IF NOT EXISTS ix_extracto_de_empresa_cargado_por
+  ON erp.extracto_de_empresa (cargado_por);
+
+CREATE INDEX IF NOT EXISTS ix_linea_de_extracto_de_empresa_extracto_de_empresa_id
+  ON erp.linea_de_extracto_de_empresa (extracto_de_empresa_id);
+
+CREATE INDEX IF NOT EXISTS ix_rendicion_de_gastos_rendida_por
+  ON erp.rendicion_de_gastos (rendida_por);
+
+CREATE INDEX IF NOT EXISTS ix_gasto_de_rendicion_rendicion_de_gastos_id
+  ON erp.gasto_de_rendicion (rendicion_de_gastos_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion_rendicion_de_gastos_id
+  ON erp.resolucion_de_rendicion (rendicion_de_gastos_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_de_rendicion_resuelta_por
+  ON erp.resolucion_de_rendicion (resuelta_por);
+
+CREATE INDEX IF NOT EXISTS ix_contrato_con_proveedor_tercero_comercial_id
+  ON erp.contrato_con_proveedor (tercero_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_contrato_con_proveedor_registrado_por
+  ON erp.contrato_con_proveedor (registrado_por);

@@ -26,6 +26,11 @@
 #   AP-CU100-12  SALDOS_DISTINTOS_DEL_MAYOR   · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro
 #   AP-CU100-13  NOTAS_SIN_ASENTAR            · R-CTB-61: el mes tiene notas de credito sin asentar
 #
+#   AP-CU106-08  EXTRACTO_MAL_FORMADO         · el archivo del banco no cumple el formato
+#   AP-CU106-09  EXTRACTO_YA_CARGADO          · R-CTB-62: ese archivo ya entro
+#   AP-CU106-10  LIBRO_NO_DISPONIBLE          · no se pudo leer el mayor del banco: no se propone ni se proyecta
+#   AP-CU106-11  EXTRACTO_INEXISTENTE         · ese extracto no existe
+#
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
 #   AP-CU101-02  PRESUPUESTO_DUPLICADO        · ya hay presupuesto para ese centro y ejercicio
@@ -1334,6 +1339,66 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin CONTABILIDAD_ERP_REPORTES }
 
+  /erp/banco/extractos:
+    get:
+      operationId: listarExtractosDeEmpresa
+      summary: Los ultimos extractos del banco de la empresa que se cargaron
+      description: Exige CONTABILIDAD_ERP_EXTRACTO o CONTABILIDAD_ERP_REPORTES.
+      responses:
+        '200':
+          description: Hasta 50 (vacio si no hay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtractosDeEmpresa' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+    post:
+      operationId: cargarExtractoDeEmpresa
+      summary: Carga el archivo del banco de la empresa (una sola vez)
+      description: >-
+        Exige CONTABILIDAD_ERP_EXTRACTO. Formato propio separado por punto y coma con la cabecera
+        `fecha;referencia;descripcion;ingreso;egreso`. No asienta ni paga nada (R-CTB-62).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaExtractoDeEmpresa' }
+      responses:
+        '201':
+          description: Cargado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaExtractoDeEmpresa' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU106-08 EXTRACTO_MAL_FORMADO · AP-CU106-09 EXTRACTO_YA_CARGADO
+        '400': { description: Cuerpo mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin CONTABILIDAD_ERP_EXTRACTO }
+  /erp/banco/extractos/{extractoId}/cruce:
+    get:
+      operationId: consultarCruceDelExtracto
+      summary: A que asiento, pago o cobro puede corresponder cada linea del extracto
+      description: >-
+        Exige CONTABILIDAD_ERP_EXTRACTO o CONTABILIDAD_ERP_REPORTES. Solo propone. Los saldos salen del mayor
+        (cuentas 1.1.04, via nucleo-financiero); sin el mayor responde 503.
+      parameters:
+        - { name: extractoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La propuesta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CruceDelExtracto' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU106-11 EXTRACTO_INEXISTENTE
+        '503': { description: AP-CU106-10 LIBRO_NO_DISPONIBLE }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2285,6 +2350,77 @@ components:
       properties:
         renglones: { type: array, maxItems: 5000, items: { $ref: '#/components/schemas/RenglonDelLibro' } }
         truncado: { type: boolean }
+    EntradaExtractoDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [moneda, contenido]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        contenido: { type: string, minLength: 1, maxLength: 500000 }
+    SalidaExtractoDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [extractoId, lineas]
+      properties:
+        extractoId: { type: string, format: uuid }
+        lineas: { type: integer, minimum: 1 }
+    ExtractoDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [extractoId, moneda, desde, hasta, lineas, cargadoEn]
+      properties:
+        extractoId: { type: string, format: uuid }
+        moneda: { type: string }
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        lineas: { type: integer, minimum: 1 }
+        cargadoEn: { type: string, format: date-time }
+    ExtractosDeEmpresa:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/ExtractoDeEmpresa' } }
+    PropuestaDeCruce:
+      type: object
+      additionalProperties: false
+      required: [origen, id, fecha, coincideReferencia]
+      properties:
+        origen: { type: string, enum: [ASIENTO, PAGO_A_PROVEEDOR, COBRO] }
+        id: { type: string, format: uuid }
+        fecha: { type: string, format: date }
+        coincideReferencia: { type: boolean }
+    LineaCruzada:
+      type: object
+      additionalProperties: false
+      required: [orden, fecha, descripcion, sentido, importe, situacion, propuestas]
+      properties:
+        orden: { type: integer }
+        fecha: { type: string, format: date }
+        referencia: { type: string, maxLength: 40 }
+        descripcion: { type: string, maxLength: 160 }
+        sentido: { type: string, enum: [INGRESO, EGRESO] }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        situacion: { type: string, enum: [UNA, AMBIGUA, NINGUNA] }
+        propuestas: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/PropuestaDeCruce' } }
+    MovimientoSinLinea:
+      type: object
+      additionalProperties: false
+      required: [asientoId, fecha, sentido, importe]
+      properties:
+        asientoId: { type: string, format: uuid }
+        fecha: { type: string, format: date }
+        sentido: { type: string, enum: [INGRESO, EGRESO] }
+        importe: { $ref: '#/components/schemas/Dinero' }
+    CruceDelExtracto:
+      type: object
+      additionalProperties: false
+      required: [saldoInicialSegunMayor, saldoFinalSegunMayor, lineas, movimientosSinLinea]
+      properties:
+        saldoInicialSegunMayor: { $ref: '#/components/schemas/Dinero' }
+        saldoFinalSegunMayor: { $ref: '#/components/schemas/Dinero' }
+        lineas: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/LineaCruzada' } }
+        movimientosSinLinea: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/MovimientoSinLinea' } }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

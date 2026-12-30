@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.5.0
+  version: 4.6.0   # banco propio segun el mayor, solo para erp. Solo agrega.
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -3766,6 +3766,27 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/banco-propio:
+    get:
+      operationId: consultarBancoPropio   # CU-106 de erp · lectura de servicio
+      summary: El banco de la empresa segun el mayor, con su saldo y sus movimientos
+      description: >-
+        Lectura de SOLO servicio para `erp` (cruce con el extracto y flujo de caja). Solo las cuentas 1.1.04 (banco propio,
+        R-CTB-24); no incluye asientos en borrador. Hasta 2000 movimientos; si hay mas, `truncado` es true. Exige SERVICIO_ERP.
+      parameters:
+        - { name: moneda, in: query, required: true, schema: { type: string, enum: [BOB, USD] } }
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Saldos y movimientos (vacios si no hay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BancoPropio' }
+        '400': { description: Parametro mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin SERVICIO_ERP }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -3783,6 +3804,24 @@ components:
       description: El socio comercial (id de publicidad, por valor). Nunca el NIT ni la cuenta (regla 90.2.2).
       schema: { type: string, format: uuid }
   schemas:
+    MovimientoDelBanco:
+      type: object
+      additionalProperties: false
+      required: [asientoId, fecha, debe, haber]
+      properties:
+        asientoId: { type: string, format: uuid }
+        fecha: { type: string, format: date }
+        debe: { $ref: '#/components/schemas/Dinero' }
+        haber: { $ref: '#/components/schemas/Dinero' }
+    BancoPropio:
+      type: object
+      additionalProperties: false
+      required: [saldoInicial, saldoFinal, movimientos, truncado]
+      properties:
+        saldoInicial: { $ref: '#/components/schemas/Dinero' }
+        saldoFinal: { $ref: '#/components/schemas/Dinero' }
+        movimientos: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/MovimientoDelBanco' } }
+        truncado: { type: boolean }
     RecargasSinAcreditar:
       type: object
       additionalProperties: false
