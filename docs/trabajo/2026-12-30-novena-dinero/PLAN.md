@@ -30,7 +30,7 @@
 | H1.S1.M8 | Orden de cobro sin comisión | Total = cuota; la orden vieja no cambia | aportes CU21* en CI | HECHO |
 | H1.S1.M9 | Cuentas de restitución: propuesta, solo dev y test | Real vacío | tabla del REPORTE; CI | HECHO |
 | H1.S1.M10 | Reembolso de otros canales al saldo | Vuelve al saldo, apagado | pruebas CU-19 / reembolsos | A MEDIAS |
-| H1.S1.M11 | Pantalla del portal para las dos firmas del reparto | Cada cargo ve su botón y se ve bien en los tres anchos | prueba propia y capturas | A MEDIAS |
+| H1.S1.M11 | Pantalla del portal para las dos firmas del reparto | Cada cargo ve su botón y se ve bien en los tres anchos | prueba propia y capturas | HECHO (capturas en la tercera pasada; el listado de pendientes sigue sin existir) |
 
 ## Segunda vuelta (rama `claude/f1-novena2-dinero-20261230`)
 
@@ -44,6 +44,23 @@
 | H1.S1.M17 | Deudas vivas contadas como sistema | RLS no oculta ninguna | `CU29RecargosSobrantesTest` | HECHO |
 | H1.S1.M18 | Prepara solo Tesorería o Finanzas | Otro cargo recibe 403 | `RepartoDeRecargosWebTest` | HECHO |
 | H1.S1.M19 | Pruebas de la pantalla del reparto | Cada cargo ve su botón y el error se entiende | `reparto-de-recargos.spec.ts` | HECHO |
+
+## Tercera pasada (rama `claude/f1-decima3-dinero-20261230`)
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M20 | Avisos de suspensión y vuelta atrasados | El recargo posterior a la vuelta queda | `CU21RecargoSuspendidoTest` | HECHO |
+| H1.S1.M21 | Oyente del aviso previo y su constancia | Aviso una vez, con plazo, y núcleo lo anota | pruebas de notificaciones y núcleo (sin Kafka) | HECHO |
+| H1.S1.M22 | Aviso a quien representa al negocio | No se cobra sin su aviso | `CU245AvisoYReclamoTest`, `CobroAUnNegocioTest` | HECHO |
+| H1.S1.M23 | Pantalla del reclamo en la app | Cuatro estados y reclamo | `cobros_por_reclamar_test.dart` y captura en un equipo | A MEDIAS |
+| H1.S1.M24 | Lista de cobros sin asiento (transferencia y tarjeta) | Solo lectura, sin asiento inventado | correr la consulta | HECHO |
+| H1.S1.M25 | La reposición de un recargo se avisa (outbox, una vez); lo anulado antes no se toca | El aviso sale una sola vez | `CU21RecargoSuspendidoTest` | HECHO |
+| H1.S1.M26 | No se repone si la cuota ya no lo sostiene o el atraso se desestimó; consulta solo de la persona del aviso | Sigue anulado | `CU21RecargoSuspendidoTest.sinSostenNoSeRepone` | HECHO |
+| H1.S1.M27 | Con varios negocios deudores, un aviso por cada uno | Sin el de uno no se cobra | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M28 | Caso cerrado: no se pide aviso | No sale evento | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M29 | A quien representa se le dice que el cobro es del negocio (aviso y app) | El texto lo dice | notificaciones y `cobros_por_reclamar_test.dart` | HECHO |
+| H1.S1.M30 | Quien dejó de representar no ve ni reclama | Lista vacía y 422 | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M31 | Salidas literales versionadas de M11 y M20–M24 | Archivos `.txt` en `evidencia/` | `git ls-files` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

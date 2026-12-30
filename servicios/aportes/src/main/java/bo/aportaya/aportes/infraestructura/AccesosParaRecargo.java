@@ -13,6 +13,12 @@ public final class AccesosParaRecargo {
     /** Marca por recargo anulado por una suspension avisada tarde: esa cuota puede volver a recibir recargo. */
     public static final String ANULADO_POR_SUSPENSION = "aportes.recargo-anulado-por-suspension";
 
+    /** Marca por recargo que, si la suspension resulta mas corta, se puede volver a sumar avisando. */
+    public static final String REPONIBLE = "aportes.recargo-suspension.reponible";
+
+    /** Marca por recargo ya repuesto: se repone una sola vez, y de cada uno sale un solo aviso. */
+    public static final String REPUESTO = "aportes.recargo-suspension.repuesto";
+
     /**
      * Los recargos todavia sin pagar creados en el tramo de esa suspension: desde su dia hasta el dia en que volvio, los dos
      * inclusive (vencen el dia siguiente al que se crean). El tramo lo cierra el primer COMPLETO posterior; sin el, sigue
@@ -37,6 +43,49 @@ public final class AccesosParaRecargo {
                         suspendidaDesde)
                 .map(f -> f.get(0, UUID.class));
     }
+
+    /**
+     * Los recargos de ESA persona que una suspension anulo y que se pueden volver a sumar: siguen anulados, sin otro recargo
+     * vivo de la misma cuota, y su cuota de origen todavia los sostiene (sigue en pie, ya habia pasado la gracia cuando se
+     * sumo y nadie desestimo el atraso). Los anulados antes de que existiera la reposicion no tienen la marca: no se tocan.
+     */
+    public List<Anulado> anuladosPorSuspension(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetch(
+                        """
+                        SELECT r.id, r.fecha_vencimiento, o.fecha_fin_gracia FROM aportes.obligacion_aporte r
+                          JOIN aportes.evento_consumido s ON s.id_evento = r.id AND s.consumidor = ?
+                          JOIN aportes.obligacion_aporte o ON o.id = r.obligacion_origen_id
+                         WHERE r.estado = 'ANULADO'
+                           AND r.participante_id IN (
+                                SELECT participante_id FROM aportes.obligacion_aporte WHERE titular_usuario_id = ?
+                                 UNION
+                                SELECT p.participante_id FROM aportes.orden_cobro c
+                                  JOIN aportes.obligacion_aporte p ON p.id = c.obligacion_id WHERE c.usuario_pagador_id = ?)
+                           AND o.estado NOT IN ('ANULADO', 'CONDONADO', 'EXONERADO', 'REPROGRAMADO', 'CUBIERTO_POR_GARANTIA')
+                           AND o.fecha_fin_gracia < r.fecha_vencimiento - 1
+                           AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte v
+                                            WHERE v.obligacion_origen_id = r.obligacion_origen_id
+                                              AND v.tipo = 'RECARGO_MORA' AND v.estado <> 'ANULADO')
+                        """
+                                + RecargoPorDescargoRepositorio.SIN_DESESTIMAR
+                                + " ORDER BY r.id",
+                        REPONIBLE,
+                        usuarioId,
+                        usuarioId)
+                .map(f -> new Anulado(f.get(0, UUID.class), f.get(1, LocalDate.class), f.get(2, LocalDate.class)));
+    }
+
+    public boolean reponer(DSLContext dsl, UUID recargoId) {
+        return dsl.execute(
+                        """
+                        UPDATE aportes.obligacion_aporte SET estado = 'PENDIENTE', version = version + 1
+                         WHERE id = ? AND estado = 'ANULADO'
+                        """,
+                        recargoId)
+                == 1;
+    }
+
+    public record Anulado(UUID id, LocalDate vence, LocalDate finDeGracia) {}
 
     public boolean registrar(DSLContext dsl, CambioDeAcceso c, OffsetDateTime ahora) {
         return dsl.execute(

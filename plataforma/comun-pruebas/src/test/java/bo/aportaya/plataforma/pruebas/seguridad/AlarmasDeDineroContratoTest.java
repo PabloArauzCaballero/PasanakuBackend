@@ -29,7 +29,10 @@ class AlarmasDeDineroContratoTest {
             // Frena o libera las salidas de una persona: no asienta plata.
             "ConsumidorDeSalidasDePersonaKafka.java",
             // Los hechos de la empresa los vigila ALR-59.
-            "ConsumidorDeHechosDelErpKafka.java");
+            "ConsumidorDeHechosDelErpKafka.java",
+            // Anota a quien se le aviso un cobro y desde cuando: no mueve plata, y sin ese aviso el cobro no se
+            // autoriza.
+            "ConsumidorDeAvisosDeRestitucionKafka.java");
 
     private static final Path NUCLEO =
             Path.of("servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero");
