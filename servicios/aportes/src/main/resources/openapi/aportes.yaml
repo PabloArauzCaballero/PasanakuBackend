@@ -75,16 +75,20 @@
 #   AP-CU21-11  OPERACION_RETIRADA        · (410) el cobro por cuerpo ya no existe: actualiza la app y paga con
 #                                           `pagarCuotaConSaldo` (D28; la ruta responde solo este 410)
 #   (el periodo que no esta ABIERTO responde AP-CU21-04)
+#   AP-CU21-21  COBRO_POR_QR_NO_DISPONIBLE · la cuota por QR externo esta apagada (5.4.0)
 #
 # CU-21 (orden de cobro) · La comision de Pasanaku como linea aparte del mismo QR (H3.S8.M3, D21)
 #   AP-CU21-12  COMISION_NO_DISPONIBLE · retirado: la cuota por QR ya no lleva comision (2026-12-30) y no se emite
 openapi: 3.1.0
 info:
   title: aportes
-  version: 5.3.0
+  version: 5.4.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    5.4.0 (2026-12-30) · ADITIVO (CU-21). `emitirOrdenDeCobroDeCuota`: el QR externo del pendiente de una cuota propia, sin
+    comision. Apagado por omision (AP-CU21-21).
 
     5.3.0 (2026-12-30) · SIN COMISION SOBRE LA CUOTA POR QR (decision del dueno): la orden de cobro nueva es la cuota, ya
     no consulta a `tarifas` y no devuelve `AP-CU21-12`. Las ordenes emitidas antes con comision se cobran como se vieron.
@@ -267,6 +271,43 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-01 no existe · AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE: no se cerro nada
+
+  /aportes/obligaciones/{obligacionId}/orden-de-cobro:
+    post:
+      operationId: emitirOrdenDeCobroDeCuota    # CU-21 (5.4.0)
+      summary: Pedir el QR externo del pendiente de una cuota propia
+      description: >-
+        No mueve plata: la cuota se acredita solo con el aviso firmado de la pasarela. El importe es el pendiente que lee el
+        servidor, sin comision; el cuerpo no admite campos. Hay una sola orden vigente por cuota: repetir el pedido, con la
+        misma clave o con otra, devuelve la misma mientras no venza y el pendiente no cambie. APAGADO por omision
+        (`CUOTA_POR_QR_HABILITADO`): responde 422 AP-CU21-21. No se emite con la sesion restringida.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagoConSaldo' }
+      responses:
+        '201':
+          description: Orden nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrdenDeCobroDeCuota' }
+        '200':
+          description: La orden que ya existia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrdenDeCobroDeCuota' }
+        '401': { description: Sin sesion }
+        '403': { description: 'Sin BILLETERA_OPERAR, o sesion restringida' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-21 COBRO_POR_QR_NO_DISPONIBLE · AP-CU21-01 · AP-CU21-02 · AP-CU21-04 · AP-CU21-06 · AP-CU21-07
+        # AP-CU21-18 PAGO_EN_PROCESO · AP-CU99-04 SIN_COBERTURA
 
   /pagos/{pagoId}/reembolsos:
     post:
@@ -1778,6 +1819,25 @@ components:
       additionalProperties: false
       description: 'Sin campos a proposito (F1.L1.M11): todo lo del cobro lo fija el servidor.'
       properties: {}
+    OrdenDeCobroDeCuota:
+      type: object
+      additionalProperties: false
+      required: [ordenCobroId, obligacionId, monto, estado, expiraEn, referencia, esDePrueba]
+      properties:
+        ordenCobroId: { type: string, format: uuid }
+        obligacionId: { type: string, format: uuid }
+        monto:        { $ref: '#/components/schemas/Dinero' }
+        estado:
+          type: string
+          enum: [GENERADA, ENTREGADA, ESCANEADA, PAGADA, EXPIRADA, ANULADA]
+        expiraEn:     { type: string, format: date-time }
+        referencia:   { type: string, maxLength: 60 }
+        contenidoQr:
+          type: [string, 'null']
+          description: Lo que se dibuja como QR. null si la orden ya no admite pagos.
+        esDePrueba:
+          type: boolean
+          description: true = la emitio el simulador y no se puede pagar en ningun banco.
     SalidaCobro:
       type: object
       additionalProperties: false

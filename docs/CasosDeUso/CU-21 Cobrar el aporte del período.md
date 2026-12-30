@@ -76,6 +76,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`) y nunca mientras la cuenta está suspendida (`R-GRP-26`; si los avisos llegaron tarde, lo anulado de más se vuelve a sumar una sola vez y con `aportes.recargo_repuesto`, salvo que la cuota ya no lo sostenga o el atraso se haya desestimado), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
+| 2e | Pide el QR externo de su cuota (`emitirOrdenDeCobroDeCuota`) | Orden por el pendiente, sin comisión, con vencimiento. Una sola vigente por cuota: repetir devuelve la misma. La cuota se acredita solo con el aviso firmado de la pasarela; importe o moneda distintos quedan sin aplicar (CU-173) |
 | 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61). La app dice «No sabemos si tu pago salió» y ofrece «Comprobar el pago»: el primer minuto repite ese mismo pago; después, pregunta. Si no salió lo dice, y pagar de nuevo es otro pago |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
@@ -136,6 +137,7 @@ export const ErroresCU21 = {
   PAGO_EN_PROCESO: 'AP-CU21-18',
   SALDO_COMPROMETIDO: 'AP-CU21-19',
   OBLIGACION_INEXISTENTE: 'AP-CU21-20',
+  COBRO_POR_QR_NO_DISPONIBLE: 'AP-CU21-21',
 } as const
 ```
 
@@ -161,6 +163,7 @@ export const ErroresCU21 = {
 | `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
 | `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
 | `OBLIGACION_INEXISTENTE` | (404, `AP-CU21-20`) Otro servicio pregunta por una obligación que no está. Solo ese código quiere decir «no existe»: un 404 sin él es «no contestó» y no da por saldada ninguna cuota |
+| `COBRO_POR_QR_NO_DISPONIBLE` | (`AP-CU21-21`) La cuota por QR externo está apagada (`CUOTA_POR_QR_HABILITADO=false`, el valor por omisión) |
 
 ## Descomposición atómica
 
@@ -584,6 +587,46 @@ Entonces queda como estaba
 Dado un recargo ya sumado
 Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite
 Entonces el recargo sin pagar se anula una sola vez y no vuelve mientras siga suspendida
+
+Dado una cuota propia pendiente de Bs 100 con el cobro por QR encendido
+Cuando su dueño pide el QR
+Entonces recibe una orden por Bs 100 sin comisión y con vencimiento, y la cuota sigue pendiente
+
+Dado una cuota con su orden vigente
+Cuando se pide otra vez con la misma clave o con otra
+Entonces se devuelve la misma orden con el mismo QR
+
+Dado una cuota pendiente sin orden
+Cuando llegan ocho pedidos a la vez con claves distintas
+Entonces queda una sola orden
+
+Dado una orden que ya venció
+Cuando se vuelve a pedir
+Entonces la misma clave la muestra EXPIRADA sin QR y otra clave emite una nueva
+
+Dado una orden de cobro emitida por la cuota
+Cuando la pasarela entrega dos veces el mismo aviso firmado
+Entonces la cuota se acredita una sola vez
+
+Dado una orden de cobro de Bs 100
+Cuando llega un aviso firmado por Bs 99,99
+Entonces no se acredita, queda sin aplicar y la orden sigue abierta
+
+Dado quien no tiene sesión, permiso o sesión plena, o manda campos
+Cuando pide el QR de una cuota
+Entonces se rechaza y no se emite ninguna orden
+
+Dado una cuota ajena, inexistente o que no se puede verificar
+Cuando se pide su QR
+Entonces se rechaza y no se emite ninguna orden
+
+Dado un período cerrado o un pendiente que cambió
+Cuando se pide el QR
+Entonces se rechaza, y con una clave nueva la orden sale por lo que falta
+
+Dado el cobro por QR apagado
+Cuando alguien pide el QR de su cuota
+Entonces se rechaza con AP-CU21-21 sin emitir nada
 ```
 
 ## Ver también

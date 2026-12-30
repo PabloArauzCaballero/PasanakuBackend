@@ -45,6 +45,7 @@ export 'package:aportaya_cliente_aportes/src/model/morosos.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_del_participante.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_para_declaracion.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_pendiente.dart';
+export 'package:aportaya_cliente_aportes/src/model/orden_de_cobro_de_cuota.dart';
 export 'package:aportaya_cliente_aportes/src/model/pagina_de_obligaciones.dart';
 export 'package:aportaya_cliente_aportes/src/model/pagina_de_reembolsos.dart';
 export 'package:aportaya_cliente_aportes/src/model/pagina_de_reembolsos_pendientes.dart';
