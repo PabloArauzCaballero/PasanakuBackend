@@ -32,10 +32,10 @@
 ## H2 — Primer pase: plata de clientes sin registro
 **CA:** Dado un hecho con plata de clientes, cuando ocurre, entonces mayor y billetera dicen lo mismo, una sola vez.
 **DoD:** los cinco puntos de la regla 91.6 por hecho; revisión de R1; un PR por hecho.
-**Estado:** A MEDIAS
+**Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H2.S1 — Un PR chico por hecho
-**CA:** cada uno se aprueba y se fusiona solo. **DoD:** abajo. **Estado:** A MEDIAS
+**CA:** cada uno se aprueba y se fusiona solo. **DoD:** abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@
 | H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | HECHO |
 | H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-20 | la misma, y `:servicios:erp:integrationTest` | HECHO |
 | H2.S1.M6 | `-h6` · Asientos de negocios encendidos, o el servicio no arranca | Guardia y compose | `test --tests '*GuardiaDeAsientosDeSocios*'` | HECHO (cierre 2026-12-27): `dcad30394`; `GuardiaDeAsientosDeSociosTest` |
-| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | BLOQUEADO: `DECISION_REQUIRED`, a dónde vuelve la plata (el dueño). `-h7` queda descartada |
+| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | HECHO (2026-12-30, plata-hecha): decidido por el dueño (vuelve al saldo). `CUConsumoDeReembolsosTest` en verde: asiento D grupos / H usuarios, una vez, sin mover custodia: `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CUConsumoDeReembolsosTest.java:186`; reverso: `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ReversoDeCuotaPorQrTest.java:48`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H2.S1.M8 | `aportes` dice EJECUTADO solo cuando la plata se movió | Aprobado sin devolver no figura ejecutado | pruebas de `aportes` y `nucleo-financiero` | HECHO (`753c1eb4f`): aprobar deja APROBADO y pasa a EJECUTADO con `reembolso_aplicado` (`CU19ConfirmacionDelLibroTest`); ALR-75 si no llega; `-h19` no se trae |
 | H2.S1.M9 | Transferencia entre personas, propia, con la regla de E11 (`-h5`) | Un asiento por transferencia, sostenido por la base | `integrationTest --tests '*Transferencia*'` | HECHO (cierre 2026-12-27): `161beb210`; `CU12*Transferencia*` |
 | H2.S1.M10 | `-h18` (#1156) · Condiciones 28 y 30: el devengo usa la subcuenta y uno republicado no duplica | Un devengo, un asiento, con mensajes viejos y nuevos | `:servicios:nucleo-financiero:integrationTest`, `:servicios:tarifas:integrationTest` | HECHO (cierre 2026-12-27): `91049fa22`; suites de `nucleo-financiero` y `tarifas` |
@@ -68,10 +68,10 @@
 
 ## H3 — Si falta un asiento, alguien se entera
 **CA:** Dado un hecho sin asiento o un descuadre, cuando corre el control diario, entonces hay métrica, alarma y caso para Contabilidad.
-**DoD:** control ejecutado con un faltante provocado; regla de alarma evaluada. **Estado:** TODO
+**DoD:** control ejecutado con un faltante provocado; regla de alarma evaluada. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H3.S1 — Control diario
-**CA:** compara hechos, asientos, saldos y custodia. **DoD:** pruebas en camino feliz, peor caso y límite. **Estado:** TODO
+**CA:** compara hechos, asientos, saldos y custodia. **DoD:** pruebas en camino feliz, peor caso y límite. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@
 | H3.S1.M9 | Notas de crédito de publicidad sin asentar: visibles, con cantidad y antigüedad, y frenan el cierre de su mes (después de la 121) | Una nota en espera impide cerrar su mes y no otro | `integrationTest --tests '*NotaDeCredito*'` | HECHO: R-CTB-61 frena el cierre del mes (AP-CU100-13); cantidad y antigüedad las informa ALR-59; `CU100CierreConNotasSinAsentarTest` |
 | H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*ControlDeSaldos*' --tests '*CarreraDeCuentas*'` | HECHO |
 | H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | HECHO |
-| H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | BLOQUEADO: la mitad de `tarifas` está detrás de `TARIFAS_PREAVISO_DESDE_CONSTANCIA=false`; falta que `notificaciones` (E12) emita el aviso y que el dueño diga a quiénes |
+| H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | HECHO (2026-12-30, plata-hecha): las dos mitades existen y pasan: `CU34AvisoDeTarifarioTest` (sin constancia no rige nunca) `servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU34AvisoDeTarifarioTest.java:126` y `AvisoDeTarifarioRepositorioTest` en `notificaciones`. Los interruptores siguen APAGADOS; encenderlos es del dueño (falta el contrato de la lista de destinatarios). Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ### H3.S0 — Diseño (rama `-h17`, sobre #1123)
 - No repite lo que ya mira otra alarma: ALR-27 (saldo guardado contra el mayor), ALR-33/34 (libro contra libro) y ALR-01 (banco contra lo emitido).
@@ -93,7 +93,7 @@
 
 ## H4 — Extracto como el de un banco
 **CA:** Dada una persona con movimientos, cuando descarga su extracto, entonces ve saldo inicial, cada movimiento con saldo corrido, totales y saldo final, que cierra al centavo con su saldo.
-**DoD:** pruebas de servidor, app y web; capturas miradas. **Estado:** TODO
+**DoD:** pruebas de servidor, app y web; capturas miradas. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H4.S0 — Diseño (rama `-h8`, sobre dev y la pieza de documentos de E16)
 - El saldo del extracto es disponible + retenido: una retención no es un movimiento. Si el período llega a hoy, el pie muestra además cuánto está retenido y cuánto disponible.
@@ -104,7 +104,7 @@
 - QR con `com.google.zxing:core`, aprobado por la orquestadora; se justifica en ADR-097.
 
 ### H4.S1 — Servidor
-**CA:** sale del libro y no se emite si no cierra. **DoD:** pruebas abajo. **Estado:** A MEDIAS
+**CA:** sale del libro y no se emite si no cierra. **DoD:** pruebas abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@
 | H4.S1.M12 | `-h20` · Un período anterior a la cuenta: no se emite y dice qué día se abrió; si empieza antes, el documento lo dice | Primer extracto, día de apertura, día anterior, 23:30 de La Paz, cuenta migrada | `integrationTest --tests '*CU15CuentaNueva*'`, `flutter test test/widget/descarga_del_extracto_test.dart` | HECHO (cierre 2026-12-27): `CU15CuentaNuevaTest`, `descarga_del_extracto_test.dart` |
 
 ### H4.S2 — App y web
-**CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** A MEDIAS
+**CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -132,10 +132,10 @@
 
 ## H5 — Reportes contables descargables
 **CA:** Dado un período, cuando Contabilidad descarga diario, mayor o sumas y saldos, entonces los totales son los del mayor.
-**DoD:** pruebas de servidor y backoffice, capturas miradas. **Estado:** TODO
+**DoD:** pruebas de servidor y backoffice, capturas miradas. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H5.S1 — Diario, mayor y sumas y saldos
-**CA:** extiende el libro de E11 sin duplicarlo. **DoD:** abajo. **Estado:** TODO
+**CA:** extiende el libro de E11 sin duplicarlo. **DoD:** abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -143,10 +143,10 @@
 | H5.S1.M2 | Backoffice | Descarga con rastro y permiso | `yarn test:front` | HECHO (cierre 2026-12-27): `pantalla-libro-de-asientos.spec`, capturas |
 
 ## H6 — Cierre
-**CA:** todo lo hecho tiene evidencia y revisión de R1. **DoD:** regresión y `REPORTE.md`. **Estado:** TODO
+**CA:** todo lo hecho tiene evidencia y revisión de R1. **DoD:** regresión y `REPORTE.md`. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H6.S1 — Regresión y entrega
-**CA:** módulo en verde. **DoD:** abajo. **Estado:** TODO
+**CA:** módulo en verde. **DoD:** abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
