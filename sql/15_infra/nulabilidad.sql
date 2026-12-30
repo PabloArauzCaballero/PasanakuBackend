@@ -974,6 +974,14 @@ ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN asiento_reversa_id D
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN periodo_contable_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN registrado_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN estado_del_reclamo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN fecha_limite DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN guardado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN motivo_de_la_resolucion DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN reclamado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN reclamo_motivo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ALTER COLUMN resuelto_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN levantada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN levantado_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN monto_bloqueado DROP NOT NULL;

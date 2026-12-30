@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.5.0
+  version: 4.6.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2669,7 +2669,7 @@ paths:
           # AP-CU245-01 RESTITUCION_NO_ENCONTRADA · AP-CU245-02 ACTO_NO_PENDIENTE (ya hay uno esperando)
           # AP-CU245-03 IMPORTE_NO_COINCIDE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-05 SIN_DEFINICION_CONTABLE
           # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO · AP-CU245-08 PERDIDA_NO_HABILITADA
-          # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO · AP-CU245-09  ENTREGA_NO_POSIBLE      · lo recuperado no se le puede entregar a quien lo esperaba, o ya se entrego
+          # AP-CU245-10 AVISO_PENDIENTE: no se cobra sin aviso y plazo de reclamo · AP-CU245-09  ENTREGA_NO_POSIBLE      · lo recuperado no se le puede entregar a quien lo esperaba, o ya se entrego
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
           description: Sin TESORERIA_OPERAR
@@ -2695,7 +2695,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-05 SIN_DEFINICION_CONTABLE
-          # AP-CU245-08 PERDIDA_NO_HABILITADA
+          # AP-CU245-08 PERDIDA_NO_HABILITADA · AP-CU245-10 AVISO_PENDIENTE
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
           description: Sin RESTITUCION_AUTORIZAR
@@ -2727,6 +2727,82 @@ paths:
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '403':
           description: Sin TESORERIA_OPERAR ni RESTITUCION_AUTORIZAR, o sin RESTITUCION_AUTORIZAR sobre el pedido de otra persona
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/restituciones/{reversoId}/reclamo:
+    post:
+      operationId: presentarReclamoDeRestitucion      # CU-245
+      summary: Reclamar un cobro por un reverso, dentro del plazo
+      description: >-
+        Solo quien tiene el aviso guardado de ese reverso. Mientras no se resuelva no se cobra. Repetirlo devuelve el mismo. Exige BILLETERA_VER.
+      parameters:
+        - { name: reversoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeRestitucion' }
+      responses:
+        '200':
+          description: Hecho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReclamoDeRestitucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-07 PEDIDO_INVALIDO
+        '403':
+          description: Sin el permiso de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/restituciones/{reversoId}/reclamos:
+    get:
+      operationId: listarReclamosDeRestitucion        # CU-245
+      summary: A quien se le aviso por ese reverso y que reclamo
+      description: >-
+        Sin nombres. Exige RESTITUCION_AUTORIZAR.
+      parameters:
+        - { name: reversoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Hecho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeReclamosDeRestitucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-07 PEDIDO_INVALIDO
+        '403':
+          description: Sin el permiso de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/restituciones/reclamos/{avisoId}/resolucion:
+    post:
+      operationId: resolverReclamoDeRestitucion       # CU-245
+      summary: Aceptar o rechazar un reclamo
+      description: >-
+        Lo decide alguien sin parte en el caso, una sola vez. Aceptado, no se cobra. Exige RESTITUCION_AUTORIZAR.
+      parameters:
+        - { name: avisoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeRestitucion' }
+      responses:
+        '200':
+          description: Hecho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReclamoDeRestitucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-07 PEDIDO_INVALIDO
+        '403':
+          description: Sin el permiso de la ruta
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -4548,6 +4624,39 @@ components:
         estado:          { type: string, maxLength: 20 }
         saldoDisponible: { $ref: '#/components/schemas/Dinero' }
         saldoRetenido:   { $ref: '#/components/schemas/Dinero' }
+    EntradaReclamoDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    EntradaResolucionDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [aceptado, motivo]
+      properties:
+        aceptado: { type: boolean }
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    ReclamoDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [avisoId, reversoId]
+      properties:
+        avisoId: { type: string, format: uuid }
+        reversoId: { type: string, format: uuid }
+        fechaLimite: { type: string, format: date-time }
+        estado: { type: string, enum: [ABIERTO, ACEPTADO, RECHAZADO] }
+        motivo: { type: string, maxLength: 300 }
+        reclamadoEn: { type: string, format: date-time }
+    ListaDeReclamosDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [avisos]
+      properties:
+        avisos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/ReclamoDeRestitucion' }
     EntradaDebitoInversion:
       type: object
       additionalProperties: false

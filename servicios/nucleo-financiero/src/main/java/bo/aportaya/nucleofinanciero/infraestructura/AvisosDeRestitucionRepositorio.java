@@ -1,0 +1,103 @@
+package bo.aportaya.nucleofinanciero.infraestructura;
+
+import bo.aportaya.nucleofinanciero.dominio.AvisoDeRestitucion;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.springframework.stereotype.Repository;
+
+/** CU-245 · a quien se le aviso que debe por un reverso, y su reclamo. Una fila por reverso y persona (R-BIL-64). */
+@Repository
+public class AvisosDeRestitucionRepositorio {
+
+    /** {@code true} si recien ahora se anota que hay que avisarle. */
+    public boolean anotar(DSLContext dsl, UUID reversoId, UUID usuarioId, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        INSERT INTO nucleo_financiero.aviso_de_restitucion
+                            (id, reverso_transaccion_id, usuario_id, pedido_en)
+                        VALUES (gen_random_uuid(), ?, ?, ?::timestamptz)
+                        ON CONFLICT (reverso_transaccion_id, usuario_id) DO NOTHING
+                        """,
+                        reversoId,
+                        usuarioId,
+                        ahora)
+                == 1;
+    }
+
+    /** Solo la primera confirmacion vale: repetida o de alguien a quien no se le pidio aviso, no cambia nada. */
+    public boolean guardado(
+            DSLContext dsl, UUID reversoId, UUID usuarioId, OffsetDateTime guardadoEn, OffsetDateTime fechaLimite) {
+        return dsl.execute(
+                        """
+                        UPDATE nucleo_financiero.aviso_de_restitucion
+                           SET guardado_en = ?::timestamptz, fecha_limite = ?::timestamptz
+                         WHERE reverso_transaccion_id = ? AND usuario_id = ? AND guardado_en IS NULL
+                        """,
+                        guardadoEn,
+                        fechaLimite,
+                        reversoId,
+                        usuarioId)
+                == 1;
+    }
+
+    public List<AvisoDeRestitucion> delReverso(DSLContext dsl, UUID reversoId) {
+        return dsl.fetch(
+                        """
+                        SELECT * FROM nucleo_financiero.aviso_de_restitucion
+                         WHERE reverso_transaccion_id = ? ORDER BY pedido_en, id
+                        """,
+                        reversoId)
+                .map(AvisosDeRestitucionRepositorio::leer);
+    }
+
+    public Optional<AvisoDeRestitucion> ver(DSLContext dsl, UUID avisoId) {
+        return dsl.fetchOptional("SELECT * FROM nucleo_financiero.aviso_de_restitucion WHERE id = ?", avisoId)
+                .map(AvisosDeRestitucionRepositorio::leer);
+    }
+
+    public boolean reclamar(DSLContext dsl, UUID avisoId, String motivo, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE nucleo_financiero.aviso_de_restitucion
+                           SET estado_del_reclamo = 'ABIERTO', reclamo_motivo = ?, reclamado_en = ?::timestamptz
+                         WHERE id = ? AND estado_del_reclamo IS NULL AND fecha_limite >= ?::timestamptz
+                        """,
+                        motivo,
+                        ahora,
+                        avisoId,
+                        ahora)
+                == 1;
+    }
+
+    public boolean resolver(
+            DSLContext dsl, UUID avisoId, String estado, UUID quien, String motivo, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE nucleo_financiero.aviso_de_restitucion
+                           SET estado_del_reclamo = ?, resuelto_por = ?, resuelto_en = ?::timestamptz,
+                               motivo_de_la_resolucion = ?
+                         WHERE id = ? AND estado_del_reclamo = 'ABIERTO'
+                        """,
+                        estado,
+                        quien,
+                        ahora,
+                        motivo,
+                        avisoId)
+                == 1;
+    }
+
+    private static AvisoDeRestitucion leer(Record f) {
+        return new AvisoDeRestitucion(
+                f.get("id", UUID.class),
+                f.get("reverso_transaccion_id", UUID.class),
+                f.get("usuario_id", UUID.class),
+                Optional.ofNullable(f.get("fecha_limite", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("estado_del_reclamo", String.class)),
+                Optional.ofNullable(f.get("reclamo_motivo", String.class)),
+                Optional.ofNullable(f.get("reclamado_en", OffsetDateTime.class)));
+    }
+}

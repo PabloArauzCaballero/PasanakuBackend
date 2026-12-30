@@ -72,8 +72,10 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_rechazo_de_a
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_rechazo_de_resolucion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_rechazo_de_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_reclamo_de_compra.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_reclamo_de_restitucion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_resolucion_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_resolucion_de_reclamo.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_resolucion_de_restitucion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_retencion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_retiro_de_socio.dart';
@@ -92,6 +94,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/item_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_de_asiento_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_del_contra_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_del_mayor.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_de_reclamos_de_restitucion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_movimientos_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/masa_del_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/masa_en_una_moneda.dart';
@@ -134,6 +137,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pedido_de_reverso.da
 export 'package:aportaya_cliente_nucleofinanciero/src/model/primer_hecho_del_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/recarga_sin_acreditar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/recargas_sin_acreditar.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/reclamo_de_restitucion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reparto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/resolucion_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/restitucion.dart';

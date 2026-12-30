@@ -1,0 +1,70 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "resolverReclamoDeRestitucion",
+  "metodo": "post",
+  "ruta": "/contabilidad/restituciones/reclamos/{avisoId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "avisoId": "36f31e51-cc50-482d-8aa3-b67c0343c67e",
+        "reversoId": "2671526d-acc6-4fb1-8ab7-eddcd338121e",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "avisoId": "36f31e51-cc50-482d-8aa3-b67c0343c67e",
+        "reversoId": "2671526d-acc6-4fb1-8ab7-eddcd338121e",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "avisoId": "36f31e51-cc50-482d-8aa3-b67c0343c67e",
+        "reversoId": "2671526d-acc6-4fb1-8ab7-eddcd338121e",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "avisoId": "36f31e51-cc50-482d-8aa3-b67c0343c67e",
+        "reversoId": "2671526d-acc6-4fb1-8ab7-eddcd338121e",
+        "fechaLimite": "2026-01-15T10:30:00Z",
+        "estado": "ABIERTO",
+        "motivo": "motivo",
+        "reclamadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU245-02",
+        "mensaje": "Acto no pendiente",
+        "detalle": {},
+        "trazaId": "traza-resolverReclamoDeRestitucion-rechazo"
+      }
+    }
+  }
+}
