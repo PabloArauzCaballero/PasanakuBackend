@@ -31,8 +31,11 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
         // catalogo.
         for (String rol : new String[] {"SUPER_ADMIN", "ADMIN_PLATAFORMA"}) {
             siembra.execute(
-                    "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) "
-                            + "ON CONFLICT (codigo) DO UPDATE SET es_sistema = true, retirado_en = NULL",
+                    """
+                    INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema)
+                    VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true)
+                    ON CONFLICT (codigo) DO UPDATE SET es_sistema = true, retirado_en = NULL
+                    """,
                     rol,
                     rol);
         }

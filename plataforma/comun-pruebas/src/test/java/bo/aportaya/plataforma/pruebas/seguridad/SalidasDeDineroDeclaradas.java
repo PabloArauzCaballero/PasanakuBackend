@@ -80,6 +80,9 @@ final class SalidasDeDineroDeclaradas {
                     "nucleo-financiero/autorizarReverso",
                     "Del equipo, con dos personas: contra-asiento de un movimiento ya hecho."),
             Map.entry(
+                    "nucleo-financiero/aprobarPermisoDeDevolucion",
+                    "Del equipo, con dos personas: habilita una sola devolucion; la mueve autorizar el reverso, otro acto."),
+            Map.entry(
                     "nucleo-financiero/autorizarActoDeRestitucion",
                     "Del equipo, con dos personas: cierra la plata de un reverso que no se pudo hacer."),
             Map.entry(
@@ -162,7 +165,7 @@ final class SalidasDeDineroDeclaradas {
                     recibirAvisoDeRecarga explicarCasoContable devolverCasoContable cerrarCasoContable
                     proponerLiberacionDeRetiros cerrarClaveDeBilletera cerrarClaveDeRetiroDeSocio
                     congelarRetencionDeCompra pedirActoDeRestitucion rechazarActoDeRestitucion
-                    presentarReclamoDeRestitucion resolverReclamoDeRestitucion
+                    presentarReclamoDeRestitucion resolverReclamoDeRestitucion pedirPermisoDeDevolucion
                     """),
             Map.entry(
                     "publicidad",
@@ -185,7 +188,7 @@ final class SalidasDeDineroDeclaradas {
                     proponerDestinoDeEnlace decidirDestinoDeEnlace cambiarEstadoDeEnlace crearPaginaDeEnlaces
                     guardarBorradorDePagina publicarPaginaDeEnlaces decidirVersionDePagina restaurarVersionDePagina
                     reclamarEntregaDeVenta
-                    responderReclamoDeEntrega
+                    responderReclamoDeEntrega declararSinVinculo
                     """),
             Map.entry(
                     "tarifas",

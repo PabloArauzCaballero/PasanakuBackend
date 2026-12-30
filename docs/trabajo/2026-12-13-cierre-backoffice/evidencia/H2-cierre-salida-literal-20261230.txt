@@ -1,0 +1,14 @@
+$ yarn workspace @aportaya/backoffice test:front   (2026-12-30, rama claude/f1-union-nube-20261230)
+
+ Test Files  401 passed (401)
+      Tests  2945 passed (2945)
+   Start at  19:36:43
+   Duration  75.39s (transform 3.11s, setup 371ms, import 1.66s, tests 72.75s, environment 317ms)
+
+$ yarn workspace @aportaya/backoffice test:a11y   (2026-12-30, rama claude/f1-union-nube-20261230)
+
+ Test Files  59 passed (59)
+      Tests  142 passed (142)
+   Start at  19:38:26
+   Duration  21.54s (transform 1.80s, setup 159ms, import 2.17s, tests 18.86s, environment 278ms)
+

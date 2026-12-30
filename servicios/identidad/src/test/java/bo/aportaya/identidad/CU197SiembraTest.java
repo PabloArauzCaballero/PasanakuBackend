@@ -38,8 +38,11 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
                 List.of("SUPER_ADMIN", "SOPORTE", "TESORERIA", "PARTICIPANTE", "SERVICIO_KYC", "ANUNCIANTE")) {
             // La base de prueba no trae las semillas: la clase se pone como la pone el catalogo.
             siembra.execute(
-                    "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) "
-                            + "ON CONFLICT (codigo) DO UPDATE SET es_sistema = true, retirado_en = NULL",
+                    """
+                    INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema)
+                    VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true)
+                    ON CONFLICT (codigo) DO UPDATE SET es_sistema = true, retirado_en = NULL
+                    """,
                     rol,
                     "Rol " + rol);
             siembra.execute(
