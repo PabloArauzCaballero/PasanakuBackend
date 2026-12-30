@@ -125,6 +125,8 @@ export const ErroresCU29 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `fondo.devuelto` | Notificación con desglose a cada participante | `FONDO_ADMINISTRAR` |
+| Reparto de recargos sobrantes: preparar | Deja el importe esperando otra firma | `REPARTO_RECARGOS_PREPARAR` (Tesorería o Finanzas) |
+| Reparto de recargos sobrantes: autorizar | Reparte, dentro del cierre si está encendido | `REPARTO_RECARGOS_AUTORIZAR` (Contabilidad) |
 | `fondo.descuadrado` | Incidente y bloqueo del reparto | — |
 | — | Trabajo que dispara la devolución al cerrarse el último período | — |
 

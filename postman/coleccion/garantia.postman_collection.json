@@ -1824,7 +1824,7 @@
             }
           ]
         },
-        "description": "## Primera firma, prepara el reparto de los recargos sobrantes que el sistema dejo pendiente\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `prepararRepartoDeRecargos` |\n| **Ruta** | `POST /api/v1/garantia/fondos/{grupoId}/reparto-de-recargos` |\n| **Permiso** | `FONDO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Primera firma, prepara el reparto de los recargos sobrantes que el sistema dejo pendiente\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `prepararRepartoDeRecargos` |\n| **Ruta** | `POST /api/v1/garantia/fondos/{grupoId}/reparto-de-recargos` |\n| **Permiso** | `REPARTO_RECARGOS_PREPARAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
