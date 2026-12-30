@@ -2,7 +2,6 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarOperacionesConfirmadas;
 import bo.aportaya.nucleofinanciero.dominio.OperacionDelLibro;
-import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionConfirmada;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeOperacionesConfirmadas;
@@ -21,7 +20,7 @@ import org.springframework.http.ResponseEntity;
  *
  * <p>Por setter y con {@link ObjectProvider}, como {@link RutasDeConsumoDeLimitesDeLaBilletera}.
  */
-abstract class RutasDeOperacionesConfirmadas implements BilleteraApi {
+abstract class RutasDeOperacionesConfirmadas extends RutasDeTitularesActivos {
 
     private static final String SERVICIO = "SERVICIO_CUMPLIMIENTO";
 

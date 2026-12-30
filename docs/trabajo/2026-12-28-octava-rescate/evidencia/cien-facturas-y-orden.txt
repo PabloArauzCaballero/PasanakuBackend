@@ -1,0 +1,4 @@
+2026-12-30 · rama claude/cien-compras-20261230
+$ gradlew :servicios:tarifas:integrationTest --tests '*AnulacionDeFactura*'  -> tests 7 fail 0 err 0
+$ gradlew :servicios:tarifas:webTest --tests '*AnulacionDeFactura*'          -> tests 10 fail 0 err 0
+$ gradlew :servicios:aportes:integrationTest --tests '*Orden*'               -> tests 24 fail 0 err 0

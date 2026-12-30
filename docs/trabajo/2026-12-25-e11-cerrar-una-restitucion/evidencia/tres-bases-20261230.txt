@@ -1,0 +1,11 @@
+# 2026-12-30 · e11 cerrar una restitucion H1.S1.M4 · claude/f1-union-nube-20261230 · PostgreSQL 16 local
+# Comparadas: columnas, restricciones, indices, politicas, funciones, disparadores y permisos (15316 lineas).
+OK: base 1, vacia: esquema y semillas de la union
+OK: base 2, la misma: aplicado otra vez encima
+OK: base 3: esquema y semillas anteriores a CU-245 (padre de 1689adb9c)
+OK: base 3: la union aplicada encima
+OK: base 3: aplicada otra vez
+   15316
+diferencias base 1 contra base 2: 0
+diferencias base 1 contra base 3: 0
+de ellas, de la restitucion: 0

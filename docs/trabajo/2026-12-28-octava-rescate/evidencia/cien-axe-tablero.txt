@@ -1,0 +1,6 @@
+  ✓  1 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (645ms)
+  ✓  2 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (473ms)
+  ✓  3 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (453ms)
+  ✓  4 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (477ms)
+  ✓  5 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (475ms)
+  5 passed (1.3m)

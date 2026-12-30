@@ -112,6 +112,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_reverso_transaccion_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_clave_idempotencia
   ON nucleo_financiero.solicitud_reverso (clave_idempotencia);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_liberacion_de_devolucion_solicitud_reverso_id
+  ON nucleo_financiero.liberacion_de_devolucion (solicitud_reverso_id);
+
+CREATE INDEX IF NOT EXISTS ix_liberacion_de_devolucion_socio_comercial_id
+  ON nucleo_financiero.liberacion_de_devolucion (socio_comercial_id);
+
 CREATE INDEX IF NOT EXISTS ix_acto_de_restitucion_reverso_transaccion_id
   ON nucleo_financiero.acto_de_restitucion (reverso_transaccion_id);
 

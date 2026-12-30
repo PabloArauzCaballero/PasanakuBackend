@@ -96,7 +96,8 @@ abstract class BaseDeGobiernoCU08 {
                 reloj);
         baja = new CU08DarDeBaja(datos, accesos, repositorio, reglas, aviso, reloj);
         vencer = new CU08VencerAccesos(datos, accesos, repositorio, aviso, reloj, 500);
-        informe = new CU08InformeDeAccesos(datos, new InformeDeAccesosRepositorio(), reloj, Duration.ofDays(7));
+        informe = new CU08InformeDeAccesos(
+                datos, new InformeDeAccesosRepositorio(), reloj, Duration.ofDays(7), Duration.ofDays(30));
         RolesYPermisosRepositorio roles = new RolesYPermisosRepositorio(accesos);
         gestion = new GestionarUsuariosInternos(
                 datos,

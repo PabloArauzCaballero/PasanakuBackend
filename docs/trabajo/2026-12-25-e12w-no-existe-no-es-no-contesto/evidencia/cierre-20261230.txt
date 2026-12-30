@@ -1,0 +1,9 @@
+# Corrida del 2026-12-30, rama claude/cien-avisos-20261230 (BUILD SUCCESSFUL in 14m 48s)
+garantia test clases=34 casos=186 fallas=0 omitidos=0
+garantia webTest clases=22 casos=120 fallas=0 omitidos=0
+garantia integrationTest clases=75 casos=380 fallas=0 omitidos=0
+garantia contractTest clases=4 casos=13 fallas=0 omitidos=0
+aportes webTest clases=33 casos=186 fallas=0 omitidos=0
+aportes integrationTest clases=1 casos=5 fallas=0 omitidos=0
+python3 scripts/verificar_criterios.py -> 0 ("Sin divergencias entre la boveda y el codigo.")
+bash scripts/regenerar.sh (modo completo) -> "Todo al dia: no cambio ningun archivo generado."

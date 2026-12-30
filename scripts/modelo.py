@@ -569,11 +569,15 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # E13 · la constancia de que alguien revisó los accesos: lo revisado no se reescribe.
+    "revision_de_acceso",
     # ADR-086 · la politica de avisos comerciales se cambia con una fila nueva: la anterior explica los envios de su momento.
     "politica_marketing",
     # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
     "actuacion_expediente_kyb",
     "representante_legal_anterior",
+    # Condicion 190 · quien declaro no tener relacion con un negocio: es la constancia de por que se le dejo firmar.
+    "declaracion_sin_vinculo",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -989,6 +993,7 @@ POR_MODULO = {
     # MKT Ola 2 (CU-143): el representante legal del socio es un usuario con KYC (M1).
     ("14", "representante_legal_id"): "usuario",
     ("14", "representante_id"): "usuario",
+    ("14", "declarante_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(

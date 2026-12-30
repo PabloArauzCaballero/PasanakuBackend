@@ -1,0 +1,17 @@
+2026-12-30 · H3.S1.M1, M3 y H4.S1.M3 (y E12 H6.S1.M7) · rama claude/cien-roles-20261230.
+Reales: identidad y notificaciones (bootJar) con sus roles de base, PostgreSQL 16, Kafka 3.8.1 y el evaluador de alarmas
+(despliegue/alertas/evaluar_alarmas.py). Dobles declarados: la API de Gmail (servidor local) y, para la campana, el emisor de
+tokens (llave local); la cuenta de servicio de alarmas no inicio sesion en identidad. Personas y casillas sinteticas.
+
+1. Dos superusuarios con su correo confirmado: identidad lo publica y notificaciones los registra  CORREO|verificado (2 filas).
+2. Siembra con IDENTIDAD_SIEMBRA_OPERADORES='*=...': {INVITADO=14}; 14 invitaciones en el doble. Segunda corrida {YA_EXISTIA=14},
+   0 correos nuevos.
+3. Doble de Gmail caido 20 s al encender el despacho: 28 avisos «Cambió el acceso de otra persona del equipo» PENDIENTE con 3
+   intentos; al volver, 28 ENVIADO (14 a cada superusuario).
+4. Doble caido sin volver: 28 envios FALLIDO, AGOTADOS_LOS_REINTENTOS, en cola_muerta.
+5. DEFECTO hallado: la notificacion queda EN_COLA aunque su envio haya salido, asi que ALR-16 contaba como «sin salir» lo enviado
+   (56 con plazo 0). Corregida en docs/Restricciones.md; con los mismos datos da FALLIDA 28. Prueba: CU80AlarmaDeAvisoSinSalirTest.
+6. Evaluador real: [ALR-16] DISPARADA (28); aviso en la campana de SYSTEMS_ADMIN y RESPONSABLE_SEGURIDAD; GET
+   /notificaciones/avisos-internos 200: «Alarma: aviso de seguridad sin salir» -> /sistemas/proveedores.
+7. notificaciones: test 247 · integrationTest 472 · webTest 111 · contractTest 1 · fallos 0.
+No cubierto: un correo real, la pantalla de la campana en el navegador y el ingreso de la cuenta de servicio de alarmas.

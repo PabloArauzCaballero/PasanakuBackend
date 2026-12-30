@@ -98,7 +98,7 @@ uso con `svc_cumplimiento`. **Estado:** HECHO
 
 ## H2 — Cumplimiento lo ve y se entera si falta
 **CA:** Dada una persona con el permiso, cuando abre la pantalla, entonces ve generados, pendientes y faltantes, y queda rastro.
-**DoD:** pruebas web, de backoffice y capturas inspeccionadas. **Estado:** A MEDIAS
+**DoD:** pruebas web, de backoffice y capturas inspeccionadas. **Estado:** HECHO
 
 ### H2.S1 — Lecturas y control
 **CA:** la comparación entre debidos y generados se consulta y alarma. **DoD:** pruebas del servicio. **Estado:** HECHO
@@ -111,12 +111,12 @@ uso con `svc_cumplimiento`. **Estado:** HECHO
 | H2.S1.M4 | Declaración que llega después y reporte mensual | La declaración se une por la operación, con origen y destino; al preparar el reporte se ve cuántas faltan | `./gradlew :servicios:cumplimiento:integrationTest --tests '*FormulariosDeOperaciones*' --tests '*CU43*'` → verde | HECHO |
 
 ### H2.S2 — Pantalla
-**CA:** cuatro estados resueltos, en tres anchos y dos temas. **DoD:** pruebas y capturas. **Estado:** A MEDIAS
+**CA:** cuatro estados resueltos, en tres anchos y dos temas. **DoD:** pruebas y capturas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S2.M1 | Página de formularios UIF en el backoffice | Solo la ve quien tiene el permiso | pruebas de `apps/backoffice` del módulo → verde | HECHO |
-| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | A MEDIAS |
+| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | HECHO (2026-12-30): 36 pasan sin errores de consola y las 36 capturas miradas; salida en `evidencia/capturas-uif-20261230.txt` (las imágenes no se versionan; no se publicó artifact) |
 
 ## H3 — Los eventos no llevan datos sensibles y nadie delata
 **CA:** ningún evento de estos temas lleva condición PEP, nivel de riesgo ni montos; la persona no se entera.

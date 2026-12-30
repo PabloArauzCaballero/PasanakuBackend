@@ -1,0 +1,74 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *CU14*: 105 · 559 pruebas · 0 fallas · 0 salteadas
+   aportes:integrationTest CU14ReversaConReembolsoSolicitadoTest = 4
+   aportes:integrationTest CU14ReversaDeAporteRechazosTest = 8
+   aportes:integrationTest CU14ReversaDeAporteTest = 9
+   aportes:integrationTest CU14ReversaNoAplicadaTest = 6
+   cumplimiento:integrationTest CU143CribadoDeContraparteTest = 17
+   cumplimiento:integrationTest CU143DecidirCoincidenciaTest = 7
+   cumplimiento:integrationTest CU143MarcaDeListasSimuladasTest = 2
+   cumplimiento:integrationTest CU143PactoDeCribadoTest = 5
+   cumplimiento:integrationTest CU143ResolverCribadoTest = 11
+   identidad:integrationTest CU145AceptacionDeSocioTest = 8
+   identidad:integrationTest CU145InvitarUsuarioDeSocioTest = 8
+   identidad:integrationTest CU145ReenviarInvitacionDeSocioTest = 7
+   identidad:integrationTest CU145RevocacionDeSocioTest = 4
+   nucleo-financiero:integrationTest CU148BilleteraDeSocioTest = 10
+   nucleo-financiero:integrationTest CU148CuadreDelMayorTest = 1
+   nucleo-financiero:integrationTest CU148CuentaParaRetirarTest = 2
+   nucleo-financiero:integrationTest CU148MayorDelSocioRechazosTest = 3
+   nucleo-financiero:integrationTest CU148MayorDelSocioTest = 1
+   nucleo-financiero:integrationTest CU148MutantesDeLaBilleteraTest = 3
+   nucleo-financiero:integrationTest CU148PagoAlSocioTest = 7
+   nucleo-financiero:integrationTest CU148RetencionConSocioTest = 4
+   nucleo-financiero:integrationTest CU149CambioDeCuentaConfirmadoTest = 4
+   nucleo-financiero:integrationTest CU149CerrarClaveTest = 2
+   nucleo-financiero:integrationTest CU149ContratoConElBancoTest = 6
+   nucleo-financiero:integrationTest CU149CuentaDelNegocioTest = 11
+   nucleo-financiero:integrationTest CU149CuentaDelNegocioVerificacionTest = 6
+   nucleo-financiero:integrationTest CU149DespachoDeNegocioTest = 10
+   nucleo-financiero:integrationTest CU149FirmaConVinculoTest = 5
+   nucleo-financiero:integrationTest CU149NegocioFrenadoTest = 10
+   nucleo-financiero:integrationTest CU149RetiroALaVistaTest = 2
+   nucleo-financiero:integrationTest CU149RetiroConfirmadoTest = 8
+   nucleo-financiero:integrationTest CU149RetiroDelSocioTest = 5
+   nucleo-financiero:integrationTest CU149RetiroIgualTest = 2
+   nucleo-financiero:integrationTest CU149RetiroRechazosTest = 10
+   nucleo-financiero:integrationTest CU149RetiroRepetidoTest = 3
+   nucleo-financiero:integrationTest CU149RetirosEnviadosRolRealTest = 1
+   nucleo-financiero:integrationTest CU149RetirosEnviadosTest = 3
+   nucleo-financiero:integrationTest CU149ReversaDeRetiroPagadoTest = 1
+   nucleo-financiero:integrationTest CU149TopeDelRetiroTest = 1
+   nucleo-financiero:integrationTest CU14BeneficiarioNoDecideTest = 5
+## clases *Barrido*: 28 · 56 pruebas · 0 fallas · 0 salteadas
+   aportes:testBarrido BarridoTest = 2
+   aportes:testBarrido SinImportesEnLogsBarridoTest = 2
+   auditoria:testBarrido BarridoTest = 2
+   comun-mensajeria:testBarrido BarridoTest = 2
+   comun-pruebas:testBarrido MetricasPorInstanciaBarridoTest = 1
+   comun-pruebas:testBarrido PlataformaBarridoTest = 2
+   comun-pruebas:testBarrido SalidasSensiblesBarridoTest = 2
+   comun-pruebas:testBarrido SecretosSinDefaultBarridoTest = 1
+   comun-pruebas:testBarrido SinHilosVirtualesBarridoTest = 3
+   comun-pruebas:testBarrido SpringSinSuperficieVulnerableBarridoTest = 2
+   comun-web:testBarrido BarridoTest = 3
+   conversaciones:testBarrido BarridoTest = 2
+   cumplimiento:testBarrido BarridoTest = 2
+   entregas:testBarrido BarridoTest = 2
+   erp:testBarrido BarridoTest = 2
+   garantia:testBarrido BarridoTest = 2
+   grupos:testBarrido BarridoTest = 2
+   identidad:testBarrido BarridoTest = 3
+   identidad:testBarrido EscritoresDeAccesosBarridoTest = 1
+   inversiones:testBarrido BarridoTest = 2
+   kyc:testBarrido BarridoTest = 2
+   notificaciones:testBarrido BarridoTest = 2
+   nucleo-financiero:testBarrido BarridoTest = 2
+   nucleo-financiero:testBarrido SinImportesEnLogsBarridoTest = 2
+   organizador:testBarrido BarridoTest = 2
+   publicidad:testBarrido BarridoTest = 2
+   tarifas:testBarrido BarridoTest = 2
+   transparencia:testBarrido BarridoTest = 2

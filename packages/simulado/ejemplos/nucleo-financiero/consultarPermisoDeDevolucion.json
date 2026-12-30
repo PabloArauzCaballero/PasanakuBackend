@@ -1,0 +1,74 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarPermisoDeDevolucion",
+  "metodo": "get",
+  "ruta": "/contabilidad/reversos/{solicitudId}/permiso-de-devolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "a13c92b3-3fce-48dd-8ef2-7a6ee10b7b90",
+        "socioId": "e731529a-a21d-47f0-852c-d56a894eda8a",
+        "estado": "SIN_PEDIR",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "destinos": [
+          {
+            "billeteraId": "4b6847fc-9f66-44dc-840e-4320eace4cd8",
+            "tipo": "tipo",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "a13c92b3-3fce-48dd-8ef2-7a6ee10b7b90",
+        "socioId": "e731529a-a21d-47f0-852c-d56a894eda8a",
+        "estado": "SIN_PEDIR",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "destinos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "a13c92b3-3fce-48dd-8ef2-7a6ee10b7b90",
+        "socioId": "e731529a-a21d-47f0-852c-d56a894eda8a",
+        "estado": "SIN_PEDIR",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "destinos": [
+          {
+            "billeteraId": "4b6847fc-9f66-44dc-840e-4320eace4cd8",
+            "tipo": "tipo",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU14-16",
+        "mensaje": "Permiso no posible",
+        "detalle": {},
+        "trazaId": "traza-consultarPermisoDeDevolucion-rechazo"
+      }
+    }
+  }
+}

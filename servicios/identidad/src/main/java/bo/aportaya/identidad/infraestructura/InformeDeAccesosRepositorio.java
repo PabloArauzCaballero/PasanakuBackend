@@ -25,19 +25,30 @@ import org.springframework.stereotype.Component;
 @Component
 public class InformeDeAccesosRepositorio {
 
-    public int contar(DSLContext dsl, Seccion seccion, OffsetDateTime ahora, OffsetDateTime horizonte) {
+    public int contar(
+            DSLContext dsl,
+            Seccion seccion,
+            OffsetDateTime ahora,
+            OffsetDateTime horizonte,
+            OffsetDateTime sinUsoDesde) {
         return dsl.selectCount()
                 .from(ASIGNACION_ROL)
                 .join(ROL)
                 .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
                 .join(USUARIO)
                 .on(USUARIO.ID.eq(ASIGNACION_ROL.USUARIO_ID))
-                .where(condicion(seccion, ahora, horizonte))
+                .where(condicion(seccion, ahora, horizonte, sinUsoDesde))
                 .fetchOne(0, int.class);
     }
 
     public List<Fila> pagina(
-            DSLContext dsl, Seccion seccion, OffsetDateTime ahora, OffsetDateTime horizonte, int desde, int cuantas) {
+            DSLContext dsl,
+            Seccion seccion,
+            OffsetDateTime ahora,
+            OffsetDateTime horizonte,
+            OffsetDateTime sinUsoDesde,
+            int desde,
+            int cuantas) {
         Field<Boolean> totp = DSL.when(totpConfirmado(), DSL.inline(true)).otherwise(DSL.inline(false));
         return dsl.select(
                         ASIGNACION_ROL.ID,
@@ -51,20 +62,22 @@ public class InformeDeAccesosRepositorio {
                         ASIGNACION_ROL.OTORGADA_POR,
                         ASIGNACION_ROL.OTORGADA_EN,
                         ASIGNACION_ROL.VIGENTE_HASTA,
-                        totp)
+                        totp,
+                        ULTIMO_ACCESO)
                 .from(ASIGNACION_ROL)
                 .join(ROL)
                 .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
                 .join(USUARIO)
                 .on(USUARIO.ID.eq(ASIGNACION_ROL.USUARIO_ID))
-                .where(condicion(seccion, ahora, horizonte))
+                .where(condicion(seccion, ahora, horizonte, sinUsoDesde))
                 .orderBy(orden(seccion))
                 .limit(cuantas)
                 .offset(desde)
                 .fetch(fila -> aFila(fila, totp));
     }
 
-    private static Condition condicion(Seccion seccion, OffsetDateTime ahora, OffsetDateTime horizonte) {
+    private static Condition condicion(
+            Seccion seccion, OffsetDateTime ahora, OffsetDateTime horizonte, OffsetDateTime sinUsoDesde) {
         Condition vigente = ASIGNACION_ROL
                 .REVOCADA_EN
                 .isNull()
@@ -74,6 +87,11 @@ public class InformeDeAccesosRepositorio {
             case VIVOS -> vigente;
             case POR_VENCER -> vigente.and(ASIGNACION_ROL.VIGENTE_HASTA.le(horizonte));
             case SIN_TOTP -> vigente.and(ROL.AMBITO.eq("GLOBAL")).and(DSL.not(totpConfirmado()));
+            // Quien nunca ingreso cuenta desde que se le dio el acceso: recien dado todavia no esta «sin uso».
+            case SIN_USO ->
+                vigente.and(ROL.AMBITO.eq("GLOBAL"))
+                        .and(DSL.coalesce(ULTIMO_ACCESO, ASIGNACION_ROL.OTORGADA_EN)
+                                .lt(sinUsoDesde));
         };
     }
 
@@ -82,6 +100,11 @@ public class InformeDeAccesosRepositorio {
                 ? List.of(ASIGNACION_ROL.VIGENTE_HASTA.asc(), ASIGNACION_ROL.ID.asc())
                 : List.of(USUARIO.APELLIDOS.asc(), USUARIO.NOMBRES.asc(), ROL.CODIGO.asc(), ASIGNACION_ROL.ID.asc());
     }
+
+    /** La ultima vez que abrio o renovo una sesion; nulo si nunca. */
+    private static final Field<OffsetDateTime> ULTIMO_ACCESO = DSL.field(
+            "(SELECT max(s.ultima_actividad_en) FROM identidad.sesion s WHERE s.usuario_id = {0})",
+            OffsetDateTime.class, ASIGNACION_ROL.USUARIO_ID);
 
     /** R-SEG-10: lo que abre sesion de operador es un TOTP activo y confirmado, nada menos. */
     private static Condition totpConfirmado() {
@@ -105,6 +128,7 @@ public class InformeDeAccesosRepositorio {
                 fila.get(ASIGNACION_ROL.OTORGADA_POR),
                 fila.get(ASIGNACION_ROL.OTORGADA_EN),
                 Optional.ofNullable(fila.get(ASIGNACION_ROL.VIGENTE_HASTA)),
-                Boolean.TRUE.equals(fila.get(totp)));
+                Boolean.TRUE.equals(fila.get(totp)),
+                Optional.ofNullable(fila.get(ULTIMO_ACCESO)));
     }
 }

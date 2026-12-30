@@ -149,7 +149,9 @@ public class LiberarRetiros {
         var conParte = filas.stream()
                 .filter(f -> !f.retiro().liberado() && f.negocio().isPresent())
                 .filter(f -> f.propuestaPor()
-                        .filter(quien -> parte.en(f.negocio().get(), quien))
+                        // Si a quien propuso le falta declarar (vencio o cambio el representante), su firma tampoco
+                        // sigue.
+                        .filter(quien -> parte.estado(f.negocio().get(), quien) != VinculosDelNegocio.Vinculo.AJENA)
                         .isPresent())
                 .toList();
         if (conParte.isEmpty()) {

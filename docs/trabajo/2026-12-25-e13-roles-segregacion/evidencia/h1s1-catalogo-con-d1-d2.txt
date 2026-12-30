@@ -1,0 +1,11 @@
+2026-12-30 · H1.S1.M2 y M3 · rama claude/cien-roles-20261230 · PostgreSQL 16, siembra real.
+
+./gradlew :servicios:identidad:integrationTest --tests '*CU08MatrizFilas*' '*CU08AdministradorGeneral*' '*CU08ParesIncompatibles*'
+  '*CU08Duplicados*'                                                                  12 pruebas, 0 fallos, 0 saltadas
+  CU08MatrizFilasUnoACincoTest: sin D-1 el detector marca a SUPER_ADMIN y ADMIN_PLATAFORMA; con D-1 y D-2, ningun cargo junta las
+  filas 1 a 5 de la matriz.
+identidad:test completo (incluye SegregacionDeFuncionesTest, filas 6 a 8): 386, con un fallo ajeno ya corregido (e35d699cb8).
+sembrar.sql por segunda vez: rol 55, permiso 161, rol_permiso 441, par_incompatible 22 antes y despues (inserta 0).
+
+ADMIN_PLATAFORMA no es duplicado de SUPER_ADMIN: tiene 15 permisos que SUPER_ADMIN no (p. ej. GRUPO_ADMINISTRADOR_SUSTITUIR,
+PLANTILLA_MENSAJE_PROPONER, AUTOMATIZACION_REGLA_DEFINIR).

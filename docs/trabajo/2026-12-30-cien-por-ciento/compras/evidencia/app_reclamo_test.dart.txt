@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:aportaya_movil/pantallas/alianzas/dominio/mis_compras.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/reclamo_de_entrega.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'comun.dart';
+
+/// El lado de quien compra, con los proveedores de la app, contra los servicios reales.
+/// No se versiona como prueba: sin servidor falla. La corre `recorrido_reclamo.py --app`.
+void main() {
+  test('la app lee el reclamo y contesta contra publicidad real', () async {
+    final compraId = Platform.environment['COMPRA']!;
+    final c = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria())],
+    );
+    addTearDown(c.dispose);
+    await c.read(sesionProvider).abrir(
+      acceso: File(Platform.environment['TOKEN']!).readAsStringSync(),
+    );
+    c.listen(misComprasProvider, (_, _) {}, onError: (_, _) {});
+    c.listen(responderReclamoProvider(compraId), (_, _) {}, onError: (_, _) {});
+
+    var compra = (await c.read(misComprasProvider.future)).items
+        .firstWhere((x) => x.id == compraId);
+    stdout.writeln(
+      '· app antes: estado=${compra.reclamo!.estado.name} esperaRespuesta=${compra.reclamo!.esperaRespuesta} '
+      'cancelable=${compra.cancelable} puedeRetirar=${compra.puedeRetirar}',
+    );
+    expect(compra.reclamo!.esperaRespuesta, isTrue);
+    expect(compra.cancelable, isFalse);
+
+    await c.read(responderReclamoProvider(compraId).future);
+    await c
+        .read(responderReclamoProvider(compraId).notifier)
+        .enviar('Fui y estaba cerrado (desde la app).');
+    final envio = c.read(responderReclamoProvider(compraId));
+    stdout.writeln('· app envio: ${envio.hasError ? envio.error : envio.value}');
+    expect(envio.value, isTrue);
+
+    compra = (await c.refresh(misComprasProvider.future)).items
+        .firstWhere((x) => x.id == compraId);
+    stdout.writeln(
+      '· app despues: estado=${compra.reclamo!.estado.name} respondido=${compra.reclamo!.respondido}',
+    );
+    expect(compra.reclamo!.estado, EstadoDelReclamo.enRevision);
+  });
+}

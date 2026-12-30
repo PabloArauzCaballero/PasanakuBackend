@@ -134,6 +134,9 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "reclamo_responder_hasta"),
     ("compra_a_aliado", "reclamo_decision"),
     ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-30 · CU-162: lo que contesta quien compro, una sola vez. NULL si no contesto desde su compra.
+    ("compra_a_aliado", "reclamo_respuesta"),
+    ("compra_a_aliado", "reclamo_respondido_en"),
     # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
     ("reclamo_entrega", "propuesta_resolucion"),
     ("reclamo_entrega", "propuesta_motivo"),
@@ -356,6 +359,9 @@ COLUMNAS_AGREGADAS = {
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),
     ("requerimiento_autoridad", "preparada_en"),
+    # 2026-12-30 · R-UIF-15: la huella SHA-256 de la respuesta que se preparo. NULL en las preparadas de antes: se vuelven a
+    # preparar antes de aprobarlas.
+    ("requerimiento_autoridad", "hash_respuesta"),
     # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
     # que no es un aporte y en los de antes.
     ("transaccion_billetera", "participante_id"),

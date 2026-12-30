@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.dominio.FiltroDeTexto;
+import bo.aportaya.publicidad.dominio.ReclamoDeCompra;
 import bo.aportaya.publicidad.dominio.Sucursal;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio.MiCompra;
@@ -92,10 +93,13 @@ public class ConsultarMisCompras {
                 c.resenaId(),
                 c.venceEn(),
                 c.entregadaEn(),
-                "RETENIDA".equals(c.estado()),
+                // Con la decision tomada ya no se entrega por otro camino: no se ofrece el codigo.
+                "RETENIDA".equals(c.estado())
+                        && c.reclamo().flatMap(ReclamoDeCompra::resultado).isEmpty(),
                 sucursal,
                 c.pagoRevertidoEn(),
-                c.categoriaCodigo());
+                c.categoriaCodigo(),
+                c.reclamo());
     }
 
     // ------------------------------------------------------------------ compartido por los listados de L2
@@ -275,5 +279,6 @@ public class ConsultarMisCompras {
             boolean puedeRetirar,
             Optional<Sucursal> sucursal,
             Optional<OffsetDateTime> pagoRevertidoEn,
-            Optional<String> categoriaCodigo) {}
+            Optional<String> categoriaCodigo,
+            Optional<ReclamoDeCompra> reclamo) {}
 }

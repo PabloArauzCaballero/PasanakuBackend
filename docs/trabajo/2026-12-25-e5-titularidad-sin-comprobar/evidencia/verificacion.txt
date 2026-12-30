@@ -1,0 +1,18 @@
+# Titularidad sin comprobar · verificación del 2026-12-30 sobre origin/dev (737e740c3f)
+
+## ./gradlew :servicios:entregas:test webTest (BUILD SUCCESSFUL) e integrationTest contractTest (BUILD SUCCESSFUL in 3m 32s)
+entregas test clases=25 casos=124 fallas=0 omitidos=0
+entregas webTest clases=27 casos=138 fallas=0 omitidos=0
+entregas integrationTest clases=84 casos=459 fallas=0 omitidos=0
+entregas contractTest clases=6 casos=16 fallas=0 omitidos=0
+name="bo.aportaya.entregas.infraestructura.TitularPorHttpTest" tests="10" skipped="0" failures="0" errors="0"
+name="bo.aportaya.entregas.web.CuentaSinTitularComprobadoWebTest" tests="1" skipped="0" failures="0" errors="0"
+
+## python3 despliegue/ensayos/alarmas/ensayo_metricas.py (salida 0), casos de ALR-29
+OK · ALR-29 · nunca fallo
+OK · ALR-29 · la credencial no sirve: suena al primer caso
+OK · ALR-29 · un corte de un minuto no despierta a nadie
+OK · ALR-29 · sigue sin contestar: suena, y calla cuando se arregla
+
+## flutter test test/pasanaku/cobro_adaptador_test.dart test/pasanaku/cuenta_destino_con_codigo_test.dart
+All tests passed!

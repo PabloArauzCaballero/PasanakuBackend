@@ -222,6 +222,7 @@ abstract class RutasDeResenasYSugerencias extends RutasDeLaTienda {
         m.setPagoRevertidoEn(c.pagoRevertidoEn().orElse(null));
         m.setCategoriaCodigo(c.categoriaCodigo().orElse(null));
         m.setSucursal(c.sucursal().map(MapeoDeSucursales::sucursal).orElse(null));
+        m.setReclamo(c.reclamo().map(MapeoDelReclamoDeCompra::reclamo).orElse(null));
         return m;
     }
 

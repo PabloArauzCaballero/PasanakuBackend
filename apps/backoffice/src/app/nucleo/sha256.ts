@@ -1,6 +1,6 @@
-/** SHA-256 (FIPS 180-4) without waiting: `crypto.subtle` is async and only exists over HTTPS. For short public texts, never for secrets. */
-export function sha256(texto: string): Uint8Array {
-  const datos = new TextEncoder().encode(texto)
+/** SHA-256 (FIPS 180-4) without waiting: `crypto.subtle` is async and only exists over HTTPS. For public texts and files, never for secrets. */
+export function sha256(entrada: string | Uint8Array): Uint8Array {
+  const datos = typeof entrada === 'string' ? new TextEncoder().encode(entrada) : entrada
   const bloques = new Uint8Array(Math.ceil((datos.length + 9) / 64) * 64)
   bloques.set(datos)
   bloques[datos.length] = 0x80

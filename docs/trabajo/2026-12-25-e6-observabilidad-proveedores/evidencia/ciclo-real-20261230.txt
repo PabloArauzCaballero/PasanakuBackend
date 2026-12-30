@@ -1,0 +1,15 @@
+# Ciclo HTTP sin dobles · 2026-12-30 · pila local completa (ciclo_central_stack.sh, 17 servicios + Kong)
+Operadores sinteticos con clave y TOTP reales. Correo: proveedor SIMULADO (no sale a ningun buzon).
+== e6 H4.S1.M5: cambio de proveedor con dos personas y evidencia de identidad real
+OK    invalido: evidencia firmada para otro pedido: HTTP 422 AP-CU83-16 
+OK    correcto: A propone: HTTP 201  PENDIENTE
+     prioridad antes de aprobar: 7
+OK    invalido: A intenta aprobar lo suyo: HTTP 409 AP-CU83-13 
+OK    correcto: B aprueba: HTTP 200  APLICADO
+OK    limite: repetir la aprobacion: HTTP 409 AP-CU83-14 
+     prioridad 7 -> 9
+     filas del cambio: 1
+== e6 H8.S1.M8: el correo de una alarma critica, contra identidad real
+correo al superusuario (despachador prendido solo en el contenedor local):
+ALARMA_CRITICA_DEL_SISTEMA · notificacion EN_COLA · envio CORREO ENVIADO · 4
+(el guion corrio dos veces; cada corrida pide DISPARADA y RESUELTA = 4 correos. La clave repetida de cada corrida no sumo ninguno)

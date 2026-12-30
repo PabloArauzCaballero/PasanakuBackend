@@ -1,6 +1,6 @@
 # Reporte — «No existe» no es lo mismo que «no contestó» (condición 182)
 
-> **AVANCE: 5 / 7 — 71,4 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 - Fecha: 2026-12-28 (trabajo original del 2026-12-25) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-recorridos-20261227`
 - Peldaño de evidencia alcanzado: `TESTED` para H1.S1 y H1.S2; H1.S3 sin verificar en esta rama.
@@ -18,20 +18,13 @@
 Salida: [bloque-1.txt](../2026-12-28-octava-rescate/evidencia/bloque-1.txt).
 
 ## A medias
-### H1.S3.M1 — Versiones y casos de uso
-- Qué anda: las versiones y los casos de uso están en la rama.
-- Qué no anda: nada observado; `verificar_criterios.py` no se corrió aquí.
-- Qué falta exactamente: correr `python3 scripts/verificar_criterios.py` y `scripts/verificar_boveda.py`.
-- Dónde quedó: `claude/f1-cierre-recorridos-20261227`; compila.
-
-### H1.S3.M2 — Generados
-- Qué anda: se regeneraron catálogos y colecciones con sus generadores sueltos.
-- Qué no anda: nada observado; `scripts/regenerar.sh` no se corrió completo aquí.
-- Qué falta exactamente: correr `bash scripts/regenerar.sh` dos veces y ver que la segunda no cambie nada.
-- Dónde quedó: la misma rama.
+ninguna
 
 ## Pendiente
 ninguna
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H1.S3: verificador y regeneración en verde.
 
 ## Evidencia
 La de arriba. Sin cambio visual. La `evidencia/pruebas.txt` del trabajo original no se trajo.

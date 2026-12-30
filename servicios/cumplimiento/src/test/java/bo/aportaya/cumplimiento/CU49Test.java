@@ -35,8 +35,8 @@ class CU49Test extends BaseDeCumplimiento {
         hoy = LocalDate.now(ZoneOffset.UTC);
     }
 
-    private EntradaDesignacion designacion(UUID usuario, String tipo, Set<String> roles) {
-        return new EntradaDesignacion(usuario, tipo, hoy, "ACTA-DIR-" + tipo, roles);
+    private EntradaDesignacion designacion(UUID usuario, String tipo, Set<String> permisos) {
+        return new EntradaDesignacion(usuario, tipo, hoy, "ACTA-DIR-" + tipo, permisos);
     }
 
     @Test
@@ -44,12 +44,12 @@ class CU49Test extends BaseDeCumplimiento {
             "Dado un titular activo · Cuando se intenta designar otro titular sin dar de baja al primero · Entonces se rechaza con TITULAR_YA_ACTIVO")
     void criterio1() {
         transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
 
         // R-UIF-12: dos titulares es no tener ninguno, porque ante el regulador responde
         // una sola persona.
-        assertThatThrownBy(() -> transaccion.execute(t ->
-                        oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> oficialCU.designar(
+                        designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx)))
                 .hasMessageContaining("Ya hay un titular activo");
         assertThat(
                         contar(
@@ -62,9 +62,10 @@ class CU49Test extends BaseDeCumplimiento {
             "Dada la baja del titular con suplente designado · Cuando se ejecuta · Entonces el suplente queda activo en la misma transacción · Y no existe ningún día sin oficial activo")
     void criterio2() {
         transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
         UUID suplente = fixtura.usuario();
-        transaccion.execute(t -> oficialCU.designar(designacion(suplente, "SUPLENTE", Set.of("CUMPLIMIENTO")), ctx));
+        transaccion.execute(
+                t -> oficialCU.designar(designacion(suplente, "SUPLENTE", Set.of("CUMPLIMIENTO_CASOS")), ctx));
 
         var salida =
                 transaccion.execute(t -> oficialCU.darDeBajaAlTitular(new EntradaBaja(hoy, "ACTA-DIR-RELEVO"), ctx));
@@ -142,7 +143,7 @@ class CU49Test extends BaseDeCumplimiento {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         UUID usuario = fixtura.usuario();
-        var entrada = designacion(usuario, "TITULAR", Set.of("CUMPLIMIENTO"));
+        var entrada = designacion(usuario, "TITULAR", Set.of("CUMPLIMIENTO_CASOS"));
         transaccion.execute(t -> oficialCU.designar(entrada, ctx));
 
         assertThatThrownBy(() -> transaccion.execute(t -> oficialCU.designar(entrada, ctx)))
@@ -159,8 +160,8 @@ class CU49Test extends BaseDeCumplimiento {
         Runnable intento = () -> {
             try {
                 barrera.await();
-                transaccion.execute(t ->
-                        oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                transaccion.execute(t -> oficialCU.designar(
+                        designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -219,9 +220,10 @@ class CU49Test extends BaseDeCumplimiento {
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
         UUID titular = fixtura.usuario();
-        transaccion.execute(t -> oficialCU.designar(designacion(titular, "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
         transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "SUPLENTE", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(titular, "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
+        transaccion.execute(
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "SUPLENTE", Set.of("CUMPLIMIENTO_CASOS")), ctx));
 
         transaccion.execute(t -> oficialCU.darDeBajaAlTitular(new EntradaBaja(hoy, "ACTA-DIR-RELEVO"), ctx));
         // La segunda baja no encuentra al titular anterior: ya lo reemplazo el suplente,
@@ -242,13 +244,13 @@ class CU49Test extends BaseDeCumplimiento {
 
         // Paso fallido: sin acta no hay respaldo del directorio.
         assertThatThrownBy(() -> transaccion.execute(t -> oficialCU.designar(
-                        new EntradaDesignacion(usuario, "TITULAR", hoy, null, Set.of("CUMPLIMIENTO")), ctx)))
+                        new EntradaDesignacion(usuario, "TITULAR", hoy, null, Set.of("CUMPLIMIENTO_CASOS")), ctx)))
                 .hasMessageContaining("acta del directorio");
 
         // Paso fallido: funciones operativas incompatibles (R-SEG-04). Quien opera no
         // puede ser quien controla que se opere bien.
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> oficialCU.designar(designacion(usuario, "TITULAR", Set.of("TESORERIA")), ctx)))
+                        t -> oficialCU.designar(designacion(usuario, "TITULAR", Set.of("ENTREGA_EJECUTAR")), ctx)))
                 .hasMessageContaining("incompatibles");
 
         // Paso fallido: baja sin suplente.
@@ -259,9 +261,9 @@ class CU49Test extends BaseDeCumplimiento {
         assertThat(contar("SELECT count(*)::int FROM cumplimiento.oficial_cumplimiento"))
                 .isZero();
 
-        // Con acta y sin roles incompatibles, el mismo camino cierra.
+        // Con acta y sin funciones incompatibles, el mismo camino cierra.
         var buena = transaccion.execute(
-                t -> oficialCU.designar(designacion(usuario, "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(usuario, "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
         assertThat(buena.activo()).isTrue();
         assertThat(buena.plazoComunicacionHasta()).isAfter(hoy);
     }

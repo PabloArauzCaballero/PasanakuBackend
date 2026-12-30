@@ -32,6 +32,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/control_de_personas_vist
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado_de_persona_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dato_pedido.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/destinatario_del_aviso_de_reclamo200_response.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/detalle_de_cribado_de_persona.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dia_sin_cotizar.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dinero.dart';

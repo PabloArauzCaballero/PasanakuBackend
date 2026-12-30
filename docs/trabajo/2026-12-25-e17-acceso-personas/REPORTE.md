@@ -1,4 +1,4 @@
-> **AVANCE: 26 / 30 — 86,7 %.**
+> **AVANCE: 30 / 30 — 100 %.** Al 2026-12-30; ver «Cierre del 2026-12-30».
 
 > [!warning] Cierre del 27-12
 > En `ed74a9484e`, `RutasPorRolContratoTest` (roles de `RolesParaPersonalInterno`) y `contrato_completo_test.dart` (`consultarTitularDelTicket`) están en rojo por cambios de otros lotes. No se tocaron.
@@ -8,6 +8,17 @@
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e17-acceso-personas-20261225`
 - Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, en revisión de R4: sale en un PR aparte, después de los permisos de E13. Falta la regresión en CI de las dos.
 - Decisión registrada: [ADR-099](../../Arquitectura/ADR-099%20Recuperación%20de%20clave%20de%20la%20persona.md)
+
+## Cierre del 2026-12-30
+
+H3.S1.M1 a M4 están en HECHO: la rama `-h8` entró y los casos de cada fila, con su prueba, están en [PLAN.md](./PLAN.md);
+salida en `evidencia/h3-casos-20261230.txt`. Las clases `IntentosPorDispositivo`, `IntentosRepartidos` y `DestrabarConCodigo`
+que nombra el DoD no existen. La fila de «Pendiente» sobre H3.S1 quedó vieja.
+
+No cubierto: el tope por origen con la entrada delante y con muchas personas detrás de una misma dirección.
+
+### Pregunta para el dueño
+El freno de ingreso queda como está. ¿Se confirman sus valores? Recomendación: revisarlos con datos de TEST.
 
 ## Completado
 

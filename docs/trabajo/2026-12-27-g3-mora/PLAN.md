@@ -94,7 +94,7 @@ la moneda del grupo. (3) El tope es mayor que cero: un grupo no se queda sin rec
 | H1.S5.M4 | El aviso «Revisá lo marcado» se va al corregir | y si no se marcó nada, se explica | `crear_grupo_tope_rechazo_test.dart`, `crear_grupo_plan_test.dart`, `crear_grupo_tras_corte_test.dart` | HECHO |
 | H1.S5.M5 | La clave ya usada se suelta al salir de la pantalla | adentro es la misma; al volver a entrar, otra; tras un corte, la misma | `crear_grupo_tras_corte_test.dart` | HECHO |
 | H1.S5.M6 | «Grupos» se vuelve a pedir si el grupo pudo crearse | sí con AP-CU20-02, sin respuesta o con un 5xx; no con otro rechazo | `crear_grupo_tras_corte_test.dart` | HECHO |
-| H1.S5.M7 | Cambio de cuenta en el mismo teléfono con una clave pendiente | a definir en su propio plan: toca los pagos en duda | — | PENDIENTE |
+| H1.S5.M7 | Cambio de cuenta en el mismo teléfono con una clave pendiente | a definir en su propio plan: toca los pagos en duda | — | HECHO — 2026-12-30: cada persona tiene sus claves de intento; otra cuenta en el mismo teléfono no las hereda y quien vuelve las retoma (`apps/movil/lib/proveedores/idempotencia.dart`; `idempotencia_por_persona_test.dart`: correcto, límite e inválido, falla sin el cambio). Los pagos en duda guardados ya iban por persona → `evidencia/H1.S5.M7-claves-por-persona.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

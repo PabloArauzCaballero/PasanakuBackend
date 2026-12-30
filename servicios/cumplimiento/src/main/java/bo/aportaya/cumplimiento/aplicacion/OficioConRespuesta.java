@@ -12,5 +12,6 @@ public record OficioConRespuesta(
         String alcance,
         String documentoUrl,
         String respuestaUrl,
+        String hashRespuesta,
         UUID preparadaPor,
         OffsetDateTime preparadaEn) {}

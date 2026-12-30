@@ -33,10 +33,18 @@ export function crearLiberacion(): Record<Firma, Firmar> {
   }
 }
 
+/** CU-145 · R-PUB-54 · quien firma declara, por sí mismo, que no tiene relación con ese negocio. Vale un año. */
+export function crearDeclaracion(): (socioId: string) => Observable<unknown> {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (socioId) => http.post(`${gateway}/socios/${socioId}/declaraciones-sin-vinculo`, { declaroNoTenerRelacion: true })
+}
+
 const E = textosRetiros.liberacion.errores
 /** El rechazo en palabras de la pantalla, nunca el texto crudo del servidor. */
-export function rechazoDeLaFirma(e: ErrorTraducido): { mensaje: string; cambioLaLista: boolean } {
+export function rechazoDeLaFirma(e: ErrorTraducido): { mensaje: string; cambioLaLista: boolean; faltaDeclarar?: boolean } {
   const dice = (mensaje: string, cambioLaLista = false) => ({ mensaje, cambioLaLista })
+  if (e.codigo === 'AP-CU11-29') return { ...dice(E.faltaDeclarar), faltaDeclarar: true }
   if (e.codigo === 'AP-CU00-02') return dice(E.enProceso)
   if (e.codigo === 'AP-CU11-23' || e.estado === 404 || e.estado === 409) return dice(E.cambio, true)
   if (e.codigo === 'AP-CU11-24') return dice(E.otraPersona)

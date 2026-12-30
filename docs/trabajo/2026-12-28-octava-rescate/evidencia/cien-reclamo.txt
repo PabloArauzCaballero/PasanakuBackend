@@ -1,0 +1,7 @@
+2026-12-30 · rama claude/cien-compras-20261230
+$ flutter test test/alianzas test/unidad/idempotencia_por_intento_test.dart
+00:30 +243: All tests passed!
+$ flutter test --dart-define=PAGOS_DE_PRUEBA=true test/goldens   -> 01:18 +546: All tests passed!
+$ flutter test --dart-define=PAGOS_DE_PRUEBA=true test/a11y      -> 00:06 +36: All tests passed!
+$ dart analyze --fatal-infos -> No issues found!
+Capturas (reclamo, reclamo-revision, reclamo-hoja; 4 tamaños x 2 temas y 320 con letra 2): generadas y miradas, sin desborde.

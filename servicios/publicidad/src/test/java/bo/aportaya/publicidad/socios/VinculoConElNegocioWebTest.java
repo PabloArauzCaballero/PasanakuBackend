@@ -48,14 +48,15 @@ class VinculoConElNegocioWebTest {
     @Test
     @DisplayName("nucleo recibe solo si o no, con 12 meses si no pide otro plazo")
     void respuestaMinima() throws Exception {
-        when(vinculos.vinculado(any(), any(), anyInt(), any(), any())).thenReturn(true);
+        when(vinculos.consultar(any(), any(), anyInt(), any(), any()))
+                .thenReturn(new VinculosConElNegocio.Respuesta(true, false));
         mvc.perform(get(RUTA).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())
                 .andExpect(content()
                         .json(
                                 "{\"socioId\":\"" + SOCIO + "\",\"usuarioId\":\"" + PERSONA + "\",\"vinculado\":true}",
                                 org.springframework.test.json.JsonCompareMode.STRICT));
-        verify(vinculos).vinculado(any(), any(), eq(12), any(), any());
+        verify(vinculos).consultar(any(), any(), eq(12), any(), any());
     }
 
     @Test
@@ -65,7 +66,7 @@ class VinculoConElNegocioWebTest {
             mvc.perform(get(RUTA).param("meses", meses).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO")))
                     .andExpect(status().isBadRequest());
         }
-        when(vinculos.vinculado(any(), any(), anyInt(), any(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        when(vinculos.consultar(any(), any(), anyInt(), any(), any())).thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(RUTA).param("meses", "60").with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isNotFound());
     }

@@ -150,6 +150,8 @@ ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS formulario
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.formulario IS 'NULL';
 ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS hash_respuesta VARCHAR(64);
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.hash_respuesta IS 'NULL';
 ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS preparada_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_en IS 'NULL';
 ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS preparada_por UUID;
@@ -431,6 +433,10 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_motivo V
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_motivo IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_responder_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_responder_hasta IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_respondido_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respondido_en IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_respuesta VARCHAR(1000);
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respuesta IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_terminado_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_terminado_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;

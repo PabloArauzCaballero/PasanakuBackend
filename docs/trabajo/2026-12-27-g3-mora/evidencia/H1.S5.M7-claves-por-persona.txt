@@ -1,0 +1,4 @@
+$ flutter test (idempotencia por persona + 6 archivos de claves) → +127: All tests passed!
+$ la prueba nueva con el proveedor anterior → rc=1 (falla)
+$ suite completa de la app → +3462 ~4: All tests passed!
+$ dart analyze --fatal-infos lib test → No issues found!

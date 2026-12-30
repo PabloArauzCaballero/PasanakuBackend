@@ -1,0 +1,10 @@
+H3.S5.M10 · 2026-12-30 · app web (flutter build web --profile, Chromium 390x844) contra los 17 servicios y Kong. Datos sintéticos.
+Conductor: docs/trabajo/2026-12-30-cien-por-ciento/recorridos/guiones/pantallas.cjs. Capturas miradas (20), no se versionan.
+
+Enlace del grupo   ideal: vista previa -> «Pedir unirme» -> «Listo, tu pedido está en la lista»  | límite: repetir -> «Ya pediste unirte»
+                   error: código inexistente -> «Este enlace ya no sirve» | organizador: «Quién pidió unirse» con Aceptar/Rechazar
+Invitar por número ideal: «Invitación creada» con QR | límite: repetida -> «Ya hay una invitación vigente» (422) | error: número corto, botón apagado
+Recuperar la clave límite: cuenta inexistente y existente se ven igual | error: clave corta, no coinciden, código equivocado (422, 6 veces)
+Cobro del turno    límite: quien se retiró -> «No podés ver este cobro»; grupo sin turnos -> pide la cuenta de cobro
+                   error: con el contenedor de entregas APAGADO -> «No pudimos cargarlo» + «Volver a intentar» (504)
+Cuota (cuenta suspendida) ideal desde la app: ver ../../2026-12-25-e4-cuenta-suspendida/evidencia/H1.S3.M3-suspension-real.txt

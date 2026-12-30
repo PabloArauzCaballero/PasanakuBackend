@@ -18,6 +18,7 @@ export const erroresInterceptor: HttpInterceptorFn = (req, next) =>
         codigo: cuerpo.codigo,
         ...(typeof cuerpo.detalle?.['razon'] === 'string' ? { razon: cuerpo.detalle['razon'] } : {}),
         ...(typeof cuerpo.detalle?.['posicion'] === 'number' ? { posicion: cuerpo.detalle['posicion'] } : {}),
+        ...(typeof cuerpo.detalle?.['socioId'] === 'string' ? { socioId: cuerpo.detalle['socioId'] } : {}),
         estado: error.status,
         sinConexion: error.status === 0,
         trazaId: error.status === 0 ? undefined : cuerpo.trazaId ?? req.headers.get('x-request-id') ?? undefined,

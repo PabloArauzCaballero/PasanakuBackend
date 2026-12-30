@@ -535,6 +535,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-64 | El reclamo de quien debe por un reverso se presenta solo con el aviso guardado, lo resuelve otra persona y, resuelto, no se edita; el aviso no se borra, y a un reclamo resuelto solo se le pueden sumar negocios representados | No se cobra a alguien que no se enteró ni pudo reclamar (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
+| R-BIL-65 | De un negocio frenado sale una devolución solo con un permiso de una sola vez, pedido por una persona y aprobado por otra | Plata de terceros · condición 84 | [[CU-14 Reversar una transacción]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -2850,7 +2851,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
-| R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
+| R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó —el enlace y la huella SHA-256 del archivo— y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-29 | Un freno de salidas por coincidencia lo libera una persona distinta de quien la descartó y de la propia persona, y solo si fue descartada; el de alta termina cuando se la criba; liberado, no cambia más | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-27 | Una coincidencia ya descartada se da por resuelta solo mientras ese descarte siga vigente; si no, la revisa una persona. Los parámetros los define Cumplimiento | Debida diligencia continua | [[CU-06 Revisión periódica de conocimiento del cliente]] |
@@ -3259,9 +3260,11 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
   END IF;
   IF OLD.estado = 'RESPONDIDO' THEN
-    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+    IF (NEW.estado, NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por,
+        NEW.respondido_en)
        IS DISTINCT FROM
-       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+       (OLD.estado, OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por,
+        OLD.respondido_en) THEN
       RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
     END IF;
     RETURN NEW;
@@ -3271,8 +3274,12 @@ BEGIN
     IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
       RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
     END IF;
-    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+    -- Se aprueba el contenido, no solo la direccion: el mismo enlace con otro archivo tiene otra huella.
+    IF OLD.hash_respuesta IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta se preparo sin su huella: se vuelve a preparar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en) THEN
       RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
     END IF;
     IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
@@ -3286,9 +3293,10 @@ BEGIN
   IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
     RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
   END IF;
-  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
-     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+  IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.hash_respuesta IS NULL OR NEW.hash_respuesta !~ '^[0-9a-f]{64}$'
+          OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
           OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
     RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
   END IF;
@@ -3594,6 +3602,8 @@ CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
 | R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-35 | Lo que se le dice a la persona sobre su medida lo revisa alguien distinto de quien lo escribió, y una vez revisado no se edita | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-36 | Lo que pasó con cada aviso de una medida se anota una sola vez por mensaje y no se edita | Debido proceso (regla 91.4) · prueba del aviso | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
+| R-SEG-37 | La constancia de una revisión de accesos la firma quien la hace, y no se edita ni se borra | Revisión periódica de accesos (NIST SP 800-53 AC-6(7)) | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-38 | Cargar la ficha de una cuenta interna la pide una persona y la aprueba otra, ninguna sobre sí misma; lo resuelto no cambia | Segregación de funciones · NIST SP 800-53 AC-5 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 | R-SEG-23 | Un derecho sobre datos personales no lo atiende quien lo pide; borrar exige dos personas y se da por cumplido solo con constancia de su ejecución; lo pedido y una confirmación no cambian, y a la persona se le contesta con un texto fijo; cerrada, la solicitud no cambia | Protección de datos · ISO/IEC 27701 | [[CU-07 Ejercer derechos sobre datos personales]] |
 | R-SEG-32 | Una tarea quitada a un cargo por decisión del dueño no vuelve con la siembra ni a mano | Segregación de funciones · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
@@ -4815,6 +4825,64 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_texto_de_medida_no_se_edita
   BEFORE UPDATE ON texto_de_medida_cuenta
   FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
+
+-- R-SEG-37 · la constancia de una revision de accesos la firma quien la hace: no se escribe a nombre de otra persona.
+CREATE OR REPLACE FUNCTION fn_seg_revision_la_firma_quien_la_hace() RETURNS trigger AS $$
+BEGIN
+  IF fn_seg_usuario_actual() IS NOT NULL AND NEW.revisada_por <> fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-SEG-37: la revision de accesos la firma quien la hace';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_revision_de_acceso_firma ON revision_de_acceso;
+CREATE TRIGGER tg_revision_de_acceso_firma
+  BEFORE INSERT ON revision_de_acceso
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_revision_la_firma_quien_la_hace();
+
+-- R-SEG-38 · cargar la ficha de una cuenta interna es de dos personas y nunca sobre uno mismo. La pide quien tiene la sesion, la
+-- resuelve otra, y lo resuelto no cambia.
+CREATE UNIQUE INDEX uq_solicitud_de_ficha_pendiente
+  ON solicitud_de_ficha (usuario_id) WHERE (estado = 'PENDIENTE');
+ALTER TABLE solicitud_de_ficha DROP CONSTRAINT IF EXISTS ck_solicitud_de_ficha_personas;
+ALTER TABLE solicitud_de_ficha DROP CONSTRAINT IF EXISTS ck_solicitud_de_ficha_resolucion;
+ALTER TABLE solicitud_de_ficha
+  ADD CONSTRAINT ck_solicitud_de_ficha_personas CHECK (
+        usuario_id <> pedida_por AND (resuelta_por IS NULL OR (resuelta_por <> pedida_por AND resuelta_por <> usuario_id))),
+  ADD CONSTRAINT ck_solicitud_de_ficha_resolucion CHECK (
+        (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL AND motivo_resolucion IS NULL)
+     OR (estado <> 'PENDIENTE' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION fn_seg_solicitud_de_ficha() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-SEG-38: una solicitud de ficha no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' OR (v_actor IS NOT NULL AND NEW.pedida_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-SEG-38: la solicitud nace pendiente y la firma quien la pide';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-SEG-38: una solicitud resuelta no cambia';
+  END IF;
+  IF (NEW.usuario_id, NEW.departamento, NEW.cargo, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+     IS DISTINCT FROM (OLD.usuario_id, OLD.departamento, OLD.cargo, OLD.motivo, OLD.pedida_por, OLD.pedida_en) THEN
+    RAISE EXCEPTION 'R-SEG-38: se aprueba lo que se pidio';
+  END IF;
+  IF v_actor IS NOT NULL AND NEW.resuelta_por IS DISTINCT FROM v_actor THEN
+    RAISE EXCEPTION 'R-SEG-38: resuelve quien firma';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_solicitud_de_ficha ON solicitud_de_ficha;
+CREATE TRIGGER tg_solicitud_de_ficha
+  BEFORE INSERT OR UPDATE OR DELETE ON solicitud_de_ficha
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_solicitud_de_ficha();
 
 -- R-SEG-36 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
 CREATE UNIQUE INDEX uq_hecho_del_aviso_de_medida
@@ -6462,6 +6530,55 @@ DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_cuota_de_un_reverso(UUID);
 CREATE TRIGGER tg_reverso_queda
   BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
+
+-- R-BIL-65 · el permiso de una sola devolución de un negocio frenado: dos personas, lo pedido no se edita, se usa una
+-- vez y no se borra. La unicidad por solicitud la pone el indice de la tabla.
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_dos_personas;
+ALTER TABLE liberacion_de_devolucion DROP CONSTRAINT IF EXISTS ck_liberacion_devolucion_aprobada;
+ALTER TABLE liberacion_de_devolucion
+  ADD CONSTRAINT ck_liberacion_devolucion_dos_personas CHECK (aprobada_por IS NULL OR aprobada_por <> pedida_por),
+  ADD CONSTRAINT ck_liberacion_devolucion_aprobada CHECK (
+      (aprobada_por IS NULL) = (aprobada_en IS NULL) AND (usada_en IS NULL OR aprobada_por IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-65: un permiso de devolucion no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.aprobada_por IS NOT NULL OR NEW.usada_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-BIL-65: un permiso nace pedido: lo aprueba otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.usada_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-BIL-65: un permiso usado no cambia';
+  END IF;
+  IF ROW(NEW.solicitud_reverso_id, NEW.socio_comercial_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en)
+       IS DISTINCT FROM ROW(OLD.solicitud_reverso_id, OLD.socio_comercial_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en)
+     OR (OLD.aprobada_por IS NOT NULL
+         AND ROW(NEW.aprobada_por, NEW.aprobada_en) IS DISTINCT FROM ROW(OLD.aprobada_por, OLD.aprobada_en)) THEN
+    RAISE EXCEPTION 'R-BIL-65: lo pedido y lo aprobado no se editan';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_liberacion_de_devolucion ON liberacion_de_devolucion;
+CREATE TRIGGER tg_liberacion_de_devolucion BEFORE INSERT OR UPDATE OR DELETE ON liberacion_de_devolucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_liberacion_de_devolucion();
+
+-- R-BIL-65 · lo firmado es una devolución concreta: con permiso pedido, la solicitud no cambia de transacción.
+CREATE OR REPLACE FUNCTION nucleo_financiero.tg_solicitud_con_permiso() RETURNS trigger LANGUAGE plpgsql
+  SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+  IF NEW.transaccion_original_id IS DISTINCT FROM OLD.transaccion_original_id
+     AND EXISTS (SELECT 1 FROM nucleo_financiero.liberacion_de_devolucion l WHERE l.solicitud_reverso_id = OLD.id) THEN
+    RAISE EXCEPTION 'R-BIL-65: la transaccion de una solicitud con permiso no se cambia';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_solicitud_con_permiso ON solicitud_reverso;
+CREATE TRIGGER tg_solicitud_con_permiso BEFORE UPDATE ON solicitud_reverso
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.tg_solicitud_con_permiso();
 
 -- R-BIL-62 y R-BIL-63 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
 --
@@ -10027,18 +10144,28 @@ RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
    GROUP BY c.huella_de_red
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
--- que el proveedor lo acepto, no que llego.
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADO quiere decir
+-- que el proveedor lo acepto, no que llego. El resultado lo dice el ENVIO: la notificacion queda EN_COLA aunque su correo haya
+-- salido, y aunque haya agotado los reintentos.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
 RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
-  SELECT n.estado::text, count(*), min(n.creada_en)
-    FROM notificaciones.notificacion n
-    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
-   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
-     AND n.creada_en > now() - interval '24 hours'
-     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
-          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
-   GROUP BY n.estado
+  SELECT a.estado, count(*), min(a.creada_en)
+    FROM (
+      SELECT CASE WHEN EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                                WHERE v.notificacion_id = n.id AND v.estado IN ('FALLIDO', 'RECHAZADO', 'EXPIRADO'))
+                  THEN 'FALLIDA' ELSE n.estado::text END AS estado,
+             n.creada_en, n.programada_para
+        FROM notificaciones.notificacion n
+        JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+       WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+         AND n.creada_en > now() - interval '24 hours'
+         AND NOT EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                          WHERE v.notificacion_id = n.id
+                            AND v.estado IN ('ACEPTADO_POR_PROVEEDOR', 'ENVIADO', 'ENTREGADO', 'LEIDO'))
+    ) a
+   WHERE a.estado IN ('SUPRIMIDA', 'FALLIDA')
+      OR (a.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND a.programada_para < now() - make_interval(mins => p_minutos))
+   GROUP BY a.estado
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen
@@ -10208,6 +10335,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-51 | Cada línea de la factura dice de qué mes es lo que cobra; lo que quedó afuera de un mes entra en la factura siguiente | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-52 | La cuenta por cobrar de una factura de publicidad tiene su mismo importe y moneda | Regla 91.1.5 (una sola verdad) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-53 | Una factura de publicidad se corrige con una nota por su total, pedida y aprobada por personas distintas, una sola vigente a la vez, y nunca si ya se cobró | Regla 91.1.3 · segregación de funciones | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-54 | Una declaración de no tener relación con un negocio vale como mucho un año | Condición 190 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
@@ -11334,6 +11462,12 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-54 · la declaracion de no tener relacion vale como mucho un año; que deje de valer al cambiar el representante lo
+-- decide la consulta, contra representante_legal_anterior.
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo
+  ADD CONSTRAINT ck_declaracion_sin_vinculo_vigencia
+    CHECK (vence_en > declarada_en AND vence_en <= declarada_en + interval '1 year');
 -- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
 ALTER TABLE nota_credito_publicidad
   ADD CONSTRAINT ck_nota_credito_publicidad_segregacion CHECK (resuelta_por IS NULL OR resuelta_por <> solicitada_por);
@@ -11915,6 +12049,8 @@ ALTER TABLE publicidad.compra_a_aliado
   AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
   AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
   AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND ((reclamo_respuesta IS NULL) = (reclamo_respondido_en IS NULL))
+  AND (reclamo_respondido_en IS NULL OR reclamo_responder_hasta IS NOT NULL)
   AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
        AND reclamo_terminado_en IS NULL)));
 

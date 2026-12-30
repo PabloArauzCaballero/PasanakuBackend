@@ -14,10 +14,10 @@
 ## H1 — Lo pedido para hoy
 **CA:** Dado cada caso del plan de origen, cuando ocurre, entonces la persona ve lo que ese plan pide.
 **DoD:** la prueba de cada fila en verde, y en rojo sin su cambio; al final el módulo entero de lo tocado y los `scripts/verificar_*.py`.
-**Estado:** A MEDIAS: falta terminar M13
+**Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Tareas, en orden
-**CA:** los de origen. **DoD:** la tabla. **Estado:** A MEDIAS: falta terminar M13
+**CA:** los de origen. **DoD:** la tabla. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea (origen) | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@
 | H1.S1.M10 | El enlace avisa si ya hay un pedido tuyo (e4 288 H1.S1.M6) | Se ve al abrirlo | pruebas de `grupos` y de la app → verde | HECHO |
 | H1.S1.M11 | Avisos de restricción y levantada (e12q H2.S1.M1) | Un aviso por restricción | prueba con el pacto → verde | HECHO |
 | H1.S1.M12 | Aviso de recargo (e12q H2.S1.M2) | Uno por recargo; importe solo en la app y el correo | prueba con el pacto → verde | HECHO |
-| H1.S1.M13 | Cierre | 0 fallos nuevos | módulos enteros y `scripts/verificar_*.py` | A MEDIAS: ver el REPORTE |
+| H1.S1.M13 | Cierre | 0 fallos nuevos | módulos enteros y `scripts/verificar_*.py` | HECHO (2026-12-30, plata-hecha): backend entero, app y web en verde y los `verificar_*.py` en 0. `CU83TopeDeCorreoTest`, que había fallado una vez de cinco, pasó hoy en esta corrida; la causa sigue sin encontrarse. `servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83TopeDeCorreoTest.java:14`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

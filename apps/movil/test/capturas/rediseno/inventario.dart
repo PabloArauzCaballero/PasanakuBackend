@@ -285,6 +285,11 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   // Perfil
   PantallaDeCaptura('perfil', 'perfil', '/identidad/perfil'),
   PantallaDeCaptura('perfil', 'verificacion', '/identidad/perfil/verificacion'),
+  PantallaDeCaptura(
+    'perfil',
+    'nivel-completo',
+    '/identidad/perfil/nivel-completo',
+  ),
   PantallaDeCaptura('perfil', 'dispositivos', '/identidad/dispositivos'),
   PantallaDeCaptura(
     'perfil',

@@ -27,7 +27,7 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 
 1. Llega el reclamo. El servicio abre un ticket a nombre del cliente, con lo que dijo el negocio, y le avisa.
 2. El cliente tiene 3 días hábiles para contestar. La fecha la fija `publicidad` (`responderHasta`), para que todas las pantallas digan la misma, y es el vencimiento del ticket.
-3. El cliente contesta en el hilo, o desde su compra (`publicidad.reclamo_de_entrega_respondido`, que entra al hilo como un mensaje suyo): el reclamo pasa a `EN_REVISION` y corre el plazo normal de soporte.
+3. El cliente contesta en el hilo, o desde su compra (`responderReclamoDeEntrega` en `publicidad`, que publica `publicidad.reclamo_de_entrega_respondido` y entra al hilo como un mensaje suyo): el reclamo pasa a `EN_REVISION` y corre el plazo normal de soporte. Su compra muestra en qué está y cómo terminó (`MiCompra.reclamo`). Desde la compra se contesta una sola vez y mientras nadie decidió; vencido el plazo todavía se admite.
 4. Un operador toma el ticket, conversa y **propone** `NEGOCIO` o `CLIENTE` con un motivo. No se publica nada ni se mueve dinero.
 5. Otra persona con `RECLAMO_DE_ENTREGA_CONFIRMAR` **confirma** (o rechaza, y se puede proponer de nuevo). Confirmar pide además el segundo factor (step-up atado al reclamo y su importe). Las dos salidas mueven dinero, así que las dos se confirman; rechazar no lo mueve y queda en una persona. Al confirmar, el cliente lee el motivo en el hilo.
 6. Sale `conversaciones.reclamo_de_entrega_resuelto`. `publicidad` se lo pide al núcleo: pagar al negocio o liberar al cliente. La compra figura pagada recién cuando el núcleo devuelve la transacción.
@@ -77,6 +77,9 @@ export const ErroresCU162 = {
   YA_NO_ADMITE_RECLAMO: 'AP-CU162-08',   // publicidad
   SIN_CALENDARIO: 'AP-CU162-09',         // publicidad
   SIN_SEGUNDO_FACTOR: 'AP-CU162-10',
+  RECLAMO_YA_RESPONDIDO: 'AP-CU162-11', // publicidad
+  RECLAMO_YA_DECIDIDO: 'AP-CU162-12',   // publicidad
+  MOTIVO_VACIO: 'AP-CU162-13',          // publicidad
 } as const
 ```
 
@@ -92,10 +95,14 @@ export const ErroresCU162 = {
 | `YA_NO_ADMITE_RECLAMO` | La compra ya se entregó, se canceló o venció, o el núcleo no la congela |
 | `SIN_CALENDARIO` | No hay calendario hábil cargado para calcular el plazo del cliente |
 | `SIN_SEGUNDO_FACTOR` | Se confirma sin evidencia de segundo factor válida para esa persona, ese reclamo y ese importe |
+| `RECLAMO_YA_RESPONDIDO` | Quien compró ya contó otra cosa desde su compra |
+| `RECLAMO_YA_DECIDIDO` | Responde cuando ya se decidió o la entrega se confirmó |
+| `MOTIVO_VACIO` | La respuesta es solo espacios |
 
 ## Contrato · `openapi/publicidad.yaml` 5.9.0
 
 El negocio abre el reclamo con `reclamarEntregaDeVenta`; los códigos AP-CU162-08 y AP-CU162-09 son de ese contrato.
+Desde 5.14.0 quien compró lo ve en `listarMisCompras` (`reclamo`) y contesta con `responderReclamoDeEntrega` (404 si la compra es ajena o no tiene reclamo).
 
 ## Descomposición atómica
 
@@ -231,6 +238,30 @@ Entonces el reclamo y el ticket quedan cerrados sin resolucion
 Dado una propuesta esperando confirmacion
 Cuando se confirma y llega el cierre por codigo a la vez
 Entonces el reclamo y el ticket terminan cerrados sin resolucion
+
+Dado una compra sin reclamo
+Cuando quien compro la mira o quiere responder
+Entonces no ve ninguno y la respuesta es 404
+
+Dado una compra con un reclamo abierto
+Cuando quien compro cuenta que paso desde su compra, y lo repite
+Entonces queda en revision, sale un solo aviso a soporte y el dinero sigue retenido
+
+Dado una compra ajena
+Cuando alguien quiere responder su reclamo
+Entonces recibe 404 y nada cambia
+
+Dado un reclamo abierto y el plazo vencido sin decision
+Cuando quien compro responde
+Entonces un texto en blanco se rechaza y uno escrito se admite
+
+Dado un reclamo ya decidido
+Cuando quien compro quiere responder
+Entonces recibe AP-CU162-12, ve el resultado y no se le ofrece el codigo
+
+Dado un reclamo abierto
+Cuando llegan dos respuestas distintas a la vez
+Entonces queda una sola y sale un solo aviso
 
 Dado quien solo confirma
 Cuando pide la ficha

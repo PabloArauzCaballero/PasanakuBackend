@@ -12,10 +12,10 @@
 ## H1 — La unión está lista para TEST
 **CA:** Dada la punta, cuando corre el CI completo, entonces termina en verde.
 **DoD:** CI de #1196 en verde.
-**Estado:** A MEDIAS
+**Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Unir y comprobar
-**CA:** nada de lo revisado se pierde. **DoD:** los comandos de abajo. **Estado:** A MEDIAS
+**CA:** nada de lo revisado se pierde. **DoD:** los comandos de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@
 | H1.S1.M3 | Compilar y regenerar | Sin errores ni generados viejos | `scripts/regenerar.sh`, `gradlew testClasses` | HECHO |
 | H1.S1.M4 | Backoffice | Tipos, lint, unitarias y build de producción | `yarn workspace @aportaya/backoffice …` | HECHO |
 | H1.S1.M5 | Las pantallas que dieron rojo entran con la fuente del CI | 0 fallas sin la fuente Inter | `playwright test` con `FONTCONFIG_FILE` | HECHO |
-| H1.S1.M6 | CI completo | En verde | CI de #1196 | BLOQUEADO: el CI corre en el PR de unión; lo abre la mergeadora |
+| H1.S1.M6 | CI completo | En verde | CI de #1196 | HECHO (2026-12-30, plata-hecha): PR #1196 fusionado, `2dbb9fbc11` en `dev` (ancestro de `origin/dev`, comprobado con git). CI del PR: 23 en verde y 2 salteados (consultado hoy por la API). |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

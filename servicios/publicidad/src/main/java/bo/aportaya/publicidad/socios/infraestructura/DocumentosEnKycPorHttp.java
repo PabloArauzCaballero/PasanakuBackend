@@ -40,8 +40,12 @@ public class DocumentosEnKycPorHttp implements DocumentosEnKyc {
     @Override
     public Optional<Comparacion> comparar(UUID usuarioId, List<String> documentos) {
         var peor = Comparacion.DISTINTO;
-        for (int i = 0; i < documentos.size(); i += POR_PEDIDO) {
-            var parte = pedir(usuarioId, documentos.subList(i, Math.min(i + POR_PEDIDO, documentos.size())));
+        // Sin documentos que comparar igual se pregunta, con uno sin letras ni numeros: no coincide con nada y kyc
+        // contesta si la
+        // persona tiene un documento comparable (SIN_COMPARAR si no).
+        var pedidos = documentos.isEmpty() ? List.of("-") : documentos;
+        for (int i = 0; i < pedidos.size(); i += POR_PEDIDO) {
+            var parte = pedir(usuarioId, pedidos.subList(i, Math.min(i + POR_PEDIDO, pedidos.size())));
             if (parte.isEmpty() || parte.get().coincide()) {
                 return parte;
             }

@@ -68,6 +68,7 @@ public class CU14ReversarTransaccion {
     private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
     private final LoQueSePuedeReversar reversable;
     private final DevolucionDeCuotaPorQr cuotaPorQr;
+    private final FrenoDelReverso freno;
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -79,7 +80,8 @@ public class CU14ReversarTransaccion {
             Reloj reloj,
             CargoDelReverso cargo,
             ContraAsientoDelReverso contra,
-            DevolucionDeCuotaPorQr cuotaPorQr) {
+            DevolucionDeCuotaPorQr cuotaPorQr,
+            FrenoDelReverso freno) {
         this.datos = datos;
         this.reversos = reversos;
         this.solicitudes = solicitudes;
@@ -91,6 +93,7 @@ public class CU14ReversarTransaccion {
         this.contra = contra;
         this.reversable = new LoQueSePuedeReversar(reversos, devoluciones);
         this.cuotaPorQr = cuotaPorQr;
+        this.freno = freno;
     }
 
     /** Primer acto: registra la solicitud. {@code comprobados}: los que {@link InteresEnLaBilletera} vio que no son de quien pide. */
@@ -135,6 +138,12 @@ public class CU14ReversarTransaccion {
     @Transactional(readOnly = true)
     public Ajenos porComprobar(UUID transaccionId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> Ajenos.de(reversos.titulares(dsl, transaccionId)));
+    }
+
+    /** Los negocios de cuya billetera saldria plata al reversar: a esos se les pregunta el freno antes de autorizar. */
+    @Transactional(readOnly = true)
+    public Set<UUID> negociosQueDevuelven(UUID transaccionId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> freno.negociosDebitados(dsl, reversos.original(dsl, transaccionId)));
     }
 
     /** Lo que la capa web compara antes del segundo acto: quien la pidio (CuatroOjos) y que transaccion reversaria. */
@@ -234,6 +243,8 @@ public class CU14ReversarTransaccion {
             outbox.emitir(dsl, EventosDelReverso.restitucionRequerida(original, solicitud, reversoId, ctx));
             return new SalidaReverso(reversoId, null, true);
         }
+
+        freno.exigir(dsl, original, solicitud.id(), ahora);
 
         // B-47 · el contra-asiento PRIMERO (como ConsumoDeAportes): el espejo nace ya enlazado a el, porque el libro es
         // append-only y enlazarlos despues exigiria un UPDATE. Misma transaccion: si algo falla, no queda ninguno.

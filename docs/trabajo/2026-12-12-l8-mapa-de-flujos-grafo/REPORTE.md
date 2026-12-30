@@ -1,6 +1,6 @@
 # Reporte — L8 · Mapa de flujos como grafo
 
-> **AVANCE: 25 / 26 — 96,2 %.** Actualizado por S1 el 2026-12-25: H3.S1.M9 sigue A MEDIAS — el CI de #960 publica 6 de las 8 capturas del grafo (artifact 17058429652); faltan las 2 de «móvil ajustado». Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+> **AVANCE: 26 / 26 — 100 %.** 2026-12-30: H3.S1.M9 cerrada; las 8 capturas del grafo en el [artifact del run 52810208147](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/52810208147/artifacts/18266448673). Lo de abajo sobre las capturas es del corte anterior.
 >
 > (antes) **AVANCE: 25 / 26 — 96,2 %.** Una microtarea A MEDIAS: las capturas no están adjuntas al PR (H3.S1.M9).
 

@@ -1,0 +1,7 @@
+  ✓  1 [chromium] › e2e/socios/alta-con-teclado.e2e.ts:63:5 › socios — el alta completa se recorre entera con el teclado (backend simulado) (5.3s)
+  ✓  2 [chromium] › e2e/socios/alta-de-socio.e2e.ts:47:7 › socios — alta completa (backend simulado) › nuevo negocio → documentos → personas → cuenta y listas → decisión → paquete → accesos → importar catálogo (4.1s)
+  ✓  3 [chromium] › e2e/socios/alta-de-socio.e2e.ts:179:7 › socios — alta completa (backend simulado) › inválido: la bandeja con el servidor caído muestra un error accionable, sin el cuerpo crudo (1.5s)
+  ✓  4 [chromium] › e2e/socios/alta-de-socio.e2e.ts:192:7 › socios — alta completa (backend simulado) › sin PUBLICIDAD_ANUNCIANTES el menú no ofrece «Socios» y la navegación directa a la ruta redirige sin pedir datos (1.4s)
+  4 passed (2.0m)
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m77 passed[39m[22m[90m (77)[39m

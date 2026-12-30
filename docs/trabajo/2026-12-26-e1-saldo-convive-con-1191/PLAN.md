@@ -16,13 +16,13 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Los dos arreglos conviven
-**CA:** Dada una persona con muchos grupos, cuando mira su saldo, entonces lo ve rápido y con el importe correcto, o sin lo comprometido si no se sabe. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dada una persona con muchos grupos, cuando mira su saldo, entonces lo ve rápido y con el importe correcto, o sin lo comprometido si no se sabe. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — La unión
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | El orden | Solo el 404 lleva al respaldo; la misma suma por los dos caminos | `*HechosPorHttp*`, `*HechosEnParalelo*`, `*EstadoGrupoPorGrupo*` | HECHO |
 | H1.S1.M2 | El respaldo no se cuelga | Diez personas con `aportes` colgado: nadie espera más que el plazo, y después no queda fila | `*EstadoGrupoPorGrupo*` | HECHO |
 | H1.S1.M3 | Medidas | Las tres variantes con 1, 16 y 50 grupos, y con `grupos` lento y caído | ensayo con los tres servicios | HECHO |
-| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | HECHO (2026-12-30, plata-hecha): `nucleo-financiero` completo y `testBarrido`: 0 fallas. `build.gradle.kts:41`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |

@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 # Reporte — Fin del pasanaku, pago automático apagado, reclamo de entrega y pago sin aplicar (E12)
 
@@ -21,6 +21,10 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M5 | TODO | Que publiquen sus eventos E11 (fin del grupo), E1 (#1040), E3 (reclamos) y E6 (pago sin aplicar). **Hasta entonces ninguno de estos avisos sale** |
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H1.S1.M5: los cinco dobles que quedaban con productor pasan a `contratos/pactos/`. Salida en
+[`evidencia/pactos-definitivos.txt`](./evidencia/pactos-definitivos.txt).
 
 ## Evidencia
 ```text

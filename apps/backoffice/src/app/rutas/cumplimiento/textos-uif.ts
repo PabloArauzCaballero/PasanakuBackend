@@ -86,7 +86,15 @@ export const textosUif = {
     confirmar: 'Dejarla lista para aprobar',
     consecuencia: 'La respuesta todavía no sale: la tiene que aprobar otra persona. Si ya había una preparada, esta la reemplaza.',
     enlace: 'Enlace a la respuesta',
+    archivo: 'Archivo de la respuesta',
+    sinArchivo: 'Elegí el archivo que vas a entregar.',
     recibo: (yaExistia: boolean) => (yaExistia ? 'Esa respuesta ya estaba preparada.' : 'Respuesta preparada. Falta que otra persona la apruebe.'),
+  },
+  huella: {
+    elegir: 'Elegir archivo',
+    sinArchivo: 'Ningún archivo elegido',
+    ayuda: 'El archivo no se sube: se calcula su huella acá.',
+    huella: (hash: string) => `Huella SHA-256: ${hash}`,
   },
   aprobacion: {
     titulo: (oficio: string) => `Aprobar la respuesta al oficio ${oficio}`,
@@ -98,6 +106,9 @@ export const textosUif = {
     preparada: 'Preparada el',
     propia: 'Vos preparaste esta respuesta: la tiene que aprobar otra persona.',
     cargando: 'Cargando la respuesta',
+    archivo: 'Archivo que revisaste',
+    otroArchivo: 'Este no es el archivo que se preparó. Revisá el enlace o pedí que la preparen de nuevo.',
+    sinHuella: 'Esta respuesta se preparó sin la huella del archivo: hay que prepararla de nuevo.',
     recibo: (yaExistia: boolean) => (yaExistia ? 'Esa respuesta ya estaba aprobada.' : 'Respuesta aprobada. El oficio quedó respondido.'),
   },
 }

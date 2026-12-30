@@ -76,6 +76,7 @@ final class MapeoDelInforme {
         fila.setOtorgadaEn(f.otorgadaEn());
         fila.setVigenteHasta(f.vigenteHasta().orElse(null));
         fila.setTotpConfirmado(f.totpConfirmado());
+        fila.setUltimoAccesoEn(f.ultimoAccesoEn().orElse(null));
         return fila;
     }
 }

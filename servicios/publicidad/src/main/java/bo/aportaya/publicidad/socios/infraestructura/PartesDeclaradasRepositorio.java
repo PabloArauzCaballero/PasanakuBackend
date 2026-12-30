@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.socios.infraestructura;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
@@ -38,6 +39,45 @@ public class PartesDeclaradasRepositorio {
                         socioId,
                         usuarioId)
                 .get(0, Boolean.class);
+    }
+
+    /**
+     * Hasta cuando vale la declaracion de no tener relacion (R-PUB-54): la ultima que no vencio y es posterior al ultimo cambio
+     * de representante legal.
+     */
+    public Optional<OffsetDateTime> declaracionVigente(
+            DSLContext dsl, UUID socioId, UUID declarante, OffsetDateTime ahora) {
+        return dsl
+                .fetch(
+                        """
+                        SELECT d.vence_en FROM publicidad.declaracion_sin_vinculo d
+                         WHERE d.socio_comercial_id = ?::uuid AND d.declarante_id = ?::uuid AND d.vence_en > ?::timestamptz
+                           AND NOT EXISTS (SELECT 1 FROM publicidad.representante_legal_anterior r
+                                            WHERE r.socio_comercial_id = d.socio_comercial_id
+                                              AND r.reemplazado_en >= d.declarada_en)
+                         ORDER BY d.vence_en DESC LIMIT 1
+                        """,
+                        socioId,
+                        declarante,
+                        ahora)
+                .stream()
+                .findFirst()
+                .map(f -> f.get("vence_en", OffsetDateTime.class));
+    }
+
+    /** Vale un año desde hoy; solo se agrega. */
+    public OffsetDateTime declarar(DSLContext dsl, UUID socioId, UUID declarante, OffsetDateTime ahora) {
+        OffsetDateTime vence = ahora.plusYears(1);
+        dsl.execute(
+                """
+                INSERT INTO publicidad.declaracion_sin_vinculo (socio_comercial_id, declarante_id, declarada_en, vence_en)
+                VALUES (?::uuid, ?::uuid, ?::timestamptz, ?::timestamptz)
+                """,
+                socioId,
+                declarante,
+                ahora,
+                vence);
+        return vence;
     }
 
     /** Quien pregunto, por quien, por que negocio y que se contesto; nunca un nombre, un documento ni por que coincidio. */

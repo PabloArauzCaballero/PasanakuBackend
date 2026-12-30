@@ -1,0 +1,14 @@
+2026-12-30 · lote negocios · sobre origin/dev 737e740c3f
+$ ./gradlew :servicios:nucleo-financiero:{test,webTest,contractTest,integrationTest}   -> rc=0
+$ ./gradlew :servicios:auditoria:{test,integrationTest} testBarrido                    -> rc=0
+nucleo-financiero: 2232 pruebas, 0 fallas, 0 salteadas
+auditoria: 418 pruebas, 0 fallas, 0 salteadas
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (segunda vez sobre la misma base)     -> rc=0
+
+contractTest     FrenoDeSocioPactoContratoTest: 4 pruebas, 0 fallas, 0 salteadas
+integrationTest  CU11RetirosPendientesTest: 3 pruebas, 0 fallas, 0 salteadas
+integrationTest  CU149DespachoDeNegocioTest: 10 pruebas, 0 fallas, 0 salteadas
+integrationTest  CU149FirmaConVinculoTest: 5 pruebas, 0 fallas, 0 salteadas
+integrationTest  CU149NegocioFrenadoTest: 10 pruebas, 0 fallas, 0 salteadas
+test             FrenoPorHttpTest: 4 pruebas, 0 fallas, 0 salteadas
+test             VinculosPorHttpTest: 2 pruebas, 0 fallas, 0 salteadas

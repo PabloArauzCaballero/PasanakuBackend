@@ -1,6 +1,6 @@
 # Reporte — Cada persona consulta su propia restricción (condición 253)
 
-> **AVANCE: 8 / 9 — 88,9 %.**
+> **AVANCE: 9 / 9 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h30` · Destino: PRODUCCIÓN
 - Peldaño de evidencia alcanzado: `VERIFIED` para el pedido de ingreso por el enlace del grupo; `TESTED` para el resto.
@@ -18,14 +18,13 @@
 | H2.S1.M2 | Inventario de lecturas de deuda, cada una con su control | revisión de contratos y controladores | hecho |
 
 ## A medias
-### H2.S1.M3 — Verificación sobre la rama de tableros (2026-12-29, unida la séptima)
-- Qué anda: `CobranzaControllerWebTest` 16/0, `CU27ConsultarRestriccionTest`, `RestriccionVigenteProductorContratoTest` 6/0, `spotlessCheck`, verificadores. garantia 6.1.0.
-- Qué no anda: nada visto.
-- Qué falta exactamente: las suites completas de `garantia` y la cobertura (CI).
-- Dónde quedó: `claude/f1-cierre-tableros-20261227`, compila.
+ninguna
 
 ## Pendiente
 ninguna
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H2.S1.M3: suites completas de `garantia` y cobertura en verde.
 
 ## Evidencia
 ```text

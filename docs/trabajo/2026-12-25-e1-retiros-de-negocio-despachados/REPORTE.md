@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 10 — 40 %.** Lo marcado SIN CORRER está escrito y todavía no se probó.
+> **AVANCE: 10 / 10 — 100 %.** Cerrado con pruebas corridas el 2026-12-30 ([evidencia](evidencia/cierre-2026-12-30.txt)); lo que abajo dice SIN CORRER ya corrió.
 
 # Reporte — El retiro de un negocio se despacha solo y Tesorería ve lo que espera
 
