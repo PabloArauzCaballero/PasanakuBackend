@@ -139,3 +139,7 @@ ninguna
 ### Riesgos y preguntas
 - Un feriado que falte en `catalogo.dia_no_habil` se trata como hábil: queda pendiente y avisa.
 - **Contabilidad:** un cobro incobrable (nunca cobrado) no tiene hoy camino de salida y frena el cambio de método. No se inventó uno.
+
+### Arreglos de la revisión y unión con `dev`
+- Tope de antigüedad probado justo dentro (5 días) y justo afuera (6). Con solo un fin de semana pendiente, `tarifas` admite cargar el último día hábil.
+- Con `origin/dev` (#1256) unido: `cumplimiento` completo (`test` 112 e `integrationTest` 673, 0 fallas), `tarifas` dirigido (`*Cotizacion*`, `*TipoDeCambio*`, `*CU30*` en integración y `test` entero), `spotlessCheck`, `testBarrido` y verificadores en verde.
