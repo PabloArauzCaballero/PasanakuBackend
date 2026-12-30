@@ -2,6 +2,7 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,11 +15,18 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** El retiro de «confirmar reclamo» a soporte y riesgos en una base ya sembrada: el SQL real de la semilla. */
 class RetiroDeConfirmarReclamoTest {
+
+    /** Arrancar la base no es parte de lo que se mide: si le tocaba correr primera, el arranque agotaba su plazo. */
+    @BeforeAll
+    static void conLaBaseArriba() {
+        BaseDePrueba.contenedor();
+    }
 
     @Test
     @DisplayName(
