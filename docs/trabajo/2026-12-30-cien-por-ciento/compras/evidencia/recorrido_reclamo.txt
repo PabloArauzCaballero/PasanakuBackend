@@ -1,0 +1,50 @@
+--- 1. a favor de quien compro
+saldo antes (disponible, retenido): ('420.00', '45.00')
+OK    comprar -> 201 
+OK    la compra no tiene reclamo 
+OK    responder sin reclamo -> 404 AP-VAL-05
+OK    el negocio reclama -> 200 
+OK    mis compras muestra el reclamo ABIERTO con plazo 2027-01-06T03:59:59Z
+OK    el codigo se sigue ofreciendo 
+OK    no puede cancelar -> 422 AP-CU139-06
+OK    el negocio (sin rol de participante) no responde -> 403 AP-SEG-01
+OK    otra participante no responde -> 404 AP-VAL-05
+Shell: · app antes: estado=abierto esperaRespuesta=true cancelable=false puedeRetirar=true
+Shell: · app envio: true
+Shell: · app despues: estado=enRevision respondido=true
+OK    la app lee el reclamo y responde con sus proveedores 
+OK    repetir lo mismo no publica otra vez -> 200 
+OK    otra version no entra -> 409 AP-CU162-11
+OK    queda EN_REVISION 
+OK    la respuesta llega a soporte EN_REVISION
+OK    y queda un solo mensaje suyo en el hilo 1
+OK    la plata sigue apartada ('375.00', '90.00')
+OK    soporte lo ve en su bandeja 
+OK    soporte lo toma -> 200 SOP-DFJZVBSN
+OK    soporte propone CLIENTE -> 200 SOP-DFJZVBSN
+OK    quien propuso no confirma -> 403 AP-SEG-01
+OK    tesoreria sin segundo factor no confirma -> 422 AP-CU162-10
+OK    tesoreria confirma -> 200 SOP-DFJZVBSN
+OK    la compra queda LIBERADA LIBERADA
+OK    mis compras dice A_FAVOR_DEL_CLIENTE 
+OK    el saldo volvio entero ('420.00', '45.00')
+OK    ya no se responde -> 409 AP-CU162-11
+--- 2. a favor del negocio, con conversaciones caido al responder
+OK    comprar -> 201 
+OK    el negocio reclama -> 200 
+OK    contesta con soporte caido -> 200 
+OK    al volver soporte, la respuesta llega sola (outbox) EN_REVISION
+OK    soporte lo ve en su bandeja 
+OK    soporte lo toma -> 200 SOP-32GDA7P6
+OK    soporte propone NEGOCIO -> 200 SOP-32GDA7P6
+OK    quien propuso no confirma -> 403 AP-SEG-01
+OK    tesoreria sin segundo factor no confirma -> 422 AP-CU162-10
+OK    tesoreria confirma -> 200 SOP-32GDA7P6
+OK    la compra queda PAGADA PAGADA
+OK    salieron 45.00 del saldo y nada quedo retenido ('420.00', '45.00') -> ('375.00', '45.00')
+      2.1.01               debe    45.00  haber     0.00  BOB
+      2.3.02               debe     0.00  haber    45.00  BOB
+OK    el mayor del pago cuadra debe 45.00 = haber 45.00
+OK    mis compras dice A_FAVOR_DEL_NEGOCIO 
+OK    un solo evento de respuesta por reclamo 
+41/41 TODO OK

@@ -1,4 +1,4 @@
-> **AVANCE: 40 / 41 — 97,6 %.**
+> **AVANCE: 41 / 41 — 100 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -143,3 +143,8 @@ Están en «Cambios al plan» del PLAN: dos cambios chicos en `packages/diseno_f
 | A4 | ¿Se puede comprar sin sucursal? | Sí: se acuerda por mensaje | Usuario |
 | A5 | El plazo de 7 días, ¿es definitivo? | Sí; es la decisión del 2026-12-04 | Usuario |
 | A6 | El comercio reclama porque no le muestran el código, ¿y si la persona no responde? | La plata sigue apartada y decide soporte (decisión del usuario, transmitida por la orquestadora). Plazo de 3 días hábiles, configurable: supuesto de la orquestadora. La pantalla espera el contrato de E3 | Usuario |
+
+## Cierre del 2026-12-30
+
+H7 (el reclamo del comercio visto por quien compró) quedó sobre el contrato publicado de publicidad 5.14.0 y recorrido con
+servicios reales. Esto reemplaza lo que dicen arriba «A medias» y «Pendiente», que son del 2026-12-25. Detalle y salidas: [`../2026-12-30-cien-por-ciento/compras/REPORTE.md`](../2026-12-30-cien-por-ciento/compras/REPORTE.md).
