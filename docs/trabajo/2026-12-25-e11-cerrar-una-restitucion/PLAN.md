@@ -34,7 +34,7 @@ Una tabla de actos (`acto_de_restitucion`), todos con el mismo camino: lo pide u
 
 ## H1 — Tesorería cierra lo que quedó pendiente
 **CA:** Dada una restitución pendiente, cuando una persona de Tesorería pide un acto y otra lo autoriza, entonces queda su asiento, baja lo que falta y nadie pudo hacerlo solo.
-**DoD:** integración con el rol real, matriz negativa, mutaciones y regresión. **Estado:** HECHO (2026-12-30, plata-hecha)
+**DoD:** integración con el rol real, matriz negativa, mutaciones y regresión. **Estado:** A MEDIAS (2026-12-30): anda la integración con el rol real, la matriz negativa y la regresión; faltan las mutaciones (quitar cada control de CU-245 y ver su prueba en rojo)
 
 ### H1.S1 — Base y reglas
 **CA:** la base rechaza lo que el servicio rechaza. **DoD:** `integrationTest --tests '*CU245*'`. **Estado:** HECHO (2026-12-30, plata-hecha)
@@ -43,7 +43,7 @@ Una tabla de actos (`acto_de_restitucion`), todos con el mismo camino: lo pide u
 | H1.S1.M1 | Unir la 180 y la unión 8+9 | La regresión de núcleo pasa | `:servicios:nucleo-financiero` completo, 0 fallos | HECHO (2026-12-30, plata-hecha): `:servicios:nucleo-financiero:integrationTest` completo: 1589 de integración, 0 fallas (con `test`, `webTest`, contratos y barrido en verde). `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU245CerrarRestitucionTest.java:21`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H1.S1.M2 | R-BIL-62: dos personas, ninguna del caso, lo resuelto no se edita | La inserción directa se rechaza | `*CU245Base*` PASS | HECHO (2026-12-30, plata-hecha): `:servicios:nucleo-financiero:integrationTest` `*CU245*`: 0 fallas; la inserción directa se rechaza con R-BIL-62: `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU245RechazosTest.java:164`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H1.S1.M3 | R-BIL-63: nunca más de lo que falta, y un acuerdo suma justo lo que falta | ídem | ídem | HECHO (2026-12-30, plata-hecha): `:servicios:nucleo-financiero:integrationTest` `*CU245*`: 0 fallas; R-BIL-63 en servicio y en la base: `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU245RechazosTest.java:164`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
-| H1.S1.M4 | El esquema se aplica dos veces y sobre una base existente | 0 diferencias | tres bases, `evidencia/` | HECHO (2026-12-30, plata-hecha): `aplicar.sql` + semillas sobre base vacía y otra vez encima: 0 diferencias (664 tablas, 3510 restricciones, 617 políticas, 441 permisos en las dos). La «base existente» es la misma versión con semillas, no una anterior a la 180. `sql/aplicar.sql:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H1.S1.M4 | El esquema se aplica dos veces y sobre una base existente | 0 diferencias | tres bases, `evidencia/` | HECHO (2026-12-30: tres bases (vacía; aplicada otra vez encima; anterior a CU-245 con la unión encima, dos veces): 0 diferencias; `evidencia/tres-bases-20261230.txt`) |
 
 ### H1.S2 — Servicio
 **CA:** repetir no duplica y nada toca una billetera. **DoD:** ídem. **Estado:** HECHO (2026-12-30, plata-hecha)

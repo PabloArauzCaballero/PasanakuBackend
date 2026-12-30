@@ -96,7 +96,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ## H4 — Pago inmediato a un negocio por QR
 **CA:** Dado el QR de un negocio ACTIVO, cuando una persona paga, entonces el negocio tiene el saldo al instante, una sola vez y con asiento.
-**DoD:** integración + rol real. **Estado:** TODO
+**DoD:** integración + rol real. **Estado:** A MEDIAS (2026-12-30): H4.S1 hecha; de H4.S2 queda M6 a medias
 
 ### H4.S1 — QR
 **CA:** El QR interno funciona con el rol real. **DoD:** tests dirigidos. **Estado:** HECHO (2026-12-30, plata-hecha)
@@ -110,7 +110,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ### H4.S2 — Confirmación propia para cada acto (PR 2)
 **CA:** Dada una persona, cuando transfiere o compra sin su segundo factor, entonces no se mueve ni se aparta saldo; y la confirmación de un acto no sirve para otro.
-**DoD:** matriz de cruce entre los cuatro propósitos con el rol real. **Estado:** EN CURSO
+**DoD:** matriz de cruce entre los cuatro propósitos con el rol real. **Estado:** A MEDIAS (2026-12-30): todas las filas hechas menos M6 (a medias, ver su nota); M12 descartada por el dueño
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H4.S2.M1 | identidad firma `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (2.7.0) | Cada uno con su huella del pacto; sin ligadura AP-CU04-12 | `:servicios:identidad:integrationTest --tests '*CU04StepUp*'` PASS | HECHO (`evidencia/regresion-4.txt`) |

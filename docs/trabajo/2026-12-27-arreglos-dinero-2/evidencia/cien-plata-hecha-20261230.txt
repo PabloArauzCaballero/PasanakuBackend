@@ -76,3 +76,10 @@ Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corre
 flutter test: +3456 ~4 -1 (la falla era el inventario de capturas, ya corregida)
 flutter test test/capturas/e2_dinero_capturas_test.dart --update-goldens: 162 passed; capturas 13-pago-en-duda y 22-duda-al-volver miradas
 playwright apps/portal-socios: 71 passed (3.9m)
+
+## Corrida de la unión (salida literal)
+2026-12-30 · claude/f1-union-nube-20261230 · PostgreSQL 16 local.
+./gradlew :servicios:identidad:integrationTest --tests '*RetiroDeConfirmarReclamo*'
+<testsuite name="bo.aportaya.identidad.RetiroDeConfirmarReclamoRepositorioTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:41:50.095Z" time="0.047">
+  <testcase name="rechaza retirar el permiso mientras nadie activo de Tesorería pueda confirmar; con alguien, lo retira" classname="bo.aportaya.identidad.RetiroDeConfirmarReclamoRepositorioTest" time="0.047"/>
+BUILD SUCCESSFUL

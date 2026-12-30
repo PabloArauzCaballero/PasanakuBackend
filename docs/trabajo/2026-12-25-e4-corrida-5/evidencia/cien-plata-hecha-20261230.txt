@@ -31,3 +31,10 @@ Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corre
    publicidad:testBarrido BarridoTest = 2
    tarifas:testBarrido BarridoTest = 2
    transparencia:testBarrido BarridoTest = 2
+
+## Corrida de la unión (salida literal)
+2026-12-30 · claude/f1-union-nube-20261230 · PostgreSQL 16 local.
+./gradlew :servicios:identidad:integrationTest --tests '*RetiroDeConfirmarReclamo*'
+<testsuite name="bo.aportaya.identidad.RetiroDeConfirmarReclamoRepositorioTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:41:50.095Z" time="0.047">
+  <testcase name="rechaza retirar el permiso mientras nadie activo de Tesorería pueda confirmar; con alguien, lo retira" classname="bo.aportaya.identidad.RetiroDeConfirmarReclamoRepositorioTest" time="0.047"/>
+BUILD SUCCESSFUL

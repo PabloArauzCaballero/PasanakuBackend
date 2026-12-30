@@ -143,7 +143,7 @@
 | H5.S1.M2 | Backoffice | Descarga con rastro y permiso | `yarn test:front` | HECHO (cierre 2026-12-27): `pantalla-libro-de-asientos.spec`, capturas |
 
 ## H6 — Cierre
-**CA:** todo lo hecho tiene evidencia y revisión de R1. **DoD:** regresión y `REPORTE.md`. **Estado:** HECHO (2026-12-30, plata-hecha)
+**CA:** todo lo hecho tiene evidencia y revisión de R1. **DoD:** regresión y `REPORTE.md`. **Estado:** A MEDIAS (2026-12-30): la regresión y el reporte están; falta el veredicto de revisión de R1 registrado
 
 ### H6.S1 — Regresión y entrega
 **CA:** módulo en verde. **DoD:** abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
