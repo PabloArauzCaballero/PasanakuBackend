@@ -1,6 +1,8 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.ExpectedCount.once;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
@@ -15,11 +17,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 /** Comprueba el intercambio OAuth, el envio Gmail y el MIME HTML que recibe la persona. */
 class GmailApiCorreoDeVerificacionTest {
+
+    private static final String API = "https://gmail.googleapis.com";
+    private static final String OAUTH = "https://oauth2.googleapis.com/token";
 
     @Test
     @DisplayName("renueva OAuth y envia por Gmail API el codigo dentro del HTML animado")
@@ -39,6 +45,7 @@ class GmailApiCorreoDeVerificacionTest {
 
         var gmail = new GmailApiCorreoDeVerificacion(
                 constructor,
+                new MockEnvironment(),
                 "cliente",
                 "secreto",
                 "refresco",
@@ -104,6 +111,7 @@ class GmailApiCorreoDeVerificacionTest {
 
         var gmail = new GmailApiCorreoDeVerificacion(
                 constructor,
+                new MockEnvironment(),
                 "cliente",
                 "secreto",
                 "refresco",
@@ -113,5 +121,52 @@ class GmailApiCorreoDeVerificacionTest {
         gmail.enviarCodigoDeAcceso("ana@example.com", "482019", Duration.ofMinutes(5));
 
         servidor.verify();
+    }
+
+    @Test
+    @DisplayName("fuera de pruebas solo se admiten los hosts oficiales de Google")
+    void rechazaOtroServidor() {
+        var ajenas = new String[][] {
+            {"https://otro.example", OAUTH},
+            {API, "https://otro.example/token"},
+            {"http://gmail.googleapis.com", OAUTH},
+            {"https://gmail.googleapis.com.otro.example", OAUTH},
+            {"https://gmail.googleapis.com@otro.example", OAUTH},
+            {API, "https://oauth2.googleapis.com:8443/token"},
+            {"gmail.googleapis.com", OAUTH},
+        };
+        for (String perfil : new String[] {"", "production", "production,test"}) {
+            for (String[] par : ajenas) {
+                assertThatThrownBy(() -> conUrls(perfil, par[0], par[1]))
+                        .as("perfil «%s», %s y %s", perfil, par[0], par[1])
+                        .isInstanceOf(IllegalStateException.class)
+                        .hasMessageContaining("fuera de pruebas")
+                        .hasMessageNotContaining("otro.example");
+            }
+        }
+        assertThatCode(() -> conUrls("production", API, OAUTH)).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("con perfil de prueba se puede apuntar a un doble local")
+    void admiteDobleEnPruebas() {
+        assertThatCode(() -> conUrls("test", "http://localhost:9999", "http://localhost:9999/token"))
+                .doesNotThrowAnyException();
+    }
+
+    private static void conUrls(String perfiles, String urlApi, String urlOauth) {
+        var entorno = new MockEnvironment();
+        if (!perfiles.isEmpty()) {
+            entorno.setActiveProfiles(perfiles.split(","));
+        }
+        new GmailApiCorreoDeVerificacion(
+                RestClient.builder(),
+                entorno,
+                "cliente",
+                "secreto",
+                "refresco",
+                "cuentas@aportaya.bo",
+                urlApi,
+                urlOauth);
     }
 }

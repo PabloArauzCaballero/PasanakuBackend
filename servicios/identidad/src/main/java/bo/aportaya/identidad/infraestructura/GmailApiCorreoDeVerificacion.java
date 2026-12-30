@@ -3,12 +3,14 @@ package bo.aportaya.identidad.infraestructura;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
@@ -29,14 +31,17 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
 
     public GmailApiCorreoDeVerificacion(
             RestClient.Builder constructor,
+            Environment entorno,
             @Value("${aportaya.correo.gmail.client-id}") String clientId,
             @Value("${aportaya.correo.gmail.client-secret}") String clientSecret,
             @Value("${aportaya.correo.gmail.refresh-token}") String refreshToken,
             @Value("${aportaya.correo.gmail.from-email}") String remitente,
             @Value("${aportaya.correo.gmail.url-api:https://gmail.googleapis.com}") String urlApi,
             @Value("${aportaya.correo.gmail.url-oauth:https://oauth2.googleapis.com/token}") String urlOauth) {
-        this.urlDeEnvio = urlApi + "/gmail/v1/users/me/messages/send";
-        this.urlDeOauth = urlOauth;
+        boolean dePrueba = ConfiguracionDeCodigoDeCorreo.soloPerfilesDePrueba(entorno.getActiveProfiles());
+        this.urlDeEnvio = exigirDeGoogle(urlApi, "gmail.googleapis.com", "url-api", dePrueba)
+                + "/gmail/v1/users/me/messages/send";
+        this.urlDeOauth = exigirDeGoogle(urlOauth, "oauth2.googleapis.com", "url-oauth", dePrueba);
         this.rest = constructor.build();
         this.clientId = exigir(clientId, "GMAIL_CLIENT_ID");
         this.clientSecret = exigir(clientSecret, "GMAIL_CLIENT_SECRET");
@@ -152,6 +157,25 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
                 .body(Map.of("raw", raw))
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    /**
+     * El secreto de OAuth y el codigo viajan a estas direcciones: fuera de los perfiles de prueba solo se admite
+     * HTTPS contra el host oficial. El mensaje no repite el valor, que puede traer credenciales.
+     */
+    private static String exigirDeGoogle(String url, String host, String propiedad, boolean dePrueba) {
+        if (dePrueba) {
+            return url;
+        }
+        URI uri = URI.create(url);
+        if (!"https".equals(uri.getScheme())
+                || !host.equals(uri.getHost())
+                || uri.getRawUserInfo() != null
+                || uri.getPort() != -1) {
+            throw new IllegalStateException(
+                    "aportaya.correo.gmail." + propiedad + " solo admite https://" + host + " fuera de pruebas");
+        }
+        return url;
     }
 
     private static String exigir(String valor, String variable) {
