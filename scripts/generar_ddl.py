@@ -623,6 +623,9 @@ VALORES = {
 
     # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
     ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
+    # R-GAR-34 · la historia de una partida a aclarar y de que cobro salio.
+    ("paso_de_partida", "paso"): ["ANOTADA", "PROPUESTA", "AUTORIZADA"],
+    ("paso_de_partida", "origen"): ["APORTE", "REPOSICION", "SOBRANTE"],
     ("decision_de_anulacion", "decision"): ["CONFIRMADA", "RECHAZADA"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,

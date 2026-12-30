@@ -251,9 +251,9 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "7.2.0",
+        "version": "7.3.0",
         "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 32
+        "rutas": 35
       },
       "fuentes": {
         "contrato": "openapi info",

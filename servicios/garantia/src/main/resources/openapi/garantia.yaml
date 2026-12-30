@@ -113,7 +113,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 7.2.0
+  version: 7.3.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -863,6 +863,66 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU29-08
 
+  /garantia/partidas-a-aclarar:
+    get:
+      operationId: listarPartidasAAclarar       # CU-29
+      summary: Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago
+      description: Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja.
+      responses:
+        '200':
+          description: Partidas pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartidasAAclarar' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
+  /garantia/partidas-a-aclarar/{partidaId}/propuesta:
+    post:
+      operationId: proponerDevolucionDePartida  # CU-29
+      summary: Primera firma, propone devolver la partida a quien la pago
+      parameters:
+        - name: partidaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirmaDePartida' }
+      responses:
+        '200':
+          description: La propuesta queda anotada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartidaFirmada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
+  /garantia/partidas-a-aclarar/{partidaId}/autorizacion:
+    post:
+      operationId: autorizarDevolucionDePartida # CU-29
+      summary: Segunda firma, de otra persona, devuelve la partida
+      parameters:
+        - name: partidaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirmaDePartida' }
+      responses:
+        '200':
+          description: La devolucion queda ordenada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartidaFirmada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
   /incumplimientos/{expedienteId}/reemplazo:
     post:
       operationId: proponerReemplazo            # CU-66
@@ -1177,6 +1237,40 @@ components:
       properties:
         grupoId: { type: string, format: uuid }
         monto: { type: string, description: Importe en decimal }
+    PartidaAAclarar:
+      type: object
+      additionalProperties: false
+      required: [partidaId, grupoId, monto, moneda, origen, propuesta, conQuienDevolver]
+      properties:
+        partidaId:        { type: string, format: uuid }
+        grupoId:          { type: string, format: uuid }
+        monto:            { type: string, description: Importe en decimal }
+        moneda:           { type: string }
+        origen:           { type: string, description: APORTE, REPOSICION o SOBRANTE }
+        propuesta:        { type: boolean, description: Ya tiene la primera firma }
+        conQuienDevolver: { type: boolean, description: Consta quien la pago }
+    PartidasAAclarar:
+      type: object
+      additionalProperties: false
+      required: [partidas]
+      properties:
+        partidas:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/PartidaAAclarar' }
+    FirmaDePartida:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 200 }
+    PartidaFirmada:
+      type: object
+      additionalProperties: false
+      required: [partidaId, yaEstaba]
+      properties:
+        partidaId: { type: string, format: uuid }
+        yaEstaba:  { type: boolean, description: La misma persona ya habia dado esta firma }
     RestriccionVigente:
       type: object
       additionalProperties: false

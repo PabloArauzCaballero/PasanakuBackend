@@ -213,6 +213,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/reverso_sin_recargo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_sin_saldo.sql
+\ir 10_tablas/08_garantia_incumplimiento/paso_de_partida.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/reparto_de_recargos.sql
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql

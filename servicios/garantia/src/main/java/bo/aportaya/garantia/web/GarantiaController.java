@@ -4,10 +4,14 @@ import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
+import bo.aportaya.garantia.aplicacion.ResolverPartidasAAclarar;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDisolucion;
+import bo.aportaya.garantia.web.generado.modelo.FirmaDePartida;
+import bo.aportaya.garantia.web.generado.modelo.PartidaFirmada;
+import bo.aportaya.garantia.web.generado.modelo.PartidasAAclarar;
 import bo.aportaya.garantia.web.generado.modelo.ReemplazoYDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.RepartoDeRecargos;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCancelacion;
@@ -51,6 +55,13 @@ public class GarantiaController implements GarantiaApi {
     }
 
     private org.springframework.beans.factory.ObjectProvider<bo.aportaya.garantia.aplicacion.FirmasDelReparto> firmas;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void conPartidas(org.springframework.beans.factory.ObjectProvider<ResolverPartidasAAclarar> p) {
+        this.partidas = p;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<ResolverPartidasAAclarar> partidas;
 
     public GarantiaController(
             CU66ReemplazarParticipante cu66,
@@ -184,5 +195,39 @@ public class GarantiaController implements GarantiaApi {
         administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
         return ResponseEntity.ok(MapeoDeLoIniciado.salida(
                 cu67.habilitada(), cu66.delGrupo(grupoId, sesion.actual()), cu67.delGrupo(grupoId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("REPARTO_RECARGOS_PREPARAR")
+    public ResponseEntity<PartidasAAclarar> listarPartidasAAclarar() {
+        Traza.marcarCasoDeUso("CU-29", "partidas");
+        ResolverPartidasAAclarar caso = resolutor();
+        return ResponseEntity.ok(MapeoDeGarantia.partidas(caso.pendientes(sesion.actual())));
+    }
+
+    @Override
+    @Permiso("REPARTO_RECARGOS_PREPARAR")
+    public ResponseEntity<PartidaFirmada> proponerDevolucionDePartida(UUID partidaId, FirmaDePartida cuerpo) {
+        Traza.marcarCasoDeUso("CU-29", partidaId.toString());
+        ResolverPartidasAAclarar caso = resolutor();
+        var hecho = caso.proponer(partidaId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.ok(MapeoDeGarantia.firmada(partidaId, hecho));
+    }
+
+    @Override
+    @Permiso("REPARTO_RECARGOS_AUTORIZAR")
+    public ResponseEntity<PartidaFirmada> autorizarDevolucionDePartida(UUID partidaId, FirmaDePartida cuerpo) {
+        Traza.marcarCasoDeUso("CU-29", partidaId.toString());
+        ResolverPartidasAAclarar caso = resolutor();
+        var hecho = caso.autorizar(partidaId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.ok(MapeoDeGarantia.firmada(partidaId, hecho));
+    }
+
+    private ResolverPartidasAAclarar resolutor() {
+        var encendido = partidas == null ? null : partidas.getIfAvailable();
+        if (encendido == null) {
+            throw new ErrorDeNegocio(CodigoError.de(29, 8), "Las partidas a aclarar estan apagadas.");
+        }
+        return encendido;
     }
 }

@@ -473,6 +473,11 @@ CREATE TRIGGER tg_paso_caso_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.paso_caso_contable
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_paso_de_partida_append_only ON garantia.paso_de_partida;
+CREATE TRIGGER tg_paso_de_partida_append_only
+  BEFORE UPDATE OR DELETE ON garantia.paso_de_partida
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
 CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo

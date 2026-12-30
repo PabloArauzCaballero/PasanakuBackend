@@ -52748,17 +52748,17 @@
       },
       {
         "esquema": "garantia",
-        "tabla": "reparto_de_recargos",
+        "tabla": "paso_de_partida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `reparto_de_recargos` al invocar `prepararRepartoDeRecargos`.",
+        "impacto": "Afecta el estado de negocio de `paso_de_partida` al invocar `prepararRepartoDeRecargos`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "garantia",
-        "tabla": "propuesta_de_anulacion",
+        "tabla": "reparto_de_recargos",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `prepararRepartoDeRecargos`.",
+        "impacto": "Afecta el estado de negocio de `reparto_de_recargos` al invocar `prepararRepartoDeRecargos`.",
         "principal": true,
         "auditoria": false
       },
@@ -52859,17 +52859,17 @@
       },
       {
         "esquema": "garantia",
-        "tabla": "reparto_de_recargos",
+        "tabla": "paso_de_partida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `reparto_de_recargos` al invocar `autorizarRepartoDeRecargos`.",
+        "impacto": "Afecta el estado de negocio de `paso_de_partida` al invocar `autorizarRepartoDeRecargos`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "garantia",
-        "tabla": "propuesta_de_anulacion",
+        "tabla": "reparto_de_recargos",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `autorizarRepartoDeRecargos`.",
+        "impacto": "Afecta el estado de negocio de `reparto_de_recargos` al invocar `autorizarRepartoDeRecargos`.",
         "principal": true,
         "auditoria": false
       },
@@ -52925,6 +52925,272 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "El reparto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-listarPartidasAAclarar",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/garantia/partidas-a-aclarar",
+    "operationId": "listarPartidasAAclarar",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago",
+    "explicacionNegocio": "Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarPartidasAAclarar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "PartidasAAclarar",
+      "campos": [
+        {
+          "nombre": "partidas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo partidas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "partidas": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Partidas pendientes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-proponerDevolucionDePartida",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/partidas-a-aclarar/{partidaId}/propuesta",
+    "operationId": "proponerDevolucionDePartida",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Primera firma, propone devolver la partida a quien la pago",
+    "explicacionNegocio": "Primera firma, propone devolver la partida a quien la pago",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `proponerDevolucionDePartida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `proponerDevolucionDePartida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `proponerDevolucionDePartida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "FirmaDePartida",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PartidaFirmada",
+      "campos": [
+        {
+          "nombre": "partidaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo partidaId de la operación"
+        },
+        {
+          "nombre": "yaEstaba",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La misma persona ya habia dado esta firma"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "partidaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "yaEstaba": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La propuesta queda anotada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-autorizarDevolucionDePartida",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/partidas-a-aclarar/{partidaId}/autorizacion",
+    "operationId": "autorizarDevolucionDePartida",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Segunda firma, de otra persona, devuelve la partida",
+    "explicacionNegocio": "Segunda firma, de otra persona, devuelve la partida",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `autorizarDevolucionDePartida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `autorizarDevolucionDePartida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "FirmaDePartida",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PartidaFirmada",
+      "campos": [
+        {
+          "nombre": "partidaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo partidaId de la operación"
+        },
+        {
+          "nombre": "yaEstaba",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La misma persona ya habia dado esta firma"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "partidaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "yaEstaba": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La devolucion queda ordenada",
         "siguiente": "Respuesta de la operación"
       },
       {

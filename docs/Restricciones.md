@@ -5957,6 +5957,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-34 | Una partida a aclarar se devuelve a quien la pagó solo con dos personas distintas y con motivo: una propone y otra autoriza, cada paso una sola vez, y los pasos no se editan ni se borran | Dinero (regla 91.4) · cuatro ojos | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-20 | Una devolución que el fondo no puede descontar queda registrada una sola vez, con su importe, y solo la escribe el sistema | Exactitud del dinero (regla 91.1.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-30 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado —por error nuestro, con motivo de lista cerrada, o a mano entre dos personas (R-GAR-32)— y que nadie reemplazó. El sistema solo no reabre lo anulado a mano: lo retoma una persona | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-31 | Una cuota tiene un solo aviso de mora, y un expediente que nació de él no se muestra ni se comunica hasta que `aportes` confirme otra vez que se debe | Debido proceso (regla 91.4): a nadie se le dice que debe sin haberlo confirmado | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
@@ -6419,7 +6420,9 @@ CREATE CONSTRAINT TRIGGER tg_devolucion_con_su_origen
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.tipo IN ('DEVOLUCION', 'REVERSO')
                      AND NEW.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
-                     AND NEW.clave_idempotencia NOT LIKE 'reparto-del-cierre:%')
+                     AND NEW.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+                     -- R-GAR-34: la partida a aclarar devuelve un saldo sin imputar; su unicidad es por partida.
+                     AND NEW.clave_idempotencia NOT LIKE 'partida-devuelta:%')
   EXECUTE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen();
 
 -- ALR-35 · cuantos movimientos ya volvieron de mas, y cuantas devoluciones no dicen de que movimiento salen. Tiene que dar cero. Se
@@ -6431,6 +6434,7 @@ CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
         + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
             WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
               AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+              AND t.clave_idempotencia NOT LIKE 'partida-devuelta:%'
               AND NOT (t.tipo = 'DEVOLUCION' AND t.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%')
               AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id)))::integer
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
@@ -6955,6 +6959,34 @@ CREATE TRIGGER tg_anulacion_a_mano_confirmada
   BEFORE INSERT ON historial_estado_incumplimiento
   FOR EACH ROW WHEN (NEW.estado_nuevo = 'ANULADO_POR_ERROR' AND NOT NEW.es_automatico)
   EXECUTE FUNCTION fn_gar_anulacion_a_mano_confirmada();
+
+-- R-GAR-34 · partidas a aclarar: cada paso una sola vez, motivo en las dos firmas y dos personas distintas.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_paso_de_partida
+  ON paso_de_partida (movimiento_fondo_id, paso);
+ALTER TABLE paso_de_partida
+  ADD CONSTRAINT ck_paso_de_partida_firma CHECK (
+        (paso = 'ANOTADA' AND origen IS NOT NULL AND actor_id IS NULL)
+     OR (paso <> 'ANOTADA' AND actor_id IS NOT NULL AND length(btrim(coalesce(motivo, ''))) > 0));
+CREATE OR REPLACE FUNCTION garantia.fn_gar_partida_dos_personas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.paso = 'AUTORIZADA' AND NOT EXISTS (
+       SELECT 1 FROM garantia.paso_de_partida p
+        WHERE p.movimiento_fondo_id = NEW.movimiento_fondo_id AND p.paso = 'PROPUESTA' AND p.actor_id <> NEW.actor_id) THEN
+    RAISE EXCEPTION 'R-GAR-34: la partida % la autoriza una persona distinta de la que la propuso', NEW.movimiento_fondo_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_paso_de_partida_dos_personas
+  BEFORE INSERT ON paso_de_partida
+  FOR EACH ROW EXECUTE FUNCTION garantia.fn_gar_partida_dos_personas();
+ALTER TABLE paso_de_partida ENABLE ROW LEVEL SECURITY;
+ALTER TABLE paso_de_partida FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_paso_de_partida_lectura ON paso_de_partida
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+CREATE POLICY pol_paso_de_partida_alta ON paso_de_partida
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
 -- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
@@ -9678,7 +9710,7 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
       FROM garantia.evento_dominio e
      WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
                       'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado',
-                      'garantia.cobertura_reintegrada')
+                      'garantia.cobertura_reintegrada', 'garantia.partida_devuelta')
        AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
@@ -9754,7 +9786,8 @@ RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
     FROM garantia.movimiento_fondo m
    WHERE m.referencia_tipo IN ('PARTIDA_EN_FONDO', 'PARTIDA_EN_POZO')
      AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo a
-                      WHERE a.fondo_id = m.fondo_id AND a.clave_idempotencia = 'ANULA_ACLARAR|' || m.referencia_id)
+                      WHERE a.fondo_id = m.fondo_id
+                        AND a.clave_idempotencia IN ('ANULA_ACLARAR|' || m.referencia_id, 'RESOLVER|' || m.referencia_id))
   HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 

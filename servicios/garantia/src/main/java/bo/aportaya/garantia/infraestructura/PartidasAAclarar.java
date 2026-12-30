@@ -17,23 +17,50 @@ public class PartidasAAclarar {
 
     private final FondoRepositorio fondos = new FondoRepositorio();
 
+    /** De que cobro salio la partida: dice contra que cuenta del mayor se devuelve. */
+    public enum Origen {
+        APORTE,
+        REPOSICION,
+        SOBRANTE;
+
+        /** Lo que sobra de una cuota cubierta quedo en el pozo del grupo; lo demas, en la billetera del fondo. */
+        public boolean enElFondo() {
+            return this != SOBRANTE;
+        }
+    }
+
     public void anotar(
-            DSLContext dsl, UUID grupoId, UUID referenciaId, Dinero monto, boolean enElFondo, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID grupoId,
+            UUID referenciaId,
+            Dinero monto,
+            Origen origen,
+            UUID participanteId,
+            OffsetDateTime ahora) {
         var del = fondos.delGrupo(dsl, grupoId)
                 .orElseThrow(() -> new IllegalStateException("El grupo " + grupoId + " no tiene fondo."));
         var fondo = fondos.bloquear(dsl, del.id()).orElseThrow();
         fondos.registrarMovimiento(
-                dsl,
-                fondo.id(),
-                "AJUSTE_CONTABLE",
-                monto,
-                fondo.saldoDisponible(),
-                enElFondo ? "PARTIDA_EN_FONDO" : "PARTIDA_EN_POZO",
-                referenciaId,
-                "Partida a aclarar: plata sin imputar",
-                null,
-                "ACLARAR|" + referenciaId,
-                ahora);
+                        dsl,
+                        fondo.id(),
+                        "AJUSTE_CONTABLE",
+                        monto,
+                        fondo.saldoDisponible(),
+                        origen.enElFondo() ? "PARTIDA_EN_FONDO" : "PARTIDA_EN_POZO",
+                        referenciaId,
+                        "Partida a aclarar: plata sin imputar",
+                        null,
+                        "ACLARAR|" + referenciaId,
+                        ahora)
+                .ifPresent(movimiento -> dsl.execute(
+                        """
+                        INSERT INTO garantia.paso_de_partida (movimiento_fondo_id, paso, origen, participante_id, registrado_en)
+                        VALUES (?, 'ANOTADA', ?, ?, ?::timestamptz)
+                        """,
+                        movimiento,
+                        origen.name(),
+                        participanteId,
+                        ahora));
     }
 
     /** La reversa del cobro deshace la partida con otro movimiento. {@code false}: no habia ninguna. */
@@ -46,6 +73,15 @@ public class PartidasAAclarar {
             return false;
         }
         var fondo = fondos.bloquear(dsl, partida.get("fondo_id", UUID.class)).orElseThrow();
+        if (dsl.fetchOptional(
+                        "SELECT 1 FROM garantia.movimiento_fondo WHERE fondo_id = ? AND clave_idempotencia = ?",
+                        fondo.id(),
+                        "RESOLVER|" + referenciaId)
+                .isPresent()) {
+            // Ya se devolvio: no se deshace solo. Se reintenta y termina en la cola muerta, donde lo mira una persona.
+            throw new IllegalStateException(
+                    "La partida " + referenciaId + " ya se devolvio: la reversa la ve Tesoreria.");
+        }
         fondos.registrarMovimiento(
                 dsl,
                 fondo.id(),
@@ -67,7 +103,7 @@ public class PartidasAAclarar {
                         """
                         SELECT COALESCE(SUM(CASE WHEN referencia_tipo = 'PARTIDA_EN_FONDO' THEN monto ELSE -monto END), 0)
                           FROM garantia.movimiento_fondo
-                         WHERE fondo_id = ? AND referencia_tipo IN ('PARTIDA_EN_FONDO', 'ANULA_EN_FONDO')
+                         WHERE fondo_id = ? AND referencia_tipo IN ('PARTIDA_EN_FONDO', 'ANULA_EN_FONDO', 'RESUELTA_EN_FONDO')
                         """,
                         fondo.id())
                 .get(0, BigDecimal.class);

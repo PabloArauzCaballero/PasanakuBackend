@@ -19,6 +19,9 @@
     "monto": {},
     "obligacionId": {
       "type": "string"
+    },
+    "participanteId": {
+      "type": "string"
     }
   },
   "required": [
@@ -27,7 +30,8 @@
     "grupoId",
     "moneda",
     "monto",
-    "obligacionId"
+    "obligacionId",
+    "participanteId"
   ],
   "additionalProperties": false
 }
