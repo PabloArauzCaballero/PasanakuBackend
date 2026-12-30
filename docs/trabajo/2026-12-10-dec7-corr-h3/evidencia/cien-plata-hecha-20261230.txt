@@ -1,0 +1,28 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *CU21ComisionEnLaOrden*: 2 · 8 pruebas · 0 fallas · 0 salteadas
+   aportes:integrationTest CU21ComisionEnLaOrdenInvalidosTest = 5
+   aportes:integrationTest CU21ComisionEnLaOrdenTest = 3
+## clases *ComisionDevuelta*: 3 · 14 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:integrationTest CUConsumoDeComisionDevueltaRechazosTest = 5
+   nucleo-financiero:integrationTest CUConsumoDeComisionDevueltaTest = 6
+   nucleo-financiero:test ConsumidorDeComisionDevueltaKafkaTest = 3
+## clases *CU31*: 7 · 26 pruebas · 0 fallas · 0 salteadas
+   tarifas:integrationTest CU31CargoEnOtraMonedaTest = 1
+   tarifas:integrationTest CU31CobroTest = 4
+   tarifas:integrationTest CU31ComisionDeOrdenCobradaBordesTest = 3
+   tarifas:integrationTest CU31ComisionDeOrdenCobradaTest = 3
+   tarifas:integrationTest CU31RechazosTest = 7
+   tarifas:integrationTest CU31RolRealTest = 2
+   tarifas:integrationTest CU31Test = 6
+## clases *GrupoPerfecto*: 6 · 28 pruebas · 0 fallas · 0 salteadas
+   garantia:integrationTest GrupoPerfectoDevuelveElFondoResilienciaTest = 5
+   garantia:test PactoGrupoPerfectoOtorgadoTest = 3
+   transparencia:integrationTest GrupoPerfectoAlCerrarseElCicloResilienciaTest = 3
+   transparencia:integrationTest GrupoPerfectoPendienteResilienciaTest = 5
+   transparencia:integrationTest GrupoPerfectoResilienciaTest = 3
+   transparencia:test RachaYGrupoPerfectoTest = 9
+
+backoffice test:front: 388 archivos, 2890 pruebas, incluye parametros/grupos-que-afecta.spec.ts
