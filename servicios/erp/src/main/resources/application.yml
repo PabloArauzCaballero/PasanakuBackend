@@ -83,6 +83,7 @@ aportaya:
     contratos:
       # Con cuantos dias de anticipacion se marca un contrato «por vencer». PROVISORIO, a confirmar por Contabilidad.
       dias-de-aviso: 30
+      maximo-de-la-lista: 500
     dinero:
       # Si este ambiente registra pagos a proveedor y cobros. Apagado por omision: produccion lo corta en el borde
       # (despliegue/kong/rutas-solo-test.yml) y la pantalla lo dice en vez de ofrecer un boton que responde 404.

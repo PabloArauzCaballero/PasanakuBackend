@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** El libro de compras y ventas sale de los documentos del ERP, por mes. */
-class LibrosDeErpTest extends EscenarioDeAnulacion {
+class LibrosDeErpRepositorioTest extends EscenarioDeAnulacion {
 
     private ConsultarLibrosDeErp libros() {
         return new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio());

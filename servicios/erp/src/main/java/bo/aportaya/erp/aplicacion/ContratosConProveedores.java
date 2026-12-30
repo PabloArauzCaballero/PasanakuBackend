@@ -22,36 +22,37 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ContratosConProveedores {
 
-    public static final int TOPE = 500;
-
     private final Datos datos;
     private final ContratosRepositorio contratos;
     private final Reloj reloj;
     private final int diasDeAviso;
+    private final int maximoDeLaLista;
 
     public ContratosConProveedores(
             Datos datos,
             ContratosRepositorio contratos,
             Reloj reloj,
-            @Value("${aportaya.erp.contratos.dias-de-aviso}") int diasDeAviso) {
+            @Value("${aportaya.erp.contratos.dias-de-aviso}") int diasDeAviso,
+            @Value("${aportaya.erp.contratos.maximo-de-la-lista}") int maximoDeLaLista) {
         this.datos = datos;
         this.contratos = contratos;
         this.reloj = reloj;
         this.diasDeAviso = diasDeAviso;
+        this.maximoDeLaLista = maximoDeLaLista;
     }
 
     @Transactional(readOnly = true)
     public Lista lista(ContextoSesion ctx) {
         var hoy = LocalDate.ofInstant(reloj.ahora(), ZoneId.of("America/La_Paz"));
-        var filas = datos.conContexto(ctx, dsl -> contratos.todos(dsl, TOPE + 1));
+        var filas = datos.conContexto(ctx, dsl -> contratos.todos(dsl, maximoDeLaLista + 1));
         var items = filas.stream()
-                .limit(TOPE)
+                .limit(maximoDeLaLista)
                 .map(c -> new ConVigencia(
                         c,
                         VigenciaDeContrato.de(c.datos().inicio(), c.datos().fin(), c.reemplazado(), hoy, diasDeAviso),
                         (int) ChronoUnit.DAYS.between(hoy, c.datos().fin())))
                 .toList();
-        return new Lista(diasDeAviso, items, filas.size() > TOPE);
+        return new Lista(diasDeAviso, items, filas.size() > maximoDeLaLista);
     }
 
     @Transactional

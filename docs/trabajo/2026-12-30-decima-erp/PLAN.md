@@ -26,6 +26,23 @@
 | H1.S4.M1 | Rendición de gastos | quien rinde no aprueba, ni por SQL | pruebas `Rendicion*` y spec en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
 | H1.S5.M1 | Contratos con proveedores | marca por vencer y vencido; reemplazado no avisa | pruebas `Contratos*` y spec en verde en la Mac (`evidencia/pruebas.md`) | HECHO |
 
+## H2 — Arreglos de la revisión
+**CA:** dados los ocho hallazgos, cada uno queda resuelto con su prueba.
+**DoD:** pruebas dirigidas y CI en verde.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Flujo de caja sumado por mes en la base | no depende del tope de movimientos | `BancoPropioRepositorioTest.sumaPorMes` | EN CURSO |
+| H2.S1.M2 | Comprobante una sola vez (R-CTB-65) | el repetido se rechaza; tras un rechazo vuelve a entrar | `CU103RendicionDeGastosTest.comprobanteRepetido` | EN CURSO |
+| H2.S1.M3 | Aviso de ventas sin fecha | se ve aunque el mes tenga renglones | `LibrosDeErpRepositorioTest.ventasSinFecha` | EN CURSO |
+| H2.S1.M4 | Notas de crédito restan | importe negativo y columna «Suma en el mes» | `CU104NotaDeCreditoTest`, spec de libros | EN CURSO |
+| H2.S1.M5 | Lista de contratos cortada se avisa | `truncado` verdadero pasado el máximo | `CU102ContratosTest.listaCortada` | EN CURSO |
+| H2.S1.M6 | Importe enorme da error de validación | 422, no 500 | `CU103RendicionDeGastosTest` | EN CURSO |
+| H2.S1.M7 | Sin índice único duplicado | queda uno | `grep uq_resolucion_de_rendicion sql/` y `CU103` | EN CURSO |
+| H2.S1.M8 | Reintento manual conserva la clave | misma clave tras un corte | `reintento-de-rendicion.spec.ts` | EN CURSO |
+| H2.S2.M1 | E2E y capturas 3 anchos × 2 temas | 30 casos, sin desborde ni errores de consola, capturas miradas | `erp-empresa-visual.e2e.ts` | EN CURSO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
