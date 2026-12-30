@@ -59,12 +59,12 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2b.S1.M1 | ADR-097 | Motor, auxiliar, fecha valor, control | `python3 scripts/verificar_boveda.py` → 0 errores | TODO |
-| H2b.S1.M2 | Fecha valor en el asiento | Se guarda la del hecho | `integrationTest --tests '*FechaValor*'` | TODO |
-| H2b.S1.M3 | Reglas por hecho en una tabla | Regla provisoria frenada en producción | `integrationTest --tests '*ReglaContable*'` | TODO |
+| H2b.S1.M1 | ADR-097 | Motor, auxiliar, fecha valor, control | `python3 scripts/verificar_boveda.py` → 0 errores | TODO (2026-12-30, plata-hecha): no existe en `dev`. ADR del motor de reglas (el número 097 ya lo usó el extracto). Espera D1 a D10 de `MATRIZ.md`: los decide Contabilidad |
+| H2b.S1.M2 | Fecha valor en el asiento | Se guarda la del hecho | `integrationTest --tests '*FechaValor*'` | TODO (2026-12-30, plata-hecha): no existe en `dev`. fecha valor en el asiento: hoy solo hay fecha de registro. Espera D10 de `MATRIZ.md`: los decide Contabilidad |
+| H2b.S1.M3 | Reglas por hecho en una tabla | Regla provisoria frenada en producción | `integrationTest --tests '*ReglaContable*'` | TODO (2026-12-30, plata-hecha): no existe en `dev`. tabla de reglas por hecho. Espera las cuentas de D1 a D9 de `MATRIZ.md`: los decide Contabilidad |
 | H2b.S1.M4 | Condición 121 (`-h14`): los hechos del ERP al libro, contra el pacto v2 de E14 | Uno repetido no duplica; la anulación adelantada espera; mes cerrado, primer mes abierto; custodia y banco propio no se mezclan | `integrationTest --tests '*HechosDelErp*' --tests '*MasasSeparadas*'` | HECHO |
 | H2b.S1.M6 | El camino entero con Kafka y el ERP reales | Una factura aprobada en el ERP queda enlazada a su asiento | recorrido con E14 | HECHO |
-| H2b.S1.M5 | Publicidad, comisión cobrada e incobrable, costo del proveedor, ajustes | Provisorios, según D1 a D10 | la misma | TODO |
+| H2b.S1.M5 | Publicidad, comisión cobrada e incobrable, costo del proveedor, ajustes | Provisorios, según D1 a D10 | la misma | TODO (2026-12-30, plata-hecha): no existe en `dev`. publicidad, comisiones, costo del proveedor y ajustes. Espera D1 a D10 de `MATRIZ.md`: los decide Contabilidad |
 
 ## H3 — Si falta un asiento, alguien se entera
 **CA:** Dado un hecho sin asiento o un descuadre, cuando corre el control diario, entonces hay métrica, alarma y caso para Contabilidad.
