@@ -1,0 +1,73 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarReembolsos",
+  "metodo": "get",
+  "ruta": "/pagos/reembolsos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reembolsoId": "0c8ffdb2-60b2-4708-8c3d-4aba6d42b4ba",
+            "pagoId": "410b1afb-ac53-4535-8d58-2fceed5e5030",
+            "obligacionId": "44663ac5-0a4b-4313-8e2d-69d64eb18dd8",
+            "motivo": "DISPUTA",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "estado": "SOLICITADO",
+            "solicitadoPor": "c81b47ed-ce0f-4327-8614-34ca962abb14",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "resueltoPor": "d24d26ef-72f8-406f-80b5-c6804546075e",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo",
+            "porLaBilletera": true
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "30e8e26e-011d-4ea0-81f5-4cce3206910e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "30e8e26e-011d-4ea0-81f5-4cce3206910e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reembolsoId": "0c8ffdb2-60b2-4708-8c3d-4aba6d42b4ba",
+            "pagoId": "410b1afb-ac53-4535-8d58-2fceed5e5030",
+            "obligacionId": "44663ac5-0a4b-4313-8e2d-69d64eb18dd8",
+            "motivo": "DISPUTA",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "estado": "SOLICITADO",
+            "solicitadoPor": "c81b47ed-ce0f-4327-8614-34ca962abb14",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "resueltoPor": "d24d26ef-72f8-406f-80b5-c6804546075e",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo",
+            "porLaBilletera": true
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "30e8e26e-011d-4ea0-81f5-4cce3206910e"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU19-01",
+        "mensaje": "Pago no reembolsable",
+        "detalle": {},
+        "trazaId": "traza-listarReembolsos-rechazo"
+      }
+    }
+  }
+}

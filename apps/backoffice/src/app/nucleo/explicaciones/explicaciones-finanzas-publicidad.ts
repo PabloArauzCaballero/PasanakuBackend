@@ -1,3 +1,4 @@
+import { vistasDeDevoluciones } from './explicaciones-devoluciones'
 import type { ExplicacionDeModulo } from './tipos'
 
 /**
@@ -48,6 +49,7 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La lista de lo que hay que resolver antes de cerrar el mes: plata que se movió sin asiento, asientos que no cuadran y entregas pagadas que no llegaron al libro.',
     },
+    ...vistasDeDevoluciones,
     '/contabilidad/presupuesto': {
       sistemas:
         'Control presupuestario por centro de costo (CU-101): compara el presupuesto asignado contra lo devengado y pagado en tiempo real. Exige permiso `CONTABILIDAD_ERP_PRESUPUESTO` y alerta sobre desvíos mayores al 5%.',

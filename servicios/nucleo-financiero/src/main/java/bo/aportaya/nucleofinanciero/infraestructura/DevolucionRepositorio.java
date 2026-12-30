@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class DevolucionRepositorio {
 
     /** Un aporte de una persona a un grupo y lo que queda de el despues de sus reembolsos y reversos. */
-    public record AporteVigente(UUID aporteId, UUID pagoId, Dinero queda) {}
+    public record AporteVigente(UUID aporteId, UUID pagoId, Dinero queda, boolean conRestitucion) {}
 
     /**
      * Los aportes que todavia no se cerraron de esa participacion en el grupo. Va por participacion y no por persona: quien se va y
@@ -29,7 +29,8 @@ public class DevolucionRepositorio {
         return dsl.fetch(
                         """
                         SELECT t.id, replace(t.clave_idempotencia, 'aporte-cobrado:', '')::uuid AS pago_id,
-                               nucleo_financiero.fn_bil_vigente(t.id) AS queda
+                               GREATEST(nucleo_financiero.fn_bil_vigente(t.id) - nucleo_financiero.fn_bil_restituido(t.id), 0) AS queda,
+                               nucleo_financiero.fn_bil_restituido(t.id) > 0 AS con_restitucion
                           FROM nucleo_financiero.transaccion_billetera t
                          WHERE t.grupo_id = ? AND t.tipo = 'APORTE_A_GRUPO' AND t.estado = 'APLICADA'
                            AND t.iniciada_por = ? AND t.moneda = ?
@@ -46,7 +47,8 @@ public class DevolucionRepositorio {
                 .map(f -> new AporteVigente(
                         f.get("id", UUID.class),
                         f.get("pago_id", UUID.class),
-                        Dinero.de(f.get("queda", BigDecimal.class), moneda)));
+                        Dinero.de(f.get("queda", BigDecimal.class), moneda),
+                        f.get("con_restitucion", Boolean.class)));
     }
 
     /** Cierra el aporte: {@code monto} es lo que le toca en el reparto, que puede ser cero. */
@@ -94,6 +96,13 @@ public class DevolucionRepositorio {
     public boolean yaSeCerro(DSLContext dsl, UUID transaccionId) {
         return Datos.comoSistema(
                 dsl, () -> dsl.fetchOne("SELECT nucleo_financiero.fn_bil_devuelto_al_cierre(?)", transaccionId)
+                        .get(0, Boolean.class));
+    }
+
+    /** Si un reverso sin saldo dejo ese movimiento como restitucion pendiente o cerrada. */
+    public boolean dejoRestitucion(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(
+                dsl, () -> dsl.fetchOne("SELECT nucleo_financiero.fn_bil_restituido(?) > 0", transaccionId)
                         .get(0, Boolean.class));
     }
 

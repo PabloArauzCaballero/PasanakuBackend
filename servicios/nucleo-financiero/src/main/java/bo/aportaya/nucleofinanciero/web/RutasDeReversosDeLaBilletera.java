@@ -4,17 +4,21 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes;
+import bo.aportaya.nucleofinanciero.aplicacion.SolicitudesDeReverso;
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRechazoDeReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReverso;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EstadoDeSolicitudDeReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeReversosPendientes;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeSolicitudesDeReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaSolicitudReverso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
@@ -25,6 +29,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 
 /**
  * CU-14 · reverso con cuatro ojos reales (P-13), aparte de {@link BilleteraController} (que ya esta al
@@ -42,6 +47,7 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
     private InteresEnLaBilletera interes;
     private CU14RechazarReverso rechazo;
     private ObjectProvider<ReversosPendientes> pendientes;
+    private ObjectProvider<SolicitudesDeReverso> solicitudes;
 
     /** Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. */
     @Autowired
@@ -51,13 +57,15 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
             CU14ReversarTransaccion cu14,
             InteresEnLaBilletera interes,
             CU14RechazarReverso rechazo,
-            ObjectProvider<ReversosPendientes> pendientes) {
+            ObjectProvider<ReversosPendientes> pendientes,
+            ObjectProvider<SolicitudesDeReverso> solicitudes) {
         this.sesionDelReverso = sesion;
         this.cuatroOjos = cuatroOjos;
         this.cu14 = cu14;
         this.interes = interes;
         this.rechazo = rechazo;
         this.pendientes = pendientes;
+        this.solicitudes = solicitudes;
     }
 
     @Override
@@ -75,7 +83,24 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
     }
 
     @Override
-    @Permiso("REVERSO_AUTORIZAR")
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
+    public ResponseEntity<PaginaDeSolicitudesDeReverso> listarSolicitudesDeReverso(
+            EstadoDeSolicitudDeReverso estado, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
+        Traza.marcarCasoDeUso("CU-14", "solicitudes");
+        return ResponseEntity.ok(MapeoDeSolicitudesDeReverso.pagina(solicitudes
+                .getObject()
+                .listar(
+                        Optional.ofNullable(estado).map(EstadoDeSolicitudDeReverso::getValue),
+                        Optional.ofNullable(antesDe),
+                        Optional.ofNullable(antesDeId),
+                        limite,
+                        OrigenDeLaPeticion.ip(),
+                        sesionDelReverso.actual())));
+    }
+
+    /** Pedir no es autorizar: cada acto tiene su permiso y ningun rol sembrado lleva los dos. */
+    @Override
+    @Permiso("REVERSO_SOLICITAR")
     public ResponseEntity<SalidaSolicitudReverso> solicitarReverso(UUID idempotencyKey, EntradaReverso cuerpo) {
         Traza.marcarCasoDeUso("CU-14", cuerpo.getTransaccionOriginalId().toString());
         // El solicitante es el actor del token; exige sesion para que la firma sea de una persona.
@@ -113,13 +138,20 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
 
     @Override
     @Permiso("REVERSO_AUTORIZAR")
+    @PermisoAlternativo("REVERSO_SOLICITAR")
     public ResponseEntity<SalidaSolicitudReverso> rechazarReverso(UUID solicitudId, EntradaRechazoDeReverso cuerpo) {
         Traza.marcarCasoDeUso("CU-14", solicitudId.toString());
         cuatroOjos.actor();
         var ctx = sesionDelReverso.actual();
         var solicitud = cu14.verSolicitud(solicitudId, ctx);
-        // Quien la pidio puede retirarla siempre; otra persona, solo si no tiene parte.
-        var ajenos = solicitud.solicitadaPor().equals(ctx.usuarioId())
+        // Quien la pidio puede retirarla siempre; otra persona, solo con REVERSO_AUTORIZAR y sin parte.
+        boolean propia = solicitud.solicitadaPor().equals(ctx.usuarioId());
+        if (!propia
+                && !"REVERSO_AUTORIZAR".equals(ctx.rol())
+                && !sesionDelReverso.permisos().contains("REVERSO_AUTORIZAR")) {
+            throw new AccessDeniedException("falta REVERSO_AUTORIZAR");
+        }
+        var ajenos = propia
                 ? Ajenos.NINGUNO
                 : interes.ajenosAlReverso(solicitud.transaccionOriginalId(), Set.of(ctx.usuarioId()), ctx);
         rechazo.rechazar(solicitudId, cuerpo.getMotivo(), ajenos, ctx);

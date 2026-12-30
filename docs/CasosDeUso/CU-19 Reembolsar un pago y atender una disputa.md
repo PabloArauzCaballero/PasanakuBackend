@@ -94,7 +94,9 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 
 `listarReembolsosPendientes` (2.4.0): lo que espera la segunda firma, con el importe del pago, sus otros reembolsos y lo que queda. No autoriza nada: al aprobar se comprueba todo otra vez.
 
-`listarReembolsosPorDevolver` (4.18.0): lo aprobado que el libro todavía no confirmó, del más viejo al más nuevo (los mismos de ALR-75). Solo lectura, para Tesorería y Auditoría.
+`listarReembolsosPorDevolver` (5.1.0): lo aprobado que el libro todavía no confirmó, del más viejo al más nuevo (los mismos de ALR-75). Solo lectura, para Tesorería y Auditoría.
+
+`listarReembolsos` (5.2.0, `CONTABILIDAD_LIBRO_LEER`): todo reembolso pedido en cualquier estado, con quién lo pidió, quién lo resolvió, el motivo del rechazo y su cuota. `porLaBilletera` en falso dice que no tiene movimiento en el libro. Deja rastro de lectura a nombre de quien lo pidió.
 `rechazarReembolso` (2.4.0): la otra salida de `SOLICITADO`, con motivo de 20 letras o más.
 
 ```ts

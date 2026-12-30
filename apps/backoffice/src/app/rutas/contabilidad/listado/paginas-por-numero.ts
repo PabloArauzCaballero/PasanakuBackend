@@ -15,7 +15,7 @@ export function errorLeido(e: unknown): ErrorTraducido {
  * contable «no aparece» tiene que significar «no está». Cambiar un filtro vuelve a la primera página; una respuesta vieja se
  * descarta.
  */
-export function crearPaginasPorNumero<T>(pedir: PedirPorCursor<T, number>, filtros: Signal<Readonly<Record<string, string>>>, tamano = 25) {
+export function crearPaginasPorNumero<T, C = number>(pedir: PedirPorCursor<T, C>, filtros: Signal<Readonly<Record<string, string>>>, tamano = 25) {
   let cargador = cargadorPorCursor(pedir)
   const pagina = signal(1)
   const porPagina = signal(tamano)
