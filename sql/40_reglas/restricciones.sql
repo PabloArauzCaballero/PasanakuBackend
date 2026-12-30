@@ -9795,6 +9795,8 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+-- El unico de una resolucion por rendicion lo crea el modelo con otro nombre; este quedaba repetido en una base ya actualizada.
+DROP INDEX IF EXISTS erp.uq_resolucion_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
 CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
