@@ -58,6 +58,13 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
         assertThat(autorizarActo(autoriza, acto).estado()).isNotEqualTo(200);
 
         assertThat(entregas()).isEqualTo(1);
+        Asentado.exigir(
+                dslFixtura,
+                dslFixtura
+                        .fetchOne(
+                                "SELECT id FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = ?",
+                                "restitucion-entrega:" + acto)
+                        .get(0, UUID.class));
         var cuadre = dslFixtura.fetchOne(
                 """
                 SELECT sum(m.debe), sum(m.haber)

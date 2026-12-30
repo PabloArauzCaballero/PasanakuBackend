@@ -33,7 +33,8 @@ class TodoMovimientoConAsientoTest {
             "DEVOLUCION", "CU192OperacionesRealesTest",
             "COBERTURA_GARANTIA", "CU192OperacionesRealesTest",
             "ENTREGA_DE_FONDO", "CU192OperacionesRealesTest",
-            "REVERSO", "CU12AsientoDeTransferenciaTest");
+            "REVERSO", "CU12AsientoDeTransferenciaTest",
+            "AJUSTE_OPERATIVO", "CU245EntregaDeLoRecuperadoTest");
 
     /**
      * Les falta la cuenta de la custodia de inversion, que define Contabilidad (ADR-094). La inversion se rechaza (AP-CU24-02); el
@@ -43,13 +44,8 @@ class TodoMovimientoConAsientoTest {
             Map.of("INVERSION", "CU12RescateTest", "RESCATE_INVERSION", "CU12RescateTest");
 
     /** En el catalogo de la base, pero el servicio no escribe ninguno. */
-    private static final Set<String> NADIE_LOS_ESCRIBE = Set.of(
-            "AJUSTE_OPERATIVO",
-            "COBRO_COMISION",
-            "COBRO_IMPUESTO",
-            "COMPRA_EN_MERCADO",
-            "RECARGO_MORA",
-            "REPOSICION_GARANTIA");
+    private static final Set<String> NADIE_LOS_ESCRIBE =
+            Set.of("COBRO_COMISION", "COBRO_IMPUESTO", "COMPRA_EN_MERCADO", "RECARGO_MORA", "REPOSICION_GARANTIA");
 
     /** Quien escribe en el libro -> como queda su asiento. */
     private static final Map<String, String> QUIEN_ESCRIBE = Map.ofEntries(
