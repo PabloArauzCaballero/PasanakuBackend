@@ -12,12 +12,11 @@ export type { EntradaPedidoAnulacion, PedidoAnulacion, PedidosAnulacion }
 export function crearAnulacionDeFacturas() {
   const http = inject(HttpClient)
   const base = `${inject(GATEWAY)}/facturas/anulaciones`
-  const acto = (id: string, cual: string, cuerpo: object) => http.post<PedidoAnulacion>(`${base}/${encodeURIComponent(id)}/${cual}`, cuerpo, { context: contextoIdempotente() })
   return {
     cargar: () => http.get<PedidosAnulacion>(base),
     pedir: (cuerpo: EntradaPedidoAnulacion) => http.post<PedidoAnulacion>(base, cuerpo, { context: contextoIdempotente() }),
-    aprobar: (id: string) => acto(id, 'aprobacion', {}),
-    rechazar: (id: string, motivo: string) => acto(id, 'rechazo', { motivo }),
+    aprobar: (id: string) => http.post<PedidoAnulacion>(`${base}/${encodeURIComponent(id)}/aprobacion`, {}, { context: contextoIdempotente() }),
+    rechazar: (id: string, motivo: string) => http.post<PedidoAnulacion>(`${base}/${encodeURIComponent(id)}/rechazo`, { motivo }, { context: contextoIdempotente() }),
   }
 }
 

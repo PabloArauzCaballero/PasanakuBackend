@@ -31,8 +31,8 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Establecer qué existe del envío | con archivo y línea | búsqueda en el repositorio | HECHO |
-| H3.S1.M2 | `notificaciones` consume `tarifas.tarifario_en_preaviso` y avisa con `TARIFARIO_MODIFICADO`, apagado | a quien le va a regir, por tandas, una vez por persona y tarifario, falla de un canal tolerada | `notificaciones:integrationTest` dirigido | TODO |
-| H3.S1.M3 | Emitir `aviso_de_tarifario_guardado` una vez, cuando la última persona lo tiene | no sale si falta alguien ni con `diasPreaviso` 0 | la misma prueba | TODO |
+| H3.S1.M2 | `notificaciones` consume `tarifas.tarifario_en_preaviso` y avisa con `TARIFARIO_MODIFICADO`, apagado | a quien le va a regir, por tandas, una vez por persona y tarifario, falla de un canal tolerada | `notificaciones:integrationTest` dirigido | HECHO |
+| H3.S1.M3 | Emitir `aviso_de_tarifario_guardado` una vez, cuando la última persona lo tiene | no sale si falta alguien ni con `diasPreaviso` 0 | la misma prueba | HECHO |
 
 ## H4 — Reclamo por una compra: Reclamos propone, Tesorería aprueba (decisión 5)
 **CA:** dado un reclamo con propuesta, cuando confirma alguien que no es de Tesorería, entonces 403.
@@ -46,27 +46,27 @@
 **DoD:** pruebas de `tarifas` con base.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Tabla `pedido_anulacion_factura` y R-TAR-33 | un pedido vivo por factura, dos personas, resuelto no cambia; la factura no cambia | `prueba_humo.sql` R-TAR-33 sin FALLA | TODO |
-| H5.S1.M2 | Pedir, aprobar y rechazar, apagado por interruptor | apagado rechaza; repetir no duplica; dos que aprueban a la vez dejan una firma | `tarifas:integrationTest --tests '*CU32Anulacion*'` | TODO |
-| H5.S1.M3 | Rutas, permisos (pide Contabilidad, aprueba Dirección) y contrato | matriz negativa: sin token, otro permiso, pedir sin aprobar y al revés | `tarifas:webTest --tests '*AnulacionDeFactura*'` | TODO |
-| H5.S1.M4 | Pantalla del backoffice | cargando, vacío, error y con datos; apagada lo dice | `yarn ng test` de la carpeta | TODO |
-| H5.S1.M5 | Siembra, catálogos, Postman y compose al día | verificadores verdes | `scripts/regenerar.sh` y `verificar_*.py` | TODO |
-| H5.S1.M6 | Siembra aplicada dos veces sobre base ya sembrada | la segunda no cambia nada | salida en `evidencia/` | TODO |
-| H5.S1.M7 | La pantalla del representante muestra la verificación pendiente | prueba que lo afirma | `yarn ng test` de socios | TODO |
+| H5.S1.M1 | Tabla `pedido_anulacion_factura` y R-TAR-33 | un pedido vivo por factura, dos personas, resuelto no cambia; la factura no cambia | `prueba_humo.sql` R-TAR-33 sin FALLA | EN CURSO |
+| H5.S1.M2 | Pedir, aprobar y rechazar, apagado por interruptor | apagado rechaza; repetir no duplica; dos que aprueban a la vez dejan una firma | `tarifas:integrationTest --tests '*CU32Anulacion*'` | HECHO |
+| H5.S1.M3 | Rutas, permisos (pide Contabilidad, aprueba Dirección) y contrato | matriz negativa: sin token, otro permiso, pedir sin aprobar y al revés | `tarifas:webTest --tests '*AnulacionDeFactura*'` | HECHO |
+| H5.S1.M4 | Pantalla del backoffice | cargando, vacío, error y con datos; apagada lo dice | `yarn ng test` de la carpeta | HECHO |
+| H5.S1.M5 | Siembra, catálogos, Postman y compose al día | verificadores verdes | `scripts/regenerar.sh` y `verificar_*.py` | EN CURSO |
+| H5.S1.M6 | Siembra aplicada dos veces sobre base ya sembrada | la segunda no cambia nada | salida en `evidencia/` | HECHO |
+| H5.S1.M7 | La pantalla del representante muestra la verificación pendiente | prueba que lo afirma | `yarn ng test` de socios | HECHO |
 
 ## H7 — «Qué grupos afecta» filtra por moneda (decisión posterior)
 **CA:** dado un monto en BOB o USD que se propone o aprueba, cuando se mira la lista, entonces solo aparecen grupos sin arrancar en esa moneda.
 **DoD:** pruebas del backoffice de la carpeta de parámetros.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | Filtrar por la moneda del monto y quitar la lista de los que conservan | los de otra moneda y los ya arrancados no se listan | `yarn ng test` de `configuracion/parametros` | TODO |
+| H7.S1.M1 | Filtrar por la moneda del monto y quitar la lista de los que conservan | los de otra moneda y los ya arrancados no se listan | `yarn ng test` de `configuracion/parametros` | HECHO |
 
 ## H8 — IVA 13 % e IT 3 % provisorios (decisión posterior)
 **CA:** dado el catálogo sembrado, cuando se calcula una comisión con fecha en que rigen, entonces no se rechaza por falta de IVA.
 **DoD:** pruebas de la siembra de impuestos.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S1.M1 | Procedencia «provisorio» en la siembra que ya carga las tasas | las dos filas la dicen; sembrar dos veces no duplica | `tarifas:integrationTest --tests '*Impuesto*' --tests '*SemillasSinRepetidos*'` | TODO |
+| H8.S1.M1 | Procedencia «provisorio» en la siembra que ya carga las tasas | las dos filas la dicen; sembrar dos veces no duplica | `tarifas:integrationTest --tests '*Impuesto*' --tests '*SemillasSinRepetidos*'` | HECHO |
 
 ## H6 — Se retira la comisión del cobro por QR (decisión 2)
 **CA:** dado cualquier tarifario, cuando se cotiza la cuota (`APORTE_ACREDITADO`), entonces la comisión es cero; lo ya cobrado no cambia.

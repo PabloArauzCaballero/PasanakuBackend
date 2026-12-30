@@ -138,15 +138,18 @@ class CU32AnulacionDeFacturaTest extends BaseDeTarifas {
         var pedido = pedir(factura, UUID.randomUUID(), una);
 
         assertThat(codigoDe(() -> aprobar(pedido.id(), una))).isEqualTo("AP-CU32-10");
-        assertThat(rechazaLaBase(("UPDATE tarifas.pedido_anulacion_factura SET estado = 'APROBADA', "
-                                + "resuelta_por = pedida_por, resuelta_en = now() WHERE id = '%s'")
-                        .formatted(pedido.id())))
+        assertThat(rechazaLaBase(
+                        """
+                        UPDATE tarifas.pedido_anulacion_factura
+                           SET estado = 'APROBADA', resuelta_por = pedida_por, resuelta_en = now() WHERE id = ?
+                        """,
+                        pedido.id()))
                 .contains("ck_pedido_anulacion_dos_personas");
 
         var rechazado = enTransaccion(() -> anular.rechazar(pedido.id(), "No corresponde anular", otra));
         assertThat(rechazado.estado()).isEqualTo("RECHAZADA");
         assertThat(codigoDe(() -> aprobar(pedido.id(), otra))).isEqualTo("AP-CU32-11");
-        assertThat(rechazaLaBase("DELETE FROM tarifas.pedido_anulacion_factura WHERE id = '%s'".formatted(pedido.id())))
+        assertThat(rechazaLaBase("DELETE FROM tarifas.pedido_anulacion_factura WHERE id = ?", pedido.id()))
                 .contains("R-TAR-33");
         assertThat(pedir(factura, UUID.randomUUID(), una).estado()).isEqualTo("PEDIDA");
     }
@@ -168,6 +171,21 @@ class CU32AnulacionDeFacturaTest extends BaseDeTarifas {
                         "SELECT count(*)::int FROM tarifas.pedido_anulacion_factura WHERE factura_id = ?",
                         primero.factura().id()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza mostrar como propio el pedido de otra persona: la lista dice quién lo pidió sin datos del titular")
+    void reintentoDeLaLista() {
+        var pedido = pedir(facturaEn("VALIDADA"), UUID.randomUUID(), una);
+
+        var ajena = enTransaccion(() -> anular.panorama(otra));
+
+        assertThat(ajena.habilitada()).isTrue();
+        assertThat(ajena.pedidos())
+                .filteredOn(p -> p.id().equals(pedido.id()))
+                .singleElement()
+                .satisfies(p -> assertThat(p.laPidio(otra.usuarioId())).isFalse());
     }
 
     @Test

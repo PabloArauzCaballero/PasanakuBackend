@@ -70,6 +70,22 @@ class AnulacionDeFacturaWebTest {
     }
 
     @Test
+    @DisplayName("quien pide no resuelve el pedido, ni el propio ni uno ajeno: 403 al aprobar y al rechazar")
+    void quienPideNoResuelve() throws Exception {
+        mvc.perform(post("/facturas/anulaciones/{id}/aprobacion", ID)
+                        .with(Sesiones.como("CONTABILIDAD", "FACTURA_ANULACION_PEDIR"))
+                        .header("Idempotency-Key", ID.toString()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/facturas/anulaciones/{id}/rechazo", ID)
+                        .with(Sesiones.como("CONTABILIDAD", "FACTURA_ANULACION_PEDIR"))
+                        .header("Idempotency-Key", ID.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(RECHAZO))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(anular);
+    }
+
+    @Test
     @DisplayName("la lista la ve quien pide o quien aprueba; otro permiso es 403 y sin sesion 401")
     void verLaLista() throws Exception {
         when(anular.panorama(any())).thenReturn(new CU32AnularFactura.Panorama(false, List.of()));

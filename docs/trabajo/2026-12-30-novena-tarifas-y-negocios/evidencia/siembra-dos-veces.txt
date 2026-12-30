@@ -1,0 +1,21 @@
+--- siembra: la de dev y encima la de la rama dos veces (PostgreSQL local)
+== con la siembra de antes
+rol_permiso|437
+permiso|156
+impuesto|2
+RECLAMO_DE_ENTREGA_CONFIRMAR|RESPONSABLE_RIESGOS,RISK_MANAGER,SUPPORT_MANAGER
+== primera siembra de la rama
+rol_permiso|437
+permiso|158
+impuesto|2
+FACTURA_ANULACION_APROBAR|DIRECCION
+FACTURA_ANULACION_PEDIR|CONTABILIDAD
+RECLAMO_DE_ENTREGA_CONFIRMAR|TESORERIA
+== segunda siembra de la rama
+rol_permiso|437
+permiso|158
+impuesto|2
+FACTURA_ANULACION_APROBAR|DIRECCION
+FACTURA_ANULACION_PEDIR|CONTABILIDAD
+RECLAMO_DE_ENTREGA_CONFIRMAR|TESORERIA
+SIN DIFERENCIAS entre la primera y la segunda
