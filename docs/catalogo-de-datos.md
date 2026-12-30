@@ -10853,6 +10853,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `resuelto_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `aviso_de_restitucion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_de_la_resolucion` | VARCHAR(300) | Atributo que representa motivo de la resolucion en el modelo de `aviso_de_restitucion`. | VARCHAR(300), opcional. | NINGUNA |
+| `socios_representados` | UUID[] | Atributo que representa socios representados en el modelo de `aviso_de_restitucion`. | UUID[], opcional. | NINGUNA |
 
 ### `bloqueo_saldo`
 

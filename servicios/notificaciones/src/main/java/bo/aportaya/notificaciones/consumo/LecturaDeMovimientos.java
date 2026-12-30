@@ -33,6 +33,7 @@ final class LecturaDeMovimientos {
     static final String RECARGA_SIN_ACREDITAR = "aportaya.nucleo_financiero.recarga_sin_acreditar";
     static final String RECARGO_GENERADO = "aportaya.aportes.recargo_generado";
     static final String RECARGO_ANULADO = "aportaya.aportes.recargo_anulado";
+    static final String RECARGO_REPUESTO = "aportaya.aportes.recargo_repuesto";
     static final String RECARGO_POR_DEVOLVER = "aportaya.aportes.recargo_por_devolver";
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
@@ -82,7 +83,9 @@ final class LecturaDeMovimientos {
                     case RECARGA_SIN_ACREDITAR ->
                         deDinero("RECARGA_SIN_ACREDITAR", "usuarioId", "ordenId", cuerpo, agregado);
                     case RECARGO_GENERADO -> deDinero("MORA_APLICADA", "usuarioId", null, cuerpo, agregado);
-                    case RECARGO_ANULADO -> deDinero("RECARGO_ANULADO", "usuarioId", "obligacionId", cuerpo, agregado);
+                    case RECARGO_ANULADO -> deRecargoAnulado(cuerpo, agregado);
+                    case RECARGO_REPUESTO ->
+                        deDinero("RECARGO_REPUESTO", "usuarioId", "obligacionId", cuerpo, agregado);
                     case RECARGO_POR_DEVOLVER ->
                         deDinero("RECARGO_POR_DEVOLVER", "usuarioId", "obligacionId", cuerpo, agregado);
                     case ENTREGA_ACREDITADA ->
@@ -161,11 +164,25 @@ final class LecturaDeMovimientos {
         };
     }
 
+    /**
+     * Cada anulacion real se avisa una vez. La que viene despues de haber repuesto el recargo es otro hecho: con su propia
+     * clave sale aunque ya se haya avisado la primera, y el «vuelve a quedar por pagar» atrasado ya no.
+     */
+    private static List<Aviso> deRecargoAnulado(JsonNode cuerpo, UUID agregado) {
+        String tipo = "true".equals(cuerpo.path("porSuspension").asText())
+                ? "RECARGO_ANULADO_POR_SUSPENSION"
+                : "RECARGO_ANULADO";
+        boolean otraVez = "true".equals(cuerpo.path("despuesDeReponer").asText());
+        return deDinero(tipo, "usuarioId", "obligacionId", cuerpo, agregado).stream()
+                .map(a -> otraVez ? new Aviso(tipo, a.usuarioId(), a.variables(), "RECARGO_ANULADO_OTRA_VEZ") : a)
+                .toList();
+    }
+
     /** Todos dicen cuando paso: el aviso se guarda aunque llegue tarde. */
     private static Aviso conFecha(Aviso aviso, Instant ocurridoEn) {
         Map<String, String> variables = new HashMap<>(aviso.variables());
         variables.put("fecha", VariablesDelAviso.fechaYHora(ocurridoEn));
-        return new Aviso(aviso.tipo(), aviso.usuarioId(), variables);
+        return new Aviso(aviso.tipo(), aviso.usuarioId(), variables, aviso.clave());
     }
 
     /**

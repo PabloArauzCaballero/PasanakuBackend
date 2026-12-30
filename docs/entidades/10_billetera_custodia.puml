@@ -837,6 +837,7 @@ entity "aviso_de_restitucion" as avires {
   # resuelto_por : UUID <<FK, NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>
   motivo_de_la_resolucion : VARCHAR(300) <<NULL>>
+  socios_representados : UUID[] <<NULL>>
 }
 
 entity "cuota_de_restitucion" as cuores {

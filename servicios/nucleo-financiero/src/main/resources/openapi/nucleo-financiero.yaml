@@ -75,6 +75,8 @@ info:
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    4.8.0 (2026-12-30) · ADITIVO (CU-245). `listarMisCobrosPorReclamar`: quien debe ve sus cobros avisados y su plazo.
+
     4.6.0 (2026-12-30) · ADITIVO (CU-34). `listarTitularesConBilleteraActiva`: solo `SERVICIO_NOTIFICACIONES`, identificadores de
     las personas con billetera activa o limitada, por paginas, para avisar un precio nuevo. Sin saldos ni datos personales.
 
@@ -2761,6 +2763,23 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/restituciones/por-reclamar:
+    get:
+      operationId: listarMisCobrosPorReclamar         # CU-245
+      summary: Mis cobros por un pago anulado, con su plazo para reclamar
+      description: >-
+        Solo los de quien pregunta, con el aviso ya guardado y algo por cobrar. Del mas nuevo al mas viejo, hasta 50. Exige BILLETERA_VER.
+      responses:
+        '200':
+          description: Hecho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeCobrosPorReclamar' }
+        '403':
+          description: Sin el permiso de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/restituciones/{reversoId}/reclamos:
     get:
       operationId: listarReclamosDeRestitucion        # CU-245
@@ -4768,6 +4787,26 @@ components:
           type: array
           maxItems: 50
           items: { $ref: '#/components/schemas/ReclamoDeRestitucion' }
+    CobroPorReclamar:
+      type: object
+      additionalProperties: false
+      required: [reversoId, porCobrar, fechaLimite, delNegocio]
+      properties:
+        reversoId: { type: string, format: uuid }
+        porCobrar: { $ref: '#/components/schemas/Dinero' }
+        fechaLimite: { type: string, format: date-time }
+        delNegocio: { type: boolean, description: 'El cobro es del negocio que la persona representa, no suyo.' }
+        estado: { type: string, enum: [ABIERTO, ACEPTADO, RECHAZADO] }
+        motivo: { type: string, maxLength: 300 }
+    ListaDeCobrosPorReclamar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/CobroPorReclamar' }
     EntradaDebitoInversion:
       type: object
       additionalProperties: false

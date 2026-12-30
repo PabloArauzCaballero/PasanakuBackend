@@ -1,0 +1,51 @@
+resumen de las dirigidas (xml):
+aportes CU21RecargoPorDescargoTest tests=7 skipped=0 failures=0 errors=0 2026-12-30T19:34:34.123Z
+aportes CU21RecargoSembradoTest tests=4 skipped=0 failures=0 errors=0 2026-12-30T19:34:38.813Z
+aportes CU21RecargoSuspendidoTest tests=11 skipped=0 failures=0 errors=0 2026-12-30T19:34:39.855Z
+aportes CU21RecargosDiariosTest tests=5 skipped=0 failures=0 errors=0 2026-12-30T19:34:43.525Z
+notificaciones AvisoDeAnulacionRepositorioTest tests=8 skipped=0 failures=0 errors=0 2026-12-30T19:34:32.937Z
+notificaciones AvisosDeRestriccionYRecargoRepositorioTest tests=6 skipped=0 failures=0 errors=0 2026-12-30T19:34:36.545Z
+notificaciones AvisosQueFaltabanRepositorioTest tests=14 skipped=0 failures=0 errors=0 2026-12-30T19:34:38.086Z
+nucleo-financiero CU245AvisoYReclamoTest tests=7 skipped=0 failures=0 errors=0 2026-12-30T19:34:59.012Z
+nucleo-financiero CU245CerrarRestitucionTest tests=10 skipped=0 failures=0 errors=0 2026-12-30T19:35:08.864Z
+nucleo-financiero CU245CobroAUnNegocioTest tests=4 skipped=0 failures=0 errors=0 2026-12-30T19:35:14.819Z
+nucleo-financiero CU245EntregaDeLoRecuperadoTest tests=4 skipped=0 failures=0 errors=0 2026-12-30T19:35:18.300Z
+nucleo-financiero CU245PerdidaApagadaTest tests=2 skipped=0 failures=0 errors=0 2026-12-30T19:35:21.582Z
+nucleo-financiero CU245RechazosTest tests=7 skipped=0 failures=0 errors=0 2026-12-30T19:35:23.910Z
+nucleo-financiero CU245UnaSolaDevolucionTest tests=7 skipped=0 failures=0 errors=0 2026-12-30T19:35:26.182Z
+nucleo-financiero CU245PerdidaWebTest tests=3 skipped=0 failures=0 errors=0 2026-12-30T19:35:32.653Z
+publicidad CobroAUnNegocioRepositorioTest tests=1 skipped=0 failures=0 errors=0 2026-12-30T19:34:48.823Z
+
+testBarrido:
+BUILD SUCCESSFUL in 1m 13s
+163 actionable tasks: 25 executed, 3 from cache, 135 up-to-date
+
+RECORRIDO=1 comun-pruebas contractTest + test:
+BUILD SUCCESSFUL in 21s
+20 actionable tasks: 2 executed, 18 up-to-date
+
+flutter analyze + pruebas:
+No issues found! (ran in 6.0s)
+00:03 +89: All tests passed!
+
+verificadores (código de salida):
+0 scripts/verificar_boveda.py :: TODO OK
+0 scripts/verificar_carriles.py :: TODO OK (con avisos)
+0 scripts/verificar_contratos_limites.py :: Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+0 scripts/verificar_criterios.py :: Sin divergencias entre la boveda y el codigo.
+0 scripts/verificar_dinero_del_erp.py ::   OK    · el ERP y el borde dicen lo mismo sobre pagos y cobros
+0 scripts/verificar_estados_frontend.py ::   OK    · pantallas con datos de red resuelven los cuatro estados 
+0 scripts/verificar_eventos_sin_oyente.py :: AVISO `tarifas.tarifario_en_preaviso` ya esta resuelto: sacalo con --bajar.
+0 scripts/verificar_frontend.py :: TODO OK
+0 scripts/verificar_identidad_local.py :: OK · 3788 archivos, 0 lugar(es) que fijan la identidad fuera de la transaccion
+0 scripts/verificar_maqueta.py :: TODO OK
+0 scripts/verificar_matriz_negativa.py :: TOTAL con=570 huecos=0
+0 scripts/verificar_narrativas.py :: Sin fallas.
+0 scripts/verificar_porcentajes.py :: Cada porcentaje sembrado esta en su unidad y rango (26 comprobados).
+0 scripts/verificar_pruebas_web.py :: La capa web esta cubierta segun ADR-043.
+0 scripts/verificar_rol_real.py :: TOTAL operaciones=958 con_rol_real=937 huecos=21
+0 scripts/verificar_rutas_frontend.py :: TODO OK
+0 scripts/verificar_rutas_llamadas.py :: faltan: 0 · operationId inexistentes: 0 · sin resolver: 0 · excepciones: ['GET /version', 'HEAD /index.html']
+0 scripts/verificar_seguridad.py :: TODO OK · 51 aviso(s)
+0 scripts/verificar_tarifas.py :: Cada operacion que se cotiza tiene su tarifa (3 comprobadas).
+

@@ -42,7 +42,11 @@ class QuienTieneParteTest {
         var parte = new QuienTieneParte(
                 (negocio, persona) -> {
                     preguntas.incrementAndGet();
-                    LockSupport.parkNanos(Duration.ofMillis(300).toNanos()); // publicidad lenta
+                    // publicidad lenta: parkNanos puede volver antes de tiempo
+                    long fin = System.nanoTime() + Duration.ofMillis(300).toNanos();
+                    while (System.nanoTime() - fin < 0) {
+                        LockSupport.parkNanos(fin - System.nanoTime());
+                    }
                     return Vinculo.AJENA;
                 },
                 Duration.ofMillis(200));

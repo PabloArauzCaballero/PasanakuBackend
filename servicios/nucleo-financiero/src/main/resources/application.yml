@@ -178,6 +178,8 @@ aportaya:
       # CU-245: no se cobra a quien debe sin aviso guardado y plazo de reclamo vencido. APAGADO hasta que notificaciones confirme
       # los avisos; la entrega no se enciende sin esto.
       habilitado: ${RESTITUCION_AVISO_PREVIO_HABILITADO:false}
+      # El mismo plazo del descargo de la mora: la misma variable que lee garantia.
+      dias-habiles: ${DIAS_HABILES_DE_DESCARGO:5}
 
   socios:
     retiros:

@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -64,7 +65,7 @@ public class CU245CerrarRestitucion {
         this.reloj = reloj;
     }
 
-    /** La transaccion del reverso, para comprobar afuera de quien son sus billeteras antes de abrir la de escritura. */
+    /** La transaccion del reverso, para saber afuera de quien son sus billeteras antes de abrir la de escritura. */
     @Transactional(readOnly = true)
     public UUID transaccionDe(UUID reversoId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> restitucion(dsl, reversoId)).transaccionOriginalId();
@@ -117,9 +118,10 @@ public class CU245CerrarRestitucion {
         });
     }
 
-    /** Segundo acto: otra persona, y recien aca se escribe el asiento. */
+    /** Segundo acto: otra persona, y recien aca el asiento. {@code vigentes}: que negocios representa hoy cada avisado. */
     @Transactional
-    public ActoDeRestitucion autorizar(UUID actoId, Ajenos comprobados, ContextoSesion ctx) {
+    public ActoDeRestitucion autorizar(
+            UUID actoId, Ajenos comprobados, Map<UUID, Set<UUID>> vigentes, ContextoSesion ctx) {
         var ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             var acto = pendiente(dsl, actoId);
@@ -129,7 +131,7 @@ public class CU245CerrarRestitucion {
             }
             exigirQuePueda(dsl, r, ctx.usuarioId(), comprobados);
             if (acto.tipo().cobra()) {
-                aviso.exigirAvisado(dsl, r, ahora);
+                aviso.exigirAvisado(dsl, r, vigentes, ahora);
             }
             UUID asientoId =
                     switch (acto.tipo()) {
@@ -178,7 +180,6 @@ public class CU245CerrarRestitucion {
             throw noPendiente();
         }
     }
-
     /** Con el candado del reverso tomado se vuelve a leer: el que llega segundo ya lo ve resuelto. */
     private ActoDeRestitucion pendiente(DSLContext dsl, UUID actoId) {
         var visto = restituciones.acto(dsl, actoId).orElseThrow(() -> noPendiente());

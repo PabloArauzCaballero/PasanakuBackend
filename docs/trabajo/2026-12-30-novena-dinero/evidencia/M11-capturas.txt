@@ -1,0 +1,47 @@
+Capturas del reparto de recargos, con el servidor SIMULADO. Los PNG no se versionan (.gitignore): se reproducen
+copiando evidencia/capturas-reparto.e2e.ts a apps/backoffice/e2e/ y corriendo:
+yarn playwright test e2e/capturas-reparto.e2e.ts --retries=0 --reporter=list
+
+Running 6 tests using 1 worker
+  ✓  1 [chromium] › e2e/zz-capturas-reparto.e2e.ts:10:9 › reparto movil claro (1.1s)
+  ✓  2 [chromium] › e2e/zz-capturas-reparto.e2e.ts:10:9 › reparto movil oscuro (681ms)
+  ✓  3 [chromium] › e2e/zz-capturas-reparto.e2e.ts:10:9 › reparto tablet claro (707ms)
+  ✓  4 [chromium] › e2e/zz-capturas-reparto.e2e.ts:10:9 › reparto tablet oscuro (722ms)
+  ✓  5 [chromium] › e2e/zz-capturas-reparto.e2e.ts:10:9 › reparto escritorio claro (761ms)
+  ✓  6 [chromium] › e2e/zz-capturas-reparto.e2e.ts:10:9 › reparto escritorio oscuro (783ms)
+  6 passed (1.4m)
+
+30 capturas:
+reparto-confirmar-escritorio-claro.png  1440x900  sha256=43802854ca1d1444
+reparto-confirmar-escritorio-oscuro.png  1440x900  sha256=8c255be9a56dcf8b
+reparto-confirmar-movil-claro.png  390x844  sha256=30d992a496e51d43
+reparto-confirmar-movil-oscuro.png  390x844  sha256=79921dfc92b706dc
+reparto-confirmar-tablet-claro.png  834x1194  sha256=64b94b922b1ee517
+reparto-confirmar-tablet-oscuro.png  834x1194  sha256=35a3dfadbb79b71e
+reparto-hecho-escritorio-claro.png  1440x900  sha256=fcbd010f647daf6f
+reparto-hecho-escritorio-oscuro.png  1440x900  sha256=180f5611038e591d
+reparto-hecho-movil-claro.png  390x844  sha256=d6bcbfb5b8f06ebd
+reparto-hecho-movil-oscuro.png  390x844  sha256=0e22e3a333785c04
+reparto-hecho-tablet-claro.png  834x1194  sha256=5c9d14d239d303b7
+reparto-hecho-tablet-oscuro.png  834x1194  sha256=c0ea0fce10674ed0
+reparto-inicial-escritorio-claro.png  1440x900  sha256=8c91da0ce65a5a71
+reparto-inicial-escritorio-oscuro.png  1440x900  sha256=c2ecb6bd0597198d
+reparto-inicial-movil-claro.png  390x844  sha256=6c2dd0a04f21caa2
+reparto-inicial-movil-oscuro.png  390x844  sha256=e421c5a993f78fa2
+reparto-inicial-tablet-claro.png  834x1194  sha256=10a59c2d59f2af0d
+reparto-inicial-tablet-oscuro.png  834x1194  sha256=c1a5b3574e63a265
+reparto-mal-escrito-escritorio-claro.png  1440x900  sha256=e8b374df25d90eda
+reparto-mal-escrito-escritorio-oscuro.png  1440x900  sha256=100d43b640d9147b
+reparto-mal-escrito-movil-claro.png  390x844  sha256=3498906bb7536cde
+reparto-mal-escrito-movil-oscuro.png  390x844  sha256=48a29b19189cfba1
+reparto-mal-escrito-tablet-claro.png  834x1194  sha256=8074f8922df256d4
+reparto-mal-escrito-tablet-oscuro.png  834x1194  sha256=51e4e5bc7d479eb8
+reparto-rechazo-escritorio-claro.png  1440x900  sha256=d3d5baecf592b497
+reparto-rechazo-escritorio-oscuro.png  1440x900  sha256=814ae9bef54f5c60
+reparto-rechazo-movil-claro.png  390x844  sha256=f6a49226b59da8d0
+reparto-rechazo-movil-oscuro.png  390x844  sha256=72c1225a1334a2d2
+reparto-rechazo-tablet-claro.png  834x1194  sha256=3b8bc52db944579c
+reparto-rechazo-tablet-oscuro.png  834x1194  sha256=3f86164a2addbfab
+
+Miradas en esta corrida: rechazo/escritorio/oscuro y confirmar/movil/claro. Las demás se habían mirado en hojas de
+contacto en la pasada anterior.
