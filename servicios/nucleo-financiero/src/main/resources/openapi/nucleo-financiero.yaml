@@ -90,6 +90,8 @@ info:
     esa billetera hoy puede salir dinero. Es uno solo para cualquier causa y no la dice. Codigos AP-CU11-22 y AP-CU13-20.
     El aviso `aporte_no_aplicado` pasa a tener un solo motivo, `DEBITO_NO_APLICADO`. ORDEN DE DESPLIEGUE: aportes,
     nucleo-financiero y app.
+    Con salidas detenidas, un apartado `APORTE_PROGRAMADO` puede seguir aceptandose segun el caso. Cuando se rechaza, el codigo
+    y el texto son los mismos para cualquier causa.
 
     3.54.0 (2026-12-27) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
     `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-15;

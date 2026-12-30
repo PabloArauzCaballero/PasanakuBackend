@@ -33,4 +33,5 @@
 | H1.S2.M2 | Pruebas de los servicios tocados | en verde | test, integrationTest, webTest, contractTest, testBarrido | A MEDIAS |
 | H1.S2.M3 | Base de la séptima con datos se actualiza dos veces | sin pérdida | aplicar.sql y sembrar.sql | HECHO |
 | H1.S2.M4 | Comprobar que apagado no cambia nada | kill-test no se cumple | prueba dirigida | HECHO |
+| H1.S2.M5 | La cuota con saldo depende solo de cumplimiento (choque con #1216) | identidad en no: paga la cuota y no saca; plazo solo por cumplimiento | SalidasPorOrigenRepositorioTest, PlazosDePersonasRepositorioTest | HECHO |
 

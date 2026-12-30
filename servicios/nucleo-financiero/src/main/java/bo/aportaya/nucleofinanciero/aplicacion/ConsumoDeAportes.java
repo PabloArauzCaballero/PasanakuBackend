@@ -220,7 +220,7 @@ public class ConsumoDeAportes {
                     hacia.billetera + " esta " + destino.estado() + ".",
                     AvisosDeAportes.detalle(aporte));
         }
-        if (!origen.salidasHabilitadas()) {
+        if (!origen.cuotaHabilitada()) {
             return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.

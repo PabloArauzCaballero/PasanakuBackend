@@ -3,10 +3,7 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -31,6 +28,18 @@ public class SalidasDePersonaRepositorio {
                         .get(0, Boolean.class));
     }
 
+    /** La cuota con saldo, y su pago automatico, solo la frena lo que decide cumplimiento. */
+    static boolean cuotaHabilitada(DSLContext dsl, UUID usuarioId) {
+        return usuarioId == null
+                || Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                                """
+                                SELECT NOT EXISTS (SELECT 1 FROM nucleo_financiero.salidas_de_persona
+                                                    WHERE usuario_id = ? AND origen = 'CUMPLIMIENTO' AND NOT habilitadas)
+                                """,
+                                usuarioId)
+                        .get(0, Boolean.class));
+    }
+
     /**
      * Si el dinero de la billetera de esa orden puede salir. Bloquea la billetera: un cambio que llega a la vez espera, y el que
      * ya llego se ve.
@@ -49,45 +58,41 @@ public class SalidasDePersonaRepositorio {
         });
     }
 
+    /** Lo que cuentan los plazos de pago: si puede pagar su cuota, y desde cuando. */
     public record Salidas(UUID usuarioId, boolean habilitadas, OffsetDateTime decididaEn) {}
 
-    /** Las que siguen sin salidas y las habilitadas desde {@code desde}. Con las filas tomadas: un cambio a la vez espera. */
+    /** Las que siguen detenidas y las reanudadas desde {@code desde}. Con las filas tomadas: un cambio a la vez espera. */
     public List<Salidas> paraRepetir(DSLContext dsl, Optional<UUID> despuesDe, OffsetDateTime desde, int cuantas) {
-        return Datos.comoSistema(dsl, () -> {
-            var ids = dsl.fetch(
-                            """
-                            SELECT usuario_id FROM nucleo_financiero.salidas_de_persona
-                             WHERE usuario_id > ?::uuid GROUP BY usuario_id
-                            HAVING bool_or(NOT habilitadas) OR max(plazo_decidido_en) >= ?::timestamptz
-                             ORDER BY usuario_id LIMIT ?
-                            """,
-                            despuesDe.orElse(new UUID(0, 0)),
-                            desde,
-                            cuantas)
-                    .getValues(0, UUID.class);
-            return ids.stream().map(id -> total(dsl, id).orElseThrow()).toList();
-        });
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
+                        """
+                        SELECT usuario_id, habilitadas, plazo_decidido_en FROM nucleo_financiero.salidas_de_persona
+                         WHERE origen = 'CUMPLIMIENTO' AND usuario_id > ?::uuid AND plazo_decidido_en IS NOT NULL
+                           AND (NOT habilitadas OR plazo_decidido_en >= ?::timestamptz)
+                         ORDER BY usuario_id LIMIT ? FOR UPDATE
+                        """,
+                        despuesDe.orElse(new UUID(0, 0)),
+                        desde,
+                        cuantas)
+                .map(f -> new Salidas(
+                        f.get("usuario_id", UUID.class),
+                        f.get("habilitadas", Boolean.class),
+                        f.get("plazo_decidido_en", OffsetDateTime.class))));
     }
 
-    /** El total de una persona: puede si ningun origen lo impide. Toma sus filas. */
-    private static Optional<Salidas> total(DSLContext dsl, UUID usuarioId) {
-        var filas = dsl.fetch(
-                """
-                SELECT habilitadas, plazo_decidido_en FROM nucleo_financiero.salidas_de_persona WHERE usuario_id = ?
-                 ORDER BY origen FOR UPDATE
-                """,
-                usuarioId);
-        return filas.stream()
-                .map(f -> f.get("plazo_decidido_en", OffsetDateTime.class))
-                .filter(Objects::nonNull)
-                .max(Comparator.naturalOrder())
-                .map(cuando -> new Salidas(
-                        usuarioId, filas.stream().allMatch(f -> f.get("habilitadas", Boolean.class)), cuando));
+    /** Como quedo avisado el plazo de esa persona; vacio si nunca se aviso. Toma la fila. */
+    private static Optional<Boolean> plazoAvisado(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT habilitadas FROM nucleo_financiero.salidas_de_persona
+                         WHERE usuario_id = ? AND origen = 'CUMPLIMIENTO' AND plazo_decidido_en IS NOT NULL FOR UPDATE
+                        """,
+                        usuarioId)
+                .map(f -> f.get(0, Boolean.class));
     }
 
     /**
-     * @param plazoDecididoEn vacio si el total no cambio; si cambio, siempre posterior al anterior de esa persona, aunque la decision
-     *     venga de un servicio con el reloj atrasado
+     * @param puede si puede pagar su cuota
+     * @param plazoDecididoEn vacio si eso no cambio; si cambio, cuando se decidio
      */
     public record Cambio(boolean aplicado, boolean puede, Optional<OffsetDateTime> plazoDecididoEn) {}
 
@@ -108,7 +113,7 @@ public class SalidasDePersonaRepositorio {
             dsl.fetch(
                     "SELECT id FROM nucleo_financiero.cuenta_billetera WHERE usuario_id = ? ORDER BY id FOR UPDATE",
                     usuarioId);
-            Optional<Salidas> antes = total(dsl, usuarioId);
+            Optional<Boolean> antes = plazoAvisado(dsl, usuarioId);
             boolean aplicado = dsl.execute(
                             """
                             INSERT INTO nucleo_financiero.salidas_de_persona AS actual
@@ -125,22 +130,21 @@ public class SalidasDePersonaRepositorio {
                             decididaEn,
                             ahora)
                     == 1;
-            boolean puede = habilitadas(dsl, usuarioId);
-            if (!aplicado || antes.filter(a -> a.habilitadas() == puede).isPresent()) {
+            boolean puede = cuotaHabilitada(dsl, usuarioId);
+            if (!aplicado
+                    || origen != OrigenDeSalidas.CUMPLIMIENTO
+                    || antes.filter(a -> a == puede).isPresent()) {
                 return new Cambio(aplicado, puede, Optional.empty());
             }
-            OffsetDateTime cuando = antes.map(a -> a.decididaEn().plus(1, ChronoUnit.MICROS))
-                    .filter(minimo -> minimo.isAfter(decididaEn))
-                    .orElse(decididaEn);
             dsl.execute(
                     """
                     UPDATE nucleo_financiero.salidas_de_persona SET plazo_decidido_en = ?::timestamptz
                      WHERE usuario_id = ? AND origen = ?
                     """,
-                    cuando,
+                    decididaEn,
                     usuarioId,
                     origen.name());
-            return new Cambio(true, puede, Optional.of(cuando));
+            return new Cambio(true, puede, Optional.of(decididaEn));
         });
     }
 }

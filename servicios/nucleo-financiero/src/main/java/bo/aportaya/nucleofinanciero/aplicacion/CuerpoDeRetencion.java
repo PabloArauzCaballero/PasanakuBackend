@@ -99,7 +99,10 @@ final class CuerpoDeRetencion {
 
     /** AP-CU13-20 · apartar para gastar es una salida. El retiro lo comprueba CU-11, con su propio codigo. */
     static void exigirQuePuedaGastar(VigenciaDeRetencion.Motivo motivo, CuentaBilleteraRepositorio.Cuenta cuenta) {
-        if (motivo.esParaGastar() && !SalidaDeDinero.puedeSacar(cuenta)) {
+        boolean puede = motivo == VigenciaDeRetencion.Motivo.APORTE_PROGRAMADO
+                ? SalidaDeDinero.puedePagarCuota(cuenta)
+                : SalidaDeDinero.puedeSacar(cuenta);
+        if (motivo.esParaGastar() && !puede) {
             throw new ErrorDeNegocio(CodigoError.de(13, 20), SalidaDeDinero.NO_DISPONIBLE);
         }
     }

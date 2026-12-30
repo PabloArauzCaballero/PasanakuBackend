@@ -3,7 +3,7 @@
   "consumidor": "garantia, aportes",
   "version": 1,
   "estado": "PRODUCTOR LISTO (PlazosDePersonas, por outbox). Consumidores pendientes: garantia (E4) y aportes.",
-  "descripcion": "Condicion 142. Si los plazos de pago de una persona estan detenidos. Dice de quien y si o no; nunca la causa. Quien lo consume no la supone ni la muestra: un texto distinto para este origen ya la revela.",
+  "descripcion": "Condicion 142. Si los plazos de pago de una persona estan detenidos. Dice de quien y si o no; nunca la causa. Quien lo consume no la supone ni la muestra: un texto distinto para este origen ya la revela. Sale solo cuando cambia si puede pagar su cuota; otras medidas sobre su billetera no lo emiten.",
   "topico": "aportaya.nucleo_financiero.plazo_de_persona",
   "tipo": "nucleo_financiero.plazo_de_persona",
   "agregado": "plazo_de_persona",

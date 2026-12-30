@@ -1,6 +1,6 @@
 # Reporte — Unir el cribado de personas contra listas, apagado
 
-> **AVANCE: 7 / 8 — 87,5 %.**
+> **AVANCE: 8 / 9 — 88,9 %.**
 
 - Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Rama: claude/f1-cierre-dinero-20261227
 - Peldaño: pruebas dirigidas. Lo que usa Kafka no se corrió. Sin prueba de punta a punta.
@@ -20,6 +20,8 @@ Esto entra en vigor al desplegar, con `CRIBADO_PERSONAS_HABILITADO=false`:
 | Cambio | Dónde |
 |---|---|
 | Se rechaza el retiro (`AP-CU11-22`) con la billetera `LIMITADA`, `CONGELADA` o `CERRADA` | `SalidaDeDinero.puedeRetirar` |
+| Una medida de identidad (cuando la emita) frena retirar, transferir, invertir, comprar y pagar por QR; no la cuota con saldo ni su plazo | `SalidaDeDinero`, `ConsumoDeAportes` |
+| Con esa misma medida, el pozo que le toca a la persona espera | `entregas`, `AplicarSalidasDePersona` |
 | Apartar saldo para gastar exige la billetera `ACTIVA` (`AP-CU13-20`) | `CuerpoDeRetencion.exigirQuePuedaGastar` |
 | Transferencia y pago a negocio rechazados responden un texto genérico, sin el estado | `CU12TransferirSaldo`, `PagarANegocioPorQr` |
 | La cotización de una recarga informa si la billetera permite sacar dinero | `FondeoDeLaBilletera` |
@@ -39,6 +41,8 @@ SELECT estado, count(*) FROM nucleo_financiero.cuenta_billetera
 Orden de despliegue: el SQL antes que `cumplimiento`, y `aportes` antes que `nucleo-financiero` (motivo `DEBITO_NO_APLICADO`).
 
 Con el control apagado (sin avisos de salidas), una billetera `ACTIVA` retira, aparta para gastar, compra, transfiere y paga su cuota: `SalidasFrenadasRepositorioTest.apagadoTodoSale`. La excepción de base entre esquemas se prueba con el rol real en `ConParteRepositorioTest`.
+
+Cuota con saldo según el origen: `SalidasPorOrigenRepositorioTest` y `PlazosDePersonasRepositorioTest`. Una cuenta suspendida o bloqueada: `garantia` detiene los plazos de sus expedientes (`R-GAR-22`, evento `identidad.cuenta_restringida`): no quedan firmes ni la restringen. No detiene el vencimiento de la cuota ni su recargo en `aportes`.
 
 ## A medias
 ### H1.S2.M2 — Pruebas de los servicios tocados
