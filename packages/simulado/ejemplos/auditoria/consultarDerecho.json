@@ -18,7 +18,17 @@
         "atendidaEn": "2026-01-15T10:30:00Z",
         "esPropia": true,
         "propuestoPorVos": true,
+        "esperaConfirmacion": true,
         "borradoAprobado": true,
+        "borradoHabilitado": true,
+        "notaInterna": "notaInterna",
+        "respuestasPosibles": [
+          {
+            "respuesta": "CUMPLIDO",
+            "resultado": "ATENDIDA",
+            "texto": "texto"
+          }
+        ],
         "motivoDelBorrado": "motivoDelBorrado",
         "ultimaActividad": "2026-01-15",
         "retenidoPorLey": [
@@ -40,7 +50,11 @@
         "atendidaEn": "2026-01-15T10:30:00Z",
         "esPropia": false,
         "propuestoPorVos": false,
+        "esperaConfirmacion": false,
         "borradoAprobado": false,
+        "borradoHabilitado": false,
+        "notaInterna": "notaInterna",
+        "respuestasPosibles": [],
         "motivoDelBorrado": "motivoDelBorrado",
         "ultimaActividad": "2026-01-15",
         "retenidoPorLey": []
@@ -60,7 +74,17 @@
         "atendidaEn": "2026-01-15T10:30:00Z",
         "esPropia": true,
         "propuestoPorVos": true,
+        "esperaConfirmacion": true,
         "borradoAprobado": true,
+        "borradoHabilitado": true,
+        "notaInterna": "notaInterna",
+        "respuestasPosibles": [
+          {
+            "respuesta": "CUMPLIDO",
+            "resultado": "ATENDIDA",
+            "texto": "texto"
+          }
+        ],
         "motivoDelBorrado": "motivoDelBorrado",
         "ultimaActividad": "2026-01-15",
         "retenidoPorLey": [

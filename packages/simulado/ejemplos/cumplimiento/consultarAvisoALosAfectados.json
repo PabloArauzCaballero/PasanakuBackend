@@ -10,13 +10,42 @@
         "incidenteId": "e106aa7d-a313-457b-8215-df06841a1ff8",
         "codigo": "codigo",
         "situacion": "NO_CORRESPONDE",
+        "declarados": 1,
         "afectados": 1,
         "avisados": 1,
+        "avisadosPorOtroMedio": 1,
         "enCamino": 1,
         "sinEntregar": 1,
         "notificadoEn": "2026-01-15T10:30:00Z",
         "sePuedeCerrar": true,
+        "cierre": {
+          "cierreId": "db021c26-f831-4c54-8333-7072d333887a",
+          "declarados": 1,
+          "afectados": 1,
+          "avisados": 1,
+          "sinAvisar": 1,
+          "motivo": "motivo",
+          "pedidoPor": "e62e4e45-9dde-4521-8bf0-3b64840cc366",
+          "pedidoEn": "2026-01-15T10:30:00Z",
+          "loPuedeConfirmar": true
+        },
+        "estimaciones": [
+          {
+            "estimacionId": "57dd020a-c24d-4ca4-8590-9eae1a2a9eae",
+            "anterior": 1,
+            "cantidad": 1,
+            "motivo": "motivo",
+            "estado": "PEDIDA",
+            "pedidaPor": "3c58c945-4544-4b55-891c-7210819d849a",
+            "pedidaEn": "2026-01-15T10:30:00Z",
+            "laPuedeConfirmar": true
+          }
+        ],
         "listaPorConfirmar": {
+          "datos": [
+            "NOMBRE"
+          ],
+          "desde": "2026-01-15",
           "listaId": "dc65652a-028d-41c4-8ee8-c4eedef306ee",
           "cantidad": 1,
           "cargadaPor": "9926372a-a000-401e-8926-273439264748",
@@ -31,13 +60,31 @@
         "incidenteId": "e106aa7d-a313-457b-8215-df06841a1ff8",
         "codigo": "codigo",
         "situacion": "NO_CORRESPONDE",
+        "declarados": 0,
         "afectados": 0,
         "avisados": 0,
+        "avisadosPorOtroMedio": 0,
         "enCamino": 0,
         "sinEntregar": 0,
         "notificadoEn": "2026-01-15T10:30:00Z",
         "sePuedeCerrar": false,
+        "cierre": {
+          "cierreId": "db021c26-f831-4c54-8333-7072d333887a",
+          "declarados": 0,
+          "afectados": 0,
+          "avisados": 0,
+          "sinAvisar": 0,
+          "motivo": "motivo",
+          "pedidoPor": "e62e4e45-9dde-4521-8bf0-3b64840cc366",
+          "pedidoEn": "2026-01-15T10:30:00Z",
+          "loPuedeConfirmar": false
+        },
+        "estimaciones": [],
         "listaPorConfirmar": {
+          "datos": [
+            "NOMBRE"
+          ],
+          "desde": "2026-01-15",
           "listaId": "dc65652a-028d-41c4-8ee8-c4eedef306ee",
           "cantidad": 0,
           "cargadaPor": "9926372a-a000-401e-8926-273439264748",
@@ -52,13 +99,42 @@
         "incidenteId": "e106aa7d-a313-457b-8215-df06841a1ff8",
         "codigo": "codigo",
         "situacion": "NO_CORRESPONDE",
+        "declarados": 1,
         "afectados": 1,
         "avisados": 1,
+        "avisadosPorOtroMedio": 1,
         "enCamino": 1,
         "sinEntregar": 1,
         "notificadoEn": "2026-01-15T10:30:00Z",
         "sePuedeCerrar": true,
+        "cierre": {
+          "cierreId": "db021c26-f831-4c54-8333-7072d333887a",
+          "declarados": 1,
+          "afectados": 1,
+          "avisados": 1,
+          "sinAvisar": 1,
+          "motivo": "motivo",
+          "pedidoPor": "e62e4e45-9dde-4521-8bf0-3b64840cc366",
+          "pedidoEn": "2026-01-15T10:30:00Z",
+          "loPuedeConfirmar": true
+        },
+        "estimaciones": [
+          {
+            "estimacionId": "57dd020a-c24d-4ca4-8590-9eae1a2a9eae",
+            "anterior": 1,
+            "cantidad": 1,
+            "motivo": "motivo",
+            "estado": "PEDIDA",
+            "pedidaPor": "3c58c945-4544-4b55-891c-7210819d849a",
+            "pedidaEn": "2026-01-15T10:30:00Z",
+            "laPuedeConfirmar": true
+          }
+        ],
         "listaPorConfirmar": {
+          "datos": [
+            "NOMBRE"
+          ],
+          "desde": "2026-01-15",
           "listaId": "dc65652a-028d-41c4-8ee8-c4eedef306ee",
           "cantidad": 1,
           "cargadaPor": "9926372a-a000-401e-8926-273439264748",

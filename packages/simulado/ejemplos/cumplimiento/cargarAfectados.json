@@ -7,6 +7,10 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
+        "datos": [
+          "NOMBRE"
+        ],
+        "desde": "2026-01-15",
         "listaId": "f3407d1a-755d-4bd0-861d-86ca689e78ea",
         "cantidad": 1,
         "cargadaPor": "ff50a41a-d516-4602-8a46-1218d4675a1c",
@@ -17,6 +21,10 @@
     "vacio": {
       "estado": 201,
       "cuerpo": {
+        "datos": [
+          "NOMBRE"
+        ],
+        "desde": "2026-01-15",
         "listaId": "f3407d1a-755d-4bd0-861d-86ca689e78ea",
         "cantidad": 0,
         "cargadaPor": "ff50a41a-d516-4602-8a46-1218d4675a1c",
@@ -27,6 +35,10 @@
     "adverso": {
       "estado": 201,
       "cuerpo": {
+        "datos": [
+          "NOMBRE"
+        ],
+        "desde": "2026-01-15",
         "listaId": "f3407d1a-755d-4bd0-861d-86ca689e78ea",
         "cantidad": 1,
         "cargadaPor": "ff50a41a-d516-4602-8a46-1218d4675a1c",
@@ -37,6 +49,10 @@
     "aceptado": {
       "estado": 202,
       "cuerpo": {
+        "datos": [
+          "NOMBRE"
+        ],
+        "desde": "2026-01-15",
         "listaId": "f3407d1a-755d-4bd0-861d-86ca689e78ea",
         "cantidad": 1,
         "cargadaPor": "ff50a41a-d516-4602-8a46-1218d4675a1c",

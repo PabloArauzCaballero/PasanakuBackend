@@ -179,17 +179,22 @@ final class TarifasReal {
     static String tarifario(DSLContext dsl, String hecho, String tasa) {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         UUID tarifario = UUID.randomUUID();
-        // Nace vigente, como el de la semilla: ponerlo en vigencia despues pide dos personas (R-TAR-30).
-        dsl.execute(
-                """
-                INSERT INTO catalogo.tarifario
-                    (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso, publicado_en,
-                     url_publicacion, hash_documento)
-                VALUES (?, ?, 1, 'Sintetico', 'VIGENTE', 'BOB', now() - interval '1 day', 30,
-                        now() - interval '1 day', 'https://aportaya.test/tarifario', repeat('a', 64))
-                """,
-                tarifario,
-                "REAL-" + sufijo);
+        // Nace vigente, como el de la siembra, que se declara y vale solo en esta transaccion (R-TAR-08).
+        // Ponerlo en vigencia despues pide dos personas (R-TAR-30): aca no se prueba eso.
+        dsl.transaction(c -> {
+            DSLContext t = c.dsl();
+            t.execute("SELECT set_config('aportaya.semilla', 'si', true)");
+            t.execute(
+                    """
+                    INSERT INTO catalogo.tarifario
+                        (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso, publicado_en,
+                         url_publicacion, hash_documento)
+                    VALUES (?, ?, 1, 'Sintetico', 'VIGENTE', 'BOB', now() - interval '1 day', 30,
+                            now() - interval '1 day', 'https://aportaya.test/tarifario', repeat('a', 64))
+                    """,
+                    tarifario,
+                    "REAL-" + sufijo);
+        });
         dsl.execute(
                 """
                 INSERT INTO tarifas.catalogo_hecho_generador

@@ -2,7 +2,7 @@
   "servicio": "cumplimiento",
   "operacion": "liberarSalidasDePersona",
   "metodo": "post",
-  "ruta": "/cribados/{cribadoId}/liberacion",
+  "ruta": "/cribados/{cribadoId}/liberacion-de-salidas",
   "escenarios": {
     "ok": {
       "estado": 200,
@@ -12,8 +12,10 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "versionesListas",
+        "listasSimuladas": true,
         "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "liberadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "vacio": {
@@ -24,8 +26,10 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "versionesListas",
+        "listasSimuladas": false,
         "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "liberadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "adverso": {
@@ -36,8 +40,10 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "versionesListas",
+        "listasSimuladas": true,
         "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "liberadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "aceptado": {
@@ -48,8 +54,10 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "versionesListas",
+        "listasSimuladas": true,
         "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "liberadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "intermitente": {

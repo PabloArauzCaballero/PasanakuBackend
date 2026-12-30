@@ -124,18 +124,22 @@ final class FixturaDeCumplimiento {
     /** R-CON-07 exige publicado_en, url y hash para un tarifario VIGENTE. */
     UUID tarifarioPublicado() {
         UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO catalogo.tarifario
-                    (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
-                     publicado_en, url_publicacion, hash_documento)
-                VALUES (?, ?, 1, 'Tarifario de prueba', 'BORRADOR', 'BOB', current_date - 10, 30,
-                        now() - interval '10 days', 'https://aportaya.bo/tarifario', repeat('t', 64))
-                """,
-                id,
-                "TAR-" + SufijoUnico.nuevo());
-        // R-TAR-08: una version no nace rigiendo; entra por el cambio de estado.
-        dsl.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", id);
+        // Nace vigente, como el de la siembra, que se declara y vale solo en esta transaccion (R-TAR-08).
+        // Ponerlo en vigencia despues pide dos personas (R-TAR-30): aca no se prueba eso.
+        dsl.transaction(c -> {
+            DSLContext t = c.dsl();
+            t.execute("SELECT set_config('aportaya.semilla', 'si', true)");
+            t.execute(
+                    """
+                    INSERT INTO catalogo.tarifario
+                        (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
+                         publicado_en, url_publicacion, hash_documento)
+                    VALUES (?, ?, 1, 'Tarifario de prueba', 'VIGENTE', 'BOB', current_date - 10, 30,
+                            now() - interval '10 days', 'https://aportaya.bo/tarifario', repeat('t', 64))
+                    """,
+                    id,
+                    "TAR-" + SufijoUnico.nuevo());
+        });
         return id;
     }
 
