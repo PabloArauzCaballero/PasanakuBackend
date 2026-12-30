@@ -107,6 +107,12 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('CONTABILIDAD_ERP_EXTRACTO', 'CONTABILIDAD_ERP_REPORTES')],
   },
   {
+    path: 'flujo-de-caja',
+    loadComponent: () => import('./empresa/pantalla-de-flujo').then((m) => m.PantallaDeFlujo),
+    title: 'Flujo de caja · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',

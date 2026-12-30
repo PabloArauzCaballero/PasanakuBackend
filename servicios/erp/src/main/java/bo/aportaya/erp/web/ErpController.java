@@ -69,7 +69,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Los importes entran y salen como CADENA decimal (ADR-019): un {@code number} de JSON es un doble.
  */
 @RestController
-public class ErpController extends CruceBancarioController {
+public class ErpController extends FlujoDeCajaController {
 
     private final CU100AbrirCerrarPeriodo cu100;
     private final CU101Presupuestar cu101;

@@ -48568,6 +48568,172 @@
     }
   },
   {
+    "id": "erp-consultarFlujoDeCaja",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/flujo-de-caja",
+    "operationId": "consultarFlujoDeCaja",
+    "modulo": "erp",
+    "cu": null,
+    "proposito": "El flujo de caja de la empresa en una moneda",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES. El saldo y lo realizado (tres meses) salen del mayor, cuentas 1.1.04; lo previsto (seis meses) son los saldos por cobrar y por pagar segun su vencimiento. Lo vencido se proyecta en el mes en curso y se informa aparte. Sin el mayor responde 503.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `consultarFlujoDeCaja`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "nota_de_credito",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "correccion_de_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `correccion_de_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "tope_de_compra",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarFlujoDeCaja",
+      "campos": [
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FlujoDeCaja",
+      "campos": [
+        {
+          "nombre": "fecha",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "saldoHoySegunMayor",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoHoySegunMayor de la operación"
+        },
+        {
+          "nombre": "vencidoPorCobrar",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencidoPorCobrar de la operación"
+        },
+        {
+          "nombre": "vencidoPorPagar",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencidoPorPagar de la operación"
+        },
+        {
+          "nombre": "realizado",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo realizado de la operación"
+        },
+        {
+          "nombre": "previsto",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo previsto de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "moneda": "1"
+    },
+    "payloadRespuesta": {
+      "fecha": "2026-10-20",
+      "saldoHoySegunMayor": {
+        "monto": {},
+        "moneda": {}
+      },
+      "vencidoPorCobrar": {
+        "monto": {},
+        "moneda": {}
+      },
+      "vencidoPorPagar": {
+        "monto": {},
+        "moneda": {}
+      },
+      "realizado": [
+        {}
+      ],
+      "previsto": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El flujo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Parametro mal formado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_REPORTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU106-10 LIBRO_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-declararIncumplimiento",
     "servicio": "garantia",
     "metodo": "POST",

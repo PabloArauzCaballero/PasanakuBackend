@@ -17,7 +17,7 @@ public class LibrosRepositorio {
                         """
                 SELECT f.id, 'FACTURA_DE_PROVEEDOR' AS clase, f.fecha_emision AS fecha, f.numero_factura AS numero,
                        t.razon_social, t.numero_documento, f.monto, f.iva_declarado, f.moneda,
-                       erp.fn_ctb_anulado('FACTURA_PROVEEDOR', f.id) AS anulada
+                       erp.fn_ctb_anulado('FACTURA', f.id) AS anulada
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
                  WHERE f.fecha_emision >= ?::date AND f.fecha_emision < ?::date

@@ -1399,6 +1399,27 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin permiso }
 
+  /erp/flujo-de-caja:
+    get:
+      operationId: consultarFlujoDeCaja
+      summary: El flujo de caja de la empresa en una moneda
+      description: >-
+        Exige CONTABILIDAD_ERP_REPORTES. El saldo y lo realizado (tres meses) salen del mayor, cuentas 1.1.04; lo previsto
+        (seis meses) son los saldos por cobrar y por pagar segun su vencimiento. Lo vencido se proyecta en el mes en curso y
+        se informa aparte. Sin el mayor responde 503.
+      parameters:
+        - { name: moneda, in: query, required: true, schema: { type: string, enum: [BOB, USD] } }
+      responses:
+        '200':
+          description: El flujo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlujoDeCaja' }
+        '503': { description: AP-CU106-10 LIBRO_NO_DISPONIBLE }
+        '400': { description: Parametro mal formado }
+        '401': { description: Sin sesion }
+        '403': { description: Sin CONTABILIDAD_ERP_REPORTES }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2421,6 +2442,34 @@ components:
         saldoFinalSegunMayor: { $ref: '#/components/schemas/Dinero' }
         lineas: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/LineaCruzada' } }
         movimientosSinLinea: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/MovimientoSinLinea' } }
+    MesRealizado:
+      type: object
+      additionalProperties: false
+      required: [mes, ingresos, egresos]
+      properties:
+        mes: { type: string, pattern: '^\d{4}-\d{2}$' }
+        ingresos: { $ref: '#/components/schemas/Dinero' }
+        egresos: { $ref: '#/components/schemas/Dinero' }
+    MesPrevisto:
+      type: object
+      additionalProperties: false
+      required: [mes, porCobrar, porPagar, saldoProyectado]
+      properties:
+        mes: { type: string, pattern: '^\d{4}-\d{2}$' }
+        porCobrar: { $ref: '#/components/schemas/Dinero' }
+        porPagar: { $ref: '#/components/schemas/Dinero' }
+        saldoProyectado: { $ref: '#/components/schemas/Dinero' }
+    FlujoDeCaja:
+      type: object
+      additionalProperties: false
+      required: [fecha, saldoHoySegunMayor, vencidoPorCobrar, vencidoPorPagar, realizado, previsto]
+      properties:
+        fecha: { type: string, format: date }
+        saldoHoySegunMayor: { $ref: '#/components/schemas/Dinero' }
+        vencidoPorCobrar: { $ref: '#/components/schemas/Dinero' }
+        vencidoPorPagar: { $ref: '#/components/schemas/Dinero' }
+        realizado: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/MesRealizado' } }
+        previsto: { type: array, maxItems: 6, items: { $ref: '#/components/schemas/MesPrevisto' } }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

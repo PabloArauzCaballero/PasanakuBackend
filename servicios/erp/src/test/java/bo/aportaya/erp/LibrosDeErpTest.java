@@ -46,6 +46,15 @@ class LibrosDeErpTest extends EscenarioDeAnulacion {
     }
 
     @Test
+    @DisplayName("el libro de compras de un mes sin facturas sale vacío")
+    void comprasDeUnMesSinFacturas() {
+        var libro = transaccion.execute(t -> libros().del(true, 2000, 1, pide));
+
+        assertThat(libro.renglones()).isEmpty();
+        assertThat(libro.truncado()).isFalse();
+    }
+
+    @Test
     @DisplayName("el libro de otro mes no la trae")
     void otroMes() {
         UUID cuenta = cuentaPorCobrar("50.00");
