@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 23 — 100 %.** La tercera pasada no tiene CI completa todavía.
+> **AVANCE: 26 / 26 — 100 %.** Sin CI completa todavía.
 
 # Reporte — novena tanda · tarifas y negocios
 
@@ -112,3 +112,30 @@ ninguna
 ### Preguntas
 - **Feriados y fines de semana (Cumplimiento y dueño):** si ese día no hay cotización del Banco Central, ¿con cuál se mide? Hoy la operación sigue, queda «Sin cotización del día» y se completa cuando Tesorería carga a mano la de ese día (dos personas). Cumplimiento la ve, pero no la carga.
 - El registro manual de PCC-01 y ROG (CU-41, CU-42) de un día sin cotización se rechaza hasta que se cargue, como antes pasados los 5 días.
+
+## Cuarta pasada (rama `claude/f1-decima3-tarifas-20261230`)
+
+Reemplaza lo dicho antes sobre feriados (la pregunta quedó contestada: rige la última publicada, provisorio).
+
+### Completado
+- H10.S1.M1: día hábil, solo la de ese día; fin de semana o feriado nacional, desde el último día hábil (`fn_uif_cotizacion_desde`). La fecha usada queda en `operacion_evaluada_uif.cotizacion_fecha`. Tope de antigüedad: `TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS` (5), **provisorio**.
+- H10.S1.M2: ALR-85 (ALTA) para la cotización faltante de hasta `uif_sin_cotizacion_dias` (5, **provisorio**); pasado eso vuelve a ALR-07 (CRÍTICA).
+- H10.S1.M3: el guion muestra en `DETAIL` cada cobro y qué falta. Lo devuelto entero ya no frena (nunca se puede facturar). De paso se corrige que leía el estado guardado, que es el de cuando nació el cobro.
+
+### Pruebas
+- `cumplimiento` `test` e `integrationTest` sobre base nueva: verde salvo una serie de `CotizacionCorregidaRepositorioTest`, corregida y corrida sola en verde.
+- `CU30ImpuestosDeLaSemillaTest`, `:plataforma:comun-pruebas:test`, `testBarrido`: `BUILD SUCCESSFUL`. `probar_con_el_rol.py`: `88 consultas con rol_alarmas: 0 fallas`.
+
+### A medias
+ninguna
+
+### Pendiente
+ninguna
+
+### No cubierto
+- CI completa, ensayo de alarmas con Docker, ensayo de la primera corrida contra una base con datos, resto de `tarifas` y prueba del backoffice.
+- La fecha de la cotización queda guardada; **no** se muestra en la pantalla de Cumplimiento.
+
+### Riesgos y preguntas
+- Un feriado que falte en `catalogo.dia_no_habil` se trata como hábil: queda pendiente y avisa.
+- **Contabilidad:** un cobro incobrable (nunca cobrado) no tiene hoy camino de salida y frena el cambio de método. No se inventó uno.

@@ -33,11 +33,11 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
     @Test
     @DisplayName("correcto: divide por la vigente y guarda cual fue; el acumulado usa lo ya medido, no lo recalcula")
     void vigente() {
-        cotizacion("2026-11-09", "10.00", "BCB");
+        cotizacion("2026-11-10", "10.00", "BCB");
         cotizacion("2026-11-11", "5.00", "BCB");
         UUID antes = confirmar("RECARGA", "9999.00", "BOB", mediodia(0));
         avisar(antes);
-        assertThat(conQue(antes)).isEqualTo("999.90 10.000000 2026-11-09 BCB");
+        assertThat(conQue(antes)).isEqualTo("999.90 10.000000 2026-11-10 BCB");
         assertThat(registradas("PCC-01")).isEmpty();
         UUID despues = confirmar("RECARGA", "100.00", "BOB", mediodia(1));
         avisar(despues);
@@ -53,40 +53,60 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
                 .isEqualTo(1);
     }
 
+    // Calendario de las cuatro pruebas: el dia 0 es el martes 2026-11-10; -11 es el viernes 30 de octubre, -10 y -9 el
+    // fin de
+    // semana y -8 el lunes 2 de noviembre, feriado (Todos Santos).
+
     @Test
-    @DisplayName("limite: a los cinco dias todavia mide; a los seis queda pendiente y se mide sola al llegar una nueva")
-    void vencida() {
-        cotizacion("2026-11-05", "6.96", "BCB");
-        UUID quinto = confirmar("RECARGA", "696.00", "BOB", mediodia(0));
-        assertThat(avisar(quinto)).isEqualTo(Resultado.EVALUADA);
-        UUID sexto = confirmar("RECARGA", "9000.00", "BOB", mediodia(1));
-        assertThat(avisar(sexto)).isEqualTo(Resultado.PENDIENTE);
-        assertThat(estado(sexto)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
-        assertThat(conQue(sexto)).isEmpty();
-        // Una posterior a la operacion no sirve: ese dia no existia.
-        cotizacion("2026-11-12", "6.96", "BCB");
+    @DisplayName(
+            "correcto: un dia habil se mide solo con la de ese dia; con la de ayer queda pendiente hasta que llega")
+    void diaHabil() {
+        cotizacion("2026-11-09", "6.96", "BCB");
+        UUID carga = confirmar("RECARGA", "9000.00", "BOB", mediodia(0));
+        assertThat(avisar(carga)).isEqualTo(Resultado.PENDIENTE);
+        assertThat(conQue(carga)).isEmpty();
+        cotizacion("2026-11-10", "7.00", "BCB");
         puestaAlDia().ejecutar();
-        assertThat(estado(sexto)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
-        cotizacion("2026-11-11", "7.00");
-        puestaAlDia().ejecutar();
-        assertThat(estado(sexto)).isEqualTo("EVALUADA");
-        assertThat(conQue(sexto)).isEqualTo("1285.71 7.000000 2026-11-11 MANUAL");
-        assertThat(registradas("PCC-01")).containsExactly(sexto);
+        assertThat(conQue(carga)).isEqualTo("1285.71 7.000000 2026-11-10 BCB");
+    }
+
+    @Test
+    @DisplayName("limite: en fin de semana se mide con la del viernes, y queda guardado que es de un dia anterior")
+    void finDeSemana() {
+        cotizacion("2026-10-30", "6.96", "BCB");
+        UUID sabado = confirmar("RECARGA", "696.00", "BOB", mediodia(-10));
+        UUID domingo = confirmar("RECARGA", "696.00", "BOB", mediodia(-9));
+        assertThat(avisar(sabado)).isEqualTo(Resultado.EVALUADA);
+        assertThat(avisar(domingo)).isEqualTo(Resultado.EVALUADA);
+        assertThat(conQue(domingo)).isEqualTo("100.00 6.960000 2026-10-30 BCB");
+    }
+
+    @Test
+    @DisplayName("limite: en un feriado largo sigue la del viernes; el primer dia habil ya pide la suya")
+    void feriadoLargo() {
+        dslFixtura.execute(
+                """
+                INSERT INTO catalogo.dia_no_habil (fecha, descripcion, alcance)
+                VALUES ('2026-11-02', 'Todos Santos', 'NACIONAL') ON CONFLICT DO NOTHING
+                """);
+        cotizacion("2026-10-30", "6.96", "BCB");
+        UUID lunesFeriado = confirmar("RECARGA", "696.00", "BOB", mediodia(-8));
+        UUID martes = confirmar("RECARGA", "696.00", "BOB", mediodia(-7));
+        assertThat(avisar(lunesFeriado)).isEqualTo(Resultado.EVALUADA);
+        assertThat(conQue(lunesFeriado)).isEqualTo("100.00 6.960000 2026-10-30 BCB");
+        assertThat(avisar(martes)).isEqualTo(Resultado.PENDIENTE);
     }
 
     @Test
     @DisplayName(
-            "limite: decision 38 · con la del dia anterior no mide: queda sin cotizacion del dia y se completa con la del dia")
-    void soloLaDelDia() {
-        motorConVigencia(0);
-        cotizacion("2026-11-09", "6.96", "BCB");
-        UUID carga = confirmar("RECARGA", "9000.00", "BOB", mediodia(0));
-        // La operacion ya esta confirmada: medirla despues no la frena.
-        assertThat(avisar(carga)).isEqualTo(Resultado.PENDIENTE);
-        assertThat(estado(carga)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
-        cotizacion(DIA.toString(), "7.00", "BCB");
-        assertThat(avisar(carga)).isEqualTo(Resultado.EVALUADA);
-        assertThat(conQue(carga)).isEqualTo("1285.71 7.000000 " + DIA + " BCB");
+            "invalido: sin la del ultimo dia habil no se toma una mas vieja ni una posterior: no se inventa un valor")
+    void sinCotizacionPublicada() {
+        cotizacion("2026-10-29", "6.96", "BCB");
+        cotizacion("2026-11-03", "7.00", "BCB");
+        UUID sabado = confirmar("RECARGA", "9000.00", "BOB", mediodia(-10));
+        assertThat(avisar(sabado)).isEqualTo(Resultado.PENDIENTE);
+        assertThat(estado(sabado)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
+        assertThat(conQue(sabado)).isEmpty();
     }
 
     @Test
@@ -112,7 +132,7 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
 
     @Test
     @DisplayName(
-            "una cotizacion cargada a mano mide todas las que esperaban de su dia y de los siguientes, y el conteo baja a cero")
+            "una cotizacion del viernes cargada a mano mide las del viernes y las del fin de semana, y el conteo baja a cero")
     void unaManualMideLasPendientes() {
         var consulta = new ConsultarFormulariosDeOperaciones(
                 new Datos(dsl),
@@ -123,21 +143,23 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
                 5);
         var tesoreria = ContextoSesion.de(
                 fixtura.usuario(), "TESORERIA", new Traza(UUID.randomUUID().toString()));
-        avisar(confirmar("RECARGA", "70.00", "BOB", mediodia(0)));
-        avisar(confirmar("RECARGA", "140.00", "BOB", mediodia(0)));
-        avisar(confirmar("RECARGA", "210.00", "BOB", mediodia(2)));
-        avisar(confirmar("RECARGA", "10.00", "USD", mediodia(0)));
+        avisar(confirmar("RECARGA", "70.00", "BOB", mediodia(-11)));
+        avisar(confirmar("RECARGA", "140.00", "BOB", mediodia(-11)));
+        avisar(confirmar("RECARGA", "210.00", "BOB", mediodia(-10)));
+        avisar(confirmar("RECARGA", "10.00", "USD", mediodia(-11)));
         List<DiaSinCotizacion> antes = transaccion.execute(t -> consulta.sinCotizacion(tesoreria));
-        assertThat(antes).containsExactly(new DiaSinCotizacion(DIA, 2), new DiaSinCotizacion(DIA.plusDays(2), 1));
+        assertThat(antes)
+                .containsExactly(
+                        new DiaSinCotizacion(DIA.minusDays(11), 2), new DiaSinCotizacion(DIA.minusDays(10), 1));
 
-        cotizacion(DIA.toString(), "7.00");
+        cotizacion(DIA.minusDays(11).toString(), "7.00");
         puestaAlDia().ejecutar();
 
         List<DiaSinCotizacion> despues = transaccion.execute(t -> consulta.sinCotizacion(tesoreria));
         assertThat(despues).isEmpty();
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.operacion_evaluada_uif WHERE cotizacion_fuente = 'MANUAL' AND cotizacion_fecha = ?",
-                        DIA))
+                        DIA.minusDays(11)))
                 .isEqualTo(3);
     }
 }

@@ -97,3 +97,12 @@
 | H9.S1.M3 | Cómo volver a IVA 1,21 e IT 0,31 | `por_tipo=no` da 1,21 / 0,31 | `CU30ImpuestosDeLaSemillaTest` | HECHO |
 | H9.S1.M4 | 23:59 de La Paz con la fecha de la factura | 1,37 el 31; 1,18 el 1 | `CU32MetodoDelIvaTest` | HECHO |
 | H9.S1.M5 | UIF con la cotización del día (decisión 38) | sin la del día queda «Sin cotización del día» y se completa al llegar | `CotizacionDeUmbralesRepositorioTest`, `PrimeraCorridaRepositorioTest` | HECHO |
+
+## H10 — Fines de semana y feriados (2026-12-30)
+**CA:** dado un día sin publicación del BCB, cuando se mide, entonces vale la última publicada y queda su fecha; un día hábil exige la suya.
+**DoD:** `cumplimiento` `test` e `integrationTest`; `probar_con_el_rol.py`; `testBarrido`; verificadores.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | Regla de la última publicada, con tope en configuración | hábil, fin de semana, feriado largo y sin cotización | `CotizacionDeUmbralesRepositorioTest` | HECHO |
+| H10.S1.M2 | La falta de cotización avisa aparte (ALR-85) sin aflojar ALR-07 | reciente: ALR-85; vieja: ALR-07 | `probar_con_el_rol.py` | HECHO |
+| H10.S1.M3 | Cada cobro sin facturar dice cómo se destraba | el error lista cuál y qué falta; el control no se saltea | `CU30ImpuestosDeLaSemillaTest` | HECHO |

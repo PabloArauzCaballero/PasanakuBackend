@@ -19,6 +19,9 @@ Para **volver a IVA 1,21 e IT 0,31** (10,50 con todo incluido) va `cambio.por_ti
 
 El método no se cambia mientras haya cobros con impuesto, anteriores a la fecha nueva, todavía sin facturar: el guion los
 lista y no toca nada (el libro diría un IVA y la factura otro, y la nota de crédito no cuadraría). Se facturan y se repite.
+El error trae en `DETAIL` cada cobro y cómo se destraba: emitir la factura; si faltan los datos de facturación, que la persona
+los cargue; si no se cobró, cobrarlo y facturarlo. Un cobro **incobrable** no tiene hoy ningún camino de salida: lo tiene que
+resolver Contabilidad, y el control no se saltea. Correr el guion es también la forma de ver la lista: no cambia nada.
 Lo cobrado entre que se corre y la fecha nueva hay que facturarlo antes de esa fecha.
 
 Desde 2026-12-30 un precio con IVA siempre lo incluye. Los publicados de antes no se reescriben; para verlos:

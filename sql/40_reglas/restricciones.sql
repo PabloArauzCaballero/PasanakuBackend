@@ -2865,6 +2865,16 @@ ALTER TABLE registro_operacion_relevante
 -- la oficial del catálogo y guarda en cada medición con cuál lo hizo. Se retira la que vivía en la base.
 DROP FUNCTION IF EXISTS fn_fx_a_usd(NUMERIC, CHAR, DATE);
 
+-- R-UIF-04 · desde que fecha sirve una cotizacion para el dia de una operacion (decision del dueno, 2026-12-30, provisoria): un dia
+-- habil, solo la suya; en fin de semana o feriado nacional, la ultima publicada, que es la del ultimo dia habil. `p_dias` es el tope
+-- de antiguedad y sale de la configuracion del servicio.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cotizacion_desde(p_dia DATE, p_dias INTEGER) RETURNS DATE AS $$
+  SELECT COALESCE(max(p_dia - i), p_dia - p_dias)
+    FROM generate_series(0, p_dias) AS i
+   WHERE extract(isodow FROM p_dia - i) < 6
+     AND NOT EXISTS (SELECT 1 FROM catalogo.dia_no_habil n WHERE n.fecha = p_dia - i AND n.alcance = 'NACIONAL')
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 -- Mapeo del tipo de transacción al concepto de operación del instructivo
 CREATE OR REPLACE FUNCTION fn_uif_concepto(p_tipo TEXT) RETURNS TEXT AS $$
 BEGIN
@@ -9969,6 +9979,17 @@ RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteri
     FROM rige
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-85 · lo que solo espera una cotizacion reciente: avisa aparte y ALR-07 lo descuenta. Mismo recorte que `sin_medir` de ALR-07;
+-- pasados `p_dias` desde el dia de la operacion deja de contar aca y vuelve a ser de ALR-07.
+CREATE OR REPLACE FUNCTION fn_ops_sin_cotizacion(p_horas INTEGER, p_dias INTEGER)
+RETURNS TABLE (cuantas BIGINT, desde DATE) AS $$
+  SELECT count(*), min(o.fecha_operacion) FROM cumplimiento.operacion_evaluada_uif o
+   WHERE o.estado = 'PENDIENTE_TIPO_CAMBIO'
+     AND o.registrada_en < now() - make_interval(hours => p_horas)
+     AND o.fecha_operacion >= coalesce((SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo), '-infinity')
+     AND o.fecha_operacion >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.
 CREATE OR REPLACE FUNCTION fn_ops_aprobadas_sin_activar(p_minutos INTEGER)
 RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ) AS $$
@@ -10144,6 +10165,8 @@ REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_sin_cotizacion(INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_sin_cotizacion(INTEGER, INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;

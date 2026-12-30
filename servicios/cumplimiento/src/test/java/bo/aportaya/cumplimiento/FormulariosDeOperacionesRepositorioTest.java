@@ -196,7 +196,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
             assertThat(o.transaccionId()).isEqualTo(carga);
             assertThat(o.estado()).isEqualTo("PENDIENTE_TIPO_CAMBIO");
         });
-        cotizacion("2026-11-08", "6.96");
+        cotizacion("2026-11-10", "6.96");
         puestaAlDia().ejecutar();
         assertThat(control("BACKOFFICE").totalSinMedir()).isZero();
         assertThat(control("BACKOFFICE").totalSinFormulario()).isZero();
