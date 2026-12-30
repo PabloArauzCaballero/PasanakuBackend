@@ -54,6 +54,8 @@ En `evidencia/` de cada plan. Regresión final de esta rama: ver [`evidencia/reg
 - El apoyo de los E2E reales del backoffice buscaba una etiqueta vieja del ingreso; se actualizó.
 
 ## Riesgos residuales
+- Al cerrar, `dev` llevaba 50 commits más y esta rama choca en 4 archivos: `nucleo-financiero.yaml` (versión y notas) y tres generados
+  (dos de Postman y `catalogo-servicios.json`). Al unir: resolver el contrato y correr `scripts/regenerar.sh`. No se unió `dev` acá.
 - `apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart` falla en 4 casos y esta rama no toca la app: está así en `dev` hoy. Conviene
   mirarlo antes del próximo PR, porque dejaría la CI en rojo.
 
