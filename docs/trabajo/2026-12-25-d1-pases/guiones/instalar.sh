@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baja la guia y los guiones del pase a /opt/aportaya/pase. No toca TEST. Se puede repetir: conserva lo ya anotado.
 # Instala un commit exacto y no una rama: se corre lo que se reviso. Lo escribe fijar.sh; otro solo se pasa como argumento en los ensayos.
-FIJADO=81ba98d8288087037e3aa5dddc93d799b3d00f7b
+FIJADO=4f6aa786ec5c3d9a18fdc1a3d47314faa8477462
 set -euo pipefail
 RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
 DOCS=docs/trabajo/2026-12-25-d1-pases
