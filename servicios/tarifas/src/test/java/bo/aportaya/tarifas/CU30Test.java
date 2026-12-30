@@ -184,21 +184,15 @@ class CU30Test extends BaseDeTarifas {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        // Con el IVA sumado ENCIMA, el total es comision + impuesto, al centavo.
-        //
-        // Solo es legal cuando el obligado NO es el usuario final:
-        // ck_concepto_precio_final prohibe mostrarle un precio al beneficiario y
-        // sumarle 13% despues (R-TAR-12). Con PLATAFORMA_ASUME el impuesto se suma
-        // porque no hay nadie a quien engañar con el precio mostrado.
-        var e = escenario(null, null, true, false, "PLATAFORMA_ASUME");
+        // Con IVA el precio lo incluye, lo pague quien lo pague: el total es la comision y el impuesto va adentro.
+        var e = escenario(null, null, true, true, "PLATAFORMA_ASUME");
         facturacion.impuesto("IVA", "0.13");
 
         SalidaCotizacion salida = cotizar(e, "10000.00", "cot-cuadre");
 
         assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
-        assertThat(salida.montoImpuesto()).isEqualByComparingTo(bob("3.90"));
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("33.90"));
-        assertThat(salida.montoComision().mas(salida.montoImpuesto())).isEqualByComparingTo(salida.montoTotal());
+        assertThat(salida.montoImpuesto()).isEqualByComparingTo(bob("3.45"));
+        assertThat(salida.montoTotal()).isEqualByComparingTo(salida.montoComision());
     }
 
     @Test

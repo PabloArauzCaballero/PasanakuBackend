@@ -224,4 +224,19 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @DisplayName("reclamar un cobro · sin sesion 401; sin BILLETERA_VER 403")
+    void reclamarUnCobro() throws Exception {
+        String cuerpo = "{\"motivo\":\"No reconozco ese cobro, esa plata era mia\"}";
+        mvc.perform(post("/billetera/restituciones/{reversoId}/reclamo", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/billetera/restituciones/{reversoId}/reclamo", UUID.randomUUID())
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isForbidden());
+    }
 }

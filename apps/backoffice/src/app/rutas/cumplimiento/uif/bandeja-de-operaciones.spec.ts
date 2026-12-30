@@ -72,7 +72,7 @@ describe('BandejaDeOperaciones · CU-41 y CU-42', () => {
     http.expectOne(CONTROL).flush(INCOMPLETO)
     await asentar(fixture)
     const texto = textoDe(fixture)
-    for (const esperado of ['Falta 1 formulario', 'ROG-03', '60 operaciones sin medir', 'Falta la cotización del día', 'Se muestran las primeras 1 de 60.', '2 formularios quedaron fuera del reporte de su mes', 'PCC-01 · 2026-11', 'hace 3 días', 'Se muestran las primeras 1 de 2.', 'No hay formularios con estos filtros.']) expect(texto).toContain(esperado)
+    for (const esperado of ['Falta 1 formulario', 'ROG-03', '60 operaciones sin medir', 'Sin cotización del día', 'Se muestran las primeras 1 de 60.', '2 formularios quedaron fuera del reporte de su mes', 'PCC-01 · 2026-11', 'hace 3 días', 'Se muestran las primeras 1 de 2.', 'No hay formularios con estos filtros.']) expect(texto).toContain(esperado)
     expect(texto).not.toContain('Al día.')
   })
 

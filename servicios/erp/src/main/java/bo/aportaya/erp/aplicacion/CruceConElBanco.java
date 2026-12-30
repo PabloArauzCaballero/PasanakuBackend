@@ -31,21 +31,24 @@ public class CruceConElBanco {
     private final ExtractosDeEmpresaRepositorio extractos;
     private final LibroContable libro;
     private final int diasDeTolerancia;
+    private final int maximoDeLineas;
 
     public CruceConElBanco(
             Datos datos,
             ExtractosDeEmpresaRepositorio extractos,
             LibroContable libro,
-            @Value("${aportaya.erp.cruce.dias-de-tolerancia}") int diasDeTolerancia) {
+            @Value("${aportaya.erp.cruce.dias-de-tolerancia}") int diasDeTolerancia,
+            @Value("${aportaya.erp.cruce.maximo-de-lineas}") int maximoDeLineas) {
         this.datos = datos;
         this.extractos = extractos;
         this.libro = libro;
         this.diasDeTolerancia = diasDeTolerancia;
+        this.maximoDeLineas = maximoDeLineas;
     }
 
     @Transactional
     public Cargado cargar(String moneda, String contenido, ContextoSesion ctx) {
-        var lineas = ExtractoDeBanco.leer(contenido);
+        var lineas = ExtractoDeBanco.leer(contenido, maximoDeLineas);
         var huella = huella(moneda + "\n"
                 + String.join("\n", contenido.replace("\uFEFF", "").strip().split("\\R")));
         var id = datos.conContexto(ctx, dsl -> extractos.cargar(dsl, moneda, huella, lineas, ctx.usuarioId()))

@@ -45,6 +45,7 @@ public class CU245CerrarRestitucion {
     private final AsientoDeRestitucion asiento;
     private final Reloj reloj;
     private final EntregaDeLoRecuperado entrega;
+    private final AvisoAlDeudor aviso;
 
     CU245CerrarRestitucion(
             Datos datos,
@@ -52,7 +53,9 @@ public class CU245CerrarRestitucion {
             ReversoRepositorio reversos,
             AsientoDeRestitucion asiento,
             Reloj reloj,
-            EntregaDeLoRecuperado entrega) {
+            EntregaDeLoRecuperado entrega,
+            AvisoAlDeudor aviso) {
+        this.aviso = aviso;
         this.entrega = entrega;
         this.datos = datos;
         this.restituciones = restituciones;
@@ -105,6 +108,9 @@ public class CU245CerrarRestitucion {
                             p.clave(),
                             ctx.usuarioId()),
                     ahora);
+            if (p.tipo().cobra()) {
+                aviso.avisar(dsl, r, ctx, ahora);
+            }
             return id.flatMap(i -> restituciones.acto(dsl, i))
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(245, 2), "Ya hay un pedido esperando autorizacion para esta restitucion."));
@@ -122,6 +128,9 @@ public class CU245CerrarRestitucion {
                 throw noLoDecide("Quien autoriza no puede ser quien lo pidio.");
             }
             exigirQuePueda(dsl, r, ctx.usuarioId(), comprobados);
+            if (acto.tipo().cobra()) {
+                aviso.exigirAvisado(dsl, r, ahora);
+            }
             UUID asientoId =
                     switch (acto.tipo()) {
                         case ACUERDO -> null;

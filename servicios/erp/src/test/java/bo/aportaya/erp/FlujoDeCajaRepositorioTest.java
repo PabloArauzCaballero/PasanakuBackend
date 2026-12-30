@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** El flujo de caja no se arma sin el saldo del mayor, y la consulta de pendientes corre con el rol de erp. */
-class FlujoDeCajaConsultaTest extends BaseDeErp {
+class FlujoDeCajaRepositorioTest extends BaseDeErp {
 
     @Test
     @DisplayName("sin el mayor no se proyecta un saldo")

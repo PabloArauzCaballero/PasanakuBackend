@@ -15,6 +15,15 @@ que cierra la versión que rige el día anterior a la nueva e inserta la nueva. 
 | `cambio.base_legal` | La norma |
 | `cambio.desde` | Primer día que rige, de mañana en adelante (día de Bolivia) |
 
+Para **volver a IVA 1,21 e IT 0,31** (10,50 con todo incluido) va `cambio.por_tipo = 'no'`. Con `si` el IVA da 1,18, no 1,21.
+
+El método no se cambia mientras haya cobros con impuesto, anteriores a la fecha nueva, todavía sin facturar: el guion los
+lista y no toca nada (el libro diría un IVA y la factura otro, y la nota de crédito no cuadraría). Se facturan y se repite.
+Lo cobrado entre que se corre y la fecha nueva hay que facturarlo antes de esa fecha.
+
+Desde 2026-12-30 un precio con IVA siempre lo incluye. Los publicados de antes no se reescriben; para verlos:
+`SELECT t.codigo, t.version, c.codigo FROM tarifas.concepto_tarifa c JOIN catalogo.tarifario t ON t.id = c.tarifario_id WHERE c.gravado_iva AND NOT c.precio_incluye_impuesto;`
+
 Con el rol dueño de la base, dos personas, primero en TEST:
 
 ```bash

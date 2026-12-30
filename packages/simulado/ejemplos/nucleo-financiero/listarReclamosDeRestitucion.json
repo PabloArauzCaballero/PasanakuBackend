@@ -1,0 +1,53 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarReclamosDeRestitucion",
+  "metodo": "get",
+  "ruta": "/contabilidad/restituciones/{reversoId}/reclamos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "avisos": [
+          {
+            "avisoId": "6d89c466-8c50-41ce-81d9-f5a8f9d9f634",
+            "reversoId": "d961b8b6-dd9d-4d0a-84fc-85bcb6fef5c0",
+            "fechaLimite": "2026-01-15T10:30:00Z",
+            "estado": "ABIERTO",
+            "motivo": "motivo",
+            "reclamadoEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "avisos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "avisos": [
+          {
+            "avisoId": "6d89c466-8c50-41ce-81d9-f5a8f9d9f634",
+            "reversoId": "d961b8b6-dd9d-4d0a-84fc-85bcb6fef5c0",
+            "fechaLimite": "2026-01-15T10:30:00Z",
+            "estado": "ABIERTO",
+            "motivo": "motivo",
+            "reclamadoEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU245-02",
+        "mensaje": "Acto no pendiente",
+        "detalle": {},
+        "trazaId": "traza-listarReclamosDeRestitucion-rechazo"
+      }
+    }
+  }
+}

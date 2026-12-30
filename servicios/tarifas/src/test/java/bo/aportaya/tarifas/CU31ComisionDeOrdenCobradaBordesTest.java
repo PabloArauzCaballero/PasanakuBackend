@@ -25,7 +25,7 @@ class CU31ComisionDeOrdenCobradaBordesTest extends BaseDeComisionDeOrdenCobrada 
         for (String cuota : List.of("0.10", "9999999.99")) {
             Caso c = caso();
             SalidaCotizacion cot = cotizarComoAportes(c, cuota, "orden-comision:k-4-" + cuota);
-            assertThat(cot.montoComision().mas(cot.montoImpuesto())).isEqualByComparingTo(cot.montoTotal());
+            assertThat(cot.montoTotal()).isEqualByComparingTo(cot.montoComision());
             if (cuota.equals("0.10")) {
                 // 2,50 % de 0.10 = 0.0025: al centavo (redondeo BANCARIO de la politica) la comision es 0.00 y NO hay
                 // nada que cobrar ni asentar: aportes no emite linea de comision (monto_comision = 0).

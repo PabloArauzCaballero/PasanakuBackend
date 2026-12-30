@@ -200,7 +200,11 @@ public class ObligacionRepositorio {
                            AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'EN_MORA')
                            AND o.fecha_fin_gracia < ?
                            AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte r
-                                            WHERE r.obligacion_origen_id = o.id AND r.tipo = 'RECARGO_MORA')
+                                            WHERE r.obligacion_origen_id = o.id AND r.tipo = 'RECARGO_MORA'
+                                              AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido s
+                                                               WHERE s.id_evento = r.id
+                                                                 AND s.consumidor = 'aportes.recargo-anulado-por-suspension'
+                                                                 AND r.estado = 'ANULADO'))
                         """
                                 + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO
                                 + RecargoPorDescargoRepositorio.SIN_DESESTIMAR,
