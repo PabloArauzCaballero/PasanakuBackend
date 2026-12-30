@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/cu02_nivel_completo.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_nivel_completo.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_de_nivel_completo.dart';
@@ -74,7 +75,8 @@ void main() {
     await _montar(t, () async => throw Exception('503'));
     await asentar(t);
     expect(find.text(TextosDeNivelCompleto.pedir), findsNothing);
-    expect(find.textContaining('Reintentar'), findsOneWidget);
+    expect(find.byType(EstadoError), findsOneWidget);
+    expect(find.text('No pudimos cargarlo'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
