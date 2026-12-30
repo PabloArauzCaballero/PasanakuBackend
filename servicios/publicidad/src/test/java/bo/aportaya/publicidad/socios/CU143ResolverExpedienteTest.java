@@ -45,6 +45,27 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName("rechaza aprobar un expediente viejo cuyo representante no alcanza el nivel que hoy se exige "
+            + "(409 con KYC_REPRESENTANTE; identidad caída: 503)")
+    void nivelAlAprobar() {
+        UUID socio = expedienteCompleto(usuario());
+        UUID representante = UUID.fromString(
+                uno("SELECT representante_legal_id::text FROM publicidad.socio_comercial WHERE id = ?", socio));
+        identidad.niveles.put(representante, "BASICO");
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.codigo()).isEqualTo("AP-CU143-05");
+                    assertThat(x.detalle().get("faltantes")).isEqualTo(List.of("KYC_REPRESENTANTE"));
+                });
+        accesos.caida = true;
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU143-08"));
+        assertThat(uno("SELECT estado FROM publicidad.socio_comercial WHERE id = ?", socio))
+                .isEqualTo("POSTULADO");
+    }
+
+    @Test
     @DisplayName("Dado un expediente cuyo cribado dio COINCIDENCIA_POTENCIAL · Cuando el operador intenta aprobarlo · "
             + "Entonces recibe 409 AP-CU143-05 y el socio sigue POSTULADO")
     void conCoincidencia() {

@@ -151,9 +151,14 @@ public class CU143AltaDeSocioConKyb {
         if (cuenta.desenlace() == CuentaDelNegocio.Desenlace.NO_DISPONIBLE) {
             throw dependenciaCaida();
         }
+        // El nivel se comprobo al designar, quiza cuando se exigia menos: al aprobar se vuelve a preguntar.
+        boolean alcanza = !"APROBADO".equals(destino)
+                || f.representanteLegalId() == null
+                || lectura.representanteAlcanza(f.representanteLegalId());
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
-            if (version != actual.version()) {
+            if (version != actual.version()
+                    || !Objects.equals(f.representanteLegalId(), actual.representanteLegalId())) {
                 throw ErrorDeSocio.versionVieja("AP-CU143-13");
             }
             if ("APROBADO".equals(destino)) {
@@ -161,7 +166,11 @@ public class CU143AltaDeSocioConKyb {
                     // R-PUB-30 y 35: tampoco quien cargo algo, ni quien resolvio o libero una coincidencia
                     throw ErrorDeSocio.rolInsuficiente("AP-CU143-06");
                 }
-                List<String> faltan = lectura.faltantes(dsl, actual, cuenta.estadoVerificacion());
+                List<String> faltan =
+                        new java.util.ArrayList<>(lectura.faltantes(dsl, actual, cuenta.estadoVerificacion()));
+                if (!alcanza && !faltan.contains("KYC_REPRESENTANTE")) {
+                    faltan.add("KYC_REPRESENTANTE");
+                }
                 if (!faltan.isEmpty()) {
                     throw new ErrorDeSocio(
                             409,
