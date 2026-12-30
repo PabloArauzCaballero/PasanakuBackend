@@ -259,6 +259,14 @@ Entonces no se toca ninguna fila
 Dado una instancia de un reclamo propio
 Cuando quien atiende la resuelve
 Entonces recibe AP-CU53-04 y otra persona si puede
+
+Dado un reclamo con una instancia superior
+Cuando notificaciones pregunta a quien avisar
+Entonces recibe la persona y el codigo y cada lectura deja rastro
+
+Dado un identificador que no es de un reclamo ni de su instancia
+Cuando notificaciones pregunta a quien avisar
+Entonces no recibe a nadie y no queda rastro
 ```
 
 ## Ver también

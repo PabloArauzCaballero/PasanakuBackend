@@ -84,4 +84,32 @@ class DesembolsoAcreditadoPactoContratoTest extends EscenarioDePagoTardio {
 
         assertThat(acreditados(o.ordenId())).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("notificaciones · el evento producido trae todo lo que su pacto exige, con la persona que cobra")
+    void productorCumpleElPactoDeAvisos() throws IOException {
+        Path raiz = Path.of("").toAbsolutePath();
+        while (!Files.isDirectory(raiz.resolve("contratos/pactos"))) {
+            raiz = raiz.getParent();
+        }
+        JsonNode pacto = JSON.readTree(Files.readString(
+                raiz.resolve("contratos/pactos/entregas-notificaciones-desembolso-acreditado.json"),
+                StandardCharsets.UTF_8));
+        Caso c = caso(true, true);
+        SalidaOrden o = retenidaPorDesenlace(c, "pacto-de-avisos");
+
+        pago(o.ordenId(), "PAGO-PACTO-AVISOS");
+
+        JsonNode cuerpo = JSON.readTree((String) dslFixtura
+                .fetchOne(
+                        """
+                        SELECT payload::text FROM entregas.evento_dominio
+                         WHERE tipo = 'entregas.desembolso_acreditado' AND agregado_id = ?
+                        """,
+                        o.ordenId())
+                .get(0));
+        pacto.get("consumidorExige")
+                .forEach(f ->
+                        assertThat(cuerpo.hasNonNull(f.asText())).as(f.asText()).isTrue());
+    }
 }

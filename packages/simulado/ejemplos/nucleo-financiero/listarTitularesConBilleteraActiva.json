@@ -1,0 +1,42 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarTitularesConBilleteraActiva",
+  "metodo": "get",
+  "ruta": "/billetera/titulares-activos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "titulares": [
+          "8b01456e-396b-4322-826a-f64cc46cf890"
+        ],
+        "siguiente": "6929e454-eb82-4958-82ab-bd0c54ac3dac"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "titulares": [],
+        "siguiente": "6929e454-eb82-4958-82ab-bd0c54ac3dac"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "titulares": [
+          "8b01456e-396b-4322-826a-f64cc46cf890"
+        ],
+        "siguiente": "6929e454-eb82-4958-82ab-bd0c54ac3dac"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU34-12",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-listarTitularesConBilleteraActiva-rechazo"
+      }
+    }
+  }
+}

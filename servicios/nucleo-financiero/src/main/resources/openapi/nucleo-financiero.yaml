@@ -65,14 +65,18 @@
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU10-11  RECARGA_PROPIA       · simular como operador el pago de una recarga de su billetera (3.40.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
+#   AP-CU34-12  SOLO_SERVICIO        · las personas con billetera activa las lee solo la identidad de servicio de notificaciones (4.6.0)
 #   AP-CU41-04  SOLO_SERVICIO        · las operaciones confirmadas las lee solo la identidad de servicio de cumplimiento (3.1.0)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.5.0
+  version: 4.6.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.6.0 (2026-12-30) · ADITIVO (CU-34). `listarTitularesConBilleteraActiva`: solo `SERVICIO_NOTIFICACIONES`, identificadores de
+    las personas con billetera activa o limitada, por paginas, para avisar un precio nuevo. Sin saldos ni datos personales.
 
     4.3.0 (2026-12-28) · ADITIVO, salvo un permiso (CU-14, CU-245). La operacion del libro dice si se puede pedir su reverso; las
     solicitudes de reverso dicen quien pidio y quien resolvio; restituciones: lista, ficha, pedido, autorizacion y rechazo.
@@ -2903,6 +2907,33 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
 
+  /billetera/titulares-activos:
+    get:
+      operationId: listarTitularesConBilleteraActiva   # CU-34 · lectura de servicio (4.6.0)
+      summary: Personas con billetera activa, por paginas
+      description: >-
+        Lectura de SOLO servicio para `notificaciones`: exige la identidad SERVICIO_NOTIFICACIONES; una persona, un operador u
+        otro servicio reciben 403. Devuelve solo identificadores de personas con al menos una billetera propia ACTIVA o
+        LIMITADA, ordenados. `siguiente` viene cuando quedan mas: se pide con `despuesDe=siguiente`.
+      parameters:
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: La pagina, vacia si no queda nadie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTitularesActivos' }
+        '400':
+          description: Un parametro esta fuera de rango o no es un identificador
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin la identidad de servicio SERVICIO_NOTIFICACIONES
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU34-12 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+
   /billetera/operaciones-confirmadas:
     get:
       operationId: listarOperacionesConfirmadas   # CU-41 y CU-42 · lectura de servicio (3.28.0)
@@ -5247,6 +5278,17 @@ components:
           maxLength: 200
           description: Que fue el movimiento, dicho para la persona (la misma frase del extracto PDF y CSV). Es lo que se muestra.
         registradoEn: { type: string, format: date-time }
+    PaginaDeTitularesActivos:
+      type: object
+      additionalProperties: false
+      required: [titulares]
+      properties:
+        titulares:
+          type: array
+          maxItems: 500
+          items: { type: string, format: uuid }
+        siguiente: { type: string, format: uuid }
+
     PaginaDeOperacionesConfirmadas:
       type: object
       additionalProperties: false

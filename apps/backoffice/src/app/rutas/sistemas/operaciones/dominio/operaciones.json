@@ -34103,6 +34103,119 @@
     }
   },
   {
+    "id": "cumplimiento-destinatarioDelAvisoDeReclamo",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/para-avisar/{agregadoId}",
+    "operationId": "destinatarioDelAvisoDeReclamo",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "A quien avisar de una novedad de un reclamo",
+    "explicacionNegocio": "La lee `notificaciones` para avisar `reclamo_respondido`, `reclamo_prorrogado` e `instancia_resuelta`, que no dicen de quien son. `tipo` dice que es `agregadoId`. Devuelve solo la persona y el codigo del reclamo, deja rastro de la lectura y exige la identidad de SERVICIO `SERVICIO_NOTIFICACIONES`; ningun rol de persona abre esta ruta.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `destinatarioDelAvisoDeReclamo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_destinatarioDelAvisoDeReclamo",
+      "campos": [
+        {
+          "nombre": "agregadoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro agregadoId"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro tipo"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "agregadoId": "ejemplo-uuid",
+      "tipo": "1"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La persona y el codigo del reclamo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta tipo, o no es uno de los dos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin identidad de servicio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No hay reclamo ni instancia con ese identificador",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-consultarTitularDelReclamo",
     "servicio": "cumplimiento",
     "metodo": "GET",
@@ -103436,6 +103549,137 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarTitularesConBilleteraActiva",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/titulares-activos",
+    "operationId": "listarTitularesConBilleteraActiva",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Personas con billetera activa, por paginas",
+    "explicacionNegocio": "Lectura de SOLO servicio para `notificaciones`: exige la identidad SERVICIO_NOTIFICACIONES; una persona, un operador u otro servicio reciben 403. Devuelve solo identificadores de personas con al menos una billetera propia ACTIVA o LIMITADA, ordenados. `siguiente` viene cuando quedan mas: se pide con `despuesDe=siguiente`.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarTitularesConBilleteraActiva`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarTitularesConBilleteraActiva",
+      "campos": [
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeTitularesActivos",
+      "campos": [
+        {
+          "nombre": "titulares",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulares de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo siguiente de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "despuesDe": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "titulares": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La pagina, vacia si no queda nadie",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Un parametro esta fuera de rango o no es un identificador",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin la identidad de servicio SERVICIO_NOTIFICACIONES",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

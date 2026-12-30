@@ -128,6 +128,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pe
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos_pendientes.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_solicitudes_de_reverso.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_titulares_activos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/paso_de_caso_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pedido_de_reverso.dart';

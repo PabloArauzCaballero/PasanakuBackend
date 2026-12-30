@@ -1039,6 +1039,7 @@ services:
       PROMETHEUS_URL: "${PROMETHEUS_URL:-http://prometheus:9090}"
       TABLEROS_URL: "${TABLEROS_URL:-}"
       URL_APORTES: "http://aportes:8080"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
       URL_IDENTIDAD: "http://identidad:8080"

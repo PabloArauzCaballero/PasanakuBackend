@@ -1,0 +1,31 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-52: se respondio un reclamo. La clave del mensaje es el reclamo.",
+ "topico": "aportaya.cumplimiento.reclamo_respondido",
+ "tipo": "cumplimiento.reclamo_respondido",
+ "agregado": "reclamo_cliente",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "resultado": "FAVORABLE | PARCIAL | DESFAVORABLE | DESISTIDO",
+  "fueraDePlazo": "booleano como cadena",
+  "conDevolucion": "booleano como cadena"
+ },
+ "consumidorExige": [
+  "resultado"
+ ],
+ "ejemplo": {
+  "resultado": "PARCIAL",
+  "fueraDePlazo": "false",
+  "conDevolucion": "false"
+ },
+ "garantias": [
+  "no lleva persona, codigo, motivo ni respuesta: la persona y el codigo se piden con la clave del mensaje (pacto cumplimiento-notificaciones-destinatario-de-reclamo)",
+  "un aviso por hecho"
+ ]
+}

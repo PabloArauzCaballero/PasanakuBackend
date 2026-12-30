@@ -1,0 +1,30 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "cumplimiento",
+  "version": 1,
+  "descripcion": "CU-52 y CU-53. notificaciones pregunta a quien avisar una novedad de un reclamo, con la clave del mensaje. Solo la persona y el codigo. Productor: AvisoDeReclamoPactoWebTest. Consumidor: DeQuienEsElReclamoPorHttpTest.",
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "cuenta de servicio de notificaciones"
+  },
+  "interacciones": [
+    {
+      "id": "del-reclamo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/reclamos/para-avisar/{agregadoId}?tipo=RECLAMO|INSTANCIA",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "usuarioId (uuid)",
+          "codigo"
+        ],
+        "ejemplo": {
+          "usuarioId": "ea000000-0000-4000-8000-000000000401",
+          "codigo": "REC-2026-0001"
+        }
+      }
+    }
+  ]
+}

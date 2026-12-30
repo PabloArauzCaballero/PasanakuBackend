@@ -1,0 +1,23 @@
+{
+  "productor": "aportes",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-30",
+  "descripcion": "El sistema apago el pago automatico. usuarioId no va si la cuota no dice de quien es. Productor verificado por CU21PagoAutomaticoApagadoTest.",
+  "topico": "aportaya.aportes.pago_automatico_apagado",
+  "tipo": "aportes.pago_automatico_apagado",
+  "agregado": "preferencia_pago_automatico",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "consumidorExige": [
+    "usuarioId"
+  ],
+  "ejemplo": {
+    "participanteId": "ea000000-0000-4000-8000-000000000321",
+    "grupoId": "ea000000-0000-4000-8000-000000000322",
+    "usuarioId": "ea000000-0000-4000-8000-000000000323",
+    "motivo": "NO_DISPONIBLE"
+  }
+}
