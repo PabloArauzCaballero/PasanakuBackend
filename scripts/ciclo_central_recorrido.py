@@ -62,7 +62,7 @@ OPERADORES = {
     "riesgos2": ("OPCICLORI2", "+59100009105", "RESPONSABLE_RIESGOS"),   # segunda persona para el reverso (cuatro ojos)
     "admin2": ("OPCICLOAD2", "+59100009106", "ADMIN_PLATAFORMA"),        # segunda persona para aprobar un parametro (cuatro ojos, R-TAR-14)
 }
-CLAVES_SENSIBLES = ("telefono", "correo", "nombre", "apellido", "documento", "numerocuenta", "numero", "titular",
+CLAVES_SENSIBLES = ("evidencia", "semilla", "urioptauth", "uriotpauth", "telefono", "correo", "nombre", "apellido", "documento", "numerocuenta", "numero", "titular",
                     "token", "contrasena", "credencial", "huella", "valor", "codigo_otp", "otp", "cobroqr", "contenido", "destino")
 
 
@@ -298,18 +298,41 @@ COMMIT;""")
 
 
 # ---------------------------------------------------------------------------------------- sesiones ---
+def totp_sin_usar(semilla: str) -> str:
+    """Un TOTP no se acepta dos veces (anti-repeticion por ultimo uso): se recuerda el ultimo paso usado de cada semilla
+    (fuera del repo) y, si hace falta, se espera a que el reloj pase al paso siguiente."""
+    marca = SECRETOS / ("paso-" + hashlib.sha256(semilla.encode()).hexdigest()[:12])
+    ultimo = int(marca.read_text()) if marca.exists() else 0
+    while int(time.time() // 30) <= ultimo:
+        time.sleep(0.5)
+    paso = int(time.time() // 30)
+    marca.write_text(str(paso))
+    return totp(semilla, paso)
+
+
+def cuenta_confirmada(tk: str, ruta: str, cuerpo: dict | None) -> str | None:
+    """CU-18 (entregas 6.0.0): decir donde se cobra pide el segundo factor. Lo mismo que hace la app: preguntar que se va a
+    confirmar, abrir el desafio con esa ligadura y presentar el codigo. Quien no tiene autenticador lo enrola primero."""
+    acto = http("POST", ruta, token=tk, cuerpo=cuerpo, etiqueta="CU-18 preparar la confirmacion")
+    if acto.estado != 200 or not acto.get("hayQueConfirmar"):
+        return None
+    semillas = CTX.setdefault("semillas_totp", {})
+    if tk not in semillas:
+        alta_factor = http("POST", "/sesion/factores/totp", token=tk, etiqueta="enrolar autenticador")
+        semillas[tk] = alta_factor["semilla"]
+        http("POST", f"/sesion/factores/totp/{alta_factor['factorId']}/confirmacion", token=tk,
+             cuerpo={"codigo": totp_sin_usar(semillas[tk])}, etiqueta="confirmar autenticador")
+    d = http("POST", "/sesiones/desafios", token=tk, idem=True, etiqueta="CU-04 desafio de la cuenta de cobro",
+             cuerpo={"proposito": acto["proposito"], "ligadura": acto["ligadura"]})
+    v = http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", token=tk, idem=True,
+             cuerpo={"factor": {"tipo": "TOTP", "valor": totp_sin_usar(semillas[tk])}}, etiqueta="CU-04 presentar el codigo")
+    return v.get("evidencia")
+
+
 def ingresar(tel: str, clave: str, huella: str, semilla: str | None = None, etiqueta: str = "") -> tuple[str, str]:
     cuerpo = {"telefonoE164": tel, "credencial": clave, "huellaDispositivo": huella, "plataforma": "IOS"}
     if semilla:
-        # Un TOTP no se acepta dos veces (anti-repeticion por ultimo uso): se recuerda el ultimo paso usado por este
-        # operador (fuera del repo) y, si hace falta, se espera a que el reloj pase al paso siguiente.
-        marca = SECRETOS / ("paso-" + hashlib.sha256(semilla.encode()).hexdigest()[:12])
-        ultimo = int(marca.read_text()) if marca.exists() else 0
-        while int(time.time() // 30) <= ultimo:
-            time.sleep(0.5)
-        paso = int(time.time() // 30)
-        marca.write_text(str(paso))
-        cuerpo["factor"] = {"tipo": "TOTP", "valor": totp(semilla, paso)}
+        cuerpo["factor"] = {"tipo": "TOTP", "valor": totp_sin_usar(semilla)}
         cuerpo["plataforma"] = "WEB"
     r = http("POST", "/sesiones", cuerpo=cuerpo, etiqueta=etiqueta)
     if r.estado != 200 or not r.get("tokenAcceso"):
@@ -748,14 +771,18 @@ def paso6_entrega_y_desembolso(prep: dict) -> None:
               "titularNombre": persona["nombre"], "titularDocumento": persona["doc"], "moneda": "BOB"}
     ajena = http("POST", "/cuentas-bancarias", token=tok_b, cuerpo={**cuenta, "titularNombre": "Otra Persona Sintetica", "numeroCuenta": "10" + persona["doc"] + "98"},
                  etiqueta="INVALIDO cuenta a nombre de OTRA persona (R-SEG-02)")
-    reg = http("POST", "/cuentas-bancarias", token=tok_b, cuerpo=cuenta, etiqueta="CU-18 registrar cuenta de destino")
+    sin_factor = http("POST", "/cuentas-bancarias", token=tok_b, cuerpo=cuenta, etiqueta="INVALIDO registrar la cuenta sin segundo factor")
+    evidencia = cuenta_confirmada(tok_b, "/cuentas-bancarias/confirmacion", cuenta)
+    reg = http("POST", "/cuentas-bancarias", token=tok_b, etiqueta="CU-18 registrar cuenta de destino",
+               cuerpo={**cuenta, **({"evidenciaMfa": evidencia} if evidencia else {})})
+    B.linea(f"  sin segundo factor -> {sin_factor.estado} {sin_factor.get('codigo')}")
     cid = reg.get("cuentaId")
     ok_cuenta = reg.estado in (200, 201) and cid
     if not ok_cuenta:
         B.veredicto("P6·cuenta", "FAIL", f"registrar cuenta -> {reg.estado} {reg.get('codigo')} «{str(reg.get('mensaje'))[:90]}» (X-Request-Id={reg.traza})")
     ver = http("POST", f"/cuentas-bancarias/{cid}/verificacion", token=tok_b, cuerpo={"metodo": "MICRODEPOSITO"}, etiqueta="CU-18 verificar titularidad") \
         if cid else None
-    http("POST", f"/cuentas-bancarias/{cid}/principal", token=tok_b, etiqueta="cuenta principal") if cid else None
+    confirmar_principal(tok_b, cid) if cid else None
     disp = http("GET", f"/cuentas-bancarias/{cid}/disponibilidad", token=tok_b, etiqueta="disponibilidad (enfriamiento)") if cid else None
     # --- precondicion SINTETICA del ensayo (97.5.4): el enfriamiento de la cuenta destino es un parametro financiero SIN valor de
     # negocio cargado (lo fijan Pablo y Cumplimiento). Para que el desembolso automatico pueda correr en este stack DESCARTABLE se
@@ -1088,18 +1115,26 @@ def renovar_sesiones(prep: dict) -> None:
                        for nombre, _, uid in CTX["miembros"]]
 
 
+def confirmar_principal(tk: str, cid: str) -> None:
+    evidencia = cuenta_confirmada(tk, f"/cuentas-bancarias/{cid}/principal/confirmacion", None)
+    http("POST", f"/cuentas-bancarias/{cid}/principal", token=tk, etiqueta="cuenta principal",
+         **({"cuerpo": {"evidenciaMfa": evidencia}} if evidencia else {}))
+
+
 def cuenta_de_destino(uid: str, tk: str) -> bool:
     """CU-18: la cuenta de la persona, registrada y validada (validacion SIMULADA, solo de prueba)."""
     persona = CTX["personas"][uid]
     if uno(f"SELECT count(*) FROM entregas.cuenta_bancaria_beneficiario WHERE usuario_id = '{uid}'") != "0":
         return True
+    datos = {"tipoCuenta": "AHORRO", "entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "10" + persona["doc"] + "99",
+             "titularNombre": persona["nombre"], "titularDocumento": persona["doc"], "moneda": "BOB"}
+    evidencia = cuenta_confirmada(tk, "/cuentas-bancarias/confirmacion", datos)
     reg = http("POST", "/cuentas-bancarias", token=tk, etiqueta="CU-18 registrar cuenta de destino",
-               cuerpo={"tipoCuenta": "AHORRO", "entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "10" + persona["doc"] + "99",
-                       "titularNombre": persona["nombre"], "titularDocumento": persona["doc"], "moneda": "BOB"})
+               cuerpo={**datos, **({"evidenciaMfa": evidencia} if evidencia else {})})
     cid = reg.get("cuentaId")
     if not cid:
         return False
-    http("POST", f"/cuentas-bancarias/{cid}/principal", token=tk, etiqueta="cuenta principal")
+    confirmar_principal(tk, cid)
     vp = http("POST", f"/cuentas-bancarias/{cid}/verificacion-de-prueba", token=tk, idem=True, etiqueta="CU-18 validacion SIMULADA de la cuenta")
     return vp.estado in (200, 201)
 
