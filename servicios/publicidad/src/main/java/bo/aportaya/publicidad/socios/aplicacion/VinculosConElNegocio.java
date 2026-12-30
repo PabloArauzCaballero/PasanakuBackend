@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,30 +31,71 @@ public class VinculosConElNegocio {
     private final PartesDeclaradasRepositorio partes;
     private final ParecidoConLosDuenos parecido;
     private final Reloj reloj;
+    private final boolean declaracionExigida;
 
     public VinculosConElNegocio(
             TransaccionDeSocios tx,
             UsuariosDelSocioRepositorio usuarios,
             PartesDeclaradasRepositorio partes,
             ParecidoConLosDuenos parecido,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${aportaya.socios.declaracion-sin-vinculo.exigida}") boolean declaracionExigida) {
         this.tx = tx;
         this.usuarios = usuarios;
         this.partes = partes;
         this.parecido = parecido;
         this.reloj = reloj;
+        this.declaracionExigida = declaracionExigida;
     }
+
+    /** {@code faltaDeclaracion}: no puede firmar hasta declarar que no tiene relacion (entonces `vinculado` es cierto). */
+    public record Respuesta(boolean vinculado, boolean faltaDeclaracion) {}
 
     private record Sabido(boolean vinculado, List<Dueno> duenos) {}
 
     public boolean vinculado(UUID socioId, UUID usuarioId, int meses, String ip, ContextoSesion ctx) {
-        boolean vinculado = esParte(socioId, usuarioId, meses, ctx);
+        return consultar(socioId, usuarioId, meses, ip, ctx).vinculado();
+    }
+
+    /** La pregunta de quien va a firmar: suma, si esta encendido, la declaracion de quien no tiene documento. */
+    public Respuesta consultar(UUID socioId, UUID usuarioId, int meses, String ip, ContextoSesion ctx) {
+        Respuesta respuesta = paraFirmar(socioId, usuarioId, meses, ctx);
         var ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
         tx.comoSistema(ctx, dsl -> {
-            partes.registrarConsulta(dsl, ctx.usuarioId(), usuarioId, socioId, vinculado, ip, ahora);
+            partes.registrarConsulta(dsl, ctx.usuarioId(), usuarioId, socioId, respuesta.vinculado(), ip, ahora);
             return null;
         });
-        return vinculado;
+        return respuesta;
+    }
+
+    private Respuesta paraFirmar(UUID socioId, UUID usuarioId, int meses, ContextoSesion ctx) {
+        Sabido sabido = sabido(socioId, usuarioId, meses, ctx);
+        if (sabido.vinculado()) {
+            return new Respuesta(true, false);
+        }
+        if (!declaracionExigida) {
+            return new Respuesta(parecido.es(usuarioId, sabido.duenos()), false);
+        }
+        // Fuera de la transaccion: pregunta a kyc y a identidad.
+        var cotejo = parecido.cotejar(usuarioId, sabido.duenos());
+        if (cotejo.coincide()) {
+            return new Respuesta(true, false);
+        }
+        var ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+        boolean falta = cotejo.sinDocumento()
+                && tx.comoSistema(ctx, dsl -> partes.declaracionVigente(dsl, socioId, usuarioId, ahora))
+                        .isEmpty();
+        return new Respuesta(falta, falta);
+    }
+
+    private Sabido sabido(UUID socioId, UUID usuarioId, int meses, ContextoSesion ctx) {
+        var ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+        return tx.comoSistema(ctx, dsl -> {
+            usuarios.estadoDelSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
+            boolean parte = usuarios.vinculadoDesde(dsl, socioId, usuarioId, ahora.minusMonths(meses))
+                    || partes.fueRepresentante(dsl, socioId, usuarioId);
+            return new Sabido(parte, parte ? List.of() : partes.duenos(dsl, socioId));
+        });
     }
 
     /**
@@ -61,13 +103,7 @@ public class VinculosConElNegocio {
      * expediente, y no se mira el dato de otra persona.
      */
     boolean esParte(UUID socioId, UUID usuarioId, int meses, ContextoSesion ctx) {
-        var ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
-        Sabido sabido = tx.comoSistema(ctx, dsl -> {
-            usuarios.estadoDelSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
-            boolean parte = usuarios.vinculadoDesde(dsl, socioId, usuarioId, ahora.minusMonths(meses))
-                    || partes.fueRepresentante(dsl, socioId, usuarioId);
-            return new Sabido(parte, parte ? List.of() : partes.duenos(dsl, socioId));
-        });
+        Sabido sabido = sabido(socioId, usuarioId, meses, ctx);
         // Fuera de la transaccion: pregunta a kyc y a identidad.
         return sabido.vinculado() || parecido.es(usuarioId, sabido.duenos());
     }

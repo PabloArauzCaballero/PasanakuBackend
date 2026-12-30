@@ -13,6 +13,8 @@ public interface VinculosDelNegocio {
     enum Vinculo {
         AJENA,
         PARTE,
+        /** Ajena segun lo sabido, pero falta que declare que no tiene relacion (condicion 190). No la deja firmar. */
+        FALTA_DECLARACION,
         NO_SE_SABE
     }
 }

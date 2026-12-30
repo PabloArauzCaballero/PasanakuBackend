@@ -81,6 +81,8 @@ info:
     4.6.0 (2026-12-30) · CU-14 y condicion 84. `autorizarReverso` que sacaria plata de un negocio frenado responde 422
     AP-CU14-15 (espera) y 503 AP-CU14-18 si no se pudo saber. Rutas nuevas `pedirPermisoDeDevolucion` y
     `aprobarPermisoDeDevolucion` (CUMPLIMIENTO_CASOS_DECIDIR): el permiso de una sola vez, con dos personas, apagado.
+    Aditivo: `TitularDeRetiroPendiente.socioId` y AP-CU11-29 al firmar la liberacion de un retiro (falta declarar que no se
+    tiene relacion con el negocio; solo con esa regla encendida en publicidad).
 
     4.2.0 (2026-12-28) · CU-14, decision 9 del dueno: `autorizarReverso` de una cuota por QR puede rechazar con AP-CU14-14
     (CUOTA_SIN_DEVOLUCION_POSIBLE). Sigue apagado (`REVERSO_DE_CUOTA_CON_QR_HABILITADO=false`).
@@ -3072,6 +3074,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-23 RETIRO_NO_LIBERABLE: alguno no existe, ya salio o no necesita liberarse · AP-CU11-24 si quien firma lo pidio, o es o fue parte del negocio
+          # AP-CU11-29 FALTA_DECLARACION: antes de firmar por ese negocio hay que declarar que no se tiene relacion con el
         '503':
           description: >-
             No se pudo comprobar si quien firma es parte del negocio (AP-CU11-26). No se firmo nada: repetir (cabecera Retry-After).
@@ -4369,6 +4372,7 @@ components:
       properties:
         ordenId: { type: string, format: uuid }
         titular: { type: string, description: El titular de la cuenta de cobro, verificado contra la razon social del negocio }
+        socioId: { type: string, format: uuid, description: El negocio, para declarar que no se tiene relacion con el (4.6.0) }
     PaginaDeReversos:
       type: object
       additionalProperties: false

@@ -1,0 +1,58 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "aprobarPermisoDeDevolucion",
+  "metodo": "post",
+  "ruta": "/contabilidad/reversos/{solicitudId}/permiso-de-devolucion/aprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "4d2295f3-3376-47c3-8e54-423080996db6",
+        "socioId": "777ac3da-458d-40b6-82f7-f36cbd07f490",
+        "estado": "PEDIDO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "4d2295f3-3376-47c3-8e54-423080996db6",
+        "socioId": "777ac3da-458d-40b6-82f7-f36cbd07f490",
+        "estado": "PEDIDO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "4d2295f3-3376-47c3-8e54-423080996db6",
+        "socioId": "777ac3da-458d-40b6-82f7-f36cbd07f490",
+        "estado": "PEDIDO"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "solicitudId": "4d2295f3-3376-47c3-8e54-423080996db6",
+        "socioId": "777ac3da-458d-40b6-82f7-f36cbd07f490",
+        "estado": "PEDIDO"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU14-16",
+        "mensaje": "Permiso no posible",
+        "detalle": {},
+        "trazaId": "traza-aprobarPermisoDeDevolucion-rechazo"
+      }
+    }
+  }
+}

@@ -7,9 +7,12 @@ import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.DeclararSinVinculo;
 import bo.aportaya.publicidad.web.generado.modelo.CoincidenciaDeSocio;
+import bo.aportaya.publicidad.web.generado.modelo.DeclaracionSinVinculo;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBeneficiariosFinales;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDeVersion;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaDeclaracionSinVinculo;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeExpediente;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDePaquete;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPaquete;
@@ -40,17 +43,20 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     private ObjectProvider<CribarExpediente> cribar;
     private ObjectProvider<CU175PaquetesDeSocio> paquetes;
     private ObjectProvider<CoincidenciasDeSocio> coincidencias;
+    private ObjectProvider<DeclararSinVinculo> declarar;
 
     @Autowired
     public void conKyp(
             ObjectProvider<CargarExpediente> cargar,
             ObjectProvider<CribarExpediente> cribar,
             ObjectProvider<CU175PaquetesDeSocio> paquetes,
-            ObjectProvider<CoincidenciasDeSocio> coincidencias) {
+            ObjectProvider<CoincidenciasDeSocio> coincidencias,
+            ObjectProvider<DeclararSinVinculo> declarar) {
         this.cargar = cargar;
         this.cribar = cribar;
         this.paquetes = paquetes;
         this.coincidencias = coincidencias;
+        this.declarar = declarar;
     }
 
     @Override
@@ -78,6 +84,15 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
                 socioId,
                 usuarioId,
                 coincidencias.getObject().intervino(socioId, usuarioId, ipDeOrigen(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<DeclaracionSinVinculo> declararSinVinculo(
+            UUID socioId, UUID idempotencyKey, EntradaDeclaracionSinVinculo e) {
+        Traza.marcarCasoDeUso("CU-145", "declaracion");
+        var vence = declarar.getObject().declarar(socioId, e.getDeclaroNoTenerRelacion(), sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(new DeclaracionSinVinculo(socioId, vence));
     }
 
     @Override

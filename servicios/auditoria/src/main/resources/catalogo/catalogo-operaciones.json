@@ -104075,6 +104075,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "El titular de la cuenta de cobro"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El negocio"
         }
       ]
     },
@@ -104083,7 +104090,8 @@
     },
     "payloadRespuesta": {
       "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "titular": "Ejemplo de texto"
+      "titular": "Ejemplo de texto",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -132581,6 +132589,125 @@
     }
   },
   {
+    "id": "publicidad-declararSinVinculo",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/declaraciones-sin-vinculo",
+    "operationId": "declararSinVinculo",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Declarar que no se tiene relacion con un negocio",
+    "explicacionNegocio": "Quien va a firmar por un negocio y no tiene un documento que se pueda comparar lo declara por si mismo. Vale un año o hasta que cambie el representante legal; repetirlo con una vigente devuelve la misma. Quien figura como parte no puede (409 AP-CU145-17). Exige TESORERIA_OPERAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `declararSinVinculo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "declaracion_sin_vinculo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `declaracion_sin_vinculo` al invocar `declararSinVinculo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeclaracionSinVinculo",
+      "campos": [
+        {
+          "nombre": "declaroNoTenerRelacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo declaroNoTenerRelacion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DeclaracionSinVinculo",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "declaroNoTenerRelacion": true
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "venceEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Declarado, con su vencimiento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El negocio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU145-17: sin marcar la declaracion, o figura como parte",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08: kyc o identidad no contestaron a tiempo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "publicidad-consultarVinculoConElNegocio",
     "servicio": "publicidad",
     "metodo": "GET",
@@ -132655,6 +132782,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo vinculado de la operación"
+        },
+        {
+          "nombre": "faltaDeclaracion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto (con `vinculado` cierto) si no puede firmar hasta declarar que no tiene relacion con el negocio (R-PUB-54). Solo con la regla encendida; si no, no viene."
         }
       ]
     },
@@ -132666,7 +132800,8 @@
     "payloadRespuesta": {
       "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "vinculado": true
+      "vinculado": true,
+      "faltaDeclaracion": true
     },
     "decisiones": [
       {

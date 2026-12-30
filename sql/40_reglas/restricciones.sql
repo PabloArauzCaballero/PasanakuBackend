@@ -11398,6 +11398,13 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-54 · la declaracion de no tener relacion vale como mucho un año; que deje de valer al cambiar el representante lo
+-- decide la consulta, contra representante_legal_anterior.
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo
+  ADD CONSTRAINT ck_declaracion_sin_vinculo_vigencia
+    CHECK (vence_en > declarada_en AND vence_en <= declarada_en + interval '1 year');
 -- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
 ALTER TABLE nota_credito_publicidad DROP CONSTRAINT IF EXISTS ck_nota_credito_publicidad_segregacion;
 ALTER TABLE nota_credito_publicidad

@@ -10035,6 +10035,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-51 | Cada línea de la factura dice de qué mes es lo que cobra; lo que quedó afuera de un mes entra en la factura siguiente | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-52 | La cuenta por cobrar de una factura de publicidad tiene su mismo importe y moneda | Regla 91.1.5 (una sola verdad) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-53 | Una factura de publicidad se corrige con una nota por su total, pedida y aprobada por personas distintas, una sola vigente a la vez, y nunca si ya se cobró | Regla 91.1.3 · segregación de funciones | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-54 | Una declaración de no tener relación con un negocio vale como mucho un año | Condición 190 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
@@ -11161,6 +11162,12 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-54 · la declaracion de no tener relacion vale como mucho un año; que deje de valer al cambiar el representante lo
+-- decide la consulta, contra representante_legal_anterior.
+ALTER TABLE declaracion_sin_vinculo DROP CONSTRAINT IF EXISTS ck_declaracion_sin_vinculo_vigencia;
+ALTER TABLE declaracion_sin_vinculo
+  ADD CONSTRAINT ck_declaracion_sin_vinculo_vigencia
+    CHECK (vence_en > declarada_en AND vence_en <= declarada_en + interval '1 year');
 -- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
 ALTER TABLE nota_credito_publicidad
   ADD CONSTRAINT ck_nota_credito_publicidad_segregacion CHECK (resuelta_por IS NULL OR resuelta_por <> solicitada_por);

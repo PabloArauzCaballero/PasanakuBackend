@@ -144,6 +144,10 @@ aportaya:
     # Condicion 190: cuanto se espera, en total, a kyc y a identidad. Menor que los 2 s que espera nucleo; pasado, 503.
     vinculos:
       plazo: PT1.5S
+    # Condicion 190 (R-PUB-54): quien firma sin documento comparable declara que no tiene relacion con el negocio. APAGADO hasta
+    # que Cumplimiento confirme la regla y el texto.
+    declaracion-sin-vinculo:
+      exigida: ${SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA:false}
     freno:
       # Conectar y leer, cada uno: juntos entran en los 2 s que nucleo-financiero espera a publicidad.
       timeout-cumplimiento: PT0.7S

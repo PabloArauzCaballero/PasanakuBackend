@@ -38,6 +38,7 @@ export 'package:aportaya_cliente_publicidad/src/model/coincidencia_del_expedient
 export 'package:aportaya_cliente_publicidad/src/model/compra_trabada.dart';
 export 'package:aportaya_cliente_publicidad/src/model/conjunto.dart';
 export 'package:aportaya_cliente_publicidad/src/model/criterio_de_beneficiario.dart';
+export 'package:aportaya_cliente_publicidad/src/model/declaracion_sin_vinculo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/desempeno_de_anuncio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/dinero.dart';
 export 'package:aportaya_cliente_publicidad/src/model/documento_de_socio.dart';
@@ -58,6 +59,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_de_version.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_decision_de_destino.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_decision_de_expediente.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_decision_de_version.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_declaracion_sin_vinculo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_denuncia.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_destino_de_enlace.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_edicion_de_expediente.dart';

@@ -178,6 +178,11 @@ CREATE TRIGGER tg_decision_ingreso_append_only
   BEFORE UPDATE OR DELETE ON grupos.decision_ingreso
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_declaracion_sin_vinculo_append_only ON publicidad.declaracion_sin_vinculo;
+CREATE TRIGGER tg_declaracion_sin_vinculo_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.declaracion_sin_vinculo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_depreciacion_activo_append_only ON erp.depreciacion_activo;
 CREATE TRIGGER tg_depreciacion_activo_append_only
   BEFORE UPDATE OR DELETE ON erp.depreciacion_activo

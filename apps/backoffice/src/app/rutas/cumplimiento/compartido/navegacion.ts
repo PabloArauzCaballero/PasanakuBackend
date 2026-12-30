@@ -16,6 +16,8 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   // CU-06: ver el cribado pide su permiso; decidir pide además CRIBADO_RESOLVER, y lo mira la pantalla.
   { ruta: '/cumplimiento/cribados', texto: 'Coincidencias con listas', codigos: ['CRIBADO_VER'] },
   { ruta: '/cumplimiento/casos', texto: 'Casos', codigos: ['CUMPLIMIENTO_CASOS'] },
+  // CU-14 · R-BIL-64: el permiso de una sola devolución de un negocio frenado lo firman dos personas que deciden casos.
+  { ruta: '/cumplimiento/devoluciones', texto: 'Devoluciones en revisión', codigos: ['CUMPLIMIENTO_CASOS_DECIDIR'] },
   // P-12: resolver un descargo es `INCUMPLIMIENTO_RESOLVER` (garantia 1.6.0); lo exige el servidor en cada lectura y escritura.
   { ruta: '/cumplimiento/descargos', texto: 'Descargos', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/descargos/sin-aviso', texto: 'Expedientes sin aviso', codigos: ['INCUMPLIMIENTO_RESOLVER'] },

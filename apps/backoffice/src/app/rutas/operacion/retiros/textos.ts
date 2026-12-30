@@ -36,6 +36,14 @@ export const textosRetiros = {
       sinPermiso: 'Tu usuario no puede firmar. Pedilo a quien administra los accesos.',
       sinConfirmar: 'No sabemos si la firma llegó. Actualizá la lista antes de repetirla.',
       generico: 'No se pudo firmar. Probá de nuevo en un momento.',
+      faltaDeclarar: 'Para firmar por este negocio primero tenés que declarar que no tenés relación con él, o cargar tu documento de identidad.',
+    },
+    sinRelacion: {
+      accion: 'Declarar que no tengo relación',
+      declarando: 'Declarando…',
+      hecha: 'Quedó declarado por un año. Ahora podés firmar.',
+      parte: 'No podés declararlo: figurás como parte de este negocio. Lo tiene que firmar otra persona.',
+      fallo: 'No se pudo declarar. Probá de nuevo en un momento.',
     },
   },
 } as const

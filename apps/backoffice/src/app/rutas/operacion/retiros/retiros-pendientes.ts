@@ -18,6 +18,7 @@ import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
 import { DialogoDeLiberacion } from './dialogo-de-liberacion'
 import { esperaEnPalabras, estaDemorado, estaEnfriando, pedidorDeRetirosPendientes, type RetiroPendiente } from './dominio/cu11-retiros-pendientes'
 import { crearConsultaDelTitular, crearLiberacion, rechazoDeLaFirma, type Firma } from './dominio/cu149-liberar-retiros'
+import { declaracionDeSinRelacion } from './declaracion-de-sin-relacion'
 import { textosRetiros } from './textos'
 
 const T = textosRetiros
@@ -70,7 +71,7 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
           } @else { <span class="sin-accion">{{ liberacionDe(r) }}</span> }
         </ng-template>
       </ap-listado-por-cursor>
-      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [titular]="titular()" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
+      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [titular]="titular()" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [faltaDeclarar]="sinRelacion.falta()" [declarando]="sinRelacion.enviando()" [hecho]="sinRelacion.hecho()" (declarar)="sinRelacion.declarar()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
     </section>
   `,
   styles: `
@@ -121,6 +122,7 @@ export class RetirosPendientes {
   /** `null` mientras se pide, `''` si no se pudo: sin verlo no se firma. */
   protected readonly titular = signal<string | null>(null)
   protected readonly fecha = (iso: string | undefined) => fechaComoSeVe(iso)
+  protected readonly sinRelacion = declaracionDeSinRelacion(this.error)
   protected readonly netoElegido = computed(() => (this.elegido() ? montoComoSeVe(this.elegido()!.neto) : ''))
   protected readonly firma = computed<Firma>(() => (this.elegido() && firmaQueFalta(this.elegido()!)) || 'proponer')
   protected readonly liberacionDe = (r: RetiroPendiente) =>
@@ -136,12 +138,17 @@ export class RetirosPendientes {
 
   protected abrir(r: RetiroPendiente): void {
     for (const s of [this.recibo, this.aviso, this.error]) s.set('')
+    this.sinRelacion.olvidar()
     this.elegido.set(r)
     this.abierto.set(true)
     this.titular.set(null)
     const esElMismo = () => this.elegido()?.ordenId === r.ordenId
     this.pedirTitular(r.ordenId).subscribe({
-      next: (t) => esElMismo() && this.titular.set(t.titular),
+      next: (t) => {
+        if (!esElMismo()) return
+        this.titular.set(t.titular)
+        this.sinRelacion.negocio(t.socioId)
+      },
       error: () => esElMismo() && this.titular.set(''),
     })
   }
@@ -157,12 +164,14 @@ export class RetirosPendientes {
     const firma = this.firma()
     this.enviando.set(true)
     this.error.set('')
+    this.sinRelacion.olvidarAviso()
     this.liberacion[firma](r.ordenId).subscribe({
       next: () => this.terminar(this.recibo, T.liberacion.hecho[firma]),
       error: (e: unknown) => {
         const x = rechazoDeLaFirma(e as ErrorTraducido)
         if (x.cambioLaLista) return this.terminar(this.aviso, x.mensaje)
         this.enviando.set(false)
+        this.sinRelacion.falta.set(!!x.faltaDeclarar)
         ;(this.abierto() ? this.error : this.aviso).set(x.mensaje)
       },
     })

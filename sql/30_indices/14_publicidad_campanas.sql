@@ -152,6 +152,9 @@ CREATE INDEX IF NOT EXISTS ix_beneficiario_final_socio_socio_comercial_id
 CREATE INDEX IF NOT EXISTS ix_representante_legal_anterior_socio_comercial_id
   ON publicidad.representante_legal_anterior (socio_comercial_id);
 
+CREATE INDEX IF NOT EXISTS ix_declaracion_sin_vinculo_socio_comercial_id
+  ON publicidad.declaracion_sin_vinculo (socio_comercial_id);
+
 CREATE INDEX IF NOT EXISTS ix_coincidencia_por_aclarar_socio_comercial_id
   ON publicidad.coincidencia_por_aclarar (socio_comercial_id);
 
