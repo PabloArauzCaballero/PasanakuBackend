@@ -100,10 +100,10 @@ superadministradores sin el sí del usuario.
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
-**DoD:** barrido de respuestas y recorrido real. **Estado:** TODO
+**DoD:** barrido de respuestas y recorrido real. **Estado:** A MEDIAS: las microtareas de S1 y S2 están hechas; falta el recorrido real del administrador general pantalla por pantalla mirando las respuestas de red
 
 ### H2.S1 — Padrón y lectura general
-**CA:** padrón con búsqueda, filtros y páginas, sin dato completo en la red. **DoD:** pruebas web e integración. **Estado:** TODO
+**CA:** padrón con búsqueda, filtros y páginas, sin dato completo en la red. **DoD:** pruebas web e integración. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -115,11 +115,11 @@ superadministradores sin el sí del usuario.
 | H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | HECHO (2026-12-29, decisión 6 del dueño: `kyc` 3.0.0; `QuienVeElDocumentoWebTest` y `AutorizacionNegativaTest` en verde) |
 | H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | HECHO |
 | H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | HECHO (2026-12-27: `POST /identidad/participantes/exportaciones`, mismo permiso y mismo tope horario que la búsqueda; `CU134DescargaDelPadronTest` con `svc_identidad` y `DescargaDelPadronWebTest` PASS en la corrida completa de `identidad`) |
-| H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
+| H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | HECHO (2026-12-30: 38 consultas de `identidad`, `auditoria` y `notificaciones`, lista en `lecturas-generales.txt`; matriz en `SabanaDeSeguridadWeb.java` sobre todos los servicios y `LecturaGeneralContratoTest` PASS; [evidencia](evidencia/h2s1m4-lectura-general.txt). No abre búsquedas, datos reservados ni consultas de otros lotes) |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | HECHO (2026-12-27: filtro por estado, páginas por cursor y descarga; `padron.spec.ts` PASS y `visual-padron.e2e.ts` con servidor simulado, 4 estados × 3 anchos × 2 temas, capturas miradas) |
 
 ### H2.S2 — Revelar
-**CA:** ver un dato pide permiso, motivo y segundo factor, vence y avisa. **DoD:** pruebas. **Estado:** TODO
+**CA:** ver un dato pide permiso, motivo y segundo factor, vence y avisa. **DoD:** pruebas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|

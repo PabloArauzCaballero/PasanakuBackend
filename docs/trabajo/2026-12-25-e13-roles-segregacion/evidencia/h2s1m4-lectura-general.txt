@@ -1,0 +1,26 @@
+e13 H2.S1.M4 · LECTURA_GENERAL (2026-12-30)
+
+Qué hay
+- Permiso LECTURA_GENERAL (riesgo ALTO: darlo pide dos personas), sembrado a SUPER_ADMIN y ADMIN_PLATAFORMA (D-1).
+- Alternativa en 38 consultas de identidad, auditoria y notificaciones cuya respuesta no trae datos personales completos.
+  La lista: plataforma/comun-pruebas/src/test/resources/seguridad/lecturas-generales.txt
+- Ninguna escritura lo declara y nunca es el permiso principal de una ruta.
+
+Matriz negativa
+- SabanaDeSeguridadWeb.laLecturaGeneralNoEscribe: con solo LECTURA_GENERAL, cada ruta con permiso de cada servicio
+  responde 403 salvo las que lo declaran, que son GET y no responden 401/403.
+- LecturaGeneralContratoTest: las rutas que lo declaran son las de la lista.
+
+Corridas
+  ./gradlew :plataforma:comun-pruebas:test webTest            -> salida 0
+  ./gradlew :plataforma:comun-pruebas:contractTest :plataforma:comun-pruebas:test -> salida 0
+  ./gradlew :servicios:identidad:test :servicios:identidad:integrationTest        -> salida 0
+  identidad: test 385, webTest 305, integrationTest 885, contractTest 26, testBarrido 4; 0 fallos, 0 saltados
+  (las cifras de contractTest y testBarrido de identidad son de la corrida anterior del día)
+  scripts/verificar_*.py -> todos en verde
+
+No quedaron abiertas, a propósito
+- Las búsquedas del padrón (POST, con tope por persona), la revelación de datos, fotos de identidad, expedientes de medida,
+  recuperaciones, derechos de datos, cumplimiento (reservado), colas muertas y avisos internos (texto libre).
+- Las consultas de aportes, garantia, tarifas y ERP: son de otros lotes.
+- No hay pantalla que cambie con este permiso.
