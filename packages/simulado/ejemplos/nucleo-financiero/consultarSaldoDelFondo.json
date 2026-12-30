@@ -1,0 +1,47 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarSaldoDelFondo",
+  "metodo": "get",
+  "ruta": "/contabilidad/grupos/{grupoId}/saldo-del-fondo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "ad84773e-39ad-4c08-8429-6b36e7319346",
+        "saldo": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "ad84773e-39ad-4c08-8429-6b36e7319346",
+        "saldo": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "ad84773e-39ad-4c08-8429-6b36e7319346",
+        "saldo": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU24-02",
+        "mensaje": "Cuenta inexistente",
+        "detalle": {},
+        "trazaId": "traza-consultarSaldoDelFondo-rechazo"
+      }
+    }
+  }
+}

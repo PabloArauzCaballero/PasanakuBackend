@@ -43,10 +43,10 @@ class PrimeraCorridaRepositorioTest extends EscenarioDeUmbrales {
 
     @Test
     @DisplayName(
-            "en bolivianos anuncia lo que crea el motor: borde, redondeo, oficial antes que manual, solo la del dia y reemplazada")
+            "en bolivianos anuncia lo que crea el motor: borde, redondeo, oficial antes que manual, fin de semana y reemplazada")
     void anunciaLosQueCreaEnBolivianos() throws IOException {
-        motorConVigencia(0); // la configurada: la misma que repite la consulta (decision 38)
         cotizacion("2026-11-10", "8", "BCB");
+        cotizacion("2026-11-13", "8", "BCB"); // viernes: la del fin de semana que sigue
         cotizacion("2026-11-10", "4", "MANUAL");
         cotizacion("2026-11-20", "1", "MANUAL");
         dslFixtura.execute("UPDATE catalogo.tipo_cambio SET reemplazado_en = now() WHERE fecha = '2026-11-20'");
@@ -58,36 +58,40 @@ class PrimeraCorridaRepositorioTest extends EscenarioDeUmbrales {
         // abajo.
         UUID borde = enBolivianos("7999.96", 0);
         UUID debajo = enBolivianos("7999.88", 0);
-        UUID conLaDeAntes = enBolivianos("8000.00", 5);
+        UUID ultimoDia = enBolivianos("8000.00", 5);
         UUID sinNinguna = enBolivianos("8000.00", 6);
         UUID conReemplazada = enBolivianos("7999.88", 10);
 
         int esperados = anunciados() - ajenos;
-        assertThat(sinCotizacion() - sinCotizacionAjenas).isEqualTo(2);
+        assertThat(sinCotizacion() - sinCotizacionAjenas).isEqualTo(1);
         int antes = contar(REGISTROS);
         var corrida = puestaAlDia();
         while (corrida.ejecutar().recuperadas() > 0) {
             // cada corrida tiene un tope de paginas
         }
-        assertThat(contar(REGISTROS) - antes).isEqualTo(esperados).isEqualTo(1);
+        assertThat(contar(REGISTROS) - antes).isEqualTo(esperados).isEqualTo(2);
         assertThat(registrosDe(borde)).isEqualTo(1);
-        assertThat(estado(conLaDeAntes)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
+        assertThat(registrosDe(ultimoDia)).isEqualTo(1);
         assertThat(registrosDe(debajo) + registrosDe(sinNinguna) + registrosDe(conReemplazada))
                 .isZero();
         assertThat(estado(sinNinguna)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
         assertThat(anunciados()).isEqualTo(ajenos);
     }
 
-    /** Decision 38: la UIF mide con la cotizacion del dia; la consulta previa repite lo mismo. */
+    /** La vigencia es un solo valor: el de los dos servicios y el que repite la consulta. */
     @Test
-    @DisplayName("cumplimiento y la consulta previa miden solo con la cotizacion del dia")
-    void soloLaDelDia() throws IOException {
+    @DisplayName("cumplimiento, tarifas y la consulta previa usan la misma vigencia")
+    void unaSolaVigencia() throws IOException {
+        String variable = "${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}";
         assertThat(leer("servicios/cumplimiento/src/main/resources/application.yml"))
-                .contains("vigencia-dias: 0\n");
-        assertThat(leer("despliegue/ensayos/formularios_primera_corrida.sql").split("[ld]\\.fecha - ", -1))
+                .contains("vigencia-dias: " + variable);
+        assertThat(leer("servicios/tarifas/src/main/resources/application.yml"))
+                .contains("antiguedad-maxima-dias: " + variable);
+        assertThat(leer("despliegue/ensayos/formularios_primera_corrida.sql")
+                        .split("cotizacion_desde\\([ld]\\.fecha, ", -1))
                 .hasSize(3)
                 .allSatisfy(t -> assertThat(t)
-                        .satisfiesAnyOf(x -> assertThat(x).startsWith("0 /* vigencia */"), x -> assertThat(x)
+                        .satisfiesAnyOf(x -> assertThat(x).startsWith("5 /* vigencia */"), x -> assertThat(x)
                                 .startsWith("-- Cuantos")));
     }
 

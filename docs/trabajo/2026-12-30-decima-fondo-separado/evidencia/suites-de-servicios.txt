@@ -1,0 +1,17 @@
+Conteos de las suites tocadas (salidas 0 salvo lo dicho abajo):
+garantia:test clases=38 pruebas=193 fallas=0 saltadas=0
+garantia:integrationTest clases=82 pruebas=421 fallas=0 saltadas=0
+aportes:test clases=30 pruebas=129 fallas=0 saltadas=0
+aportes:integrationTest clases=113 pruebas=605 fallas=0 saltadas=0
+notificaciones:test clases=36 pruebas=247 fallas=0 saltadas=0
+notificaciones:integrationTest clases=85 pruebas=472 fallas=0 saltadas=0
+nucleo-financiero:test clases=57 pruebas=323 fallas=0 saltadas=0
+nucleo-financiero:integrationTest clases=1 pruebas=6 fallas=0 saltadas=0
+
+La suite de integracion entera de nucleo-financiero, antes de corregir:
+CU24EntregaDevueltaKafkaTest > fuera de orden y repetida: la devolución antes que su pago, dos veces, y detrás el pago nuevo: el libro queda con un pago vivo FAILED
+ArranqueYRecorridoDelContratoTest >
+1605 pruebas, 5 fallas: 2 eran de esta rama (faltaba un doble en dos pruebas Kafka, corregido); 3 clases fallaron por el arnes
+local (sin base de recorrido y direccion de base mal armada) y pasaron con base nueva:
+BUILD SUCCESSFUL in 57s
+BUILD SUCCESSFUL in 34s

@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,6 +105,9 @@ public class ConsumoDeAportes {
         }
     }
 
+    @Value("${aportaya.modelo-a.habilitado:false}")
+    private boolean modeloA;
+
     private final Datos datos;
     private final DestinoRepositorio destinos;
     private final CuentaBilleteraRepositorio cuentas;
@@ -172,7 +176,7 @@ public class ConsumoDeAportes {
         String moneda = aporte.monto().moneda().name();
         Dinero monto = aporte.monto();
 
-        var hacia = DestinoDelCobro.de(aporte.tipo(), aporte.fondoNoAlcanzo());
+        var hacia = DestinoDelCobro.de(aporte.tipo(), aporte.fondoNoAlcanzo(), modeloA);
 
         // 1. El plan de cuentas EN ESA moneda (sin mapeo no se asienta ni se mueve nada: AP-CU24-02).
         boolean porQr = CANAL_QR.equals(aporte.canal());
@@ -189,7 +193,7 @@ public class ConsumoDeAportes {
                 : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                         .orElseThrow(() -> AvisosDeAportes.sinCuenta(
                                 "El participante no tiene billetera en " + moneda + ".", aporte));
-        if (hacia == DestinoDelCobro.FONDO_GARANTIA) {
+        if (hacia.esDelFondo()) {
             // D34 · el fondo de ESE grupo tiene su billetera propia; si todavia no se abrio (grupos anteriores a D34),
             // se abre aca, en la misma transaccion y de forma idempotente (R-BIL-04: una por grupo y moneda).
             AperturaDelFondoDelGrupo.siFalta(

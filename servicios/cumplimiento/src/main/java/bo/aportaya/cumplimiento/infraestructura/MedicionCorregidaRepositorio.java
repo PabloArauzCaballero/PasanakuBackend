@@ -36,7 +36,7 @@ public class MedicionCorregidaRepositorio {
                 CROSS JOIN LATERAL (
                   SELECT c.tipo_cambio FROM catalogo.tipo_cambio c
                    WHERE c.moneda_origen = 'USD' AND c.moneda_destino = 'BOB' AND c.fuente IN ('BCB', 'MANUAL')
-                     AND c.reemplazado_en IS NULL AND c.fecha BETWEEN d.dia - ? AND d.dia
+                     AND c.reemplazado_en IS NULL AND c.fecha BETWEEN cumplimiento.fn_uif_cotizacion_desde(d.dia, ?) AND d.dia
                    ORDER BY c.fecha DESC, (c.fuente = 'BCB') DESC LIMIT 1) r),
             por_corregir AS (
               SELECT o.* FROM cumplimiento.operacion_evaluada_uif o JOIN rige ON rige.dia = o.fecha_operacion

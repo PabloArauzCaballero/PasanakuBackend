@@ -45,6 +45,11 @@ class CU24EntregaDevueltaKafkaTest extends BaseDeEntregas {
         }
 
         @Bean
+        bo.aportaya.nucleofinanciero.aplicacion.AsentarRecuperacionDelFondo recuperaciones() {
+            return org.mockito.Mockito.mock(bo.aportaya.nucleofinanciero.aplicacion.AsentarRecuperacionDelFondo.class);
+        }
+
+        @Bean
         ConsumoDeAsientos consumo() {
             return mock(ConsumoDeAsientos.class);
         }

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.AsentarRecuperacionDelFondo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.Resultado;
@@ -50,6 +51,11 @@ class CU24EntregaAdelantadaKafkaTest {
         @Bean
         LockProvider lockProvider() {
             return configuracion -> Optional.empty();
+        }
+
+        @Bean
+        AsentarRecuperacionDelFondo recuperaciones() {
+            return mock(AsentarRecuperacionDelFondo.class);
         }
 
         @Bean

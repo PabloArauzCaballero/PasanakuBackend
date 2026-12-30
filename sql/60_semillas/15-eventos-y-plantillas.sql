@@ -133,7 +133,8 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('FONDO_DEL_GRUPO_EN_ATENCION', 'El fondo de garantía del grupo no alcanza, está bajo el mínimo o su cierre se frenó: se avisa a sus integrantes, sin datos de quien debe', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP', 'IN_APP', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Una plantilla por (evento, canal). Las de canal externo nacen en BORRADOR: recién pasan a APROBADA cuando el proveedor devuelve su identificador, y sin `id_plantilla_proveedor` no se pueden enviar.
@@ -489,7 +490,8 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('RECLAMO_INSTANCIA_RESUELTA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_INSTANCIA_RESUELTA'), 'IN_APP', 'Se resolvió tu reclamo en la instancia superior', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECLAMO_INSTANCIA_RESUELTA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_INSTANCIA_RESUELTA'), 'PUSH', 'Se resolvió tu reclamo en la instancia superior', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECLAMO_INSTANCIA_RESUELTA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_INSTANCIA_RESUELTA'), 'CORREO', 'Se resolvió tu reclamo en la instancia superior', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('RECLAMO_RESUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_RESUELTO'), 'CORREO', 'Respondimos tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('RECLAMO_RESUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_RESUELTO'), 'CORREO', 'Respondimos tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('FONDO_DEL_GRUPO_EN_ATENCION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'FONDO_DEL_GRUPO_EN_ATENCION'), 'IN_APP', 'El fondo del grupo necesita atención', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -1167,6 +1169,7 @@ ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;
 -- RECLAMO_RESUELTO en la app y por push: la versión 1 queda cerrada porque la 2 está publicada. En una base ya sembrada se cierra al volver a sembrar; la fecha del primer cierre no se mueve.
 INSERT INTO version_plantilla (plantilla_id, version, idioma, asunto, cuerpo, variables, botones, url_encabezado_media, vigente_desde, vigente_hasta) VALUES
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_IN_APP'), 1, 'es-BO', 'Resolvimos tu reclamo', 'El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.', '{"codigo": "string", "resultado": "string"}'::jsonb, '[{"tipo": "APP", "texto": "Ver en la app", "ruta": "/soporte/reclamos"}]'::jsonb, NULL, '2026-01-01T00:00:00-04:00', now()),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_PUSH'), 1, 'es-BO', 'Resolvimos tu reclamo', 'El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.', '{"codigo": "string", "resultado": "string"}'::jsonb, '[{"tipo": "APP", "texto": "Ver en la app", "ruta": "/soporte/reclamos"}]'::jsonb, NULL, '2026-01-01T00:00:00-04:00', now())
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_PUSH'), 1, 'es-BO', 'Resolvimos tu reclamo', 'El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.', '{"codigo": "string", "resultado": "string"}'::jsonb, '[{"tipo": "APP", "texto": "Ver en la app", "ruta": "/soporte/reclamos"}]'::jsonb, NULL, '2026-01-01T00:00:00-04:00', now()),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'FONDO_DEL_GRUPO_EN_ATENCION_IN_APP'), 1, 'es-BO', 'El fondo de tu grupo necesita atención', 'El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.', '{"grupo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO UPDATE SET vigente_hasta = EXCLUDED.vigente_hasta
   WHERE version_plantilla.vigente_hasta IS NULL;

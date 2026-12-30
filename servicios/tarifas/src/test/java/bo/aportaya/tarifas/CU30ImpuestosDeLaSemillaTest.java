@@ -105,11 +105,18 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
         var usuario = fixtura.usuario();
         var devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "10.50", "2026-12");
 
-        assertThatThrownBy(() -> corregir("0.13", "si", manana)).hasStackTraceContaining("sin facturar");
+        // La lista dice cual es el cobro y que falta para destrabarlo.
+        assertThatThrownBy(() -> corregir("0.13", "si", manana))
+                .hasStackTraceContaining("sin facturar")
+                .hasStackTraceContaining("cobro " + devengo)
+                .hasStackTraceContaining("faltan los datos de facturacion");
         assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
                 .isEqualTo(1);
 
-        facturacion.factura(devengo, usuario, facturacion.datosDeFacturacion(usuario), "10.50", "VALIDADA", null);
+        var datos = facturacion.datosDeFacturacion(usuario);
+        assertThatThrownBy(() -> corregir("0.13", "si", manana)).hasStackTraceContaining("se emite la factura");
+
+        facturacion.factura(devengo, usuario, datos, "10.50", "VALIDADA", null);
         corregir("0.13", "si", manana);
         assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
                 .isEqualTo(2);

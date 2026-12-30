@@ -1,7 +1,9 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.AsientosDeLaCobertura;
+import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.infraestructura.CoberturaRepositorio;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -31,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
  * (ni parcialmente: supuesto S2, a confirmar con Pablo): la cobertura queda {@code RECHAZADA} con el motivo
  * {@code FONDO_SIN_SALDO}, y un reintento posterior la aplica si el fondo ya alcanza.
  *
+ * <p>Cubre solo con el expediente abierto. La decision se toma con el candado del expediente, el mismo de la anulacion, y
+ * antes que el del fondo: anular y cubrir a la vez se ponen en fila.
+ *
  * <p>Los asientos se PROPONEN en el evento (invariante 12); el mayor los registra. Sin organizador, sin aprobacion.
  */
 @Service
@@ -44,7 +49,8 @@ public class CoberturaAutomatica {
         CUBIERTA,
         SIN_SALDO,
         YA_CUBIERTA,
-        GRACIA_NO_VENCIDA
+        GRACIA_NO_VENCIDA,
+        EXPEDIENTE_TERMINADO
     }
 
     /** Lo que se sabe de la cuota impaga; las cifras de la persona no viajan, solo identificadores. */
@@ -62,6 +68,8 @@ public class CoberturaAutomatica {
     private final Datos datos;
     private final FondoRepositorio fondos;
     private final CoberturaRepositorio coberturas;
+    private final ExpedienteRepositorio expedientes;
+    private final FirmezaDelExpediente firmeza;
     private final Outbox outbox;
     private final Reloj reloj;
     private final int diasParaExigirLaDeuda;
@@ -71,6 +79,8 @@ public class CoberturaAutomatica {
             Datos datos,
             FondoRepositorio fondos,
             CoberturaRepositorio coberturas,
+            ExpedienteRepositorio expedientes,
+            FirmezaDelExpediente firmeza,
             Outbox outbox,
             Reloj reloj,
             // Plazos legales: obligatorios y sin valor por defecto (regla 97.5.4); los fija Cumplimiento.
@@ -79,6 +89,8 @@ public class CoberturaAutomatica {
         this.datos = datos;
         this.fondos = fondos;
         this.coberturas = coberturas;
+        this.expedientes = expedientes;
+        this.firmeza = firmeza;
         this.outbox = outbox;
         this.reloj = reloj;
         this.diasParaExigirLaDeuda = diasParaExigirLaDeuda;
@@ -100,6 +112,11 @@ public class CoberturaAutomatica {
                     .orElseThrow(() -> new IllegalStateException(
                             "El grupo " + c.grupoId() + " no tiene fondo de garantia: la cobertura queda pendiente."))
                     .id();
+            // Primero el expediente y despues el fondo: el mismo orden siempre.
+            var expediente = expedientes
+                    .bloquear(dsl, c.registroId())
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No existe el expediente " + c.registroId() + ": la cobertura queda pendiente."));
             // El candado serializa a todo el que quiera gastar este saldo. Lo que se lee de aca para abajo es verdad.
             var fondo = fondos.bloquear(dsl, fondoId).orElseThrow();
             if (fondo.moneda() != c.monto().moneda()) {
@@ -113,6 +130,9 @@ public class CoberturaAutomatica {
                     && CoberturaRepositorio.SIN_SALDO.equals(previa.get().motivoRechazo());
             if (previa.isPresent() && !reintentoPorSaldo) {
                 return Resultado.YA_CUBIERTA;
+            }
+            if (firmeza.de(dsl, expediente, ahora) == Situacion.TERMINADO) {
+                return Resultado.EXPEDIENTE_TERMINADO;
             }
 
             if (fondo.saldoDisponible().esMenorQue(c.monto())) {
@@ -167,7 +187,7 @@ public class CoberturaAutomatica {
             UUID coberturaId;
             if (reintentoPorSaldo) {
                 coberturaId = previa.get().id();
-                coberturas.aplicarLaRechazadaPorSaldo(dsl, coberturaId, c.monto(), ahora);
+                coberturas.aplicarLaRechazadaPorSaldo(dsl, coberturaId, c.registroId(), c.monto(), ahora);
             } else {
                 coberturaId = coberturas
                         .insertar(

@@ -2865,6 +2865,16 @@ ALTER TABLE registro_operacion_relevante
 -- la oficial del catálogo y guarda en cada medición con cuál lo hizo. Se retira la que vivía en la base.
 DROP FUNCTION IF EXISTS fn_fx_a_usd(NUMERIC, CHAR, DATE);
 
+-- R-UIF-04 · desde que fecha sirve una cotizacion para el dia de una operacion (decision del dueno, 2026-12-30, provisoria): un dia
+-- habil, solo la suya; en fin de semana o feriado nacional, la ultima publicada, que es la del ultimo dia habil. `p_dias` es el tope
+-- de antiguedad y sale de la configuracion del servicio.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cotizacion_desde(p_dia DATE, p_dias INTEGER) RETURNS DATE AS $$
+  SELECT COALESCE(max(p_dia - i), p_dia - p_dias)
+    FROM generate_series(0, p_dias) AS i
+   WHERE extract(isodow FROM p_dia - i) < 6
+     AND NOT EXISTS (SELECT 1 FROM catalogo.dia_no_habil n WHERE n.fecha = p_dia - i AND n.alcance = 'NACIONAL')
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 -- Mapeo del tipo de transacción al concepto de operación del instructivo
 CREATE OR REPLACE FUNCTION fn_uif_concepto(p_tipo TEXT) RETURNS TEXT AS $$
 BEGIN
@@ -9854,6 +9864,8 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+-- El unico de una resolucion por rendicion lo crea el modelo con otro nombre; este quedaba repetido en una base ya actualizada.
+DROP INDEX IF EXISTS erp.uq_resolucion_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
 DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
 CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
@@ -9930,7 +9942,8 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
       FROM garantia.evento_dominio e
      WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
-                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado',
+                      'garantia.cobertura_reintegrada')
        AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
@@ -9980,6 +9993,34 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
                       WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-86 · fondos de grupo que necesitan a Tesoreria: no alcanzaron a cubrir, estan bajo el umbral o su cierre quedo frenado.
+CREATE OR REPLACE FUNCTION fn_ops_fondos_de_grupo_con_problema()
+RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT 'SIN_SALDO_PARA_CUBRIR', count(*), min(c.solicitada_en)
+    FROM garantia.cobertura_incumplimiento c
+    JOIN garantia.fondo_garantia f ON f.id = c.fondo_id
+   WHERE c.estado = 'RECHAZADA' AND c.motivo_rechazo = 'FONDO_SIN_SALDO' AND f.estado <> 'CERRADO'
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'BAJO_EL_UMBRAL', count(DISTINCT e.agregado_id), min(e.ocurrido_en)
+    FROM garantia.evento_dominio e
+   WHERE e.tipo = 'garantia.fondo_en_alerta' AND e.ocurrido_en > now() - interval '25 hours'
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'CIERRE_FRENADO', count(*), min(e.ocurrido_en)
+    FROM garantia.evento_dominio e
+    JOIN garantia.fondo_garantia f ON f.grupo_id = e.agregado_id AND f.estado <> 'CERRADO'
+   WHERE e.tipo = 'garantia.cierre_frenado'
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'PARTIDA_A_ACLARAR', count(*), min(m.fecha)
+    FROM garantia.movimiento_fondo m
+   WHERE m.referencia_tipo IN ('PARTIDA_EN_FONDO', 'PARTIDA_EN_POZO')
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo a
+                      WHERE a.fondo_id = m.fondo_id AND a.clave_idempotencia = 'ANULA_ACLARAR|' || m.referencia_id)
+  HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-55 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
@@ -10058,6 +10099,17 @@ RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteri
            WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL') AND fecha_operacion < rige.desde),
          rige.desde
     FROM rige
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-85 · lo que solo espera una cotizacion reciente: avisa aparte y ALR-07 lo descuenta. Mismo recorte que `sin_medir` de ALR-07;
+-- pasados `p_dias` desde el dia de la operacion deja de contar aca y vuelve a ser de ALR-07.
+CREATE OR REPLACE FUNCTION fn_ops_sin_cotizacion(p_horas INTEGER, p_dias INTEGER)
+RETURNS TABLE (cuantas BIGINT, desde DATE) AS $$
+  SELECT count(*), min(o.fecha_operacion) FROM cumplimiento.operacion_evaluada_uif o
+   WHERE o.estado = 'PENDIENTE_TIPO_CAMBIO'
+     AND o.registrada_en < now() - make_interval(hours => p_horas)
+     AND o.fecha_operacion >= coalesce((SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo), '-infinity')
+     AND o.fecha_operacion >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.
@@ -10241,10 +10293,13 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_fondos_de_grupo_con_problema() FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_sin_cotizacion(INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_sin_cotizacion(INTEGER, INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;
@@ -10272,6 +10327,7 @@ GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_fondos_de_grupo_con_problema() TO rol_alarmas;
 -- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
 CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()
 RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$

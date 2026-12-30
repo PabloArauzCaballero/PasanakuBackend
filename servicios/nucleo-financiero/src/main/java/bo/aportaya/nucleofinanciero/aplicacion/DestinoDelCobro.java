@@ -28,7 +28,24 @@ enum DestinoDelCobro {
             "El grupo",
             "La billetera del grupo",
             "RECARGO_MORA",
-            "Recargo por mora cobrado a quien espero, pago ");
+            "Recargo por mora cobrado a quien espero, pago "),
+    /**
+     * ADR-056 · el moroso repone lo que el fondo cubrio por el: entra a la billetera del fondo DE ESE GRUPO y cancela la
+     * cuenta por cobrar. Nombre propio en {@code destino}: garantia no lo cuenta como recargo.
+     */
+    FONDO_REPOSICION(
+            "CUENTA_POR_COBRAR_AL_MOROSO",
+            "El fondo del grupo",
+            "La billetera del fondo del grupo",
+            "APORTE_A_GRUPO",
+            "Reposicion de la cuota cubierta, pago "),
+    /** ADR-056 A1 · el aporte al fondo, cobrado como concepto aparte: pasivo con quien lo puso. */
+    FONDO_APORTE(
+            "FONDO_DEL_GRUPO",
+            "El fondo del grupo",
+            "La billetera del fondo del grupo",
+            "APORTE_A_GRUPO",
+            "Aporte al fondo del grupo, pago ");
 
     /** El tipo de obligación que NO es un aporte común. */
     static final String RECARGO_MORA = "RECARGO_MORA";
@@ -47,16 +64,30 @@ enum DestinoDelCobro {
         this.glosa = glosa;
     }
 
-    static DestinoDelCobro de(Optional<String> tipoDeObligacion, Optional<Boolean> fondoNoAlcanzo) {
+    static final String REPOSICION_COBERTURA = "REPOSICION_COBERTURA";
+
+    static DestinoDelCobro de(Optional<String> tipoDeObligacion, Optional<Boolean> fondoNoAlcanzo, boolean modeloA) {
+        // Con el modelo A apagado estos dos tipos se cobran como siempre: garantia no los anotaria.
+        if (modeloA && tipoDeObligacion.filter(REPOSICION_COBERTURA::equals).isPresent()) {
+            return FONDO_REPOSICION;
+        }
+        if (modeloA && tipoDeObligacion.filter("APORTE_FONDO_GARANTIA"::equals).isPresent()) {
+            return FONDO_APORTE;
+        }
         if (tipoDeObligacion.filter(RECARGO_MORA::equals).isEmpty()) {
             return GRUPO;
         }
         return fondoNoAlcanzo.orElse(false) ? QUIEN_ESPERO : FONDO_GARANTIA;
     }
 
+    /** Entra a la billetera del fondo del grupo, que se abre si todavia no existe. */
+    boolean esDelFondo() {
+        return this == FONDO_GARANTIA || this == FONDO_REPOSICION || this == FONDO_APORTE;
+    }
+
     /** La billetera que recibe, en esa moneda: la del grupo, o la del fondo DE ESE GRUPO (una por grupo y moneda). */
     Optional<UUID> cuenta(DSLContext dsl, DestinoRepositorio destinos, UUID grupoId, Moneda m) {
-        return this == FONDO_GARANTIA
+        return esDelFondo()
                 ? destinos.cuentaDelFondoDelGrupoEn(dsl, grupoId, m.name())
                 : destinos.cuentaDeGrupoEn(dsl, grupoId, m.name());
     }
