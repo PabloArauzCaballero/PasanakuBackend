@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * ADR-056 · el fondo del grupo no alcanzo, esta bajo su minimo o su cierre se freno: se avisa en la bandeja a cada
- * integrante, sin decir quien debe ni cuanto. Tesoreria se entera por la alarma ALR-85. Esos hechos solo existen con el
+ * integrante, sin decir quien debe ni cuanto. Tesoreria se entera por la alarma ALR-86. Esos hechos solo existen con el
  * modelo A encendido.
  */
 @Service

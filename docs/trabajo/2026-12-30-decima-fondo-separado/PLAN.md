@@ -30,12 +30,18 @@
 | H1.S3.M8 | Llamar a `SolvenciaPeriodicaDeLosFondos` | tarea con candado | `ModeloACompletoContratoTest` | HECHO |
 | H1.S3.M9 | Cerrar el fondo al terminar el ciclo | `grupos.ciclo_cerrado` cierra una vez | `CUCierreDelModeloATest` | HECHO |
 | H1.S3.M10 | Que la devolucion llegue a cada persona | billetera de cada uno, por `fondo_devuelto` | `CUCierreDelModeloATest` | HECHO |
-| H1.S3.M11 | Oyente de `garantia.cobertura_sin_saldo` | aviso al grupo sin datos del moroso y Tesoreria por ALR-85 (grupos es un doble) | `CU80AvisoDelFondoDelGrupoTest` y contractTest | HECHO |
+| H1.S3.M11 | Oyente de `garantia.cobertura_sin_saldo` | aviso al grupo sin datos del moroso y Tesoreria por ALR-86 (grupos es un doble) | `CU80AvisoDelFondoDelGrupoTest` y contractTest | HECHO |
 | H1.S3.M12 | Oyente de `garantia.fondo_en_alerta` | igual que M11 | idem | HECHO |
 | H1.S4.M1 | Apagado = igual que hoy | ningun bean del modelo A con el interruptor apagado; mismos asientos | `ModeloAApagadoTest` | HECHO |
 | H1.S4.M2 | Reversa con contra-asiento de cada movimiento del modelo A | provisorio: solo se revierte por la reversa del pago, con contra-movimiento | `CUReintegroAlFondoTest.reversa/aporteYReversa`, `CURecargoPorMoraTest` | HECHO |
 | H1.S3.M13 | `aportes` consume `cobertura_aplicada` | la cuota cubierta no se paga otra vez; repetido y carrera | `CU21CoberturaDelFondoTest` 6/6 | HECHO |
-| H1.S3.M14 | El cierre frenado por recargos se reintenta y tiene alarma | se anota una vez, se reintenta cada hora, lo muestra ALR-85 | `CUCierreDelModeloATest.frenadoYReintentado` | HECHO |
+| H1.S3.M14 | El cierre frenado por recargos se reintenta y tiene alarma | se anota una vez, se reintenta cada hora, lo muestra ALR-86 | `CUCierreDelModeloATest.frenadoYReintentado` | HECHO |
+| H1.S5.M1 | Apagado, el cobro cambia de billetera solo con el interruptor (arreglo de la revision) | Apagado, el cobro cambia de billetera solo con el interruptor | `DestinoDelCobroTest` | HECHO |
+| H1.S5.M2 | La prueba del guardia mira la anotacion real (arreglo de la revision) | La prueba del guardia mira la anotacion real | `ModeloACompletoContratoTest` | HECHO |
+| H1.S5.M3 | El guardia nombra `FirmasDelReparto` (arreglo de la revision) | El guardia nombra `FirmasDelReparto` | `ModeloACompletoContratoTest` | HECHO |
+| H1.S5.M4 | Excedente o pago sin deuda: partida a aclarar y aviso (arreglo de la revision) | Excedente o pago sin deuda: partida a aclarar y aviso | `CUReintegroAlFondoTest` | HECHO |
+| H1.S5.M5 | Aporte tras el cierre: avisa (arreglo de la revision) | Aporte tras el cierre: avisa | `CUReintegroAlFondoTest` | HECHO |
+| H1.S5.M6 | Fondo vacio cierra en cero (arreglo de la revision) | Fondo vacio cierra en cero | `CUCierreEnCeroTest` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigacion |

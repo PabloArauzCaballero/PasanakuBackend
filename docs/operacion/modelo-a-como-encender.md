@@ -28,7 +28,7 @@ con el código.
 | Quien llame a `RecuperacionDeLaDeudaConElFondo` | La reposición ya se cobra por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo); esta regla quedó reemplazada y se borra al confirmarlo |
 | Que `FirmasDelReparto` deje de llamar a `CierreDelCicloDelFondo` y borrar este y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
 | Grupos ya iniciados al encender | No reciben fondo: solo nace para grupos cuyo primer periodo no venció |
-| Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-85; el reparto sigue pidiendo sus dos firmas |
+| Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-86; el reparto sigue pidiendo sus dos firmas |
 | Reversa de una cobertura, de una recuperación y de un cierre | Solo existe la anulación del recargo |
 | `GET /grupos/{grupoId}/destinatarios-de-avisos` | **grupos no expone los destinatarios de los avisos del fondo:** `notificaciones` ya escucha, pero no tiene a quién preguntarle |
 

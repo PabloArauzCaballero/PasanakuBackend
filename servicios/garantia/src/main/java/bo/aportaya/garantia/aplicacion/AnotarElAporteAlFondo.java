@@ -81,7 +81,7 @@ public class AnotarElAporteAlFondo {
                             () -> new IllegalStateException("El grupo " + p.grupoId() + " todavia no tiene fondo."));
             var fondo = fondos.bloquear(dsl, del.id()).orElseThrow();
             if ("CERRADO".equals(fondo.estado())) {
-                // La plata ya esta en la billetera del fondo: queda a aclarar y la ve Tesoreria (ALR-85).
+                // La plata ya esta en la billetera del fondo: queda a aclarar y la ve Tesoreria (ALR-86).
                 new PartidasAAclarar()
                         .anotar(
                                 dsl,

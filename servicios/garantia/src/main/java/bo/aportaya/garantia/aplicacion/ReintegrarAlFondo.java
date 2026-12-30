@@ -117,7 +117,7 @@ public class ReintegrarAlFondo {
             Dinero debido = deuda == null ? Dinero.cero(v.monto().moneda()) : deuda.saldo();
             var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             if (v.monto().esMayorQue(debido)) {
-                // Lo que no tiene deuda que abonar no se pierde: queda a aclarar (ALR-85).
+                // Lo que no tiene deuda que abonar no se pierde: queda a aclarar (ALR-86).
                 UUID grupo = deuda == null ? v.grupoId() : deuda.grupoId();
                 partidas.anotar(dsl, grupo, v.referenciaId(), v.monto().menos(debido), !moverDelPozo, ahora);
             }

@@ -1,4 +1,4 @@
-> **AVANCE: 20 / 21 — 95,2 %.** El modelo A sigue APAGADO y con esto NO se puede encender: `GuardiaDelModeloA` lo sigue frenando.
+> **AVANCE: 26 / 27 — 96,3 %.** El modelo A sigue APAGADO y con esto NO se puede encender: `GuardiaDelModeloA` lo sigue frenando.
 
 # Reporte — Fondo de garantía separado (modelo A), programado y apagado
 
@@ -23,15 +23,21 @@
 | H1.S4.M1 | Apagado: no nace ninguna pieza nueva y las pruebas existentes de garantía siguen en verde | `ModeloAApagadoTest`, `:servicios:garantia:test` |
 
 Comandos: `pesado-db.sh 1219 ./gradlew :servicios:garantia:test|integrationTest :servicios:nucleo-financiero:integrationTest --tests …` (conteos en `evidencia/`).
-
-Con el interruptor apagado hay dos cambios que NO dependen de él: la corrección de H1.S1.M19 y que `garantia.deuda_abonada` lleva `grupoId`/`deudaId` (hoy nadie lo emite). La ruta de saldo de núcleo es de solo lectura y nadie la llama apagado.
 | H1.S3.M4 | El aporte al fondo se pide, se crea como concepto aparte, entra a la billetera del fondo y se anota a nombre de quien paga (nivel de puntualidad: DOBLE) | `CUReintegroAlFondoTest`, `CU21CoberturaDelFondoTest` |
 | H1.S3.M7 | El moroso repone en `aportes` lo cubierto; vuelve a la billetera del fondo de ese grupo | las mismas |
 | H1.S3.M13 | La cuota cubierta no se paga dos veces; repetido y carrera (8 vueltas) | `CU21CoberturaDelFondoTest` |
 | H1.S3.M14 | El cierre frenado se anota, se reintenta y cierra cuando cuadra | `CUCierreDelModeloATest.frenadoYReintentado` |
 | H1.S4.M2 | La reversa del pago resta la reposición o el aporte, una vez, aun si llega antes | `CUReintegroAlFondoTest` |
 | H1.S3.M2 | Orden del residuo por identificador, el mismo de `SobranteDeRecargos` (provisorio) | `CriterioDeResiduoPorIdentificadorTest` |
-| H1.S3.M11 / M12 | Aviso al grupo una vez, sin datos del moroso (`grupos` es un DOBLE); Tesorería por ALR-85 | `CU80AvisoDelFondoDelGrupoTest`, `contractTest` |
+| H1.S3.M11 / M12 | Aviso al grupo una vez, sin datos del moroso (`grupos` es un DOBLE); Tesorería por ALR-86 | `CU80AvisoDelFondoDelGrupoTest`, `contractTest` |
+| H1.S5.M1 | Apagado, `APORTE_FONDO_GARANTIA` y `REPOSICION_COBERTURA` van al pozo, como antes | `DestinoDelCobroTest.apagadoComoAntes` |
+| H1.S5.M2 | La prueba del guardia mira la anotación de verdad: un `@Scheduled(` en un comentario no cuenta | `ModeloACompletoContratoTest.comentarioNoCuenta` |
+| H1.S5.M3 | El guardia nombra a `FirmasDelReparto` como motivo para no encender (no se reconectó al cierre nuevo: ese no reparte recargos) | `ModeloACompletoContratoTest.cierreViejo`, `GuardiaDelModeloATest` |
+| H1.S5.M4 | Pago de más o sin deuda: partida a aclarar, visible en ALR-86; la reversa la anula | `CUReintegroAlFondoTest.excedente` / `sinDondeImputar` |
+| H1.S5.M5 | Aporte que llega tras el cierre: queda como partida a aclarar y se avisa | `CUReintegroAlFondoTest` |
+| H1.S5.M6 | Fondo sin aportes ni deudas: cierra en cero, una vez | `CUCierreEnCeroTest` |
+
+**Qué cambia aunque el interruptor esté apagado:** la corrección de H1.S1.M19 (la cobertura solo paga expedientes abiertos); `garantia.deuda_abonada` lleva `grupoId`/`deudaId` (hoy ningún código de producción lo emite); núcleo suma la ruta de saldo del fondo (solo lectura) y el tema `cobertura_reintegrada`; `aportes` arranca oyentes nuevos (aportes al fondo, coberturas, reposiciones, compensadas) y deja cobrar una `REPOSICION_COBERTURA` con el periodo cerrado; `notificaciones` suma el oyente de avisos del fondo con su evento y plantilla en el catálogo; y hay una alarma nueva (ALR-86) con su entrada en ALR-11. El destino de la plata cobrada ya NO cambia apagado.
 
 ## A medias
 ninguna.
@@ -83,20 +89,23 @@ Asientos nuevos, según el código (NO pegados de una corrida): aporte al fondo 
 - Riesgo residual: no hay reversa de los movimientos del modelo A. El organizador no custodia: no se agregó ninguna ruta que mueva plata a mano.
 
 ## Evidencia
-- `evidencia/pruebas-dirigidas.txt` (conteos por clase) y `evidencia/verificadores.txt` (`scripts/verificar_*.py`, todos con salida 0).
-- `./gradlew testBarrido` y `:servicios:garantia:test`: BUILD SUCCESSFUL.
+- `evidencia/pruebas-por-fila.txt` (salida literal de JUnit por fila), `evidencia/suites-de-servicios.txt`, `evidencia/pruebas-dirigidas.txt` y `evidencia/verificadores.txt`.
+- Sobre `origin/dev` unido: compilación, `testBarrido`, `:plataforma:comun-pruebas:test` y el `contractTest` de `garantia` en verde. El `contractTest` de `comun-pruebas` queda ROJO en 2 pruebas por la alarma `falta_cotizacion` que llegó con `origin/dev` (ver abajo).
+- **Rojo heredado de `origin/dev`, fuera de este lote y sin tocar:** `AlarmasContratoTest` (a `ALR-85-falta-cotizacion.md` le faltan las seis secciones) y `AlarmasEsperadasContratoTest` (`falta_cotizacion` no está en la lista esperada). La alarma de este lote pasó a `ALR-86` porque `ALR-85` ya estaba tomada.
 
 ## No cubierto
 - Kafka real, el ciclo entre servicios y la caída de un dependido.
-- Reposición en vuelo mientras el cierre compensa la deuda: `garantia` la registra como `SIN_DEUDA` para Tesorería.
+- Reposición en vuelo mientras el cierre compensa la deuda: queda como partida a aclarar para Tesorería.
+- La tarea de solvencia no se dispara en una prueba: se prueba su caso de uso y que el método tenga `@Scheduled` y candado.
 - Reembolso (CU-19) de una reposición o de un aporte al fondo.
 - El aporte al fondo impago no tiene mora ni se anula si la persona se retira.
-- Suites completas: en la CI.
-- La función SQL de ALR-85 con datos, y `grupos` real para los avisos (su ruta no existe).
+- La suite de integración entera de núcleo no se repitió tras corregir sus 5 fallas (se repitieron las clases que fallaron). Sobre el último `origin/dev` unido solo se corrió compilación, `testBarrido` y contratos; lo demás queda para la CI.
+- `grupos` real para los avisos (su ruta no existe). De ALR-86 con datos solo se ejercitó el motivo de la partida a aclarar.
 
 ## Desvíos del plan
-- `ModeloACompletoContratoTest` reconoce como llamado por Spring al adaptador `CriterioDeResiduo`, igual que ya hacía con `SaldoDelFondoEnElMayor`.
+- `ModeloACompletoContratoTest` da por llamado por Spring solo lo que tiene la anotación `@KafkaListener` o `@Scheduled` de verdad (los comentarios se descartan) y, como excepción, a los adaptadores `SaldoDelFondoEnElMayor` y `CriterioDeResiduo`.
 - El oyente de `grupo_iniciado` dejó de leer «desde ahora»; descarta los grupos cuyo primer periodo ya venció.
 
 ## Riesgos residuales
-- Encender sin los enganches de arriba. El guardia frena el arranque por los que puede detectar; `FirmasDelReparto` no lo detecta.
+- Encender sin los enganches de arriba. El guardia frena el arranque por los que conoce, incluido `FirmasDelReparto`.
+- Las partidas a aclarar no tienen operación que las resuelva: ALR-86 queda encendida y el cierre del fondo las cuenta aparte hasta que exista.

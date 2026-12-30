@@ -9728,7 +9728,7 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-85 · fondos de grupo que necesitan a Tesoreria: no alcanzaron a cubrir, estan bajo el umbral o su cierre quedo frenado.
+-- ALR-86 · fondos de grupo que necesitan a Tesoreria: no alcanzaron a cubrir, estan bajo el umbral o su cierre quedo frenado.
 CREATE OR REPLACE FUNCTION fn_ops_fondos_de_grupo_con_problema()
 RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
   SELECT 'SIN_SALDO_PARA_CUBRIR', count(*), min(c.solicitada_en)

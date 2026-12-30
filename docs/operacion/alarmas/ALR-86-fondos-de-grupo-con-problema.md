@@ -1,6 +1,6 @@
-# ALR-85 · Fondos de garantía de grupo que necesitan atención
+# ALR-86 · Fondos de garantía de grupo que necesitan atención
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-85`, severidad ALTA). Responsable: rol `TESORERIA`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-86`, severidad ALTA). Responsable: rol `TESORERIA`.
 Escala a: `ADMIN_PLATAFORMA`. Solo puede dispararse con el modelo A encendido (`MODELO_A_HABILITADO=true`).
 
 ## Síntomas

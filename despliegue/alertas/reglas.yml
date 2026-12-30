@@ -477,7 +477,7 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
 
-  - id: ALR-85
+  - id: ALR-86
     nombre: fondos_de_grupo_con_problema
     aviso: "Hay fondos de garantía de grupo que necesitan a Tesorería: sin saldo para cubrir, bajo el mínimo o sin poder cerrarse."
     enlace: /tablero
@@ -490,7 +490,7 @@ reglas:
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_FONDO_DEL_GRUPO
-    runbook: docs/operacion/alarmas/ALR-85-fondos-de-grupo-con-problema.md
+    runbook: docs/operacion/alarmas/ALR-86-fondos-de-grupo-con-problema.md
     detector: |
       SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_fondos_de_grupo_con_problema()
     evidencia: |

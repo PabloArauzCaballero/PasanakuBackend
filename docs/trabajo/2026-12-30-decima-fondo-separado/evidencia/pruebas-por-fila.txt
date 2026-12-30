@@ -108,7 +108,14 @@ servicios/garantia · integrationTest
   <testcase name="limite · saldo igual al umbral no alerta; cero alerta; la segunda vuelta del mismo dia no repite el aviso; un fondo cerrado no se vigila" time="0.187"/>
   <testcase name="correcto · el fondo bajo el umbral (499.99) publica un aviso con el faltante 0.01; el solvente (800.00) no publica nada" time="0.109"/>
   <testcase name="invalido · mayor que no responde = no verificable (nunca solvente ni alerta); mayor que explota en un fondo no frena a los demas" time="0.122"/>
-FALTA ModeloACompletoContratoTest
+servicios/garantia · contractTest
+<testsuite name="bo.aportaya.garantia.infraestructura.ModeloACompletoContratoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:59:39.027Z">
+  <testcase name="los eventos sin oyente son los que el modelo A publica y ningun servicio escucha" time="0.767"/>
+  <testcase name="quien todavia llama al cierre viejo se nombra como motivo para no encender" time="0.031"/>
+  <testcase name="las reglas que nadie llama son los casos de uso del modelo A que ninguna otra clase usa" time="0.293"/>
+  <testcase name="los puertos sin adaptador son los que ninguna clase implementa" time="0.041"/>
+  <testcase name="el documento nombra cada cosa que falta" time="0.002"/>
+  <testcase name="una anotacion nombrada en un comentario no cuenta como llamado por Spring" time="0.0"/>
 
 === H1.S4.M1
 servicios/garantia · test
@@ -148,7 +155,14 @@ servicios/nucleo-financiero · test
 <testsuite name="bo.aportaya.nucleofinanciero.aplicacion.DestinoDelCobroTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:48:59.871Z">
   <testcase name="encendido: cada tipo va a lo suyo; uno ausente o desconocido va al grupo" time="0.001"/>
   <testcase name="apagado: todo queda como antes; solo el recargo por mora va al fondo" time="0.001"/>
-FALTA ModeloACompletoContratoTest
+servicios/garantia · contractTest
+<testsuite name="bo.aportaya.garantia.infraestructura.ModeloACompletoContratoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:59:39.027Z">
+  <testcase name="los eventos sin oyente son los que el modelo A publica y ningun servicio escucha" time="0.767"/>
+  <testcase name="quien todavia llama al cierre viejo se nombra como motivo para no encender" time="0.031"/>
+  <testcase name="las reglas que nadie llama son los casos de uso del modelo A que ninguna otra clase usa" time="0.293"/>
+  <testcase name="los puertos sin adaptador son los que ninguna clase implementa" time="0.041"/>
+  <testcase name="el documento nombra cada cosa que falta" time="0.002"/>
+  <testcase name="una anotacion nombrada en un comentario no cuenta como llamado por Spring" time="0.0"/>
 servicios/garantia · integrationTest
 <testsuite name="bo.aportaya.garantia.CUReintegroAlFondoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:24:47.673Z">
   <testcase name="cuadre: el aporte al fondo se anota una vez a nombre de quien pago, y su reversa lo resta" time="0.089"/>

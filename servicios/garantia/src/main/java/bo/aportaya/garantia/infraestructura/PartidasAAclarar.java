@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Plata que entro y no tiene donde imputarse: queda anotada en los movimientos del fondo (append-only) sin tocar su saldo,
- * la ve Tesoreria por la alarma ALR-85 y el cierre la aparta. {@code enElFondo}: la plata esta en la billetera del fondo;
+ * la ve Tesoreria por la alarma ALR-86 y el cierre la aparta. {@code enElFondo}: la plata esta en la billetera del fondo;
  * si no, en el pozo del grupo.
  */
 @Component

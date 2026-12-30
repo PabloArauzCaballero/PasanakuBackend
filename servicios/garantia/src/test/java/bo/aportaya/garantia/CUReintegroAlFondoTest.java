@@ -282,7 +282,7 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
         assertThat(anotar(c, UUID.randomUUID())).isEqualTo(AnotarElAporteAlFondo.Resultado.SIN_FONDO_ACTIVO);
 
         assertThat(partidas(c)).isEqualTo("PARTIDA_EN_FONDO 25.00, PARTIDA_EN_FONDO 10.00");
-        // ALR-85: la persona que tiene que mirarlo se entera.
+        // ALR-86: la persona que tiene que mirarlo se entera.
         assertThat(contar(
                         "SELECT count(*) FROM aportes.fn_ops_fondos_de_grupo_con_problema() WHERE motivo = ?",
                         "PARTIDA_A_ACLARAR"))
