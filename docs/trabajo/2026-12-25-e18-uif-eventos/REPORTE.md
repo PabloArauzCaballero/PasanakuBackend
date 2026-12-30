@@ -52,8 +52,9 @@ ninguna
 | Oyente de operación inusual (CU-44) | Etapa posterior, fuera de este plan | Sigue después de esta entrega |
 
 ## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
-H2.S2.M2: `playwright test e2e/visual-operaciones-uif.e2e.ts` → 36 pasan (backend simulado, datos sintéticos). Las hojas quedan
-en `evidencia/capturas-uif-*.png`. Visto al mirarlas: en tablet la última columna de la tabla se alcanza con desplazamiento.
+H2.S2.M2: `playwright test e2e/visual-operaciones-uif.e2e.ts` → 36 pasan (backend simulado, datos sintéticos), sobre la unión;
+salida en `evidencia/capturas-uif-20261230.txt`. Las imágenes no se versionan. Visto al mirarlas: en tablet la última columna de
+la tabla se alcanza con desplazamiento.
 
 ## Evidencia
 Salidas completas en `evidencia/H1-H3-segunda-entrega.txt`.
