@@ -18,12 +18,12 @@ class CriteriosDeCotejoTest {
     @Test
     @DisplayName("aceptado: las cinco variables bien escritas")
     void completa() {
-        assertThat(CriteriosDeCotejo.leer(" 0.5 ", "nombre+fecha; DOCUMENTO ", "NOMBRE", "S.R.L.; De Prueba", "1"))
+        assertThat(CriteriosDeCotejo.leer(" 0.5 ", "numero+fecha; DOCUMENTO ", "FECHA", "Z.Z.Q.; De Prueba", "1"))
                 .get()
                 .satisfies(c -> {
                     assertThat(c.reglasFuerte()).hasSize(2);
-                    assertThat(c.palabrasSinPeso()).containsExactly("srl", "de prueba");
-                    assertThat(c.toString()).doesNotContain("NOMBRE");
+                    assertThat(c.palabrasSinPeso()).containsExactly("zzq", "de prueba");
+                    assertThat(c.toString()).doesNotContain("FECHA");
                 });
     }
 

@@ -106,4 +106,28 @@ class FechaDeExpiracionRepositorioTest {
         assertThatThrownBy(() -> actualizar(sinExpediente)).isExactlyInstanceOf(ErrorDeDominio.class);
         assertThatThrownBy(() -> actualizar(sinDocumento)).isExactlyInstanceOf(ErrorDeDominio.class);
     }
+
+    @Test
+    @DisplayName("limite · al corregir en una recaptura, el documento ya aprobado no se toca")
+    void soloElDocumentoEnRevision() {
+        UUID persona = usuario();
+        expediente(persona, "APROBADA", true);
+        dslFixtura.execute("UPDATE kyc.documento_identidad SET estado = 'APROBADA' WHERE usuario_id = ?", persona);
+        dslFixtura.execute(
+                "UPDATE kyc.verificacion_kyc SET iniciada_en = now() - interval '1 day' WHERE usuario_id = ?", persona);
+        expediente(persona, "EN_REVISION", true);
+
+        actualizar(persona);
+
+        assertThat(dslFixtura
+                        .fetchOne(
+                                """
+                                SELECT string_agg(estado || ':' || coalesce(fecha_expiracion::text, '-'), ','
+                                                  ORDER BY estado)
+                                  FROM kyc.documento_identidad WHERE usuario_id = ?
+                                """,
+                                persona)
+                        .get(0, String.class))
+                .isEqualTo("APROBADA:-,EN_REVISION:2031-05-20");
+    }
 }

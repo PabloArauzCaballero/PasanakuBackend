@@ -10,11 +10,7 @@ final class CriteriosSinteticos {
     static final int DIAS_DE_VIGENCIA = 37;
 
     static final CriteriosDeCotejo VALORES = CriteriosDeCotejo.leer(
-                    "0.81",
-                    "DOCUMENTO;NOMBRE+FECHA;NUMERO+NOMBRE",
-                    "NUMERO;NOMBRE;FECHA+DOCUMENTO",
-                    "zzq;zz ejemplo",
-                    String.valueOf(DIAS_DE_VIGENCIA))
+                    "0.81", "NOMBRE", "NUMERO;DOCUMENTO", "zzq;zz ejemplo", String.valueOf(DIAS_DE_VIGENCIA))
             .orElseThrow();
 
     static final CriteriosDelCribado CRIBADO = new CriteriosDelCribado(Optional.of(VALORES));

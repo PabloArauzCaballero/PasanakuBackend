@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class CotejoFuerzaTest {
 
     private static final CriteriosDeCotejo REGLAS = CriteriosDeCotejo.leer(
-                    "0.85", "FECHA", "DOCUMENTO;NOMBRE+NUMERO", "srl", "1")
+                    "0.85", "FECHA", "DOCUMENTO;NOMBRE+NUMERO", "zzq", "1")
             .orElseThrow();
 
     @ParameterizedTest(name = "{0} · {1} · {2} → {3}")

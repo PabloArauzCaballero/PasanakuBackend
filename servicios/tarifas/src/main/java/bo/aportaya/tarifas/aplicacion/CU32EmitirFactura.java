@@ -129,10 +129,11 @@ public class CU32EmitirFactura {
             }
 
             // El IVA lo pone el servidor (condicion 155).
-            Dinero iva = impuestosDeLaComision.ivaDe(dsl, devengo);
+            Dinero iva = impuestosDeLaComision.ivaDe(dsl, devengo, ahora);
             if (entrada.montoIva() != null && !entrada.montoIva().equals(iva)) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(32, 5), "El IVA informado no es el que corresponde a esa comision en su fecha.");
+                        CodigoError.de(32, 5),
+                        "El IVA informado no es el que corresponde a esa comision en la fecha de la factura.");
             }
 
             UUID contingenciaId = null;
