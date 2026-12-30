@@ -410,7 +410,7 @@ preparar_cuentas
 
 Son entonces **trece archivos y 39 variables** para cargar en Coolify.
 
-**Las cuentas del almacén de archivos.** `kyc`, `identidad`, `conversaciones` y `publicidad` dejan de usar la cuenta principal del almacén: cada uno tiene la suya y alcanza solo sus carpetas. Sin las ocho variables, esos cuatro no arrancan y el despliegue no empieza. El guion las crea (no toca las que están en uso ni borra nada), prueba cada una contra cada carpeta y deja las claves en `/opt/aportaya/secretos/almacen-test.env`, sin mostrarlas:
+**Las cuentas del almacén de archivos.** `kyc`, `identidad`, `conversaciones` y `publicidad` dejan de usar la cuenta principal del almacén: cada uno tiene la suya y alcanza solo sus carpetas. Sin las diez variables (se suma `erp`), esos cinco no arrancan y el despliegue no empieza. El guion las crea (no toca las que están en uso ni borra nada), prueba cada una contra cada carpeta y deja las claves en `/opt/aportaya/secretos/almacen-test.env`, sin mostrarlas:
 
 <!-- pase: cuentas | seguir -->
 ```bash
@@ -427,7 +427,7 @@ almacen
 
 El guion trabaja dentro del contenedor del almacén y le hace usar memoria: en el ensayo pasó de 310 a 710 MB, y con un tope de 256 MB el sistema lo detuvo. Por eso mira primero el tope.
 
-Tiene que terminar en `SEGUIR`. Cargar en Coolify las ocho variables de ese archivo: `KYC_ARCHIVOS_USUARIO` y `_CLAVE`, y las mismas dos de `IDENTIDAD_`, `CONVERSACIONES_` y `PUBLICIDAD_`. **`ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` no se tocan ni se borran:** son de la cuenta principal y con ellas anda la versión de hoy. `preparar` comprueba que lo cargado en Coolify sirva, y `abrir` borra el archivo. Con `PARAR` por una cuenta que ya existe y cuya clave no está en el archivo, avisar: no se cambia la clave de una cuenta en uso.
+Tiene que terminar en `SEGUIR`. Cargar en Coolify las diez variables de ese archivo: `KYC_ARCHIVOS_USUARIO` y `_CLAVE`, y las mismas dos de `IDENTIDAD_`, `CONVERSACIONES_`, `PUBLICIDAD_` y `ERP_`. **`ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` no se tocan ni se borran:** son de la cuenta principal y con ellas anda la versión de hoy. `preparar` comprueba que lo cargado en Coolify sirva, y `abrir` borra el archivo. Con `PARAR` por una cuenta que ya existe y cuya clave no está en el archivo, avisar: no se cambia la clave de una cuenta en uso.
 
 **`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash pase/cuentas.sh --resincronizar SERVICIO`, que solo dice qué cambiaría. Para hacerlo se agrega `--confirmar --por CODIGO --motivo "TEXTO"`: `CODIGO` es el código público de quien lo corre, y queda en la auditoría. Deja en la base los del archivo, no borra nada y cierra las sesiones
 de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se redespliegue**. Por eso se hace con la entrada cerrada (después del paso 4), y no ahora.
@@ -492,7 +492,7 @@ Con cuentas pendientes de resincronizar se puede seguir, pero **no se reabre** h
 ```bash
 almacen_de_coolify() (
   umask 077; mkdir -p secretos; f=$(mktemp -p /opt/aportaya/secretos); trap 'rm -f "$f"' EXIT
-  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(preg_match("/^(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD)_ARCHIVOS_(USUARIO|CLAVE)$/",$v->key)) echo $v->key."=".$v->value."\n"; }' 2>/dev/null | grep -E '^[A-Z]+_ARCHIVOS_' > "$f"
+  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(preg_match("/^(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD|ERP)_ARCHIVOS_(USUARIO|CLAVE)$/",$v->key)) echo $v->key."=".$v->value."\n"; }' 2>/dev/null | grep -E '^[A-Z]+_ARCHIVOS_' > "$f"
   bash pase/textos/pase/despliegue/host/cuentas-del-almacen.sh comprobar "$f"
 )
 almacen_de_coolify
@@ -580,7 +580,7 @@ El ensayo tiene que correr con los mismos valores que TEST. De las que no son se
 
 <!-- pase: preparar,cerrar | dice== | dice=PERFIL_SPRING -->
 ```bash
-docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR CUOTA_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS PAGO_AUTOMATICO_HABILITADO COMPLETAR_BILLETERAS_HABILITADO RECARGA_AVISOS_PROVEEDOR SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
+docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR CUOTA_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS PAGO_AUTOMATICO_HABILITADO COMPLETAR_BILLETERAS_HABILITADO RECARGA_AVISOS_PROVEEDOR SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE KYC_NIVEL_COMPLETO_HABILITADO BORRADO_DE_DATOS_HABILITADO CRIBADO_PERSONAS_HABILITADO PUBLICIDAD_APROBAR_CORRECCIONES PUBLICIDAD_RECLAMOS_HABILITADOS ERP_FACTURAS_PUBLICIDAD_HABILITADO REPARTO_DE_RECARGOS_HABILITADO RESTITUCION_ASUMIR_PERDIDA_HABILITADO RESTITUCION_AVISO_PREVIO_HABILITADO RESTITUCION_DEVOLVER_HABILITADO TARIFAS_ANULACION_DE_FACTURAS_HABILITADA TARIFAS_PREAVISO_DESDE_CONSTANCIA NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO REEMBOLSO_DE_OTROS_CANALES_HABILITADO REVERSO_DE_CUOTA_CON_QR_HABILITADO IDENTIDAD_MEDIDAS_CORREO_ALCANZA"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
@@ -591,13 +591,13 @@ Una variable que no figura toma el valor por omisión del código. Pasarle el ar
 ```bash
 cargadas() {
   local f=respaldos/valores-de-test.txt par v x mal=0; [ -s "$f" ] || { echo "PARAR: no se leyo Coolify"; return; }
-  for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api NOTIFICATION_EMAIL_PROVIDER=gmail_api; do
+  for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api NOTIFICATION_EMAIL_PROVIDER=gmail_api; do
     grep -qxF "$par" "$f" || { echo "cargar $par"; mal=1; }
   done
-  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ARCHIVOS_USUARIO ARCHIVOS_CLAVE GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
+  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ERP_ARCHIVOS_USUARIO ERP_ARCHIVOS_CLAVE DOCUMENTO_HUELLA_CLAVE CRIBADO_HUELLA_CLAVE ERP_LLAVE_CIFRADO_CUENTAS ARCHIVOS_USUARIO ARCHIVOS_CLAVE GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
     grep -qE "^$v=.+" "$f" && ! grep -qxF "$v=(vacia)" "$f" || { echo "cargar $v"; mal=1; }
   done
-  for par in IDENTIDAD_FACTOR_CORREO_OPERADOR=true MODELO_A_HABILITADO=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false PAGO_AUTOMATICO_HABILITADO=true SOCIOS_RETIROS_HABILITADOS=true COMPLETAR_BILLETERAS_HABILITADO=true ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true; do
+  for par in IDENTIDAD_FACTOR_CORREO_OPERADOR=true MODELO_A_HABILITADO=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false PAGO_AUTOMATICO_HABILITADO=true SOCIOS_RETIROS_HABILITADOS=true COMPLETAR_BILLETERAS_HABILITADO=true ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true KYC_NIVEL_COMPLETO_HABILITADO=true BORRADO_DE_DATOS_HABILITADO=true CRIBADO_PERSONAS_HABILITADO=true PUBLICIDAD_APROBAR_CORRECCIONES=true PUBLICIDAD_RECLAMOS_HABILITADOS=true ERP_FACTURAS_PUBLICIDAD_HABILITADO=true REPARTO_DE_RECARGOS_HABILITADO=true RESTITUCION_ASUMIR_PERDIDA_HABILITADO=true RESTITUCION_AVISO_PREVIO_HABILITADO=true RESTITUCION_DEVOLVER_HABILITADO=true TARIFAS_ANULACION_DE_FACTURAS_HABILITADA=true TARIFAS_PREAVISO_DESDE_CONSTANCIA=true NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true REEMBOLSO_DE_OTROS_CANALES_HABILITADO=true REVERSO_DE_CUOTA_CON_QR_HABILITADO=true IDENTIDAD_MEDIDAS_CORREO_ALCANZA=true; do
     grep -qixF "$par" "$f" && { echo "corregir $par"; mal=1; }
   done
   for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO RECARGA_AVISOS_PROVEEDOR RECARGA_AVISOS_SECRETO SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE; do
@@ -1235,7 +1235,7 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 
 <!-- pase: preparar | seguir -->
 ```bash
-grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
+echo "el codigo del pase ya no lee SOCIOS_KYB_NIVEL_KYC_MINIMO: SEGUIR"
 ```
 
 **Control de listas.** `CRIBADO_DOBLE_DISPONIBLE` queda en **`true`** en TEST: en `false`, la fuente aparece caída y nadie puede aprobar el alta de un negocio (leído en el código). `CRIBADO_DOBLE_REGISTROS` y las demás quedan como estén. `preparar` y `cerrar` frenan si no está en `true`. Los valores se anotan:
@@ -1484,6 +1484,18 @@ texto pase despliegue/diagnosticos/tarifario_antes_del_esquema.sql | sql -X
 <!-- pase: preparar | juez=tarifario_antes -->
 ```bash
 texto pase despliegue/diagnosticos/tarifario_vigente_incompleto.sql | sql -X -v confirmado="${TARIFA_CONFIRMADA:-}"
+```
+
+**Frenos de votación repetidos** (R-GRP-25): con filas, el esquema no aplica. Si la tabla todavía no existe, no hay qué mirar:
+
+<!-- pase: preparar | seguir -->
+```bash
+frenos_repetidos() {
+  local n; [ "$(sql -tAc "SELECT to_regclass('grupos.freno_acuerdo') IS NOT NULL")" = t ] || { echo "la tabla todavia no existe: SEGUIR"; return; }
+  n=$(sql -tAc "SELECT set_config('app.rol','sistema',false)" -c "SELECT count(*) FROM (SELECT 1 FROM grupos.freno_acuerdo GROUP BY acuerdo_id HAVING count(*) > 1) x" | tail -1)
+  [ "$n" = 0 ] && echo SEGUIR || echo "PARAR: hay votaciones con el freno repetido, ver docs/operacion/frenos-repetidos.md"
+}
+frenos_repetidos
 ```
 
 ## Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando)
