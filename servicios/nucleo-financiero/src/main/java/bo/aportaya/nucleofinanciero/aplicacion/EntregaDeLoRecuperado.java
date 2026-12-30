@@ -40,7 +40,7 @@ import org.springframework.stereotype.Component;
  * <p>Lo que no se puede entregar (apagado, sin destinatario o billetera inactiva) no impide registrar lo cobrado: queda en
  * la cuenta por devolver, se avisa en el log y lo retoma {@link EntregarLoPendiente}.
  *
- * <p>APAGADO por omision. Encendido sin las cuentas de Contabilidad, el servicio no arranca.
+ * <p>APAGADO por omision. Encendido sin las cuentas de Contabilidad o sin el aviso previo, el servicio no arranca.
  */
 @Component
 public class EntregaDeLoRecuperado {
@@ -59,6 +59,7 @@ public class EntregaDeLoRecuperado {
 
     public EntregaDeLoRecuperado(
             @Value("${aportaya.restituciones.devolver.habilitado}") boolean habilitado,
+            @Value("${aportaya.restituciones.aviso-previo.habilitado}") boolean avisoPrevio,
             @Value("${aportaya.custodia.cuenta-puente}") UUID puente,
             CuentasLogicas cuentas,
             ReversoRepositorio reversos,
@@ -74,6 +75,10 @@ public class EntregaDeLoRecuperado {
         this.aportes = aportes;
         this.mayor = mayor;
         this.libro = libro;
+        if (habilitado && !avisoPrevio) {
+            throw new IllegalStateException(
+                    "No arranca: entregar lo recuperado esta encendido y el aviso previo al deudor esta apagado.");
+        }
         if (habilitado) {
             for (var logica : List.of(
                     AsientoDeRestitucion.COBRADA, AsientoDeRestitucion.POR_DEVOLVER, ConsumoDeAportes.SALDO_USUARIOS)) {

@@ -167,6 +167,11 @@ public class RestitucionesRepositorio {
     /** Si otro pago vigente ya usa esa constancia. */
     /** Cobros autorizados que todavia no llegaron a quien los esperaba: ni entregados ni corregidos. */
     public List<UUID> porEntregar(DSLContext dsl, int limite) {
+        return porEntregar(dsl, null, limite);
+    }
+
+    /** Desde el que sigue a {@code despuesDe} en el orden de pedido; {@code null} empieza por el mas viejo. */
+    public List<UUID> porEntregar(DSLContext dsl, UUID despuesDe, int limite) {
         return dsl.fetch(
                         """
                         SELECT a.id FROM nucleo_financiero.acto_de_restitucion a
@@ -176,7 +181,11 @@ public class RestitucionesRepositorio {
                            AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
                                             WHERE t.origen_tipo = 'AJUSTE'
                                               AND t.clave_idempotencia = 'restitucion-entrega:' || a.id)
+                           AND (?::uuid IS NULL OR (a.solicitado_en, a.id) >
+                                (SELECT y.solicitado_en, y.id FROM nucleo_financiero.acto_de_restitucion y WHERE y.id = ?::uuid))
                          ORDER BY a.solicitado_en, a.id LIMIT ?""",
+                        despuesDe,
+                        despuesDe,
                         limite)
                 .map(f -> f.get(0, UUID.class));
     }

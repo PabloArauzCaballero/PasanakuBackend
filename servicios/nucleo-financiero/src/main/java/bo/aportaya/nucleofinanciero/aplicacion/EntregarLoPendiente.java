@@ -36,9 +36,9 @@ public class EntregarLoPendiente {
 
     /** La lista de lo que falta entregar. */
     @Transactional(readOnly = true)
-    public List<UUID> pendientes(int limite, Traza traza) {
+    public List<UUID> pendientes(UUID despuesDe, int limite, Traza traza) {
         var ctx = ContextoSesion.deSistema(PROCESO, traza);
-        return datos.conContexto(ctx, dsl -> restituciones.porEntregar(dsl, limite));
+        return datos.conContexto(ctx, dsl -> restituciones.porEntregar(dsl, despuesDe, limite));
     }
 
     @Transactional

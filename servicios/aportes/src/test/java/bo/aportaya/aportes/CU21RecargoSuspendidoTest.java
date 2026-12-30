@@ -135,4 +135,59 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
                         obligacion))
                 .isEqualTo(1);
     }
+
+    @Test
+    @DisplayName(
+            "Dado un recargo sumado después de volver · Cuando los avisos de la suspensión y de la vuelta llegan en orden o al revés · Entonces el recargo legítimo se conserva")
+    void despuesDeVolverEsLegitimo() {
+        for (boolean alReves : new boolean[] {false, true}) {
+            UUID usuario = fixtura.usuario();
+            UUID obligacion = cuotaVencida(usuario);
+            var suspendida = cambio(usuario, Acceso.RESTRINGIDO, 30);
+            var volvio = cambio(usuario, Acceso.COMPLETO, 20);
+            assertThat(recargosDe(obligacion)).isEqualTo(1);
+
+            anotar(alReves ? volvio : suspendida);
+            anotar(alReves ? suspendida : volvio);
+            anotar(alReves ? volvio : suspendida);
+
+            // En orden, la suspension sola todavia no sabe que volvio: se anula y la corrida lo repone.
+            recargosDe(obligacion);
+            assertThat(vivos(obligacion)).as("al reves=" + alReves).isEqualTo(1);
+            assertThat(anulados(obligacion)).as("al reves=" + alReves).isEqualTo(alReves ? 0 : 1);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "Dadas dos suspensiones · Cuando llega tarde el aviso de la primera, ya cerrada, y después el de la segunda · Entonces solo la segunda anula el recargo de su tramo")
+    void dosSuspensiones() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        assertThat(recargosDe(obligacion)).isEqualTo(1);
+
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        assertThat(anulados(obligacion)).isZero();
+
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 5));
+        assertThat(anulados(obligacion)).isEqualTo(1);
+        assertThat(vivos(obligacion)).isZero();
+    }
+
+    private int vivos(UUID obligacion) {
+        return contar(
+                """
+                SELECT count(*)::int FROM aportes.obligacion_aporte
+                 WHERE obligacion_origen_id = ? AND estado <> 'ANULADO'""",
+                obligacion);
+    }
+
+    private int anulados(UUID obligacion) {
+        return contar(
+                """
+                SELECT count(*)::int FROM aportes.obligacion_aporte
+                 WHERE obligacion_origen_id = ? AND estado = 'ANULADO'""",
+                obligacion);
+    }
 }

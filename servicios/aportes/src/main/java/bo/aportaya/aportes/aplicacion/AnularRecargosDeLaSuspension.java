@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
@@ -20,7 +20,8 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * R-GRP-26 · el aviso de suspension llego tarde: los recargos sin pagar creados desde ese dia se anulan, una sola vez.
+ * R-GRP-26 · el aviso de suspension llego tarde: los recargos sin pagar creados durante esa suspension (hasta que volvio) se
+ * anulan, una sola vez.
  * Generarlos no dejo asiento (igual que en {@link QuitarRecargoPorDescargo}), asi que no hay contra-asiento que escribir.
  * La cuota vuelve a quedar disponible para la corrida diaria, que ya descuenta los dias suspendidos.
  */
@@ -49,10 +50,10 @@ public class AnularRecargosDeLaSuspension {
     }
 
     /** @return cuantos anulo */
-    int desde(DSLContext dsl, UUID usuarioId, LocalDate suspendidaEl, UUID correlationId) {
+    int desde(DSLContext dsl, UUID usuarioId, OffsetDateTime suspendidaDesde, UUID correlationId) {
         turnos.turno(dsl);
         int anulados = 0;
-        for (UUID id : accesos.recargosCreadosDesde(dsl, suspendidaEl)) {
+        for (UUID id : accesos.recargosDelTramo(dsl, usuarioId, suspendidaDesde)) {
             boolean suyo = personas.deLaCuota(dsl, id).filter(usuarioId::equals).isPresent();
             if (!suyo) {
                 continue;

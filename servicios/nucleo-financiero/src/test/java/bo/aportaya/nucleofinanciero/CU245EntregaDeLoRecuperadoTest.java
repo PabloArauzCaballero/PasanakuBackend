@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 
 /** CU-245 · lo recuperado entra al saldo de quien lo esperaba. Importes sinteticos. */
-@TestPropertySource(properties = "RESTITUCION_DEVOLVER_HABILITADO=true")
+@TestPropertySource(properties = {"RESTITUCION_DEVOLVER_HABILITADO=true", "RESTITUCION_AVISO_PREVIO_HABILITADO=true"})
 class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
 
     @Autowired
@@ -24,12 +24,27 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
 
     @AfterEach
     void borrarLoEntregado() {
+        sinDisparadores("DELETE FROM nucleo_financiero.aviso_de_restitucion");
         sinDisparadores(
                 """
                 DELETE FROM nucleo_financiero.movimiento_billetera m USING nucleo_financiero.transaccion_billetera t
                  WHERE t.id = m.transaccion_id AND t.clave_idempotencia LIKE 'restitucion-entrega:%'""");
         sinDisparadores(
                 "DELETE FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia LIKE 'restitucion-entrega:%'");
+    }
+
+    /** El pedido, con el aviso al deudor ya guardado y su plazo vencido sin reclamo. */
+    private String pedidoYaAvisado() {
+        String acto = pedido(cobro("PAGO", "30.00", "deposito G-" + UUID.randomUUID()));
+        avisoVencido();
+        return acto;
+    }
+
+    private void avisoVencido() {
+        sinDisparadores(
+                """
+                UPDATE nucleo_financiero.aviso_de_restitucion
+                   SET guardado_en = now() - interval '6 days', fecha_limite = now() - interval '1 day'""");
     }
 
     private int entregas() {
@@ -57,7 +72,7 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
                 """,
                 original,
                 esperaba);
-        String acto = pedido(cobro("PAGO", "30.00", "deposito G-" + UUID.randomUUID()));
+        String acto = pedidoYaAvisado();
 
         var primera = autorizarActo(autoriza, acto);
         assertThat(primera.estado()).as(primera.crudo()).isEqualTo(200);
@@ -117,7 +132,10 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
         leSaco(uno, 2, "50.00");
         leSaco(otro, 3, "50.00");
 
-        var salida = autorizarActo(autoriza, pedido(cobro("PAGO", "30.01", "deposito G-" + UUID.randomUUID())));
+        String acto = pedido(cobro("PAGO", "30.01", "deposito G-" + UUID.randomUUID()));
+        avisoVencido();
+
+        var salida = autorizarActo(autoriza, acto);
 
         assertThat(salida.estado()).as(salida.crudo()).isEqualTo(200);
         assertThat(entro(uno).add(entro(otro))).isEqualByComparingTo("30.01");
@@ -131,14 +149,16 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
         UUID esperaba = fixtura.billetera(fixtura.usuario(), "ESTANDAR", new BigDecimal("100.00"));
         leSaco(esperaba, 2, "100.00");
         dslFixtura.execute("UPDATE nucleo_financiero.cuenta_billetera SET estado = 'CONGELADA' WHERE id = ?", esperaba);
-        String acto = pedido(cobro("PAGO", "30.00", "deposito G-" + UUID.randomUUID()));
+        String acto = pedidoYaAvisado();
 
         var salida = autorizarActo(autoriza, acto);
 
         assertThat(salida.estado()).as(salida.crudo()).isEqualTo(200);
         assertThat(entregas()).isZero();
         var traza = new Traza(UUID.randomUUID().toString());
-        assertThat(pendientes.pendientes(500, traza)).contains(UUID.fromString(acto));
+        assertThat(pendientes.pendientes(null, 500, traza)).contains(UUID.fromString(acto));
+
+        assertThat(pendientes.pendientes(UUID.fromString(acto), 500, traza)).doesNotContain(UUID.fromString(acto));
 
         dslFixtura.execute("UPDATE nucleo_financiero.cuenta_billetera SET estado = 'ACTIVA' WHERE id = ?", esperaba);
         pendientes.entregar(UUID.fromString(acto), traza);
@@ -146,7 +166,7 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
 
         assertThat(entregas()).isEqualTo(1);
         assertThat(entro(esperaba)).isEqualByComparingTo("30.00");
-        assertThat(pendientes.pendientes(500, traza)).doesNotContain(UUID.fromString(acto));
+        assertThat(pendientes.pendientes(null, 500, traza)).doesNotContain(UUID.fromString(acto));
     }
 
     @Test
@@ -154,8 +174,27 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
             "Dado la entrega encendida y una cuenta contable sin definir · Cuando arranca el servicio · Entonces no arranca")
     void sinCuentasNoArranca() {
         assertThatThrownBy(() -> new EntregaDeLoRecuperado(
-                        true, UUID.randomUUID(), (logica, moneda) -> Optional.empty(), null, null, null, null, null))
+                        true,
+                        true,
+                        UUID.randomUUID(),
+                        (logica, moneda) -> Optional.empty(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("RESTITUCION_COBRADA");
+        assertThatThrownBy(() -> new EntregaDeLoRecuperado(
+                        true,
+                        false,
+                        UUID.randomUUID(),
+                        (logica, moneda) -> Optional.empty(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null))
+                .hasMessageContaining("aviso previo");
     }
 }

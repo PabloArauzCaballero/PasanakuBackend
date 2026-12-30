@@ -57,7 +57,7 @@ ninguna
 | Cuenta lógica | Cuenta del plan | Para qué | Asiento de ejemplo (Bs 30) |
 |---|---|---|---|
 | RESTITUCION_COBRADA | 1.1.02 Bancos recaudadores | La plata recuperada que entra | D 1.1.02 30 / H 2.1.05 30 |
-| RESTITUCION_POR_DEVOLVER | 2.1.05 (propuesta, solo en la configuración de pruebas; `local` sigue en 2.1.04) | Recuperado sin entregar | Entrega: D 2.1.05 30 / H 2.1.01 30 |
+| RESTITUCION_POR_DEVOLVER | 2.1.05 (propuesta, en la configuración de `local` y pruebas; el plan de cuentas sembrado **no la tiene**, así que en `local` registrar un cobro falla hasta crearla) | Recuperado sin entregar | Entrega: D 2.1.05 30 / H 2.1.01 30 |
 | RESTITUCION_PERDIDA | 5.2.01 Pérdidas por riesgo operativo | Lo que se da por perdido | D 5.2.01 30 / H 2.1.05 30 |
 
 En el entorno real las tres están vacías. USD sin definir.
@@ -77,6 +77,9 @@ Corridas en la Mac antes de los últimos ajustes: contratos de `garantia` y `nuc
 - Kafka (no hay Docker en la Mac): el oyente de acceso y el aviso.
 - Fondos ya cerrados con recargos dentro no se vuelven a repartir.
 - Varias entregas parciales pueden mover ±1 centavo entre destinatarios.
+
+## Correcciones de la revisión
+La anulación por suspensión cubre solo el tramo hasta la vuelta (`CU21RecargoSuspendidoTest`, 7/7 en la Mac). El trabajo de entregas recorre todos los pendientes y los que quedan se ven en `docs/operacion/restituciones-por-entregar.sql`. La entrega no arranca sin el aviso previo. `porEntregar` corre como sistema: sin cambio. Lo de `nucleo-financiero` lo prueba la CI.
 
 ## Desvíos del plan
 En la primera vuelta `PLAN.md` se escribió después de empezar. Se tocó `identidad` (otro lote): permisos nuevos, sus pruebas y el informe de incompatibles.

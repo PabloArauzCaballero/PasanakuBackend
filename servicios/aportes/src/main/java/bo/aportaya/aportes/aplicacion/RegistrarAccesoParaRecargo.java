@@ -41,11 +41,7 @@ public class RegistrarAccesoParaRecargo {
             boolean anotado = consumidos.registrar(dsl, cambio.eventoId(), CONSUMIDOR)
                     && accesos.registrar(dsl, cambio, reloj.ahora().atOffset(ZoneOffset.UTC));
             if (anotado && cambio.acceso() != CambioDeAcceso.Acceso.COMPLETO) {
-                anular.desde(
-                        dsl,
-                        cambio.usuarioId(),
-                        cambio.desde().atZoneSameInstant(Reloj.ZONA).toLocalDate(),
-                        cambio.correlationId());
+                anular.desde(dsl, cambio.usuarioId(), cambio.desde(), cambio.correlationId());
             }
             return anotado;
         });
