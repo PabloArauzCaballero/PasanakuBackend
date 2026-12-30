@@ -369,6 +369,179 @@
     }
   },
   {
+    "id": "aportes-emitirOrdenDeCobroDeCuota",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/aportes/obligaciones/{obligacionId}/orden-de-cobro",
+    "operationId": "emitirOrdenDeCobroDeCuota",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Pedir el QR externo del pendiente de una cuota propia",
+    "explicacionNegocio": "No mueve plata: la cuota se acredita solo con el aviso firmado de la pasarela. El importe es el pendiente que lee el servidor, sin comision; el cuerpo no admite campos. Hay una sola orden vigente por cuota: repetir el pedido, con la misma clave o con otra, devuelve la misma mientras no venza y el pendiente no cambie. APAGADO por omision (`CUOTA_POR_QR_HABILITADO`): responde 422 AP-CU21-21. No se emite con la sesion restringida.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `emitirOrdenDeCobroDeCuota`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "orden_cobro",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `orden_cobro` al invocar `emitirOrdenDeCobroDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "qr_cobro",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `qr_cobro` al invocar `emitirOrdenDeCobroDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "clave_de_pago_cerrada",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `clave_de_pago_cerrada` al invocar `emitirOrdenDeCobroDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPagoConSaldo",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "OrdenDeCobroDeCuota",
+      "campos": [
+        {
+          "nombre": "ordenCobroId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenCobroId de la operación"
+        },
+        {
+          "nombre": "obligacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo obligacionId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: GENERADA, ENTREGADA, ESCANEADA, PAGADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "expiraEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expiraEn de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo referencia de la operación"
+        },
+        {
+          "nombre": "contenidoQr",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que se dibuja como QR. null si la orden ya no admite pagos."
+        },
+        {
+          "nombre": "esDePrueba",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = la emitio el simulador y no se puede pagar en ningun banco."
+        }
+      ]
+    },
+    "payloadEjemplo": {},
+    "payloadRespuesta": {
+      "ordenCobroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "estado": "GENERADA",
+      "expiraEn": "2026-10-20T14:30:00Z",
+      "referencia": "Ejemplo de texto",
+      "contenidoQr": "valor",
+      "esDePrueba": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La orden que ya existia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Orden nueva",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_OPERAR, o sesion restringida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-solicitarReembolso",
     "servicio": "aportes",
     "metodo": "POST",
@@ -3570,7 +3743,7 @@
       {
         "codigo": "AP-CU21-18",
         "http": null,
-        "condicion": "PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco",
+        "condicion": "PAGO_EN_PROCESO · AP-CU99-04 SIN_COBERTURA",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -3637,6 +3810,12 @@
         "codigo": "AP-CU21-11",
         "http": 410,
         "condicion": "OPERACION_RETIRADA · (410) el cobro por cuerpo ya no existe: actualiza la app y paga con",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-21",
+        "http": null,
+        "condicion": "COBRO_POR_QR_NO_DISPONIBLE · AP-CU21-01 · AP-CU21-02 · AP-CU21-04 · AP-CU21-06 · AP-CU21-07",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

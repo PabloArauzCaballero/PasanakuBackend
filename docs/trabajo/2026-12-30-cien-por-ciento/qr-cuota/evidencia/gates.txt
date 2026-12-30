@@ -1,0 +1,32 @@
+$ ./gradlew :servicios:aportes:{test,webTest,contractTest,integrationTest,spotlessCheck} testBarrido --continue
+BUILD SUCCESSFUL in 9m 13s
+174 actionable tasks: 131 executed, 43 up-to-date
+bo.aportaya.aportes.web.CuotaPorQrWebTest tests=3 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CuotaPorQrSinVigenciaTest tests=2 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CU21CuotaPorQrTest tests=9 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CU21CuotaPorQrApagadaTest tests=1 skipped=0 failures=0 errors=0
+webTest tests=190 skipped=0 failures=0 errors=0
+test tests=131 skipped=0 failures=0 errors=0
+testBarrido tests=4 skipped=0 failures=0 errors=0
+integrationTest tests=621 skipped=0 failures=0 errors=0
+contractTest tests=8 skipped=0 failures=0 errors=0
+scripts/verificar_boveda.py rc=0
+scripts/verificar_carriles.py rc=0
+scripts/verificar_contratos_limites.py rc=0
+scripts/verificar_criterios.py rc=0
+scripts/verificar_dinero_del_erp.py rc=0
+scripts/verificar_estados_frontend.py rc=0
+scripts/verificar_eventos_sin_oyente.py rc=0
+scripts/verificar_frontend.py rc=0
+scripts/verificar_identidad_local.py rc=0
+scripts/verificar_maqueta.py rc=0
+scripts/verificar_matriz_negativa.py rc=0
+scripts/verificar_narrativas.py rc=0
+scripts/verificar_porcentajes.py rc=0
+scripts/verificar_pruebas_web.py rc=0
+scripts/verificar_rol_real.py rc=0
+scripts/verificar_rutas_frontend.py rc=0
+scripts/verificar_rutas_llamadas.py rc=0
+scripts/verificar_seguridad.py rc=0
+scripts/verificar_tarifas.py rc=0
+extraer --verificar: 325 esquemas en el codigo, 325 en disco, 0 con deriva

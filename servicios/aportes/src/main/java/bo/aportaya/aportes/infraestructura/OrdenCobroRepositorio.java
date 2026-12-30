@@ -41,6 +41,27 @@ public class OrdenCobroRepositorio {
         }
     }
 
+    /** La orden y la clave con que se pidio: con ella la pasarela vuelve a dar el mismo QR. */
+    public record OrdenConClave(Orden orden, String clave) {}
+
+    public Optional<OrdenConClave> conClave(DSLContext dsl, UUID obligacionId, String claveIdempotencia) {
+        return porClave(dsl, obligacionId, claveIdempotencia).map(o -> new OrdenConClave(o, claveIdempotencia));
+    }
+
+    /** La orden mas nueva de la cuota que todavia admite pagos (no pagada, no anulada, sin vencer). */
+    public Optional<OrdenConClave> abiertaDe(DSLContext dsl, UUID obligacionId, OffsetDateTime ahora) {
+        var fila = dsl.select(DSL.field("clave_idempotencia", String.class))
+                .from(DSL.table(DSL.name("aportes", "orden_cobro")))
+                .where(DSL.field("obligacion_id", UUID.class).eq(obligacionId))
+                .and(DSL.field("estado", String.class).in("GENERADA", "ENTREGADA", "ESCANEADA"))
+                .and(DSL.field("expira_en", OffsetDateTime.class).gt(ahora))
+                .orderBy(DSL.field("emitida_en").desc(), DSL.field("id").desc())
+                .limit(1)
+                .fetchOne();
+        return Optional.ofNullable(fila)
+                .flatMap(f -> conClave(dsl, obligacionId, f.get("clave_idempotencia", String.class)));
+    }
+
     /** Inserta la orden; si la clave ya existía para esa obligación devuelve {@code false} y no escribe nada. */
     public boolean insertarSiNueva(
             DSLContext dsl,

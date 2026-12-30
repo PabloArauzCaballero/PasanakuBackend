@@ -15,14 +15,44 @@
 **Estado:** EN CURSO
 
 ### H1.S0 — Rama y descubrimiento
-**CA:** la rama se puede empujar y se conoce lo existente. **DoD:** `git push` con salida 0. **Estado:** EN CURSO
+**CA:** la rama se puede empujar y se conoce lo existente. **DoD:** `git push` con salida 0. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S0.M1 | Comprobar que se puede empujar | el push no responde 403 | `git push -u origin claude/cien-qr-cuota-20261230` → 0 | EN CURSO |
-| H1.S0.M2 | Inventario de lo que ya existe | rutas y archivos citados | `grep` sobre aportes, contrato y app | TODO |
+| H1.S0.M1 | Comprobar que se puede empujar | el push no responde 403 | `git push -u origin claude/cien-qr-cuota-20261230` → 0 | HECHO (rama nueva creada en el remoto) |
+| H1.S0.M2 | Inventario de lo que ya existe | rutas y archivos citados | `grep` sobre aportes, contrato y app | HECHO |
 
-El detalle de la emisión (H1.S1 en adelante) se escribe al cerrar H1.S0.M2.
+### Hallazgos (H1.S0.M2)
+- Existen: `aportes/.../CU21EmitirOrdenDeCobro` (sin llamador en `src/main`), tabla `aportes.orden_cobro` con `uq_orden_cobro_idem`,
+  webhook firmado `CU100RecibirWebhookPasarela` + `AcreditacionDeOrdenDeCobro`, outbox `aportes.aporte_cobrado`,
+  `PasarelaDePagos` con su doble `PasarelaSimulada`, rutas `/qr/simulador/**`. No hay ruta HTTP de emisión ni pantalla en la app.
+- La salida del 2026-12-27 (a1 H4.S3.M11) dio este camino por cerrado («código sin uso, a retirar»). El pedido de hoy lo revive: se
+  implementa apagado y la contradicción queda como pregunta al dueño.
+
+### H1.S1 — Emisión desde `aportes`
+**CA:** el CA del hito. **DoD:** `./gradlew :servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:integrationTest :servicios:aportes:contractTest`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Contrato `emitirOrdenDeCobroDeCuota` y `AP-CU21-21` | la operación está publicada y genera | `./gradlew :servicios:aportes:openApiGenerate compileJava` | TODO |
+| H1.S1.M2 | Caso de uso, ruta e interruptor en false | compila; apagado responde AP-CU21-21 sin escribir | prueba por HTTP | TODO |
+| H1.S1.M3 | Pruebas correcto, límite, inválido y matriz negativa | 401, 403, cuota ajena, dos pedidos una orden, aviso doble acredita una vez, importe distinto no acredita | `integrationTest --tests '*CuotaPorQr*'` | TODO |
+| H1.S1.M4 | Regenerar clientes, catálogos, compose, Postman, simulado | sin divergencia | `bash scripts/regenerar.sh` → 0 | TODO |
+| H1.S1.M5 | Gates | contractTest, integrationTest, testBarrido, `verificar_*.py` en verde | salidas en `evidencia/` | TODO |
+
+### H1.S2 — Recorrido y cierre
+**CA:** ciclo de grupo iniciado con cuota por QR externo, 0 MAL, mayor cuadrado. **DoD:** salida de `guiones/grupo_umbral.py`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Pila desechable arriba | servicios sanos | healthchecks | TODO |
+| H1.S2.M2 | Recorrido con QR externo, asientos y cuadre | 0 MAL; debe = haber | salida en `evidencia/` | TODO |
+| H1.S2.M3 | Cerrar H1.S2.M4 y a1 H4.S3.M11 si el CA se cumple | estado con salida enlazada | `plan_status.py` | TODO |
+
+## Decisiones tomadas sin confirmación
+- Una sola orden vigente por cuota: un segundo pedido (con otra clave) devuelve la misma mientras no venza y el importe no cambie.
+- Vigencia sin valor por omisión (`CUOTA_POR_QR_VIGENCIA`): encendido sin ella, `aportes` no arranca. No se inventa el plazo.
+- Con la cuenta suspendida (sesión restringida) no se emite (falla cerrado).
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
