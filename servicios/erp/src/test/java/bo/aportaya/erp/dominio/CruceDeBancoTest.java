@@ -17,7 +17,7 @@ class CruceDeBancoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 12, 10);
 
     private static List<ExtractoDeBanco.Linea> extracto(String... movimientos) {
-        return ExtractoDeBanco.leer(ExtractoDeBanco.CABECERA + "\n" + String.join("\n", movimientos));
+        return ExtractoDeBanco.leer(ExtractoDeBanco.CABECERA + "\n" + String.join("\n", movimientos), 2000);
     }
 
     private static Candidato asiento(String monto, String sentido, LocalDate fecha) {
@@ -74,7 +74,17 @@ class CruceDeBancoTest {
                     .isInstanceOf(ErrorDeNegocio.class)
                     .hasMessageContaining("movimiento 1");
         }
-        assertThatThrownBy(() -> ExtractoDeBanco.leer("otra cabecera\n1")).isInstanceOf(ErrorDeNegocio.class);
-        assertThatThrownBy(() -> ExtractoDeBanco.leer(ExtractoDeBanco.CABECERA)).isInstanceOf(ErrorDeNegocio.class);
+        assertThatThrownBy(() -> ExtractoDeBanco.leer("otra cabecera\n1", 2000)).isInstanceOf(ErrorDeNegocio.class);
+        assertThatThrownBy(() -> ExtractoDeBanco.leer(ExtractoDeBanco.CABECERA, 2000))
+                .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    @Test
+    @DisplayName("un archivo con mas lineas que el maximo configurado se rechaza; justo en el maximo, entra")
+    void maximoDeLineas() {
+        var dos = ExtractoDeBanco.CABECERA + "\n2026-12-01;;Uno;1.00;\n2026-12-02;;Dos;2.00;";
+
+        assertThat(ExtractoDeBanco.leer(dos, 2)).hasSize(2);
+        assertThatThrownBy(() -> ExtractoDeBanco.leer(dos, 1)).isInstanceOf(ErrorDeNegocio.class);
     }
 }

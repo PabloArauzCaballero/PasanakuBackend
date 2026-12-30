@@ -10,7 +10,7 @@
 |---|---|---|
 | H1.S1.M1 | Libro de compras y ventas por mes, con exportación | `LibrosDeErpTest`, spec de la pantalla |
 | H1.S2.M1 | Extracto por archivo (una sola vez) y cruce que solo propone | `CU106CruceBancarioTest`, `CruceDeBancoTest`, spec |
-| H1.S3.M1 | Flujo de caja con el saldo del mayor | `FlujoDeCajaTest`, `FlujoDeCajaConsultaTest`, spec |
+| H1.S3.M1 | Flujo de caja con el saldo del mayor | `FlujoDeCajaTest`, `FlujoDeCajaRepositorioTest`, spec |
 | H1.S4.M1 | Rendición de gastos: quien rinde no aprueba (también en la base) | `CU103RendicionDeGastosTest`, spec |
 | H1.S5.M1 | Contratos con aviso de vencimiento en pantalla | `CU102ContratosTest`, spec |
 

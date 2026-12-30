@@ -121,6 +121,9 @@ CREATE INDEX IF NOT EXISTS ix_acto_de_restitucion_corrige_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_acto_de_restitucion_clave_idempotencia
   ON nucleo_financiero.acto_de_restitucion (clave_idempotencia);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_restitucion_usuario_id_reverso_transaccion_id
+  ON nucleo_financiero.aviso_de_restitucion (usuario_id, reverso_transaccion_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuota_de_restitucion_numero_acto_id
   ON nucleo_financiero.cuota_de_restitucion (numero, acto_id);
 

@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,26 +17,29 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarBancoPropio {
 
-    public static final int TOPE = 2000;
-
     private final Datos datos;
     private final BancoPropioRepositorio banco;
+    private final int maximoDeMovimientos;
 
-    public ConsultarBancoPropio(Datos datos, BancoPropioRepositorio banco) {
+    public ConsultarBancoPropio(
+            Datos datos,
+            BancoPropioRepositorio banco,
+            @Value("${aportaya.contabilidad.banco-propio.maximo-de-movimientos}") int maximoDeMovimientos) {
         this.datos = datos;
         this.banco = banco;
+        this.maximoDeMovimientos = maximoDeMovimientos;
     }
 
     @Transactional(readOnly = true)
     public Banco de(String moneda, LocalDate desde, LocalDate hasta, ContextoSesion ctx) {
         ReglasDeEjecucion.exigirServicio(ctx, ConsultarLibroDelPeriodo.SERVICIO_ERP, CodigoError.de(100, 8));
         return datos.conContexto(ctx, dsl -> {
-            var filas = banco.movimientos(dsl, moneda, desde, hasta, TOPE + 1);
+            var filas = banco.movimientos(dsl, moneda, desde, hasta, maximoDeMovimientos + 1);
             return new Banco(
                     banco.saldoAntesDe(dsl, moneda, desde),
                     banco.saldoAntesDe(dsl, moneda, hasta.plusDays(1)),
-                    filas.stream().limit(TOPE).toList(),
-                    filas.size() > TOPE,
+                    filas.stream().limit(maximoDeMovimientos).toList(),
+                    filas.size() > maximoDeMovimientos,
                     banco.porMes(dsl, moneda, desde, hasta));
         });
     }

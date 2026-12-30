@@ -17,19 +17,18 @@ import java.util.regex.Pattern;
 public final class ExtractoDeBanco {
 
     public static final String CABECERA = "fecha;referencia;descripcion;ingreso;egreso";
-    public static final int TOPE_DE_LINEAS = 2000;
     private static final Pattern IMPORTE = Pattern.compile("^\\d{1,11}(\\.\\d{1,2})?$");
 
     public record Linea(
             int orden, LocalDate fecha, String referencia, String descripcion, String sentido, BigDecimal monto) {}
 
-    public static List<Linea> leer(String contenido) {
+    public static List<Linea> leer(String contenido, int maximoDeLineas) {
         var filas = contenido.replace("\uFEFF", "").strip().split("\\R");
         if (!CABECERA.equals(filas[0].strip())) {
             throw malFormado("La primera linea tiene que ser: " + CABECERA);
         }
-        if (filas.length < 2 || filas.length - 1 > TOPE_DE_LINEAS) {
-            throw malFormado("El archivo lleva entre 1 y " + TOPE_DE_LINEAS + " movimientos.");
+        if (filas.length < 2 || filas.length - 1 > maximoDeLineas) {
+            throw malFormado("El archivo lleva entre 1 y " + maximoDeLineas + " movimientos.");
         }
         List<Linea> lineas = new ArrayList<>();
         for (int i = 1; i < filas.length; i++) {

@@ -282,6 +282,18 @@ no de una suma sobre las compras (regla 91.1.5).
 
 **A nivel de sistema.** `R-BIL-62`: lo pide una persona y lo autoriza otra, ninguna de las dos participó en el reverso ni tiene una billetera en la operación; hay un solo pedido vivo por reverso y lo resuelto no se edita. `R-BIL-63`: no se registra más de lo que falta. Un acto que mueve el libro guarda su `asiento_id`. No descuenta ni acredita ninguna billetera.
 
+### `AvisoDeRestitucion` / `aviso_de_restitucion`
+
+**Qué es.** El aviso a una persona que debe por un reverso sin plata, con su plazo, su reclamo y lo que se resolvió.
+
+**Para qué sirve (negocio).** Que a nadie se le cobre sin haberse enterado y sin poder reclamar antes (CU-245).
+
+**Por qué debe existir.** El [[acto_de_restitucion]] dice qué se cobró; no dice si la persona fue avisada ni qué contestó.
+
+**A nivel de sistema.** Una fila por reverso y persona. `R-BIL-64`: con reclamo abierto no se cobra, y lo resuelto no se edita.
+
+---
+
 ### `CuotaDeRestitucion` / `cuota_de_restitucion`
 
 **Qué es.** Cada pago prometido en un acuerdo: cuándo y cuánto.

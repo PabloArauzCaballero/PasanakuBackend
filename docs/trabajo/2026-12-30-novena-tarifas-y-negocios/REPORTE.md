@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 18 — 100 %.** La CI del PR no está en verde: ver la falla esperada de `aportes`.
+> **AVANCE: 23 / 23 — 100 %.** La tercera pasada no tiene CI completa todavía.
 
 # Reporte — novena tanda · tarifas y negocios
 
@@ -87,3 +87,28 @@ Rojo sin el arreglo y verde con él: [`evidencia/novena2-rojo-y-verde.txt`](evid
 - Si el método cambia entre cobrar y facturar, el IVA de la factura no coincide con el anotado al cobrar: Contabilidad tiene que decir cómo se ajusta.
 - En una tarifa que sume los impuestos aparte, «por dentro» sube el total (10,00 → 11,84).
 - El retiro del permiso no comprueba que la persona de Tesorería tenga segundo factor.
+
+## Tercera pasada (rama `claude/f1-novena3-tarifas-20261230`)
+
+### Completado
+- H9.S1.M1–M5 (ver PLAN). En local, con base recién creada: `./gradlew :servicios:tarifas:test :servicios:tarifas:integrationTest` y lo mismo de `cumplimiento`, cada servicio por separado: `BUILD SUCCESSFUL` en los dos (después se agregó una prueba en `CU30ImpuestosDeLaSemillaTest`, corrida sola: `BUILD SUCCESSFUL`).
+- Juntos sobre la misma base fallan `CU05*` de `cumplimiento` y `TipoDeCambioRepositorioTest` por filas que deja el otro servicio; por separado pasan.
+
+### A medias
+ninguna
+
+### Pendiente
+ninguna
+
+### No cubierto
+- No se corrió la prueba del backoffice (`bandeja-de-operaciones.spec.ts`, cambió un rótulo) ni la CI completa.
+- No se corrieron las suites de otros servicios.
+
+### Riesgos
+- Los precios con IVA «aparte» ya publicados no se reescriben (son inmutables) y siguen cobrando así hasta publicar una versión nueva. La consulta para hallarlos está en `docs/operacion/cambiar-un-impuesto.md`. La semilla no tiene ninguno.
+- Lo cobrado entre que se corre el guion y la fecha del cambio hay que facturarlo antes de esa fecha; el guion no lo puede impedir.
+- Lo ya medido con una cotización de días anteriores queda como está; sus formularios también.
+
+### Preguntas
+- **Feriados y fines de semana (Cumplimiento y dueño):** si ese día no hay cotización del Banco Central, ¿con cuál se mide? Hoy la operación sigue, queda «Sin cotización del día» y se completa cuando Tesorería carga a mano la de ese día (dos personas). Cumplimiento la ve, pero no la carga.
+- El registro manual de PCC-01 y ROG (CU-41, CU-42) de un día sin cotización se rechaza hasta que se cargue, como antes pasados los 5 días.

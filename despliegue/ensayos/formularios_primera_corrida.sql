@@ -34,7 +34,7 @@ WITH RECURSIVE libro AS MATERIALIZED (
     FROM libro l
     LEFT JOIN LATERAL (SELECT f.tipo_cambio FROM catalogo.tipo_cambio f
                         WHERE f.moneda_origen = 'USD' AND f.moneda_destino = 'BOB' AND f.fuente IN ('BCB', 'MANUAL')
-                          AND f.fecha BETWEEN l.fecha - 5 /* vigencia */ AND l.fecha AND to_jsonb(f) ->> 'reemplazado_en' IS NULL
+                          AND f.fecha BETWEEN l.fecha - 0 /* vigencia */ AND l.fecha AND to_jsonb(f) ->> 'reemplazado_en' IS NULL
                         ORDER BY f.fecha DESC, (f.fuente = 'BCB') DESC LIMIT 1) k ON l.moneda = 'BOB'
    WHERE l.persona IS NOT NULL AND (l.moneda = 'USD' OR (l.moneda = 'BOB' AND k.tipo_cambio IS NOT NULL))
 ), reglas AS MATERIALIZED (
@@ -98,7 +98,7 @@ SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM catalogo.umbral_reporte_uif u
     OR (d.moneda <> 'USD' AND (d.moneda <> 'BOB' OR NOT EXISTS (
           SELECT 1 FROM catalogo.tipo_cambio f
            WHERE f.moneda_origen = 'USD' AND f.moneda_destino = 'BOB' AND f.fuente IN ('BCB', 'MANUAL')
-             AND f.fecha BETWEEN d.fecha - 5 /* vigencia */ AND d.fecha AND to_jsonb(f) ->> 'reemplazado_en' IS NULL)))
+             AND f.fecha BETWEEN d.fecha - 0 /* vigencia */ AND d.fecha AND to_jsonb(f) ->> 'reemplazado_en' IS NULL)))
  GROUP BY 1, 2 ORDER BY 1, 2;
 
 ROLLBACK;

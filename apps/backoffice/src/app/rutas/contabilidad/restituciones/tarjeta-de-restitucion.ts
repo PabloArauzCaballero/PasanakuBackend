@@ -9,6 +9,7 @@ import { Sesion } from '../../../nucleo/sesion'
 import { diasSinAviso } from '../../cumplimiento/descargos/dominio/sin-aviso'
 import { pasosPosibles, pendienteDe, seCorrige, type ActoDeRestitucion, type Restitucion } from '../dominio/cu245-restituciones'
 import { PasoDeRestitucion } from './paso-de-restitucion'
+import { ReclamosDeLaRestitucion } from './reclamos-de-la-restitucion'
 import { RegistrarPaso } from './registrar-paso'
 import { textosRestituciones } from './textos'
 
@@ -16,7 +17,7 @@ import { textosRestituciones } from './textos'
 @Component({
   selector: 'ap-tarjeta-de-restitucion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, ChipEstado, Fecha, Monto, PasoDeRestitucion, RegistrarPaso, RouterLink],
+  imports: [Alerta, Boton, ChipEstado, Fecha, Monto, PasoDeRestitucion, ReclamosDeLaRestitucion, RegistrarPaso, RouterLink],
   template: `
     @let r = restitucion();
     <div class="cabeza">
@@ -37,6 +38,7 @@ import { textosRestituciones } from './textos'
       @else if (!r.sePuedeAsumir) { <p class="suave">{{ t.sinCuentaDePerdida }}</p> }
       @if (hayPasos()) { <ap-boton variante="secundario" (pulsado)="paso().abrir()">{{ t.registrar }}</ap-boton> }
     }
+    @if (decide()) { <ap-reclamos-de-la-restitucion [reversoId]="r.reversoId" /> }
     <ap-registrar-paso [restitucion]="r" (hecho)="registrado.emit()" />
   `,
   styleUrl: '../asientos/enlace.css',
@@ -62,6 +64,7 @@ export class TarjetaDeRestitucion {
   protected readonly t = textosRestituciones
   private readonly sesion = inject(Sesion)
   protected readonly paso = viewChild.required(RegistrarPaso)
+  protected readonly decide = computed(() => this.sesion.puede('RESTITUCION_AUTORIZAR'))
   protected readonly opera = computed(() => this.sesion.puede('TESORERIA_OPERAR'))
   protected readonly leeElLibro = computed(() => this.sesion.puede('CONTABILIDAD_LIBRO_LEER'))
   protected readonly hayPasos = computed(() => pasosPosibles(this.restitucion()).length > 0)

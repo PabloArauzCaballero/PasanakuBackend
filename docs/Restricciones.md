@@ -534,6 +534,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-61 | Una clave cerrada no admite después ningún pago de esa cuota, y no se cierra la de un pago que ya existe | Lo mismo que R-BIL-60, para la cuota: si no, la persona paga dos veces | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
+| R-BIL-64 | El reclamo de quien debe por un reverso se presenta solo con el aviso guardado, lo resuelve otra persona y, resuelto, no se edita; el aviso no se borra | No se cobra a alguien que no se enteró ni pudo reclamar (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -2611,6 +2612,16 @@ ALTER TABLE concepto_tarifa
       NOT (gravado_iva AND NOT precio_incluye_impuesto
            AND sujeto_obligado IN ('BENEFICIARIO_DEL_TURNO','PAGADOR_DE_LA_OPERACION'))
   );
+-- Decisión del dueño (2026-12-30): con IVA se paga lo mismo, lo pague quien lo pague: el precio lo incluye siempre.
+-- NOT VALID y solo si no existe (regla 97.3.5): las filas de antes quedan como se publicaron; ninguna nueva entra así.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_concepto_precio_iva_incluido'
+                    AND conrelid = 'tarifas.concepto_tarifa'::regclass) THEN
+    ALTER TABLE tarifas.concepto_tarifa
+      ADD CONSTRAINT ck_concepto_precio_iva_incluido CHECK (precio_incluye_impuesto OR NOT gravado_iva) NOT VALID;
+  END IF;
+END $$;
 
 -- R-TAR-13 · toda factura offline bajo un evento significativo
 ALTER TABLE factura_electronica
@@ -7080,6 +7091,39 @@ BEGIN
     EXECUTE format('ALTER TABLE garantia.%I ADD CONSTRAINT %I CHECK (%I >= 0)', v_tabla, v_nombre, v_col);
   END LOOP;
 END $r_gar_18$;
+
+-- R-BIL-64 · aviso y reclamo antes de cobrar (CU-245)
+ALTER TABLE aviso_de_restitucion DROP CONSTRAINT IF EXISTS ck_aviso_restitucion_forma;
+ALTER TABLE aviso_de_restitucion
+  ADD CONSTRAINT ck_aviso_restitucion_forma CHECK (
+        (guardado_en IS NULL) = (fecha_limite IS NULL)
+    AND (fecha_limite IS NULL OR fecha_limite > guardado_en)
+    AND (estado_del_reclamo IS NULL) = (reclamado_en IS NULL)
+    AND (estado_del_reclamo IS NULL) = (reclamo_motivo IS NULL)
+    AND (estado_del_reclamo IS NULL OR guardado_en IS NOT NULL)
+    AND COALESCE(estado_del_reclamo IN ('ACEPTADO', 'RECHAZADO'), FALSE) = (resuelto_por IS NOT NULL)
+    AND (resuelto_por IS NULL) = (resuelto_en IS NULL)
+    AND (resuelto_por IS NULL) = (motivo_de_la_resolucion IS NULL)
+    AND (resuelto_por IS NULL OR resuelto_por <> usuario_id));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_aviso_de_restitucion() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-64: un aviso de restitucion no se borra';
+  END IF;
+  IF OLD.estado_del_reclamo IN ('ACEPTADO', 'RECHAZADO')
+     OR NEW.reverso_transaccion_id <> OLD.reverso_transaccion_id OR NEW.usuario_id <> OLD.usuario_id
+     OR (OLD.guardado_en IS NOT NULL AND (NEW.guardado_en IS DISTINCT FROM OLD.guardado_en
+                                          OR NEW.fecha_limite IS DISTINCT FROM OLD.fecha_limite)) THEN
+    RAISE EXCEPTION 'R-BIL-64: el aviso guardado y el reclamo resuelto no se editan';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_aviso_de_restitucion ON aviso_de_restitucion;
+CREATE TRIGGER tg_aviso_de_restitucion
+  BEFORE UPDATE OR DELETE ON aviso_de_restitucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_aviso_de_restitucion();
 ```
 
 ---

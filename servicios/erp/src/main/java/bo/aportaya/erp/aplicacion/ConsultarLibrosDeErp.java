@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.YearMonth;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,14 +14,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarLibrosDeErp {
 
-    public static final int TOPE = 5000;
-
     private final Datos datos;
     private final LibrosRepositorio libros;
+    private final int maximoDeRenglones;
 
-    public ConsultarLibrosDeErp(Datos datos, LibrosRepositorio libros) {
+    public ConsultarLibrosDeErp(
+            Datos datos,
+            LibrosRepositorio libros,
+            @Value("${aportaya.erp.libros.maximo-de-renglones}") int maximoDeRenglones) {
         this.datos = datos;
         this.libros = libros;
+        this.maximoDeRenglones = maximoDeRenglones;
     }
 
     @Transactional(readOnly = true)
@@ -31,10 +35,10 @@ public class ConsultarLibrosDeErp {
         var filas = datos.conContexto(
                 ctx,
                 dsl -> compras
-                        ? libros.compras(dsl, desde, hasta, TOPE + 1)
-                        : libros.ventas(dsl, desde, hasta, TOPE + 1));
+                        ? libros.compras(dsl, desde, hasta, maximoDeRenglones + 1)
+                        : libros.ventas(dsl, desde, hasta, maximoDeRenglones + 1));
         var sinFecha = compras ? 0 : datos.conContexto(ctx, libros::ventasSinFecha);
-        return new Libro(filas.stream().limit(TOPE).toList(), filas.size() > TOPE, sinFecha);
+        return new Libro(filas.stream().limit(maximoDeRenglones).toList(), filas.size() > maximoDeRenglones, sinFecha);
     }
 
     public record Libro(List<RenglonDeLibro> renglones, boolean truncado, int ventasSinFecha) {}

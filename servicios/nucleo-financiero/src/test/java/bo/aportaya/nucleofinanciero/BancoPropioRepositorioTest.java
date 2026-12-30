@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /** El banco de la empresa que se le entrega a erp, leido con el rol del servicio. */
 class BancoPropioRepositorioTest extends BaseDeHechosDelErp {
 
-    private final ConsultarBancoPropio consulta = new ConsultarBancoPropio(datos, new BancoPropioRepositorio());
+    private final ConsultarBancoPropio consulta = new ConsultarBancoPropio(datos, new BancoPropioRepositorio(), 2000);
 
     private static ContextoSesion como(String rol) {
         return ContextoSesion.de(UUID.randomUUID(), rol, new Traza("prueba"));

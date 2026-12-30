@@ -89,7 +89,7 @@ Si una persona tiene parte en la operación se contesta como en el reverso: `AP-
 
 ## Restricciones aplicables
 
-`R-BIL-62` · `R-BIL-63`
+`R-BIL-62` · `R-BIL-63` · `R-BIL-64`
 
 ## Evidencia que deja
 
@@ -133,6 +133,30 @@ Entonces entra una sola vez al saldo de quien lo esperaba, con un asiento que cu
 Dado la entrega encendida y una cuenta contable sin definir
 Cuando arranca el servicio
 Entonces no arranca
+
+Dado un movimiento que salió de dos billeteras
+Cuando se recupera una parte
+Entonces cada una recibe en proporción a lo que puso y la suma es exacta
+
+Dada la billetera de quien esperaba inactiva
+Cuando se autoriza lo recuperado y después se reactiva
+Entonces se registra igual, queda listado y se entrega una sola vez
+
+Dado el aviso previo encendido
+Cuando se quiere cobrar sin aviso guardado o con el plazo corriendo
+Entonces no se cobra; vencido sin reclamo, sí
+
+Dado el rol real del servicio
+Cuando quien debe reclama y alguien sin parte lo ve y lo acepta
+Entonces queda aceptado y no se cobra
+
+Dado un reclamo presentado dentro del plazo
+Cuando se quiere cobrar antes y después de rechazarlo
+Entonces primero no se cobra y después sí
+
+Dado un aviso de otra persona, del futuro, repetido o un reclamo fuera de plazo
+Cuando llegan
+Entonces no cambian nada
 ```
 
 ## Decisiones pendientes

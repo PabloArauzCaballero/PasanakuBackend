@@ -1,11 +1,13 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.CierreDelCiclo;
+import bo.aportaya.garantia.dominio.DevolucionDelFondo;
 import bo.aportaya.garantia.dominio.puertos.CriterioDeResiduo;
 import bo.aportaya.garantia.dominio.puertos.SaldoDelFondoEnElMayor;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.DevolucionSinSaldoRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
+import bo.aportaya.garantia.infraestructura.RepartosPorFirmarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -20,6 +22,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -43,7 +46,9 @@ public class CierreDelCicloDelFondo {
 
     public enum Resultado {
         CERRADO,
-        YA_CERRADO
+        YA_CERRADO,
+        /** R-GAR-33 · sobran recargos y faltan las dos firmas: queda anotado y no se escribe nada mas. */
+        ESPERA_FIRMAS
     }
 
     public record Salida(Resultado resultado, CierreDelCiclo.Cierre cierre) {}
@@ -56,6 +61,7 @@ public class CierreDelCicloDelFondo {
     private final CriterioDeResiduo criterio;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final RepartoDeRecargosSobrantes recargos;
 
     public CierreDelCicloDelFondo(
             Datos datos,
@@ -65,7 +71,9 @@ public class CierreDelCicloDelFondo {
             SaldoDelFondoEnElMayor mayor,
             CriterioDeResiduo criterio,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            RepartoDeRecargosSobrantes recargos) {
+        this.recargos = recargos;
         this.datos = datos;
         this.transaccion = transaccion;
         this.fondos = fondos;
@@ -132,8 +140,17 @@ public class CierreDelCicloDelFondo {
                     Dinero incobrable = deudas.incobrableDelGrupo(dsl, grupoId, moneda);
                     var cierre = CierreDelCiclo.calcular(aportes, incobrable);
 
+                    // Los recargos por atraso que sobraron se suman segun lo pagado (apagado: quedan las mismas
+                    // lineas).
+                    var base = cierre.devoluciones().stream()
+                            .map(d ->
+                                    new DevolucionDelFondo.Devolucion(d.participanteId(), d.aportado(), d.aDevolver()))
+                            .toList();
+                    var lineas = recargos.sumar(dsl, fondoId, grupoId, fondo.saldoDisponible(), base);
+                    Dinero devuelto = lineas.stream()
+                            .map(DevolucionDelFondo.Devolucion::aDevolver)
+                            .reduce(Dinero.cero(moneda), Dinero::mas);
                     // CUADRE: mayor == caja del fondo == lo que se devuelve. Si no, no se cierra y no se escribe nada.
-                    Dinero devuelto = cierre.totalDevuelto();
                     if (!saldoDelMayor.equals(fondo.saldoDisponible()) || !devuelto.equals(fondo.saldoDisponible())) {
                         throw new ErrorDeNegocio(
                                 CodigoError.de(31, 6),
@@ -142,6 +159,14 @@ public class CierreDelCicloDelFondo {
                     }
 
                     var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+                    Dinero porRecargos = lineas.stream()
+                            .map(DevolucionDelFondo.Devolucion::porRecargos)
+                            .reduce(Dinero.cero(moneda), Dinero::mas);
+                    var porFirmar = new RepartosPorFirmarRepositorio();
+                    if (!porRecargos.esCero() && !porFirmar.autorizado(dsl, fondoId, porRecargos.monto())) {
+                        porFirmar.anotar(dsl, fondoId, grupoId, porRecargos.monto(), moneda.name(), ahora);
+                        return new Salida(Resultado.ESPERA_FIRMAS, cierre);
+                    }
                     if (!incobrable.esCero()) {
                         // El castigo no mueve caja (la plata ya salio al cubrir): el saldo resultante es el mismo.
                         fondos.registrarMovimiento(
@@ -172,15 +197,19 @@ public class CierreDelCicloDelFondo {
                                 "DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|" + fondoId,
                                 ahora);
                     }
-                    for (var d : cierre.devoluciones()) {
+                    var delIncobrable = cierre.devoluciones().stream()
+                            .collect(Collectors.toMap(
+                                    CierreDelCiclo.Devolucion::participanteId,
+                                    CierreDelCiclo.Devolucion::parteDelIncobrable));
+                    for (var d : lineas) {
                         fondos.registrarDevolucion(
                                 dsl,
                                 fondoId,
                                 d.participanteId(),
                                 d.aportado(),
-                                d.parteDelIncobrable(),
+                                delIncobrable.getOrDefault(d.participanteId(), Dinero.cero(moneda)),
                                 d.aDevolver(),
-                                Dinero.cero(d.aDevolver().moneda()),
+                                d.porRecargos(),
                                 "CALCULADA",
                                 ahora);
                         if (d.aDevolver().esCero()) {

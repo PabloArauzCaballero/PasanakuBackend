@@ -146,7 +146,7 @@ export const rutasOperacion: Routes = [
     path: 'recargos-sobrantes',
     loadComponent: () => import('./recargos-sobrantes/reparto-de-recargos').then((m) => m.RepartoDeRecargosSobrantes),
     title: 'Recargos que sobraron · AportaYa',
-    canMatch: [requiereAlguno('FONDO_ADMINISTRAR', 'REPARTO_RECARGOS_AUTORIZAR')],
+    canMatch: [requiereAlguno('REPARTO_RECARGOS_PREPARAR', 'REPARTO_RECARGOS_AUTORIZAR')],
   },
   {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.

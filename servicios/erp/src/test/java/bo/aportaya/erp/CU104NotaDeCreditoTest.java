@@ -126,7 +126,7 @@ class CU104NotaDeCreditoTest extends EscenarioDeAnulacion {
 
         assertThat(notasDeLaCuenta()).isEqualTo(1);
         var hoy = LocalDate.now(ZoneId.of("America/La_Paz"));
-        var libro = conSuRol(() -> new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio())
+        var libro = conSuRol(() -> new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio(), 5000)
                 .del(false, hoy.getYear(), hoy.getMonthValue(), tesoreria));
         assertThat(libro.renglones())
                 .filteredOn(

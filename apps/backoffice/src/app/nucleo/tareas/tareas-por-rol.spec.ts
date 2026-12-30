@@ -34,6 +34,7 @@ const TOKENS = new Map(DEL_PERSONAL.map((r) => [r, [...tokenDe(r), 'BACKOFFICE']
 const CONDICIONALES: Record<string, string> = {
   '/contabilidad/contratos GET /erp/proveedores': 'se piden en el alta de un contrato, que solo ve quien tiene CONTABILIDAD_ERP_CONTRATOS (`pantalla-de-contratos.ts`)',
   '/tablero': 'cada bandeja se pide si el rol la atiende (`bandejas.ts`)',
+  '/contabilidad/restituciones GET /contabilidad/restituciones/{reversoId}/reclamos': '«Ver reclamos» aparece solo con RESTITUCION_AUTORIZAR (`tarjeta-de-restitucion.ts`)',
   '/ GET /indicadores/catalogo-de-datos': 'el buscador pide las tablas con `ver:catalogo`',
   '/ GET /notificaciones/avisos-internos': 'la campana aparece con uno de los permisos que pide el servidor',
   '/tablero/comercial GET /indicadores/operacion/endpoints': 'solo el tablero de sistemas monta esa tabla',

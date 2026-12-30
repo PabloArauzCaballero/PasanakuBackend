@@ -29,7 +29,7 @@ con el código.
 | Quien llame a `RecargoPorMoraAutomatico` | Aplicar y anular el recargo |
 | Quien llame a `RecuperacionDeLaDeudaConElFondo` | Devolverle al fondo lo que paga el moroso |
 | Quien llame a `SolvenciaPeriodicaDeLosFondos` | Es una tarea periódica sin horario |
-| Quien llame a `CierreDelCicloDelFondo` | Hoy nadie escucha en `garantia` que un grupo terminó (`grupos.ciclo_cerrado`) |
+| Quien inicie `CierreDelCicloDelFondo` | Hoy nadie escucha en `garantia` que un grupo terminó (`grupos.ciclo_cerrado`). Solo lo vuelve a correr la autorización del reparto de recargos |
 | Oyente de `garantia.devolucion_calculada` en `entregas` | **Es la plata de cada persona:** sin oyente, el cierre calcula devoluciones que no llegan a nadie |
 | Oyente de `garantia.cobertura_sin_saldo` | El fondo no alcanzó: alguien tiene que saberlo |
 | Oyente de `garantia.fondo_en_alerta` | El fondo está bajo el umbral |
