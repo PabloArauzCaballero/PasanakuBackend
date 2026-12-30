@@ -10,7 +10,7 @@
 | H1.S1.M1 | `CATALOGO_EDITAR` recibe 403 en las 10 rutas que cambian un precio. El código ya lo cumplía (`TarifasController.java`, permisos `TARIFARIO_*` y `TESORERIA_OPERAR`); se agregó la prueba. La única ruta que abre es crear segmentos, que no entra en ningún cálculo (`PrecioDeUnaOperacion.java` no lee segmentos) | pruebas dirigidas (Evidencia) | PASS |
 | H2.S1.M1 | Designar representante exige `COMPLETO`; se quitó la variable `SOCIOS_KYB_NIVEL_KYC_MINIMO` | pruebas dirigidas (Evidencia) | PASS |
 | H2.S1.M2 | `representanteLegal.verificacionPendiente` marca a quien ya representa con menos; sigue representando. La ficha del backoffice lo muestra | pruebas dirigidas (Evidencia) | PASS |
-| H3.S1.M1 | Establecido qué existe del envío: ver «A medias» y «Pendiente» | búsqueda | ver abajo |
+| H3.S1.M1 | Establecido qué existe del envío: ver «Pendiente» | búsqueda | ver abajo |
 | H4.S1.M1 | Confirmar un reclamo por una compra lo tiene solo `TESORERIA`; los `DELETE` lo retiran de bases ya sembradas. El interruptor `PUBLICIDAD_RECLAMOS_HABILITADOS` sigue apagado | pruebas dirigidas (Evidencia) | PASS |
 | H6.S1.M1 | `tarifas` cotiza en cero la cuota (`APORTE_ACREDITADO`) con cualquier tarifario | pruebas dirigidas (Evidencia) | PASS |
 | H6.S1.M2 | Cambio que falta en `aportes`, escrito abajo | lectura | escrito |
@@ -68,6 +68,7 @@ CU143AvisoAntesDelControlTest > fuera de orden con Kafka real: el que llega ante
 ## Desvíos del plan
 - Se cambió una prueba de `conversaciones` (`RespuestasConLaSemillaWebTest`), fuera del lote: fijaba que la jefatura de soporte confirma reclamos, y la decisión lo cambia.
 - Orden real: 3, 6, 5, 2 (1 quedó en la pregunta, 4 sin empezar).
+- Las pruebas de `publicidad` que ponían al representante en `INTERMEDIO` pasan a `COMPLETO`: cambió el requisito. Se agregó el caso que rechaza `INTERMEDIO`.
 
 ## Riesgos residuales
 - **Ningún negocio nuevo se puede aprobar** hasta que alguien pueda verificarse con nivel `AVANZADO` (→ `COMPLETO`): el alta de hoy otorga `BASICO`.

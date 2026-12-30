@@ -12,10 +12,10 @@
 
 ## H1 — Los precios no los cambia quien edita el catálogo (decisión 3)
 **CA:** dado un token con `CATALOGO_EDITAR`, cuando llama a una ruta que cambia un precio, entonces recibe 403.
-**DoD:** `tarifas:test` dirigido en verde.
+**DoD:** `tarifas:integrationTest` dirigido en verde.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Prueba negativa de todas las rutas de precio | 403 en cada una y ningún caso de uso llamado | `tarifas:test --tests '*TarifasControllerWebTest'` | HECHO |
+| H1.S1.M1 | Prueba negativa de todas las rutas de precio | 403 en cada una y ningún caso de uso llamado | `tarifas:webTest --tests '*CatalogoNoCambiaPreciosWebTest'` | HECHO |
 
 ## H2 — El representante necesita el nivel más alto (decisión 6)
 **CA:** dado un negocio, cuando se designa a alguien con nivel menor a `COMPLETO`, entonces 409 `AP-CU143-04`; quien ya representa sigue y figura con la verificación pendiente.
@@ -52,7 +52,7 @@
 **DoD:** pruebas de `tarifas` dirigidas.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | `tarifas` no cobra sobre la cuota | cotización en cero aun con concepto porcentual | `tarifas:test` dirigido | HECHO |
+| H6.S1.M1 | `tarifas` no cobra sobre la cuota | cotización en cero aun con concepto porcentual | `tarifas:integrationTest` dirigido | HECHO |
 | H6.S1.M2 | Escribir el cambio que falta en `aportes` | archivo y cambio exacto en el REPORTE | lectura del REPORTE | HECHO |
 
 ## Riesgos
