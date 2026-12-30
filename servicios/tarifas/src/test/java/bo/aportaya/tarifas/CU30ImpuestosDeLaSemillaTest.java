@@ -34,6 +34,11 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
         fixtura.limpiar();
         ejecutar(
                 Map.of("search_path", "catalogo, nucleo_financiero, public"), leer("sql/60_semillas/05-impuestos.sql"));
+        // El guion mira todos los cobros sin facturar: los que dejan otras pruebas se apartan (son de la duena,
+        // append-only).
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision DISABLE TRIGGER USER");
+        dslFixtura.execute("UPDATE tarifas.devengo_comision SET estado = 'REVERSADO' WHERE estado <> 'REVERSADO'");
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision ENABLE TRIGGER USER");
     }
 
     @AfterEach
@@ -63,11 +68,49 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("cuadre: para volver a IVA 1,21 e IT 0,31 va por_tipo=no; con «si» daria 1,18")
+    void volverALaCuentaDeAntes() {
+        corregir("0.13", "no", manana);
+
+        espera(manana, "10.50", true, "1.21", "0.31", "10.50");
+    }
+
+    @Test
     @DisplayName("rechaza un cambio para hoy y otro distinto para una fecha ya cargada")
     void rechazos() {
         assertThatThrownBy(() -> corregir("0.13", "si", hoy)).hasStackTraceContaining("desde manana");
         corregir("0.13", "si", manana);
         assertThatThrownBy(() -> corregir("0.14", "si", manana)).hasStackTraceContaining("Ya hay una version");
+        assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
+                .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("rechaza cambiar el metodo con cobros sin facturar; solo la alicuota si, y ya facturados tambien")
+    void cobrosSinFacturar() {
+        var facturacion = new FixturaDeFacturacion(dslFixtura);
+        String unico = java.util.UUID.randomUUID().toString().substring(0, 8);
+        var tarifario = fixtura.tarifarioVigente("TAR-" + unico);
+        var concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                fixtura.hechoGenerador("HECHO-" + unico),
+                fixtura.politicaDeRedondeo("CENT-" + unico, "0.01", "BANCARIO"),
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                null,
+                null,
+                true,
+                true);
+        var usuario = fixtura.usuario();
+        var devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "10.50", "2026-12");
+
+        assertThatThrownBy(() -> corregir("0.13", "si", manana)).hasStackTraceContaining("sin facturar");
+        assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
+                .isEqualTo(1);
+
+        facturacion.factura(devengo, usuario, facturacion.datosDeFacturacion(usuario), "10.50", "VALIDADA", null);
+        corregir("0.13", "si", manana);
         assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
                 .isEqualTo(2);
     }

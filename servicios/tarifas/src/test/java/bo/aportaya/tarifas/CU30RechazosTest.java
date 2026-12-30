@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.EntradaCotizacion;
 import bo.aportaya.tarifas.dominio.MetodoDeCalculo;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -187,6 +188,23 @@ class CU30RechazosTest extends BaseDeTarifas {
                         """
                                 .formatted(tarifario, hecho)))
                 .contains("ck_concepto_precio_final");
+
+        // Lo pague quien lo pague: con IVA no entra ningun precio «aparte».
+        for (String sujeto : List.of("ORGANIZADOR", "PRORRATEO_ENTRE_PARTICIPANTES", "PLATAFORMA_ASUME")) {
+            assertThat(rechazaLaBase(
+                            """
+                            INSERT INTO tarifas.concepto_tarifa
+                                (id, tarifario_id, hecho_generador_id, codigo, nombre_comercial,
+                                 descripcion_usuario, metodo_calculo, base_calculo, valor_porcentual,
+                                 sujeto_obligado, forma_cobro, momento_cobro, gravado_iva, gravado_it,
+                                 precio_incluye_impuesto, orden_aplicacion, activo)
+                            VALUES (gen_random_uuid(), '%s', '%s', 'APARTE', 'Impuesto aparte', 'No se admite',
+                                    'PORCENTUAL', 'MONTO_BOLSA_BRUTO', 0.0030, '%s', 'DEDUCCION_DE_ENTREGA',
+                                    'AL_LIQUIDAR_ENTREGA', true, false, false, 3, true)
+                            """
+                                    .formatted(tarifario, hecho, sujeto)))
+                    .contains("ck_concepto_precio_iva_incluido");
+        }
     }
 
     @Test
