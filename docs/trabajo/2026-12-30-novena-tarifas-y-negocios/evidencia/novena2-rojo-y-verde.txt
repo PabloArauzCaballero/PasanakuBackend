@@ -1,0 +1,11 @@
+--- Segunda pasada: cada prueba contra el código SIN el arreglo y CON él (PostgreSQL local, sin Docker ni Kafka)
+
+SIN el arreglo
+  CU143ResolverExpedienteTest          9 pruebas, 1 falla  (aprueba un representante BASICO: no lanzó el rechazo)
+  CU32MetodoDelIvaTest                 7 pruebas, 3 fallas (IVA con la fecha de la comisión)
+  CU30ImpuestosDeLaSemillaTest         3 pruebas, 2 fallas (IVA 1,21 · IT 0,31)
+  RetiroDeConfirmarReclamoTest         falla: «sin nadie de Tesorería» el permiso se retiraba igual
+  AvisoDeTarifarioRepositorioTest      falla «sale también por correo» sin la plantilla nueva
+
+CON el arreglo
+  las mismas cinco clases en verde; además `tarifas` test e integrationTest completos: BUILD SUCCESSFUL

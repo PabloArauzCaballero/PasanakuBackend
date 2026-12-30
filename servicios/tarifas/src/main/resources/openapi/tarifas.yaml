@@ -88,11 +88,14 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 8.3.0
+  version: 8.4.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    8.4.0 (2026-12-30) · EL IVA DE UNA FACTURA ES EL DE LA FECHA DE LA FACTURA (decision del dueno), no el de la fecha en que nacio
+    la comision. `emitirFactura` no cambia de forma; `montoIva`, si viene, se compara con esa cuenta.
 
     8.3.0 (2026-12-30) · ANULACION DE FACTURAS, APAGADA (decision del dueno). ADITIVO: `consultarAnulacionesDeFactura`,
     `pedirAnulacionDeFactura`, `aprobarAnulacionDeFactura` y `rechazarAnulacionDeFactura`. La pide Contabilidad y la resuelve
@@ -346,7 +349,7 @@ paths:
       summary: Los impuestos de un importe en una fecha
       description: >-
         La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa
-        la alicuota y la cuenta que regian en `fecha`. En una comision va la fecha de la comision. La de siempre toma cada
+        la alicuota y la cuenta que regian en `fecha`. En una comision va la fecha de su factura. La de siempre toma cada
         impuesto por separado (redondeo bancario) y lo saca del importe o lo suma. Solo desde que el catalogo la encienda rige por
         `tipo_calculo`: INCLUIDO_EN_PRECIO sobre el total facturado, SOBRE_PRECIO sobre el neto. No guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.
       parameters:

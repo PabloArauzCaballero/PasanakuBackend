@@ -15,8 +15,8 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * Condicion 155 · los impuestos de una comision: los mismos que la cotizacion (IVA e IT segun el concepto), guardados en el
- * devengo para que la factura diga lo mismo que el asiento aunque el metodo cambie entre cobrar y facturar. El dia es el de
+ * Condicion 155 · los impuestos de una comision: los mismos que la cotizacion (IVA e IT segun el concepto), anotados en el
+ * devengo como registro de lo cobrado; la factura calcula los suyos con las reglas del dia en que se emite. El dia es el de
  * Bolivia.
  */
 @Component
@@ -69,19 +69,18 @@ public class ImpuestosDeLaComision {
         }
     }
 
-    /** El IVA a facturar: el anotado en el devengo; si es anterior a la anotacion, el calculado con la fecha de la comision. */
-    Dinero ivaDe(DSLContext dsl, DevengoRepositorio.Devengo devengo) {
+    /**
+     * El IVA a facturar: el de las reglas que rigen el dia de la FACTURA (decision del dueno, 2026-12-30), no el de la
+     * comision. Lo anotado al devengar queda como registro de lo cobrado; una factura ya emitida no se recalcula.
+     */
+    Dinero ivaDe(DSLContext dsl, DevengoRepositorio.Devengo devengo, OffsetDateTime emision) {
         var concepto = tarifarios.conceptoPorId(dsl, devengo.conceptoId()).orElse(null);
         if (concepto == null || !concepto.gravadoIva()) {
             return Dinero.cero(devengo.montoTotal().moneda());
         }
-        var anotado = devengos.ivaAnotado(dsl, devengo.id());
-        if (anotado.isPresent()) {
-            return Dinero.de(anotado.get(), devengo.montoTotal().moneda());
-        }
-        var vigentes = tarifarios.impuestosVigentes(dsl, diaDe(devengo.devengadoEn()));
+        var vigentes = tarifarios.impuestosVigentes(dsl, diaDe(emision));
         if (faltaElIva(concepto, vigentes)) {
-            throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay IVA cargado para la fecha de esa comision.");
+            throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay IVA cargado para la fecha de la factura.");
         }
         var tributos = delConcepto(concepto, vigentes);
         return calcular(concepto, devengo.montoComision(), devengo.montoTotal(), tributos).lineas().stream()

@@ -136807,7 +136807,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Los impuestos de un importe en una fecha",
-    "explicacionNegocio": "La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa la alicuota y la cuenta que regian en `fecha`. En una comision va la fecha de la comision. La de siempre toma cada impuesto por separado (redondeo bancario) y lo saca del importe o lo suma. Solo desde que el catalogo la encienda rige por `tipo_calculo`: INCLUIDO_EN_PRECIO sobre el total facturado, SOBRE_PRECIO sobre el neto. No guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.",
+    "explicacionNegocio": "La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa la alicuota y la cuenta que regian en `fecha`. En una comision va la fecha de su factura. La de siempre toma cada impuesto por separado (redondeo bancario) y lo saca del importe o lo suma. Solo desde que el catalogo la encienda rige por `tipo_calculo`: INCLUIDO_EN_PRECIO sobre el total facturado, SOBRE_PRECIO sobre el neto. No guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `calcularImpuestos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
