@@ -1,0 +1,3 @@
+# H4.S1.M5 · 2026-12-30 · pila local completa, sin page.route de datos
+  ✓  1 [chromium] › e2e-real/ficha-de-servicio.real.ts:9:5 › la ficha de kyc llega del servicio levantado (27.8s)
+  1 passed (1.9m)
