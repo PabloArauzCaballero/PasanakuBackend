@@ -33,7 +33,7 @@ const ESTADOS: Estado[] = [
   { nombre: 'bandeja-cargando', ruta: BANDEJA, lista: null, control: null, espera: /Información reservada/ },
   { nombre: 'detalle', ruta: FICHA, detalle: [200, DETALLE], espera: /Con quién coincide/ },
   { nombre: 'detalle-decidir', ruta: FICHA, detalle: [200, DETALLE], espera: /Con quién coincide/, pulsar: 'Decidir' },
-  { nombre: 'detalle-sin-fuentes', ruta: FICHA, detalle: [200, SIN_FUENTES], espera: /No pudimos comparar ahora/ },
+  { nombre: 'detalle-sin-fuentes', ruta: FICHA, detalle: [200, SIN_FUENTES], espera: /La comparación con las listas no está disponible/ },
   { nombre: 'detalle-por-liberar', ruta: FICHA, detalle: [200, POR_LIBERAR], espera: /Otra fecha y otro lugar/ },
   { nombre: 'detalle-no-existe', ruta: FICHA, detalle: [404, {}], espera: /No encontramos esa coincidencia/ },
 ]

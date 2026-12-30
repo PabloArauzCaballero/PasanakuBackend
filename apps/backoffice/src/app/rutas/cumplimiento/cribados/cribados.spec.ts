@@ -144,7 +144,7 @@ describe('PantallaDeCribado · CU-06', () => {
   it('una fuente caída no se lee como «sin coincidencias»', async () => {
     const sinFuentes = { ...DETALLE, nombre: undefined, coincidencias: undefined }
     const { fixture, http } = await abrirDetalle(sinFuentes)
-    expect(textoDe(fixture)).toContain('No pudimos comparar ahora con las listas')
+    expect(textoDe(fixture)).toContain('La comparación con las listas no está disponible')
     expect(textoDe(fixture)).toContain('No se pudo leer ahora')
     expect(textoDe(fixture)).not.toContain('ya no coincide')
     expect(boton(fixture, 'Decidir')).toBeUndefined()

@@ -9,7 +9,7 @@
 | ID | Qué se logró | Prueba | Resultado |
 |---|---|---|---|
 | H3.M1 a M4, H9.M1 | La configuración reservada llega del entorno, se valida al arrancar; sin ella no se coteja (503) y con el control encendido no arranca. Toda coincidencia la sigue revisando una persona y el control sigue apagado | `*cribados*` (`test` e `integrationTest`) | PASS salvo la prueba que necesita Kafka |
-| H3.M5, H3.M6 | Sin detalle en los textos tocados; variables en el compose y en `despliegue/TEST.md`, sin valores reales | `test_generar_compose.py` 26/26 | PASS |
+| H3.M5, H3.M6 | Sin detalle en los textos tocados; variables en el compose y en `despliegue/TEST.md`, sin valores | `test_generar_compose.py` 26/26 | PASS |
 | H1.M1, H1.M2 | Cantidad de pedidos vencidos sin respuesta, solo con `REQUERIMIENTO_AUTORIDAD_VER` | `PedidosVencidosControllerWebTest`, `CU45ColaTest`, `pedidos-vencidos.spec.ts` | PASS |
 | H4.M1 | `/cumplimiento/participantes/sin-aviso` con sus cuatro estados; ALR-58 lleva ahí | `medidas-sin-aviso.spec.ts`; portal 2869/2869, `typecheck` y `lint` | PASS |
 | H2.M1 | Ya lo exigía el servidor (`DERECHOS_DATOS_ATENDER`, solo cargos de Cumplimiento); se agregó la prueba negativa por cargo | `CargaDePedidosAjenosWebTest` | 14/14 |
@@ -40,6 +40,7 @@ Salidas de Gradle y del portal en la máquina de la sesión; no se versionan.
 - Nada se probó contra el servidor ni contra `identidad` real: la lista se probó contra un doble de su contrato.
 
 ## Desvíos del plan
+- Los datos de prueba se parecían a la configuración reservada hasta el último cambio de la rama; ahora son inventados.
 - Se sacó `ComparadorDePersonas` a su archivo por el límite de 300 líneas.
 - Se neutralizaron frases en reportes y evidencias anteriores.
 
