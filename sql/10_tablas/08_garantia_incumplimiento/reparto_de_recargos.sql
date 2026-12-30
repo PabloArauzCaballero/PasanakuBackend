@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS garantia.reparto_de_recargos (
   CONSTRAINT pk_reparto_de_recargos PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE garantia.reparto_de_recargos IS 'Módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola';
+COMMENT ON TABLE garantia.reparto_de_recargos IS 'Módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones. El reparto de los recargos por atraso que sobraron de un fondo, esperando dos firmas.';
 COMMENT ON COLUMN garantia.reparto_de_recargos.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN garantia.reparto_de_recargos.fondo_id IS 'FK, UQ';
 COMMENT ON COLUMN garantia.reparto_de_recargos.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';

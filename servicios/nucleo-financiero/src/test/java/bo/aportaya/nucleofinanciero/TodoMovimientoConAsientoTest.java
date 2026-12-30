@@ -58,6 +58,7 @@ class TodoMovimientoConAsientoTest {
             Map.entry("ConsumoDeAportes", "nace con el"),
             Map.entry("ConsumoDeReembolsos", "nace con el"),
             Map.entry("DevolucionDeCuotaPorQr", "nace con el"),
+            Map.entry("EntregaDeLoRecuperado", "nace con el"),
             Map.entry("CU12TransferirSaldo", "nace con el, y la base lo exige (R-CTB-19)"),
             Map.entry("PagarANegocioPorQr", "nace con el"),
             Map.entry("PagarReparto", "nace con el"),

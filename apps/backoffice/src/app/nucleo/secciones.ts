@@ -90,6 +90,8 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CONTABILIDAD_ERP_COBRAR',
     'CONTABILIDAD_ERP_ACTIVOS_FIJOS',
     'CONTABILIDAD_ERP_REPORTES',
+    // CU-245: Dirección autoriza dar por perdida una plata; con esto llega a Restituciones.
+    'RESTITUCION_ASUMIR',
   ],
   // `CONVERSACIONES_MODERAR` (CU-158): las denuncias del chat se resuelven desde esta sección; quien solo tiene ese permiso también la abre.
   // CU-185: administrar enlaces y aprobar destinos son permisos distintos; con cualquiera de los dos se entra a mirarlos.

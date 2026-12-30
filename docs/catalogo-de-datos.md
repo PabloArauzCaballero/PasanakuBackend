@@ -6950,6 +6950,10 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 
 ### `reparto_de_recargos`
 
+**Qué es.** El reparto de los recargos por atraso que sobraron de un fondo, esperando dos firmas.
+
+**Para qué sirve.** Que la plata no se reparta sin que una persona la prepare y otra la autorice (R-GAR-33).
+
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `fondo_garantia`, `identidad.usuario`. Reglas nombradas: `ck_reparto_recargos_monto`, `ck_reparto_recargos_firmas`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |

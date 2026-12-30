@@ -85,7 +85,7 @@ export const rutasContabilidad: Routes = [
     path: 'restituciones',
     loadComponent: () => import('./restituciones/pantalla-de-restituciones').then((m) => m.PantallaDeRestituciones),
     title: 'Restituciones · AportaYa',
-    canMatch: [requierePermiso('TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER')],
+    canMatch: [requierePermiso('TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER', 'RESTITUCION_ASUMIR')],
   },
   {
     path: 'presupuesto',

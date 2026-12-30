@@ -21,6 +21,5 @@ COMMENT ON TABLE garantia.devolucion_fondo IS 'Módulo 08 — Garantía, Incumpl
 COMMENT ON COLUMN garantia.devolucion_fondo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN garantia.devolucion_fondo.fondo_id IS 'FK, IDX';
 COMMENT ON COLUMN garantia.devolucion_fondo.participante_id IS 'FK';
-COMMENT ON COLUMN garantia.devolucion_fondo.monto_por_recargos IS 'NULL';
 COMMENT ON COLUMN garantia.devolucion_fondo.estado IS 'CK';
 COMMENT ON COLUMN garantia.devolucion_fondo.motivo_retencion IS 'NULL';

@@ -67,7 +67,7 @@ export class PasoDeRestitucion {
   protected readonly mia = computed(() => this.acto().solicitadoPor === this.sesion.sujeto())
   /** Ocultarlo no protege nada: el servidor exige lo mismo. */
   protected readonly opera = computed(() => this.sesion.puede('TESORERIA_OPERAR'))
-  protected readonly aprueba = computed(() => this.sesion.puede('RESTITUCION_AUTORIZAR'))
+  protected readonly aprueba = computed(() => this.sesion.puede(this.acto().tipo === 'ASUMIDA' ? 'RESTITUCION_ASUMIR' : 'RESTITUCION_AUTORIZAR'))
   protected readonly leeElLibro = computed(() => this.sesion.puede('CONTABILIDAD_LIBRO_LEER'))
   /** Un día sin hora: pasarlo por una fecha con zona lo correría uno para atrás. */
   protected readonly dia = (iso: string) => iso.split('-').reverse().join('/')

@@ -82,8 +82,8 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("FONDO_ADMINISTRAR")
     public ResponseEntity<RepartoDeRecargos> prepararRepartoDeRecargos(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-29", grupoId.toString());
-        var reparto = firmas.getObject().preparar(grupoId, sesion.actual());
-        return ResponseEntity.ok(new RepartoDeRecargos(grupoId, reparto.monto().toPlainString()));
+        var monto = firmas.getObject().preparar(grupoId, sesion.actual());
+        return ResponseEntity.ok(new RepartoDeRecargos(grupoId, monto.toPlainString()));
     }
 
     @Override

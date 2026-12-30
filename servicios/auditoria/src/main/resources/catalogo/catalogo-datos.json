@@ -53169,7 +53169,10 @@
    "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
    "servicio": "garantia",
    "appendOnly": false,
-   "negocio": {},
+   "negocio": {
+    "queEs": "El reparto de los recargos por atraso que sobraron de un fondo, esperando dos firmas.",
+    "negocio": "Que la plata no se reparta sin que una persona la prepare y otra la autorice (R-GAR-33)."
+   },
    "reglas": [
     "ck_reparto_recargos_monto",
     "ck_reparto_recargos_firmas"

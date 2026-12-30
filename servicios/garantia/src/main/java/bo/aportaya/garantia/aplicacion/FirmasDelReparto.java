@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -38,12 +39,12 @@ public class FirmasDelReparto {
     }
 
     @Transactional
-    public Reparto preparar(UUID grupoId, ContextoSesion ctx) {
+    public BigDecimal preparar(UUID grupoId, ContextoSesion ctx) {
         exigirEncendido();
         return datos.conContexto(ctx, dsl -> {
             var reparto = pendiente(dsl, grupoId);
             repartos.preparar(dsl, reparto.fondoId(), ctx.usuarioId(), ahora());
-            return pendiente(dsl, grupoId);
+            return pendiente(dsl, grupoId).monto();
         });
     }
 

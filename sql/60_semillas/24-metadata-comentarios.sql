@@ -2538,7 +2538,7 @@ COMMENT ON COLUMN garantia.devolucion_fondo.monto_por_recargos IS '[NEGOCIO] Imp
 COMMENT ON COLUMN garantia.devolucion_fondo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.devolucion_fondo.motivo_retencion IS '[NEGOCIO] Atributo que representa motivo retencion en el modelo de `devolucion_fondo`. [SISTEMA] varchar(200), opcional.';
 COMMENT ON COLUMN garantia.devolucion_fondo.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON TABLE garantia.reparto_de_recargos IS '[NEGOCIO] Entidad del módulo 08. Entidad de negocio reprec [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
+COMMENT ON TABLE garantia.reparto_de_recargos IS '[NEGOCIO] El reparto de los recargos por atraso que sobraron de un fondo, esperando dos firmas.. Que la plata no se reparta sin que una persona la prepare y otra la autorice (R-GAR-33). [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
 COMMENT ON COLUMN garantia.reparto_de_recargos.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN garantia.reparto_de_recargos.fondo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `fondo_garantia`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `fondo_garantia`, restricción UNIQUE.';
 COMMENT ON COLUMN garantia.reparto_de_recargos.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL).';
