@@ -63,10 +63,11 @@ public class AnularRecargosDeLaSuspension {
                 continue;
             }
             var seDebia = recargo.saldo().pendiente();
-            if (!Datos.comoSistema(dsl, () -> cuotas.anular(dsl, id))
-                    || !consumidos.registrar(dsl, id, AccesosParaRecargo.ANULADO_POR_SUSPENSION)) {
+            if (!Datos.comoSistema(dsl, () -> cuotas.anular(dsl, id))) {
                 continue;
             }
+            // La marca puede estar de antes (anulado, repuesto y vuelto a anular): anular ya es de una sola vez.
+            consumidos.registrar(dsl, id, AccesosParaRecargo.ANULADO_POR_SUSPENSION);
             auditoria.registrar(
                     dsl,
                     "obligacion_aporte",
@@ -95,5 +96,36 @@ public class AnularRecargosDeLaSuspension {
             anulados++;
         }
         return anulados;
+    }
+
+    /**
+     * Los dos avisos llegaron tarde y en orden: al anotar la suspension todavia no se sabia que habia vuelto. Se repone lo
+     * que se anulo y se habia creado un dia en que la cuenta no estaba frenada. Lo anulado en parte (habia un pago) queda.
+     */
+    int reponer(DSLContext dsl, UUID usuarioId, UUID correlationId) {
+        turnos.turno(dsl);
+        int repuestos = 0;
+        for (var recargo : accesos.anuladosPorSuspension(dsl)) {
+            var creado = recargo.vence().minusDays(1);
+            if (!personas.deLaCuota(dsl, recargo.id()).filter(usuarioId::equals).isPresent()
+                    || accesos.diasFrenados(dsl, usuarioId, creado.minusDays(1), creado) > 0
+                    || !Datos.comoSistema(dsl, () -> accesos.reponer(dsl, recargo.id()))) {
+                continue;
+            }
+            auditoria.registrar(
+                    dsl,
+                    "obligacion_aporte",
+                    recargo.id(),
+                    "CAMBIO_ESTADO",
+                    null,
+                    "SISTEMA",
+                    correlationId,
+                    "{\"estado\":\"ANULADO\"}",
+                    "{\"estado\":\"PENDIENTE\"}",
+                    "R-GRP-26: se creo despues de que la cuenta volviera",
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
+            repuestos++;
+        }
+        return repuestos;
     }
 }

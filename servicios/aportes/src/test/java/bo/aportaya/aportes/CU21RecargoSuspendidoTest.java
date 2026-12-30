@@ -151,10 +151,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
             anotar(alReves ? suspendida : volvio);
             anotar(alReves ? volvio : suspendida);
 
-            // En orden, la suspension sola todavia no sabe que volvio: se anula y la corrida lo repone.
-            recargosDe(obligacion);
             assertThat(vivos(obligacion)).as("al reves=" + alReves).isEqualTo(1);
-            assertThat(anulados(obligacion)).as("al reves=" + alReves).isEqualTo(alReves ? 0 : 1);
+            assertThat(anulados(obligacion)).as("al reves=" + alReves).isZero();
         }
     }
 
@@ -173,6 +171,24 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         anotar(cambio(usuario, Acceso.RESTRINGIDO, 5));
         assertThat(anulados(obligacion)).isEqualTo(1);
         assertThat(vivos(obligacion)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dados la suspensión y la vuelta que llegan atrasadas, en ese orden · Cuando se anota la vuelta · Entonces el recargo sumado después de volver se repone")
+    void atrasadosEnOrdenReponenLoLegitimo() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        assertThat(recargosDe(obligacion)).isEqualTo(1);
+
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        assertThat(vivos(obligacion)).isZero();
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+
+        assertThat(vivos(obligacion)).isEqualTo(1);
+        assertThat(anulados(obligacion)).isZero();
+        anotar(cambio(usuario, Acceso.NINGUNO, 2));
+        assertThat(anulados(obligacion)).isEqualTo(1);
     }
 
     private int vivos(UUID obligacion) {

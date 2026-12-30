@@ -38,6 +38,34 @@ public final class AccesosParaRecargo {
                 .map(f -> f.get(0, UUID.class));
     }
 
+    /** Los recargos que una suspension anulo y que siguen anulados, sin otro recargo vivo de la misma cuota. */
+    public List<Anulado> anuladosPorSuspension(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                        SELECT r.id, r.fecha_vencimiento FROM aportes.obligacion_aporte r
+                          JOIN aportes.evento_consumido s ON s.id_evento = r.id AND s.consumidor = ?
+                         WHERE r.estado = 'ANULADO'
+                           AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte v
+                                            WHERE v.obligacion_origen_id = r.obligacion_origen_id
+                                              AND v.tipo = 'RECARGO_MORA' AND v.estado <> 'ANULADO')
+                         ORDER BY r.id
+                        """,
+                        ANULADO_POR_SUSPENSION)
+                .map(f -> new Anulado(f.get(0, UUID.class), f.get(1, LocalDate.class)));
+    }
+
+    public boolean reponer(DSLContext dsl, UUID recargoId) {
+        return dsl.execute(
+                        """
+                        UPDATE aportes.obligacion_aporte SET estado = 'PENDIENTE', version = version + 1
+                         WHERE id = ? AND estado = 'ANULADO'
+                        """,
+                        recargoId)
+                == 1;
+    }
+
+    public record Anulado(UUID id, LocalDate vence) {}
+
     public boolean registrar(DSLContext dsl, CambioDeAcceso c, OffsetDateTime ahora) {
         return dsl.execute(
                         """

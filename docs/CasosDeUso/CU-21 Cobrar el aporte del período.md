@@ -557,6 +557,10 @@ Dadas dos suspensiones
 Cuando llega tarde el aviso de la primera, ya cerrada, y después el de la segunda
 Entonces solo la segunda anula el recargo de su tramo
 
+Dados la suspensión y la vuelta que llegan atrasadas, en ese orden
+Cuando se anota la vuelta
+Entonces el recargo sumado después de volver se repone
+
 Dado un recargo ya sumado
 Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite
 Entonces el recargo sin pagar se anula una sola vez y no vuelve mientras siga suspendida

@@ -40,8 +40,12 @@ public class RegistrarAccesoParaRecargo {
         return datos.conContexto(ctx, dsl -> {
             boolean anotado = consumidos.registrar(dsl, cambio.eventoId(), CONSUMIDOR)
                     && accesos.registrar(dsl, cambio, reloj.ahora().atOffset(ZoneOffset.UTC));
-            if (anotado && cambio.acceso() != CambioDeAcceso.Acceso.COMPLETO) {
-                anular.desde(dsl, cambio.usuarioId(), cambio.desde(), cambio.correlationId());
+            if (anotado) {
+                if (cambio.acceso() == CambioDeAcceso.Acceso.COMPLETO) {
+                    anular.reponer(dsl, cambio.usuarioId(), cambio.correlationId());
+                } else {
+                    anular.desde(dsl, cambio.usuarioId(), cambio.desde(), cambio.correlationId());
+                }
             }
             return anotado;
         });
