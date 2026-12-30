@@ -1,0 +1,42 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "descripcion": "CU-34 y R-TAR-08. notificaciones pregunta, por paginas, a que personas avisar un precio nuevo: las que tienen billetera propia ACTIVA o LIMITADA. Solo identificadores. 'siguiente' viene cuando quedan mas; no viene en la ultima pagina. Una pagina vacia no anuncia otra. Productor: TitularesDeBilleteraWebTest y TitularesActivosRepositorioTest. Consumidor: PersonasALasQueLesRigePorHttpTest contra un doble que sirve estos ejemplos.",
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "cuenta de servicio de notificaciones"
+  },
+  "interacciones": [
+    {
+      "id": "con-mas",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/titulares-activos?limite=1..500[&despuesDe=uuid]",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["titulares[] (uuid)", "siguiente (uuid; ausente en la ultima pagina)"],
+        "ejemplo": {
+          "titulares": ["e3400000-0000-4000-8000-000000000001", "e3400000-0000-4000-8000-000000000002"],
+          "siguiente": "e3400000-0000-4000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "id": "ultima",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/titulares-activos?limite=1..500&despuesDe=uuid",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["titulares[] (uuid)"],
+        "ejemplo": {
+          "titulares": ["e3400000-0000-4000-8000-000000000003"]
+        }
+      }
+    }
+  ]
+}

@@ -491,6 +491,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "RECLAMO_PRORROGADO",
+          "descripcion": "Se amplió el plazo para responder un reclamo",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "RECLAMO_INSTANCIA_RESUELTA",
+          "descripcion": "Se resolvió la instancia superior de un reclamo",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
         }
       ]
     },
@@ -6009,6 +6035,97 @@
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
           "activa": true
+        },
+        {
+          "codigo": "RECLAMO_PRORROGADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_PRORROGADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Necesitamos más tiempo para tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_PRORROGADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_PRORROGADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Necesitamos más tiempo para tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_PRORROGADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_PRORROGADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Necesitamos más tiempo para tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_INSTANCIA_RESUELTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_INSTANCIA_RESUELTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se resolvió tu reclamo en la instancia superior",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_INSTANCIA_RESUELTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_INSTANCIA_RESUELTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se resolvió tu reclamo en la instancia superior",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_INSTANCIA_RESUELTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_INSTANCIA_RESUELTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se resolvió tu reclamo en la instancia superior",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_RESUELTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_RESUELTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Respondimos tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
         }
       ]
     },
@@ -8074,54 +8191,6 @@
             "codigo": "string",
             "fecha": "date",
             "fecha_limite": "date"
-          },
-          "botones": [
-            {
-              "tipo": "APP",
-              "texto": "Ver en la app",
-              "ruta": "/soporte/reclamos"
-            }
-          ],
-          "url_encabezado_media": null,
-          "vigente_desde": "2026-01-01T00:00:00-04:00",
-          "vigente_hasta": null
-        },
-        {
-          "plantilla_id": {
-            "$ref": "plantilla_mensaje",
-            "codigo": "RECLAMO_RESUELTO_IN_APP"
-          },
-          "version": 1,
-          "idioma": "es-BO",
-          "asunto": "Resolvimos tu reclamo",
-          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
-          "variables": {
-            "codigo": "string",
-            "resultado": "string"
-          },
-          "botones": [
-            {
-              "tipo": "APP",
-              "texto": "Ver en la app",
-              "ruta": "/soporte/reclamos"
-            }
-          ],
-          "url_encabezado_media": null,
-          "vigente_desde": "2026-01-01T00:00:00-04:00",
-          "vigente_hasta": null
-        },
-        {
-          "plantilla_id": {
-            "$ref": "plantilla_mensaje",
-            "codigo": "RECLAMO_RESUELTO_PUSH"
-          },
-          "version": 1,
-          "idioma": "es-BO",
-          "asunto": "Resolvimos tu reclamo",
-          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
-          "variables": {
-            "codigo": "string",
-            "resultado": "string"
           },
           "botones": [
             {
@@ -13695,6 +13764,243 @@
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_PRORROGADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Necesitamos más tiempo para tu reclamo",
+          "cuerpo": "{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_PRORROGADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Necesitamos más tiempo para tu reclamo",
+          "cuerpo": "{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_PRORROGADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Necesitamos más tiempo para tu reclamo",
+          "cuerpo": "{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_INSTANCIA_RESUELTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió tu reclamo en la instancia superior",
+          "cuerpo": "{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_INSTANCIA_RESUELTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió tu reclamo en la instancia superior",
+          "cuerpo": "{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_INSTANCIA_RESUELTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió tu reclamo en la instancia superior",
+          "cuerpo": "{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu reclamo",
+          "cuerpo": "{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu reclamo",
+          "cuerpo": "{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu reclamo",
+          "cuerpo": "{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        }
+      ]
+    },
+    {
+      "tabla": "version_plantilla",
+      "conflicto": [
+        "plantilla_id",
+        "idioma",
+        "version"
+      ],
+      "completar": {
+        "columnas": [
+          "vigente_hasta"
+        ],
+        "si_nulo": "vigente_hasta"
+      },
+      "comentario": "RECLAMO_RESUELTO en la app y por push: la versión 1 queda cerrada porque la 2 está publicada. En una base ya sembrada se cierra al volver a sembrar; la fecha del primer cierre no se mueve.",
+      "filas": [
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Resolvimos tu reclamo",
+          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/reclamos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Resolvimos tu reclamo",
+          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/reclamos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
         }
       ]
     }

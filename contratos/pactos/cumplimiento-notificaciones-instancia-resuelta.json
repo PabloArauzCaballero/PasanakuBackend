@@ -1,0 +1,27 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-53: se resolvio la instancia superior de un reclamo. La clave del mensaje es la instancia.",
+ "topico": "aportaya.cumplimiento.instancia_resuelta",
+ "tipo": "cumplimiento.instancia_resuelta",
+ "agregado": "instancia_reclamo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "montoResarcido": "decimal exacto en texto, 0 si no hubo",
+  "transaccionResarcimiento": "uuid o vacio"
+ },
+ "consumidorExige": [],
+ "ejemplo": {
+  "montoResarcido": "0",
+  "transaccionResarcimiento": ""
+ },
+ "garantias": [
+  "no lleva persona, codigo, motivo ni respuesta: la persona y el codigo se piden con la clave del mensaje (pacto cumplimiento-notificaciones-destinatario-de-reclamo)",
+  "un aviso por hecho"
+ ]
+}

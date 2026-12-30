@@ -1,0 +1,10 @@
+# Pactos definitivos · 2026-12-30
+## Consumidor: :servicios:notificaciones:test
+tests="39" skipped="0" failures="0" errors="0"
+## Productores
+grupos CU69EventoDeInicioTest tests="3" skipped="0" failures="0" errors="0"
+entregas DesembolsoAcreditadoPactoContratoTest tests="3" skipped="0" failures="0" errors="0"
+aportes CU21PagoAutomaticoApagadoTest tests="5" skipped="0" failures="0" errors="0"
+publicidad CU162ReclamoDeCompraTest tests="8" skipped="0" failures="0" errors="0"
+publicidad CU162CarrerasDelReclamoTest tests="4" skipped="0" failures="0" errors="0"
+## Sin productor: publicidad.venta_en_local (no lo publica ningun servicio); sigue con doble

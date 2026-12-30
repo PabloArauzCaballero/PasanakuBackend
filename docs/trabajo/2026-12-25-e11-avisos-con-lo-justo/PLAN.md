@@ -12,17 +12,17 @@
 
 ## H1 — Los eventos traen lo justo
 **CA:** Dado un grupo que se inicia o un turno que se acredita, cuando sale el evento, entonces dice a qué personas avisar.
-**DoD:** pruebas con PostgreSQL y rol real. **Estado:** A MEDIAS
+**DoD:** pruebas con PostgreSQL y rol real. **Estado:** HECHO
 
 ### H1.S1 — Los dos eventos
-**CA:** solo se agregan campos. **DoD:** suites de los dos servicios. **Estado:** A MEDIAS
+**CA:** solo se agregan campos. **DoD:** suites de los dos servicios. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `grupo_iniciado` con el nombre del grupo y la persona de cada cupo | Cada `usuarioId` es el del titular | `*CU69EventoDeInicio*` | HECHO |
 | H1.S1.M2 | `desembolso_acreditado` con la persona que cobró | Es la beneficiaria; si no se sabe, el campo no va | `*CU133DesembolsoAutomatico*` | HECHO |
 | H1.S1.M3 | Pactos y esquemas de eventos | Lo ya exigido no cambia | `verificar_*` | HECHO |
 | H1.S1.M5 | (agregada) `ciclo_cerrado` con las personas que seguían en el grupo | Sin retirados, expulsados ni repetidos; quien está en mora, sí | `*CUCierreDelCiclo*` | HECHO |
-| H1.S1.M4 | Regresión de `grupos` y `entregas`, y PR | 0 fallos | suites y URL | A MEDIAS: regresión sin fallos; el PR espera el turno de F1 |
+| H1.S1.M4 | Regresión de `grupos` y `entregas`, y PR | 0 fallos | suites y URL | HECHO (2026-12-30): regresión de `grupos` y `entregas` sin fallas; PR #1089 fusionado (`1461492d5c`); `evidencia/regresion-20261230.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

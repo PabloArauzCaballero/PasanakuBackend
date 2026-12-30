@@ -1,0 +1,38 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "destinatarioDelAvisoDeReclamo",
+  "metodo": "get",
+  "ruta": "/reclamos/para-avisar/{agregadoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "160b7f4e-ce84-4a82-888f-75cce48f89d0",
+        "codigo": "codigo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "160b7f4e-ce84-4a82-888f-75cce48f89d0",
+        "codigo": "codigo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "160b7f4e-ce84-4a82-888f-75cce48f89d0",
+        "codigo": "codigo"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU52-01",
+        "mensaje": "Punto no habilitado",
+        "detalle": {},
+        "trazaId": "traza-destinatarioDelAvisoDeReclamo-rechazo"
+      }
+    }
+  }
+}
