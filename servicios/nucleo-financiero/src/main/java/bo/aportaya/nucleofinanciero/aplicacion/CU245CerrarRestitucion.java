@@ -87,7 +87,7 @@ public class CU245CerrarRestitucion {
             if (p.tipo().esCobro() && restituciones.constanciaUsada(dsl, p.comprobante())) {
                 throw new ErrorDeNegocio(CodigoError.de(245, 6), "Esa constancia ya respalda otro pago.");
             }
-            var id = restituciones.pedir(
+            var id = restituciones.registrarPedido(
                     dsl,
                     new NuevoActo(
                             r.reversoId(),

@@ -1,0 +1,16 @@
+Correcciones tras la revision de 1b99e4c3a. PostgreSQL local sintetica (pesado-db.sh), sin Docker ni Kafka.
+
+webTest nucleo-financiero ............ 262, 0 fallos (ReversoCuatroOjosWebTest 12/12)
+test nucleo-financiero ............... 321, 0 fallos
+integrationTest *CU245* *CU215* *CU14* *CU19* *CUConsumo* *CU12Transferencia* *CUIndicadores*
+                                       402, 2 fallos (los dos en la prueba nueva: transaccion y armado); corregidos
+integrationTest *CU245* *CU215* ...... 62, 0 fallos (CU245UnaSolaDevolucionTest 7/7, CU245RechazosTest 7/7)
+garantia *CUFondosConRecargoYaDevuelto* .. rc=0
+aportes *CU21PagoAutomaticoAlarmas* ...... 1a: choque de datos (base compartida); en base recreada rc=0
+contractTest nucleo-financiero ........... rc=0
+testBarrido --rerun ...................... rc=0 (antes: 1 fallo, ver abajo)
+spotlessCheck ............................ solo marca BaseDePrueba.java, parcheado por pesado-db.sh mientras corre
+verificar_*.py, test_*.py, alertas/test_*.py .. 0 (test_entradas no corrio)
+
+testBarrido tambien fallaba en 1b99e4c3a: CU245CerrarRestitucion.java:90, "restituciones.pedir(" se leia como llamada de URL.
+La corrida que se informo en verde no volvio a ejecutar el barrido. Se renombro el metodo a registrarPedido; la prueba no se toco.

@@ -5536,6 +5536,13 @@ CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_vigente(p_transaccion UUID) 
   SELECT COALESCE(SUM(signo * monto), 0) FROM efecto
 $$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
 
+-- Lo que un reverso sin saldo dejo como restitucion (CU-14, CU-245): no movio plata, pero ya se anoto que se debe. Cuenta este
+-- pendiente o cerrada; solo un reverso RECHAZADO deja de contar.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_restituido(p_transaccion UUID) RETURNS NUMERIC AS $$
+  SELECT COALESCE(SUM(r.monto_reversado), 0) FROM nucleo_financiero.reverso_transaccion r
+   WHERE r.transaccion_original_id = p_transaccion AND r.transaccion_reverso_id IS NULL AND r.estado <> 'RECHAZADO'
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
 -- Si el movimiento ya se devolvio al terminar un grupo, o es el pago de ese reparto.
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devuelto_al_cierre(p_transaccion UUID) RETURNS BOOLEAN AS $$
   SELECT EXISTS (
@@ -5550,7 +5557,7 @@ $$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
 -- pasos atras: ahi tambien tiene que quedar.
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolvible(p_transaccion UUID) RETURNS NUMERIC AS $$
   SELECT CASE WHEN nucleo_financiero.fn_bil_devuelto_al_cierre(p_transaccion) THEN 0
-              ELSE GREATEST(MIN(nucleo_financiero.fn_bil_vigente(c.id)), 0) END
+              ELSE GREATEST(MIN(nucleo_financiero.fn_bil_vigente(c.id) - nucleo_financiero.fn_bil_restituido(c.id)), 0) END
     FROM nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion) c
    WHERE c.distancia % 2 = 0
 $$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
@@ -5580,6 +5587,28 @@ CREATE TRIGGER tg_devolucion_de_movimiento_sin_pasarse
   BEFORE INSERT ON devolucion_de_movimiento
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_devolver_sin_pasarse();
 
+-- Una restitucion tambien compromete la plata del movimiento: toma el mismo candado que una devolucion, asi un reembolso y un
+-- reverso sin saldo a la vez no la comprometen dos veces.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_restituir_sin_pasarse() RETURNS trigger AS $$
+DECLARE
+  v_origen UUID;
+BEGIN
+  SELECT c.id INTO v_origen FROM nucleo_financiero.fn_bil_cadena_del_movimiento(NEW.transaccion_original_id) c
+   ORDER BY c.distancia DESC LIMIT 1;
+  PERFORM pg_advisory_xact_lock(hashtextextended('movimiento:' || v_origen::text, 0));
+  IF NEW.monto_reversado > nucleo_financiero.fn_bil_devolvible(NEW.transaccion_original_id) THEN
+    RAISE EXCEPTION 'R-BIL-51: se deberia mas de lo que queda del movimiento %', NEW.transaccion_original_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_restitucion_sin_pasarse ON reverso_transaccion;
+DROP TRIGGER IF EXISTS tg_restitucion_sin_pasarse ON reverso_transaccion;
+CREATE TRIGGER tg_restitucion_sin_pasarse
+  BEFORE INSERT ON reverso_transaccion
+  FOR EACH ROW WHEN (NEW.transaccion_reverso_id IS NULL AND NEW.estado <> 'RECHAZADO')
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_restituir_sin_pasarse();
+
 -- Una devolucion que no dice de que movimiento sale no se descontaria: al confirmar tiene que estar su fila, por su importe.
 -- Quedan afuera la devolucion del fondo de garantia y el pago del reparto, que no devuelven un movimiento sino un saldo: cada
 -- una tiene su propia unicidad (por beneficiario, y R-BIL-50).
@@ -5606,7 +5635,7 @@ CREATE CONSTRAINT TRIGGER tg_devolucion_con_su_origen
 -- de Tesoreria con la consulta de la guia, y nada se corrige solo.
 CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
   SELECT ((SELECT count(*) FROM (SELECT DISTINCT d.transaccion_original_id AS id FROM nucleo_financiero.devolucion_de_movimiento d) o
-            WHERE nucleo_financiero.fn_bil_vigente(o.id) < 0)
+            WHERE nucleo_financiero.fn_bil_vigente(o.id) - nucleo_financiero.fn_bil_restituido(o.id) < 0)
         + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
             WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
               AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'

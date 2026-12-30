@@ -154,6 +154,36 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
         verify(rechazarReverso).rechazar(eq(SOLICITUD), any(), any(), any());
     }
 
+    @Test
+    @DisplayName(
+            "rechazar con REVERSO_SOLICITAR: la propia 200; la ajena 403 AP-SEG-01 y no se toca; quien autoriza, la ajena 200")
+    void retirarLaPropia() throws Exception {
+        var ruta = "/billetera/reversos/{id}/rechazo";
+        String cuerpo = "{\"motivo\":\"La pedi por error sobre otro cobro.\"}";
+        pendienteDe(PIDE);
+
+        mvc.perform(post(ruta, SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        org.mockito.Mockito.verifyNoInteractions(rechazarReverso);
+
+        mvc.perform(post(ruta, SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("RECHAZADA"));
+        mvc.perform(post(ruta, SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_AUTORIZAR")))
+                .andExpect(status().isOk());
+        verify(rechazarReverso, org.mockito.Mockito.times(2)).rechazar(eq(SOLICITUD), any(), any(), any());
+    }
+
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes pendientes;
 

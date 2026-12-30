@@ -86,7 +86,7 @@ public class RestitucionesRepositorio {
     }
 
     /** Vacio si choca con una unicidad: la misma clave, u otro acto que espera para ese reverso. */
-    public Optional<UUID> pedir(DSLContext dsl, NuevoActo a, OffsetDateTime ahora) {
+    public Optional<UUID> registrarPedido(DSLContext dsl, NuevoActo a, OffsetDateTime ahora) {
         var id = dsl.fetchOptional(
                         """
                         INSERT INTO nucleo_financiero.acto_de_restitucion

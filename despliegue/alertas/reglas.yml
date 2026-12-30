@@ -536,7 +536,7 @@ reglas:
 
   - id: ALR-19
     nombre: restituciones_pendientes
-    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que cerrarlos: recuperar, acordar pagos o asumir la pérdida."
+    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que cerrarlos: recuperar lo que falta o acordar pagos. Asumir la pérdida no está habilitado."
     enlace: /contabilidad/restituciones
     descripcion: >-
       Hace mas de :pendiente_horas horas que un reverso autorizado quedo como restitucion pendiente: no se movio nada (AP-CU14-03).

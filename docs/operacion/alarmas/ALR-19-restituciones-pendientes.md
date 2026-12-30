@@ -31,9 +31,9 @@ En la misma pantalla, siempre entre dos personas de Tesorería que no hayan pedi
 
 1. **Volvió la plata:** se registra lo recuperado, con su constancia. Otra persona lo autoriza y queda el asiento.
 2. **La persona devuelve en pagos:** se registra el acuerdo con sus fechas y después cada pago. Mientras va al día, la alarma no suena.
-3. **La empresa asume la pérdida:** queda como pérdida en el libro.
+3. **La empresa asume la pérdida:** **no está habilitado** (`RESTITUCION_ASUMIR_PERDIDA_HABILITADO=false`) hasta que el dueño lo decida.
 
-- Si la pantalla dice que Contabilidad no definió las cuentas, no se puede registrar nada todavía: pedírselas por escrito.
+- Hoy no se puede registrar nada: las seis cuentas (`CUENTA_LOGICA_RESTITUCION_{COBRADA,PERDIDA,POR_DEVOLVER}_{BOB,USD}`) **no se cargan** hasta que el dueño decida cómo cobra quien esperaba el reverso. Lo recuperado, los pagos y la pérdida quedan acreditados en «por devolver» y ninguna operación se lo paga a la persona.
 - Un cierre equivocado no se borra: se registra su corrección, también entre dos.
 - Nada de esto le descuenta ni le acredita saldo a nadie. Cómo cobra quien esperaba el reverso lo deciden Tesorería y Contabilidad.
 

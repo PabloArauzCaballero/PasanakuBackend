@@ -16,6 +16,8 @@
 - IN: traer y adaptar `43250719c1`, `f3589b65f1`, `2350b43463`, `454cb9f9d5`, `d0381c3f97`, `bed275d0bd`, `95f0776f5d`, `78b4093ba4`, `yaPagadoPor` de `7b01e63e3a`, `d904f5795c`, `5999c53de6`.
 - OUT: el resto de `7b01e63e3a` (cotizar la comisión sin candado); encender `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` o `REVERSO_DE_CUOTA_CON_QR_HABILITADO`; ramas ajenas, `dev`, `test`, `main` y TEST.
 - Ambigüedades: si AportaYa puede absorber una pérdida y con qué cuentas (`DECISION_REQUIRED`, dueño y Contabilidad). Supuesto: apagado.
+- Decisión pendiente del dueño: `RECUPERADA`, `PAGO` y `ASUMIDA` acreditan «por devolver» y nadie le paga a quien esperaba el reverso. No se inventa el pago. Las seis cuentas (`CUENTA_LOGICA_RESTITUCION_{COBRADA,PERDIDA,POR_DEVOLVER}_{BOB,USD}`) **no se cargan** hasta decidirlo.
+- Decisión pendiente del dueño: quién cierra. `TESORERIA_OPERAR` está solo en los cargos `TESORERIA` y `FINANCE_MANAGER`, y los dos tienen `REVERSO_SOLICITAR`. Cerrar pide dos personas que no hayan participado en el reverso: con una persona por cargo, si una pidió (o autorizó) ese reverso, no queda quien cierre. No se cambian semillas.
 
 ## H1 — Devoluciones a la vista y pedir un reverso
 **CA:** Dado un contador, cuando abre una operación del libro, entonces puede pedir su reverso y después lo ve con su estado.
@@ -75,6 +77,18 @@
 
 Las integraciones sin Docker corren con `APORTAYA_TEST_DB_URL` (`ComoElServicio`) sobre `pasanaku_1215`. Las que usan
 `BaseDePrueba` (contextos Spring) siguen pidiendo Docker.
+
+## H5 — Lo que no aprobó la revisión independiente de `1b99e4c3a`
+**CA:** Dado un reverso o una restitución, cuando se retira, se reembolsa o se cierra el grupo, entonces quien pidió retira lo suyo y nada se devuelve dos veces. **DoD:** integración y web dirigidas. **Estado:** HECHO
+
+### H5.S1 — Los cinco puntos
+**CA:** los de abajo. **DoD:** los de abajo. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Quien pidió retira su solicitud | Propia 200; ajena 403 `AP-SEG-01`; quien autoriza 200 | `webTest --tests '*ReversoCuatroOjosWebTest'` → PASS | HECHO |
+| H5.S1.M2 | Una restitución descuenta lo devolvible | En cualquier orden y a la vez se compromete una vez; rechazada, vuelve; el cierre termina | `integrationTest --tests '*CU245UnaSolaDevolucionTest'` → PASS | HECHO |
+| H5.S1.M3 | Declarar el pago pendiente y quién cierra | PLAN, REPORTE y contrato lo dicen; con cuentas vacías no se cierra | `integrationTest --tests '*CU245RechazosTest'` → PASS | HECHO |
+| H5.S1.M4 | El aviso ALR-19 no ofrece lo apagado | El texto no invita a asumir la pérdida | `verificar_*.py` → 0 y lectura del texto | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

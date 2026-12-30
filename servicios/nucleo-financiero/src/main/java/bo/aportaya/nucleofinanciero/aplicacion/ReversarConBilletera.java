@@ -121,7 +121,8 @@ public class ReversarConBilletera {
         // La segunda condicion: una persona ya reverso ese movimiento con CU-14 y la plata volvio. Si el reverso dejo
         // una
         // restitucion pendiente, la plata no volvio: eso no se da por hecho.
-        if (previa.isPresent() || (yaReversada && queda.signum() == 0)) {
+        if (previa.isPresent()
+                || (yaReversada && queda.signum() == 0 && !devoluciones.dejoRestitucion(dsl, movimiento.id()))) {
             return new Salida(Resultado.YA_APLICADA, previa, Optional.of(contra));
         }
         if (yaReversada || movimiento.montoTotal().monto().compareTo(queda) > 0) {

@@ -91711,7 +91711,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Rechazar una solicitud de reverso pendiente",
-    "explicacionNegocio": "No mueve saldo: cierra la solicitud con quien la rechazo, cuando y por que, y libera la transaccion para que se pida de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre. Repetir el pedido la misma persona devuelve lo mismo.",
+    "explicacionNegocio": "No mueve saldo: cierra la solicitud con quien la rechazo, cuando y por que, y libera la transaccion para que se pida de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre: con REVERSO_SOLICITAR solo se retira la propia (la de otra persona responde 403 AP-SEG-01). Repetir el pedido la misma persona devuelve lo mismo.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `rechazarReverso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -91801,6 +91801,12 @@
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-SEG-01: sin REVERSO_AUTORIZAR ni REVERSO_SOLICITAR, o solo con REVERSO_SOLICITAR sobre la solicitud de otra persona.",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -95900,7 +95906,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Los reversos autorizados que no movieron plata, cuanto falta y sus actos",
-    "explicacionNegocio": "De la que mas espera a la mas nueva. `falta` lo calcula la base desde los actos autorizados. `sePuedeCobrar` y `sePuedeAsumir` dicen si Contabilidad ya definio con que cuentas se asienta. Sin nombres ni cuentas. Cursor (desde, id) ascendente. Exige TESORERIA_OPERAR o CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.",
+    "explicacionNegocio": "De la que mas espera a la mas nueva. `falta` lo calcula la base desde los actos autorizados. `sePuedeCobrar` y `sePuedeAsumir` dicen si Contabilidad ya definio con que cuentas se asienta. DECISION PENDIENTE DEL DUENO: RECUPERADA, PAGO y ASUMIDA acreditan lo que se debe (RESTITUCION_POR_DEVOLVER) y ninguna operacion se lo paga a quien esperaba el reverso; hasta decidirlo no se cargan las seis cuentas y ningun acto se puede pedir. Sin nombres ni cuentas. Cursor (desde, id) ascendente. Exige TESORERIA_OPERAR o CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarRestituciones`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

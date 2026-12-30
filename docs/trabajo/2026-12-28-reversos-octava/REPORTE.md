@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 18 — 72,2 %.** Lo dirigido está en verde; la integración completa, e2e, a11y e imágenes quedan para la CI de la unión.
+> **AVANCE: 17 / 22 — 77,3 %.** Lo dirigido está en verde; la integración completa, e2e, a11y e imágenes quedan para la CI de la unión.
 
 # Reporte — Octava tanda: reversos, restituciones y arreglos que no se habían unido
 
@@ -10,10 +10,14 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1–M3 | Pedir un reverso y ver las devoluciones | integración `CU14*`, `CU19*`, `CU192*`; `webTest`; `test:front` | PASS |
-| H2.S1.M1 | Esquema dos veces sobre base con semillas | `aplicar.sql`, `sembrar.sql`, `aplicar.sql` | sin diferencias de estructura |
+| H2.S1.M1 | Esquema dos veces sobre base con semillas, **sin volumen** (no hubo filas de operación) | `aplicar.sql`, `sembrar.sql`, `aplicar.sql` | sin diferencias de estructura |
 | H2.S1.M2–M3 | Restitución entre dos personas; asumir la pérdida apagado | integración `CU245*` | 19/19 |
 | H3.S1.M1 | Repetir una cuota pagada sin `grupos` | `CU21RepetirSinOtrosServiciosTest` | 3/3 |
 | H3.S1.M2 | Formato de importes en Cumplimiento | `test:front` | PASS |
+| H5.S1.M1 | Quien pidió retira su solicitud; la ajena, 403 `AP-SEG-01` | `webTest` `ReversoCuatroOjosWebTest` | 12/12 |
+| H5.S1.M2 | Una restitución descuenta lo devolvible (reembolso, reverso y cierre), con candado en la base | `integrationTest` `CU245UnaSolaDevolucionTest` | 7/7 |
+| H5.S1.M3 | Declarado el pago pendiente y quién cierra; con cuentas vacías no se pide ningún acto | `integrationTest` `CU245RechazosTest` | 7/7 |
+| H5.S1.M4 | ALR-19 ya no ofrece asumir la pérdida | `verificar_*.py`, `alertas/test_*.py` | 0 |
 | H4.S1.M3 | Verificadores | `verificar_*.py`, `test_*.py` | 0 |
 | H4.S2.M1–M4 | Séptima unida, listado de reembolsos con quién aprobó, compilación de `notificaciones`, archivo del backoffice | ver PLAN | PASS |
 
@@ -43,10 +47,13 @@ confirmar, el listado perdía quién aprobó. Corregido en `ReembolsosRepositori
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | Asumir una pérdida | BLOQUEADO (`DECISION_REQUIRED`) | El dueño decide; Contabilidad define las tres cuentas de CU-245 |
+| Pagar a quien esperaba el reverso | BLOQUEADO (`DECISION_REQUIRED`) | El dueño decide. Hasta entonces las seis cuentas no se cargan |
+| Quién cierra una restitución | BLOQUEADO (`DECISION_REQUIRED`) | El dueño decide sobre los cargos `TESORERIA` y `FINANCE_MANAGER` |
 
 ## Evidencia
 [pruebas.txt](./evidencia/pruebas.txt), [pruebas-2026-12-29.txt](./evidencia/pruebas-2026-12-29.txt) y
-[pruebas-cierre.txt](./evidencia/pruebas-cierre.txt). Artifact de capturas: ninguno, no se tomaron.
+[pruebas-cierre.txt](./evidencia/pruebas-cierre.txt) y
+[pruebas-revision.txt](./evidencia/pruebas-revision.txt) (incluye un `testBarrido` que se había informado en verde y no lo estaba). Artifact de capturas: ninguno, no se tomaron.
 
 ## No cubierto
 Docker y Kafka (no se levanta Docker en la Mac; `CU80AvisosDelExpedienteKafkaTest` no corrió), integración completa,
@@ -62,6 +69,13 @@ La integración corrió contra una PostgreSQL local (`ComoElServicio` y `pesado-
   `RESTITUCION_ASUMIR_PERDIDA_HABILITADO` (`false`).
 
 ## Decisiones y ambigüedades
+- **Pago pendiente de decidir.** `RECUPERADA`, `PAGO` y `ASUMIDA` acreditan «por devolver» y ninguna operación le paga a quien esperaba el reverso. No se inventó ese pago. **Las seis cuentas** (`CUENTA_LOGICA_RESTITUCION_{COBRADA,PERDIDA,POR_DEVOLVER}_{BOB,USD}`) **no se cargan hasta decidirlo**; vacías, ningún acto se puede pedir ni autorizar (`AP-CU245-05`, `CU245RechazosTest`).
+- **Consecuencia de la regla nueva:** una restitución pendiente o cerrada ya no vuelve por reembolso ni por el cierre del grupo (R-BIL-51). `aportes` recibe `reembolso_rechazado`. Mientras el pago no se decida, esa persona no tiene otra vía.
+- **Puede no haber quien cierre.** `TESORERIA_OPERAR` está solo en `TESORERIA` y `FINANCE_MANAGER`, y ambos tienen además `REVERSO_SOLICITAR`. Cerrar pide dos personas sin parte en el reverso: con una por cargo, si una lo pidió o autorizó, no queda quien cierre.
+- **CU-14 no mira salidas frenadas** (negocio frenado, condición 84). Decisión provisoria ya registrada (`2026-12-25-e1-negocio-frenado`, PLAN y REPORTE): devolverle al comprador una venta no es plata que saque el negocio. Se escribió para la devolución por reclamo; CU-14 pide dos operadores y no un reclamo. A confirmar con Cumplimiento.
+- **Cruce con la decisión 9** (una cuota por QR devuelta vuelve al saldo): si el reverso cae en restitución (el grupo ya gastó la plata) no se acredita saldo. `REVERSO_DE_CUOTA_CON_QR_HABILITADO` sigue apagado.
+- Ningún camino de la aplicación anula o rechaza una restitución; la base sí la descuenta del cálculo si queda `RECHAZADO`.
+- Retirar la solicitud propia es por API; el backoffice no le muestra ese botón a quien solo pide.
 - Pedir un reverso exige solo `REVERSO_SOLICITAR`; quien autoriza ya no pide. A confirmar en la revisión.
 - Lo recuperado resta en los indicadores el día en que se asienta; el día original no cambia.
 - `RESTITUCION_ASUMIR_PERDIDA_HABILITADO` queda apagado. A confirmar con el dueño.

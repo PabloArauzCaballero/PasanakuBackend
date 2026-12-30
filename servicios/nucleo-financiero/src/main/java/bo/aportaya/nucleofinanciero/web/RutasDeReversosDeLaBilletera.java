@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
@@ -28,6 +29,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 
 /**
  * CU-14 · reverso con cuatro ojos reales (P-13), aparte de {@link BilleteraController} (que ya esta al
@@ -136,13 +138,20 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
 
     @Override
     @Permiso("REVERSO_AUTORIZAR")
+    @PermisoAlternativo("REVERSO_SOLICITAR")
     public ResponseEntity<SalidaSolicitudReverso> rechazarReverso(UUID solicitudId, EntradaRechazoDeReverso cuerpo) {
         Traza.marcarCasoDeUso("CU-14", solicitudId.toString());
         cuatroOjos.actor();
         var ctx = sesionDelReverso.actual();
         var solicitud = cu14.verSolicitud(solicitudId, ctx);
-        // Quien la pidio puede retirarla siempre; otra persona, solo si no tiene parte.
-        var ajenos = solicitud.solicitadaPor().equals(ctx.usuarioId())
+        // Quien la pidio puede retirarla siempre; otra persona, solo con REVERSO_AUTORIZAR y sin parte.
+        boolean propia = solicitud.solicitadaPor().equals(ctx.usuarioId());
+        if (!propia
+                && !"REVERSO_AUTORIZAR".equals(ctx.rol())
+                && !sesionDelReverso.permisos().contains("REVERSO_AUTORIZAR")) {
+            throw new AccessDeniedException("falta REVERSO_AUTORIZAR");
+        }
+        var ajenos = propia
                 ? Ajenos.NINGUNO
                 : interes.ajenosAlReverso(solicitud.transaccionOriginalId(), Set.of(ctx.usuarioId()), ctx);
         rechazo.rechazar(solicitudId, cuerpo.getMotivo(), ajenos, ctx);

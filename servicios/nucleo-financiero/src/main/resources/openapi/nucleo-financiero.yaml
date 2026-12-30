@@ -1785,7 +1785,8 @@ paths:
       summary: Rechazar una solicitud de reverso pendiente
       description: >-
         No mueve saldo: cierra la solicitud con quien la rechazo, cuando y por que, y libera la transaccion para que se pida
-        de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre.
+        de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre:
+        con REVERSO_SOLICITAR solo se retira la propia (la de otra persona responde 403 AP-SEG-01).
         Repetir el pedido la misma persona devuelve lo mismo.
       parameters:
         - name: solicitudId
@@ -1807,6 +1808,12 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU14-02 MOTIVO_INSUFICIENTE · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
+        '403':
+          description: >-
+            AP-SEG-01: sin REVERSO_AUTORIZAR ni REVERSO_SOLICITAR, o solo con REVERSO_SOLICITAR sobre la solicitud de otra persona.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2593,7 +2600,9 @@ paths:
       summary: Los reversos autorizados que no movieron plata, cuanto falta y sus actos
       description: >-
         De la que mas espera a la mas nueva. `falta` lo calcula la base desde los actos autorizados. `sePuedeCobrar` y `sePuedeAsumir`
-        dicen si Contabilidad ya definio con que cuentas se asienta. Sin nombres ni cuentas. Cursor (desde, id) ascendente. Exige
+        dicen si Contabilidad ya definio con que cuentas se asienta. DECISION PENDIENTE DEL DUENO: RECUPERADA, PAGO y ASUMIDA
+        acreditan lo que se debe (RESTITUCION_POR_DEVOLVER) y ninguna operacion se lo paga a quien esperaba el reverso; hasta
+        decidirlo no se cargan las seis cuentas y ningun acto se puede pedir. Sin nombres ni cuentas. Cursor (desde, id) ascendente. Exige
         TESORERIA_OPERAR o CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
       parameters:
         - { name: cerradas, in: query, required: false, schema: { type: boolean }, description: 'true = solo las cerradas, false = solo a las que les falta. Ausente = todas' }
