@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
-import { GATEWAY } from '../../../nucleo/gateway'
-import { cargadorPorCursor } from '../../../nucleo/tabla/cursor'
-import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
+import { GATEWAY } from '../../../../nucleo/gateway'
+import { cargadorPorCursor } from '../../../../nucleo/tabla/cursor'
+import type { CargadorDePagina } from '../../../../nucleo/tabla/tipos'
 
 /** `MedidaSinAviso` de `identidad.yaml`: no dice de quién es ni la causal. */
 export type MedidaSinAviso = {

@@ -265,11 +265,11 @@ DE_DESARROLLO = {
     "CRIBADO_PERSONAS_HABILITADO": "false",
     "CRIBADO_HUELLA_CLAVE": "huella-local-no-es-la-de-produccion-0001",
     # Configuracion reservada del cotejo: valores SINTETICOS, solo para la maquina local. No son los de Cumplimiento.
-    "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "0.85",
-    "CRIBADO_CRITERIOS_REGLAS_FUERTE": "DOCUMENTO;NOMBRE+NUMERO;NOMBRE+FECHA;NUMERO+FECHA",
-    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "NOMBRE;NUMERO",
-    "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "srl;sa;ltda;sociedad anonima;sociedad de responsabilidad limitada",
-    "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "90",
+    "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "0.81",
+    "CRIBADO_CRITERIOS_REGLAS_FUERTE": "DOCUMENTO;NOMBRE+FECHA;NUMERO+NOMBRE",
+    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "NOMBRE;NUMERO;FECHA",
+    "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "zzq;zz ejemplo",
+    "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "37",
     # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
     "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",

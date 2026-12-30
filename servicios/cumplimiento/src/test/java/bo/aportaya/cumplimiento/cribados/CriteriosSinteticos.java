@@ -7,13 +7,13 @@ import java.util.Optional;
 /** Configuracion SINTETICA de prueba: no es la de Cumplimiento, que no esta en el repositorio. */
 final class CriteriosSinteticos {
 
-    static final int DIAS_DE_VIGENCIA = 90;
+    static final int DIAS_DE_VIGENCIA = 37;
 
     static final CriteriosDeCotejo VALORES = CriteriosDeCotejo.leer(
-                    "0.85",
-                    "DOCUMENTO;NOMBRE+NUMERO;NOMBRE+FECHA;NUMERO+FECHA",
-                    "NOMBRE;NUMERO",
-                    "srl;sa;ltda;sociedad anonima;sociedad de responsabilidad limitada",
+                    "0.81",
+                    "DOCUMENTO;NOMBRE+FECHA;NUMERO+NOMBRE",
+                    "NOMBRE;NUMERO;FECHA",
+                    "zzq;zz ejemplo",
                     String.valueOf(DIAS_DE_VIGENCIA))
             .orElseThrow();
 

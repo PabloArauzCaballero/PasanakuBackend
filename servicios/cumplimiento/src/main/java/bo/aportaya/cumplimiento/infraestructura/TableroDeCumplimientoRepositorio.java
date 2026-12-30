@@ -11,13 +11,10 @@ import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
- * Las colas del backoffice de cumplimiento, riesgo y gobierno (backoffice carril A · H9): reportes UIF
- * (CU-43), requerimientos de autoridad (CU-45), eventos de riesgo (CU-54), incidentes (CU-55), pruebas de
- * continuidad (CU-56) y actas de comite (CU-94).
- *
- * <p>Respuesta minima: ninguna cola devuelve textos libres (alcance, descripcion, hallazgos, decisiones) ni
- * enlaces a documentos; solo lo necesario para ordenar el trabajo. Cursor {@code (columna, id)} descendente,
- * con {@code null} = primera pagina; los estados llegan ya validados.
+ * Las colas del backoffice de cumplimiento, riesgo y gobierno (backoffice carril A · H9): reportes UIF (CU-43),
+ * requerimientos (CU-45), eventos de riesgo (CU-54), incidentes (CU-55), continuidad (CU-56) y actas (CU-94).
+ * <p>Respuesta minima: ningun texto libre (alcance, descripcion, hallazgos) ni enlace a documentos. Cursor
+ * {@code (columna, id)} descendente, {@code null} = primera pagina; los estados llegan ya validados.
  */
 @Component
 public class TableroDeCumplimientoRepositorio {
@@ -53,7 +50,7 @@ public class TableroDeCumplimientoRepositorio {
                         f.get("aprobado_por", UUID.class)));
     }
 
-    /** Los que pasaron su plazo sin respuesta, con la misma condicion que la alarma ALR-20. Solo la cantidad. */
+    /** Vencidos sin respuesta, con la condicion de la alarma ALR-20. */
     public int requerimientosVencidos(DSLContext dsl) {
         return dsl.fetchOne(
                         """

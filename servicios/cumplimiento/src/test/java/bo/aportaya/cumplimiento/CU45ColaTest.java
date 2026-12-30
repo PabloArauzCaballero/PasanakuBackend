@@ -69,7 +69,8 @@ class CU45ColaTest extends EscenarioDeColas {
     }
 
     @Test
-    @DisplayName("cuenta solo los que pasaron su plazo y siguen sin respuesta")
+    @DisplayName(
+            "Dado oficios con el plazo pasado y otros ya respondidos · Cuando Cumplimiento mira su tablero · Entonces cuenta solo los que pasaron su plazo y siguen sin respuesta")
     void cuentaLosVencidos() {
         var ctx = operador();
         var ahora = OffsetDateTime.now(ZoneOffset.UTC);

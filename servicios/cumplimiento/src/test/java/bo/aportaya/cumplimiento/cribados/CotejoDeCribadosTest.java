@@ -206,44 +206,47 @@ class CotejoDeCribadosTest {
         assertThatThrownBy(() -> conUmbral(1.01)).isInstanceOf(IllegalStateException.class);
     }
 
-    // ---- R0-H9: la forma societaria y el orden de las palabras no evaden el cotejo (nivel limite)
+    // ---- R0-H9: las palabras sin peso y el orden de las palabras no evaden el cotejo (nivel limite)
 
     @Test
-    @DisplayName("R0-H9 · limite: sin la forma societaria («Empresa Sintetica Restringida») → COINCIDENCIA_POTENCIAL")
-    void sinFormaSocietaria() {
-        assertThat(cotejar("Empresa Sintetica Restringida", null).resultado())
+    @DisplayName("R0-H9 · limite: con o sin una palabra sin peso → COINCIDENCIA_POTENCIAL")
+    void sinPalabraSinPeso() {
+        assertThat(cotejarContra("Alfa Beta Gamma ZZQ", "Alfa Beta Gamma").resultado())
                 .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
-        assertThat(cotejar("Comercial Ficticia de Prueba Sociedad Anonima", null)
+        assertThat(cotejarContra("Alfa Beta Gamma ZZQ", "Alfa Beta Gamma ZZ Ejemplo")
                         .resultado())
                 .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
     }
 
     @Test
-    @DisplayName(
-            "R0-H9 · limite: las palabras en otro orden («Restringida Empresa Sintetica SRL») → COINCIDENCIA_POTENCIAL")
+    @DisplayName("R0-H9 · limite: las palabras en otro orden → COINCIDENCIA_POTENCIAL")
     void otroOrden() {
-        assertThat(cotejar("Restringida Empresa Sintetica SRL", null).resultado())
-                .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
-        assertThat(cotejar("Sintetica Restringida Empresa Ltda.", null).resultado())
+        assertThat(cotejarContra("Alfa Beta Gamma ZZQ", "Gamma Alfa Beta ZZQ").resultado())
                 .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
     }
 
     @Test
-    @DisplayName("R0-H9 · nucleo: quita las palabras sin peso como palabra entera y ordena; «casa» conserva su «sa»")
+    @DisplayName("R0-H9 · nucleo: quita las palabras sin peso como palabra entera y ordena las demas")
     void nucleo() {
         var sinPeso = CRITERIOS.palabrasSinPeso();
-        assertThat(NombreNormalizado.de("Restringida Empresa Sintetica S.R.L.").nucleo(sinPeso))
-                .isEqualTo("empresa restringida sintetica");
-        assertThat(NombreNormalizado.de("Casa Ficticia S.A.").nucleo(sinPeso)).isEqualTo("casa ficticia");
-        assertThat(NombreNormalizado.de("Sociedad de Responsabilidad Limitada").nucleo(sinPeso))
-                .isEmpty();
+        assertThat(NombreNormalizado.de("Gamma Alfa Beta Z.Z.Q.").nucleo(sinPeso))
+                .isEqualTo("alfa beta gamma");
+        assertThat(NombreNormalizado.de("Casazzq Ficticia ZZQ").nucleo(sinPeso)).isEqualTo("casazzq ficticia");
+        assertThat(NombreNormalizado.de("ZZ Ejemplo").nucleo(sinPeso)).isEmpty();
     }
 
     @Test
-    @DisplayName("R0-H9 · aceptado: otra empresa con la misma forma societaria sigue SIN_COINCIDENCIA")
-    void mismaFormaOtraEmpresa() {
-        assertThat(cotejar("Panaderia Limpia SRL", null).resultado()).isEqualTo(Resultado.SIN_COINCIDENCIA);
-        assertThat(cotejar("SRL", null).resultado()).isEqualTo(Resultado.SIN_COINCIDENCIA);
+    @DisplayName("R0-H9 · aceptado: compartir solo una palabra sin peso sigue SIN_COINCIDENCIA")
+    void mismaPalabraOtroNombre() {
+        assertThat(cotejarContra("Alfa Beta Gamma ZZQ", "Delta Epsilon ZZQ").resultado())
+                .isEqualTo(Resultado.SIN_COINCIDENCIA);
+        assertThat(cotejarContra("Alfa Beta Gamma ZZQ", "ZZQ").resultado()).isEqualTo(Resultado.SIN_COINCIDENCIA);
+    }
+
+    private static Cotejo.Veredicto cotejarContra(String enLaLista, String consultado) {
+        var lista =
+                new Cotejo.Instantanea(List.of(new Cotejo.Registro(NombreNormalizado.de(enLaLista), null)), "V1", true);
+        return Cotejo.cotejar(NombreNormalizado.de(consultado), null, lista, CRITERIOS);
     }
 
     // ---- R0-H2: sin habilitar el doble, la fuente falla cerrado

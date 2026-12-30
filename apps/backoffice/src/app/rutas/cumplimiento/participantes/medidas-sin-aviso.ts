@@ -9,7 +9,7 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { crearBandeja } from '../compartido/bandeja-por-cursor'
 import { ListadoDeBandeja } from '../compartido/listado-de-bandeja'
 import { MarcoDeCumplimiento } from '../compartido/marco'
-import { cargadorDeMedidasSinAviso, crearDuenoDeLaMedida, type MedidaSinAviso } from './dominio-medidas-sin-aviso'
+import { cargadorDeMedidasSinAviso, crearDuenoDeLaMedida, type MedidaSinAviso } from './dominio/medidas-sin-aviso'
 import { textosMedidasSinAviso } from './textos-medidas-sin-aviso'
 
 const T = textosMedidasSinAviso

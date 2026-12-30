@@ -6,7 +6,6 @@ import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc.Coincidencia;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.HuellaDeCoincidencias;
-import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad.Persona;
 import bo.aportaya.cumplimiento.cribados.dominio.SituacionDelControl;
@@ -22,7 +21,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.DocumentoNormalizado.Comparacion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Comparator;
@@ -105,7 +103,7 @@ public class CribarPersonas {
 
     /** Las que esperan por una verificacion aprobada. @return cuantas cribo */
     public int pedidas() {
-        Optional<Comparador> comparador = Optional.empty();
+        Optional<ComparadorDePersonas> comparador = Optional.empty();
         Optional<UUID> tras = Optional.empty();
         int hechas = 0;
         for (int tanda = 0; tanda < tandasPorCorrida; tanda++) {
@@ -114,7 +112,7 @@ public class CribarPersonas {
             if (pendientes.isEmpty()) {
                 break;
             }
-            Comparador c = comparador.orElseGet(this::comparador);
+            ComparadorDePersonas c = comparador.orElseGet(this::comparador);
             comparador = Optional.of(c);
             Map<UUID, Persona> personas =
                     identidad.de(pendientes.stream().map(Pedida::usuarioId).collect(Collectors.toSet())).stream()
@@ -152,7 +150,7 @@ public class CribarPersonas {
         if (recorrido.terminado()) {
             return 0;
         }
-        Comparador c = comparador();
+        ComparadorDePersonas c = comparador();
         Optional<UUID> ultimo = recorrido.ultimo();
         int miradas = 0;
         for (int tanda = 0; tanda < tandasPorCorrida; tanda++) {
@@ -249,7 +247,7 @@ public class CribarPersonas {
         return transaccion.execute(t -> datos.conContexto(ctx, trabajo::apply));
     }
 
-    private Comparador comparador() {
+    private ComparadorDePersonas comparador() {
         criterios.exigir(); // antes de leer a nadie: sin configuracion no se compara
         Cotejo.Instantanea vigentes = listas.vigentes();
         Map<UUID, Map<Integer, Comparacion>> porPersona = new HashMap<>();
@@ -257,51 +255,6 @@ public class CribarPersonas {
                 vigentes.registros().stream().map(Cotejo.Registro::documento).toList())) {
             porPersona.computeIfAbsent(x.usuarioId(), k -> new HashMap<>()).put(x.posicion(), x.comparacion());
         }
-        return new Comparador(vigentes, porPersona);
-    }
-
-    /** Las listas vigentes y lo que kyc contesto sobre ellas, una vez por corrida. */
-    private final class Comparador {
-
-        private final Cotejo.Instantanea vigentes;
-        private final Map<UUID, Map<Integer, Comparacion>> porPersona;
-
-        Comparador(Cotejo.Instantanea vigentes, Map<UUID, Map<Integer, Comparacion>> porPersona) {
-            this.vigentes = vigentes;
-            this.porPersona = porPersona;
-        }
-
-        String versiones() {
-            return vigentes.versiones();
-        }
-
-        CribadosRepositorio.Nuevo cribado(Persona p, String motivo, Set<UUID> sinComparar) {
-            Map<Integer, Comparacion> documentos = porPersona.getOrDefault(p.usuarioId(), Map.of());
-            var nombre = NombreNormalizado.de(p.nombreCompleto());
-            var nacimiento = p.nacimiento().orElse(null);
-            var coincidentes = Cotejo.coincidentes(
-                    nombre,
-                    i -> documentos.getOrDefault(i, Comparacion.DISTINTO),
-                    nacimiento,
-                    vigentes,
-                    criterios.exigir());
-            var veredicto = Cotejo.Veredicto.de(coincidentes);
-            String clave = p.usuarioId() + ":" + motivo + ":" + vigentes.versiones();
-            return new CribadosRepositorio.Nuevo(
-                    "PERSONA_NATURAL",
-                    p.usuarioId(),
-                    p.usuarioId(),
-                    veredicto.resultado().name(),
-                    veredicto.coincidencias(),
-                    veredicto.fuerzaGuardada(),
-                    !sinComparar.contains(p.usuarioId()),
-                    vigentes.versiones(),
-                    vigentes.simuladas(),
-                    CribarPendientes.SOLICITANTE,
-                    "PERSONA:" + UUID.nameUUIDFromBytes(clave.getBytes(StandardCharsets.UTF_8)),
-                    ahora(),
-                    huellas.de(nombre, nacimiento, coincidentes),
-                    Optional.empty());
-        }
+        return new ComparadorDePersonas(vigentes, porPersona, criterios.exigir(), huellas, reloj);
     }
 }
