@@ -27,9 +27,11 @@ class TripleFactorSuperAdminTest {
     @BeforeEach
     void preparar() {
         when(correos.correoVerificadoDe(dsl, usuario)).thenReturn(Optional.of("sintetico@example.test"));
-        lenient().when(desafio.emitir(any(), anyString(), anyString())).thenReturn(UUID.randomUUID());
         lenient()
-                .when(desafio.emitirParaIngresar(any(), anyString(), anyString()))
+                .when(desafio.emitir(any(), anyString(), anyString(), anyString()))
+                .thenReturn(UUID.randomUUID());
+        lenient()
+                .when(desafio.emitirParaIngresar(any(), anyString(), anyString(), anyString()))
                 .thenCallRealMethod();
     }
 
@@ -75,7 +77,7 @@ class TripleFactorSuperAdminTest {
                 .orElseThrow();
         assertThat(resultado.exitoso()).isFalse();
         assertThat(resultado.codigo().orElseThrow().valor()).isEqualTo("AP-CU04-13");
-        verify(desafio).emitir(usuario, "CORREO", "sintetico@example.test");
+        verify(desafio).emitir(usuario, "CORREO", "sintetico@example.test", "127.0.0.1");
         verify(desafio, never()).validar(any(), anyString(), anyString());
     }
 
@@ -150,7 +152,9 @@ class TripleFactorSuperAdminTest {
     @Test
     void siFaltaEsperarDiceDesdeCuando() {
         Instant desde = AHORA.toInstant().plusSeconds(30);
-        doReturn(Emision.noSalio(desde)).when(desafio).emitirParaIngresar(usuario, "CORREO", "sintetico@example.test");
+        doReturn(Emision.noSalio(desde))
+                .when(desafio)
+                .emitirParaIngresar(usuario, "CORREO", "sintetico@example.test", "127.0.0.1");
         var resultado = triple.verificar(
                         dsl, usuario, entrada(Optional.empty(), Optional.empty()), Optional.of("TOTP"), false, AHORA)
                 .orElseThrow();

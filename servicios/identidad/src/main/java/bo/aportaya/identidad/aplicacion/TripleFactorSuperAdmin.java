@@ -37,7 +37,7 @@ final class TripleFactorSuperAdmin {
                     CodigoError.de(4, 7), "Tu cuenta requiere un correo verificado para ingresar."));
         }
         if (entrada.codigoCorreo().isEmpty()) {
-            var emision = desafio.emitirParaIngresar(usuario, "CORREO", correo.get());
+            var emision = desafio.emitirParaIngresar(usuario, "CORREO", correo.get(), entrada.ip());
             if (emision.id() == null) {
                 return Optional.of(CierreDeIntento.codigoQueNoSalio(emision, ahora, CodigoError.de(4, 4)));
             }

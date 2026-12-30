@@ -5576,6 +5576,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "REQUERIMIENTO_AUTORIDAD_VER"
           }
         },

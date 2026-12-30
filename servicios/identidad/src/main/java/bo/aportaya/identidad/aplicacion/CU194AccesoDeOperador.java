@@ -86,7 +86,7 @@ public class CU194AccesoDeOperador {
             return Optional.empty();
         }
         if (entrada.codigoCorreo().isEmpty()) {
-            var emision = desafio.emitirParaIngresar(usuario, CORREO, destino.get());
+            var emision = desafio.emitirParaIngresar(usuario, CORREO, destino.get(), entrada.ip());
             return Optional.of(
                     emision.id() != null
                             ? ResultadoDeAutenticacion.enrolamientoPendiente()

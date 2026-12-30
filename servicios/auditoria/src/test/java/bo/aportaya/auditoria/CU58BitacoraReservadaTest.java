@@ -87,7 +87,8 @@ class CU58BitacoraReservadaTest extends BaseDeAuditoria {
             assertThat(seEncuentra(id, false)).isFalse();
             assertThat(seEncuentra(id, true)).isTrue();
         }
-        // Con el permiso se ven, menos los controles sobre personas al filtrar por quien los hizo: seria decir quien fue.
+        // Con el permiso se ven, menos los controles sobre personas al filtrar por quien los hizo: seria decir quien
+        // fue.
         assertThat(leidas(null, true)).containsExactly(deAntesDeOtroServicio, segunda, marcada, primera);
     }
 

@@ -26,7 +26,7 @@ import org.springframework.security.access.AccessDeniedException;
  */
 class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
 
-    private static final Set<String> SIN_LIGADURA = Set.of("CAMBIO_CUENTA", "ADMIN");
+    private static final Set<String> SIN_LIGADURA = Set.of("ADMIN");
 
     /** Los estados que declara la base, uno por uno: uno nuevo entra solo a la prueba. */
     static Stream<String> estados() {
@@ -38,7 +38,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
 
     /** Los que lista el dominio: un proposito nuevo entra solo a la prueba, y nace cerrado. */
     static Stream<String> todoLoDemas() {
-        return Stream.concat(LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"));
+        return Stream.concat(LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("ADMIN"));
     }
 
     @BeforeEach
