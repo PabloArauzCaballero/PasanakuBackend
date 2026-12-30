@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.MesDeBancoPropio;
 import bo.aportaya.nucleofinanciero.dominio.MovimientoDeBancoPropio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,6 +45,27 @@ public class BancoPropioRepositorio {
                 .map(f -> new MovimientoDeBancoPropio(
                         f.get("asiento_id", UUID.class),
                         f.get("dia", LocalDate.class),
+                        f.get("debe", BigDecimal.class),
+                        f.get("haber", BigDecimal.class)));
+    }
+
+    /** Las sumas por mes, sin tope de movimientos: es lo que usa el flujo de caja. */
+    public List<MesDeBancoPropio> porMes(DSLContext dsl, String moneda, LocalDate desde, LocalDate hasta) {
+        return dsl.fetch(
+                        """
+                        SELECT date_trunc('month', (a.fecha AT TIME ZONE 'America/La_Paz'))::date AS mes,
+                               SUM(m.debe) AS debe, SUM(m.haber) AS haber
+                          FROM nucleo_financiero.movimiento_contable m
+                          JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id
+                          JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                         WHERE (c.codigo = '1.1.04' OR c.codigo LIKE '1.1.04.%') AND a.estado <> 'BORRADOR'
+                           AND m.moneda = ?
+                           AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ?::date AND ?::date
+                         GROUP BY 1 ORDER BY 1
+                        """,
+                        moneda, desde, hasta)
+                .map(f -> new MesDeBancoPropio(
+                        f.get("mes", LocalDate.class),
                         f.get("debe", BigDecimal.class),
                         f.get("haber", BigDecimal.class)));
     }

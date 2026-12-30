@@ -24,14 +24,16 @@
             "situacion": "VENCIDO",
             "diasParaVencer": 1
           }
-        ]
+        ],
+        "truncado": false
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "diasDeAviso": 0,
-        "items": []
+        "items": [],
+        "truncado": false
       }
     },
     "adverso": {
@@ -54,7 +56,8 @@
             "situacion": "VENCIDO",
             "diasParaVencer": 1
           }
-        ]
+        ],
+        "truncado": false
       }
     },
     "rechazo": {

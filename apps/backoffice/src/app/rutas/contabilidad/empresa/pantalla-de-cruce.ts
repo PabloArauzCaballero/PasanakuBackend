@@ -35,7 +35,7 @@ const CABECERA = 'fecha;referencia;descripcion;ingreso;egreso'
       <ap-dibujar-consulta [consulta]="extractos.estado()" nombre="los extractos" [vacia]="lista().length === 0" tituloVacio="Todavía no se cargó ningún extracto." explicacionVacio="Cargá el archivo del banco para ver las propuestas." (reintentar)="pedirExtractos()">
         <div class="lista">
           @for (e of lista(); track e.extractoId) {
-            <ap-boton [presionado]="elegido() === e.extractoId" (pulsado)="ver(e.extractoId)">{{ e.desde }} a {{ e.hasta }} · {{ e.moneda }} · {{ e.lineas }} movimientos</ap-boton>
+            <ap-boton [presionado]="elegido() === e.extractoId" (pulsado)="ver(e.extractoId)">{{ e.desde }} a {{ e.hasta }} · {{ e.moneda }} ({{ e.lineas }})</ap-boton>
           }
         </div>
       </ap-dibujar-consulta>
@@ -43,7 +43,9 @@ const CABECERA = 'fecha;referencia;descripcion;ingreso;egreso'
         @if (datos(); as d) {
           <p>Saldo según el libro: inicial {{ importe(d.saldoInicialSegunMayor) }} · final {{ importe(d.saldoFinalSegunMayor) }}</p>
           <ap-tabla-de-datos titulo="Movimientos del banco" densidad="compacta" [columnas]="columnas" [filas]="filas()" [identidad]="identidad" />
-          <ap-tabla-de-datos titulo="En el libro y no en el extracto" densidad="compacta" [columnas]="columnasSinLinea" [filas]="sinLinea()" [identidad]="identidad" />
+          @if (sinLinea().length > 0) {
+            <ap-tabla-de-datos titulo="En el libro y no en el extracto" densidad="compacta" [columnas]="columnasSinLinea" [filas]="sinLinea()" [identidad]="identidad" />
+          } @else { <p>Todo lo que está en el libro en esas fechas tiene una línea en el extracto.</p> }
         }
       </ap-dibujar-consulta>
     </section>
@@ -51,6 +53,7 @@ const CABECERA = 'fecha;referencia;descripcion;ingreso;egreso'
   styles: `
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .carga, .lista { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+    label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-width: 0; max-width: 100%; }
     select, input { font: inherit; color: inherit; background: transparent; max-width: 100%; }
   `,
 })

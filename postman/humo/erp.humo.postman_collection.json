@@ -13921,7 +13921,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"renglones\", \"truncado\"]) {",
+                  "    for (const campo of [\"renglones\", \"truncado\", \"ventasSinFecha\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -15197,7 +15197,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ]\n}",
+              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"emisor\": \"emisor-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15294,7 +15294,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"moneda\": \"USD\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"numeroComprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"monto\": \"5000.00\"\n    }\n  ]\n}",
+              "raw": "{\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"moneda\": \"USD\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"numeroComprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"emisor\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"monto\": \"5000.00\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15357,7 +15357,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ]\n}",
+              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"emisor\": \"emisor-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15424,7 +15424,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ],\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"emisor\": \"emisor-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ],\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15840,7 +15840,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"diasDeAviso\", \"items\"]) {",
+                  "    for (const campo of [\"diasDeAviso\", \"items\", \"truncado\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",

@@ -214,6 +214,8 @@ ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS iva_declarado NUMERIC
 COMMENT ON COLUMN erp.factura_proveedor.iva_declarado IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS registrada_por UUID;
 COMMENT ON COLUMN erp.factura_proveedor.registrada_por IS 'FK, NULL';
+ALTER TABLE erp.gasto_de_rendicion ADD COLUMN IF NOT EXISTS emisor VARCHAR(120);
+COMMENT ON COLUMN erp.gasto_de_rendicion.emisor IS 'NULL';
 ALTER TABLE erp.orden_compra ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN erp.orden_compra.creada_por IS 'FK, NULL';
 ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS cuenta_de_proveedor_id UUID;

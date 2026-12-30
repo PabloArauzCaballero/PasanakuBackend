@@ -4831,10 +4831,10 @@
           ],
           "variable": []
         },
-        "description": "## Rinde gastos de la empresa; no paga ni asienta\n\nExige CONTABILIDAD_ERP_RENDIR_GASTOS.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `rendirGastos` |\n| **Ruta** | `POST /api/v1/erp/rendiciones` |\n| **Permiso** | `CONTABILIDAD_ERP_RENDIR_GASTOS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `400`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU103-18` | Rendicion no admitida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Rinde gastos de la empresa; no paga ni asienta\n\nExige CONTABILIDAD_ERP_RENDIR_GASTOS.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `rendirGastos` |\n| **Ruta** | `POST /api/v1/erp/rendiciones` |\n| **Permiso** | `CONTABILIDAD_ERP_RENDIR_GASTOS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `400`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU103-18` | Rendicion no admitida |\n| `AP-CU103-21` | Comprobante ya rendido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ]\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"gastos\": [\n    {\n      \"fecha\": \"{{fecha_hoy}}\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n      \"emisor\": \"emisor-de-prueba\",\n      \"monto\": \"100.00\"\n    }\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
