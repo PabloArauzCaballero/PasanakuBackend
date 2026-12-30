@@ -20,8 +20,9 @@ El servidor se toca **una sola vez**, con todo adentro. Nada de esto se corrió 
 4. `plazos-de-medida-contar.sql`, revisar y recién ahí `plazos-de-medida-recalcular.sql`.
 5. Tópicos de Kafka: `bash despliegue/host/crear-topicos.sh` desde el código que se despliega. El Kafka de TEST no los crea solo.
 6. Regenerar el borde (Kong) con las rutas nuevas.
-7. Portal de negocios junto con núcleo financiero (`SOCIOS_RETIRO_EXIGIR_LIGADO` queda fijo en `true`); identidad, kyc.
-8. aportes antes que núcleo financiero y garantía, en el mismo despliegue.
+7. identidad y kyc.
+8. aportes primero. Después núcleo financiero junto con el portal de negocios (`SOCIOS_RETIRO_EXIGIR_LIGADO` queda fijo en
+   `true`), y garantía. Con el núcleo nuevo y aportes viejo, una devolución pendiente quedaría anotada como hecha.
 9. Cumplimiento sale en la misma ventana que el esquema: el servicio anterior responde 500 en `notificarTitulares`.
    notificaciones antes que cumplimiento; **cumplimiento antes que tarifas**.
 10. `erp` y `publicidad` juntos; auditoría, el resto, backoffice, alarmas y al final la app.

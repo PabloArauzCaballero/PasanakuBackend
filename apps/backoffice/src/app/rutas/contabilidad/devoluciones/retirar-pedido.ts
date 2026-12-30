@@ -36,10 +36,12 @@ export class RetirarPedido {
     this.error.set(undefined)
     try {
       await this.enviar(id, motivo)
-      this.solicitud.set(null)
+      if (this.solicitud() === id) this.solicitud.set(null)
       this.retirado.emit()
     } catch (e) {
-      this.error.set(errorLeido(e).mensaje)
+      // Si se cerró mientras enviaba, ese error no es del pedido que se abra después: solo se refresca la lista.
+      if (this.solicitud() === id) this.error.set(errorLeido(e).mensaje)
+      else this.abandonado.emit()
     } finally {
       this.enviando.set(false)
     }
