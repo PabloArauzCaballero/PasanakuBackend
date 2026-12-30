@@ -17,3 +17,5 @@ scripts/verificar_rutas_frontend.py salida 0
 scripts/verificar_rutas_llamadas.py salida 0
 scripts/verificar_seguridad.py salida 0
 scripts/verificar_tarifas.py salida 0
+
+Ultima corrida sobre origin/dev b17caed7b unido: scripts/regenerar.sh --rapido salida 0; scripts/verificar_*.py todos con salida 0.
