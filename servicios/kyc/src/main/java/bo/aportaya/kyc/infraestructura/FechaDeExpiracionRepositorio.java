@@ -22,7 +22,7 @@ public class FechaDeExpiracionRepositorio {
 
     /** Bloquea la revisión antes de escribir para que una decisión humana concurrente gane o espere. */
     public void actualizarFechaExpiracion(DSLContext dsl, UUID usuarioId, LocalDate fecha) {
-        var revision = dsl.select(VERIFICACION_KYC.ID, VERIFICACION_KYC.ESTADO)
+        var revision = dsl.select(VERIFICACION_KYC.ESTADO, VERIFICACION_KYC.NIVEL_SOLICITADO)
                 .from(VERIFICACION_KYC)
                 .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
                 .orderBy(VERIFICACION_KYC.INICIADA_EN.desc())
@@ -36,9 +36,13 @@ public class FechaDeExpiracionRepositorio {
         if (!"PENDIENTE".equals(estado) && !"EN_REVISION".equals(estado)) {
             throw new ErrorDeNegocio(CodigoError.de(1, 8), "La revisión ya terminó y no admite cambios.");
         }
+        // Con el pedido del nivel completo abierto, el documento ya esta aprobado: no se corrige.
+        if ("AVANZADO".equals(revision.get().get(VERIFICACION_KYC.NIVEL_SOLICITADO))) {
+            throw new ErrorDeNegocio(CodigoError.de(1, 8), "Tu documento ya está aprobado y no admite cambios.");
+        }
         int filas = dsl.update(DOCUMENTO_IDENTIDAD)
                 .set(DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION, fecha)
-                .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId))
+                .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId).and(DOCUMENTO_IDENTIDAD.ESTADO.eq("EN_REVISION")))
                 .execute();
         if (filas == 0) {
             throw new ErrorDeDominio("Todavía no hay un documento cargado para esa persona.");

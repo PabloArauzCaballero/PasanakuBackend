@@ -225,4 +225,63 @@ class CUNivelCompletoTest {
         org.mockito.Mockito.verifyNoInteractions(verificador);
         assertThat(consultar(true, usuario).situacion()).isEqualTo(Situacion.EN_REVISION);
     }
+
+    private static String documentoDe(UUID usuario) {
+        return fixtura.fetchOne(
+                        """
+                        SELECT concat_ws('|', fecha_expiracion, url_anverso, url_reverso, hash_archivo)
+                          FROM kyc.documento_identidad WHERE usuario_id = ?
+                        """,
+                        usuario)
+                .get(0, String.class);
+    }
+
+    private static void subir(UUID usuario, bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara cara) {
+        var anotar = new bo.aportaya.kyc.aplicacion.AnotarFotoEnExpediente(
+                new bo.aportaya.kyc.infraestructura.ExpedienteRepositorio(), new Datos(dsl));
+        var archivo = new bo.aportaya.plataforma.archivos.ArchivoGuardado(
+                bo.aportaya.plataforma.archivos.ClaveObjeto.de(clave(usuario, "otra")),
+                "a".repeat(64),
+                "image/jpeg",
+                10);
+        tx.executeWithoutResult(
+                t -> anotar.ejecutar(usuario, cara, archivo, UUID.randomUUID().toString()));
+    }
+
+    @Test
+    void conElPedidoAbiertoNoSeCambiaLaFechaDelDocumentoAprobado() {
+        UUID usuario = verificada("2099-01-01");
+        pedir(true, usuario);
+        String antes = documentoDe(usuario);
+        var fechas = new bo.aportaya.kyc.infraestructura.FechaDeExpiracionRepositorio();
+        assertThatThrownBy(() -> tx.executeWithoutResult(t -> new Datos(dsl).conContexto(contexto(usuario), d -> {
+                    fechas.actualizarFechaExpiracion(d, usuario, java.time.LocalDate.of(2150, 1, 1));
+                    return null;
+                })))
+                .isInstanceOf(ErrorDeNegocio.class);
+        assertThat(documentoDe(usuario)).isEqualTo(antes);
+    }
+
+    @Test
+    void conElPedidoAbiertoNoSeReemplazaElCarnetAprobado() {
+        UUID usuario = verificada("2099-01-01");
+        pedir(true, usuario);
+        String antes = documentoDe(usuario);
+        for (var cara : new bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara[] {
+            bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara.ANVERSO,
+            bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara.REVERSO
+        }) {
+            assertThatThrownBy(() -> subir(usuario, cara))
+                    .isInstanceOf(bo.aportaya.plataforma.dominio.ConflictoDeEstado.class);
+        }
+        assertThat(documentoDe(usuario)).isEqualTo(antes);
+        for (var cara : new bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara[] {
+            bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara.SELFIE,
+            bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara.PERFIL_IZQUIERDO,
+            bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara.PERFIL_DERECHO
+        }) {
+            subir(usuario, cara);
+        }
+        assertThat(consultar(true, usuario).fotos()).hasSize(5);
+    }
 }

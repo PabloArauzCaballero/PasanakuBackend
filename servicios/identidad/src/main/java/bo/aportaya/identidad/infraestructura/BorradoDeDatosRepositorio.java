@@ -115,8 +115,13 @@ public class BorradoDeDatosRepositorio {
                 "claves_de_acceso",
                 dsl.fetchOne(
                                 """
-                                SELECT (SELECT count(*) FROM identidad.credencial_acceso WHERE usuario_id = ?)::int
-                                     + (SELECT count(*) FROM identidad.historial_credencial WHERE usuario_id = ?)::int
+                                SELECT (SELECT count(*) FROM identidad.credencial_acceso
+                                         WHERE usuario_id = ? AND parametros_kdf->>'borrada' IS NULL)::int
+                                     + (SELECT count(*) FROM identidad.historial_credencial h
+                                         WHERE h.usuario_id = ? AND NOT EXISTS (
+                                               SELECT 1 FROM identidad.credencial_acceso c
+                                                WHERE c.usuario_id = h.usuario_id
+                                                  AND c.parametros_kdf->>'borrada' IS NOT NULL))::int
                                 """,
                                 usuarioId,
                                 usuarioId)
@@ -130,16 +135,25 @@ public class BorradoDeDatosRepositorio {
         for (Paso p : PASOS) {
             conteos.put(p.clase(), dsl.execute(p.borrar(), usuarioId));
         }
-        conteos.put(
-                "claves_de_acceso",
-                dsl.execute(
-                                "UPDATE identidad.credencial_acceso SET hash_contrasena = ? WHERE usuario_id = ?",
-                                hashQueNadieConoce,
-                                usuarioId)
-                        + dsl.execute(
-                                "UPDATE identidad.historial_credencial SET hash_contrasena = ? WHERE usuario_id = ?",
-                                hashQueNadieConoce,
-                                usuarioId));
+        // El historial va primero: la marca de la clave vigente es lo que dice que ya se hizo.
+        int anteriores = dsl.execute(
+                """
+                UPDATE identidad.historial_credencial h SET hash_contrasena = ?
+                 WHERE h.usuario_id = ? AND NOT EXISTS (
+                       SELECT 1 FROM identidad.credencial_acceso c
+                        WHERE c.usuario_id = h.usuario_id AND c.parametros_kdf->>'borrada' IS NOT NULL)
+                """,
+                hashQueNadieConoce,
+                usuarioId);
+        int vigentes = dsl.execute(
+                """
+                UPDATE identidad.credencial_acceso
+                   SET hash_contrasena = ?, parametros_kdf = '{"borrada": true}'::jsonb
+                 WHERE usuario_id = ? AND parametros_kdf->>'borrada' IS NULL
+                """,
+                hashQueNadieConoce,
+                usuarioId);
+        conteos.put("claves_de_acceso", anteriores + vigentes);
         return conteos;
     }
 
