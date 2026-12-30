@@ -1,0 +1,43 @@
+H3.S5.M10 · casillas probadas por pantalla en el backoffice, 2026-12-30, pila desechable de 17 servicios y Kong, datos sinteticos, Chromium 1280x900.
+Guiones: ../../2026-12-30-cien-por-ciento/recorridos2/guiones/{quitar_acceso.cjs, factura_aprobada.py + pagar_proveedor.cjs, recarga_sintetica.py + reverso_dos.cjs}. Capturas miradas, no se versionan.
+Solo en la pila: espera de cuenta nueva de proveedor de 2 s (ERP_ESPERA_CUENTA_PROVEEDOR); sin ella el pago contesta «La cuenta de este proveedor cambió hace poco» (se vio, y es correcto).
+
+== Quitar un acceso con la sesion abierta
+OK    la persona de Tesoreria trabaja con su sesion abierta Retiros pendientes
+OK    aparece la asignacion en Revision de accesos 
+OK    sin motivo ni codigo no deja confirmar 
+OK    con un codigo equivocado no revoca y conserva el motivo 422 POST /api/v1/sesiones
+OK    revoca y lo confirma en pantalla (con doble clic) 
+OK    la siguiente pantalla dice que la sesion vencio, sin datos ni menu en 92 ms, 1 enlaces de menu · 401 GET /api/v1/contabilidad/asientos, 401 POST /api/v1/sesion/refrescar
+OK    y la navegacion siguiente pide ingresar /ingreso
+TODO OK
+
+== Pagar a un proveedor
+OK    importe cero: no paga y lo dice en el campo «Escribí un monto mayor que cero, como 1.240,00.»
+OK    pagar de mas: no paga y lo explica sin pedido «El pago no puede exceder el saldo pendiente de la factura.»
+OK    pago del saldo con doble clic: un solo pago aceptado respuestas: 201
+OK    la factura queda Pagada en pantalla REC-514699 Proveedor Sintetico 514699 Gasto sin asignar 29 ene 2027 Bs 150,00 Bs 0,00 Pagada Sin asentar La factura no tiene saldo pendiente que pagar. Ficha Ar
+consola: 0 · respuestas 5xx: 0
+TODO OK
+El asiento del pago queda en espera: la pila no tiene mes abierto ni cuenta de banco propio configurada (nucleo-financiero: «guardado, sin asentar»).
+
+== Operacion, limite: reverso entre dos personas
+OK    motivo corto: no pide y lo dice en el campo 
+OK    pide el reverso con doble clic: una sola solicitud respuestas 201
+OK    pedirlo otra vez no se ofrece 
+OK    quien pidio no tiene como autorizar 
+OK    otra persona autoriza con doble clic: una sola autorizacion respuestas 201
+OK    la bandeja queda sin reversos esperando 
+OK    ya devuelta: no se ofrece otro reverso ción: 9804934f-a1e1-4093-a3f2-621b7300667c Movimientos de billetera Movimientos de billetera Movimiento Fecha Importe Asiento Recarga de saldo 30 dic 2026
+respuestas 5xx: 0
+TODO OK
+Una compra ya entregada y una cuota pagada con QR no ofrecen el reverso y dicen por que.
+
+ numero |                  glosa                   | codigo | debe  | haber 
+--------+------------------------------------------+--------+-------+-------
+     36 | Recarga de saldo, orden 9804934f-a1e1-40 | 1.1.01 | 30.00 |  0.00
+     36 | Recarga de saldo, orden 9804934f-a1e1-40 | 2.1.01 |  0.00 | 30.00
+     37 | Reversa: CU-14 ERROR_OPERATIVO, solicitu | 1.1.01 |  0.00 | 30.00
+     37 | Reversa: CU-14 ERROR_OPERATIVO, solicitu | 2.1.01 | 30.00 |  0.00
+(4 rows)
+

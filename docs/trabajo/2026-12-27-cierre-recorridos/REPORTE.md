@@ -113,3 +113,6 @@ Ninguna microtarea de este plan. Siguen abiertas **en su plan de origen**, por f
 
 ## Decisiones y ambigüedades
 - Ambigüedades: ninguna. Decisión: las filas que piden la pieza real no se cerraron contra un doble.
+
+## Actualización 2026-12-30 (recorridos2)
+H1.S2.M10 A MEDIAS, quedan tres casillas. Las secciones de arriba son del cierre anterior.
