@@ -48,7 +48,7 @@ Base: `9547c5a3f7`. Un agente por lote, cada uno en su árbol. La semilla de rol
 |---|---|---|---|---|
 | H1.S1.M10 | Rutas por permiso fuera de identidad y conversaciones (e13 H1.S3.M3) | La lista del barrido no tiene rutas de esos servicios sin motivo | `testBarrido` y web tests | HECHO: 16 rutas de cumplimiento, notificaciones y transparencia piden su permiso; las líneas que quedan llevan motivo en `rutas-por-rol.txt` |
 | H1.S1.M11 | Identidad: e13 H1.S2.M4, M5, H1.S4.M5, H2.S1.M4, H3.S1.M1, M3, H4.S1.M1, M5, M11 | Cada fila con prueba o motivo; esquema aplicable dos veces | suites de identidad y backoffice | A MEDIAS: las filas están probadas (2026-12-30, ver el plan de e13) salvo H4.S1.M5, el recorrido desde la pantalla por cargo, que no se empezó |
-| H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | A MEDIAS: construido y apagado; `publicidad` (test 268, web 263, integración 693) y la integración de `conversaciones` corridas el 2026-12-30 sin fallos; falta el recorrido real con núcleo |
+| H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | HECHO · 2026-12-30: recorrido con publicidad, conversaciones y nucleo-financiero reales, interruptor encendido solo en la pila desechable: 41/41, devolución y pago con el mayor cuadrado → `evidencia/H1.S1.M12-reclamo-de-entrega.txt` |
 
 ## Octava tanda (quién puede hacer qué: decisiones 3 a 8 del dueño)
 Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la Mac, sin Docker.
