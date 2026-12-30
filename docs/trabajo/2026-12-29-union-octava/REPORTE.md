@@ -1,6 +1,6 @@
 # Reporte — unión de la octava tanda y pase a `dev` y `test`
 
-> **AVANCE: 9 / 11 — 81,8 %.** Los once PR están en `dev` y en `test`, con el mismo contenido. Faltan los dos controles de iPhone.
+> **AVANCE: 11 / 11 — 100 %.** Los once PR están en `dev` y en `test`, con el mismo contenido y la integración continua en verde.
 
 - Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Guía: [DESPLIEGUE.md](./DESPLIEGUE.md) · Rama: `claude/f1-octava-final-20261229`
 - Peldaño: con pruebas dirigidas (4). No se levantó en el servidor de TEST.
@@ -17,19 +17,11 @@
 | H2.S1.M1 | Servicios: compilación, formato, reglas propias y los cuatro corredores | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
 | H2.S1.M2 | Portal y app: lint, pruebas, builds, recorridos y goldens | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
 | H3.S1.M2 | `test` con el contenido de `dev` (#1233 y #1236) | `git diff origin/dev origin/test` | vacío |
+| H2.S1.M4 | Integración continua completa sobre `4ba7f4e0c`: 25 en verde, 2 que no aplican, incluidos los dos de iPhone | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
+| H3.S1.M1 | Fusionado a `dev` (#1232, #1234 y #1235) y `dev` en verde | [CI](./evidencia/ci-y-fusiones.txt) | PASS |
 
 ## A medias
-### H2.S1.M4 — Integración continua completa
-- Qué anda: 23 controles en verde sobre `4ba7f4e0c`.
-- Qué no anda: nada en rojo; «Release iOS» y «navegación en simulador iOS» no terminaron.
-- Qué falta exactamente: que esos dos terminen en verde.
-- Dónde quedó: `dev`, corriendo en GitHub.
-
-### H3.S1.M1 — Fusionar a `dev`
-- Qué anda: #1232, #1234 y #1235 están fusionados.
-- Qué no anda: el criterio pide `dev` en verde y faltan los dos controles de iPhone.
-- Qué falta exactamente: lo mismo que H2.S1.M4.
-- Dónde quedó: `dev` en `4ba7f4e0c`.
+ninguna
 
 ## Pendiente
 ninguna
