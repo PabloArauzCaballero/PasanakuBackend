@@ -5,6 +5,7 @@ import bo.aportaya.aportes.infraestructura.AccesosParaRecargo;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PersonasDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.RecargoPorDescargoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -52,11 +53,13 @@ final class RecargoDeLasVencidas {
             var p = politica.get();
             // R-GRP-26: con la cuenta suspendida no se suma, y al volver esos dias no son atraso.
             var persona = personas.deLaCuota(dsl, obligacionId);
-            if (persona.filter(u -> accesos.frenado(dsl, u)).isPresent()) {
+            if (persona.filter(u -> Datos.comoSistema(dsl, () -> accesos.frenado(dsl, u)))
+                    .isPresent()) {
                 continue;
             }
             int atraso = (int) ChronoUnit.DAYS.between(obligacion.finDeGracia(), hoy)
-                    - persona.map(u -> accesos.diasFrenados(dsl, u, obligacion.finDeGracia(), hoy))
+                    - persona.map(u -> Datos.comoSistema(
+                                    dsl, () -> accesos.diasFrenados(dsl, u, obligacion.finDeGracia(), hoy)))
                             .orElse(0);
             var calculo = RecargoDeMora.calcular(
                     obligacion.saldo().pendiente(),
@@ -87,9 +90,7 @@ final class RecargoDeLasVencidas {
                             Map.of(
                                     "obligacionOrigenId", obligacion.id().toString(),
                                     // Vacio si no se pudo identificar: a esa persona no se le avisa.
-                                    "usuarioId",
-                                            persona.map(UUID::toString)
-                                                    .orElse(""),
+                                    "usuarioId", persona.map(UUID::toString).orElse(""),
                                     "monto", calculo.recargo().toString(),
                                     "moneda", calculo.recargo().moneda().name(),
                                     "severidad", calculo.severidad()),

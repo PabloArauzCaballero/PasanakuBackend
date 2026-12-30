@@ -46,7 +46,8 @@ public class ConsumidorDeAccesosKafka {
             properties = "auto.offset.reset=earliest")
     public void alRecibir(ConsumerRecord<String, String> mensaje) {
         CambioDeAcceso cambio = leer(mensaje);
-        BITACORA.info("cambio de acceso a {} -> {}", cambio.acceso(), registro.registrar(cambio) ? "ANOTADO" : "YA_CONSTABA");
+        BITACORA.info(
+                "cambio de acceso a {} -> {}", cambio.acceso(), registro.registrar(cambio) ? "ANOTADO" : "YA_CONSTABA");
     }
 
     static CambioDeAcceso leer(ConsumerRecord<String, String> mensaje) {

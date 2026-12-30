@@ -41,18 +41,13 @@ public class RepartoDeRecargosSobrantes {
 
     /** @param base lo que ya le vuelve a cada aportante del fondo; puede venir vacia */
     List<DevolucionDelFondo.Devolucion> sumar(
-            DSLContext dsl,
-            UUID fondoId,
-            UUID grupoId,
-            Dinero saldo,
-            List<DevolucionDelFondo.Devolucion> base) {
+            DSLContext dsl, UUID fondoId, UUID grupoId, Dinero saldo, List<DevolucionDelFondo.Devolucion> base) {
         if (!habilitado) {
             return base;
         }
         var moneda = saldo.moneda();
-        Dinero devuelto = base.stream()
-                .map(DevolucionDelFondo.Devolucion::aDevolver)
-                .reduce(Dinero.cero(moneda), Dinero::mas);
+        Dinero devuelto =
+                base.stream().map(DevolucionDelFondo.Devolucion::aDevolver).reduce(Dinero.cero(moneda), Dinero::mas);
         var sobrante = saldo.monto().subtract(devuelto.monto()).min(recargos.netos(dsl, fondoId));
         if (sobrante.signum() <= 0) {
             return base;

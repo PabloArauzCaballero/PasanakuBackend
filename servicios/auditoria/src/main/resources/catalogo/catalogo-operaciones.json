@@ -4365,9 +4365,9 @@
     "tablasImpactadas": [
       {
         "esquema": "aportes",
-        "tabla": "politica_mora",
+        "tabla": "acceso_para_recargo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_mora` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `acceso_para_recargo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }

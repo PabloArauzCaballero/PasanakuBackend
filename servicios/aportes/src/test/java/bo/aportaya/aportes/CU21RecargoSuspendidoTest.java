@@ -5,19 +5,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.aportes.aplicacion.RegistrarAccesoParaRecargo;
 import bo.aportaya.aportes.dominio.CambioDeAcceso;
 import bo.aportaya.aportes.dominio.CambioDeAcceso.Acceso;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 /** R-GRP-26 · una cuota que vence con la cuenta suspendida no suma recargo; la cuota vence igual. */
 class CU21RecargoSuspendidoTest extends BaseDeAportes {
 
-    @Autowired
-    private RegistrarAccesoParaRecargo accesos;
+    private final RegistrarAccesoParaRecargo accesos =
+            new RegistrarAccesoParaRecargo(new Datos(dsl), Reloj.delSistema());
+
+    private boolean anotar(CambioDeAcceso cambio) {
+        return transaccion.execute(t -> accesos.registrar(cambio));
+    }
 
     @AfterEach
     void limpiar() {
@@ -44,8 +49,7 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
 
     private int recargosDe(UUID obligacion) {
         transaccion.execute(t -> cobroCU.generarRecargos(contextoDe(fixtura.usuario())));
-        return contar(
-                "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?", obligacion);
+        return contar("SELECT count(*)::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?", obligacion);
     }
 
     @Test
@@ -55,7 +59,7 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         for (Acceso acceso : new Acceso[] {Acceso.RESTRINGIDO, Acceso.NINGUNO}) {
             UUID usuario = fixtura.usuario();
             UUID obligacion = cuotaVencida(usuario);
-            accesos.registrar(cambio(usuario, acceso, 20));
+            anotar(cambio(usuario, acceso, 20));
 
             assertThat(recargosDe(obligacion)).as(acceso.name()).isZero();
         }
@@ -67,8 +71,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     void vuelveHoy() {
         UUID usuario = fixtura.usuario();
         UUID obligacion = cuotaVencida(usuario);
-        accesos.registrar(cambio(usuario, Acceso.RESTRINGIDO, 20));
-        accesos.registrar(cambio(usuario, Acceso.COMPLETO, 0));
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 20));
+        anotar(cambio(usuario, Acceso.COMPLETO, 0));
 
         assertThat(recargosDe(obligacion)).isZero();
     }
@@ -79,8 +83,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     void trasVolverSuma() {
         UUID usuario = fixtura.usuario();
         UUID obligacion = cuotaVencida(usuario);
-        accesos.registrar(cambio(usuario, Acceso.RESTRINGIDO, 20));
-        accesos.registrar(cambio(usuario, Acceso.COMPLETO, 4));
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 20));
+        anotar(cambio(usuario, Acceso.COMPLETO, 4));
 
         assertThat(recargosDe(obligacion)).isEqualTo(1);
         assertThat(recargosDe(obligacion)).isEqualTo(1);
@@ -94,9 +98,9 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         UUID obligacion = cuotaVencida(usuario);
         var volvio = cambio(usuario, Acceso.COMPLETO, 8);
 
-        assertThat(accesos.registrar(volvio)).isTrue();
-        assertThat(accesos.registrar(volvio)).isFalse();
-        accesos.registrar(cambio(usuario, Acceso.RESTRINGIDO, 20));
+        assertThat(anotar(volvio)).isTrue();
+        assertThat(anotar(volvio)).isFalse();
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 20));
 
         assertThat(recargosDe(obligacion)).isEqualTo(1);
     }

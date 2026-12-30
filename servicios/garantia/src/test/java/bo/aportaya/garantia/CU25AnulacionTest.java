@@ -3,18 +3,18 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
-import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaDeclaracion;
-import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.garantia.aplicacion.AnulacionDeExpedientes.Impedimento;
+import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaResolucion;
+import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaDeclaracion;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
@@ -39,7 +39,9 @@ class CU25AnulacionTest extends BaseDeAnulacion {
         var solo = declararDeNuevo(c, sistema);
         var persona = declararDeNuevo(c, operador());
 
-        assertThat(solo.esNuevo()).as("el sistema no deshace lo que decidieron dos personas").isFalse();
+        assertThat(solo.esNuevo())
+                .as("el sistema no deshace lo que decidieron dos personas")
+                .isFalse();
         assertThat(solo.expedienteId()).isEqualTo(c.expedienteId());
         assertThat(persona.esNuevo()).isTrue();
         assertThat(persona.expedienteId()).isNotEqualTo(c.expedienteId());

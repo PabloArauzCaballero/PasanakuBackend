@@ -91,8 +91,7 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
 
         var salida = devolver(
                 c,
-                (g, m) -> Optional.of(
-                        Map.of(c.uno(), new BigDecimal("300.00"), c.otro(), new BigDecimal("100.00"))));
+                (g, m) -> Optional.of(Map.of(c.uno(), new BigDecimal("300.00"), c.otro(), new BigDecimal("100.00"))));
 
         assertThat(salida.totalDevuelto()).isEqualByComparingTo(Dinero.de("130.00", Moneda.BOB));
         assertThat(leVuelve(c, c.uno())).isEqualByComparingTo("82.50");
@@ -107,9 +106,12 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
         UUID tercero = fixtura.otroParticipante(c.grupoId());
         movimiento(c.fondoId(), "RECARGO_MORA", "TRANSACCION_BILLETERA", "10.01");
         AportadoPorParticipante iguales = (g, m) -> Optional.of(Map.of(
-                c.uno(), new BigDecimal("100.00"),
-                c.otro(), new BigDecimal("100.00"),
-                tercero, new BigDecimal("100.00")));
+                c.uno(),
+                new BigDecimal("100.00"),
+                c.otro(),
+                new BigDecimal("100.00"),
+                tercero,
+                new BigDecimal("100.00")));
 
         var salida = devolver(c, iguales);
         var repetida = devolver(c, iguales);

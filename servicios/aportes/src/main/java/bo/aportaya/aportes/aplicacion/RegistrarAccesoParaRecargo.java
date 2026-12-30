@@ -37,7 +37,6 @@ public class RegistrarAccesoParaRecargo {
         return datos.conContexto(
                 ctx,
                 dsl -> consumidos.registrar(dsl, cambio.eventoId(), CONSUMIDOR)
-                        && accesos.registrar(
-                                dsl, cambio, reloj.ahora().atOffset(ZoneOffset.UTC)));
+                        && accesos.registrar(dsl, cambio, reloj.ahora().atOffset(ZoneOffset.UTC)));
     }
 }

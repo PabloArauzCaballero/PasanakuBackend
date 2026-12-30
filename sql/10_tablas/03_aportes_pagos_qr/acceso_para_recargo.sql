@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS aportes.acceso_para_recargo (
   CONSTRAINT ck_acceso_para_recargo_acceso CHECK (acceso IN ('COMPLETO', 'NINGUNO', 'RESTRINGIDO'))
 );
 
-COMMENT ON TABLE aportes.acceso_para_recargo IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] Que "pagué" signifique "el banco lo confirmó"';
+COMMENT ON TABLE aportes.acceso_para_recargo IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] La copia de cada cambio de acceso de una cuenta (completo, sin acceso, restringido) que publica identidad.';
 COMMENT ON COLUMN aportes.acceso_para_recargo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN aportes.acceso_para_recargo.usuario_id IS 'FK, IDX';
 COMMENT ON COLUMN aportes.acceso_para_recargo.acceso IS 'CK: COMPLETO | NINGUNO | RESTRINGIDO';

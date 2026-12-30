@@ -116,11 +116,10 @@ public class CU29DevolverFondo {
                     .toList();
             // Con el reparto de recargos encendido, un fondo que solo tiene recargos tambien se puede devolver.
             var reparto = aportantes.isEmpty() && recargos.habilitado()
-                    ? new DevolucionDelFondo.Reparto(
-                            fondo.saldoDisponible(), Dinero.cero(fondo.moneda()), List.of())
+                    ? new DevolucionDelFondo.Reparto(fondo.saldoDisponible(), Dinero.cero(fondo.moneda()), List.of())
                     : DevolucionDelFondo.repartir(fondo.saldoDisponible(), aportantes);
-            var lineas = recargos.sumar(
-                    dsl, fondo.id(), entrada.grupoId(), fondo.saldoDisponible(), reparto.devoluciones());
+            var lineas =
+                    recargos.sumar(dsl, fondo.id(), entrada.grupoId(), fondo.saldoDisponible(), reparto.devoluciones());
             if (lineas.isEmpty()) {
                 throw new ErrorDeNegocio(CodigoError.de(29, 3), "No hay aportantes a quienes devolver.");
             }
@@ -132,10 +131,10 @@ public class CU29DevolverFondo {
             var usuarios = usuariosDe(lineas);
 
             // Lo consumido es de lo aportado al fondo: los recargos repartidos no cuentan.
-            Dinero consumidoTotal = recargos.habilitado()
-                            && reparto.saldoARepartir().esMayorQue(reparto.totalAportado())
-                    ? Dinero.cero(fondo.moneda())
-                    : reparto.totalAportado().menos(reparto.saldoARepartir());
+            Dinero consumidoTotal =
+                    recargos.habilitado() && reparto.saldoARepartir().esMayorQue(reparto.totalAportado())
+                            ? Dinero.cero(fondo.moneda())
+                            : reparto.totalAportado().menos(reparto.saldoARepartir());
             Dinero devuelto = Dinero.cero(fondo.moneda());
             for (var devolucion : lineas) {
                 // Lo consumido se le imputa a cada uno en proporcion a lo que puso.
@@ -201,9 +200,7 @@ public class CU29DevolverFondo {
                                     "totalAportado", reparto.totalAportado().toString(),
                                     "totalDevuelto", devuelto.toString(),
                                     "consumidoPorCoberturas", consumidoTotal.toString(),
-                                    "beneficiarios",
-                                            Integer.toString(
-                                                    lineas.size()),
+                                    "beneficiarios", Integer.toString(lineas.size()),
                                     // D24: el movimiento del fondo va al mayor (propuesta; la registra
                                     // nucleo-financiero).
                                     "asiento", new AsientoDeDevolucionDelFondo(fondo.id(), devuelto).comoCarga(),
@@ -211,8 +208,7 @@ public class CU29DevolverFondo {
                                     "devoluciones", cargaDeDevoluciones(lineas, usuarios)),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaDevolucion(
-                    fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, lineas);
+            return new SalidaDevolucion(fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, lineas);
         });
     }
 
