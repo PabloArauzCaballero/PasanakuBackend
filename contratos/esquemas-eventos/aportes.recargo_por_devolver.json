@@ -4,7 +4,9 @@
   "description": "Carga de aportaya.aportes.recargo_por_devolver. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/QuitarRecargoPorDescargo.java",
   "type": "object",
   "properties": {
-    "despuesDeReponer": {},
+    "despuesDeReponer": {
+      "type": "string"
+    },
     "moneda": {
       "type": "string"
     },

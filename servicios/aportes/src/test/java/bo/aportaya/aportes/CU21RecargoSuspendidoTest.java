@@ -258,10 +258,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
         anotar(cambio(usuario, Acceso.COMPLETO, 20));
         var otra = cambio(usuario, Acceso.NINGUNO, 2);
-
         anotar(otra);
         anotar(otra);
-
         assertThat(dslFixtura
                         .fetch(
                                 """

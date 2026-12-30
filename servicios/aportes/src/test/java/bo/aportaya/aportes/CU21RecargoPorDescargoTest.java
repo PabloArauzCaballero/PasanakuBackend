@@ -226,7 +226,8 @@ class CU21RecargoPorDescargoTest extends BaseDeRecargoPorDescargo {
     }
 
     @Test
-    @DisplayName("limite: si una suspension ya lo habia quitado, el descargo no cuenta una segunda anulacion")
+    @DisplayName(
+            "Dado un recargo quitado por una suspensión · Cuando se acepta su descargo · Entonces no se cuenta una segunda anulación")
     void yaQuitadoPorSuspension() {
         Caso c = vencida();
         corridaDiaria();

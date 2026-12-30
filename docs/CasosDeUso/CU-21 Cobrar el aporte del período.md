@@ -569,6 +569,10 @@ Dado un recargo repuesto
 Cuando otra suspensión lo vuelve a quitar
 Entonces sale otro aviso, marcado como posterior a la reposición
 
+Dado un recargo quitado por una suspensión
+Cuando se acepta su descargo
+Entonces no se cuenta una segunda anulación
+
 Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó
 Cuando llega la vuelta atrasada
 Entonces no se repone
