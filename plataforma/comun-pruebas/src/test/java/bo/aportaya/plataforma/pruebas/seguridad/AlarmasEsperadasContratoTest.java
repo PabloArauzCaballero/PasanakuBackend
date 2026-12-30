@@ -72,7 +72,8 @@ class AlarmasEsperadasContratoTest {
             "recorrido_a_medias",
             "medida_de_cuenta_sin_aviso",
             "registros_fuera_de_reporte",
-            "control_de_personas_apagado");
+            "control_de_personas_apagado",
+            "falta_cotizacion");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
