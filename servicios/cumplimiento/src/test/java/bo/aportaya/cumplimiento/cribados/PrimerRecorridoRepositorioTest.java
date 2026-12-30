@@ -56,7 +56,7 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
                 fuentes,
                 Reloj.delSistema(),
                 "",
-                0.9,
+                CriteriosSinteticos.CRIBADO,
                 porTanda,
                 50);
     }

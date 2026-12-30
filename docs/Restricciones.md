@@ -3354,12 +3354,14 @@ RETURNS UUID AS $$
     FROM cumplimiento.cribado_contraparte c
    WHERE c.usuario_id = p_usuario AND c.tipo_contraparte = 'PERSONA_NATURAL'
      AND c.resultado = 'DESCARTADA' AND c.huella_coincidencias = p_huella
-     AND c.resuelto_en <= p_ahora AND c.resuelto_en > p_ahora - INTERVAL '12 months'
+     AND c.resuelto_en <= p_ahora
+     -- cuanto dura lo dice la configuracion reservada de cumplimiento, por transaccion; sin ella no rige ninguno
+     AND c.resuelto_en > p_ahora
+         - make_interval(days => NULLIF(current_setting('app.uif_vigencia_descarte_dias', true), '')::int)
      -- la segunda persona ya devolvió las salidas de ese cribado, si las tenía frenadas
      AND NOT EXISTS (SELECT 1 FROM cumplimiento.freno_de_salidas f WHERE f.origen_id = c.id AND f.liberado_en IS NULL)
      AND NOT EXISTS (SELECT 1 FROM cumplimiento.cribado_contraparte x
                       WHERE x.usuario_id = p_usuario AND x.resultado = 'CONFIRMADA')
-     -- volvió a verificar su identidad después de aquel cribado: sus datos pueden ser otros
      AND NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p
                       WHERE p.usuario_id = p_usuario AND p.pedido_en > c.creado_en)
      AND NOT EXISTS (

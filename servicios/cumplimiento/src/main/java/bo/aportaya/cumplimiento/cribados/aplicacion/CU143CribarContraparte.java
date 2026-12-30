@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.CriteriosDelCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
@@ -14,7 +15,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,19 +53,19 @@ public class CU143CribarContraparte {
     private final CribadosRepositorio cribados;
     private final FuenteDeListas listas;
     private final Reloj reloj;
-    private final double umbralDeSimilitud;
+    private final CriteriosDelCribado criterios;
 
     public CU143CribarContraparte(
             Datos datos,
             CribadosRepositorio cribados,
             FuenteDeListas listas,
             Reloj reloj,
-            @Value("${cumplimiento.cribado.umbral-similitud:0.9}") double umbralDeSimilitud) {
+            CriteriosDelCribado criterios) {
         this.datos = datos;
         this.cribados = cribados;
         this.listas = listas;
         this.reloj = reloj;
-        this.umbralDeSimilitud = umbralDeSimilitud;
+        this.criterios = criterios;
     }
 
     /** El representante legal se coteja con su nombre y documento (R1-1): publicidad los toma de su expediente. */
@@ -140,15 +140,16 @@ public class CU143CribarContraparte {
         NombreNormalizado nombre =
                 NombreNormalizado.de(beneficiario == null ? entrada.razonSocial() : beneficiario.nombre());
         Cotejo.Instantanea vigentes = listas.vigentesPara(nombre);
+        var vigentesCriterios = criterios.exigir();
         Cotejo.Veredicto contraparte = beneficiario == null
-                ? Cotejo.cotejar(nombre, entrada.nit(), vigentes, umbralDeSimilitud)
-                : Cotejo.cotejar(nombre, beneficiario.documento(), vigentes, umbralDeSimilitud);
+                ? Cotejo.cotejar(nombre, entrada.nit(), vigentes, vigentesCriterios)
+                : Cotejo.cotejar(nombre, beneficiario.documento(), vigentes, vigentesCriterios);
         Cotejo.Veredicto veredicto = conRepresentante
                 ? contraparte.sumar(Cotejo.cotejar(
                         NombreNormalizado.de(entrada.representanteNombre()),
                         entrada.representanteDocumento(),
                         vigentes,
-                        umbralDeSimilitud))
+                        vigentesCriterios))
                 : contraparte;
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {

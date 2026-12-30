@@ -240,7 +240,7 @@ Claves con plazos, topes, límites, ventanas o porcentajes. Si el valor es `${VA
 | `cumplimiento.incidentes.dias-de-regularizacion` | `15` | `servicios/cumplimiento/src/main/resources/application.yml:102` | sin comentario |  |
 | `cumplimiento.incidentes.tope-por-corrida` | `200` | `servicios/cumplimiento/src/main/resources/application.yml:104` | sin comentario |  |
 | `cumplimiento.caso-lft.dias-plazo` | `30` | `servicios/cumplimiento/src/main/resources/application.yml:111` | sin comentario |  |
-| `cumplimiento.cribado.umbral-similitud` | `0.9` | `servicios/cumplimiento/src/main/resources/application.yml:120` | sin comentario |  |
+| configuracion reservada del cotejo | (fuera del repositorio) | entorno | ver `despliegue/TEST.md` |
 | `aportaya.cuentas.maximo-por-usuario` | `3` | `servicios/entregas/src/main/resources/application.yml:70` | sin comentario |  |
 | `aportaya.cuentas.enfriamiento` | `PT24H` | `servicios/entregas/src/main/resources/application.yml:73` | sin comentario |  |
 | `aportaya.desembolso.intentos-maximos` | `3` | `servicios/entregas/src/main/resources/application.yml:97` | sin comentario |  |

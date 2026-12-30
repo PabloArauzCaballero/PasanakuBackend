@@ -11,6 +11,8 @@ Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_MEDIDA_SIN_AVISO`
 
 ## Diagnóstico
 
+En el portal: **Riesgo y seguridad → Medidas sin aviso** (`/cumplimiento/participantes/sin-aviso`). Sin portal:
+
 Pedir `GET /identidad/medidas-cuenta/sin-aviso` (permiso `PARTICIPANTES_LEER`). La situación dice qué falta:
 
 | Situación | Qué pasa | Quién sigue |

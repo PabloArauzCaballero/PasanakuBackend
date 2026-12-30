@@ -33,7 +33,7 @@ class CribadoDeBeneficiariosRepositorioTest extends BaseDeCribados {
                 new CribadosRepositorio(),
                 new FuenteDeListasDoble(disponibles, version, registros, ""),
                 Reloj.delSistema(),
-                0.9,
+                CriteriosSinteticos.CRIBADO,
                 porTanda,
                 50);
     }

@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Test;
 /** CU-143 · cuando dos documentos escritos distinto son el mismo. Datos SINTETICOS. */
 class CotejoDeDocumentosTest {
 
-    private static final double UMBRAL = 0.9;
-
     @Test
     @DisplayName("limite: el documento de una persona coincide aunque cambien guiones, mayusculas o el complemento")
     void mismoDocumentoDeUnaPersona() {
@@ -38,7 +36,7 @@ class CotejoDeDocumentosTest {
                 List.of(new Cotejo.Registro(NombreNormalizado.de("Persona Inventada en Lista"), enLaLista)),
                 "V1",
                 false);
-        return Cotejo.cotejar(NombreNormalizado.de("Otra Distinta"), documento, lista, UMBRAL)
+        return Cotejo.cotejar(NombreNormalizado.de("Otra Distinta"), documento, lista, CriteriosSinteticos.VALORES)
                 .coincidencias();
     }
 

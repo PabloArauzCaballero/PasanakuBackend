@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Las colas de cumplimiento, riesgo y gobierno que lee el backoffice (carril A · H9).
- *
  * <p>El permiso lo exige la pagina; aca se validan los estados y el cursor con el codigo de cada CU
  * (AP-CU43-05, AP-CU45-05, AP-CU54-04, AP-CU55-04, AP-CU56-04, AP-CU94-07) y se arma la pagina con
  * registros de esta capa: la web no ve el repositorio.
@@ -177,6 +176,11 @@ public class ConsultarTableroDeCumplimiento {
                         Optional.ofNullable(r.preparadaEn())))
                 .toList();
         return pagina(items, limite, Requerimiento::fechaRecepcion, Requerimiento::requerimientoId);
+    }
+
+    @Transactional(readOnly = true)
+    public int requerimientosVencidos(ContextoSesion ctx) {
+        return datos.conContexto(ctx, tablero::requerimientosVencidos);
     }
 
     @Transactional(readOnly = true)

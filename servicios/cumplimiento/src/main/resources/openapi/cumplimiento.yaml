@@ -129,7 +129,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 5.2.0   # 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 5.3.0   # 5.3.0 = contarRequerimientosVencidos (CU-45), aditivo. 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1676,6 +1676,24 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /uif/requerimientos/vencidos:
+    get:
+      operationId: contarRequerimientosVencidos   # CU-45 (indicador del tablero)
+      summary: Cuantos requerimientos de autoridad vencieron sin respuesta
+      description: >-
+        Solo la cantidad: los que pasaron su plazo y no estan respondidos ni archivados. Exige REQUERIMIENTO_AUTORIDAD_VER,
+        que solo tienen cargos de Cumplimiento; sin alternativa.
+      responses:
+        '200':
+          description: La cantidad, que puede ser cero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PedidosDeAutoridadVencidos' }
+        '403':
+          description: Sin REQUERIMIENTO_AUTORIDAD_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /uif/requerimientos/{requerimientoId}/respuesta:
     get:
       operationId: consultarRespuestaDeRequerimiento   # CU-45
@@ -3029,6 +3047,13 @@ components:
             (registro_operacion_relevante.monto_equivalente_usd: USD). null en los reportes de antes.
         generadoEn: { type: string, format: date-time }
         aprobadoPor: { type: string, format: uuid }
+    PedidosDeAutoridadVencidos:
+      type: object
+      additionalProperties: false
+      required: [cantidad]
+      properties:
+        cantidad: { type: integer, format: int32, minimum: 0 }
+
     PaginaDeRequerimientos:
       type: object
       additionalProperties: false

@@ -10,6 +10,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.OperacionesSinCotizacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
+import bo.aportaya.cumplimiento.web.generado.modelo.PedidosDeAutoridadVencidos;
 import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRequerimientoDeAutoridad;
@@ -107,6 +108,13 @@ public class UifController implements UifApi {
     public ResponseEntity<SalidaRequerimientoDeAutoridad> aprobarRespuestaDeRequerimiento(
             UUID idempotencyKey, UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
         return acciones.aprobar(requerimientoId, cuerpo);
+    }
+
+    // Solo Cumplimiento y sin alternativa (ni auditoria): para los demas el indicador no existe.
+    @Override
+    @Permiso("REQUERIMIENTO_AUTORIDAD_VER")
+    public ResponseEntity<PedidosDeAutoridadVencidos> contarRequerimientosVencidos() {
+        return tablero.requerimientosVencidos();
     }
 
     @Override
