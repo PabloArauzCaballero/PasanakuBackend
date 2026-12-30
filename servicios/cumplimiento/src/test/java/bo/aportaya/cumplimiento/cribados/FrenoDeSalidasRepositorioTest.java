@@ -163,23 +163,23 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
     @DisplayName("si el recorrido de la lista la alcanza antes que el aviso de su alta, el control de alta rige igual")
     void recorridoAntesQueElAlta() {
         UUID limpia = persona("Otra Persona Distinta", "7654321 LP");
-        UUID soloElNombre = persona("Persona Sintetica Listada", "5555555 SC");
+        UUID soloElDocumento = persona("Alguien Mas", "1234567 LP");
         cribado(LISTA).todas();
-        assertThat(avisos(soloElNombre))
+        assertThat(avisos(soloElDocumento))
                 .as("a revisar, con la cuenta sin abrir")
                 .isEmpty();
         aprobar(limpia);
-        aprobar(soloElNombre);
+        aprobar(soloElDocumento);
         cribado(LISTA).pedidas();
         assertThat(avisos(limpia)).containsExactly(false, true);
-        assertThat(avisos(soloElNombre)).containsExactly(false);
+        assertThat(avisos(soloElDocumento)).containsExactly(false);
     }
 
     @Test
     @DisplayName("cuenta abierta y lista nueva: una coincidencia fuerte frena; una a revisar, no")
     void cuentaAbierta() {
         UUID fuerte = conCuentaAbierta("Persona Sintetica Listada", "1234567 LP");
-        UUID debil = conCuentaAbierta("Persona Sintetica Listada", "7654321 LP");
+        UUID debil = conCuentaAbierta("Alguien Mas", "1234567 LP");
         UUID ajena = conCuentaAbierta("Otra Persona Distinta", "7654322 LP");
         cribado(LISTA).todas();
         assertThat(avisos(fuerte)).containsExactly(false, true, false);
@@ -229,7 +229,7 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
     @Test
     @DisplayName("confirmada: queda frenada aunque fuera a revisar, se abre un caso y nadie la libera")
     void confirmada() {
-        UUID persona = conCuentaAbierta("Persona Sintetica Listada", "7654321 LP");
+        UUID persona = conCuentaAbierta("Alguien Mas", "1234567 LP");
         cribado(LISTA).todas();
         UUID cribado = ultimoCribado(persona);
         resolverCon(cribado, "CONFIRMADA", usuario());

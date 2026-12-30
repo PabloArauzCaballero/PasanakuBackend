@@ -91,7 +91,7 @@ cumplimiento e identidad sin los nuevos casos de uso mockeados (TEST_BUG → D1)
 - **Integración real** backoffice ↔ publicidad/núcleo: todo el front está verificado contra `doble-del-alta.ts` y
   `HttpTestingController` (dobles declarados). Ninguna afirmación de este reporte vale para el servicio real.
 - **Listas restrictivas reales**: el cribado coteja contra `FuenteDeListasDoble` con registros sintéticos (A2-11);
-  `versiones_listas` lo marca (`DOBLE-DECLARADO-A2-11`). El umbral 0,9 es PROPUESTO por L3, sin fuente (regla 97.5.4).
+  `versiones_listas` lo marca (`DOBLE-DECLARADO-A2-11`). El umbral es un valor reservado.
 - **Alerta CU-44** por coincidencia de contraparte: no se levanta (L3-A3); la fila COINCIDENCIA_POTENCIAL es el pendiente.
 - **Esquema `cumplimiento.cribado_resuelto.json`** no existe (L3-A4): el evento sale por outbox sin validación de esquema.
 - Cross-browser (solo Chromium), lector de pantalla real y axe sobre las pantallas nuevas: no se corrieron. Teclado: solo
