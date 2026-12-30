@@ -60,6 +60,7 @@ final class AsignacionesPedidas {
         Set<String> permisos = accesos.permisosDelRol(dsl, rolId);
         // El conflicto se dice ya: nadie tiene que aprobar algo que la regla va a rechazar igual.
         asignar.exigirSinConflicto(dsl, pedida.usuarioId(), rolId, ahora);
+        accesos.exigirUnSoloCargo(dsl, pedida.usuarioId(), rolId, ahora);
         Optional<UUID> yaPedida = roles.asignacionPendiente(dsl, rolId, pedida.usuarioId());
         if (yaPedida.isPresent()) {
             Solicitud vieja =

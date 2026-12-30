@@ -69,6 +69,31 @@ public class CU134ExportarPadron {
                 POR_PAGINA);
     }
 
+    /**
+     * Quien pidio la descarga, cuando, cuantas filas saldrian y con que filtro. Va en su propia transaccion y ANTES de
+     * armar el archivo: queda aunque la descarga falle a mitad. No lleva a nadie de los descargados ni texto libre.
+     */
+    @Transactional
+    public void anotarDescarga(Busqueda pedido, String ip, ContextoSesion ctx) {
+        CU134ConsultarParticipante.exigirJustificacion(pedido.justificacion());
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        String filtro = pedido.estado().map(e -> "estado=" + e).orElse("sin filtro");
+        datos.conContexto(ctx, dsl -> {
+            participantes.registrarLectura(
+                    dsl,
+                    ctx.usuarioId(),
+                    ctx.usuarioId(),
+                    "FICHA_PARTICIPANTE",
+                    "EXPORTACION",
+                    "Descarga del padron pedida. Filtro: " + filtro,
+                    null,
+                    participantes.contarParaDescarga(dsl, pedido.estado(), filasMaximas),
+                    ip,
+                    ahora);
+            return null;
+        });
+    }
+
     @Transactional
     public String exportar(Busqueda pedido, String ip, ContextoSesion ctx) {
         CU134ConsultarParticipante.exigirJustificacion(pedido.justificacion());

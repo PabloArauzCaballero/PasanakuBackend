@@ -69,6 +69,11 @@ class DescargaDelPadronWebTest {
                         header().string("Content-Disposition", "attachment; filename=\"padron-de-participantes.csv\""))
                 .andExpect(content().contentType("text/csv;charset=UTF-8"));
         pedir("TESORERIA", "ENTREGA_EJECUTAR", cuerpo).andExpect(status().isForbidden());
+        // El pedido se anota antes de armar el archivo, y sin permiso no se anota nada.
+        var orden = org.mockito.Mockito.inOrder(padron);
+        orden.verify(padron).anotarDescarga(any(), anyString(), any());
+        orden.verify(padron).exportar(any(), anyString(), any());
+        orden.verifyNoMoreInteractions();
 
         when(padron.exportar(any(), anyString(), any())).thenThrow(new LimiteDeUsoExcedido(Duration.ofMinutes(10)));
         pedir("SOPORTE", "PARTICIPANTES_LEER", cuerpo).andExpect(status().isTooManyRequests());

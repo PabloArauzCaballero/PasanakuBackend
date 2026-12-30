@@ -11,7 +11,9 @@ import static bo.aportaya.identidad.generado.Tables.USUARIO;
 
 import bo.aportaya.identidad.dominio.MotivoDeRevocacion;
 import bo.aportaya.identidad.dominio.PermisosEfectivos.AsignacionVigente;
+import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.dominio.SegregacionDeFunciones.Par;
+import bo.aportaya.identidad.dominio.UnSoloCargo;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -24,11 +26,30 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.impl.DSL;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /** Roles, permisos y asignaciones. Sin logica: la decision es de los atomos. */
 @Component
 public class AccesosRepositorio {
+
+    private final boolean unSoloCargo;
+
+    /** Sin la regla de un solo cargo: las pruebas que arman el repositorio a mano. La aplicacion usa el del entorno. */
+    public AccesosRepositorio() {
+        this(false);
+    }
+
+    public AccesosRepositorio(boolean unSoloCargo) {
+        this.unSoloCargo = unSoloCargo;
+    }
+
+    /** Vale en todo lo que no sea solo {@code local} o {@code test}: la misma marca que la decision D-7. */
+    @Autowired
+    public AccesosRepositorio(Environment entorno) {
+        this(!ConfiguracionDeCodigoDeCorreo.soloPerfilesDePrueba(entorno.getActiveProfiles()));
+    }
 
     public Optional<String> ambitoDelRol(DSLContext dsl, UUID rolId) {
         // Un rol retirado (GU-16) deja de existir para asignar: no se borra, pero tampoco se otorga mas.
@@ -118,6 +139,7 @@ public class AccesosRepositorio {
             UUID otorgadaPor,
             Optional<OffsetDateTime> vigenteHasta,
             OffsetDateTime ahora) {
+        exigirUnSoloCargo(dsl, usuarioId, rolId, ahora);
         return dsl.insertInto(ASIGNACION_ROL)
                 .set(ASIGNACION_ROL.USUARIO_ID, usuarioId)
                 .set(ASIGNACION_ROL.ROL_ID, rolId)
@@ -128,6 +150,37 @@ public class AccesosRepositorio {
                 .set(ASIGNACION_ROL.VIGENTE_HASTA, vigenteHasta.orElse(null))
                 .returning(ASIGNACION_ROL.ID)
                 .fetchOne(ASIGNACION_ROL.ID);
+    }
+
+    /**
+     * La precondicion de la escritura: el candado por persona se toma antes de mirar y dura hasta el fin de la
+     * transaccion, asi que dos asignaciones a la vez no pasan las dos.
+     */
+    public void exigirUnSoloCargo(DSLContext dsl, UUID usuarioId, UUID rolId, OffsetDateTime ahora) {
+        if (!unSoloCargo
+                || !dsl.select(ROL.CODIGO, ROL.AMBITO)
+                        .from(ROL)
+                        .where(ROL.ID.eq(rolId))
+                        .fetch()
+                        .stream()
+                        .anyMatch(r -> RolesParaPersonalInterno.admite(r.value1(), r.value2()))) {
+            return;
+        }
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "identidad:un-cargo:" + usuarioId);
+        boolean yaTiene = dsl
+                .select(ROL.CODIGO, ROL.AMBITO)
+                .from(ASIGNACION_ROL)
+                .join(ROL)
+                .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
+                .where(ASIGNACION_ROL.USUARIO_ID.eq(usuarioId))
+                .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
+                .and(ASIGNACION_ROL.VIGENTE_HASTA.isNull().or(ASIGNACION_ROL.VIGENTE_HASTA.gt(ahora)))
+                .fetch()
+                .stream()
+                .anyMatch(r -> RolesParaPersonalInterno.admite(r.value1(), r.value2()));
+        if (yaTiene) {
+            throw UnSoloCargo.rechazo();
+        }
     }
 
     /** Revocar escribe; **la fila no se borra** ({@code R-AUD-01}). */

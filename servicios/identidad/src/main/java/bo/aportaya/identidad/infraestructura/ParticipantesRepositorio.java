@@ -60,6 +60,15 @@ public class ParticipantesRepositorio {
         return filas;
     }
 
+    /** Cuantas filas saldrian en la descarga del padron con ese filtro, con su mismo tope. */
+    public int contarParaDescarga(DSLContext dsl, Optional<String> estado, int tope) {
+        Condition donde = USUARIO.ELIMINADO_EN.isNull();
+        if (estado.isPresent()) {
+            donde = donde.and(USUARIO.ESTADO.eq(estado.get()));
+        }
+        return dsl.fetchCount(dsl.selectOne().from(USUARIO).where(donde).limit(tope));
+    }
+
     public Optional<Ficha> ficha(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
         var campos = new ArrayList<>(List.of(columnas(ahora)));
         campos.add(USUARIO.ULTIMO_ACCESO_EN);
