@@ -1689,7 +1689,7 @@ volumen, PostgreSQL arrancaría con una base vacía. El comando agrega una sola 
 
 <!-- pase: cerrar | seguir -->
 ```bash
-ver_pg() { docker inspect -f '{{range .Mounts}}{{.Name}}{{.Source}} {{end}}' $PG; sql -tAc "select count(*) from identidad.usuario" -c "select count(*), coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable"; }
+ver_pg() { docker inspect -f '{{range .Mounts}}{{println .Name .Source}}{{end}}' $PG | grep . | sort; sql -tAc "select count(*) from identidad.usuario" -c "select count(*), coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable"; }
 levantar_pg() { ( cd "$(dirname "$F")" && docker compose -p "$PR" -f "$F" config -q && docker compose -p "$PR" -f "$F" up -d --no-deps "$SV" ); for i in $(seq 60); do docker exec $PG pg_isready -q && break; sleep 1; done; sleep 2; }
 poner_init() ( # agrega «init: true» debajo de «image:» o «build:», solo en ese servicio
   python3 - "$F" "$SV" <<'Q'
