@@ -1,0 +1,31 @@
+# H1 en vivo: imagenes de 63f1ed691 (17 servicios sanos) sobre el esquema de 5b391ffd8; peticiones por el gateway Kong
+aportaya-d3-aportes-1 Up 12 minutes (healthy)
+aportaya-d3-auditoria-1 Up 12 minutes (healthy)
+aportaya-d3-conversaciones-1 Up 12 minutes (healthy)
+aportaya-d3-cumplimiento-1 Up 5 minutes (healthy)
+aportaya-d3-entregas-1 Up 3 minutes (healthy)
+aportaya-d3-erp-1 Up 5 minutes (healthy)
+aportaya-d3-garantia-1 Up 5 minutes (healthy)
+aportaya-d3-gateway-1 Up 12 minutes (healthy)
+aportaya-d3-grupos-1 Up 3 minutes (healthy)
+aportaya-d3-identidad-1 Up 6 minutes (healthy)
+aportaya-d3-inversiones-1 Up 3 minutes (healthy)
+aportaya-d3-kyc-1 Up 3 minutes (healthy)
+aportaya-d3-notificaciones-1 Up 3 minutes (healthy)
+aportaya-d3-nucleo-financiero-1 Up 2 minutes (healthy)
+aportaya-d3-organizador-1 Up 2 minutes (healthy)
+aportaya-d3-publicidad-1 Up 2 minutes (healthy)
+aportaya-d3-tarifas-1 Up 2 minutes (healthy)
+aportaya-d3-transparencia-1 Up About a minute (healthy)
+
+ingreso: token OK
+POST /grupos/{id}/inicio: HTTP 500 codigo=AP-INT-01 {"codigo":"AP-INT-01","mensaje":"No pudimos completar la operacion. Volve a intentar.","trazaId":"8e9408d9-0f97-4c8a-84d9-1eef9a365823"}
+  periodos creados: 0 estado grupo: ABIERTO_A_INSCRIPCION
+POST /sesion/factores/totp (participante): HTTP 500 codigo=AP-INT-01 {"codigo":"AP-INT-01","mensaje":"No pudimos completar la operacion. Volve a intentar.","trazaId":"d0037bc7-f497-4a2f-8148-26050a5b1da3"}
+POST /usuarios/tokens/invitacion: HTTP 500 codigo=AP-INT-01 {"codigo":"AP-INT-01","mensaje":"No pudimos completar la operacion. Volve a intentar.","trazaId":"59342502-e121-4dc2-863a-6ce5dfb3896c"}
+
+## log grupos
+2026-12-25 02:37:49.879 [tomcat-handler-59] ERROR b.a.p.w.e.ManejadorGlobalDeErrores [app=grupos traza=8e9408d9-0f97-4c8a-84d9-1eef9a365823 cu=CU-69 usr=<id>] - falla de la base sin SQLSTATE catalogado: sqlstate=42703 restriccion=desconocida trazaId=8e9408d9-0f97-4c8a-84d9-1eef9a365823 causa=DataAccessException <- PSQLException [SQLSTATE 42703] en CalendarioDelGrupoRepositorio.generar:45, CU69IniciarGrupo.lambda$iniciarEnTransaccion$4:198, Datos.conContexto:52, CU69IniciarGrupo.iniciarEnTransaccion:138
+## log identidad
+2026-12-25 02:37:50.720 [tomcat-handler-176] ERROR b.a.p.w.e.ManejadorGlobalDeErrores [app=identidad traza=d0037bc7-f497-4a2f-8148-26050a5b1da3 cu=CU-04 usr=enrolar-totp] - falla de la base sin SQLSTATE catalogado: sqlstate=42501 restriccion=desconocida trazaId=d0037bc7-f497-4a2f-8148-26050a5b1da3 causa=DataAccessException <- PSQLException [SQLSTATE 42501] en FactorTotpRepositorio.iniciar:86, FactorTotpRepositorio$$SpringCGLIB$$0.iniciar:-1, EnrolarTotp.lambda$iniciar$0:81, Datos.conContexto:52
+2026-12-25 02:37:51.010 [tomcat-handler-177] ERROR b.a.p.w.e.ManejadorGlobalDeErrores [app=identidad traza=59342502-e121-4dc2-863a-6ce5dfb3896c cu=CU-69 usr=SMS] - falla de la base sin SQLSTATE catalogado: sqlstate=42501 restriccion=desconocida trazaId=59342502-e121-4dc2-863a-6ce5dfb3896c causa=DataAccessException <- PSQLException [SQLSTATE 42501] en EmitirTokenDeInvitacion.lambda$ejecutar$0:104, Datos.conContexto:52, EmitirTokenDeInvitacion.ejecutar:55, EmitirTokenDeInvitacion$$SpringCGLIB$$0.ejecutar:-1

@@ -1,0 +1,53 @@
+# H5: stack de la rama eb3acd355 (dev 9954e7ac8); base actualizada 63f1ed691 -> 5b391ffd8 -> rama
+aportaya-d3-aportes-1 aportaya/aportes:test Up 7 minutes (healthy)
+aportaya-d3-auditoria-1 aportaya/auditoria:test Up 7 minutes (healthy)
+aportaya-d3-conversaciones-1 aportaya/conversaciones:test Up 7 minutes (healthy)
+aportaya-d3-cumplimiento-1 aportaya/cumplimiento:test Up 6 minutes (healthy)
+aportaya-d3-entregas-1 aportaya/entregas:test Up 6 minutes (healthy)
+aportaya-d3-erp-1 aportaya/erp:test Up 6 minutes (healthy)
+aportaya-d3-esquema-1 aportaya/esquema:test Exited (0) 45 seconds ago
+aportaya-d3-garantia-1 aportaya/garantia:test Up 6 minutes (healthy)
+aportaya-d3-gateway-1 aportaya/kong:test Up 8 minutes (healthy)
+aportaya-d3-grupos-1 aportaya/grupos:test Up 45 seconds (health: starting)
+aportaya-d3-identidad-1 aportaya/identidad:test Up 7 minutes (healthy)
+aportaya-d3-infra-kafka-1 confluentinc/cp-kafka:7.7.1 Up 13 minutes (healthy)
+aportaya-d3-infra-minio-1 mirror.gcr.io/bitnamilegacy/minio:latest Up 13 minutes (healthy)
+aportaya-d3-infra-pgbouncer-1 edoburu/pgbouncer:latest Up 13 minutes (healthy)
+aportaya-d3-infra-postgres-1 postgres:16 Up 13 minutes (healthy)
+aportaya-d3-infra-redis-1 redis:7.4.2-alpine Up 13 minutes (healthy)
+aportaya-d3-inversiones-1 aportaya/inversiones:test Up 5 minutes (healthy)
+aportaya-d3-kyc-1 aportaya/kyc:test Up 5 minutes (healthy)
+aportaya-d3-notificaciones-1 aportaya/notificaciones:test Up 5 minutes (healthy)
+aportaya-d3-nucleo-financiero-1 aportaya/nucleo-financiero:test Up 5 minutes (healthy)
+aportaya-d3-organizador-1 aportaya/organizador:test Up 5 minutes (healthy)
+aportaya-d3-otel-collector-1 otel/opentelemetry-collector-contrib:0.115.1 Up 8 minutes
+aportaya-d3-prometheus-1 prom/prometheus:v3.1.0 Up 8 minutes (healthy)
+aportaya-d3-publicidad-1 aportaya/publicidad:test Up 5 minutes (healthy)
+aportaya-d3-tarifas-1 aportaya/tarifas:test Up 5 minutes (healthy)
+aportaya-d3-transparencia-1 aportaya/transparencia:test Up 3 minutes (healthy)
+ensayo-backoffice-backoffice-1 aportaya/backoffice:test Up 3 minutes (healthy)
+ensayo-movil-movil-1 aportaya/movil-web:test Up 3 minutes (healthy)
+ensayo-web-web-1 aportaya/web:test Up 3 minutes (healthy)
+
+## peticiones por el gateway (cuentas sinteticas; grupos con su cuenta de servicio creada por aprovisionar_cuentas_servicio_test.sh)
+ingreso: token OK
+POST /grupos/{id}/inicio: HTTP 200 codigo=None 
+  periodos creados: 3 estado grupo: CONFORMADO
+POST /sesion/factores/totp (participante): HTTP 201 codigo=None 
+POST /usuarios/tokens/invitacion: HTTP 201 codigo=None 
+participante GET /usuarios/yo/perfil: HTTP 200 codigo=None 
+participante GET /billetera/cuentas/propia: HTTP 400 codigo=AP-VAL-02 {"codigo":"AP-VAL-02","mensaje":"Revisa el formato de los datos enviados.","trazaId":"8a72f874-159a-4af8-8c85-3fe02cb46562"}
+sin token GET /usuarios/yo/perfil: HTTP 401 codigo=None {"message":"Unauthorized"}
+POST /sesiones/desafios RETIRO (participante, rol real) [PR #982]: HTTP 500 codigo=AP-INT-01 {"codigo":"AP-INT-01","mensaje":"No pudimos completar la operacion. Volve a intentar.","trazaId":"661bf999-0702-47e1-9665-a72c3dc5d9e9"}
+
+## fronts
+ensayo-backoffice-backoffice-1 / -> <!doctype html> <html lang="es-BO" data-producto="backoffice
+  /api/v1/version por su nginx: {"servicio":"gateway","estado":"en linea"}
+ensayo-movil-movil-1 / -> <!DOCTYPE html> <html lang="es-BO"> <head>   <!--     If you
+  /api/v1/version por su nginx: {"servicio":"gateway","estado":"en linea"}
+web / -> 200
+
+## errores de base (sqlstate=) en los logs
+aportaya-d3-identidad-1: 1
+2026-12-25 04:05:58.732 [tomcat-handler-220] ERROR b.a.p.w.e.ManejadorGlobalDeErrores [app=identidad traza=661bf999-0702-47e1-9665-a72c3dc5d9e9 cu=CU-04 usr=<id>RETIRO] - falla de la base sin SQLSTATE catalogado: sqlstate=42501 restriccion=desconocida trazaId=661bf999-0702-47e1-9665-a72c3dc5d9e9 causa=DataAccessException <- PSQLException [SQLSTATE 42501] en DesafiosDeStepUpRepositorio.abrir:50, De
+(fin)

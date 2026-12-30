@@ -1,0 +1,52 @@
+# Pruebas de integracion de 63f1ed691 (integrationTest, Testcontainers postgres:16). Base = sql/ de 63f1ed691.
+# Nuevo A = sql/ de 5b391ffd8 tal cual. Nuevo B = 5b391ffd8 + columna grupos.periodo.monto_recaudado repuesta.
+## A
+base (63f/63f): {'OK': 4214, 'FAIL': 28}  nuevo (63f/5b3): {'OK': 3366, 'FAIL': 876}
+fallos nuevos: 848
+por modulo: {'identidad': 2, 'garantia': 181, 'nucleo-financiero': 66, 'aportes': 261, 'entregas': 167, 'transparencia': 12, 'cumplimiento': 28, 'tarifas': 1, 'grupos': 130}
+[aportes] x261 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CUIndicadoresDeMoraTest
+[cumplimiento] x24 :: R-AUD-01: aceptacion_contrato es append-only; corrija con el movimiento inverso  ::  CU05VigentesTest
+[cumplimiento] x2 :: R-AUD-16: reporte_regulatorio no se borra  ::  CU43ColaTest
+[cumplimiento] x1 :: org.opentest4j.AssertionFailedError:   ::  CU43Test
+[cumplimiento] x1 :: new row violates row-level security policy for table "aceptacion_contrato"  ::  CUCumplimientoRolRealTest
+[entregas] x167 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CU28TitularDelDestinoTest
+[garantia] x181 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CU25DeclararConLaObligacionDeSuDuenoTest
+[grupos] x124 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CU69IngresoCerradoTest
+[grupos] x4 :: java.lang.ClassCastException: class org.jooq.exception.DataAccessException cannot be cast to class bo.aportaya.plataforma.dominio.ErrorDeNegocio (org.jooq.excep  ::  CU69InicioConPeriodoYOrdenTest
+[grupos] x1 :: org.opentest4j.AssertionFailedError:   ::  CU69InicioAutomaticoTest
+[grupos] x1 :: java.lang.AssertionError:   ::  CU69InicioAutomaticoTest
+[identidad] x1 :: new row violates row-level security policy for table "factor_mfa"  ::  CU04TotpConRolRealTest
+[identidad] x1 :: new row violates row-level security policy for table "token_verificacion"  ::  CU69TokenInvitacionTest
+[nucleo-financiero] x65 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CU14ContraAsientoBordesTest
+[nucleo-financiero] x1 :: java.lang.AssertionError: [cuenta 9.1.03]   ::  CU24SemillasTest
+[tarifas] x1 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CU31RechazosTest
+[transparencia] x12 :: column "monto_recaudado" of relation "periodo" does not exist  ::  CU97Test
+
+## B
+base (63f/63f): {'OK': 4214, 'FAIL': 28}  nuevo (63f/5b3): {'OK': 4176, 'FAIL': 66}
+fallos nuevos: 38
+por modulo: {'identidad': 2, 'nucleo-financiero': 1, 'aportes': 7, 'cumplimiento': 28}
+[aportes] x7 :: new row for relation "politica_mora" violates check constraint "ck_politica_mora_tasa_legal"  ::  CU21EventoDeAporteTest
+[cumplimiento] x24 :: R-AUD-01: aceptacion_contrato es append-only; corrija con el movimiento inverso  ::  CU05VigentesTest
+[cumplimiento] x2 :: R-AUD-16: reporte_regulatorio no se borra  ::  CU43ColaTest
+[cumplimiento] x1 :: org.opentest4j.AssertionFailedError:   ::  CU43Test
+[cumplimiento] x1 :: new row violates row-level security policy for table "aceptacion_contrato"  ::  CUCumplimientoRolRealTest
+[identidad] x1 :: new row violates row-level security policy for table "factor_mfa"  ::  CU04TotpConRolRealTest
+[identidad] x1 :: new row violates row-level security policy for table "token_verificacion"  ::  CU69TokenInvitacionTest
+[nucleo-financiero] x1 :: java.lang.AssertionError: [cuenta 9.1.03]   ::  CU24SemillasTest
+
+## Fallos de la linea base (63f/63f), no atribuibles al esquema:
+{'CU21PagoAutomaticoTest': 5, 'CU28DesenlaceDesconocidoTest': 4, 'CU28AnulacionTest': 2, 'CU28AnulacionTimeoutTest': 1, 'CU28PagoSobreOrdenCerradaTest': 2, 'CU28AnulacionProveedorTest': 5, 'CU28PagoDuranteAnulacionTest': 8, 'CU28DesconocidoAgotadoTest': 1}
+## C: 5b391ffd8 sustituido por el sql/ de dev (ventana del pase) + columna monto_recaudado repuesta
+base (63f/63f): {'OK': 4214, 'FAIL': 28}  nuevo (63f/5b3): {'OK': 4175, 'FAIL': 67}
+fallos nuevos: 39
+por modulo: {'identidad': 2, 'nucleo-financiero': 1, 'aportes': 7, 'cumplimiento': 28, 'comun-pruebas': 1}
+[aportes] x7 :: new row for relation "politica_mora" violates check constraint "ck_politica_mora_tasa_legal"  ::  CU21EventoDeAporteTest
+[comun-pruebas] x1 :: java.lang.AssertionError:   ::  AislamientoEsquemaTest
+[cumplimiento] x24 :: R-AUD-01: aceptacion_contrato es append-only; corrija con el movimiento inverso  ::  CU05VigentesTest
+[cumplimiento] x2 :: R-AUD-16: reporte_regulatorio no se borra  ::  CU43ColaTest
+[cumplimiento] x1 :: org.opentest4j.AssertionFailedError:   ::  CU43Test
+[cumplimiento] x1 :: new row violates row-level security policy for table "aceptacion_contrato"  ::  CUCumplimientoRolRealTest
+[identidad] x1 :: new row violates row-level security policy for table "factor_mfa"  ::  CU04TotpConRolRealTest
+[identidad] x1 :: new row violates row-level security policy for table "token_verificacion"  ::  CU69TokenInvitacionTest
+[nucleo-financiero] x1 :: java.lang.AssertionError: [cuenta 9.1.03]   ::  CU24SemillasTest

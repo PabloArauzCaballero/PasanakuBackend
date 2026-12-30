@@ -1,0 +1,9 @@
+# H4: nada de test se pierde
+origin/test=5b391ffd8 origin/dev=d13dfb881 HEAD=5753d6756
+merge-base(dev,test)=88a1bd3dd
+commits en test y no en dev (por sha): 45 (32 con dos padres)
+diff de contenido merge-base..origin/test:
+(vacio; git diff --quiet → 0)
+origin/test es ancestro de HEAD: 0
+diff HEAD vs origin/dev fuera de docs/trabajo/2026-12-24-pase-test:
+(vacio)
