@@ -84,7 +84,7 @@ public class AnularRecargosDeLaSuspension {
                             .formatted(obligaciones.ver(dsl, id).orElseThrow().estado()),
                     MOTIVO,
                     reloj.ahora().atOffset(ZoneOffset.UTC));
-            avisar(dsl, "aportes.recargo_anulado", id, usuarioId, seDebia, correlationId);
+            avisarAnulado(dsl, id, usuarioId, seDebia, correlationId);
             anulados++;
         }
         return anulados;
@@ -122,23 +122,34 @@ public class AnularRecargosDeLaSuspension {
                     "{\"estado\":\"%s\"}".formatted(repuesto.estado()),
                     "R-GRP-26: se creo despues de que la cuenta volviera",
                     reloj.ahora().atOffset(ZoneOffset.UTC));
-            avisar(
-                    dsl,
-                    "aportes.recargo_repuesto",
-                    recargo.id(),
-                    usuarioId,
-                    repuesto.saldo().pendiente(),
-                    correlationId);
+            avisarRepuesto(dsl, recargo.id(), usuarioId, repuesto.saldo().pendiente(), correlationId);
             repuestos++;
         }
         return repuestos;
     }
 
-    private void avisar(DSLContext dsl, String tipo, UUID recargoId, UUID usuarioId, Dinero monto, UUID correlationId) {
+    private void avisarAnulado(DSLContext dsl, UUID recargoId, UUID usuarioId, Dinero monto, UUID correlationId) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
-                        tipo,
+                        "aportes.recargo_anulado",
+                        "obligacion_aporte",
+                        recargoId,
+                        Map.of(
+                                "obligacionId", recargoId.toString(),
+                                "usuarioId", usuarioId.toString(),
+                                "monto", monto.monto().toPlainString(),
+                                "moneda", monto.moneda().name(),
+                                "porSuspension", "true",
+                                "despuesDeReponer", String.valueOf(accesos.yaRepuesto(dsl, recargoId))),
+                        correlationId));
+    }
+
+    private void avisarRepuesto(DSLContext dsl, UUID recargoId, UUID usuarioId, Dinero monto, UUID correlationId) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "aportes.recargo_repuesto",
                         "obligacion_aporte",
                         recargoId,
                         Map.of(

@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 31 — 93,5 %.** A medias: reembolso de transferencia y tarjeta (M10) y la pantalla del reclamo sin mirar en un equipo (M23). **Todo interruptor sigue apagado.**
+> **AVANCE: 33 / 35 — 94,3 %.** A medias: reembolso de transferencia y tarjeta (M10) y la pantalla del reclamo sin mirar en un equipo (M23). **Todo interruptor sigue apagado.**
 
 # Reporte — Novena tanda, lote «dinero»
 
@@ -19,6 +19,10 @@ Salidas en `evidencia/` (`revision-gates.txt` y una por microtarea). Todo en la 
 | M29 | Aviso propio `RESTITUCION_DE_NEGOCIO_HABILITADA` y la tarjeta de la app dicen que el cobro es del negocio | `M21-oyente-del-aviso.txt`, `revision-gates.txt` |
 | M30 | Ver y reclamar un cobro de negocio pregunta a `publicidad` si todavía representa; si no contesta, se rechaza y se reintenta | `M22-aviso-al-representante.txt` |
 | M31 | Evidencia versionada | `evidencia/*.txt` |
+| M32 | Otro «lo quitamos» tras reponer, sin repetirse | `CU21RecargoSuspendidoTest`, `AvisosDeRestriccionYRecargoRepositorioTest` |
+| M33 | Texto propio por suspensión | `AvisosDeRestriccionYRecargoRepositorioTest` |
+| M34 | Representación al autorizar (apagado) | `CU245CobroAUnNegocioTest` |
+| M35 | Segundo negocio con reclamo resuelto | `CU245CobroAUnNegocioTest` |
 
 ## Completado — tercera pasada (`claude/f1-decima3-dinero-20261230`)
 | ID | Qué se logró | Prueba (en la Mac, sin Kafka) |
@@ -76,9 +80,6 @@ ninguna
 - Negocio sin nadie que maneje su caja: queda frenado y solo lo dice la bitácora.
 - Billetera de grupo (sin persona ni negocio): sigue sin poder cobrarse.
 - Quien representa y además debe por lo suyo en el mismo caso recibe un solo aviso, el personal, y con él cuenta también por el negocio.
-- La representación vigente se comprueba al ver y al reclamar, no al autorizar el cobro: si a quien se avisó deja el negocio, su aviso vencido sigue valiendo y nadie más se entera salvo que vuelva a pedirse el cobro.
-- Si se repone un recargo y después otra suspensión lo vuelve a anular, no sale un segundo «lo quitamos».
-- El aviso de un recargo anulado por suspensión usa el texto del descargo aceptado («aceptamos lo que nos contaste»): es anterior a esta vuelta y queda por corregir.
 - Las pruebas nuevas no se corrieron contra el código anterior.
 - Contabilidad ve y resuelve los reclamos.
 - Las **devoluciones** pendientes a un negocio no tienen aviso nuevo: solo el cobro.

@@ -128,6 +128,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('PAGO_SIN_APLICAR', 'Entró un pago que todavía no se pudo aplicar a la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('RECARGA_SIN_ACREDITAR', 'El banco cobró una recarga que todavía no se pudo sumar al saldo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('RECARGO_ANULADO', 'Se quitó el recargo por mora de un atraso que se desestimó', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RECARGO_ANULADO_POR_SUSPENSION', 'Se quitó un recargo por mora sumado con la cuenta suspendida', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('RECARGO_REPUESTO', 'Vuelve un recargo por mora que se había quitado por una suspensión más corta de lo avisado', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('RECARGO_POR_DEVOLVER', 'Hay que devolver un recargo por mora que ya se había pagado', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_APLICADO_DESPUES', 'El pago que estaba sin aplicar quedó en la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
@@ -412,10 +413,13 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('RECARGA_SIN_ACREDITAR_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_SIN_ACREDITAR'), 'PUSH', 'Recibimos tu recarga', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGA_SIN_ACREDITAR_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_SIN_ACREDITAR'), 'CORREO', 'Recibimos tu recarga', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_ANULADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_ANULADO'), 'IN_APP', 'Ya no debés el recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECARGO_ANULADO_POR_SUSPENSION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_ANULADO_POR_SUSPENSION'), 'IN_APP', 'Quitamos un recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_REPUESTO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_REPUESTO'), 'IN_APP', 'Volvemos a sumar un recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_ANULADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_ANULADO'), 'PUSH', 'Ya no debés el recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECARGO_ANULADO_POR_SUSPENSION_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_ANULADO_POR_SUSPENSION'), 'PUSH', 'Quitamos un recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_REPUESTO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_REPUESTO'), 'PUSH', 'Volvemos a sumar un recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_ANULADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_ANULADO'), 'CORREO', 'Ya no debés el recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECARGO_ANULADO_POR_SUSPENSION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_ANULADO_POR_SUSPENSION'), 'CORREO', 'Quitamos un recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_REPUESTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_REPUESTO'), 'CORREO', 'Volvemos a sumar un recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_POR_DEVOLVER_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_POR_DEVOLVER'), 'IN_APP', 'Te vamos a devolver el recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGO_POR_DEVOLVER_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGO_POR_DEVOLVER'), 'PUSH', 'Te vamos a devolver el recargo', 'UTILITY', 'APROBADA', NULL, TRUE),
@@ -1008,10 +1012,15 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_ANULADO_IN_APP'), 1, 'es-BO', 'Ya no debés el recargo', '{{fecha}} · Aceptamos lo que nos contaste y quitamos el recargo de {{monto}} por ese atraso. No tenés que pagarlo.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_ANULADO_POR_SUSPENSION_IN_APP'), 1, 'es-BO', 'Quitamos un recargo', '{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_REPUESTO_IN_APP'), 1, 'es-BO', 'Volvemos a sumar un recargo', '{{fecha}} · El recargo de {{monto}} que te habíamos quitado vuelve a quedar por pagar: se sumó cuando tu cuenta ya estaba activa.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_ANULADO_PUSH'), 1, 'es-BO', 'Ya no debés el recargo', '{{fecha}} · Aceptamos lo que nos contaste y quitamos el recargo de {{monto}} por ese atraso. No tenés que pagarlo.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_ANULADO_POR_SUSPENSION_PUSH'), 1, 'es-BO', 'Quitamos un recargo', '{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_REPUESTO_PUSH'), 1, 'es-BO', 'Volvemos a sumar un recargo', '{{fecha}} · El recargo de {{monto}} que te habíamos quitado vuelve a quedar por pagar: se sumó cuando tu cuenta ya estaba activa.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_ANULADO_CORREO'), 1, 'es-BO', 'Ya no debés el recargo', '{{fecha}} · Aceptamos lo que nos contaste y quitamos el recargo de {{monto}} por ese atraso. No tenés que pagarlo.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_ANULADO_POR_SUSPENSION_CORREO'), 1, 'es-BO', 'Quitamos un recargo', '{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGO_REPUESTO_CORREO'), 1, 'es-BO', 'Volvemos a sumar un recargo', '{{fecha}} · El recargo de {{monto}} que te habíamos quitado vuelve a quedar por pagar: se sumó cuando tu cuenta ya estaba activa.

@@ -30,8 +30,8 @@ public class AvisosDeRestitucionRepositorio {
     }
 
     /**
-     * Deja anotado que a esa persona se le aviso (o ya se le habia avisado) tambien como representante de ese negocio. Un
-     * reclamo ya resuelto no se toca.
+     * Deja anotado que a esa persona se le aviso (o ya se le habia avisado) tambien como representante de ese negocio, tambien
+     * si su reclamo ya se resolvio: es lo unico que la base deja sumar a esa fila (R-BIL-64).
      */
     public void representa(DSLContext dsl, UUID reversoId, UUID usuarioId, UUID socioId) {
         dsl.execute(
@@ -40,7 +40,6 @@ public class AvisosDeRestitucionRepositorio {
                    SET socios_representados = array_append(COALESCE(socios_representados, '{}'), ?::uuid)
                  WHERE reverso_transaccion_id = ? AND usuario_id = ?
                    AND NOT (?::uuid = ANY (COALESCE(socios_representados, '{}')))
-                   AND COALESCE(estado_del_reclamo, 'ABIERTO') = 'ABIERTO'
                 """,
                 socioId,
                 reversoId,

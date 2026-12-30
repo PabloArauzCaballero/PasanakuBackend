@@ -144,6 +144,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "La estamos revisando: no pagues de nuevo.",
                     EXTRACTO),
             hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
+            hecho(
+                    "RECARGO_ANULADO_POR_SUSPENSION",
+                    "Quitamos un cargo que se te había sumado",
+                    "Mirá el detalle en la app.",
+                    MI_ESTADO),
             hecho("RECARGO_REPUESTO", "Volvimos a sumar un cargo a tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGO_POR_DEVOLVER", "Te vamos a devolver un cargo", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGA_NO_CONFIRMADA", "Tu recarga no se confirmó", "Mirá qué pasó en la app.", EXTRACTO),

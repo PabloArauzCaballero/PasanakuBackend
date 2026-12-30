@@ -221,7 +221,10 @@ public class Relevo {
         String tipo = String.valueOf(evento.get("tipo"));
         int intentosPrevios = ((Number) evento.get("intentos")).intValue();
         int intentos = intentosPrevios + 1;
-        String mensajeError = String.valueOf(causa.getMessage());
+        // La espera vencida de `.get()` no trae mensaje: sin esto la causa se perdia. El tipo no lleva contenido del
+        // aviso.
+        String mensajeError =
+                Objects.requireNonNullElse(causa.getMessage(), causa.getClass().getName());
         if (mensajeError.length() > 500) {
             mensajeError = mensajeError.substring(0, 500);
         }

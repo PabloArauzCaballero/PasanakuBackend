@@ -83,7 +83,7 @@ final class LecturaDeMovimientos {
                     case RECARGA_SIN_ACREDITAR ->
                         deDinero("RECARGA_SIN_ACREDITAR", "usuarioId", "ordenId", cuerpo, agregado);
                     case RECARGO_GENERADO -> deDinero("MORA_APLICADA", "usuarioId", null, cuerpo, agregado);
-                    case RECARGO_ANULADO -> deDinero("RECARGO_ANULADO", "usuarioId", "obligacionId", cuerpo, agregado);
+                    case RECARGO_ANULADO -> deRecargoAnulado(cuerpo, agregado);
                     case RECARGO_REPUESTO ->
                         deDinero("RECARGO_REPUESTO", "usuarioId", "obligacionId", cuerpo, agregado);
                     case RECARGO_POR_DEVOLVER ->
@@ -164,11 +164,25 @@ final class LecturaDeMovimientos {
         };
     }
 
+    /**
+     * Cada anulacion real se avisa una vez. La que viene despues de haber repuesto el recargo es otro hecho: con su propia
+     * clave sale aunque ya se haya avisado la primera, y el «vuelve a quedar por pagar» atrasado ya no.
+     */
+    private static List<Aviso> deRecargoAnulado(JsonNode cuerpo, UUID agregado) {
+        String tipo = "true".equals(cuerpo.path("porSuspension").asText())
+                ? "RECARGO_ANULADO_POR_SUSPENSION"
+                : "RECARGO_ANULADO";
+        boolean otraVez = "true".equals(cuerpo.path("despuesDeReponer").asText());
+        return deDinero(tipo, "usuarioId", "obligacionId", cuerpo, agregado).stream()
+                .map(a -> otraVez ? new Aviso(tipo, a.usuarioId(), a.variables(), "RECARGO_ANULADO_OTRA_VEZ") : a)
+                .toList();
+    }
+
     /** Todos dicen cuando paso: el aviso se guarda aunque llegue tarde. */
     private static Aviso conFecha(Aviso aviso, Instant ocurridoEn) {
         Map<String, String> variables = new HashMap<>(aviso.variables());
         variables.put("fecha", VariablesDelAviso.fechaYHora(ocurridoEn));
-        return new Aviso(aviso.tipo(), aviso.usuarioId(), variables);
+        return new Aviso(aviso.tipo(), aviso.usuarioId(), variables, aviso.clave());
     }
 
     /**
