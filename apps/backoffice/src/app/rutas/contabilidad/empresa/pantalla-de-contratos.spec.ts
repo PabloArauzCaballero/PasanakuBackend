@@ -13,9 +13,10 @@ describe('PantallaDeContratos', () => {
 
   it('aceptado · avisa cuántos vencen y con qué plazo; quien solo lee no registra', async () => {
     const f = await montarConsulta(PantallaDeContratos)
-    await responder(f, http, '/erp/contratos', { diasDeAviso: 30, items: [contrato] })
+    await responder(f, http, '/erp/contratos', { diasDeAviso: 30, items: [contrato], truncado: true })
     expect(textoDe(f)).toContain('1 contrato(s)')
     expect(textoDe(f)).toContain('Vence en 10 días')
+    expect(textoDe(f)).toContain('solo los primeros')
     expect(textoDe(f)).not.toContain('Nuevo contrato')
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })

@@ -28,11 +28,12 @@ public class RendicionesRepositorio {
         gastos.forEach(g -> dsl.execute(
                 """
                 INSERT INTO erp.gasto_de_rendicion
-                    (rendicion_de_gastos_id, fecha, descripcion, numero_comprobante, monto, moneda)
-                VALUES (?::uuid, ?::date, ?, ?, ?, ?)
+                    (rendicion_de_gastos_id, fecha, emisor, descripcion, numero_comprobante, monto, moneda)
+                VALUES (?::uuid, ?::date, ?, ?, ?, ?, ?)
                 """,
                 id,
                 g.fecha(),
+                g.emisor(),
                 g.descripcion(),
                 g.numeroComprobante(),
                 g.monto(),
@@ -66,7 +67,7 @@ public class RendicionesRepositorio {
                     LEFT JOIN erp.resolucion_de_rendicion x ON x.rendicion_de_gastos_id = a.id
                    ORDER BY (x.id IS NOT NULL), a.registrada_en DESC, a.id
                    LIMIT 100)
-                SELECT r.*, g.fecha, g.descripcion, g.numero_comprobante, g.monto
+                SELECT r.*, g.fecha, g.emisor, g.descripcion, g.numero_comprobante, g.monto
                   FROM r JOIN erp.gasto_de_rendicion g ON g.rendicion_de_gastos_id = r.id
                  ORDER BY (r.estado <> 'PENDIENTE'), r.registrada_en DESC, r.id, g.fecha, g.id
                 """,
@@ -85,6 +86,7 @@ public class RendicionesRepositorio {
                         .gastos()
                         .add(new GastoDeRendicion(
                                 f.get("fecha", LocalDate.class),
+                                f.get("emisor", String.class),
                                 f.get("descripcion", String.class),
                                 f.get("numero_comprobante", String.class),
                                 f.get("monto", BigDecimal.class))));
