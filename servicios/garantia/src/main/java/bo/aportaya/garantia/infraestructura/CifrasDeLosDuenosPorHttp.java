@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion.Posicion;
+import bo.aportaya.garantia.dominio.puertos.AportadoPorParticipante;
 import bo.aportaya.garantia.dominio.puertos.CifrasDeLosDuenos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -46,7 +47,7 @@ import org.springframework.web.client.RestClientResponseException;
  * otra se cambia despues). No hay division: el reparto es exacto por participante y no queda residuo.
  */
 @Component
-public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos {
+public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos, AportadoPorParticipante {
 
     private static final Logger LOG = LoggerFactory.getLogger(CifrasDeLosDuenosPorHttp.class);
 
@@ -99,6 +100,15 @@ public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos {
             return Optional.empty();
         }
         return componer(aportado.get(), recibido.get(), masa.get());
+    }
+
+    @Override
+    public Optional<Map<UUID, BigDecimal>> delGrupo(UUID grupoId, Moneda moneda) {
+        return pedir(aportes, "/aportes/grupos/{grupoId}/aportado-por-participante", grupoId)
+                .flatMap(c -> leerBloques(c, grupoId, "aportado"))
+                .map(bloques -> bloques.containsKey(moneda)
+                        ? bloques.get(moneda).porParticipante()
+                        : Map.<UUID, BigDecimal>of());
     }
 
     private Optional<JsonNode> pedir(ClienteConCircuito cliente, String ruta, UUID grupoId) {

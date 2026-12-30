@@ -44,9 +44,16 @@ public class CU29DevolverFondo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final TitularDelParticipante titulares;
+    private final RepartoDeRecargosSobrantes recargos;
 
     public CU29DevolverFondo(
-            Datos datos, FondoRepositorio fondos, Outbox outbox, Reloj reloj, TitularDelParticipante titulares) {
+            Datos datos,
+            FondoRepositorio fondos,
+            Outbox outbox,
+            Reloj reloj,
+            TitularDelParticipante titulares,
+            RepartoDeRecargosSobrantes recargos) {
+        this.recargos = recargos;
         this.datos = datos;
         this.fondos = fondos;
         this.outbox = outbox;
@@ -107,19 +114,33 @@ public class CU29DevolverFondo {
             var aportantes = fondos.aportantes(dsl, fondo.id(), fondo.moneda()).stream()
                     .map(a -> new DevolucionDelFondo.Aportante(a.participanteId(), a.aportado()))
                     .toList();
-            var reparto = DevolucionDelFondo.repartir(fondo.saldoDisponible(), aportantes);
+            // Con el reparto de recargos encendido, un fondo que solo tiene recargos tambien se puede devolver.
+            var reparto = aportantes.isEmpty() && recargos.habilitado()
+                    ? new DevolucionDelFondo.Reparto(
+                            fondo.saldoDisponible(), Dinero.cero(fondo.moneda()), List.of())
+                    : DevolucionDelFondo.repartir(fondo.saldoDisponible(), aportantes);
+            var lineas = recargos.sumar(
+                    dsl, fondo.id(), entrada.grupoId(), fondo.saldoDisponible(), reparto.devoluciones());
+            if (lineas.isEmpty()) {
+                throw new ErrorDeNegocio(CodigoError.de(29, 3), "No hay aportantes a quienes devolver.");
+            }
 
             // D24 · cada beneficiario necesita su usuario para que el mayor acredite SU billetera. Se resuelve ANTES de
             // escribir nada: si `grupos` no contesta por alguno, la devolucion entera falla cerrada y se reintenta;
             // nunca
             // se acredita a medias ni se completa un usuario supuesto (regla 98.1, supuesto A1 del plan dec6).
-            var usuarios = usuariosDe(reparto.devoluciones());
+            var usuarios = usuariosDe(lineas);
 
-            Dinero consumidoTotal = reparto.totalAportado().menos(reparto.saldoARepartir());
+            // Lo consumido es de lo aportado al fondo: los recargos repartidos no cuentan.
+            Dinero consumidoTotal = recargos.habilitado()
+                            && reparto.saldoARepartir().esMayorQue(reparto.totalAportado())
+                    ? Dinero.cero(fondo.moneda())
+                    : reparto.totalAportado().menos(reparto.saldoARepartir());
             Dinero devuelto = Dinero.cero(fondo.moneda());
-            for (var devolucion : reparto.devoluciones()) {
+            for (var devolucion : lineas) {
                 // Lo consumido se le imputa a cada uno en proporcion a lo que puso.
-                Dinero consumidoSuyo = devolucion.aportado().menos(devolucion.aDevolver());
+                Dinero consumidoSuyo =
+                        devolucion.aportado().menos(devolucion.aDevolver().menos(devolucion.porRecargos()));
                 fondos.registrarDevolucion(
                         dsl,
                         fondo.id(),
@@ -127,6 +148,7 @@ public class CU29DevolverFondo {
                         devolucion.aportado(),
                         consumidoSuyo,
                         devolucion.aDevolver(),
+                        devolucion.porRecargos(),
                         "CALCULADA",
                         ahora);
                 devuelto = devuelto.mas(devolucion.aDevolver());
@@ -181,16 +203,16 @@ public class CU29DevolverFondo {
                                     "consumidoPorCoberturas", consumidoTotal.toString(),
                                     "beneficiarios",
                                             Integer.toString(
-                                                    reparto.devoluciones().size()),
+                                                    lineas.size()),
                                     // D24: el movimiento del fondo va al mayor (propuesta; la registra
                                     // nucleo-financiero).
                                     "asiento", new AsientoDeDevolucionDelFondo(fondo.id(), devuelto).comoCarga(),
                                     // D24 · a quien le vuelve cuanto: el mayor acredita cada billetera una vez.
-                                    "devoluciones", cargaDeDevoluciones(reparto.devoluciones(), usuarios)),
+                                    "devoluciones", cargaDeDevoluciones(lineas, usuarios)),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDevolucion(
-                    fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, reparto.devoluciones());
+                    fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, lineas);
         });
     }
 

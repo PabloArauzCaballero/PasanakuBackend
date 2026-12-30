@@ -567,6 +567,7 @@ ALTER TABLE garantia.descargo_participante ALTER COLUMN resolucion DROP NOT NULL
 ALTER TABLE garantia.descargo_participante ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE garantia.descargo_participante ALTER COLUMN resuelto_por DROP NOT NULL;
 ALTER TABLE garantia.deuda_participante ALTER COLUMN cobertura_id DROP NOT NULL;
+ALTER TABLE garantia.devolucion_fondo ALTER COLUMN monto_por_recargos DROP NOT NULL;
 ALTER TABLE garantia.devolucion_fondo ALTER COLUMN motivo_retencion DROP NOT NULL;
 ALTER TABLE garantia.disolucion_anticipada ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
 ALTER TABLE garantia.disolucion_anticipada ALTER COLUMN cerrada_en DROP NOT NULL;

@@ -38,10 +38,7 @@ public final class ReemplazoDeExpedientes {
                 .execute();
     }
 
-    /**
-     * Anulado por dos personas (R-GAR-32), sin motivo de lista cerrada: no dice que la cuota se deba de otra forma, asi que
-     * no se reemplaza (supuesto a confirmar).
-     */
+    /** Anulado por dos personas (R-GAR-32), sin motivo de lista cerrada. Retomarlo es abrir otro que lo reemplaza. */
     public void anularAMano(
             DSLContext dsl,
             Expediente expediente,
@@ -62,14 +59,24 @@ public final class ReemplazoDeExpedientes {
                         ahora);
     }
 
-    /** Lo ultimo de su historial es una anulacion con motivo. Los cerrados por descargo o resolucion, y los anulados de antes, no. */
-    public boolean sePuedeReemplazar(DSLContext dsl, UUID expedienteId) {
+    /**
+     * Lo ultimo de su historial es una anulacion: con motivo de lista cerrada la retoma cualquiera; la hecha a mano entre dos
+     * personas solo una persona ({@code porPersona}), nunca el sistema por su cuenta, que la desharia. Los cerrados por
+     * descargo o resolucion, y los anulados de antes sin motivo ni decision, no.
+     */
+    public boolean sePuedeReemplazar(DSLContext dsl, UUID expedienteId, boolean porPersona) {
         return !dsl.fetch(
                         """
                 SELECT 1 FROM (SELECT estado_nuevo, motivo_anulacion FROM garantia.historial_estado_incumplimiento
                                 WHERE registro_id = ? ORDER BY fecha_hora DESC, id DESC LIMIT 1) h
-                 WHERE h.estado_nuevo = 'ANULADO_POR_ERROR' AND h.motivo_anulacion IS NOT NULL
+                 WHERE h.estado_nuevo = 'ANULADO_POR_ERROR'
+                   AND (h.motivo_anulacion IS NOT NULL OR (?::boolean AND EXISTS (
+                        SELECT 1 FROM garantia.propuesta_de_anulacion p
+                          JOIN garantia.decision_de_anulacion d ON d.propuesta_de_anulacion_id = p.id
+                         WHERE p.registro_id = ? AND d.decision = 'CONFIRMADA')))
                 """,
+                        expedienteId,
+                        porPersona,
                         expedienteId)
                 .isEmpty();
     }

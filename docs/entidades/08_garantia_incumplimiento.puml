@@ -964,6 +964,7 @@ entity "devolucion_fondo" as devfondo {
   monto_aportado : DECIMAL(14,2)
   monto_consumido : DECIMAL(14,2)
   monto_a_devolver : DECIMAL(14,2)
+  monto_por_recargos : DECIMAL(14,2) <<NULL>>
   estado : VARCHAR(15) <<CK>>
   motivo_retencion : VARCHAR(200) <<NULL>>
   fecha : TIMESTAMPTZ

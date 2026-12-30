@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.RecargoDeMora;
+import bo.aportaya.aportes.infraestructura.AccesosParaRecargo;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PersonasDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.RecargoPorDescargoRepositorio;
@@ -29,6 +30,8 @@ final class RecargoDeLasVencidas {
     private final RecargoPorDescargoRepositorio desestimados = new RecargoPorDescargoRepositorio();
     private final PersonasDeAportesRepositorio personas = new PersonasDeAportesRepositorio();
 
+    private final AccesosParaRecargo accesos = new AccesosParaRecargo();
+
     RecargoDeLasVencidas(ObligacionRepositorio obligaciones, Outbox outbox) {
         this.obligaciones = obligaciones;
         this.outbox = outbox;
@@ -47,7 +50,14 @@ final class RecargoDeLasVencidas {
                 continue;
             }
             var p = politica.get();
-            int atraso = (int) ChronoUnit.DAYS.between(obligacion.finDeGracia(), hoy);
+            // R-GRP-26: con la cuenta suspendida no se suma, y al volver esos dias no son atraso.
+            var persona = personas.deLaCuota(dsl, obligacionId);
+            if (persona.filter(u -> accesos.frenado(dsl, u)).isPresent()) {
+                continue;
+            }
+            int atraso = (int) ChronoUnit.DAYS.between(obligacion.finDeGracia(), hoy)
+                    - persona.map(u -> accesos.diasFrenados(dsl, u, obligacion.finDeGracia(), hoy))
+                            .orElse(0);
             var calculo = RecargoDeMora.calcular(
                     obligacion.saldo().pendiente(),
                     atraso,
@@ -78,8 +88,7 @@ final class RecargoDeLasVencidas {
                                     "obligacionOrigenId", obligacion.id().toString(),
                                     // Vacio si no se pudo identificar: a esa persona no se le avisa.
                                     "usuarioId",
-                                            personas.deLaCuota(dsl, obligacionId)
-                                                    .map(UUID::toString)
+                                            persona.map(UUID::toString)
                                                     .orElse(""),
                                     "monto", calculo.recargo().toString(),
                                     "moneda", calculo.recargo().moneda().name(),

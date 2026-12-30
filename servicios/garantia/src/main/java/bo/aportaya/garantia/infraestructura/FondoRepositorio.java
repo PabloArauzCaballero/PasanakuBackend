@@ -241,6 +241,7 @@ public class FondoRepositorio {
             Dinero aportado,
             Dinero consumido,
             Dinero aDevolver,
+            Dinero porRecargos,
             String estado,
             OffsetDateTime ahora) {
 
@@ -252,6 +253,9 @@ public class FondoRepositorio {
                 .set(DSL.field("monto_aportado", BigDecimal.class), aportado.monto())
                 .set(DSL.field("monto_consumido", BigDecimal.class), consumido.monto())
                 .set(DSL.field("monto_a_devolver", BigDecimal.class), aDevolver.monto())
+                .set(
+                        DSL.field("monto_por_recargos", BigDecimal.class),
+                        porRecargos.esCero() ? null : porRecargos.monto())
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("fecha", OffsetDateTime.class), ahora)
                 .execute();

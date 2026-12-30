@@ -1052,6 +1052,13 @@ COMMENT ON COLUMN aportes.corrida_pago_automatico.pedidas IS '[NEGOCIO] Atributo
 COMMENT ON COLUMN aportes.corrida_pago_automatico.no_corresponde IS '[NEGOCIO] Atributo que representa no corresponde en el modelo de `corrida_pago_automatico`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.corrida_pago_automatico.sin_datos IS '[NEGOCIO] Atributo que representa sin datos en el modelo de `corrida_pago_automatico`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.corrida_pago_automatico.fallidas IS '[NEGOCIO] Atributo que representa fallidas en el modelo de `corrida_pago_automatico`. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON TABLE aportes.acceso_para_recargo IS '[NEGOCIO] Entidad del módulo 03. Entidad de negocio accesorec [SISTEMA] Esquema `aportes`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `aportes`.';
+COMMENT ON COLUMN aportes.acceso_para_recargo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN aportes.acceso_para_recargo.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN aportes.acceso_para_recargo.acceso IS '[NEGOCIO] Atributo que representa acceso en el modelo de `acceso_para_recargo`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.acceso_para_recargo.desde IS '[NEGOCIO] Atributo que representa desde en el modelo de `acceso_para_recargo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.acceso_para_recargo.evento_id IS '[NEGOCIO] Identificador de referencia para el concepto de evento en `acceso_para_recargo`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.acceso_para_recargo.registrada_en IS '[NEGOCIO] Marca temporal o fecha de registrada en `acceso_para_recargo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE aportes.plan_regularizacion IS '[NEGOCIO] El acuerdo de pago en cuotas para alguien que se atrasó.. Es la salida para el participante que quiere pagar pero no puede de golpe. Sin esta figura, el sistema solo ofrece dos caminos —pagar todo o ser expulsado— y la experiencia de cobranza real dice que la mayoría de la gente sí quiere pagar, solo que no puede en el plazo original.
 
 `generarCuotas()` crea nuevas obligaciones de aporte que reemplazan a las originales. Eso es importante: el plan no es una anotación al margen, se materializa en obligaciones cobrables con sus propias fechas.
@@ -2527,6 +2534,7 @@ COMMENT ON COLUMN garantia.devolucion_fondo.participante_id IS '[NEGOCIO] Refere
 COMMENT ON COLUMN garantia.devolucion_fondo.monto_aportado IS '[NEGOCIO] Importe monetario correspondiente a aportado en `devolucion_fondo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN garantia.devolucion_fondo.monto_consumido IS '[NEGOCIO] Importe monetario correspondiente a consumido en `devolucion_fondo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN garantia.devolucion_fondo.monto_a_devolver IS '[NEGOCIO] Importe monetario correspondiente a a devolver en `devolucion_fondo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN garantia.devolucion_fondo.monto_por_recargos IS '[NEGOCIO] Importe monetario correspondiente a por recargos en `devolucion_fondo`. [SISTEMA] decimal(14,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN garantia.devolucion_fondo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.devolucion_fondo.motivo_retencion IS '[NEGOCIO] Atributo que representa motivo retencion en el modelo de `devolucion_fondo`. [SISTEMA] varchar(200), opcional.';
 COMMENT ON COLUMN garantia.devolucion_fondo.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL).';

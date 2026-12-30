@@ -28,6 +28,9 @@ CREATE INDEX IF NOT EXISTS ix_corrida_pago_automatico_inicio_id
 CREATE INDEX IF NOT EXISTS ix_corrida_pago_automatico_dia
   ON aportes.corrida_pago_automatico (dia);
 
+CREATE INDEX IF NOT EXISTS ix_acceso_para_recargo_usuario_id
+  ON aportes.acceso_para_recargo (usuario_id);
+
 CREATE INDEX IF NOT EXISTS ix_plan_regularizacion_participante_id
   ON aportes.plan_regularizacion (participante_id);
 

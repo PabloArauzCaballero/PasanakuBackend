@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS garantia.devolucion_fondo (
   monto_aportado                     NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_consumido                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_a_devolver                   NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  monto_por_recargos                 NUMERIC(14,2),
   estado                             VARCHAR(15) NOT NULL,
   motivo_retencion                   VARCHAR(200),
   fecha                              TIMESTAMPTZ NOT NULL,
@@ -20,5 +21,6 @@ COMMENT ON TABLE garantia.devolucion_fondo IS 'Módulo 08 — Garantía, Incumpl
 COMMENT ON COLUMN garantia.devolucion_fondo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN garantia.devolucion_fondo.fondo_id IS 'FK, IDX';
 COMMENT ON COLUMN garantia.devolucion_fondo.participante_id IS 'FK';
+COMMENT ON COLUMN garantia.devolucion_fondo.monto_por_recargos IS 'NULL';
 COMMENT ON COLUMN garantia.devolucion_fondo.estado IS 'CK';
 COMMENT ON COLUMN garantia.devolucion_fondo.motivo_retencion IS 'NULL';
