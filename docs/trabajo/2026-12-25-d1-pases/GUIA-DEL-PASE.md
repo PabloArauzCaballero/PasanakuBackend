@@ -157,6 +157,9 @@ if c["conclusion"]!="success": mal.append("termino en "+str(c["conclusion"] or c
 if j["total_count"]!=len(j["jobs"]) or not j["jobs"]: mal.append("no se leyeron todos los controles")
 osv=[x for x in j["jobs"] if x["conclusion"]=="failure" and "OSV-Scanner" in x["name"]] # 30/12: tres avisos medios o bajos de tar y minimatch, herramientas de construccion; se corrigen en dev
 if osv: print("AVISAR: dependencias con vulnerabilidades medias o bajas (tar, minimatch); no frenan este pase a TEST")
+ios=[x for x in j["jobs"] if x["conclusion"]=="failure" and x["name"]=="Release iOS (macOS)" and [s["name"] for s in x["steps"] if s["conclusion"]=="failure"]==["release-ios \u00b7 deep link (simulador)"]] # 30/12: se cayo la herramienta (patrol_log_reader), no la prueba; se repite aparte
+if ios: print("AVISAR: la prueba de enlaces en iPhone se corto por la herramienta; no toca el servidor y se repite aparte")
+osv+=ios
 if osv and mal==["termino en failure"]: mal=[]
 mal+=["%s: %s" % (x["name"],x["conclusion"] or x["status"]) for x in j["jobs"] if x["conclusion"]!="success" and "solo en main" not in x["name"] and x not in osv]
 print("PARAR: "+"\n       ".join(mal) if mal else "SEGUIR, %d controles" % len(j["jobs"]))' "$1"
@@ -164,7 +167,7 @@ print("PARAR: "+"\n       ".join(mal) if mal else "SEGUIR, %d controles" % len(j
 corrida "$PASE" | tee respaldos/corrida-del-pase.txt
 ```
 
-Tiene que salir `SEGUIR`. El 30/12 se admite como aviso el de dependencias (OSV): tres hallazgos medios o bajos de `tar` y `minimatch`, que solo se usan al construir. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
+Tiene que salir `SEGUIR`. El 30/12 se admite como aviso el de dependencias (OSV): tres hallazgos medios o bajos de `tar` y `minimatch`, que solo se usan al construir. También como aviso, el paso «release-ios · deep link (simulador)»: en la corrida 52806244252 se cayó `patrol_log_reader` («Bad state: No element») con la prueba recién empezada; se repite aparte y su resultado va en el REPORTE. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
 
 **Cómo está TEST de verdad, no solo qué dice la rama.** Hay topes cambiados a mano en el servidor. Se guardan para compararlos después:
 
