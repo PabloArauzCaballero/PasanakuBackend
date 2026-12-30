@@ -134,9 +134,9 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | TODO |
+| H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | HECHO (2026-12-30: identidad publica el correo confirmado y notificaciones lo registra como canal verificado; 28 avisos de acceso salieron a los dos superusuarios; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
 | H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
-| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | TODO |
+| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | HECHO (2026-12-30: reintentos, agotado a cola muerta y ALR-16 en la campana. El recorrido halló que ALR-16 contaba también lo enviado: corregida, `CU80AlarmaDeAvisoSinSalirTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
 | H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | HECHO (rama `claude/e13-aviso-superusuarios-20261225`; el evaluador es de E6) |
 
 ## H4 — Accesos revisados y usuarios de arranque
@@ -150,7 +150,7 @@ superadministradores sin el sí del usuario.
 |---|---|---|---|---|
 | H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO (no entró antes del corte. Hallazgo: ningún código de producción escribe `usuario.ultimo_acceso_en`; la última actividad sale de `identidad.sesion`. La constancia de revisión pide tabla nueva) |
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
-| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | A MEDIAS (2026-12-27: el comodín invita solo a los 14 roles raíz, los duplicados no se siembran y repetir no crea a nadie; `ListaDeSiembraTest` y `CU197SiembraTest` PASS. No se corrió con correo local. D-7, una persona por rol en producción, lo decide el dueño) |
+| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
 | H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
 | H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | TODO (no entró antes del corte: la vía de dos personas puede reusar `solicitud_cambio_rol` con un tipo nuevo, que es cambio de esquema) |

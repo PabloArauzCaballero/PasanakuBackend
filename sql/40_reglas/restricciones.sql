@@ -10023,18 +10023,28 @@ RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
    GROUP BY c.huella_de_red
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
--- que el proveedor lo acepto, no que llego.
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADO quiere decir
+-- que el proveedor lo acepto, no que llego. El resultado lo dice el ENVIO: la notificacion queda EN_COLA aunque su correo haya
+-- salido, y aunque haya agotado los reintentos.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
 RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
-  SELECT n.estado::text, count(*), min(n.creada_en)
-    FROM notificaciones.notificacion n
-    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
-   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
-     AND n.creada_en > now() - interval '24 hours'
-     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
-          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
-   GROUP BY n.estado
+  SELECT a.estado, count(*), min(a.creada_en)
+    FROM (
+      SELECT CASE WHEN EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                                WHERE v.notificacion_id = n.id AND v.estado IN ('FALLIDO', 'RECHAZADO', 'EXPIRADO'))
+                  THEN 'FALLIDA' ELSE n.estado::text END AS estado,
+             n.creada_en, n.programada_para
+        FROM notificaciones.notificacion n
+        JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+       WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+         AND n.creada_en > now() - interval '24 hours'
+         AND NOT EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                          WHERE v.notificacion_id = n.id
+                            AND v.estado IN ('ACEPTADO_POR_PROVEEDOR', 'ENVIADO', 'ENTREGADO', 'LEIDO'))
+    ) a
+   WHERE a.estado IN ('SUPRIMIDA', 'FALLIDA')
+      OR (a.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND a.programada_para < now() - make_interval(mins => p_minutos))
+   GROUP BY a.estado
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen

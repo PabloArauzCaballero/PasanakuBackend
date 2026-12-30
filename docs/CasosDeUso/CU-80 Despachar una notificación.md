@@ -392,6 +392,10 @@ Entonces sale por todos sus canales con la fecha en que se habilita
 Dado que no se sabe si el saldo se apartó
 Cuando el hecho llega dos veces
 Entonces hay un solo aviso, y si la compra ya se confirmó, ninguno de «no compres de nuevo»
+
+Dado un aviso de acceso cuyo correo salio
+Cuando corre la alarma
+Entonces no lo cuenta; en cola vencido o con los reintentos agotados, si
 ```
 
 ## Ver también

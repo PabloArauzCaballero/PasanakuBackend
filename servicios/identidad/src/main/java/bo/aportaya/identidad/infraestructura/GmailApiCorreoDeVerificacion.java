@@ -24,13 +24,19 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
     private final String clientSecret;
     private final String refreshToken;
     private final String remitente;
+    private final String urlDeEnvio;
+    private final String urlDeToken;
 
     public GmailApiCorreoDeVerificacion(
             RestClient.Builder constructor,
             @Value("${aportaya.correo.gmail.client-id}") String clientId,
             @Value("${aportaya.correo.gmail.client-secret}") String clientSecret,
             @Value("${aportaya.correo.gmail.refresh-token}") String refreshToken,
-            @Value("${aportaya.correo.gmail.from-email}") String remitente) {
+            @Value("${aportaya.correo.gmail.from-email}") String remitente,
+            @Value("${aportaya.correo.gmail.url-api:https://gmail.googleapis.com}") String urlApi,
+            @Value("${aportaya.correo.gmail.url-oauth:https://oauth2.googleapis.com/token}") String urlToken) {
+        this.urlDeEnvio = urlApi + "/gmail/v1/users/me/messages/send";
+        this.urlDeToken = urlToken;
         this.rest = constructor.build();
         this.clientId = exigir(clientId, "GMAIL_CLIENT_ID");
         this.clientSecret = exigir(clientSecret, "GMAIL_CLIENT_SECRET");
@@ -117,7 +123,7 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
 
         @SuppressWarnings("unchecked")
         Map<String, Object> token = rest.post()
-                .uri("https://oauth2.googleapis.com/token")
+                .uri(urlDeToken)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(formulario)
                 .retrieve()
@@ -140,7 +146,7 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
         String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(mime.getBytes(StandardCharsets.UTF_8));
 
         rest.post()
-                .uri("https://gmail.googleapis.com/gmail/v1/users/me/messages/send")
+                .uri(urlDeEnvio)
                 .headers(h -> h.setBearerAuth(acceso))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("raw", raw))
