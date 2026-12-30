@@ -3,11 +3,28 @@ package bo.aportaya.aportes.infraestructura;
 import bo.aportaya.aportes.dominio.CambioDeAcceso;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
 /** R-GRP-26 · cuando una persona no pudo entrar completa a su cuenta. Vale el cambio mas nuevo por {@code desde}. */
 public final class AccesosParaRecargo {
+
+    /** Marca por recargo anulado por una suspension avisada tarde: esa cuota puede volver a recibir recargo. */
+    public static final String ANULADO_POR_SUSPENSION = "aportes.recargo-anulado-por-suspension";
+
+    /** Los recargos todavia sin pagar creados desde ese dia (vencen el dia siguiente al que se crean). */
+    public List<UUID> recargosCreadosDesde(DSLContext dsl, LocalDate dia) {
+        return dsl.fetch(
+                        """
+                        SELECT id FROM aportes.obligacion_aporte
+                         WHERE tipo = 'RECARGO_MORA' AND fecha_vencimiento > ?::date
+                           AND estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'VENCIDO', 'EN_MORA')
+                         ORDER BY id
+                        """,
+                        dia)
+                .map(f -> f.get(0, UUID.class));
+    }
 
     public boolean registrar(DSLContext dsl, CambioDeAcceso c, OffsetDateTime ahora) {
         return dsl.execute(

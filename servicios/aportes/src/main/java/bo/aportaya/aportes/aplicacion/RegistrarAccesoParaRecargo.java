@@ -24,7 +24,10 @@ public class RegistrarAccesoParaRecargo {
     private final AccesosParaRecargo accesos = new AccesosParaRecargo();
     private final Consumidos consumidos = new Consumidos("aportes");
 
-    public RegistrarAccesoParaRecargo(Datos datos, Reloj reloj) {
+    private final AnularRecargosDeLaSuspension anular;
+
+    public RegistrarAccesoParaRecargo(Datos datos, Reloj reloj, AnularRecargosDeLaSuspension anular) {
+        this.anular = anular;
         this.datos = datos;
         this.reloj = reloj;
     }
@@ -34,9 +37,17 @@ public class RegistrarAccesoParaRecargo {
     public boolean registrar(CambioDeAcceso cambio) {
         var ctx = ContextoSesion.deSistema(
                 PROCESO, new Traza(cambio.correlationId().toString()));
-        return datos.conContexto(
-                ctx,
-                dsl -> consumidos.registrar(dsl, cambio.eventoId(), CONSUMIDOR)
-                        && accesos.registrar(dsl, cambio, reloj.ahora().atOffset(ZoneOffset.UTC)));
+        return datos.conContexto(ctx, dsl -> {
+            boolean anotado = consumidos.registrar(dsl, cambio.eventoId(), CONSUMIDOR)
+                    && accesos.registrar(dsl, cambio, reloj.ahora().atOffset(ZoneOffset.UTC));
+            if (anotado && cambio.acceso() != CambioDeAcceso.Acceso.COMPLETO) {
+                anular.desde(
+                        dsl,
+                        cambio.usuarioId(),
+                        cambio.desde().atZoneSameInstant(Reloj.ZONA).toLocalDate(),
+                        cambio.correlationId());
+            }
+            return anotado;
+        });
     }
 }
