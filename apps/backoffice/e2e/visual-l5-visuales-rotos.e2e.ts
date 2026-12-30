@@ -134,6 +134,11 @@ for (const viewport of VIEWPORTS) for (const tema of TEMAS) {
     expect(fuera, 'cada hueco cabe en su recuadro').toEqual([])
     await captura(page, 'cierre-flujos', viewport, tema, true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    if (viewport.nombre === 'movil') {
+      // L8 H3.S1.M9: el grafo «ajustado al ancho» es la segunda vista del teléfono y va en el mismo artifact.
+      await page.getByRole('button', { name: 'Ajustar al ancho' }).click()
+      await captura(page, 'cierre-flujos-ajustado', viewport, tema, true)
+    }
     expect(errores).toEqual([])
   })
 }
