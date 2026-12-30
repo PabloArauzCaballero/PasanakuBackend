@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 24 — 91,7 %.** A medias: reembolso de transferencia y tarjeta (M10) y la pantalla del reclamo sin mirar en un equipo (M23). **Todo interruptor sigue apagado.**
+> **AVANCE: 29 / 31 — 93,5 %.** A medias: reembolso de transferencia y tarjeta (M10) y la pantalla del reclamo sin mirar en un equipo (M23). **Todo interruptor sigue apagado.**
 
 # Reporte — Novena tanda, lote «dinero»
 
@@ -7,6 +7,19 @@
 
 **Corrección a la primera vuelta:** el reparto de recargos (M4) figuraba como completado y estaba **A MEDIAS**: solo podía anotarlo un grupo perfecto, que no tiene recargos. Lo conecta M12.
 
+## Completado — arreglos de la revisión
+Salidas en `evidencia/` (`revision-gates.txt` y una por microtarea). Todo en la Mac, sin Kafka y sin CI todavía.
+
+| ID | Qué se logró | Prueba |
+|---|---|---|
+| M25 | La reposición emite `aportes.recargo_repuesto` y avisa; una sola vez por recargo. Los anulados antes de este cambio no tienen la marca y quedan como estaban | `M20-recargo-suspendido.txt`, `M21-oyente-del-aviso.txt` |
+| M26 | No se repone con la cuota anulada, condonada, exonerada, reprogramada, cubierta, desestimada o sin atraso real; se consultan solo los de esa persona | `M20-recargo-suspendido.txt` |
+| M27 | Cada negocio deudor necesita su aviso (columna `socios_representados`) | `M22-aviso-al-representante.txt` |
+| M28 | Con el caso cerrado no se pide aviso | idem |
+| M29 | Aviso propio `RESTITUCION_DE_NEGOCIO_HABILITADA` y la tarjeta de la app dicen que el cobro es del negocio | `M21-oyente-del-aviso.txt`, `revision-gates.txt` |
+| M30 | Ver y reclamar un cobro de negocio pregunta a `publicidad` si todavía representa; si no contesta, se rechaza y se reintenta | `M22-aviso-al-representante.txt` |
+| M31 | Evidencia versionada | `evidencia/*.txt` |
+
 ## Completado — tercera pasada (`claude/f1-decima3-dinero-20261230`)
 | ID | Qué se logró | Prueba (en la Mac, sin Kafka) |
 |---|---|---|
@@ -14,7 +27,7 @@
 | M21 | `notificaciones` escucha `restitucion_por_avisar`, guarda el aviso y contesta `aviso_guardado` con la fecha; el núcleo la anota. Un solo plazo: `DIAS_HABILES_DE_DESCARGO` (5) | `AvisoDeAnulacionRepositorioTest.elAvisoPrevioDelCobro`, `CU245AvisoYReclamoTest` |
 | M22 | Billetera de un negocio u organización: `publicidad` dice quiénes manejan su caja y a cada uno le sale el aviso; sin eso no se cobra | `CU245AvisoYReclamoTest.alNegocioSeLeAvisaASuRepresentante`, `CobroAUnNegocioRepositorioTest` |
 | M24 | Consulta de solo lectura de lo cobrado sin asiento (`docs/operacion/cobros-sin-asiento.sql`) | corre; 0 filas en la base de prueba |
-| M11 | Capturas del reparto miradas: tres anchos, claro y oscuro, cinco estados, con el servidor **simulado** | `evidencia/reparto-{movil,tablet,escritorio}.png` |
+| M11 | Capturas del reparto miradas: tres anchos, claro y oscuro, cinco estados, con el servidor **simulado** | `evidencia/M11-capturas.txt` (los PNG no se versionan) |
 
 ## Completado — segunda vuelta
 | ID | Qué se logró | Prueba |
@@ -62,7 +75,11 @@ ninguna
 - Si la cuenta está bloqueada por seguridad no se guarda el aviso y nadie lo vuelve a pedir: ese cobro queda frenado.
 - Negocio sin nadie que maneje su caja: queda frenado y solo lo dice la bitácora.
 - Billetera de grupo (sin persona ni negocio): sigue sin poder cobrarse.
-- Si quien representa también es deudor por su propia billetera en el mismo caso, el cobro queda frenado hasta que haya otro representante avisado.
+- Quien representa y además debe por lo suyo en el mismo caso recibe un solo aviso, el personal, y con él cuenta también por el negocio.
+- La representación vigente se comprueba al ver y al reclamar, no al autorizar el cobro: si a quien se avisó deja el negocio, su aviso vencido sigue valiendo y nadie más se entera salvo que vuelva a pedirse el cobro.
+- Si se repone un recargo y después otra suspensión lo vuelve a anular, no sale un segundo «lo quitamos».
+- El aviso de un recargo anulado por suspensión usa el texto del descargo aceptado («aceptamos lo que nos contaste»): es anterior a esta vuelta y queda por corregir.
+- Las pruebas nuevas no se corrieron contra el código anterior.
 - Contabilidad ve y resuelve los reclamos.
 - Las **devoluciones** pendientes a un negocio no tienen aviso nuevo: solo el cobro.
 

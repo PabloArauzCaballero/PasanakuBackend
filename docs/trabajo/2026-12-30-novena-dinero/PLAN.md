@@ -54,6 +54,13 @@
 | H1.S1.M22 | Aviso a quien representa al negocio | No se cobra sin su aviso | `CU245AvisoYReclamoTest`, `CobroAUnNegocioTest` | HECHO |
 | H1.S1.M23 | Pantalla del reclamo en la app | Cuatro estados y reclamo | `cobros_por_reclamar_test.dart` y captura en un equipo | A MEDIAS |
 | H1.S1.M24 | Lista de cobros sin asiento (transferencia y tarjeta) | Solo lectura, sin asiento inventado | correr la consulta | HECHO |
+| H1.S1.M25 | La reposición de un recargo se avisa (outbox, una vez); lo anulado antes no se toca | El aviso sale una sola vez | `CU21RecargoSuspendidoTest` | HECHO |
+| H1.S1.M26 | No se repone si la cuota ya no lo sostiene o el atraso se desestimó; consulta solo de la persona del aviso | Sigue anulado | `CU21RecargoSuspendidoTest.sinSostenNoSeRepone` | HECHO |
+| H1.S1.M27 | Con varios negocios deudores, un aviso por cada uno | Sin el de uno no se cobra | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M28 | Caso cerrado: no se pide aviso | No sale evento | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M29 | A quien representa se le dice que el cobro es del negocio (aviso y app) | El texto lo dice | notificaciones y `cobros_por_reclamar_test.dart` | HECHO |
+| H1.S1.M30 | Quien dejó de representar no ve ni reclama | Lista vacía y 422 | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M31 | Salidas literales versionadas de M11 y M20–M24 | Archivos `.txt` en `evidencia/` | `git ls-files` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
