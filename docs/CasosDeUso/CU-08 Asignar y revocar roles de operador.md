@@ -427,7 +427,7 @@ Entonces espera hasta que la primera termina
 
 Dado el catalogo sembrado de pares incompatibles
 Cuando se lo consulta
-Entonces trae los veinte pares de P-3, D-2, avisos comerciales, ADR-095 y la segunda firma de compras, y cada uno produce rechazo
+Entonces trae los veintidos pares de P-3, D-2, avisos comerciales, ADR-095 y las segundas firmas de compras, restituciones y recargos, y cada uno produce rechazo
 
 Dado un codigo de permiso inexistente
 Cuando se lo declara en un par incompatible

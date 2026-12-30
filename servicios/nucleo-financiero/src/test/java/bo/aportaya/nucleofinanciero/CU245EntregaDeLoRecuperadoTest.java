@@ -40,7 +40,8 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
             "Dado un pago recuperado y la entrega encendida · Cuando otra persona lo autoriza, y se repite la autorización · Entonces entra una sola vez al saldo de quien lo esperaba, con un asiento que cuadra")
     void unaSolaVezYCuadrando() {
         // La recarga del caso no la esperaba nadie de adentro: se le agrega la pata de quien mando la plata.
-        UUID esperaba = fixtura.billetera(fixtura.usuario(), "ESTANDAR", new BigDecimal("0.00"));
+        // Con saldo real: el libro recalcula el disponible y sin el quedaria negativo (R-BIL-02).
+        UUID esperaba = fixtura.billetera(fixtura.usuario(), "ESTANDAR", new BigDecimal("100.00"));
         sinDisparadores(
                 """
                 INSERT INTO nucleo_financiero.movimiento_billetera
@@ -52,7 +53,8 @@ class CU245EntregaDeLoRecuperadoTest extends BaseDeRestituciones {
                 esperaba);
         String acto = pedido(cobro("PAGO", "30.00", "deposito G-" + UUID.randomUUID()));
 
-        assertThat(autorizarActo(autoriza, acto).estado()).isEqualTo(200);
+        var primera = autorizarActo(autoriza, acto);
+        assertThat(primera.estado()).as(primera.crudo()).isEqualTo(200);
         assertThat(autorizarActo(autoriza, acto).estado()).isNotEqualTo(200);
 
         assertThat(entregas()).isEqualTo(1);

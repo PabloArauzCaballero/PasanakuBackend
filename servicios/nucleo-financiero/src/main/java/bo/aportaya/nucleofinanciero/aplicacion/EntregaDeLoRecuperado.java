@@ -139,7 +139,8 @@ public class EntregaDeLoRecuperado {
         libro.registrarVinculada(
                 dsl,
                 transaccionId,
-                "DEVOLUCION",
+                // No es DEVOLUCION: no devuelve otra vez el movimiento original (R-BIL-51 lo contaria dos veces).
+                "AJUSTE_OPERATIVO",
                 "AJUSTE",
                 acto.id(),
                 "API",

@@ -17,7 +17,7 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
 
     @Test
     @DisplayName(
-            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los veinte pares de P-3, D-2, avisos comerciales, ADR-095 y la segunda firma de compras, y cada uno produce rechazo")
+            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los veintidos pares de P-3, D-2, avisos comerciales, ADR-095 y las segundas firmas de compras, restituciones y recargos, y cada uno produce rechazo")
     void cadaParDelCatalogoRechaza() {
         List<Par> pares = accesos.paresIncompatibles(dsl);
 
@@ -43,7 +43,9 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
                         "PUBLICIDAD_ANUNCIANTES con PUBLICIDAD_APROBAR_CAMPANA",
                         "PUBLICIDAD_ANUNCIANTES con PUBLICIDAD_MODERAR",
                         "PUBLICIDAD_APROBAR_CAMPANA con PUBLICIDAD_MODERAR",
-                        "PUSH_CAMPANA_APROBAR con PUSH_CAMPANA_GESTIONAR");
+                        "PUSH_CAMPANA_APROBAR con PUSH_CAMPANA_GESTIONAR",
+                        "RESTITUCION_AUTORIZAR con TESORERIA_OPERAR",
+                        "FONDO_ADMINISTRAR con REPARTO_RECARGOS_AUTORIZAR");
         for (Par par : pares) {
             assertThat(SegregacionDeFunciones.conflicto(Set.of(par.otro(), par.uno()), pares))
                     .as("par %s", par)

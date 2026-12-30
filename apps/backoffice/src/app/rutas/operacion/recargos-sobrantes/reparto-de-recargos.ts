@@ -24,7 +24,7 @@ type Paso = 'preparar' | 'autorizar'
       <ap-cabecera-de-pagina eyebrow="Tesorería" [titulo]="t.titulo" [descripcion]="t.proposito" />
       @if (aviso()) { <ap-alerta tono="error">{{ aviso() }}</ap-alerta> }
       @if (hecho(); as h) {
-        <ap-alerta tono="exito">{{ t.hecho[h.paso] }} <ap-monto [monto]="h.reparto.monto" moneda="BOB" /></ap-alerta>
+        <ap-alerta tono="ok">{{ t.hecho[h.paso] }} <ap-monto [monto]="h.reparto.monto" moneda="BOB" /></ap-alerta>
       }
       <form (submit)="$event.preventDefault()" novalidate>
         <ap-campo [etiqueta]="t.grupo" [ayuda]="t.ayudaDelGrupo" [error]="errorDelGrupo()" [deshabilitado]="enviando()" [valor]="grupo()" (valorChange)="escribir($event)" />
