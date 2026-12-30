@@ -6025,6 +6025,7 @@
         {"rol_id": {"$ref": "rol", "codigo": "SOPORTE"}, "permiso_id": {"$ref": "permiso", "codigo": "REPUTACION_CALCULAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "MODERADOR_CONTENIDO"}, "permiso_id": {"$ref": "permiso", "codigo": "RESENA_MODERAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "TESORERIA"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "FINANCE_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PROPONER"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_PARAMETRO_DECIDIR"}},
         {"rol_id": {"$ref": "rol", "codigo": "SUPER_ADMIN"}, "permiso_id": {"$ref": "permiso", "codigo": "TARIFARIO_CONSULTAR"}},

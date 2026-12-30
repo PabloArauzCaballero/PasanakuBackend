@@ -45,13 +45,13 @@ class AnulacionesWeb {
         return r;
     }
 
-    PedidoAnulacion pedir(UUID clave, EntradaPedidoAnulacion c) {
-        Traza.marcarCasoDeUso("CU-32", clave.toString());
+    PedidoAnulacion pedir(UUID idDelReintento, EntradaPedidoAnulacion c) {
+        Traza.marcarCasoDeUso("CU-32", idDelReintento.toString());
         cuatroOjos.actor();
         var ctx = sesion.actual();
         var pedido =
                 new CU32AnularFactura.Pedido(c.getNumeroFactura(), c.getSucursal(), c.getPuntoVenta(), c.getMotivo());
-        return contrato(anular.pedir(pedido, clave, ctx), ctx.usuarioId());
+        return contrato(anular.pedir(pedido, idDelReintento, ctx), ctx.usuarioId());
     }
 
     PedidoAnulacion aprobar(UUID id) {

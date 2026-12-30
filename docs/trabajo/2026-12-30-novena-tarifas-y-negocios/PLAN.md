@@ -46,7 +46,7 @@
 **DoD:** pruebas de `tarifas` con base.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Tabla `pedido_anulacion_factura` y R-TAR-33 | un pedido vivo por factura, dos personas, resuelto no cambia; la factura no cambia | `prueba_humo.sql` R-TAR-33 sin FALLA | EN CURSO |
+| H5.S1.M1 | Tabla `pedido_anulacion_factura` y R-TAR-33 | un pedido vivo por factura, dos personas, resuelto no cambia; la factura no cambia | `prueba_humo.sql` R-TAR-33 sin FALLA | HECHO |
 | H5.S1.M2 | Pedir, aprobar y rechazar, apagado por interruptor | apagado rechaza; repetir no duplica; dos que aprueban a la vez dejan una firma | `tarifas:integrationTest --tests '*CU32Anulacion*'` | HECHO |
 | H5.S1.M3 | Rutas, permisos (pide Contabilidad, aprueba Dirección) y contrato | matriz negativa: sin token, otro permiso, pedir sin aprobar y al revés | `tarifas:webTest --tests '*AnulacionDeFactura*'` | HECHO |
 | H5.S1.M4 | Pantalla del backoffice | cargando, vacío, error y con datos; apagada lo dice | `yarn ng test` de la carpeta | HECHO |
