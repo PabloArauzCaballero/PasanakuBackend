@@ -45,6 +45,8 @@ Después: adaptador HTTP, `NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true` y 
 
 Mientras no se haga, `aportes` sigue cotizando y recibe cero: la orden sale por la cuota.
 
+**CI en rojo por esto:** `CU21ContraTarifasRealTest` (en `aportes`, 3 casos) todavía espera la comisión de 12,50 y recibe 0,00, que es lo decidido. Se actualiza junto con el cambio de arriba, del otro lote; hasta entonces el PR no puede quedar en verde.
+
 ## Evidencia
 La salida de la CI del PR #1238 es la que vale. En la Mac, antes de subir: `notificaciones:test` 247 y sus dirigidas 17, `tarifas` `test`/`webTest`/`integrationTest` 116/148/385 sin fallos (antes de los últimos ajustes de prueba), backoffice 1094 pruebas, verificadores tocados en verde. Ver `evidencia/`.
 

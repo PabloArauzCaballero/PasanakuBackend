@@ -202,7 +202,8 @@ for (const viewport of VIEWPORTS) {
       const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
       await expect(region.getByText('2 grupos recibirían el cambio · 1 grupo conserva lo congelado')).toBeVisible()
       await expect(region.getByRole('list', { name: 'Grupos que recibirían el cambio' }).getByRole('listitem')).toHaveCount(2)
-      await expect(region.getByRole('list', { name: 'Grupos que conservan lo congelado' }).getByRole('listitem')).toHaveCount(1)
+      // Decisión del dueño (2026-12-30): solo se listan los que recibirían el cambio; los demás van en el recuento.
+      await expect(region.getByRole('list', { name: 'Grupos que conservan lo congelado' })).toHaveCount(0)
       await expect(region.getByText('1 grupo terminado no cuenta.')).toBeVisible()
       await region.scrollIntoViewIfNeeded()
       await region.screenshot({ path: `${GRUPOS_VISTA}/datos.${viewport.nombre}.${tema}.png`, animations: 'disabled' })
