@@ -24,7 +24,7 @@ class TarjetaDeMiCompra extends StatelessWidget {
     final t = Tokens.of(context);
     final c = compra;
     void abrir() => context.push(rutaDeMiCompra(c.id));
-    final pie = c.puedeRetirar && c.cancelable
+    final pie = c.puedeRetirar && c.apartada
         ? Boton(
             key: ValueKey('compra-retirar-${c.id}'),
             texto: TextosDeMisCompras.comoRetirarla,

@@ -14,7 +14,7 @@ class AccionDeMiCompra extends StatelessWidget {
   const AccionDeMiCompra({super.key, required this.compra});
   final Compra compra;
 
-  static bool _muestraCodigo(Compra c) => c.puedeRetirar && c.cancelable;
+  static bool _muestraCodigo(Compra c) => c.puedeRetirar && c.apartada;
 
   /// Si [compra] tiene algo principal para hacer ahora.
   static bool hay(Compra? compra) =>

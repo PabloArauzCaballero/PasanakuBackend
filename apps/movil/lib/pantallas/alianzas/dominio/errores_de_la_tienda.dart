@@ -26,6 +26,10 @@ const _mensajes = <String, String>{
       'Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.',
   'AP-CU167-05':
       'Ahora no podemos darte el código. Tu plata sigue apartada: probá de nuevo en un momento.',
+  // CU-162 · la respuesta al reclamo del comercio.
+  'AP-CU162-11': 'Ya nos contaste qué pasó. Soporte lo está revisando.',
+  'AP-CU162-12': 'Este reclamo ya se resolvió. Cerrá para ver cómo quedó.',
+  'AP-CU162-13': 'Contanos qué pasó para poder revisarlo.',
   'AP-CU169-01':
       'Llegaste al máximo de ofertas guardadas. Quitá alguna para guardar otra.',
   'AP-CU141-01':
