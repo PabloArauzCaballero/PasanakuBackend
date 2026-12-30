@@ -12,7 +12,7 @@ final class CriteriosSinteticos {
     static final CriteriosDeCotejo VALORES = CriteriosDeCotejo.leer(
                     "0.81",
                     "DOCUMENTO;NOMBRE+FECHA;NUMERO+NOMBRE",
-                    "NOMBRE;NUMERO;FECHA",
+                    "NUMERO;NOMBRE;FECHA+DOCUMENTO",
                     "zzq;zz ejemplo",
                     String.valueOf(DIAS_DE_VIGENCIA))
             .orElseThrow();

@@ -267,7 +267,7 @@ DE_DESARROLLO = {
     # Configuracion reservada del cotejo: valores SINTETICOS, solo para la maquina local. No son los de Cumplimiento.
     "CRIBADO_CRITERIOS_UMBRAL_SIMILITUD": "0.81",
     "CRIBADO_CRITERIOS_REGLAS_FUERTE": "DOCUMENTO;NOMBRE+FECHA;NUMERO+NOMBRE",
-    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "NOMBRE;NUMERO;FECHA",
+    "CRIBADO_CRITERIOS_REGLAS_REVISAR": "NUMERO;NOMBRE;FECHA+DOCUMENTO",
     "CRIBADO_CRITERIOS_PALABRAS_SIN_PESO": "zzq;zz ejemplo",
     "CRIBADO_CRITERIOS_VIGENCIA_DESCARTE_DIAS": "37",
     # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.

@@ -50,7 +50,6 @@ public class TableroDeCumplimientoRepositorio {
                         f.get("aprobado_por", UUID.class)));
     }
 
-    /** Vencidos sin respuesta, con la condicion de la alarma ALR-20. */
     public int requerimientosVencidos(DSLContext dsl) {
         return dsl.fetchOne(
                         """
