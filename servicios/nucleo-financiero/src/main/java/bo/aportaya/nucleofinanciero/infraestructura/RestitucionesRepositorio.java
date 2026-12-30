@@ -165,6 +165,22 @@ public class RestitucionesRepositorio {
     }
 
     /** Si otro pago vigente ya usa esa constancia. */
+    /** Cobros autorizados que todavia no llegaron a quien los esperaba: ni entregados ni corregidos. */
+    public List<UUID> porEntregar(DSLContext dsl, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT a.id FROM nucleo_financiero.acto_de_restitucion a
+                         WHERE a.tipo IN ('RECUPERADA', 'PAGO') AND a.estado = 'AUTORIZADO'
+                           AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.acto_de_restitucion x
+                                            WHERE x.corrige_id = a.id AND x.estado = 'AUTORIZADO')
+                           AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                                            WHERE t.origen_tipo = 'AJUSTE'
+                                              AND t.clave_idempotencia = 'restitucion-entrega:' || a.id)
+                         ORDER BY a.solicitado_en, a.id LIMIT ?""",
+                        limite)
+                .map(f -> f.get(0, UUID.class));
+    }
+
     public boolean constanciaUsada(DSLContext dsl, String comprobante) {
         return Boolean.TRUE.equals(dsl.fetchValue(
                 """
