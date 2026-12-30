@@ -14,9 +14,6 @@ import java.util.UUID;
  */
 public final class RepartoDeLoRecuperado {
 
-    /** La menor unidad de un importe con dos decimales: el residuo se reparte de a una. */
-    private static final BigDecimal CENTAVO = BigDecimal.valueOf(1, 2);
-
     private RepartoDeLoRecuperado() {}
 
     /** @param puso lo que salio de cada billetera en el movimiento original */
@@ -31,12 +28,14 @@ public final class RepartoDeLoRecuperado {
             repartido = repartido.add(parte);
         }
         var sobra = monto.monto().subtract(repartido);
+        // La menor unidad de este importe: el residuo se reparte de a una.
+        var unidad = monto.monto().setScale(2).ulp();
         for (var e : partes.entrySet()) {
             if (sobra.signum() <= 0) {
                 break;
             }
-            e.setValue(e.getValue().add(CENTAVO));
-            sobra = sobra.subtract(CENTAVO);
+            e.setValue(e.getValue().add(unidad));
+            sobra = sobra.subtract(unidad);
         }
         Map<UUID, Dinero> salida = new LinkedHashMap<>();
         partes.forEach((cuenta, parte) -> {
