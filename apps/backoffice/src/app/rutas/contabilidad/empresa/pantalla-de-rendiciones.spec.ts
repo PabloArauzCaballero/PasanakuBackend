@@ -35,4 +35,11 @@ describe('PantallaDeRendiciones', () => {
   it('límite · completa los decimales sin redondear', () => {
     expect([conDecimales('12'), conDecimales('12.5'), conDecimales('99999999999.99')]).toEqual(['12.00', '12.50', '99999999999.99'])
   })
+
+  it('límite · un gasto anterior sin emisor no deja un separador vacío', async () => {
+    const f = await montarConsulta(PantallaDeRendiciones)
+    const viejo = { fecha: '2026-12-10', descripcion: 'Taxi', numeroComprobante: 'C-9', monto: '12.50' }
+    await responder(f, http, '/erp/rendiciones', { items: [rendicion({ gastos: [viejo] })] })
+    expect(textoDe(f).replace(/\s+/g, ' ')).toContain('2026-12-10 · Taxi ·')
+  })
 })

@@ -44,6 +44,8 @@ El E2E usa respuestas simuladas y descarta el 404 de la consulta del correo de l
 Las microtareas H2 se anotaron en el plan con los arreglos ya empezados.
 
 ## Riesgos residuales
+- El control de comprobante repetido (R-CTB-65) se evita cambiando la fecha, el emisor o los ceros a la izquierda del número.
+- Dos cargas cruzadas (los mismos comprobantes en distinto orden) pueden trabarse entre sí; la base corta una y hay que reintentar.
 - Las coincidencias del cruce no se guardan como confirmadas.
 - Las ventas abiertas antes de guardar su fecha no figuran en el libro (la pantalla dice cuántas).
 - Los gastos anteriores no tienen emisor: chocan con cualquiera del mismo número y fecha.

@@ -34,4 +34,13 @@ describe('PantallaDeLibros', () => {
     expect(textoDe(f)).toContain('Faltan 3 venta(s)')
     expect(textoDe(f)).toContain('-40.00')
   })
+
+  it('límite · con documentos en dos monedas, lo exportado dice la moneda junto a cada suma', async () => {
+    const f = await montarConsulta(PantallaDeLibros)
+    const enDolares = renglon({ documentoId: 'd-3', importe: { monto: '10.00', moneda: 'USD' } })
+    await responder(f, http, '/erp/libros/COMPRAS', { renglones: [renglon(), enDolares], truncado: false, ventasSinFecha: 0 })
+    const { exportables, renglones } = f.componentInstance as unknown as { exportables: { clave: string }[]; renglones(): { suma: string; moneda: string }[] }
+    expect(exportables.map((c) => c.clave).slice(-2)).toEqual(['suma', 'moneda'])
+    expect(renglones().map((r) => [r.suma, r.moneda])).toEqual([['1240.50', 'BOB'], ['10.00', 'USD']])
+  })
 })

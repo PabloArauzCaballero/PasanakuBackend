@@ -27,7 +27,7 @@ type Libro = { renglones: Renglon[]; truncado: boolean; ventasSinFecha: number }
 const CLASES = { FACTURA_DE_PROVEEDOR: 'Factura de proveedor', CUENTA_POR_COBRAR: 'Cuenta por cobrar', NOTA_DE_CREDITO: 'Nota de crédito' }
 const PROPOSITO = 'Lo comprado y lo vendido por la empresa en un mes, según sus documentos. No es el formato oficial para Impuestos.'
 
-type Fila = { id: string; fecha: string; clase: string; numero: string; contraparte: string; documento: string; importe: string; iva: string; estado: string; suma: string }
+type Fila = { id: string; fecha: string; clase: string; numero: string; contraparte: string; documento: string; importe: string; iva: string; estado: string; suma: string; moneda: string }
 const COLUMNAS: Columna<Fila>[] = [
   { clave: 'fecha', titulo: 'Fecha' },
   { clave: 'clase', titulo: 'Documento' },
@@ -51,6 +51,7 @@ const aFila = (r: Renglon): Fila => ({
   estado: r.estado === 'ANULADA' ? 'Anulada' : 'Vigente',
   // La columna que se puede sumar: las notas de crédito ya vienen en negativo y lo anulado no cuenta.
   suma: r.estado === 'ANULADA' ? '0.00' : r.importe.monto,
+  moneda: r.importe.moneda,
 })
 
 /** Libro de compras y libro de ventas de un mes, con exportación de lo que se ve. */
@@ -83,7 +84,7 @@ const aFila = (r: Renglon): Fila => ({
 export class PantallaDeLibros {
   protected readonly proposito = PROPOSITO
   protected readonly columnas = COLUMNAS
-  protected readonly exportables: ColumnaExportable<Fila>[] = [...COLUMNAS, { clave: 'suma', titulo: 'Suma en el mes' }]
+  protected readonly exportables: ColumnaExportable<Fila>[] = [...COLUMNAS, { clave: 'suma', titulo: 'Suma en el mes' }, { clave: 'moneda', titulo: 'Moneda de la suma' }]
   protected readonly identidad = (f: Fila) => f.id
   protected readonly tipo = signal<'COMPRAS' | 'VENTAS'>('COMPRAS')
   protected readonly mes = signal(hoyEnBolivia().slice(0, 7))
