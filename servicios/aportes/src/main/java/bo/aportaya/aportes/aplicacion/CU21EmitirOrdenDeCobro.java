@@ -79,6 +79,10 @@ public class CU21EmitirOrdenDeCobro {
         return datos.conContexto(ctx, dsl -> {
             var emitida = reloj.ahora().atOffset(ZoneOffset.UTC);
 
+            // La cuota primero: dos emisiones de la misma cuota van de a una, con cualquier clave.
+            var obligacion = obligaciones
+                    .bloquear(dsl, e.obligacionId())
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
             // Un reintento con la misma clave devuelve la orden ya emitida.
             ordenes.bloquearClave(dsl, e.obligacionId(), e.claveIdempotencia());
             var previa = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia());
@@ -86,15 +90,13 @@ public class CU21EmitirOrdenDeCobro {
                 return verificarMismaCuota(previa.get(), e);
             }
 
-            var obligacion = obligaciones
-                    .ver(dsl, e.obligacionId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
             if (enProceso.hayEn(dsl, obligacion.id())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(21, 18),
                         "Ya hay un pago de esta cuota en proceso. Espera a que se confirme antes de pagarla por QR.");
             }
             OffsetDateTime vence = emitida.plus(e.vigencia());
+            ordenes.cerrarVivas(dsl, obligacion.id(), emitida);
 
             boolean nueva = ordenes.insertarSiNueva(
                     dsl,

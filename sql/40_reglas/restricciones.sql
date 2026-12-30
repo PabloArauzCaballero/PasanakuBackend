@@ -1730,6 +1730,42 @@ CREATE TRIGGER tg_bloqueo_saldo_levanta_otra
   BEFORE INSERT OR UPDATE ON bloqueo_saldo
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona();
 
+-- R-BIL-65 · una sola orden de cobro viva por cuota, y se cierra junto con lo que la deja sin sentido (CU-21). El indice
+-- decide la carrera; los disparadores cubren todos los caminos que mueven el saldo (pago, cobertura, condonacion,
+-- recargo, retiro, reversa) sin que cada servicio tenga que acordarse. Las vencidas sin marcar salen como EXPIRADA.
+-- Cerrar la orden NO rechaza un aviso de pago que llegue despues: la plata recibida sigue el camino de siempre.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_cobro_viva
+  ON aportes.orden_cobro (obligacion_id)
+  WHERE estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA');
+
+CREATE OR REPLACE FUNCTION aportes.fn_bil_cerrar_orden_viva() RETURNS trigger AS $$
+DECLARE v_cuota UUID;
+BEGIN
+  IF TG_TABLE_NAME = 'pago' THEN v_cuota := NEW.obligacion_id; ELSE v_cuota := NEW.id; END IF;
+  UPDATE aportes.orden_cobro
+     SET estado = CASE WHEN expira_en <= now() THEN 'EXPIRADA' ELSE 'ANULADA' END
+   WHERE obligacion_id = v_cuota AND estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA');
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_obligacion_cierra_orden ON aportes.obligacion_aporte;
+DROP TRIGGER IF EXISTS tg_obligacion_cierra_orden ON aportes.obligacion_aporte;
+CREATE TRIGGER tg_obligacion_cierra_orden
+  AFTER UPDATE ON aportes.obligacion_aporte
+  FOR EACH ROW
+  WHEN (OLD.saldo_pendiente IS DISTINCT FROM NEW.saldo_pendiente
+        OR (OLD.estado IS DISTINCT FROM NEW.estado
+            AND NEW.estado IN ('PAGADO', 'ANULADO', 'CONDONADO', 'EXONERADO', 'CUBIERTO_POR_GARANTIA')))
+  EXECUTE FUNCTION aportes.fn_bil_cerrar_orden_viva();
+
+DROP TRIGGER IF EXISTS tg_pago_en_proceso_cierra_orden ON aportes.pago;
+DROP TRIGGER IF EXISTS tg_pago_en_proceso_cierra_orden ON aportes.pago;
+CREATE TRIGGER tg_pago_en_proceso_cierra_orden
+  AFTER INSERT ON aportes.pago
+  FOR EACH ROW
+  WHEN (NEW.estado = 'EN_PROCESO')
+  EXECUTE FUNCTION aportes.fn_bil_cerrar_orden_viva();
+
 
 -- ---------------------------------------------------------------------
 -- R-LIM — Límites operativos

@@ -535,6 +535,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-64 | El reclamo de quien debe por un reverso se presenta solo con el aviso guardado, lo resuelve otra persona y, resuelto, no se edita; el aviso no se borra, y a un reclamo resuelto solo se le pueden sumar negocios representados | No se cobra a alguien que no se enteró ni pudo reclamar (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
+| R-BIL-65 | Una cuota tiene a lo sumo una orden de cobro viva, y la viva se cierra en la misma transacción en que la cuota cambia lo que debe, deja de cobrarse o nace un pago con saldo en proceso | Dos QR vivos, o un QR de una cuota ya pagada, invitan a pagar dos veces | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1758,6 +1759,40 @@ DROP TRIGGER IF EXISTS tg_bloqueo_saldo_levanta_otra ON bloqueo_saldo;
 CREATE TRIGGER tg_bloqueo_saldo_levanta_otra
   BEFORE INSERT OR UPDATE ON bloqueo_saldo
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona();
+
+-- R-BIL-65 · una sola orden de cobro viva por cuota, y se cierra junto con lo que la deja sin sentido (CU-21). El indice
+-- decide la carrera; los disparadores cubren todos los caminos que mueven el saldo (pago, cobertura, condonacion,
+-- recargo, retiro, reversa) sin que cada servicio tenga que acordarse. Las vencidas sin marcar salen como EXPIRADA.
+-- Cerrar la orden NO rechaza un aviso de pago que llegue despues: la plata recibida sigue el camino de siempre.
+CREATE UNIQUE INDEX uq_orden_cobro_viva
+  ON aportes.orden_cobro (obligacion_id)
+  WHERE estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA');
+
+CREATE OR REPLACE FUNCTION aportes.fn_bil_cerrar_orden_viva() RETURNS trigger AS $$
+DECLARE v_cuota UUID;
+BEGIN
+  IF TG_TABLE_NAME = 'pago' THEN v_cuota := NEW.obligacion_id; ELSE v_cuota := NEW.id; END IF;
+  UPDATE aportes.orden_cobro
+     SET estado = CASE WHEN expira_en <= now() THEN 'EXPIRADA' ELSE 'ANULADA' END
+   WHERE obligacion_id = v_cuota AND estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA');
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_obligacion_cierra_orden ON aportes.obligacion_aporte;
+CREATE TRIGGER tg_obligacion_cierra_orden
+  AFTER UPDATE ON aportes.obligacion_aporte
+  FOR EACH ROW
+  WHEN (OLD.saldo_pendiente IS DISTINCT FROM NEW.saldo_pendiente
+        OR (OLD.estado IS DISTINCT FROM NEW.estado
+            AND NEW.estado IN ('PAGADO', 'ANULADO', 'CONDONADO', 'EXONERADO', 'CUBIERTO_POR_GARANTIA')))
+  EXECUTE FUNCTION aportes.fn_bil_cerrar_orden_viva();
+
+DROP TRIGGER IF EXISTS tg_pago_en_proceso_cierra_orden ON aportes.pago;
+CREATE TRIGGER tg_pago_en_proceso_cierra_orden
+  AFTER INSERT ON aportes.pago
+  FOR EACH ROW
+  WHEN (NEW.estado = 'EN_PROCESO')
+  EXECUTE FUNCTION aportes.fn_bil_cerrar_orden_viva();
 ```
 
 ---

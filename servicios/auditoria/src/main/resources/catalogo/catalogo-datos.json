@@ -3820,7 +3820,8 @@
    "notaDeSistema": "clave_idempotencia UNIQUE: dos toques en \"Generar QR\" no generan dos órdenes con dos referencias distintas (lo que después produciría un pago sin obligación identificable). expira_en indexada para la limpieza y la regeneración automática.",
    "reglas": [
     "uq_orden_cobro_idem",
-    "ck_orden_cobro_comision_aparte"
+    "ck_orden_cobro_comision_aparte",
+    "uq_orden_cobro_viva"
    ],
    "columnas": [
     {
@@ -4045,7 +4046,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, proveedor_pago. La referencian enlace_pago_rapido, intento_pago, notificaciones.enlace_pago_notificado, pago_sin_aplicar, qr_cobro. Reglas nombradas: uq_orden_cobro_idem, ck_orden_cobro_comision_aparte.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, proveedor_pago. La referencian enlace_pago_rapido, intento_pago, notificaciones.enlace_pago_notificado, pago_sin_aplicar, qr_cobro. Reglas nombradas: uq_orden_cobro_idem, ck_orden_cobro_comision_aparte, uq_orden_cobro_viva.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,

@@ -62,6 +62,21 @@ public class OrdenCobroRepositorio {
                 .flatMap(f -> conClave(dsl, obligacionId, f.get("clave_idempotencia", String.class)));
     }
 
+    /**
+     * Cierra las ordenes vivas de la cuota antes de emitir otra (R-BIL-65 admite una sola): la vencida que nadie marco sale
+     * {@code EXPIRADA} y la que ya no sirve, {@code ANULADA}. Se llama con la cuota bloqueada.
+     */
+    public void cerrarVivas(DSLContext dsl, UUID obligacionId, OffsetDateTime ahora) {
+        dsl.update(DSL.table(DSL.name("aportes", "orden_cobro")))
+                .set(
+                        DSL.field("estado", String.class),
+                        DSL.when(DSL.field("expira_en", OffsetDateTime.class).le(ahora), "EXPIRADA")
+                                .otherwise("ANULADA"))
+                .where(DSL.field("obligacion_id", UUID.class).eq(obligacionId))
+                .and(DSL.field("estado", String.class).in("GENERADA", "ENTREGADA", "ESCANEADA"))
+                .execute();
+    }
+
     /** Inserta la orden; si la clave ya existía para esa obligación devuelve {@code false} y no escribe nada. */
     public boolean insertarSiNueva(
             DSLContext dsl,
