@@ -189,7 +189,7 @@ public class ConsumoDeAportes {
                 : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                         .orElseThrow(() -> AvisosDeAportes.sinCuenta(
                                 "El participante no tiene billetera en " + moneda + ".", aporte));
-        if (hacia == DestinoDelCobro.FONDO_GARANTIA) {
+        if (hacia.esDelFondo()) {
             // D34 · el fondo de ESE grupo tiene su billetera propia; si todavia no se abrio (grupos anteriores a D34),
             // se abre aca, en la misma transaccion y de forma idempotente (R-BIL-04: una por grupo y moneda).
             AperturaDelFondoDelGrupo.siFalta(

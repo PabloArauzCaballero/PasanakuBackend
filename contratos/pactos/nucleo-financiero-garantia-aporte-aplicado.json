@@ -18,7 +18,7 @@
   "asientoId": "uuid del asiento del mayor",
   "monto": "cadena decimal con dos decimales",
   "moneda": "ISO-4217",
-  "destino": "FONDO_GARANTIA | GRUPO; sin él (eventos anteriores) el consumidor entiende GRUPO"
+  "destino": "FONDO_GARANTIA | FONDO_REPOSICION | GRUPO | QUIEN_ESPERO; sin él (eventos anteriores) el consumidor entiende GRUPO"
  },
  "consumidorExige": [
   "transaccionId",

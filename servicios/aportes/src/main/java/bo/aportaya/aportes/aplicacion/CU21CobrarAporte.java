@@ -108,7 +108,8 @@ public class CU21CobrarAporte {
             }
             // AP-CU21-04: el periodo lo resuelve grupos y llega ya decidido — este
             // servicio no lee el esquema de grupos (invariante 11).
-            if (!entrada.periodoAbierto()) {
+            // La reposicion al fondo (ADR-056) es una deuda, no una cuota del periodo: se paga aunque ya haya cerrado.
+            if (!entrada.periodoAbierto() && !"REPOSICION_COBERTURA".equals(obligacion.tipo())) {
                 throw new ErrorDeNegocio(CodigoError.de(21, 4), "El periodo ya se cerro.");
             }
             // AP-CU21-18: con un pago esperando el debito, otro cobraria la misma cuota dos veces.

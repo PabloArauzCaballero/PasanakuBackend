@@ -25,9 +25,8 @@ con el código.
 |---|---|
 | Adaptador de `CriterioDeResiduo` | Decide a quién van los centavos: nivel de puntualidad (`transparencia`) y orden del sorteo (`grupos`). Sin él no se cierra ningún fondo |
 | Quien llame a `AporteAlFondoDelModeloA` | **aportes no cobra el aporte al fondo:** nadie crea la obligación `APORTE_FONDO_GARANTIA`, ni `garantia` anota el `APORTE_PERIODICO` cuando se cobra |
-| La cuota cubierta, en `aportes` | **aportes no marca la cuota cubierta** (`monto_cubierto_garantia`): quien no pagó puede pagarla después de que el fondo ya la cubrió |
 | Quien llame a `RecargoPorMoraAutomatico` | `aportes` ya cobra un recargo por mora que entra al fondo (D34); llamar además a esta regla cobraría dos. Falta decidir cuál queda |
-| Quien llame a `RecuperacionDeLaDeudaConElFondo` | **aportes no cobra la reposicion del moroso:** nadie crea la obligación `REPOSICION_COBERTURA` ni avisa que se pagó |
+| Quien llame a `RecuperacionDeLaDeudaConElFondo` | La reposición ya se cobra por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo); esta regla quedó reemplazada y se borra al confirmarlo |
 | Borrar `CierreDelCicloDelFondo` y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
 | Recargos por repartir en el fondo | El cierre automático se frena: el reparto pide dos firmas y falta engancharlo antes |
 | Reversa de una cobertura, de una recuperación y de un cierre | Solo existe la anulación del recargo |

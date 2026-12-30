@@ -222,7 +222,7 @@ public class CierreDelFondoDelModeloA {
                     null,
                     "CASTIGO_INCOBRABLE|FONDO|" + fondoId,
                     ahora);
-            CompensacionDelMoroso.aplicar(dsl, deudas, grupoId, cierre);
+            CompensacionDelMoroso.aplicar(dsl, deudas, outbox, grupoId, correlationId, cierre);
             deudas.castigarLasDelGrupo(dsl, grupoId);
         }
         if (!devuelto.esCero()) {

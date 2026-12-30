@@ -1,8 +1,12 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.RepartoDelCierreA5;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaCuotaRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -12,9 +16,18 @@ import org.jooq.DSLContext;
  */
 final class CompensacionDelMoroso {
 
+    static final String COMPENSADA = "garantia.deuda_compensada";
+
     private CompensacionDelMoroso() {}
 
-    static void aplicar(DSLContext dsl, DeudaRepositorio deudas, UUID grupoId, RepartoDelCierreA5.Cierre cierre) {
+    static void aplicar(
+            DSLContext dsl,
+            DeudaRepositorio deudas,
+            Outbox outbox,
+            UUID grupoId,
+            UUID correlationId,
+            RepartoDelCierreA5.Cierre cierre) {
+        var porCuota = new DeudaDeLaCuotaRepositorio();
         for (var linea : cierre.lineas()) {
             Dinero falta = linea.compensado();
             for (var deuda : deudas.bloquearLasDelParticipante(dsl, linea.participanteId())) {
@@ -31,6 +44,21 @@ final class CompensacionDelMoroso {
                     throw new IllegalStateException("La deuda " + deuda.id() + " cambio de version bajo candado.");
                 }
                 falta = falta.menos(abono);
+                var deudaId = deuda.id();
+                porCuota.cuotaDe(dsl, deudaId)
+                        .ifPresent(cuota -> outbox.emitir(
+                                dsl,
+                                new EventoDominio(
+                                        COMPENSADA,
+                                        "deuda_participante",
+                                        deudaId,
+                                        Map.of(
+                                                "grupoId", grupoId.toString(),
+                                                "obligacionId", cuota.toString(),
+                                                "deudaId", deudaId.toString(),
+                                                "monto", abono.toString(),
+                                                "moneda", abono.moneda().name()),
+                                        correlationId)));
             }
         }
     }

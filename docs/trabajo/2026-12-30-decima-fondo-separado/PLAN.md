@@ -26,7 +26,7 @@
 | H1.S3.M4 | Llamar a `AporteAlFondoDelModeloA` | la parte del fondo se cobra | — | TODO |
 | H1.S3.M5 | Llamar a `CoberturaAutomatica` | cubre la vencida una vez | `CUCoberturaDeLasVencidasTest` | HECHO |
 | H1.S3.M6 | Llamar a `RecargoPorMoraAutomatico` | sin recargo doble | — | TODO |
-| H1.S3.M7 | Llamar a `RecuperacionDeLaDeudaConElFondo` | el pago del moroso llega | — | TODO |
+| H1.S3.M7 | La reposicion del moroso se cobra en `aportes` y abona la deuda de ESA cuota | la paga una vez, aun con el periodo cerrado | `CU21CoberturaDelFondoTest` (6/6) y `CUReintegroAlFondoTest` en la CI | A MEDIAS |
 | H1.S3.M8 | Llamar a `SolvenciaPeriodicaDeLosFondos` | tarea con candado | `ModeloACompletoContratoTest` | HECHO |
 | H1.S3.M9 | Cerrar el fondo al terminar el ciclo | `grupos.ciclo_cerrado` cierra una vez | `CUCierreDelModeloATest` | HECHO |
 | H1.S3.M10 | Que la devolucion llegue a cada persona | billetera de cada uno, por `fondo_devuelto` | `CUCierreDelModeloATest` | HECHO |
@@ -34,6 +34,8 @@
 | H1.S3.M12 | Oyente de `garantia.fondo_en_alerta` | alguien se entera | — | TODO |
 | H1.S4.M1 | Apagado = igual que hoy | ningun bean del modelo A con el interruptor apagado; mismos asientos | `ModeloAApagadoTest` | HECHO |
 | H1.S4.M2 | Reversa con contra-asiento de cada movimiento del modelo A | toda operacion tiene su contra-asiento | `CURecargoPorMoraTest` (solo recargo) | A MEDIAS |
+| H1.S3.M13 | `aportes` consume `cobertura_aplicada` | la cuota cubierta no se paga otra vez; repetido y carrera | `CU21CoberturaDelFondoTest` 6/6 | HECHO |
+| H1.S3.M14 | El cierre frenado por recargos se reintenta y tiene alarma | se ve en la alarma y se cierra al repartir | prueba del reintento | TODO |
 
 ## Riesgos
 | Riesgo | Mitigacion |

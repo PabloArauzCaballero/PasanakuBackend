@@ -73,6 +73,7 @@ public class ConsumidorDeAsientosKafka {
                 // aporte y el recargo van en sus propios eventos; la devolucion NO se repite en fondo_cerrado.
                 "aportaya.garantia.cobertura_aplicada",
                 "aportaya.garantia.deuda_abonada",
+                "aportaya.garantia.cobertura_reintegrada",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
                 "aportaya.garantia.fondo_cerrado",
@@ -84,6 +85,7 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.fondo_devuelto.atrasados",
                 "aportaya.garantia.cobertura_aplicada.atrasados",
                 "aportaya.garantia.deuda_abonada.atrasados",
+                "aportaya.garantia.cobertura_reintegrada.atrasados",
                 "aportaya.garantia.recargo_aplicado.atrasados",
                 "aportaya.garantia.recargo_anulado.atrasados",
                 "aportaya.garantia.fondo_cerrado.atrasados",
@@ -151,7 +153,8 @@ public class ConsumidorDeAsientosKafka {
     /** La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento. */
     private String aplicar(EventoRecibido evento) {
         // El pago de una deuda con el fondo tambien mueve billetera. Sin grupo es un aviso viejo: solo se asienta.
-        if (AsentarRecuperacionDelFondo.EVENTO.equals(evento.tipo())
+        if ((AsentarRecuperacionDelFondo.EVENTO.equals(evento.tipo())
+                        || AsentarRecuperacionDelFondo.REINTEGRO.equals(evento.tipo()))
                 && evento.carga().hasNonNull("grupoId")) {
             return recuperaciones.procesar(evento).name();
         }

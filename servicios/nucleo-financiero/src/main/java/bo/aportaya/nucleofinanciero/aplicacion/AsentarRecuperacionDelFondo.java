@@ -36,6 +36,12 @@ public class AsentarRecuperacionDelFondo {
 
     public static final String EVENTO = "garantia.deuda_abonada";
 
+    /**
+     * La persona habia pagado la cuota que el fondo tambien cubrio: lo que sobra vuelve del pozo del grupo al fondo, en
+     * vez de salir de la custodia. Una vez por cobertura y deuda.
+     */
+    public static final String REINTEGRO = "garantia.cobertura_reintegrada";
+
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5e9");
 
     private final Datos datos;
@@ -70,7 +76,11 @@ public class AsentarRecuperacionDelFondo {
     public ConsumoDeAsientos.Resultado procesar(EventoRecibido evento) {
         UUID grupo = LecturaDelHecho.grupo(evento).orElseThrow(() -> ilegible("no dice de que grupo es"));
         Moneda moneda = LecturaDelHecho.moneda(evento);
-        String clave = "deuda-abonada:" + texto(evento, "pagoId") + ":" + texto(evento, "deudaId");
+        boolean reintegro = REINTEGRO.equals(evento.tipo());
+        String clave = reintegro
+                ? "reintegro:" + texto(evento, "coberturaId") + ":" + texto(evento, "deudaId")
+                : "deuda-abonada:" + texto(evento, "pagoId") + ":" + texto(evento, "deudaId");
+        String glosa = reintegro ? "Vuelve al fondo lo cubierto de mas" : "Pago de la deuda con el fondo";
         Dinero monto = Dinero.de(texto(evento, "monto"), moneda);
         var ctx = ContextoSesion.deSistema(
                 PROCESO, new Traza(evento.correlationId().toString()));
@@ -79,8 +89,12 @@ public class AsentarRecuperacionDelFondo {
                     dsl, destinos, cuentas, outbox, reloj, grupo, moneda, evento.correlationId());
             UUID fondo =
                     destinos.cuentaDelFondoDelGrupoEn(dsl, grupo, moneda.name()).orElseThrow();
+            UUID origen = reintegro
+                    ? destinos.cuentaDeGrupoEn(dsl, grupo, moneda.name())
+                            .orElseThrow(() -> ilegible("es de un grupo sin billetera"))
+                    : cuentaPuenteDeCustodia;
             // Las billeteras antes que el asiento y en orden, como los demas hechos.
-            java.util.stream.Stream.of(cuentaPuenteDeCustodia, fondo).sorted().forEach(id -> cuentas.bloquear(dsl, id));
+            java.util.stream.Stream.of(origen, fondo).sorted().forEach(id -> cuentas.bloquear(dsl, id));
             Optional<UUID> sinTitular = Optional.empty();
             libro.bloquearIdempotencia(dsl, sinTitular, "AJUSTE", clave);
             if (dsl.fetchOne(
@@ -104,9 +118,7 @@ public class AsentarRecuperacionDelFondo {
                     monto,
                     clave,
                     sinTitular,
-                    List.of(
-                            Pata.debito(cuentaPuenteDeCustodia, monto, "Pago de la deuda con el fondo"),
-                            Pata.credito(fondo, monto, "Pago de la deuda con el fondo")),
+                    List.of(Pata.debito(origen, monto, glosa), Pata.credito(fondo, monto, glosa)),
                     new Vinculos(Optional.of(grupo), salida.asientoId()),
                     OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC));
             return ConsumoDeAsientos.Resultado.REGISTRADO;

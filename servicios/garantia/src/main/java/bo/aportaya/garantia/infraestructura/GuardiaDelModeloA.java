@@ -39,10 +39,7 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
             List.of("garantia.cobertura_sin_saldo", "garantia.devolucion_calculada", "garantia.fondo_en_alerta");
 
     /** Lo que falta en otros servicios y no se ve leyendo {@code garantia}: sin esto la plata se cobraria mal. */
-    static final List<String> PIEZAS_EN_OTROS_SERVICIOS = List.of(
-            "aportes no cobra el aporte al fondo",
-            "aportes no marca la cuota cubierta",
-            "aportes no cobra la reposicion del moroso");
+    static final List<String> PIEZAS_EN_OTROS_SERVICIOS = List.of("aportes no cobra el aporte al fondo");
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {
