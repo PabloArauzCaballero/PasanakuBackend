@@ -462,7 +462,7 @@ reglas:
     enlace: /tablero
     descripcion: >-
       Un fondo de grupo no alcanzó a cubrir una cuota, está bajo su umbral de solvencia o su cierre quedó frenado (recargos sin
-      repartir, devolución pendiente o el libro no cuadra). Solo ocurre con el modelo A encendido.
+      repartir, devolución pendiente o el libro no cuadra), o hay plata sin imputar. Solo ocurre con el modelo A encendido.
     cuenta_casos: true
     severidad: ALTA
     reservada: false
