@@ -38,6 +38,13 @@ class RetiroDeConfirmarReclamoRepositorioTest {
                 dar(base, soporte, permiso);
                 dar(base, tesoreria, permiso);
 
+                // Otras pruebas dejan gente activa en la misma base: aca se la aparta, y el rollback la devuelve.
+                base.execute(
+                        """
+                        UPDATE asignacion_rol SET revocada_en = now(), motivo_revocacion = 'Prueba'
+                         WHERE revocada_en IS NULL
+                           AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('TESORERIA', 'FINANCE_MANAGER'))
+                        """);
                 base.execute(retiro);
                 assertThat(loTiene(base, soporte, permiso))
                         .as("sin nadie de Tesorería")
