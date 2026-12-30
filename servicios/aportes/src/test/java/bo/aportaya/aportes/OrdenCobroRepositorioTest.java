@@ -42,8 +42,7 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
                 new Datos(dsl),
                 ordenes,
                 Reloj.fijo(ahora),
-                new bo.aportaya.aportes.infraestructura.ObligacionRepositorio(),
-                ComisionDoble.sinComision(ahora));
+                new bo.aportaya.aportes.infraestructura.ObligacionRepositorio());
     }
 
     private ContextoSesion ctx(UUID usuario) {
