@@ -141,10 +141,10 @@ superadministradores sin el sí del usuario.
 
 ## H4 — Accesos revisados y usuarios de arranque
 **CA:** Dada una revisión, cuando se da de baja un acceso, entonces la sesión abierta deja de servir.
-**DoD:** recorrido con sesión viva. **Estado:** TODO
+**DoD:** recorrido con sesión viva. **Estado:** A MEDIAS: falta H4.S1.M5
 
 ### H4.S1 — Revisión y siembra
-**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** TODO
+**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** A MEDIAS: falta H4.S1.M5
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ superadministradores sin el sí del usuario.
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
-| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
+| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO (no se empezó: necesita el sistema completo en marcha con un usuario por cargo. Paso: quien tenga TEST o un entorno con los 17 servicios entra con cada cargo sembrado, hace su tarea principal desde el backoffice y anota la fila que quedó en la base) |
 | H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | HECHO (2026-12-30: `SolicitudesDeFicha.java`, R-SEG-38 y la sección «Cuentas sin ficha» de Revisión de accesos; `CU08SolicitudDeFichaTest` y `cuentas-sin-ficha.spec.ts` PASS; [evidencia](evidencia/h4s1m11-ficha-entre-dos.txt)) |
 
 ## Riesgos y bloqueos previstos

@@ -16,7 +16,7 @@ Corridas
   ./gradlew :plataforma:comun-pruebas:contractTest :plataforma:comun-pruebas:test -> salida 0
   ./gradlew :servicios:identidad:test :servicios:identidad:integrationTest        -> salida 0
   identidad: test 385, webTest 305, integrationTest 885, contractTest 26, testBarrido 4; 0 fallos, 0 saltados
-  (las cifras de contractTest y testBarrido de identidad son de la corrida anterior del día)
+  contractTest y testBarrido de identidad repetidos al cierre: salida 0
   scripts/verificar_*.py -> todos en verde
 
 No quedaron abiertas, a propósito
