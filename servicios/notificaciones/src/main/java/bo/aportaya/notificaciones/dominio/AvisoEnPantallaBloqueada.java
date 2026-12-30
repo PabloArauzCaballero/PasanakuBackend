@@ -146,7 +146,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
             hecho(
                     "RECARGO_ANULADO_POR_SUSPENSION",
-                    "Quitamos un cargo de tu aporte",
+                    "Quitamos un cargo que se te había sumado",
                     "Mirá el detalle en la app.",
                     MI_ESTADO),
             hecho("RECARGO_REPUESTO", "Volvimos a sumar un cargo a tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
