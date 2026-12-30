@@ -30,7 +30,7 @@
 | H1.S1.M8 | Orden de cobro sin comisión | Total = cuota; la orden vieja no cambia | aportes CU21* en CI | HECHO |
 | H1.S1.M9 | Cuentas de restitución: propuesta, solo dev y test | Real vacío | tabla del REPORTE; CI | HECHO |
 | H1.S1.M10 | Reembolso de otros canales al saldo | Vuelve al saldo, apagado | pruebas CU-19 / reembolsos | A MEDIAS |
-| H1.S1.M11 | Pantalla del portal para las dos firmas del reparto | Cada cargo ve su botón y se ve bien en los tres anchos | prueba propia y capturas | A MEDIAS |
+| H1.S1.M11 | Pantalla del portal para las dos firmas del reparto | Cada cargo ve su botón y se ve bien en los tres anchos | prueba propia y capturas | HECHO (capturas en la tercera pasada; el listado de pendientes sigue sin existir) |
 
 ## Segunda vuelta (rama `claude/f1-novena2-dinero-20261230`)
 
@@ -44,6 +44,16 @@
 | H1.S1.M17 | Deudas vivas contadas como sistema | RLS no oculta ninguna | `CU29RecargosSobrantesTest` | HECHO |
 | H1.S1.M18 | Prepara solo Tesorería o Finanzas | Otro cargo recibe 403 | `RepartoDeRecargosWebTest` | HECHO |
 | H1.S1.M19 | Pruebas de la pantalla del reparto | Cada cargo ve su botón y el error se entiende | `reparto-de-recargos.spec.ts` | HECHO |
+
+## Tercera pasada (rama `claude/f1-decima3-dinero-20261230`)
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M20 | Avisos de suspensión y vuelta atrasados | El recargo posterior a la vuelta queda | `CU21RecargoSuspendidoTest` | HECHO |
+| H1.S1.M21 | Oyente del aviso previo y su constancia | Aviso una vez, con plazo, y núcleo lo anota | pruebas de notificaciones y núcleo (sin Kafka) | HECHO |
+| H1.S1.M22 | Aviso a quien representa al negocio | No se cobra sin su aviso | `CU245AvisoYReclamoTest`, `CobroAUnNegocioTest` | HECHO |
+| H1.S1.M23 | Pantalla del reclamo en la app | Cuatro estados y reclamo | `cobros_por_reclamar_test.dart` y captura en un equipo | A MEDIAS |
+| H1.S1.M24 | Lista de cobros sin asiento (transferencia y tarjeta) | Solo lectura, sin asiento inventado | correr la consulta | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

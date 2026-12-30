@@ -54,6 +54,25 @@ public class AvisosDeRestitucionRepositorio {
                 .map(AvisosDeRestitucionRepositorio::leer);
     }
 
+    /** Los avisos ya guardados de esa persona, del mas nuevo al mas viejo. */
+    public List<AvisoDeRestitucion> guardadosDe(DSLContext dsl, UUID usuarioId, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT * FROM nucleo_financiero.aviso_de_restitucion
+                         WHERE usuario_id = ? AND guardado_en IS NOT NULL ORDER BY pedido_en DESC, id LIMIT ?
+                        """,
+                        usuarioId,
+                        limite)
+                .map(AvisosDeRestitucionRepositorio::leer);
+    }
+
+    /** El negocio u organizacion duenio de esa billetera, si es de uno: a sus representantes hay que avisarles. */
+    public Optional<UUID> negocioDe(DSLContext dsl, UUID cuentaId) {
+        return dsl.fetchOptional(
+                        "SELECT socio_comercial_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+                .map(f -> f.get(0, UUID.class));
+    }
+
     public Optional<AvisoDeRestitucion> ver(DSLContext dsl, UUID avisoId) {
         return dsl.fetchOptional("SELECT * FROM nucleo_financiero.aviso_de_restitucion WHERE id = ?", avisoId)
                 .map(AvisosDeRestitucionRepositorio::leer);

@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -32,18 +33,21 @@ public class ReclamosDeRestitucion {
     private final RestitucionesRepositorio restituciones;
     private final ReversoRepositorio reversos;
     private final Reloj reloj;
+    private final AvisoAlDeudor aviso;
 
     public ReclamosDeRestitucion(
             Datos datos,
             AvisosDeRestitucionRepositorio avisos,
             RestitucionesRepositorio restituciones,
             ReversoRepositorio reversos,
-            Reloj reloj) {
+            Reloj reloj,
+            AvisoAlDeudor aviso) {
         this.datos = datos;
         this.avisos = avisos;
         this.restituciones = restituciones;
         this.reversos = reversos;
         this.reloj = reloj;
+        this.aviso = aviso;
     }
 
     /**
@@ -58,6 +62,21 @@ public class ReclamosDeRestitucion {
         }
         var ctx = ContextoSesion.deSistema(PROCESO, traza);
         return datos.conContexto(ctx, dsl -> avisos.guardado(dsl, reversoId, usuarioId, guardadoEn, fechaLimite));
+    }
+
+    /** Pacto con {@code publicidad}: quienes representan al negocio al que se le va a cobrar. */
+    @Transactional
+    public int representantesDelNegocio(UUID reversoId, UUID socioId, List<UUID> personas, Traza traza) {
+        var ctx = ContextoSesion.deSistema(PROCESO, traza);
+        return datos.conContexto(ctx, dsl -> {
+            var caso = Datos.comoSistema(dsl, () -> {
+                restituciones.bloquear(dsl, reversoId);
+                return restituciones
+                        .ver(dsl, reversoId, LocalDate.ofInstant(reloj.ahora(), Reloj.ZONA))
+                        .orElseThrow(() -> invalido("Ese cobro no existe."));
+            });
+            return aviso.representantes(dsl, caso, socioId, personas, traza.id(), ahora());
+        });
     }
 
     /** Reclama quien debe, dentro del plazo. Repetirlo devuelve el mismo reclamo. */
@@ -79,6 +98,21 @@ public class ReclamosDeRestitucion {
                     return avisos.ver(dsl, suyo.id()).orElseThrow();
                 }));
     }
+
+    /** Lo que se le va a cobrar a quien pregunta, mientras quede algo. */
+    @Transactional(readOnly = true)
+    public List<Pendiente> propios(ContextoSesion ctx) {
+        var hoy = LocalDate.ofInstant(reloj.ahora(), Reloj.ZONA);
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> avisos.guardadosDe(dsl, ctx.usuarioId(), 50).stream()
+                        .flatMap(a -> restituciones.ver(dsl, a.reversoId(), hoy).stream()
+                                .filter(r -> !r.cerrada())
+                                .map(r -> new Pendiente(a, r.falta())))
+                        .toList()));
+    }
+
+    public record Pendiente(AvisoDeRestitucion aviso, Dinero porCobrar) {}
 
     @Transactional(readOnly = true)
     public List<AvisoDeRestitucion> delReverso(UUID reversoId, ContextoSesion ctx) {

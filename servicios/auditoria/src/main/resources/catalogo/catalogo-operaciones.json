@@ -104427,6 +104427,96 @@
     }
   },
   {
+    "id": "nucleo-financiero-listarMisCobrosPorReclamar",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/restituciones/por-reclamar",
+    "operationId": "listarMisCobrosPorReclamar",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Mis cobros por un pago anulado, con su plazo para reclamar",
+    "explicacionNegocio": "Solo los de quien pregunta, con el aviso ya guardado y algo por cobrar. Del mas nuevo al mas viejo, hasta 50. Exige BILLETERA_VER.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarMisCobrosPorReclamar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDeCobrosPorReclamar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Hecho",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la ruta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-listarReclamosDeRestitucion",
     "servicio": "nucleo-financiero",
     "metodo": "GET",

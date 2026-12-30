@@ -24,6 +24,7 @@ public class ConsumidorDeExpedientesKafka {
     // Escritos aca y no por constante: scripts/listar_topicos.py los lee para crear cada tema y su cola de fallos.
     @KafkaListener(
             topics = {
+                "aportaya.nucleo_financiero.restitucion_por_avisar",
                 "aportaya.garantia.incumplimiento_declarado",
                 "aportaya.garantia.descargo_por_vencer",
                 "aportaya.garantia.descargo_resuelto",

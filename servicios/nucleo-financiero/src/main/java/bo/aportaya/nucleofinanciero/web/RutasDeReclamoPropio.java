@@ -1,7 +1,10 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ReclamosDeRestitucion;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CobroPorReclamar;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReclamoDeRestitucion;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.ListaDeCobrosPorReclamar;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ReclamoDeRestitucion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -30,5 +33,25 @@ abstract class RutasDeReclamoPropio extends RutasDeRecargasSinAcreditar {
         Traza.marcarCasoDeUso("CU-245", reversoId.toString());
         return ResponseEntity.ok(RutasDeReclamos.mapear(
                 reclamoPropio.getObject().reclamar(reversoId, cuerpo.getMotivo(), sesionDelReclamo.actual())));
+    }
+
+    @Override
+    @Permiso("BILLETERA_VER")
+    public ResponseEntity<ListaDeCobrosPorReclamar> listarMisCobrosPorReclamar() {
+        Traza.marcarCasoDeUso("CU-245", "propios");
+        var mios = reclamoPropio.getObject().propios(sesionDelReclamo.actual());
+        return ResponseEntity.ok(new ListaDeCobrosPorReclamar(
+                mios.stream().map(RutasDeReclamoPropio::mapear).toList()));
+    }
+
+    private static CobroPorReclamar mapear(ReclamosDeRestitucion.Pendiente p) {
+        var a = p.aviso();
+        var plata = new Dinero(
+                p.porCobrar().monto().toPlainString(),
+                Dinero.MonedaEnum.fromValue(p.porCobrar().moneda().name()));
+        var c = new CobroPorReclamar(a.reversoId(), plata, a.fechaLimite().orElseThrow());
+        a.estadoDelReclamo().ifPresent(e -> c.setEstado(CobroPorReclamar.EstadoEnum.fromValue(e)));
+        a.reclamo().ifPresent(c::setMotivo);
+        return c;
     }
 }

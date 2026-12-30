@@ -1,4 +1,4 @@
-> **AVANCE: 17 / 19 — 89,5 %.** A medias: reembolso de transferencia y tarjeta (M10) y capturas de la pantalla del reparto (M11). **Todo interruptor sigue apagado.**
+> **AVANCE: 22 / 24 — 91,7 %.** A medias: reembolso de transferencia y tarjeta (M10) y la pantalla del reclamo sin mirar en un equipo (M23). **Todo interruptor sigue apagado.**
 
 # Reporte — Novena tanda, lote «dinero»
 
@@ -6,6 +6,15 @@
 - Peldaño: `TESTED` (pruebas dirigidas, contratos y web en la Mac). Nada se ejercitó en un entorno corriendo.
 
 **Corrección a la primera vuelta:** el reparto de recargos (M4) figuraba como completado y estaba **A MEDIAS**: solo podía anotarlo un grupo perfecto, que no tiene recargos. Lo conecta M12.
+
+## Completado — tercera pasada (`claude/f1-decima3-dinero-20261230`)
+| ID | Qué se logró | Prueba (en la Mac, sin Kafka) |
+|---|---|---|
+| M20 | Suspensión y vuelta atrasadas, en ese orden: al anotar la vuelta se repone lo anulado de más | `CU21RecargoSuspendidoTest`: dos fallan sin el arreglo y pasan con él |
+| M21 | `notificaciones` escucha `restitucion_por_avisar`, guarda el aviso y contesta `aviso_guardado` con la fecha; el núcleo la anota. Un solo plazo: `DIAS_HABILES_DE_DESCARGO` (5) | `AvisoDeAnulacionRepositorioTest.elAvisoPrevioDelCobro`, `CU245AvisoYReclamoTest` |
+| M22 | Billetera de un negocio u organización: `publicidad` dice quiénes manejan su caja y a cada uno le sale el aviso; sin eso no se cobra | `CU245AvisoYReclamoTest.alNegocioSeLeAvisaASuRepresentante`, `CobroAUnNegocioRepositorioTest` |
+| M24 | Consulta de solo lectura de lo cobrado sin asiento (`docs/operacion/cobros-sin-asiento.sql`) | corre; 0 filas en la base de prueba |
+| M11 | Capturas del reparto miradas: tres anchos, claro y oscuro, cinco estados, con el servidor **simulado** | `evidencia/reparto-{movil,tablet,escritorio}.png` |
 
 ## Completado — segunda vuelta
 | ID | Qué se logró | Prueba |
@@ -38,20 +47,24 @@
 - Qué falta: decidir cómo se asienta la plata que entra por esos canales. Hoy el núcleo no la anota, y acreditarla crearía saldo sin plata detrás.
 - Dónde quedó: sin código nuevo.
 
-### M11 — pantalla del reparto
-- Qué anda: botones por cargo, confirmación, un solo envío y mensaje de error, con prueba propia.
-- Qué no anda: pide el identificador del grupo a mano y no lista lo pendiente.
-- Qué falta: capturas en los tres anchos y el listado.
-- Dónde quedó: `apps/backoffice/src/app/rutas/operacion/recargos-sobrantes/`.
+### M23 — reclamo del deudor en la app
+- Qué anda: ruta `/billetera/cobros-por-reclamar`, `GET /billetera/restituciones/por-reclamar` (nucleo-financiero 4.8.0), cargando, vacío, error y datos; presentar el reclamo sin perder lo escrito. Se llega desde el aviso.
+- Qué no anda: no hay entrada desde la billetera; no se miró en un equipo ni hay goldens.
+- Qué falta: capturarla en un equipo o en Linux, en claro y oscuro.
+- Dónde quedó: `apps/movil/lib/pantallas/billetera/`, `apps/movil/lib/dominio/cu245_cobros_por_reclamar.dart`.
 
 ## Pendiente
 ninguna
 
-## El aviso y el reclamo (contrato con `notificaciones`, hoy un doble)
-- El núcleo publica `nucleo_financiero.restitucion_por_avisar {referenciaId, usuarioId, monto, moneda}`.
-- Espera `notificaciones.aviso_guardado {tipo: "RESTITUCION_HABILITADA", referenciaId, usuarioId, guardadoEn, fechaLimite}`, con `fechaLimite` calculada del `plazo_descargo_dias` de mora.
-- El oyente de Kafka **no está escrito**: la prueba llama a `ReclamosDeRestitucion.avisoGuardado` directamente. Encender el interruptor hoy dejaría todo cobro sin poder autorizarse.
-- Contabilidad ve y resuelve los reclamos en Restituciones («Ver reclamos»). La app **no** tiene pantalla para presentarlos.
+## El aviso y el reclamo
+- Cadena: `restitucion_por_avisar` → `notificaciones` → `aviso_guardado` → núcleo. Para un negocio, antes: `restitucion_de_negocio_por_avisar` → `publicidad` → `publicidad.restitucion_de_negocio_por_avisar` → núcleo.
+- Cada oyente está probado por separado; la cadena **con Kafka no se ejercitó**. El interruptor `RESTITUCION_AVISO_PREVIO_HABILITADO` sigue apagado.
+- Si la cuenta está bloqueada por seguridad no se guarda el aviso y nadie lo vuelve a pedir: ese cobro queda frenado.
+- Negocio sin nadie que maneje su caja: queda frenado y solo lo dice la bitácora.
+- Billetera de grupo (sin persona ni negocio): sigue sin poder cobrarse.
+- Si quien representa también es deudor por su propia billetera en el mismo caso, el cobro queda frenado hasta que haya otro representante avisado.
+- Contabilidad ve y resuelve los reclamos.
+- Las **devoluciones** pendientes a un negocio no tienen aviso nuevo: solo el cobro.
 
 ## Cuentas propuestas para el contador
 | Cuenta lógica | Cuenta del plan | Para qué | Asiento de ejemplo (Bs 30) |
@@ -72,8 +85,10 @@ En el entorno real las tres están vacías. USD sin definir.
 ## Evidencia
 Corridas en la Mac antes de los últimos ajustes: contratos de `garantia` y `nucleo-financiero`, web, CU-245. **Sin correr en la Mac, quedan a la CI:** `CU245AvisoYReclamoTest.porHttpConElRolDelServicio` y `.laBaseCuidaElAviso`, las pruebas web de reclamos, y en el portal los reclamos y el último cambio del reparto. `CargoDireccionRepositorioTest` falló en la Mac porque no existe su base `cargo_direccion`.
 
+**Tercera pasada, en la Mac, todo verde:** `testBarrido`, `comun-pruebas` (`contractTest` y `test`), `CU245AvisoYReclamoTest`, `CU21RecargoSuspendidoTest`, `AvisoDeAnulacionRepositorioTest`, `CobroAUnNegocioRepositorioTest`, `flutter analyze`, `cobros_por_reclamar_test.dart` (5/5), pruebas de destinos de la app, verificadores. **No corridas:** las suites completas, nada con Kafka, la CI (commits con `[skip ci]`).
+
 ## No cubierto
-- Navegador a mano, app y capturas.
+- App en un equipo y sus capturas; backoffice contra un servidor real.
 - Kafka (no hay Docker en la Mac): el oyente de acceso y el aviso.
 - Fondos ya cerrados con recargos dentro no se vuelven a repartir.
 - Varias entregas parciales pueden mover ±1 centavo entre destinatarios.
@@ -94,7 +109,7 @@ En la primera vuelta `PLAN.md` se escribió después de empezar. Se tocó `ident
 ## Decisiones y ambigüedades
 | Pregunta para el dueño | Recomendación |
 |---|---|
-| Deudor que no es una persona (billetera de grupo o negocio): ¿a quién se avisa? | A quien la representa |
+| Billetera de grupo, sin negocio ni persona: ¿a quién se le cobra y avisa? | A nadie por ahora: resolverlo a mano |
 | Transferencia y tarjeta: ¿cómo se asientan al entrar? | Definirlo con el contador antes de reembolsarlas |
 | ¿Se abre la cuenta 2.1.05? | Sí |
 | ¿Los administradores pueden recibir «preparar reparto»? | No: sumarlo a R-SEG-32 |

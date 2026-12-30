@@ -52,7 +52,8 @@ normas: [ASFI riesgo operativo, contabilidad]
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
-`listarRestituciones`, `pedirActoDeRestitucion`, `autorizarActoDeRestitucion`, `rechazarActoDeRestitucion`.
+`listarRestituciones`, `pedirActoDeRestitucion`, `autorizarActoDeRestitucion`, `rechazarActoDeRestitucion`; reclamo: `listarMisCobrosPorReclamar`, `presentarReclamoDeRestitucion`,
+`listarReclamosDeRestitucion`, `resolverReclamoDeRestitucion`.
 
 | Error | Cuándo se devuelve |
 | --- | --- |
@@ -81,11 +82,15 @@ Si una persona tiene parte en la operación se contesta como en el reverso: `AP-
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
+| `restitucion_por_avisar` | `notificaciones` guarda el aviso y contesta `aviso_guardado` | — |
+| `restitucion_de_negocio_por_avisar` | `publicidad` dice quiénes representan al negocio; a cada uno sale su aviso | — |
 | — | — | `TESORERIA_OPERAR` para pedir, autorizar y rechazar; para mirar, también `CONTABILIDAD_LIBRO_LEER` |
 
 ## Interfaz
 
 - **Backoffice:** *Contabilidad → Restituciones*: cuánto falta, cada acto y qué se puede hacer.
+
+- **App:** *Cobros por revisar* (`/billetera/cobros-por-reclamar`): cuánto, hasta cuándo, y el reclamo (lo resuelve Contabilidad).
 
 ## Restricciones aplicables
 
@@ -98,6 +103,10 @@ Si una persona tiene parte en la operación se contesta como en el reverso: `AP-
 ## Criterios de aceptación
 
 ```gherkin
+Dada una billetera de un negocio
+Cuando se quiere cobrarle
+Entonces se avisa a quien lo representa y no se cobra hasta que venza su plazo
+
 Dado un reverso que no se pudo hacer por falta de saldo
 Cuando una persona de Tesorería registra lo recuperado y otra lo autoriza
 Entonces queda un asiento que cuadra, no falta nada y ninguna billetera se movió

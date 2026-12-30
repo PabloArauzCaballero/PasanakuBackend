@@ -25,6 +25,9 @@ final class LecturaDeExpedientes {
     static final String FIRME = "aportaya.garantia.expediente_firme";
     static final String APELACION_RESUELTA = "aportaya.garantia.apelacion_resuelta";
 
+    /** CU-245: se le va a cobrar plata que recibio de un pago anulado. Mismo plazo que el descargo de la mora. */
+    static final String RESTITUCION = "aportaya.nucleo_financiero.restitucion_por_avisar";
+
     private LecturaDeExpedientes() {}
 
     static Novedad leer(ConsumerRecord<String, String> registro) {
@@ -59,8 +62,28 @@ final class LecturaDeExpedientes {
                         "APELACION_RESUELTA",
                         OptionalInt.empty(),
                         null);
+            case RESTITUCION -> restitucion(registro, c);
             default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
         };
+    }
+
+    private static Novedad restitucion(ConsumerRecord<String, String> registro, JsonNode c) {
+        Moneda moneda = Moneda.valueOf(LecturaDeMovimientos.texto(c, "moneda"));
+        BigDecimal monto = new BigDecimal(LecturaDeMovimientos.texto(c, "monto"));
+        if (monto.signum() <= 0 || monto.scale() > 2) {
+            throw new IllegalArgumentException("El importe del evento no es un monto valido");
+        }
+        return new Novedad(
+                UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id")),
+                LecturaDeMovimientos.uuid(c, "referenciaId"),
+                LecturaDeMovimientos.uuid(c, "usuarioId"),
+                "RESTITUCION_HABILITADA",
+                "RESTITUCION_HABILITADA",
+                Map.of("monto", VariablesDelAviso.importe(monto, moneda.name())),
+                dias(c, "diasHabilesDeDescargo"),
+                null,
+                null,
+                null);
     }
 
     private static Novedad novedad(

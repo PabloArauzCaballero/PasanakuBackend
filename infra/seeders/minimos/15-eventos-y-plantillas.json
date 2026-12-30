@@ -1066,6 +1066,19 @@
           "activo": true
         },
         {
+          "tipo": "RESTITUCION_HABILITADA",
+          "descripcion": "Se te va a cobrar plata de un pago anulado y tenés plazo para reclamar",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "DESCARGO_HABILITADO",
           "descripcion": "Se te imputó un incumplimiento y tenés plazo para presentar descargo",
           "categoria": "REGULATORIA",
@@ -4640,6 +4653,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_HABILITADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_HABILITADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso de un cobro por un pago anulado",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_HABILITADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_HABILITADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Podés reclamar un cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_HABILITADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_HABILITADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Podés reclamar un cobro",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -8391,6 +8443,69 @@
             "fecha_limite": "date"
           },
           "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_HABILITADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para reclamar un cobro",
+          "cuerpo": "Te vamos a cobrar {{monto}} por un pago que se anuló y cuya plata ya se había usado. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar en la app. Antes de esa fecha no cobramos nada.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_HABILITADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para reclamar un cobro",
+          "cuerpo": "Te vamos a cobrar {{monto}} por un pago que se anuló y cuya plata ya se había usado. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar en la app. Antes de esa fecha no cobramos nada.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/cobros-por-reclamar"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_HABILITADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para reclamar un cobro",
+          "cuerpo": "Te vamos a cobrar {{monto}} por un pago que se anuló y cuya plata ya se había usado. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar en la app. Antes de esa fecha no cobramos nada.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [],
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null
