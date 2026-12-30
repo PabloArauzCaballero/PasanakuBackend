@@ -70,3 +70,20 @@ La salida de la CI del PR #1238 es la que vale. En la Mac, antes de subir: `noti
 3. **IVA e IT (contador)**: el código los calcula «según el precio» (IVA contenido = 13/113) y no como 13 % del total (`segun_tipo_calculo` apagado); usa la fecha de la comisión, no la de la factura; rigen desde el día de la siembra, así que una comisión anterior se sigue rechazando. Recomendación: que el contador confirme las tres antes de usar plata real; no se cambió nada.
 4. **Grupos por moneda**: un porcentaje (como el recargo) no tiene moneda; ahí no se filtra y la pantalla lo dice. Recomendación: dejarlo así.
 5. **Reclamos**: hoy proponen los cargos de soporte. Recomendación: dejarlo así.
+
+## Segunda pasada (rama `claude/f1-novena2-tarifas-20261230`)
+| Punto | Qué cambió | Prueba |
+|---|---|---|
+| 1 | Al aprobar un negocio se vuelve a preguntar el nivel del representante; sin `COMPLETO`, 409 `KYC_REPRESENTANTE`; identidad caída, 503 | `CU143ResolverExpedienteTest` |
+| 2 | El IVA de la factura usa la fecha de la factura, también si al cobrar se anotó otro | `CU32MetodoDelIvaTest` |
+| 3 | La siembra no retira «confirmar reclamo» si nadie activo de Tesorería puede; lo avisa | `RetiroDeConfirmarReclamoTest` |
+| 4 | Plantilla `TARIFARIO_MODIFICADO_CORREO` | `AvisoDeTarifarioRepositorioTest` |
+| 5 | IVA «por dentro» en la semilla, **provisorio**: 10,50 → IVA 1,37 · IT 0,27 · neto 8,86; con el mismo guion se vuelve a «por fuera» | `CU30ImpuestosDeLaSemillaTest` |
+
+Rojo sin el arreglo y verde con él: [`evidencia/novena2-rojo-y-verde.txt`](evidencia/novena2-rojo-y-verde.txt). Reemplaza lo dicho arriba sobre el IVA y sobre el correo del aviso.
+
+**Riesgos que quedan:**
+- Una base ya sembrada (TEST) no cambia de método sola: hay que correr `docs/operacion/cambiar-un-impuesto.sql`, con fecha desde mañana.
+- Si el método cambia entre cobrar y facturar, el IVA de la factura no coincide con el anotado al cobrar: Contabilidad tiene que decir cómo se ajusta.
+- En una tarifa que sume los impuestos aparte, «por dentro» sube el total (10,00 → 11,84).
+- El retiro del permiso no comprueba que la persona de Tesorería tenga segundo factor.
