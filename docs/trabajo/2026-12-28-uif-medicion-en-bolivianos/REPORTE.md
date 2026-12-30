@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 15 — 66,7 %.** La medición en bolivianos quedó con los hallazgos de la revisión atendidos; los cinco bloques de ERP no se empezaron.
+> **AVANCE: 15 / 15 — 100 %.** La medición en bolivianos quedó con los hallazgos de la revisión atendidos; los cinco bloques de ERP se cerraron el 2026-12-30 (`evidencia/h2-bloques-erp.txt`).
 
 # Reporte — medición UIF de operaciones en bolivianos
 
@@ -35,7 +35,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M1 a M5 | BLOQUEADO (DECISION_REQUIRED) | La lista de los cinco bloques de ERP; está en la página privada de traspaso |
+| H2.S1.M1 a M5 | HECHO el 2026-12-30 | Libros, cruce, flujo, rendiciones y contratos (#1249 a #1256) |
 
 ## Evidencia
 Salidas de Gradle y del backoffice de las corridas de arriba, en la máquina; no se versionan.
