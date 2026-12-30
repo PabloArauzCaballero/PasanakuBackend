@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 28 — 96.4 %.**
+> **AVANCE: 28 / 28 — 100 %.**
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
@@ -87,3 +87,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |
+
+## Cierre del 2026-12-30
+
+H4.S1.M1: el alta entera se recorre solo con teclado (`apps/backoffice/e2e/socios/alta-con-teclado.e2e.ts`, backend
+simulado). No se probó con lector de pantalla. Esto reemplaza lo dicho arriba en «A medias». Detalle y salidas: [`../2026-12-30-cien-por-ciento/compras/REPORTE.md`](../2026-12-30-cien-por-ciento/compras/REPORTE.md).

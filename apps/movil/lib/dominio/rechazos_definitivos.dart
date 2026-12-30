@@ -53,6 +53,8 @@ const codigosDeRechazoDefinitivo = <String>{
   // Comprar en la tienda, calificar y sugerir.
   'AP-CU139-01', 'AP-CU139-02', 'AP-CU139-03', 'AP-CU139-04', 'AP-CU139-05',
   'AP-CU139-06', 'AP-CU139-10', 'AP-CU139-11',
+  // Contestar el reclamo del comercio: ya hay otra respuesta, ya se decidió o vino vacío.
+  'AP-CU162-11', 'AP-CU162-12', 'AP-CU162-13',
   // La compra, rechazada por el segundo factor: no se apartó saldo.
   'AP-CU13-12', 'AP-CU13-13',
   'AP-CU141-01', 'AP-CU141-02', 'AP-CU141-03',

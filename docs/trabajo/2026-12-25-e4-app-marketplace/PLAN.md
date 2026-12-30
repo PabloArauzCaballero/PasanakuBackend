@@ -133,16 +133,16 @@ primero, y buscador, categorías y filtros sin tener que desplazar.
 ## H6 — Compra confirmada y servidor real (agregado el 2026-12-25, después de abrir el PR #975)
 **CA:** Dada una compra, cuando toco «Comprar», entonces la app pide siempre una segunda confirmación; y el recorrido completo
 anda contra el servidor de E3.
-**DoD:** pruebas dirigidas y el recorrido con su salida en `evidencia/`. **Estado:** A MEDIAS
+**DoD:** pruebas dirigidas y el recorrido con su salida en `evidencia/`. **Estado:** HECHO (todas sus filas; `flutter test test/alianzas` en verde el 2026-12-30)
 
 Origen: decisión del usuario del 2026-12-25 (toda compra pide segunda confirmación, sin importar el monto), transmitida por la
 orquestadora; la renumeración del contrato de E3; y la revisión de R2 sobre el PR #975. M4 y M5 entran en el #975; el resto, en
 un PR aparte.
 
 ### H6.S1 — Cierre
-**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
 
-Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tres niveles (regla 65): correcto, límite e inválido.
+Mientras faltaban las piezas de otros se trabaja contra dobles del contrato en tres niveles (regla 65): correcto, límite e inválido.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -167,19 +167,18 @@ Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y
 ## H7 — El comercio reclama una entrega sin código (agregado el 2026-12-25)
 **CA:** Dada una compra con un reclamo, cuando la abro, entonces veo en qué está, hasta cuándo puedo contar qué pasó y que mi plata
 sigue apartada; y puedo responder una vez.
-**DoD:** pruebas dirigidas, capturas miradas y recorrido con el servidor. **Estado:** A MEDIAS. Va en un tercer PR, detrás del de E3.
+**DoD:** pruebas dirigidas, capturas miradas y recorrido con el servidor. **Estado:** HECHO (2026-12-30, rama `claude/cien-compras-20261230`).
 
 ### H7.S1 — Lo que ve quien compró
-**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS. Se trabaja contra un doble de la forma acordada con E3, en tres niveles
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO. Primero se trabajó contra un doble de la forma acordada con E3, en tres niveles
 (regla 65): correcto, límite e inválido.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | Aviso, «No la recibí» y estados del reclamo | Sin cancelar ni promesa de devolución mientras hay reclamo | `flutter test test/alianzas/reclamo_test.dart` | HECHO |
-| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | TODO (2026-12-27: no corrió; `dev` 84c61c883 no publica el contrato de CU-162) |
+| H7.S1.M1 | Aviso, «No la recibí» y estados del reclamo | Sin cancelar ni promesa de devolución mientras hay reclamo | `flutter test test/alianzas/reclamo_test.dart` | HECHO (2026-12-30: `flutter test test/alianzas/reclamo_test.dart` en verde sobre el contrato 5.14.0; `apps/movil/lib/pantallas/alianzas/aviso_del_reclamo.dart:18`; `evidencia/cien-reclamo.txt`) |
+| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | HECHO (2026-12-30: publicidad 5.14.0 publica `MiCompra.reclamo` y `responderReclamoDeEntrega` (`RutasDeComprasAAliados.java:152`); la app usa esos proveedores contra servicios reales y la respuesta llega a soporte; `../2026-12-30-cien-por-ciento/compras/evidencia/recorrido_reclamo.txt` 41/41) |
 
-Este hito vive en la rama `…-h3`, sin fusionar: espera el contrato del reclamo de E3. Se restituyó acá el 2026-12-26 para que el
-plan no pierda filas entre ramas. H7.S1.M1 está hecha en esa rama, contra el doble.
+Este hito vivió en la rama `…-h3`; el 2026-12-30 se trajo a `claude/cien-compras-20261230` sobre el contrato ya publicado.
 
 ## Ambigüedades registradas
 | # | Pregunta | Supuesto | A quién |

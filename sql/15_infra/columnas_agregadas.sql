@@ -429,6 +429,10 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_motivo V
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_motivo IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_responder_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_responder_hasta IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_respondido_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respondido_en IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_respuesta VARCHAR(1000);
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respuesta IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_terminado_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_terminado_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;

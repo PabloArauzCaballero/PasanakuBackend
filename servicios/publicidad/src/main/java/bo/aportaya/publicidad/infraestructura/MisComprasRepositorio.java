@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.publicidad.dominio.ImagenDeLaTienda;
+import bo.aportaya.publicidad.dominio.ReclamoDeCompra;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -25,7 +26,9 @@ public class MisComprasRepositorio {
                    pc.id AS pieza_id, CASE WHEN pc.tipo_recurso = 'IMAGEN' AND pc.estado_moderacion = 'APROBADA'
                                            THEN pc.url_recurso END AS recurso,
                    c.monto, c.moneda, c.estado, c.creada_en, r.id AS resena_id, c.expira_en, c.entregada_en,
-                   c.sucursal_socio_id, c.pago_revertido_en, cat.codigo AS categoria_codigo
+                   c.sucursal_socio_id, c.pago_revertido_en, cat.codigo AS categoria_codigo,
+                   c.reclamo_id, c.reclamo_abierto_en, c.reclamo_responder_hasta, c.reclamo_decision,
+                   c.reclamo_terminado_en, c.reclamo_respondido_en
               FROM publicidad.compra_a_aliado c
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
               JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
@@ -64,7 +67,20 @@ public class MisComprasRepositorio {
                 Optional.ofNullable(f.get("entregada_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("sucursal_socio_id", UUID.class)),
                 Optional.ofNullable(f.get("pago_revertido_en", OffsetDateTime.class)),
-                Optional.ofNullable(f.get("categoria_codigo", String.class)));
+                Optional.ofNullable(f.get("categoria_codigo", String.class)),
+                reclamo(f));
+    }
+
+    /** Recien cuando nucleo congelo (hay plazo) el reclamo existe para quien compro. */
+    private static Optional<ReclamoDeCompra> reclamo(Record f) {
+        return Optional.ofNullable(f.get("reclamo_responder_hasta", OffsetDateTime.class))
+                .map(vence -> ReclamoDeCompra.de(
+                        f.get("reclamo_id", UUID.class),
+                        f.get("reclamo_abierto_en", OffsetDateTime.class),
+                        vence,
+                        Optional.ofNullable(f.get("reclamo_decision", String.class)),
+                        Optional.ofNullable(f.get("reclamo_terminado_en", OffsetDateTime.class)),
+                        Optional.ofNullable(f.get("reclamo_respondido_en", OffsetDateTime.class))));
     }
 
     public record MiCompra(
@@ -84,5 +100,6 @@ public class MisComprasRepositorio {
             Optional<OffsetDateTime> entregadaEn,
             Optional<UUID> sucursalId,
             Optional<OffsetDateTime> pagoRevertidoEn,
-            Optional<String> categoriaCodigo) {}
+            Optional<String> categoriaCodigo,
+            Optional<ReclamoDeCompra> reclamo) {}
 }

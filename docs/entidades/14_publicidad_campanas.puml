@@ -1007,6 +1007,8 @@ entity "compra_a_aliado" as compali {
   reclamo_responder_hasta : TIMESTAMPTZ <<NULL>>
   reclamo_decision : VARCHAR(10) <<NULL>>
   reclamo_terminado_en : TIMESTAMPTZ <<NULL>>
+  reclamo_respuesta : VARCHAR(1000) <<NULL>>
+  reclamo_respondido_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {

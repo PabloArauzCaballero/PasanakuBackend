@@ -12063,6 +12063,8 @@ ALTER TABLE publicidad.compra_a_aliado
   AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
   AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
   AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND ((reclamo_respuesta IS NULL) = (reclamo_respondido_en IS NULL))
+  AND (reclamo_respondido_en IS NULL OR reclamo_responder_hasta IS NOT NULL)
   AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
        AND reclamo_terminado_en IS NULL)));
 

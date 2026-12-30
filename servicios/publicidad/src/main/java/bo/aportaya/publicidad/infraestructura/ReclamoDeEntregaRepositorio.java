@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.publicidad.dominio.ReclamoDeCompra;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -23,13 +24,23 @@ public class ReclamoDeEntregaRepositorio {
             UUID abiertoPor,
             Optional<OffsetDateTime> responderHasta,
             Optional<String> decision,
-            Optional<OffsetDateTime> terminadoEn) {}
+            Optional<OffsetDateTime> terminadoEn,
+            OffsetDateTime abiertoEn,
+            Optional<String> respuesta,
+            Optional<OffsetDateTime> respondidoEn) {
+
+        /** Lo que ve quien compro. Solo vale para un reclamo ya congelado. */
+        public ReclamoDeCompra paraQuienCompro() {
+            return ReclamoDeCompra.de(id, abiertoEn, responderHasta.orElseThrow(), decision, terminadoEn, respondidoEn);
+        }
+    }
 
     public Optional<Reclamo> ver(DSLContext dsl, UUID compraId) {
         return Optional.ofNullable(dsl.fetchOne(
                         """
                         SELECT id, reclamo_id, reclamo_motivo, reclamo_abierto_por, reclamo_responder_hasta,
-                               reclamo_decision, reclamo_terminado_en
+                               reclamo_decision, reclamo_terminado_en, reclamo_abierto_en, reclamo_respuesta,
+                               reclamo_respondido_en
                           FROM publicidad.compra_a_aliado WHERE id = ?::uuid AND reclamo_id IS NOT NULL
                         """,
                         compraId))
@@ -79,6 +90,23 @@ public class ReclamoDeEntregaRepositorio {
                    AND reclamo_terminado_en IS NULL
                 """,
                 compraId);
+    }
+
+    /** Una sola respuesta, y solo mientras nadie decidio ni se entrego con el codigo. */
+    public boolean responder(DSLContext dsl, UUID compraId, String texto, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET reclamo_respuesta = ?, reclamo_respondido_en = ?::timestamptz,
+                               actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND reclamo_responder_hasta IS NOT NULL AND reclamo_respondido_en IS NULL
+                           AND reclamo_decision IS NULL AND reclamo_terminado_en IS NULL
+                        """,
+                        texto,
+                        ahora,
+                        ahora,
+                        compraId)
+                == 1;
     }
 
     /**
@@ -157,6 +185,9 @@ public class ReclamoDeEntregaRepositorio {
                 f.get("reclamo_abierto_por", UUID.class),
                 Optional.ofNullable(f.get("reclamo_responder_hasta", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("reclamo_decision", String.class)),
-                Optional.ofNullable(f.get("reclamo_terminado_en", OffsetDateTime.class)));
+                Optional.ofNullable(f.get("reclamo_terminado_en", OffsetDateTime.class)),
+                f.get("reclamo_abierto_en", OffsetDateTime.class),
+                Optional.ofNullable(f.get("reclamo_respuesta", String.class)),
+                Optional.ofNullable(f.get("reclamo_respondido_en", OffsetDateTime.class)));
     }
 }

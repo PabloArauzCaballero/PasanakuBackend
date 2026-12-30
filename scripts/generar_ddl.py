@@ -132,6 +132,9 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "reclamo_responder_hasta"),
     ("compra_a_aliado", "reclamo_decision"),
     ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-30 · CU-162: lo que contesta quien compro, una sola vez. NULL si no contesto desde su compra.
+    ("compra_a_aliado", "reclamo_respuesta"),
+    ("compra_a_aliado", "reclamo_respondido_en"),
     # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
     ("reclamo_entrega", "propuesta_resolucion"),
     ("reclamo_entrega", "propuesta_motivo"),
