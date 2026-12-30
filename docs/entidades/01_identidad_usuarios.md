@@ -319,6 +319,18 @@ vale para siempre.
 
 *Fuente: ADR-095, E13 H1.S2.M4.*
 
+### `RevisionDeAcceso` / `revision_de_acceso`
+
+**Qué es.** La constancia de que una persona revisó quién tiene acceso a qué: quién, cuándo y cuántos accesos vivos y sin uso había.
+
+**Para qué sirve (negocio).** Demostrar que los accesos se miran cada cierto tiempo, y quién los miró.
+
+**Por qué debe existir.** Sin esta fila, una revisión periódica no deja rastro y no se distingue de una que nunca se hizo.
+
+**A nivel de sistema.** Los números los cuenta el servidor al firmar. Solo se agrega (R-AUD-01) y la firma quien tiene la sesión (R-SEG-37). No revoca ni suspende. El plazo de 30 días sin uso y la revisión trimestral son provisorios (D-6).
+
+*Fuente: E13 H4.S1.M1, CU-08.*
+
 ### `DecisionDeAcceso` / `decision_de_acceso`
 
 **Qué es.** La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.

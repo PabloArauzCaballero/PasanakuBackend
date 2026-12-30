@@ -1114,6 +1114,18 @@ entity "excepcion_segregacion" as excseg {
   motivo_resolucion : VARCHAR(160) <<NULL>>
 }
 
+entity "revision_de_acceso" as revacc {
+  * id : UUID <<PK>>
+  --
+  # revisada_por : UUID <<FK, IDX>>
+  revisada_en : TIMESTAMPTZ <<IDX>>
+  asignaciones_vivas : INTEGER <<CK: >= 0>>
+  asignaciones_sin_uso : INTEGER <<CK: >= 0>>
+  dias_sin_uso : INTEGER <<CK: >= 1>>
+  observacion : VARCHAR(200) <<NULL>>
+  clave_idempotencia : VARCHAR(80) <<UQ>>
+}
+
 entity "decision_de_acceso" as decacc {
   * id : UUID <<PK>>
   --
@@ -1140,6 +1152,7 @@ entity "cuenta_servicio" as ctasvc {
 usuario ||--o{ solcamrol : "propone"
 rol ||--o{ solcamrol : "es objeto de"
 usuario ||--o{ excseg : "recibe"
+usuario ||--o{ revacc : "revisa"
 rol ||--o{ excseg : "se concede por excepcion"
 usuario ||--o| ctasvc : "es la cuenta"
 rol ||--o{ ctasvc : "acota"

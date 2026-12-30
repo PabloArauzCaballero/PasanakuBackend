@@ -65957,9 +65957,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `cambiarMiFotoDePerfil`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `cambiarMiFotoDePerfil`.",
         "principal": true,
         "auditoria": false
       },
@@ -66043,9 +66043,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `revision_de_acceso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -68704,7 +68704,7 @@
     "modulo": "Accesos",
     "cu": null,
     "proposito": "Informe de accesos — vivos, por vencer en 7 dias y operadores sin TOTP confirmado",
-    "explicacionNegocio": "Una fila por asignacion viva (ni revocada ni vencida). seccion=VIVOS las lista todas, POR_VENCER solo las que vencen dentro del horizonte (7 dias por omision) y SIN_TOTP las de rol GLOBAL cuyo titular no tiene un TOTP activo y confirmado. Orden determinista: VIVOS y SIN_TOTP por apellidos, nombres, rol y asignacionId; POR_VENCER por vigenteHasta y asignacionId. Paginado por numero de pagina. Devuelve el nombre del operador, nunca su correo ni su telefono.",
+    "explicacionNegocio": "Una fila por asignacion viva (ni revocada ni vencida). seccion=VIVOS las lista todas, POR_VENCER solo las que vencen dentro del horizonte (7 dias por omision) y SIN_TOTP las de rol GLOBAL cuyo titular no tiene un TOTP activo y confirmado y SIN_USO las de rol GLOBAL cuyo titular no abre ni renueva una sesion desde hace 30 dias (o nunca, con el acceso dado hace mas). Orden determinista: VIVOS y SIN_TOTP por apellidos, nombres, rol y asignacionId; POR_VENCER por vigenteHasta y asignacionId. Paginado por numero de pagina. Devuelve el nombre del operador, nunca su correo ni su telefono.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `informeDeAccesos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68754,7 +68754,7 @@
           "nombre": "seccion",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: VIVOS, POR_VENCER, SIN_TOTP",
+          "validacion": "@NotNull / Requerido; Valores: VIVOS, POR_VENCER, SIN_TOTP, SIN_USO",
           "descripcion": "Campo seccion de la operación"
         },
         {
@@ -68840,6 +68840,241 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-listarRevisionesDeAcceso",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/usuarios-internos/accesos/revisiones",
+    "operationId": "listarRevisionesDeAcceso",
+    "modulo": "Accesos",
+    "cu": null,
+    "proposito": "Las ultimas constancias de revision de accesos",
+    "explicacionNegocio": "Quien reviso los accesos, cuando y cuantos habia. Las veinte mas recientes.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarRevisionesDeAcceso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "RevisionesDeAcceso",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "De la mas reciente a la mas vieja",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-registrarRevisionDeAcceso",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-internos/accesos/revisiones",
+    "operationId": "registrarRevisionDeAcceso",
+    "modulo": "Accesos",
+    "cu": null,
+    "proposito": "Dejar constancia de que se revisaron los accesos",
+    "explicacionNegocio": "La firma quien tiene la sesion; los numeros los cuenta el servidor en ese momento. No se edita ni se borra. Repetir con la misma clave devuelve la constancia ya escrita (200). No revoca ni suspende nada.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `registrarRevisionDeAcceso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `registrarRevisionDeAcceso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRevisionDeAcceso",
+      "campos": [
+        {
+          "nombre": "observacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo observacion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RevisionDeAcceso",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "revisadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo revisadaPor de la operación"
+        },
+        {
+          "nombre": "revisadaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadaPorNombre de la operación"
+        },
+        {
+          "nombre": "revisadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo revisadaEn de la operación"
+        },
+        {
+          "nombre": "asignacionesVivas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignacionesVivas de la operación"
+        },
+        {
+          "nombre": "asignacionesSinUso",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignacionesSinUso de la operación"
+        },
+        {
+          "nombre": "diasSinUso",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diasSinUso de la operación"
+        },
+        {
+          "nombre": "observacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo observacion de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "observacion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "revisadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "revisadaPorNombre": "Ejemplo de texto",
+      "revisadaEn": "2026-10-20T14:30:00Z",
+      "asignacionesVivas": 1,
+      "asignacionesSinUso": 1,
+      "diasSinUso": 1,
+      "observacion": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Ya estaba escrita",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Constancia escrita",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -71625,6 +71860,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "revision_de_acceso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `revision_de_acceso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "decision_de_acceso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
@@ -71636,14 +71879,6 @@
         "tabla": "permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "rol_permiso",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -71737,6 +71972,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "revision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `permitirAvisos`.",
@@ -71748,14 +71991,6 @@
         "tabla": "permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `permiso` al invocar `permitirAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "rol_permiso",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `permitirAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -71876,6 +72111,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "revision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `retirarPermisoDeAvisos`.",
@@ -71887,14 +72130,6 @@
         "tabla": "permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `permiso` al invocar `retirarPermisoDeAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "rol_permiso",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `retirarPermisoDeAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -71996,6 +72231,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "revision_de_acceso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `revision_de_acceso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "decision_de_acceso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
@@ -72007,14 +72250,6 @@
         "tabla": "permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "rol_permiso",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -74548,17 +74783,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -75583,17 +75818,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `revisarHechosDeMedida`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `revisarHechosDeMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "politica_medida_cuenta",
+        "tabla": "cuenta_servicio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `revisarHechosDeMedida`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `revisarHechosDeMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -76965,17 +77200,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -77481,17 +77716,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "texto_de_medida_cuenta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -77647,17 +77882,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "texto_de_medida_cuenta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -77813,17 +78048,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "texto_de_medida_cuenta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -77924,17 +78159,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "texto_de_medida_cuenta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -78071,17 +78306,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "decision_de_acceso",
+        "tabla": "revision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `revision_de_acceso` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "texto_de_medida_cuenta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },

@@ -4846,6 +4846,21 @@ CREATE TRIGGER tg_texto_de_medida_no_se_edita
   BEFORE UPDATE ON texto_de_medida_cuenta
   FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
 
+-- R-SEG-37 · la constancia de una revision de accesos la firma quien la hace: no se escribe a nombre de otra persona.
+CREATE OR REPLACE FUNCTION fn_seg_revision_la_firma_quien_la_hace() RETURNS trigger AS $$
+BEGIN
+  IF fn_seg_usuario_actual() IS NOT NULL AND NEW.revisada_por <> fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-SEG-37: la revision de accesos la firma quien la hace';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_revision_de_acceso_firma ON revision_de_acceso;
+DROP TRIGGER IF EXISTS tg_revision_de_acceso_firma ON revision_de_acceso;
+CREATE TRIGGER tg_revision_de_acceso_firma
+  BEFORE INSERT ON revision_de_acceso
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_revision_la_firma_quien_la_hace();
+
 -- R-SEG-36 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_del_aviso_de_medida
   ON hecho_del_aviso_de_medida (mensaje_id, hecho);

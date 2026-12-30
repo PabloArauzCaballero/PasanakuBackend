@@ -279,6 +279,11 @@ ALTER TABLE identidad.restriccion_usuario
   ADD CONSTRAINT fk_restriccion_usuario_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.revision_de_acceso DROP CONSTRAINT IF EXISTS fk_revision_de_acceso_revisada_por;
+ALTER TABLE identidad.revision_de_acceso
+  ADD CONSTRAINT fk_revision_de_acceso_revisada_por
+  FOREIGN KEY (revisada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.rol DROP CONSTRAINT IF EXISTS fk_rol_creado_por;
 ALTER TABLE identidad.rol
   ADD CONSTRAINT fk_rol_creado_por

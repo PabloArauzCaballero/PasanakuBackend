@@ -148,7 +148,7 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO (no entró antes del corte. Hallazgo: ningún código de producción escribe `usuario.ultimo_acceso_en`; la última actividad sale de `identidad.sesion`. La constancia de revisión pide tabla nueva) |
+| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | HECHO (2026-12-30: sección `SIN_USO` con el último ingreso y constancia append-only (R-SEG-37), en `CU08RevisarAccesos.java` y «Revisión de accesos»; `CU08RevisarAccesosTest` PASS; [evidencia](evidencia/h4s1m1-sin-uso-y-constancia.txt). El plazo de 30 días es provisorio (D-6) y no suspende a nadie) |
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |

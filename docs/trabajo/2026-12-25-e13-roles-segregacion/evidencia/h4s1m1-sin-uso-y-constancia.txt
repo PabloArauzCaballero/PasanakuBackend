@@ -1,0 +1,9 @@
+2026-12-30 · H4.S1.M1 · rama claude/cien-roles-20261230.
+
+identidad: integrationTest 882 · test 385 · webTest 303 · contractTest 26 · fallos 0 (antes de agregar la asercion del codigo
+  R-SEG-37 a CU08RevisarAccesosTest, repetida despues: verde).
+  CU08RevisarAccesosTest (svc_identidad): la seccion SIN_USO trae solo quien no ingresa hace mas de 30 dias o nunca; la constancia
+  se escribe una vez por clave con los numeros del servidor; la base rechaza editarla, borrarla o firmar por otra persona.
+backoffice: ng test sistemas/accesos y dominio 136 pasadas; lint TODO OK; playwright «revisión de accesos» 6/6 (servidor
+  simulado). Capturas miradas: accesos-sin-uso-movil-light y -escritorio-dark.
+Plazos provisorios (D-6): 30 dias sin uso, revision trimestral. No hay suspension automatica.

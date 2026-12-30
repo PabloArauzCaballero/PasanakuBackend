@@ -266,12 +266,18 @@ incompatible sube `version`.
 
 ## Restricciones aplicables
 
-`R-SEG-04` · `R-SEG-07` · `R-SEG-08` · `R-SEG-10` · `R-SEG-12` · `R-SEG-18` · `R-SEG-21` · `R-AUD-01` · `R-AUD-04`
+`R-SEG-04` · `R-SEG-07` · `R-SEG-08` · `R-SEG-10` · `R-SEG-12` · `R-SEG-18` · `R-SEG-21` · `R-SEG-37` · `R-AUD-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[asignacion_rol]] · [[rol]] · [[permiso]] · [[rol_permiso]] · [[bitacora_evento]] ·
 `evento_dominio` · [[sesion]]
+
+## Accesos sin uso y revision
+
+El informe de accesos tiene la seccion `SIN_USO`: asignaciones de rol global cuyo titular no abre ni renueva una sesion desde
+hace 30 dias (provisorio, decision D-6, lo confirma Cumplimiento), o que nunca ingreso y tiene el acceso dado hace mas. Quien
+revisa deja constancia en [[revision_de_acceso]]: quien, cuando y cuantos habia. No revoca ni suspende.
 
 ## Criterios de aceptación
 
@@ -702,6 +708,18 @@ Entonces la base lo rechaza
 Dado D-1 y D-2 aplicadas
 Cuando se cruzan las filas 1 a 5 con cada cargo
 Entonces ninguno junta las dos puntas
+
+Dados accesos con y sin ingresos recientes
+Cuando se pide la seccion sin uso
+Entonces estan solo los que no ingresan hace mas de 30 dias
+
+Dada una revision
+Cuando se deja constancia dos veces con la misma clave
+Entonces hay una sola, con quien la firmo y lo que conto el servidor
+
+Dado el rol del servicio
+Cuando quiere cambiar, borrar o firmar por otra persona
+Entonces la base lo rechaza
 ```
 
 ## Ver también

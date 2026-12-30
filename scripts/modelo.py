@@ -569,6 +569,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # E13 · la constancia de que alguien revisó los accesos: lo revisado no se reescribe.
+    "revision_de_acceso",
     # ADR-086 · la politica de avisos comerciales se cambia con una fila nueva: la anterior explica los envios de su momento.
     "politica_marketing",
     # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.

@@ -63,9 +63,13 @@ for (const viewport of VIEWPORTS) {
 
     test(`revisión de accesos datos — ${viewport.nombre} × ${tema}`, async ({ page }) => {
       await json(page, /\/usuarios-internos\/accesos\/informe/, 200, INFORME)
+      await json(page, /\/usuarios-internos\/accesos\/revisiones/, 200, { items: [{ id: '0b10c0e0-0000-4000-8000-000000000501', revisadaPorNombre: 'Persona2 Sintética', revisadaEn: '2026-12-29T10:00:00Z', asignacionesVivas: 3, asignacionesSinUso: 1, diasSinUso: 30, observacion: 'Revisión sintética del trimestre' }] })
       const errores = await abrir(page, viewport, tema, '/sistemas/accesos')
       await expect(page.getByText(/Persona1 Sintética/).first()).toBeVisible()
       await page.screenshot({ path: `../../.playwright/backoffice/visual/personal-y-accesos/accesos-${viewport.nombre}-${tema}.png`, animations: 'disabled' })
+      await page.getByLabel('Qué accesos revisar').selectOption('SIN_USO')
+      await expect(page.getByText('Nunca ingresó').first()).toBeVisible()
+      await page.screenshot({ path: `../../.playwright/backoffice/visual/personal-y-accesos/accesos-sin-uso-${viewport.nombre}-${tema}.png`, animations: 'disabled', fullPage: true })
       expect(errores).toEqual([])
     })
 

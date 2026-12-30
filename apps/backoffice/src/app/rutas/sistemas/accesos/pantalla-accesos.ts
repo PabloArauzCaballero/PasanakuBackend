@@ -13,24 +13,27 @@ import { accionesDeAccesos, informeDeAccesos, type FilaDeAcceso, type PaginaDeAc
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
+import { ConstanciaDeRevision } from './constancia-de-revision'
 
 const LIMITE_DE_PAGINA = 25
 const SECCIONES: { valor: SeccionDeAccesos; texto: string }[] = [
   { valor: 'VIVOS', texto: 'Accesos vivos' },
   { valor: 'POR_VENCER', texto: 'Por vencer en 7 días' },
   { valor: 'SIN_TOTP', texto: 'Sin segundo factor' },
+  { valor: 'SIN_USO', texto: 'Sin uso hace 30 días' },
 ]
 const VACIOS: Record<SeccionDeAccesos, string> = {
   VIVOS: 'No hay accesos vivos.',
   POR_VENCER: 'No hay accesos que venzan en los próximos 7 días.',
   SIN_TOTP: 'No hay accesos globales sin segundo factor.',
+  SIN_USO: 'No hay accesos globales sin uso hace más de 30 días.',
 }
 type FilaVisible = FilaDeAcceso & { accion?: undefined }
 
 @Component({
   selector: 'ap-pantalla-accesos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, DialogoDeActo, EstadoDePantalla, Fecha, ListaDeOpciones, Paginacion, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ConstanciaDeRevision, DialogoDeActo, EstadoDePantalla, Fecha, ListaDeOpciones, Paginacion, TablaDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Personal y accesos" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -46,6 +49,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
                 @case ('ambito') { {{ fila.ambito }} @if (fila.ambitoId) { <span class="ambito">{{ fila.ambitoId }}</span> } }
                 @case ('totpConfirmado') { {{ fila.totpConfirmado ? 'Confirmado' : 'Pendiente' }} }
                 @case ('vigenteHasta') { @if (fila.vigenteHasta) { <ap-fecha [iso]="fila.vigenteHasta" /> } @else { Sin vencimiento } }
+                @case ('ultimoAccesoEn') { @if (fila.ultimoAccesoEn) { <ap-fecha [iso]="fila.ultimoAccesoEn" /> } @else { Nunca ingresó } }
                 @case ('otorgadaEn') { <ap-fecha [iso]="fila.otorgadaEn" /> }
                 @case ('accion') { <ap-boton variante="peligro" tamano="sm" (pulsado)="pedirRevocacion(fila)">Revocar<span class="solo-lector"> {{ fila.rolCodigo }} de {{ fila.nombre }}</span></ap-boton> }
                 @default { {{ fila[columna.clave] }} }
@@ -55,6 +59,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
           <ap-paginacion etiqueta="Paginación del informe de accesos" [(pagina)]="pagina" [totalDeFilas]="i.total" [porPagina]="limite" nombreDeRegistros="asignaciones" />
         }
       </ap-estado-de-pantalla>
+      <ap-constancia-de-revision [puedeFirmar]="gestiona()" />
 
       @if (paraRevocar(); as fila) {
         <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso y se cierran sus sesiones: si está trabajando, tiene que volver a entrar. En general es inmediato; si hay un problema en la plataforma puede tardar hasta 15 minutos. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
@@ -97,6 +102,7 @@ export class PantallaAccesos {
       { clave: 'otorgadaEn', titulo: 'Otorgado el' },
       { clave: 'vigenteHasta', titulo: 'Vigente hasta' },
       { clave: 'totpConfirmado', titulo: 'Segundo factor' },
+      { clave: 'ultimoAccesoEn', titulo: 'Último ingreso' },
     ]
     if (this.gestiona()) columnas.push({ clave: 'accion', titulo: 'Acciones' })
     return columnas

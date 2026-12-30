@@ -85,6 +85,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_registro.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_renovacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_resolucion_de_apelacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_revelacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_revision_de_acceso.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_revision_de_hechos.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_revocacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_rotacion_totp.dart';
@@ -130,6 +131,8 @@ export 'package:aportaya_cliente_identidad/src/model/personas_para_cribado.dart'
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/recuperacion_asistida.dart';
 export 'package:aportaya_cliente_identidad/src/model/recuperacion_en_espera.dart';
+export 'package:aportaya_cliente_identidad/src/model/revision_de_acceso.dart';
+export 'package:aportaya_cliente_identidad/src/model/revisiones_de_acceso.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_autenticacion.dart';

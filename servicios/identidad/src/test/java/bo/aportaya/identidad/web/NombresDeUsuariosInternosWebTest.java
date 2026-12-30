@@ -37,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
+            bo.aportaya.identidad.aplicacion.CU08RevisarAccesos.class,
             bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
             bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class
         })

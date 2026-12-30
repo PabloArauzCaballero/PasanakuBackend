@@ -41,6 +41,9 @@ class RutasDeAccesosInformeWebTest {
     private static final UUID ROL = UUID.fromString("44444444-5555-4666-8777-888888888888");
     private static final UUID ASIGNACION = UUID.fromString("55555555-6666-4777-8888-999999999999");
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU08RevisarAccesos revisiones;
+
     @Autowired
     private MockMvc mvc;
 
@@ -64,7 +67,8 @@ class RutasDeAccesosInformeWebTest {
                 ROL,
                 OffsetDateTime.parse("2026-11-01T12:00:00Z"),
                 Optional.of(OffsetDateTime.parse("2026-11-28T12:00:00Z")),
-                false);
+                false,
+                Optional.empty());
         when(informe.ejecutar(eq(InformeDeAccesos.Seccion.POR_VENCER), eq(2), eq(10), any(), any()))
                 .thenReturn(new CU08InformeDeAccesos.Pagina(
                         InformeDeAccesos.Seccion.POR_VENCER,
@@ -116,5 +120,42 @@ class RutasDeAccesosInformeWebTest {
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isForbidden());
         verify(informe, never()).ejecutar(any(), anyInt(), anyInt(), any(), any());
+    }
+
+    @Test
+    @DisplayName(
+            "constancia: 201 al escribirla y 200 al repetir; sin permiso de gestion, 403; observacion larga o campo ajeno, 400")
+    void constancia() throws Exception {
+        var revision = new bo.aportaya.identidad.dominio.RevisionDeAcceso(
+                ASIGNACION,
+                OPERADOR,
+                Optional.of("Ana Quispe"),
+                OffsetDateTime.parse("2026-11-24T12:00:00Z"),
+                4,
+                1,
+                30,
+                Optional.empty());
+        when(revisiones.registrar(any(), any(), any()))
+                .thenReturn(new bo.aportaya.identidad.aplicacion.CU08RevisarAccesos.Resultado(revision, true))
+                .thenReturn(new bo.aportaya.identidad.aplicacion.CU08RevisarAccesos.Resultado(revision, false));
+
+        constancia("{}", "USUARIOS_INTERNOS_GESTIONAR")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.asignacionesSinUso").value(1));
+        constancia("{}", "ACCESOS_ADMINISTRAR").andExpect(status().isOk());
+        constancia("{}", "USUARIOS_INTERNOS_LEER").andExpect(status().isForbidden());
+        constancia("{\"observacion\":\"" + "x".repeat(201) + "\"}", "ACCESOS_ADMINISTRAR")
+                .andExpect(status().isBadRequest());
+        constancia("{\"revisadaPor\":\"" + ROL + "\"}", "ACCESOS_ADMINISTRAR").andExpect(status().isBadRequest());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions constancia(String cuerpo, String permiso)
+            throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                        "/usuarios-internos/accesos/revisiones")
+                .header("Idempotency-Key", ASIGNACION.toString())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(cuerpo)
+                .with(Sesiones.como("SOPORTE", permiso)));
     }
 }
