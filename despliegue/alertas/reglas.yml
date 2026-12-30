@@ -18,6 +18,7 @@ parametros:
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
   uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
   uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
+  uif_sin_cotizacion_dias: 5 # dias desde la operacion en que la falta de cotizacion avisa aparte; pasados, es de ALR-07 (provisorio)
   uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
   cribado_espera_minutos: 30 # minutos que una persona puede esperar su control de alta (sintetico)
   cribado_recorrido_horas: 4 # horas que puede durar el recorrido de todas las personas (sintetico)
@@ -183,7 +184,8 @@ reglas:
     descripcion: >-
       El control de operaciones de cumplimiento esta incompleto: falta un registro que correspondia, hay operaciones sin
       medir desde hace mas de :uif_pendiente_horas horas, u operaciones confirmadas que no llegaron en
-      :uif_sin_recibir_minutos minutos. Sin medir cuenta solo desde que rigen los umbrales (`umbrales_desde`); lo anterior va
+      :uif_sin_recibir_minutos minutos. Las que solo esperan la cotizacion de un dia de hasta :uif_sin_cotizacion_dias dias las
+      avisa ALR-85, no esta. Sin medir cuenta solo desde que rigen los umbrales (`umbrales_desde`); lo anterior va
       aparte, como dato. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
       detalle solo se ve en cumplimiento, con su permiso.
     severidad: CRITICA
@@ -193,11 +195,30 @@ reglas:
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
     detector: |
-      SELECT sin_registro + sin_medir + sin_recibir
-        FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)
+      SELECT c.sin_registro + c.sin_medir + c.sin_recibir - f.cuantas
+        FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos) c,
+             aportes.fn_ops_sin_cotizacion(:uif_pendiente_horas, :uif_sin_cotizacion_dias) f
     evidencia: |
       SELECT sin_registro, sin_medir, sin_recibir, anteriores AS anteriores_informativo, umbrales_desde
         FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)
+
+  - id: ALR-85
+    nombre: falta_cotizacion
+    aviso: Falta la cotizacion de un dia para terminar un control. Cargala hoy.
+    enlace: /cumplimiento/uif/operaciones
+    descripcion: >-
+      Hay operaciones que esperan desde hace mas de :uif_pendiente_horas horas la cotizacion de un dia de hasta
+      :uif_sin_cotizacion_dias dias atras. Las operaciones ya se completaron. Si la espera pasa de esos dias, suena ALR-07.
+    severidad: ALTA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_COTIZACION_FALTANTE
+    runbook: docs/operacion/alarmas/ALR-85-falta-cotizacion.md
+    detector: |
+      SELECT cuantas FROM aportes.fn_ops_sin_cotizacion(:uif_pendiente_horas, :uif_sin_cotizacion_dias)
+    evidencia: |
+      SELECT 'sin_cotizacion' AS motivo, cuantas, desde FROM aportes.fn_ops_sin_cotizacion(:uif_pendiente_horas, :uif_sin_cotizacion_dias)
 
   - id: ALR-05
     nombre: correo_cerca_del_tope
