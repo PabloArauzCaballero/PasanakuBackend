@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 3.1.0   # 3.1.0 = condicion 125 (aditivo, interno): `compararDocumentosDeListas` y `consultarDocumentosSinComparar` para cumplimiento. 3.0.0 = incompatible: `resolverVerificacion` exige ademas DOCUMENTO_IDENTIDAD_VER (decide solo quien puede ver el documento) · 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
+  version: 3.2.0   # 3.2.0 = CU-02 (aditivo): `consultarNivelCompleto` y `pedirNivelCompleto` (subir a AVANZADO, apagado por omision) y `nivelSolicitado` en ExpedienteEnRevision; nadie decide su propio expediente (AP-CU01-22). 3.1.0 = condicion 125 (aditivo, interno): `compararDocumentosDeListas` y `consultarDocumentosSinComparar` para cumplimiento. 3.0.0 = incompatible: `resolverVerificacion` exige ademas DOCUMENTO_IDENTIDAD_VER (decide solo quien puede ver el documento) · 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -344,6 +344,56 @@ paths:
           # AP-CU01-07 DOCUMENTO_VENCIDO · AP-CU01-10 sin fecha de vencimiento
           # AP-CU01-12 VERIFICACION_YA_INICIADA: la cuenta ya tiene su verificacion en curso o aprobada. Con la mas
           # reciente RECHAZADA o VENCIDA y ninguna abierta, abre una verificacion NUEVA (recaptura, F1.L4.M20).
+
+  /usuarios/{usuarioId}/verificacion/nivel-completo:
+    parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: consultarNivelCompleto
+      summary: Donde esta mi pedido del nivel de verificacion mas alto
+      description: >-
+        El nivel que necesita quien representa a un negocio. Solo el titular con su sesion. No cambia lo que contesta
+        `consultarEstadoDeVerificacion`, que sigue hablando de la verificacion base.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: La situacion del pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NivelCompletoDeVerificacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: La sesion pertenece a otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: pedirNivelCompleto
+      summary: Pedir el nivel de verificacion mas alto
+      description: >-
+        Abre una verificacion AVANZADO sobre el documento ya aprobado; las fotos de la prueba de vida se suben despues con
+        `subirDocumento`. La decide una persona de Cumplimiento, nunca el verificador automatico. Repetirlo con el pedido
+        abierto o aprobado devuelve el que hay. Apagado hasta que `KYC_NIVEL_COMPLETO_HABILITADO` sea verdadero.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: El pedido abierto (o el que ya habia)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NivelCompletoDeVerificacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: La sesion pertenece a otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-20 NIVEL_COMPLETO_NO_DISPONIBLE · AP-CU01-21 VERIFICACION_BASE_REQUERIDA
 
   /usuarios/{usuarioId}/titularidad/verificacion:
     post:
@@ -766,6 +816,23 @@ components:
           type: array
           description: Que caras tiene cargadas hasta ahora.
           items: { $ref: '#/components/schemas/CaraDelExpediente' }
+    NivelCompletoDeVerificacion:
+      type: object
+      additionalProperties: false
+      required: [situacion, fotos]
+      properties:
+        situacion:
+          type: string
+          enum: [NO_DISPONIBLE, REQUIERE_VERIFICACION, DISPONIBLE, EN_REVISION, APROBADA, RECHAZADA]
+        verificacionId: { type: string, format: uuid }
+        motivoRechazo:
+          type: string
+          maxLength: 160
+          description: solo cuando la situacion es RECHAZADA
+        fotos:
+          type: array
+          maxItems: 5
+          items: { $ref: '#/components/schemas/CaraDelExpediente' }
     ExpedienteEnRevision:
       type: object
       additionalProperties: false
@@ -779,6 +846,10 @@ components:
         fechaNacimiento: { type: string, format: date, description: 'La que declaro la persona, para compararla con el documento. Ausente si no consta.' }
         edad:           { type: integer, description: 'Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura.' }
         documento:      { type: string, description: 'Tipo y lugar de expedicion; el numero NUNCA viaja.' }
+        nivelSolicitado:
+          type: string
+          enum: [NINGUNO, BASICO, INTERMEDIO, AVANZADO]
+          description: El nivel que otorga aprobarlo. AVANZADO es el pedido del nivel completo.
         estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
         iniciadaEn:     { type: string, format: date-time }
         resueltaEn:     { type: string, format: date-time }

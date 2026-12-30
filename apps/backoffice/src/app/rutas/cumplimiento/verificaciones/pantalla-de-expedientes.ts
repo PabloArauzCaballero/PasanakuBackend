@@ -14,7 +14,7 @@ import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { cargaDe } from '../../sistemas/compartido/carga'
 import { expedientesEnEstado, POR_DECIDIR, recortar, tonoDelExpediente, vencimientoDe } from '../dominio/cu02-expedientes'
-import { documentoEnPalabras, estadoEnPalabras, fotosCompletas, fotosEnNumeros, OPCIONES_DE_ESTADO, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
+import { documentoEnPalabras, estadoEnPalabras, fotosCompletas, fotosEnNumeros, nivelPedidoEnPalabras, OPCIONES_DE_ESTADO, pideNivelCompleto, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
 import { textosVerificaciones } from './textos-verificaciones'
 
 const T = textosVerificaciones.bandeja
@@ -43,6 +43,7 @@ const EXPORTABLES: ColumnaExportable<ExpedienteEnRevision>[] = [
   { clave: 'documentoVigente', titulo: C.vigencia, valor: vencimientoEnPalabras },
   { clave: 'fotos', titulo: C.fotos, valor: fotosEnNumeros },
   { clave: 'estado', titulo: C.estado, valor: (e) => estadoEnPalabras(e.estado) },
+  { clave: 'nivelSolicitado', titulo: C.pide, valor: nivelPedidoEnPalabras },
   { clave: 'iniciadaEn', titulo: C.iniciada, valor: (e) => formatearFecha(e.iniciadaEn) },
   { clave: 'resueltaEn', titulo: C.resuelta, valor: (e) => (e.resueltaEn ? formatearFecha(e.resueltaEn) : T.sinResolver) },
   { clave: 'motivoRechazo', titulo: C.motivo, valor: (e) => e.motivoRechazo ?? '' },
@@ -82,7 +83,12 @@ const EXPORTABLES: ColumnaExportable<ExpedienteEnRevision>[] = [
               </span>
             }
             @case ('fotos') { <ap-chip-estado [tono]="completas(e) ? 'ok' : 'aviso'" [icono]="completas(e) ? 'imagen' : 'advertencia'">{{ enNumeros(e) }}</ap-chip-estado> }
-            @case ('estado') { <ap-chip-estado [tono]="tono(e)">{{ estado(e.estado) }}</ap-chip-estado> }
+            @case ('estado') {
+              <span class="apilado">
+                <ap-chip-estado [tono]="tono(e)">{{ estado(e.estado) }}</ap-chip-estado>
+                @if (pideCompleto(e)) { <span class="tenue">{{ nivel(e) }}</span> }
+              </span>
+            }
             @case ('iniciadaEn') { <span class="apilado"><ap-fecha [iso]="e.iniciadaEn" [conHora]="false" /><span class="tenue">{{ enCola(e) }}</span></span> }
           }
         </ng-template>
@@ -118,6 +124,8 @@ export class PantallaDeExpedientes {
   protected readonly correo = correo
   protected readonly estado = estadoEnPalabras
   protected readonly vigencia = vencimientoEnPalabras
+  protected readonly pideCompleto = pideNivelCompleto
+  protected readonly nivel = nivelPedidoEnPalabras
   protected readonly vence = vencimientoDe
   protected readonly completas = fotosCompletas
   protected readonly enNumeros = fotosEnNumeros

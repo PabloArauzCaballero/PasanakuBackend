@@ -4,6 +4,7 @@ import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
 import bo.aportaya.kyc.dominio.MotivoDeLectura;
 import bo.aportaya.kyc.dominio.puertos.TitularesDeIdentidad;
 import bo.aportaya.kyc.dominio.puertos.TitularesDeIdentidad.Titular;
+import bo.aportaya.kyc.infraestructura.NivelCompletoRepositorio;
 import bo.aportaya.kyc.infraestructura.ResolucionRepositorio;
 import bo.aportaya.kyc.infraestructura.RevisionRepositorio;
 import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
@@ -62,6 +63,7 @@ public class CU02RevisarExpediente {
     private final LecturasDelExpediente lecturas;
     private final RevisionRepositorio revisiones;
     private final ResolucionRepositorio resoluciones;
+    private final NivelCompletoRepositorio pedidos;
     private final AvisoDeVerificacionResuelta aviso;
     private final TitularesDeIdentidad titulares;
     private final AlmacenDeArchivos almacen;
@@ -72,6 +74,7 @@ public class CU02RevisarExpediente {
             LecturasDelExpediente lecturas,
             RevisionRepositorio revisiones,
             ResolucionRepositorio resoluciones,
+            NivelCompletoRepositorio pedidos,
             AvisoDeVerificacionResuelta aviso,
             TitularesDeIdentidad titulares,
             AlmacenDeArchivos almacen,
@@ -80,6 +83,7 @@ public class CU02RevisarExpediente {
         this.lecturas = lecturas;
         this.revisiones = revisiones;
         this.resoluciones = resoluciones;
+        this.pedidos = pedidos;
         this.aviso = aviso;
         this.titulares = titulares;
         this.almacen = almacen;
@@ -207,6 +211,9 @@ public class CU02RevisarExpediente {
             if (!expediente.esperaDecision()) {
                 throw new ErrorDeNegocio(CodigoError.de(1, 8), "Ese expediente ya fue resuelto.");
             }
+            if (expediente.usuarioId().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(CodigoError.de(1, 22), "Tu propio expediente lo decide otra persona.");
+            }
             if (aprueba && !expediente.completo()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(1, 9),
@@ -233,6 +240,14 @@ public class CU02RevisarExpediente {
                     dsl, resolucion, ctx.usuarioId(), ahora, AvisoDeVerificacionIniciada.correlacionDe(ctx.traza()));
             return null;
         });
+    }
+
+    /** Que nivel pide cada expediente de la cola. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> niveles(List<ExpedienteDeIdentidad> expedientes, ContextoSesion ctx) {
+        List<UUID> ids =
+                expedientes.stream().map(ExpedienteDeIdentidad::verificacionId).toList();
+        return datos.conContexto(ctx, dsl -> pedidos.niveles(dsl, ids));
     }
 
     /** Si el documento del expediente vale hoy (fecha de La Paz). Lo muestra la cola. */

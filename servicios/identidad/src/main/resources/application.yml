@@ -40,6 +40,8 @@ aportaya:
     # Cumplimiento. Se controla en el servidor (AP-CU01-14); 0 = pausa de altas sin tocar cuentas existentes.
     max-personas: ${PILOTO_MAX_PERSONAS:100}
   identidad:
+    # CU-07: el borrado de datos nace apagado (docs/operacion/borrado-de-datos-identidad-y-kyc.md).
+    borrado-habilitado: ${BORRADO_DE_DATOS_HABILITADO:false}
     # CU-01: la edad para abrir una cuenta. Se puede pedir mas; por debajo de 18 el servicio no arranca (R-SEG-31).
     edad-minima: ${IDENTIDAD_EDAD_MINIMA:18}
     medidas:

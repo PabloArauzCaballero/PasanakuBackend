@@ -34,6 +34,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>El proveedor falla o tarda: se queda en la bandeja. Nunca se aprueba por un error ni se rechaza sin persona.
  * </ul>
  *
+ * <p>El pedido de nivel mas alto ({@code AVANZADO}) no pasa por aqui: lo decide siempre una persona.
+ *
  * <p>Idempotente: si el expediente ya no espera decision no hace nada, y la aprobacion tiene su precondicion en la
  * escritura. Un fallo aqui NO frena la subida de fotos: quien llama lo trata como mejor esfuerzo.
  */
@@ -88,6 +90,7 @@ public class VerificacionAutomatica {
                                 """
                                 SELECT id FROM kyc.verificacion_kyc
                                  WHERE usuario_id = ? AND estado IN ('PENDIENTE', 'EN_REVISION')
+                                   AND nivel_solicitado <> 'AVANZADO'
                                  ORDER BY iniciada_en DESC LIMIT 1
                                 """,
                                 usuarioId)

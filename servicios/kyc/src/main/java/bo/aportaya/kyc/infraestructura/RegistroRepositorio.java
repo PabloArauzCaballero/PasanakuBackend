@@ -104,6 +104,7 @@ public class RegistroRepositorio {
         var ultima = dsl.select(VERIFICACION_KYC.ESTADO)
                 .from(VERIFICACION_KYC)
                 .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
+                .and(VERIFICACION_KYC.NIVEL_SOLICITADO.ne("AVANZADO"))
                 .orderBy(VERIFICACION_KYC.INICIADA_EN.desc())
                 .limit(1)
                 .fetchOptional(VERIFICACION_KYC.ESTADO);
@@ -263,6 +264,7 @@ public class RegistroRepositorio {
                           FROM (SELECT DISTINCT ON (k.usuario_id) k.*
                                   FROM kyc.verificacion_kyc k
                                  WHERE k.usuario_id = ANY (?::uuid[])
+                                   AND (k.nivel_solicitado <> 'AVANZADO' OR k.estado = 'APROBADA')
                                  ORDER BY k.usuario_id, k.iniciada_en DESC, k.id DESC) v
                          WHERE v.estado = 'APROBADA' AND v.revisada_por IS NOT NULL
                            AND v.nivel_solicitado <> 'NINGUNO'

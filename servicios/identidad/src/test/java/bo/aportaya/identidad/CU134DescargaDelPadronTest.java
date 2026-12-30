@@ -105,6 +105,48 @@ class CU134DescargaDelPadronTest extends EscenarioDeCU134 {
                 .contains("\nAVISO: archivo recortado a " + (todas - 1) + " filas.");
     }
 
+    @Test
+    @DisplayName(
+            "Dado una descarga que falla a mitad · Cuando se deshace · Entonces igual consta quién, cuántas filas y el filtro")
+    void elPedidoQuedaAunqueFalle() {
+        persona();
+        UUID operador = persona();
+        var padron = padron(120);
+        var pedido = CU134ExportarPadron.pedido(Optional.of("ACTIVO"), MOTIVO, "TICKET-1");
+        int activos = siembra.fetchSingle(
+                        "SELECT count(*)::int FROM identidad.usuario WHERE estado = 'ACTIVO' AND eliminado_en IS NULL")
+                .get(0, Integer.class);
+
+        comoServicio(() -> {
+            padron.anotarDescarga(pedido, "10.0.0.1", como(operador));
+            return null;
+        });
+        assertThatThrownBy(() -> comoServicio(() -> {
+                    padron.exportar(pedido, "10.0.0.1", como(operador));
+                    throw new IllegalStateException("se corta a mitad");
+                }))
+                .isInstanceOf(IllegalStateException.class);
+
+        var filas = siembra.fetch(
+                """
+                SELECT usuario_afectado_id, justificacion, ticket_soporte_id, cantidad_registros, fecha_hora
+                  FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+                """,
+                operador);
+        assertThat(filas).hasSize(1);
+        assertThat(filas.get(0).get("usuario_afectado_id", UUID.class)).isEqualTo(operador);
+        assertThat(filas.get(0).get("justificacion", String.class))
+                .isEqualTo("Descarga del padron pedida. Filtro: estado=ACTIVO");
+        assertThat(filas.get(0).get("ticket_soporte_id")).isNull();
+        assertThat(filas.get(0).get("cantidad_registros", Integer.class)).isEqualTo(activos);
+        assertThatThrownBy(() -> comoServicio(() -> {
+                    padron.anotarDescarga(
+                            CU134ExportarPadron.pedido(Optional.empty(), "corto", null), "10.0.0.1", como(operador));
+                    return null;
+                }))
+                .isInstanceOf(ErrorDeNegocio.class);
+    }
+
     private static String descargar(CU134ExportarPadron padron, UUID operador, Optional<String> estado) {
         return comoServicio(
                 () -> padron.exportar(CU134ExportarPadron.pedido(estado, MOTIVO, null), "10.0.0.1", como(operador)));
