@@ -78,7 +78,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje | Aparece cada pendiente con su motivo | prueba con Kafka | A MEDIAS: la cola muerta se lista con su motivo (`a27ae66ba5`, `CU191Test`); los envíos fallidos del outbox solo se cuentan por servicio, no se listan uno por uno |
+| H4.S1.M1 | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje | Aparece cada pendiente con su motivo | prueba con Kafka | A MEDIAS. **Anda:** la cola muerta se lista con su motivo, sin cuerpo (`a27ae66ba5`, `CU191Test`). **No anda:** los envíos fallidos del outbox solo se cuentan por servicio, no se listan uno por uno. **Falta:** que cada servicio exponga sus fallidos por su API (o que se autorice en un ADR la lectura entre esquemas) y probarlo con un envío que falle contra Kafka. **Dónde quedó:** hay un intento rechazado en la rama `claude/f1-erp-cierre-20261230` (`8685db2bbf`): leía los outbox ajenos con `svc_auditoria`, que ADR-017 y ADR-031 no cubren; no está en `dev` |
 | H4.S1.M2 | Reproceso con permiso, motivo y rastro | Dos pedidos iguales = un efecto | prueba con Kafka | HECHO: `a27ae66ba5`, `CU191Test` |
 | H4.S1.M3 | Pantalla | Cuatro estados y confirmación | Vitest + axe + capturas | HECHO: `08e8c2e1d1`, `pantalla-colas-muertas.spec.ts` (con axe) y capturas |
 

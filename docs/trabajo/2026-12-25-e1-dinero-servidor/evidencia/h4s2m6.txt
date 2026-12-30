@@ -1,4 +1,10 @@
-$ python3 scripts/generar_compose.py --coolify && git diff --stat (tras el commit)
+$ git diff --stat 9548eef031~1 9548eef031 -- scripts/generar_compose.py docker-compose.coolify.yml
+ docker-compose.coolify.yml | 2 +-
+ scripts/generar_compose.py | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+$ grep -n "_EXIGIR_SEGUNDO_FACTOR:" docker-compose.coolify.yml
+539:      CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR: "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}"
 1101:      COMPRA_EXIGIR_SEGUNDO_FACTOR: "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}"
 1208:      TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR: "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-true}"
 
