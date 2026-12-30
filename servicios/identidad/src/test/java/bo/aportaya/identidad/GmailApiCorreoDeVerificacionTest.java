@@ -37,8 +37,14 @@ class GmailApiCorreoDeVerificacionTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("\"raw\":")))
                 .andRespond(withSuccess("{\"id\":\"mensaje-1\"}", MediaType.APPLICATION_JSON));
 
-        var gmail =
-                new GmailApiCorreoDeVerificacion(constructor, "cliente", "secreto", "refresco", "cuentas@aportaya.bo");
+        var gmail = new GmailApiCorreoDeVerificacion(
+                constructor,
+                "cliente",
+                "secreto",
+                "refresco",
+                "cuentas@aportaya.bo",
+                "https://gmail.googleapis.com",
+                "https://oauth2.googleapis.com/token");
         gmail.enviarCodigo("ana@example.com", "482019", Duration.ofMinutes(10));
 
         servidor.verify();
@@ -96,8 +102,14 @@ class GmailApiCorreoDeVerificacionTest {
                 .andExpect(header("Authorization", "Bearer acceso-prueba"))
                 .andRespond(withSuccess("{\"id\":\"mensaje-2\"}", MediaType.APPLICATION_JSON));
 
-        var gmail =
-                new GmailApiCorreoDeVerificacion(constructor, "cliente", "secreto", "refresco", "cuentas@aportaya.bo");
+        var gmail = new GmailApiCorreoDeVerificacion(
+                constructor,
+                "cliente",
+                "secreto",
+                "refresco",
+                "cuentas@aportaya.bo",
+                "https://gmail.googleapis.com",
+                "https://oauth2.googleapis.com/token");
         gmail.enviarCodigoDeAcceso("ana@example.com", "482019", Duration.ofMinutes(5));
 
         servidor.verify();

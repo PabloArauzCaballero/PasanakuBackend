@@ -1,0 +1,12 @@
+2026-12-30 · H1.S4.M5 · rama claude/cien-roles-20261230 · PostgreSQL 16 en contenedor, datos sinteticos.
+
+./gradlew :servicios:cumplimiento:{test,webTest,integrationTest,contractTest}
+  test 112 · webTest 210 · integrationTest 670 · contractTest 13 · fallos 0 · saltados 0
+  CU45DosPersonasRolRealTest (rol svc_cumplimiento): "el mismo enlace con otro archivo ... AP-CU45-08 y no sale"; la base rechaza
+  cambiar la huella al aprobar, dejarla vacia o mal formada, y cambiarla despues de aprobada (R-UIF-15).
+  La primera corrida salio en rojo por esa prueba de base (la regla no estaba en docs/Restricciones.md): corregida y repetida.
+ng test rutas/cumplimiento/uif/*.spec.ts   6 archivos, 42 pruebas
+ng test (backoffice completo, antes de pasar a nucleo/sha256)   388 archivos, 2893 pruebas
+playwright e2e/visual-requerimientos.e2e.ts   6 pasados (390, 834 y 1440; claro y oscuro), servidor simulado.
+  Capturas miradas: otro-archivo-movil-dark, preparar-escritorio-light. No se versionan.
+verificar_criterios, verificar_frontend, verificar_boveda: sin fallas.

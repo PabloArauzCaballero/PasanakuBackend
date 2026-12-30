@@ -420,6 +420,7 @@ ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN revisado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN url_archivo DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN bloqueo_saldo_id DROP NOT NULL;
+ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN hash_respuesta DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN preparada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN preparada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN registrado_por DROP NOT NULL;

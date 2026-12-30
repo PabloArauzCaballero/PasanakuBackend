@@ -702,6 +702,10 @@ Entonces la base lo rechaza
 Dada una persona que junta dos permisos incompatibles
 Cuando se corre el informe
 Entonces aparece con ese par y conserva sus asignaciones; con uno solo no aparece
+
+Dado D-1 y D-2 aplicadas
+Cuando se cruzan las filas 1 a 5 con cada cargo
+Entonces ninguno junta las dos puntas
 ```
 
 ## Ver también

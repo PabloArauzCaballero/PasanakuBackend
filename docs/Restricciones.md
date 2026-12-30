@@ -2850,7 +2850,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
-| R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
+| R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó —el enlace y la huella SHA-256 del archivo— y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-29 | Un freno de salidas por coincidencia lo libera una persona distinta de quien la descartó y de la propia persona, y solo si fue descartada; el de alta termina cuando se la criba; liberado, no cambia más | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-27 | Una coincidencia ya descartada se da por resuelta solo mientras ese descarte siga vigente; si no, la revisa una persona. Los parámetros los define Cumplimiento | Debida diligencia continua | [[CU-06 Revisión periódica de conocimiento del cliente]] |
@@ -3249,9 +3249,11 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
   END IF;
   IF OLD.estado = 'RESPONDIDO' THEN
-    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+    IF (NEW.estado, NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por,
+        NEW.respondido_en)
        IS DISTINCT FROM
-       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+       (OLD.estado, OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por,
+        OLD.respondido_en) THEN
       RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
     END IF;
     RETURN NEW;
@@ -3261,8 +3263,12 @@ BEGIN
     IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
       RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
     END IF;
-    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+    -- Se aprueba el contenido, no solo la direccion: el mismo enlace con otro archivo tiene otra huella.
+    IF OLD.hash_respuesta IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta se preparo sin su huella: se vuelve a preparar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en) THEN
       RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
     END IF;
     IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
@@ -3276,9 +3282,10 @@ BEGIN
   IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
     RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
   END IF;
-  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
-     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+  IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.hash_respuesta IS NULL OR NEW.hash_respuesta !~ '^[0-9a-f]{64}$'
+          OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
           OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
     RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
   END IF;
@@ -9940,18 +9947,28 @@ RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
    GROUP BY c.huella_de_red
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
--- que el proveedor lo acepto, no que llego.
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADO quiere decir
+-- que el proveedor lo acepto, no que llego. El resultado lo dice el ENVIO: la notificacion queda EN_COLA aunque su correo haya
+-- salido, y aunque haya agotado los reintentos.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
 RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
-  SELECT n.estado::text, count(*), min(n.creada_en)
-    FROM notificaciones.notificacion n
-    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
-   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
-     AND n.creada_en > now() - interval '24 hours'
-     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
-          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
-   GROUP BY n.estado
+  SELECT a.estado, count(*), min(a.creada_en)
+    FROM (
+      SELECT CASE WHEN EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                                WHERE v.notificacion_id = n.id AND v.estado IN ('FALLIDO', 'RECHAZADO', 'EXPIRADO'))
+                  THEN 'FALLIDA' ELSE n.estado::text END AS estado,
+             n.creada_en, n.programada_para
+        FROM notificaciones.notificacion n
+        JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+       WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+         AND n.creada_en > now() - interval '24 hours'
+         AND NOT EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                          WHERE v.notificacion_id = n.id
+                            AND v.estado IN ('ACEPTADO_POR_PROVEEDOR', 'ENVIADO', 'ENTREGADO', 'LEIDO'))
+    ) a
+   WHERE a.estado IN ('SUPRIMIDA', 'FALLIDA')
+      OR (a.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND a.programada_para < now() - make_interval(mins => p_minutos))
+   GROUP BY a.estado
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen

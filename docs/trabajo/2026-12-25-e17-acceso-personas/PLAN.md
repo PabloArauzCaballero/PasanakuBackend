@@ -85,14 +85,14 @@
 
 **CA:** Dada una cuenta con intentos fallidos ajenos, cuando su dueña entra desde su dispositivo conocido, entonces entra.
 **DoD:** pruebas de concurrencia con rol real.
-**Estado:** EN CURSO (rama `-h8`; condición 35)
+**Estado:** HECHO (2026-12-30; la condición 35 está en `dev`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | TODO |
-| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | TODO |
-| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | TODO |
-| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | TODO |
+| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | HECHO (2026-12-30: observado con Kong, identidad y notificaciones reales; [recorrido](evidencia/h3-ingreso-con-intentos-ajenos.txt)) |
+| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | HECHO (2026-12-30: `IntentosDeIngresoRepositorio.java`, `CU04FrenoDeIngresoTest` PASS; [evidencia](evidencia/h3-tope-por-origen-y-pruebas.txt)) |
+| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | HECHO (2026-12-30: espera que se duplica y techo por persona (`FrenoDeIngreso.java`), más un tope por origen contra cualquier cuenta que faltaba (100 por hora, configurable); `CU04FrenoDeIngresoTest` y `CU04TopePorOrigenTest` PASS; [evidencia](evidencia/h3-tope-por-origen-y-pruebas.txt)) |
+| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | HECHO (2026-12-30: `CU04FrenoDeIngresoTest.elPasoMas` y el recorrido, pasos 9 a 12: con clave y código entra desde un teléfono nuevo; [evidencia](evidencia/h3-tope-por-origen-y-pruebas.txt)) |
 
 ## H4 — Una cuenta suspendida puede pagar su cuota (P1, rama `-h4`)
 

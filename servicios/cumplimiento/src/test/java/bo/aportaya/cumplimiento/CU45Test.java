@@ -89,8 +89,8 @@ class CU45Test extends BaseDeCumplimiento {
         var salida = transaccion.execute(t -> oficioCU.registrar(oficio(vencido), ctx));
 
         // Se responde IGUAL: no responder agrega un incumplimiento al retraso.
-        var respuesta =
-                new EntradaRespuesta(salida.requerimientoId(), oficio, vencido, "https://oficios.bo/r/" + oficio);
+        var respuesta = new EntradaRespuesta(
+                salida.requerimientoId(), oficio, vencido, "https://oficios.bo/r/" + oficio, "d".repeat(64));
         transaccion.execute(t -> oficioCU.preparar(respuesta, ctx));
         transaccion.execute(t -> oficioCU.aprobar(respuesta, otraPersona()));
 
@@ -170,7 +170,8 @@ class CU45Test extends BaseDeCumplimiento {
     void eventoDuplicadoYFueraDeOrden() {
         OffsetDateTime plazo = enCincoDias();
         var salida = transaccion.execute(t -> oficioCU.registrar(oficio(plazo), ctx));
-        var respuesta = new EntradaRespuesta(salida.requerimientoId(), oficio, plazo, "https://oficios.bo/r/1");
+        var respuesta =
+                new EntradaRespuesta(salida.requerimientoId(), oficio, plazo, "https://oficios.bo/r/1", "d".repeat(64));
 
         transaccion.execute(t -> oficioCU.preparar(respuesta, ctx));
         transaccion.execute(t -> oficioCU.aprobar(respuesta, otraPersona()));

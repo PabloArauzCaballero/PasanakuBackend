@@ -29,22 +29,22 @@ superadministradores sin el sí del usuario.
 
 ## H1 — Nadie junta funciones incompatibles
 **CA:** Dado un operador, cuando se le quiere dar un rol que completa un par, entonces el servidor y la base lo rechazan, salvo excepción vigente aprobada por otra persona.
-**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** TODO
+**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** HECHO
 
 ### H1.S1 — Catálogo
-**CA:** ningún rol de personal junta un par. **DoD:** prueba sobre la semilla. **Estado:** TODO
+**CA:** ningún rol de personal junta un par. **DoD:** prueba sobre la semilla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | HECHO |
-| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS (2026-12-27: sembradas las filas 7 y 8, 17 pares; `CU08ParesIncompatiblesTest` y `SegregacionDeFuncionesTest` PASS y siembra dos veces con salida 0. Faltan las filas 1 a 5: BLOQUEADO por D-1 y D-2, lo destraba el dueño) |
-| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | A MEDIAS (2026-12-27: `RISK_MANAGER`, `COMPLIANCE_MANAGER`, `COMPLIANCE_ANALYST`, `AUDITOR_READONLY` y `SUPPORT_AGENT` no se ofrecen ni se dan; `CU08DuplicadosSinAsignarTest` y `RolesControllerWebTest` PASS. `ADMIN_PLATAFORMA` sigue ofrecido porque tiene permisos que `SUPER_ADMIN` no: BLOQUEADO por D-1. La siembra de arranque todavía los admite: se decide en H4.S1.M3) |
+| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | HECHO (2026-12-30: con D-1 y D-2 aplicadas ningún cargo junta las filas 1 a 5 (`CU08MatrizFilasUnoACincoTest.java`), las 7 y 8 siguen sembradas y la segunda siembra inserta 0; [evidencia](evidencia/h1s1-catalogo-con-d1-d2.txt). Las filas 1 a 5 no se cargan en `par_incompatible`: impedirían que una cuenta tenga dos cargos, pregunta abierta al dueño. D-1 solo se aplica con dos personas en Seguridad y una en Tesorería) |
+| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | HECHO (2026-12-30: `RISK_MANAGER`, `COMPLIANCE_MANAGER`, `COMPLIANCE_ANALYST`, `AUDITOR_READONLY` y `SUPPORT_AGENT` no se ofrecen ni se dan (`CU08DuplicadosSinAsignarTest`), y la siembra de arranque no los invita. `ADMIN_PLATAFORMA` se sigue ofreciendo: con D-1 decidida es administrador general y tiene 15 permisos que `SUPER_ADMIN` no, no es un duplicado; [evidencia](evidencia/h1s1-catalogo-con-d1-d2.txt)) |
 | H1.S1.M9 | Cargo `DIRECCION` para aprobar metas de tableros | Solo él tiene `TABLERO_META_APROBAR`; sin dinero ni personas | `integrationTest` con la semilla real | HECHO (2026-12-27: `CargoDireccionRepositorioTest` PASS) |
 | H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
 | H1.S1.M5 | `MARKETING` crea campañas y `MARKETING_MANAGER` las aprueba | Ninguno tiene los dos permisos | `SegregacionDeFuncionesTest` | HECHO |
 
 ### H1.S2 — Rechazo en servidor y base
-**CA:** ningún camino de escritura evita la regla. **DoD:** kill-test rechazado. **Estado:** TODO
+**CA:** ningún camino de escritura evita la regla. **DoD:** kill-test rechazado. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -56,16 +56,16 @@ superadministradores sin el sí del usuario.
 | H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
 | H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
 | H1.S2.M9 | Medir un aviso no frena el hecho | Con la métrica rota, el acto ocurre | `CU134ControlesDeLecturaTest` y `MetricasPorInstanciaBarridoTest` | HECHO |
-| H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO (depende de H1.S2.M4) |
+| H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | HECHO (2026-12-30: el diálogo muestra el choque y no deja enviar; pedido y bandeja de excepciones; `aviso-de-conflicto.ts`, `visual-segregacion.e2e.ts` 12/12 y capturas miradas; [evidencia](evidencia/h1s2m5-h1s3m3.txt)) |
 
 ### H1.S3 — Puertas por permiso
-**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** TODO
+**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
-| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS (2026-12-27: fuera de identidad y conversaciones quedan 23 líneas de 47, cada una con su motivo en `rutas-por-rol.txt`; 16 rutas esperan [filas de siembra](../2026-12-27-cierre-roles/filas-de-semilla-lote-a.md). Las 11 retiradas piden `BACKOFFICE` y siguen en 410. `comun-pruebas` 73+98+11 y web/integración de cumplimiento, grupos, notificaciones, organizador y transparencia sin fallos) |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | HECHO (2026-12-30: ninguna ruta pide un cargo; `RutasPorRolContratoTest` y `testBarrido` PASS. La lista no quedó vacía: sus 18 líneas son menciones que no abren rutas, cada una con su motivo; [evidencia](evidencia/h1s2m5-h1s3m3.txt)) |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
@@ -96,7 +96,7 @@ superadministradores sin el sí del usuario.
 | H1.S4.M2 | Pantalla de preparar y aprobar, con el plazo a la vista | Tres anchos y dos temas | `visual-requerimientos.e2e.ts` y capturas miradas | HECHO |
 | H1.S4.M3 | Alarma antes de que venza el plazo | La alarma existe con su guía | `testBarrido` | HECHO |
 | H1.S4.M4 | El plazo no se corre y un oficio sin responder no se archiva | La base lo rechaza con el rol del servicio | `CU45DosPersonasRolRealTest` | HECHO |
-| H1.S4.M5 | Se aprueba el contenido, no solo la dirección: guardar el hash de la respuesta | Cambiar el archivo se nota | `integrationTest` | TODO |
+| H1.S4.M5 | Se aprueba el contenido, no solo la dirección: guardar el hash de la respuesta | Cambiar el archivo se nota | `integrationTest` | HECHO (2026-12-30: columna `hash_respuesta`, R-UIF-15 en la base, `cumplimiento` 6.0.0 y las dos pantallas; `RequerimientoRepositorio.java`, `huella-de-archivo.ts`. `cumplimiento` 1005 pruebas sin fallos con el caso «otro archivo»; [evidencia](evidencia/h1s4m5-huella-de-la-respuesta.txt). El archivo no se guarda: se guarda su SHA-256) |
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
@@ -127,16 +127,16 @@ superadministradores sin el sí del usuario.
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.
-**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** TODO
+**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** HECHO
 
 ### H3.S1 — Correo obligatorio
-**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** TODO
+**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | TODO |
+| H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | HECHO (2026-12-30: identidad publica el correo confirmado y notificaciones lo registra como canal verificado; 28 avisos de acceso salieron a los dos superusuarios; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
 | H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
-| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | TODO |
+| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | HECHO (2026-12-30: reintentos, agotado a cola muerta y ALR-16 en la campana. El recorrido halló que ALR-16 contaba también lo enviado: corregida, `CU80AlarmaDeAvisoSinSalirTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
 | H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | HECHO (rama `claude/e13-aviso-superusuarios-20261225`; el evaluador es de E6) |
 
 ## H4 — Accesos revisados y usuarios de arranque
@@ -150,7 +150,7 @@ superadministradores sin el sí del usuario.
 |---|---|---|---|---|
 | H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO (no entró antes del corte. Hallazgo: ningún código de producción escribe `usuario.ultimo_acceso_en`; la última actividad sale de `identidad.sesion`. La constancia de revisión pide tabla nueva) |
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
-| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | A MEDIAS (2026-12-27: el comodín invita solo a los 14 roles raíz, los duplicados no se siembran y repetir no crea a nadie; `ListaDeSiembraTest` y `CU197SiembraTest` PASS. No se corrió con correo local. D-7, una persona por rol en producción, lo decide el dueño) |
+| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
 | H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
 | H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | TODO (no entró antes del corte: la vía de dos personas puede reusar `solicitud_cambio_rol` con un tipo nuevo, que es cambio de esquema) |

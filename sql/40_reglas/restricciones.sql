@@ -3231,9 +3231,11 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
   END IF;
   IF OLD.estado = 'RESPONDIDO' THEN
-    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+    IF (NEW.estado, NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por,
+        NEW.respondido_en)
        IS DISTINCT FROM
-       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+       (OLD.estado, OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por,
+        OLD.respondido_en) THEN
       RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
     END IF;
     RETURN NEW;
@@ -3243,8 +3245,12 @@ BEGIN
     IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
       RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
     END IF;
-    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+    -- Se aprueba el contenido, no solo la direccion: el mismo enlace con otro archivo tiene otra huella.
+    IF OLD.hash_respuesta IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta se preparo sin su huella: se vuelve a preparar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en) THEN
       RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
     END IF;
     IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
@@ -3258,9 +3264,10 @@ BEGIN
   IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
     RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
   END IF;
-  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
-     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
-     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+  IF (NEW.respuesta_url, NEW.hash_respuesta, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.hash_respuesta, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.hash_respuesta IS NULL OR NEW.hash_respuesta !~ '^[0-9a-f]{64}$'
+          OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
           OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
     RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
   END IF;
@@ -10136,18 +10143,28 @@ RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
    GROUP BY c.huella_de_red
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
--- que el proveedor lo acepto, no que llego.
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADO quiere decir
+-- que el proveedor lo acepto, no que llego. El resultado lo dice el ENVIO: la notificacion queda EN_COLA aunque su correo haya
+-- salido, y aunque haya agotado los reintentos.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
 RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
-  SELECT n.estado::text, count(*), min(n.creada_en)
-    FROM notificaciones.notificacion n
-    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
-   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
-     AND n.creada_en > now() - interval '24 hours'
-     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
-          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
-   GROUP BY n.estado
+  SELECT a.estado, count(*), min(a.creada_en)
+    FROM (
+      SELECT CASE WHEN EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                                WHERE v.notificacion_id = n.id AND v.estado IN ('FALLIDO', 'RECHAZADO', 'EXPIRADO'))
+                  THEN 'FALLIDA' ELSE n.estado::text END AS estado,
+             n.creada_en, n.programada_para
+        FROM notificaciones.notificacion n
+        JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+       WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+         AND n.creada_en > now() - interval '24 hours'
+         AND NOT EXISTS (SELECT 1 FROM notificaciones.envio_notificacion v
+                          WHERE v.notificacion_id = n.id
+                            AND v.estado IN ('ACEPTADO_POR_PROVEEDOR', 'ENVIADO', 'ENTREGADO', 'LEIDO'))
+    ) a
+   WHERE a.estado IN ('SUPRIMIDA', 'FALLIDA')
+      OR (a.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND a.programada_para < now() - make_interval(mins => p_minutos))
+   GROUP BY a.estado
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen

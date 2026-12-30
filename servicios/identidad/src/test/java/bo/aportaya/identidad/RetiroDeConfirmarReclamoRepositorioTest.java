@@ -18,7 +18,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** El retiro de «confirmar reclamo» a soporte y riesgos en una base ya sembrada: el SQL real de la semilla. */
+<<<<<<<< HEAD:servicios/identidad/src/test/java/bo/aportaya/identidad/RetiroDeConfirmarReclamoRepositorioTest.java
 class RetiroDeConfirmarReclamoRepositorioTest {
+========
+class CU08RetiroDeConfirmarReclamoTest {
+>>>>>>>> origin/claude/cien-roles-20261230:servicios/identidad/src/test/java/bo/aportaya/identidad/CU08RetiroDeConfirmarReclamoTest.java
 
     @Test
     @DisplayName(

@@ -90,13 +90,15 @@ class AccionesDeCumplimientoWeb {
     ResponseEntity<SalidaRequerimientoDeAutoridad> preparar(
             UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
         Traza.marcarCasoDeUso("CU-45", requerimientoId.toString());
-        var r = acciones.prepararRespuesta(requerimientoId, cuerpo.getRespuestaUrl(), sesion.actual());
+        var r = acciones.prepararRespuesta(
+                requerimientoId, cuerpo.getRespuestaUrl(), cuerpo.getHashRespuesta(), sesion.actual());
         return estado(r.esNuevo(), requerimiento(r.salida()));
     }
 
     ResponseEntity<SalidaRequerimientoDeAutoridad> aprobar(UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
         Traza.marcarCasoDeUso("CU-45", requerimientoId.toString());
-        var r = acciones.aprobarRespuesta(requerimientoId, cuerpo.getRespuestaUrl(), sesion.actual());
+        var r = acciones.aprobarRespuesta(
+                requerimientoId, cuerpo.getRespuestaUrl(), cuerpo.getHashRespuesta(), sesion.actual());
         return estado(r.esNuevo(), requerimiento(r.salida()));
     }
 
@@ -112,6 +114,7 @@ class AccionesDeCumplimientoWeb {
                 .alcance(o.alcance())
                 .documentoUrl(o.documentoUrl())
                 .respuestaUrl(o.respuestaUrl())
+                .hashRespuesta(o.hashRespuesta())
                 .preparadaPor(o.preparadaPor())
                 .preparadaEn(o.preparadaEn())
                 .laPreparoQuienConsulta(ctx.usuarioId().equals(o.preparadaPor())));

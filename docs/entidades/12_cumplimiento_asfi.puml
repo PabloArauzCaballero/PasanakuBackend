@@ -466,6 +466,7 @@ package "Reportes al regulador" {
     - hashDocumento: String
     - estado: String
     - respuestaUrl: String
+    - hashRespuesta: String
     - bloqueoSaldoId: UUID <<M10>>
     - respondidoPor: UUID
     --
@@ -1632,6 +1633,7 @@ entity "requerimiento_autoridad" as requaut {
   hash_documento : VARCHAR(64)
   estado : VARCHAR(15) <<CK, IDX>>
   respuesta_url : VARCHAR(255) <<NULL>>
+  hash_respuesta : VARCHAR(64) <<NULL>>
   preparada_en : TIMESTAMPTZ <<NULL>>
   respondido_en : TIMESTAMPTZ <<NULL>>
 }
