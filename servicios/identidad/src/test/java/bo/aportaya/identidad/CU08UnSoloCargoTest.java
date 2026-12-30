@@ -1,6 +1,7 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -34,9 +35,20 @@ class CU08UnSoloCargoTest extends BaseDeDosPersonas {
         return fixtura.rolGlobal("CARGO_" + SufijoUnico.nuevo());
     }
 
+    /** La unica escritura, con la sesion de quien otorga (la que le abre su caso de uso). */
     private static void dar(AccesosRepositorio repositorio, UUID persona, UUID rol, UUID otorgante) {
-        repositorio.asignar(
-                dsl, persona, rol, "GLOBAL", Optional.empty(), otorgante, Optional.empty(), OffsetDateTime.now());
+        TransaccionesDePrueba.comoOperador(
+                dsl,
+                otorgante,
+                sesion -> repositorio.asignar(
+                        sesion,
+                        persona,
+                        rol,
+                        "GLOBAL",
+                        Optional.empty(),
+                        otorgante,
+                        Optional.empty(),
+                        OffsetDateTime.now()));
     }
 
     @Test
@@ -54,8 +66,10 @@ class CU08UnSoloCargoTest extends BaseDeDosPersonas {
             assertThat(asignaciones(persona)).isEqualTo(2);
 
             semilla.execute(
-                    "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'cambio de cargo'"
-                            + " WHERE usuario_id = ? AND rol_id = ?",
+                    """
+                    UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'cambio de cargo'
+                     WHERE usuario_id = ? AND rol_id = ?
+                    """,
                     persona,
                     primero);
             dar(EN_PRODUCCION, persona, segundo, quien);
@@ -118,13 +132,10 @@ class CU08UnSoloCargoTest extends BaseDeDosPersonas {
                 dar(EN_PRODUCCION, persona, otro, quien);
                 return null;
             }));
+            esperarAQueQuedeFrenada(segunda);
             soltar.countDown();
             primera.get(30, TimeUnit.SECONDS);
-            try {
-                segunda.get(30, TimeUnit.SECONDS);
-            } catch (java.util.concurrent.ExecutionException rechazo) {
-                assertThat(rechazo.getCause()).isInstanceOf(ErrorDeNegocio.class);
-            }
+            assertThatThrownBy(() -> segunda.get(30, TimeUnit.SECONDS)).hasCauseInstanceOf(ErrorDeNegocio.class);
             assertThat(asignaciones(persona)).isEqualTo(1);
         }
     }
@@ -157,6 +168,18 @@ class CU08UnSoloCargoTest extends BaseDeDosPersonas {
         var entorno = new MockEnvironment();
         entorno.setActiveProfiles(perfiles);
         return new AccesosRepositorio(entorno);
+    }
+
+    /** Hasta que la segunda este parada en el candado: solo ahi la primera confirma. */
+    private static void esperarAQueQuedeFrenada(Future<?> segunda) {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        while ((Integer) columna("SELECT count(*)::int FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")
+                == 0) {
+            if (segunda.isDone() || System.nanoTime() > limite) {
+                throw new AssertionError("la segunda asignacion no quedo esperando a la primera");
+            }
+            Thread.onSpinWait();
+        }
     }
 
     private static void esperar(CountDownLatch senal) {

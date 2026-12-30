@@ -6,6 +6,7 @@ import bo.aportaya.identidad.dominio.BorradoDeDatos.Estado;
 import bo.aportaya.identidad.dominio.BorradoDeDatos.Modo;
 import bo.aportaya.identidad.dominio.BorradoDeDatos.Orden;
 import bo.aportaya.identidad.dominio.BorradoDeDatos.Respuesta;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.puertos.BorradoDeArchivos;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.dominio.puertos.ImpedimentosDeBorrado;
@@ -65,6 +66,7 @@ public class EjecutarBorradoDeIdentidad {
         this.habilitado = habilitado;
     }
 
+    @ConTurno
     @Transactional
     public Constancia ejecutar(Orden orden, Traza traza) {
         if (!habilitado) {
@@ -78,7 +80,8 @@ public class EjecutarBorradoDeIdentidad {
             if (!repositorio.bloquear(dsl, orden.usuarioId())) {
                 return Constancia.sinTocar(Estado.SIN_DATOS, List.of());
             }
-            boolean repetida = repositorio.yaConstaba(dsl, orden.procesoId(), orden.modo().name());
+            boolean repetida =
+                    repositorio.yaConstaba(dsl, orden.procesoId(), orden.modo().name());
             List<String> motivos = new ArrayList<>(repositorio.impedimentosPropios(dsl, orden.usuarioId()));
             motivos.addAll(deLosDemas(orden.usuarioId()));
             if (!motivos.isEmpty()) {

@@ -17,30 +17,39 @@ import org.springframework.stereotype.Component;
 @Component
 public class BorradoDeDatosRepositorio {
 
-    /** Clase de dato, tabla, que filas quedan por hacer y como quedan. */
-    private record Paso(String clase, String tabla, String pendientes, String cambio) {}
+    /** Clase de dato, cuantas filas quedan por hacer y la escritura que las deja hechas, con la misma condicion. */
+    private record Paso(String clase, String contar, String borrar) {}
 
     private static final List<Paso> PASOS = List.of(
-            new Paso("foto_de_perfil", "identidad.usuario", "id = ? AND url_avatar IS NOT NULL", "url_avatar = NULL"),
+            new Paso(
+                    "foto_de_perfil",
+                    "SELECT count(*)::int FROM identidad.usuario WHERE id = ? AND url_avatar IS NOT NULL",
+                    "UPDATE identidad.usuario SET url_avatar = NULL WHERE id = ? AND url_avatar IS NOT NULL"),
             new Paso(
                     "segundos_factores",
-                    "identidad.factor_mfa",
-                    "usuario_id = ? AND secreto_cifrado <> ''",
-                    "secreto_cifrado = '', activo = FALSE, es_principal = FALSE"),
+                    "SELECT count(*)::int FROM identidad.factor_mfa WHERE usuario_id = ? AND secreto_cifrado <> ''",
+                    """
+                    UPDATE identidad.factor_mfa SET secreto_cifrado = '', activo = FALSE, es_principal = FALSE
+                     WHERE usuario_id = ? AND secreto_cifrado <> ''
+                    """),
             new Paso(
                     "aviso_al_telefono",
-                    "identidad.dispositivo",
-                    "usuario_id = ? AND (token_push IS NOT NULL OR es_confiable OR revocado_en IS NULL)",
-                    "token_push = NULL, es_confiable = FALSE, revocado_en = coalesce(revocado_en, now())"),
+                    """
+                    SELECT count(*)::int FROM identidad.dispositivo
+                     WHERE usuario_id = ? AND (token_push IS NOT NULL OR es_confiable OR revocado_en IS NULL)
+                    """,
+                    """
+                    UPDATE identidad.dispositivo
+                       SET token_push = NULL, es_confiable = FALSE, revocado_en = coalesce(revocado_en, now())
+                     WHERE usuario_id = ? AND (token_push IS NOT NULL OR es_confiable OR revocado_en IS NULL)
+                    """),
             new Paso(
                     "sesiones_abiertas",
-                    "identidad.sesion",
-                    "usuario_id = ? AND revocada_en IS NULL",
-                    "revocada_en = now(), motivo_revocacion = 'borrado de datos'"));
-
-    /** Las claves de acceso se reemplazan por un resumen que nadie conoce: repetir las vuelve a reemplazar, sin contar. */
-    private static final List<String> TABLAS_DE_CLAVES =
-            List.of("identidad.credencial_acceso", "identidad.historial_credencial");
+                    "SELECT count(*)::int FROM identidad.sesion WHERE usuario_id = ? AND revocada_en IS NULL",
+                    """
+                    UPDATE identidad.sesion SET revocada_en = now(), motivo_revocacion = 'borrado de datos'
+                     WHERE usuario_id = ? AND revocada_en IS NULL
+                    """));
 
     /** Bloquea la fila de la persona: nada que la nombre por clave foranea se escribe mientras se decide. */
     public boolean bloquear(DSLContext dsl, UUID usuarioId) {
@@ -52,18 +61,25 @@ public class BorradoDeDatosRepositorio {
         List<String> motivos = new ArrayList<>();
         if (existe(
                 dsl,
-                "identidad.expediente_medida_cuenta WHERE usuario_id = ? AND estado NOT IN"
-                        + " ('CUMPLIDA', 'DESESTIMADA', 'PRESCRITO', 'REVOCADA')",
+                """
+                SELECT EXISTS (SELECT 1 FROM identidad.expediente_medida_cuenta WHERE usuario_id = ?
+                   AND estado NOT IN ('CUMPLIDA', 'DESESTIMADA', 'PRESCRITO', 'REVOCADA'))
+                """,
                 usuarioId)) {
             motivos.add("identidad:medida_en_curso");
         }
-        if (existe(dsl, "identidad.bloqueo_cuenta WHERE usuario_id = ? AND liberada_en IS NULL", usuarioId)) {
+        if (existe(
+                dsl,
+                "SELECT EXISTS (SELECT 1 FROM identidad.bloqueo_cuenta WHERE usuario_id = ? AND liberada_en IS NULL)",
+                usuarioId)) {
             motivos.add("identidad:bloqueo");
         }
         if (existe(
                 dsl,
-                "identidad.restriccion_usuario WHERE usuario_id = ? AND (vigente_hasta IS NULL OR vigente_hasta >"
-                        + " now())",
+                """
+                SELECT EXISTS (SELECT 1 FROM identidad.restriccion_usuario
+                 WHERE usuario_id = ? AND (vigente_hasta IS NULL OR vigente_hasta > now()))
+                """,
                 usuarioId)) {
             motivos.add("identidad:restriccion");
         }
@@ -93,34 +109,37 @@ public class BorradoDeDatosRepositorio {
     public Map<String, Integer> contar(DSLContext dsl, UUID usuarioId) {
         Map<String, Integer> conteos = new LinkedHashMap<>();
         for (Paso p : PASOS) {
-            conteos.put(
-                    p.clase(),
-                    dsl.fetchOne("SELECT count(*)::int FROM " + p.tabla() + " WHERE " + p.pendientes(), usuarioId)
-                            .get(0, Integer.class));
+            conteos.put(p.clase(), dsl.fetchOne(p.contar(), usuarioId).get(0, Integer.class));
         }
-        int claves = 0;
-        for (String tabla : TABLAS_DE_CLAVES) {
-            claves += dsl.fetchOne("SELECT count(*)::int FROM " + tabla + " WHERE usuario_id = ?", usuarioId)
-                    .get(0, Integer.class);
-        }
-        conteos.put("claves_de_acceso", claves);
+        conteos.put(
+                "claves_de_acceso",
+                dsl.fetchOne(
+                                """
+                                SELECT (SELECT count(*) FROM identidad.credencial_acceso WHERE usuario_id = ?)::int
+                                     + (SELECT count(*) FROM identidad.historial_credencial WHERE usuario_id = ?)::int
+                                """,
+                                usuarioId,
+                                usuarioId)
+                        .get(0, Integer.class));
         return conteos;
     }
 
+    /** Las claves de acceso se reemplazan por un resumen que nadie conoce; las filas quedan. */
     public Map<String, Integer> borrar(DSLContext dsl, UUID usuarioId, String hashQueNadieConoce) {
         Map<String, Integer> conteos = new LinkedHashMap<>();
         for (Paso p : PASOS) {
-            conteos.put(
-                    p.clase(),
-                    dsl.execute(
-                            "UPDATE " + p.tabla() + " SET " + p.cambio() + " WHERE " + p.pendientes(), usuarioId));
+            conteos.put(p.clase(), dsl.execute(p.borrar(), usuarioId));
         }
-        int claves = 0;
-        for (String tabla : TABLAS_DE_CLAVES) {
-            claves += dsl.execute(
-                    "UPDATE " + tabla + " SET hash_contrasena = ? WHERE usuario_id = ?", hashQueNadieConoce, usuarioId);
-        }
-        conteos.put("claves_de_acceso", claves);
+        conteos.put(
+                "claves_de_acceso",
+                dsl.execute(
+                                "UPDATE identidad.credencial_acceso SET hash_contrasena = ? WHERE usuario_id = ?",
+                                hashQueNadieConoce,
+                                usuarioId)
+                        + dsl.execute(
+                                "UPDATE identidad.historial_credencial SET hash_contrasena = ? WHERE usuario_id = ?",
+                                hashQueNadieConoce,
+                                usuarioId));
         return conteos;
     }
 
@@ -128,14 +147,15 @@ public class BorradoDeDatosRepositorio {
     public boolean yaConstaba(DSLContext dsl, UUID procesoId, String modo) {
         return existe(
                 dsl,
-                "identidad.evento_dominio WHERE agregado_id = ? AND tipo = 'identidad.borrado_ejecutado'"
-                        + " AND payload ->> 'modo' = ?",
+                """
+                SELECT EXISTS (SELECT 1 FROM identidad.evento_dominio WHERE agregado_id = ?
+                   AND tipo = 'identidad.borrado_ejecutado' AND payload ->> 'modo' = ?)
+                """,
                 procesoId,
                 modo);
     }
 
-    private static boolean existe(DSLContext dsl, String desde, Object... parametros) {
-        return dsl.fetchOne("SELECT EXISTS (SELECT 1 FROM " + desde + ")", parametros)
-                .get(0, Boolean.class);
+    private static boolean existe(DSLContext dsl, String consulta, Object... parametros) {
+        return dsl.fetchOne(consulta, parametros).get(0, Boolean.class);
     }
 }

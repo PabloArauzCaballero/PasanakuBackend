@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  * La parte de identidad del borrado (CU-07), con el rol real del servicio. <b>Dobles declarados</b> (regla 65): los demas
  * servicios y el borrado de archivos no existen todavia.
  */
-class BorradoDeIdentidadTest extends BaseDeGobiernoCU08 {
+class BorradoDeDatosRepositorioTest extends BaseDeGobiernoCU08 {
 
     private static final List<String> BORRADOS = new ArrayList<>();
 
@@ -50,6 +50,11 @@ class BorradoDeIdentidadTest extends BaseDeGobiernoCU08 {
         @Override
         public boolean coincide(char[] clave, String hash) {
             return false;
+        }
+
+        @Override
+        public Parametros parametros() {
+            return new Parametros("ARGON2ID", "{}");
         }
     };
 
@@ -87,16 +92,24 @@ class BorradoDeIdentidadTest extends BaseDeGobiernoCU08 {
         UUID persona = fixtura.usuario(TelefonosDePrueba.unico());
         semilla.execute("UPDATE identidad.usuario SET url_avatar = 's3://perfil/x/foto' WHERE id = ?", persona);
         semilla.execute(
-                "INSERT INTO identidad.credencial_acceso (usuario_id, hash_contrasena, algoritmo, parametros_kdf,"
-                        + " cambiada_en) VALUES (?, 'resumen-de-la-persona', 'ARGON2ID', '{}'::jsonb, now())",
+                """
+                INSERT INTO identidad.credencial_acceso
+                  (usuario_id, hash_contrasena, algoritmo, parametros_kdf, cambiada_en)
+                VALUES (?, 'resumen-de-la-persona', 'ARGON2ID', '{}'::jsonb, now())
+                """,
                 persona);
         semilla.execute(
-                "INSERT INTO identidad.factor_mfa (usuario_id, tipo, secreto_cifrado, version_llave, activo)"
-                        + " VALUES (?, 'TOTP', 'secreto-de-la-persona', 1, TRUE)",
+                """
+                INSERT INTO identidad.factor_mfa (usuario_id, tipo, secreto_cifrado, version_llave, activo)
+                VALUES (?, 'TOTP', 'secreto-de-la-persona', 1, TRUE)
+                """,
                 persona);
         semilla.execute(
-                "INSERT INTO identidad.dispositivo (usuario_id, huella, plataforma, modelo, version_app, token_push,"
-                        + " ultimo_uso_en) VALUES (?, ?, 'ANDROID', 'm', '1', 'aviso', now())",
+                """
+                INSERT INTO identidad.dispositivo
+                  (usuario_id, huella, plataforma, modelo, version_app, token_push, ultimo_uso_en)
+                VALUES (?, ?, 'ANDROID', 'm', '1', 'aviso', now())
+                """,
                 persona,
                 UUID.randomUUID().toString());
         return persona;
@@ -152,8 +165,10 @@ class BorradoDeIdentidadTest extends BaseDeGobiernoCU08 {
             var todaviaNo = new HashMap<>(contestan(Respuesta.PUEDE));
             todaviaNo.put("nucleo-financiero", Respuesta.TODAVIA_NO);
             var casos = Map.<ImpedimentosDeBorrado, String>of(
-                    p -> falta, "garantia",
-                    p -> todaviaNo, "nucleo-financiero",
+                    p -> falta,
+                    "garantia",
+                    p -> todaviaNo,
+                    "nucleo-financiero",
                     p -> {
                         throw new IllegalStateException("caido");
                     },

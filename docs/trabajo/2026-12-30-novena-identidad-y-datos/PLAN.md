@@ -12,39 +12,42 @@
 - Ambigüedades: ver REPORTE.
 
 ## H1 — Registro de la descarga del padrón (decisión 2)
-**CA:** Dado una descarga, cuando se pide, entonces queda quién, cuándo, cuántas filas y con qué filtro, aunque falle. **DoD:** pruebas dirigidas. **Estado:** TODO
+**CA:** Dado una descarga, cuando se pide, entonces queda quién, cuándo, cuántas filas y con qué filtro, aunque falle. **DoD:** pruebas dirigidas. **Estado:** HECHO
 
 ### H1.S1 — Registro previo
-**CA:** como el hito. **DoD:** `CU134DescargaDelPadronTest`, `DescargaDelPadronWebTest`. **Estado:** TODO
+**CA:** como el hito. **DoD:** `CU134DescargaDelPadronTest`, `DescargaDelPadronWebTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Registro en su propia transacción antes de armar el archivo | queda aunque la descarga se deshaga; sin datos personales | integrationTest CU134DescargaDelPadronTest | TODO |
-| H1.S1.M2 | La ruta registra antes de exportar; sin permiso no registra | orden y 403 | webTest DescargaDelPadronWebTest | TODO |
+| H1.S1.M1 | Registro en su propia transacción antes de armar el archivo | queda aunque la descarga se deshaga; sin datos personales | integrationTest CU134DescargaDelPadronTest | HECHO |
+| H1.S1.M2 | La ruta registra antes de exportar; sin permiso no registra | orden y 403 | webTest DescargaDelPadronWebTest | HECHO |
 
 ## H2 — Un solo cargo en producción (decisión 1)
 **CA:** Dado producción, cuando se asigna o aprueba un segundo cargo, entonces se rechaza; en TEST y desarrollo se permite.
-**DoD:** pruebas dirigidas. **Estado:** TODO
+**DoD:** pruebas dirigidas. **Estado:** HECHO
 
 ### H2.S1 — Precondición en la escritura
-**CA:** como el hito. **DoD:** `CU08UnSoloCargoTest`. **Estado:** TODO
+**CA:** como el hito. **DoD:** `CU08UnSoloCargoTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Candado por persona + comprobación en la única escritura | segundo cargo rechazado; carrera deja uno; apagado permite | integrationTest CU08UnSoloCargoTest | TODO |
-| H2.S1.M2 | El ambiente sale de los perfiles activos, como la decisión D-7 (`soloPerfilesDePrueba`) | permite solo con local/test | integrationTest CU08UnSoloCargoTest | TODO |
-| H2.S1.M3 | Diagnóstico que cuenta las cuentas con dos cargos, sin quitar nada | devuelve un número | integrationTest CU08UnSoloCargoTest | TODO |
+| H2.S1.M1 | Candado por persona + comprobación en la única escritura | segundo cargo rechazado; carrera deja uno; apagado permite | integrationTest CU08UnSoloCargoTest | HECHO |
+| H2.S1.M2 | El ambiente sale de los perfiles activos, como la decisión D-7 (`soloPerfilesDePrueba`) | permite solo con local/test | integrationTest CU08UnSoloCargoTest | HECHO |
+| H2.S1.M3 | Diagnóstico que cuenta las cuentas con dos cargos, sin quitar nada | devuelve un número | integrationTest CU08UnSoloCargoTest | HECHO |
 
 ## H3 — Borrado real, nace apagado (decisión 3, parte identidad y kyc)
 **CA:** Dado el interruptor apagado, cuando se pide borrar, entonces no cambia nada; encendido en una prueba, borra o vuelve
-anónimo lo que tiene fundamento, con dos personas, reanudable y con constancia sin datos. **DoD:** pruebas dirigidas. **Estado:** TODO
+anónimo lo que tiene fundamento, con dos personas, reanudable y con constancia sin datos. **DoD:** pruebas dirigidas. **Estado:** HECHO
 
 ### H3.S1 — Descubrimiento y diseño
-**CA:** inventario de datos con su destino. **DoD:** inventario en `docs/`. **Estado:** TODO
+**CA:** inventario de datos con su destino. **DoD:** inventario en `docs/`. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Leer el pedido de auditoría, R-SEG-06 y los datos de identidad y kyc | destino por dato o pregunta | documento de inventario | TODO |
+| H3.S1.M1 | Leer el pedido de auditoría, R-SEG-06 y los datos de identidad y kyc | destino por dato o pregunta | documento de inventario | HECHO |
+| H3.S2.M1 | Ejecutor apagado, dos personas, impedimentos por contrato (doble), UPDATE solamente | correcto, límite, inválido; repetir no duplica | integrationTest BorradoDeDatosRepositorioTest | HECHO |
+| H3.S2.M2 | Constancia sin datos personales y declarada en eventos sin oyente | verificador verde | `verificar_eventos_sin_oyente.py` | HECHO |
+| H3.S2.M3 | Contrato, códigos y documentos al día | verificadores verdes | `verificar_boveda/criterios/seguridad.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

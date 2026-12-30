@@ -162,6 +162,10 @@ export const ErroresCU08 = {
   ESPERAR_PARA_REENVIAR:        'AP-CU08-18',
   SIN_SUPERUSUARIOS:            'AP-CU08-19',
   CLAVE_DE_OTRAS_ALARMAS:       'AP-CU08-20',
+  EXCEPCION_NO_ADMITIDA:        'AP-CU08-21',
+  EXCEPCION_NO_VIGENTE:         'AP-CU08-22',
+  PLAZO_DE_EXCEPCION_INVALIDO:  'AP-CU08-23',
+  CORREO_CON_ALIAS:             'AP-CU08-24',
   CUENTA_CON_CARGO:             'AP-CU08-25',
 } as const
 ```

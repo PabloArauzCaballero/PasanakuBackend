@@ -158,11 +158,7 @@ public class AccesosRepositorio {
      */
     public void exigirUnSoloCargo(DSLContext dsl, UUID usuarioId, UUID rolId, OffsetDateTime ahora) {
         if (!unSoloCargo
-                || !dsl.select(ROL.CODIGO, ROL.AMBITO)
-                        .from(ROL)
-                        .where(ROL.ID.eq(rolId))
-                        .fetch()
-                        .stream()
+                || !dsl.select(ROL.CODIGO, ROL.AMBITO).from(ROL).where(ROL.ID.eq(rolId)).fetch().stream()
                         .anyMatch(r -> RolesParaPersonalInterno.admite(r.value1(), r.value2()))) {
             return;
         }
