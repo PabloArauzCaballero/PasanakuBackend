@@ -1224,6 +1224,7 @@ reglas:
   - id: ALR-58
     nombre: medida_de_cuenta_sin_aviso
     aviso: "Hay medidas sobre cuentas de personas que esperan que conste el aviso."
+    enlace: /cumplimiento/participantes
     descripcion: >-
       Hay una medida sobre la cuenta de una persona que hace mas de :medida_sin_aviso_dias dias espera que conste el aviso,
       o cuyo correo volvio despues de decidirse. Mientras tanto su plazo para defenderse no corre y el caso no avanza.
@@ -1272,7 +1273,9 @@ reglas:
     detector: |
       SELECT altas_en_espera + recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
     evidencia: |
-      SELECT altas_en_espera, recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
+      SELECT 'altas_en_espera' AS motivo, altas_en_espera AS cuantas FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
+      UNION ALL
+      SELECT 'recorrido_sin_terminar', recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
 
   # D-1 (decision del duenio, 2026-12-27): aplicada, la siembra no devuelve tareas; si falta gente, hay que nombrarla.
   - id: ALR-79
@@ -1311,7 +1314,7 @@ reglas:
     detector: |
       SELECT cuantos FROM aportes.fn_ops_registros_fuera_de_reporte()
     evidencia: |
-      SELECT cuantos, desde FROM aportes.fn_ops_registros_fuera_de_reporte()
+      SELECT 'fuera_de_reporte' AS motivo, cuantos, desde FROM aportes.fn_ops_registros_fuera_de_reporte()
 
   - id: ALR-42
     nombre: control_de_personas_apagado
@@ -1329,7 +1332,7 @@ reglas:
     detector: |
       SELECT cuantos FROM aportes.fn_ops_controles_apagados()
     evidencia: |
-      SELECT cuantos FROM aportes.fn_ops_controles_apagados()
+      SELECT 'control_apagado' AS motivo, cuantos FROM aportes.fn_ops_controles_apagados()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

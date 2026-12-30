@@ -80,6 +80,9 @@ final class SalidasDeDineroDeclaradas {
                     "nucleo-financiero/autorizarReverso",
                     "Del equipo, con dos personas: contra-asiento de un movimiento ya hecho."),
             Map.entry(
+                    "nucleo-financiero/autorizarActoDeRestitucion",
+                    "Del equipo, con dos personas: cierra la plata de un reverso que no se pudo hacer."),
+            Map.entry(
                     "tarifas/autorizarDevolucionDeComision",
                     "Del equipo, con dos personas: devuelve una comision a quien la pago."),
             Map.entry(
@@ -156,7 +159,7 @@ final class SalidasDeDineroDeclaradas {
                     verificarCuentaBancariaDeSocio emitirQrDeSocio
                     recibirAvisoDeRecarga explicarCasoContable devolverCasoContable cerrarCasoContable
                     proponerLiberacionDeRetiros cerrarClaveDeBilletera cerrarClaveDeRetiroDeSocio
-                    congelarRetencionDeCompra
+                    congelarRetencionDeCompra pedirActoDeRestitucion rechazarActoDeRestitucion
                     """),
             Map.entry(
                     "publicidad",
@@ -187,6 +190,7 @@ final class SalidasDeDineroDeclaradas {
                     rechazarDevolucionDeComision ponerTarifarioVigente cerrarLiquidacion crearSegmento
                     proponerTarifario publicarPropuestaDeTarifario devolverPropuestaDeTarifario
                     proponerVersionDeParametro aprobarVersionDeParametro rechazarVersionDeParametro resolverPrecio
+                    pedirCotizacionManual autorizarCotizacionManual rechazarCotizacionManual
                     """));
 
     static final Set<String> NO_SACAN_PLATA = SIN_SALIDA.entrySet().stream()
