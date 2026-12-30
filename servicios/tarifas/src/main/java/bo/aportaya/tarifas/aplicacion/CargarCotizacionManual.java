@@ -227,7 +227,7 @@ public class CargarCotizacionManual {
 
     /** La pedida, o la ya resuelta si es la misma persona repitiendo lo mismo. */
     private CotizacionManual paraResolver(DSLContext dsl, UUID id, String como, ContextoSesion ctx) {
-        var c = manuales.ver(dsl, id).orElseThrow(CargarCotizacionManual::noResoluble);
+        var c = manuales.verParaResolver(dsl, id).orElseThrow(CargarCotizacionManual::noResoluble);
         if (c.laResolvio(ctx.usuarioId(), como)) {
             return c;
         }
