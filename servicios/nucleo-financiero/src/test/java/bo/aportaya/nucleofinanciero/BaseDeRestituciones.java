@@ -119,7 +119,7 @@ abstract class BaseDeRestituciones extends BaseDelLibro {
                 post("/contabilidad/restituciones/actos/{actoId}/autorizacion", acto),
                 null,
                 "",
-                "TESORERIA_OPERAR");
+                "RESTITUCION_AUTORIZAR");
     }
 
     Http rechazarActo(UUID quien, String acto, String motivo) {
@@ -128,7 +128,7 @@ abstract class BaseDeRestituciones extends BaseDelLibro {
                 post("/contabilidad/restituciones/actos/{actoId}/rechazo", acto),
                 null,
                 "{\"motivo\":\"" + motivo + "\"}",
-                "TESORERIA_OPERAR");
+                quien.equals(pide) ? "TESORERIA_OPERAR" : "RESTITUCION_AUTORIZAR");
     }
 
     String pedido(String cuerpo) {

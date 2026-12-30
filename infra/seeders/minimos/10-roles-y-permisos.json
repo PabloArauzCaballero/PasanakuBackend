@@ -1314,6 +1314,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "RESTITUCION_AUTORIZAR",
+          "descripcion": "Aprobar o rechazar el cierre de plata por recuperar que pidió Tesorería (CU-245); lo tiene Contabilidad",
+          "recurso": "restitucion",
+          "accion": "AUTORIZAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "INVERSION_OPERAR",
           "descripcion": "Operación de inversión voluntaria y rescates de fondos (CU-121, CU-125)",
           "recurso": "inversion",
@@ -4876,6 +4885,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RESTITUCION_AUTORIZAR"
           }
         },
         {

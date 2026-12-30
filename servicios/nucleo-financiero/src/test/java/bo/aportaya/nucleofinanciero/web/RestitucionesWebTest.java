@@ -90,6 +90,24 @@ class RestitucionesWebTest {
     }
 
     @Test
+    @DisplayName("autorizar · quien pide desde Tesoreria no aprueba: 403 sin RESTITUCION_AUTORIZAR, y nada se consulta")
+    void tesoreriaNoAprueba() throws Exception {
+        mvc.perform(con(post("/contabilidad/restituciones/actos/{actoId}/autorizacion", ID), "{}")
+                        .with(Sesiones.como("BACKOFFICE", "TESORERIA_OPERAR")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cerrar, consulta, interes);
+    }
+
+    @Test
+    @DisplayName("pedir · quien solo aprueba no pide: 403 sin TESORERIA_OPERAR")
+    void contabilidadNoPide() throws Exception {
+        mvc.perform(con(post("/contabilidad/restituciones/{reversoId}/actos", ID), ACTO)
+                        .with(Sesiones.como("BACKOFFICE", "RESTITUCION_AUTORIZAR")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cerrar, consulta, interes);
+    }
+
+    @Test
     @DisplayName("pedir · un campo que el contrato no declara es 400: nadie manda quien autoriza ni con que cuenta")
     void campoDeMas() throws Exception {
         mvc.perform(con(

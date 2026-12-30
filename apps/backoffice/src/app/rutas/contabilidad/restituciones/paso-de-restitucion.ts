@@ -34,9 +34,13 @@ import { textosRestituciones } from './textos'
     </dl>
     <div class="acciones">
       @if (a.asientoId; as asiento) { @if (leeElLibro()) { <a class="enlace" [routerLink]="['/contabilidad/asientos', asiento]">{{ t.asiento }}</a> } }
-      @if (opera() && a.estado === 'SOLICITADO') {
-        @if (mia()) { <span>{{ t.esperaOtra }}</span> } @else { <ap-boton variante="primario" (pulsado)="autorizar.emit()">{{ t.autorizar }}</ap-boton> }
-        <ap-boton variante="fantasma" (pulsado)="rechazar.emit()">{{ mia() ? t.retirar : t.rechazar }}</ap-boton>
+      @if (a.estado === 'SOLICITADO') {
+        @if (mia()) {
+          @if (opera()) { <span>{{ t.esperaOtra }}</span> <ap-boton variante="fantasma" (pulsado)="rechazar.emit()">{{ t.retirar }}</ap-boton> }
+        } @else if (aprueba()) {
+          <ap-boton variante="primario" (pulsado)="autorizar.emit()">{{ t.autorizar }}</ap-boton>
+          <ap-boton variante="fantasma" (pulsado)="rechazar.emit()">{{ t.rechazar }}</ap-boton>
+        }
       }
       @if (opera() && corregible()) { <ap-boton variante="fantasma" (pulsado)="corregir.emit()">{{ t.corregir }}</ap-boton> }
     </div>
@@ -63,6 +67,7 @@ export class PasoDeRestitucion {
   protected readonly mia = computed(() => this.acto().solicitadoPor === this.sesion.sujeto())
   /** Ocultarlo no protege nada: el servidor exige lo mismo. */
   protected readonly opera = computed(() => this.sesion.puede('TESORERIA_OPERAR'))
+  protected readonly aprueba = computed(() => this.sesion.puede('RESTITUCION_AUTORIZAR'))
   protected readonly leeElLibro = computed(() => this.sesion.puede('CONTABILIDAD_LIBRO_LEER'))
   /** Un día sin hora: pasarlo por una fecha con zona lo correría uno para atrás. */
   protected readonly dia = (iso: string) => iso.split('-').reverse().join('/')

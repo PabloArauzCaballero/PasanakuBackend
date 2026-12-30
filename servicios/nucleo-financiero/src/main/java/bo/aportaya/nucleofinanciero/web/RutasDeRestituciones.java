@@ -21,8 +21,9 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 
-/** CU-245 · cerrar una restitucion pendiente, siempre entre dos personas. Por setter, como el libro de asientos. */
+/** CU-245 · cerrar una restitucion: la pide Tesoreria y la aprueba Contabilidad. Por setter, como el libro de asientos. */
 abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
 
     private SesionDeLaPeticion sesionDeRestituciones;
@@ -70,7 +71,7 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
     }
 
     @Override
-    @Permiso("TESORERIA_OPERAR")
+    @Permiso("RESTITUCION_AUTORIZAR")
     public ResponseEntity<ActoDeRestitucion> autorizarActoDeRestitucion(UUID actoId) {
         Traza.marcarCasoDeUso("CU-245", actoId.toString());
         var ctx = sesionDeRestituciones.actual();
@@ -81,13 +82,19 @@ abstract class RutasDeRestituciones extends RutasDelLibroDeAsientos {
 
     @Override
     @Permiso("TESORERIA_OPERAR")
+    @PermisoAlternativo("RESTITUCION_AUTORIZAR")
     public ResponseEntity<ActoDeRestitucion> rechazarActoDeRestitucion(UUID actoId, EntradaRechazoDeActo cuerpo) {
         Traza.marcarCasoDeUso("CU-245", actoId.toString());
         var ctx = sesionDeRestituciones.actual();
         var pedido = cerrar.getObject().ver(actoId, ctx);
-        // Quien lo pidio puede retirarlo siempre; otra persona, solo si no tiene parte.
-        var ajenos =
-                pedido.solicitadoPor().equals(ctx.usuarioId()) ? Ajenos.NINGUNO : sinParte(pedido.reversoId(), ctx);
+        // Quien lo pidio puede retirarlo siempre; otra persona, solo con RESTITUCION_AUTORIZAR y sin parte.
+        boolean propio = pedido.solicitadoPor().equals(ctx.usuarioId());
+        if (!propio
+                && !"RESTITUCION_AUTORIZAR".equals(ctx.rol())
+                && !sesionDeRestituciones.permisos().contains("RESTITUCION_AUTORIZAR")) {
+            throw new AccessDeniedException("falta RESTITUCION_AUTORIZAR");
+        }
+        var ajenos = propio ? Ajenos.NINGUNO : sinParte(pedido.reversoId(), ctx);
         return ResponseEntity.ok(
                 MapeoDeRestituciones.acto(cerrar.getObject().rechazar(actoId, cuerpo.getMotivo(), ajenos, ctx)));
     }
