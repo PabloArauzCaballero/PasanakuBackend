@@ -21,7 +21,6 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -190,7 +189,8 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
                 new AporteAlFondoDelModeloA(parametros, (grupo, moneda) -> Optional.empty()),
                 new AporteDelFondoRepositorio(),
                 proveedor,
-                new Outbox("garantia"));
+                new Outbox("garantia"),
+                Reloj.delSistema());
     }
 
     private static PedirElAporteAlFondo.Periodo periodo(UUID grupoId, String cuota) {
@@ -199,8 +199,8 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
                 UUID.randomUUID(),
                 grupoId,
                 UUID.randomUUID(),
-                LocalDate.of(2027, 1, 5),
-                LocalDate.of(2027, 1, 8),
+                Reloj.delSistema().hoy().plusDays(5),
+                Reloj.delSistema().hoy().plusDays(8),
                 OffsetDateTime.parse("2027-01-01T00:00:00-04:00"),
                 List.of(new PedirElAporteAlFondo.Cupo(
                         UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), Dinero.de(cuota, Moneda.BOB))));

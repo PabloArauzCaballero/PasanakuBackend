@@ -52,4 +52,13 @@ public class ConsultarSaldoDelFondo {
         return datos.conContexto(
                 ctx, dsl -> Dinero.de(masas.masa(dsl, grupoId, moneda.name(), List.copyOf(codigos)), moneda));
     }
+
+    /** La moneda que llega por la ruta; una desconocida es un pedido invalido, no un 500. */
+    public static Moneda pedida(String moneda) {
+        try {
+            return Moneda.valueOf(moneda);
+        } catch (IllegalArgumentException desconocida) {
+            throw new ErrorDeNegocio(CodigoError.de(132, 4), "La moneda pedida no es BOB ni USD.");
+        }
+    }
 }

@@ -34,6 +34,13 @@ public class ConsumidorDeAvisosDelFondoKafka {
         avisar(registro);
     }
 
+    @KafkaListener(
+            topics = "aportaya.garantia.cierre_frenado",
+            groupId = "${spring.application.name}-fondo-cierre-frenado")
+    public void cierreFrenado(ConsumerRecord<String, String> registro) {
+        avisar(registro);
+    }
+
     private void avisar(ConsumerRecord<String, String> registro) {
         try {
             var cuerpo = JSON.readTree(registro.value());

@@ -9839,7 +9839,8 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
       FROM garantia.evento_dominio e
      WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
-                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado',
+                      'garantia.cobertura_reintegrada')
        AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'

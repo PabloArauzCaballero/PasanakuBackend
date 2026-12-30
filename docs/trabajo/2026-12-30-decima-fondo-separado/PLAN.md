@@ -21,21 +21,21 @@
 | H1.S2.M3 | `deuda_abonada` mueve la billetera del fondo en la misma transaccion del asiento | dos veces = un movimiento | `CU24RecuperacionEnBilleteraTest` | HECHO |
 | H1.S2.M4 | Un grupo no pasa por CU-29 y por el cierre | en ambos ordenes y a la vez, una sola devolucion | `CUCierreDelModeloATest` | HECHO |
 | H1.S3.M1 | Adaptador de `SaldoDelFondoEnElMayor` y su lectura en nucleo | correcto, limite, invalido | `SaldoDelFondoPorHttpTest`, `CU24RecuperacionEnBilleteraTest` | HECHO |
-| H1.S3.M2 | Adaptador de `CriterioDeResiduo` | orden real de nivel y sorteo | — | TODO |
+| H1.S3.M2 | Adaptador de `CriterioDeResiduo` | provisorio: orden por identificador, el mismo de `SobranteDeRecargos` | `CriterioDeResiduoPorIdentificadorTest` | HECHO |
 | H1.S3.M3 | Crear el fondo de cada grupo al iniciar | repetido no crea dos; sin cuenta configurada no arranca | `CUFondoDelGrupoTest` | HECHO |
-| H1.S3.M4 | Llamar a `AporteAlFondoDelModeloA` | la parte del fondo se cobra | — | TODO |
+| H1.S3.M4 | Llamar a `AporteAlFondoDelModeloA` | se pide, se crea el concepto aparte, entra a la billetera del fondo y se anota; el nivel de puntualidad es un DOBLE | `CUReintegroAlFondoTest.pedir/aporteYReversa`, `CU21CoberturaDelFondoTest.aporteAlFondo` | HECHO |
 | H1.S3.M5 | Llamar a `CoberturaAutomatica` | cubre la vencida una vez | `CUCoberturaDeLasVencidasTest` | HECHO |
-| H1.S3.M6 | Llamar a `RecargoPorMoraAutomatico` | sin recargo doble | — | TODO |
-| H1.S3.M7 | La reposicion del moroso se cobra en `aportes` y abona la deuda de ESA cuota | la paga una vez, aun con el periodo cerrado | `CU21CoberturaDelFondoTest` (6/6) y `CUReintegroAlFondoTest` en la CI | A MEDIAS |
+| H1.S3.M6 | Llamar a `RecargoPorMoraAutomatico` | provisorio: se cobra solo el recargo de `aportes`; no se llama la regla de garantia | decision del dueño pendiente | DESCARTADO |
+| H1.S3.M7 | La reposicion del moroso se cobra en `aportes` y abona la deuda de ESA cuota | la paga una vez, aun con el periodo cerrado | `CU21CoberturaDelFondoTest`, `CUReintegroAlFondoTest` | HECHO |
 | H1.S3.M8 | Llamar a `SolvenciaPeriodicaDeLosFondos` | tarea con candado | `ModeloACompletoContratoTest` | HECHO |
 | H1.S3.M9 | Cerrar el fondo al terminar el ciclo | `grupos.ciclo_cerrado` cierra una vez | `CUCierreDelModeloATest` | HECHO |
 | H1.S3.M10 | Que la devolucion llegue a cada persona | billetera de cada uno, por `fondo_devuelto` | `CUCierreDelModeloATest` | HECHO |
-| H1.S3.M11 | Oyente de `garantia.cobertura_sin_saldo` | alguien se entera | — | TODO |
-| H1.S3.M12 | Oyente de `garantia.fondo_en_alerta` | alguien se entera | — | TODO |
+| H1.S3.M11 | Oyente de `garantia.cobertura_sin_saldo` | aviso al grupo sin datos del moroso y Tesoreria por ALR-85 (grupos es un doble) | `CU80AvisoDelFondoDelGrupoTest` y contractTest | HECHO |
+| H1.S3.M12 | Oyente de `garantia.fondo_en_alerta` | igual que M11 | idem | HECHO |
 | H1.S4.M1 | Apagado = igual que hoy | ningun bean del modelo A con el interruptor apagado; mismos asientos | `ModeloAApagadoTest` | HECHO |
-| H1.S4.M2 | Reversa con contra-asiento de cada movimiento del modelo A | toda operacion tiene su contra-asiento | `CURecargoPorMoraTest` (solo recargo) | A MEDIAS |
+| H1.S4.M2 | Reversa con contra-asiento de cada movimiento del modelo A | provisorio: solo se revierte por la reversa del pago, con contra-movimiento | `CUReintegroAlFondoTest.reversa/aporteYReversa`, `CURecargoPorMoraTest` | HECHO |
 | H1.S3.M13 | `aportes` consume `cobertura_aplicada` | la cuota cubierta no se paga otra vez; repetido y carrera | `CU21CoberturaDelFondoTest` 6/6 | HECHO |
-| H1.S3.M14 | El cierre frenado por recargos se reintenta y tiene alarma | se ve en la alarma y se cierra al repartir | prueba del reintento | TODO |
+| H1.S3.M14 | El cierre frenado por recargos se reintenta y tiene alarma | se anota una vez, se reintenta cada hora, lo muestra ALR-85 | `CUCierreDelModeloATest.frenadoYReintentado` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigacion |

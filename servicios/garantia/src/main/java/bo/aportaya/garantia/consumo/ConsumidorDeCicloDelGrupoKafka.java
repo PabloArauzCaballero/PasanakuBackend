@@ -3,10 +3,12 @@ package bo.aportaya.garantia.consumo;
 import bo.aportaya.garantia.aplicacion.CierreConReintento;
 import bo.aportaya.garantia.aplicacion.CrearFondoDelGrupo;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
@@ -29,18 +31,23 @@ public class ConsumidorDeCicloDelGrupoKafka {
     private final CrearFondoDelGrupo crear;
     private final CierreConReintento cierre;
 
-    public ConsumidorDeCicloDelGrupoKafka(CrearFondoDelGrupo crear, CierreConReintento cierre) {
+    private final Reloj reloj;
+
+    public ConsumidorDeCicloDelGrupoKafka(CrearFondoDelGrupo crear, CierreConReintento cierre, Reloj reloj) {
+        this.reloj = reloj;
         this.crear = crear;
         this.cierre = cierre;
     }
 
-    @KafkaListener(
-            topics = "aportaya.grupos.grupo_iniciado",
-            groupId = "${spring.application.name}-fondo-del-grupo",
-            properties = "auto.offset.reset=latest")
+    @KafkaListener(topics = "aportaya.grupos.grupo_iniciado", groupId = "${spring.application.name}-fondo-del-grupo")
     public void alIniciar(ConsumerRecord<String, String> registro) {
         JsonNode cuerpo = cuerpo(registro);
         UUID grupo = UUID.fromString(cuerpo.path("grupoId").asText());
+        // Historia releida al encender: un grupo cuyo primer periodo ya vencio no nacio con fondo.
+        String finDelPrimero = cuerpo.path("periodo").path("fechaFinGracia").asText("");
+        if (!finDelPrimero.isEmpty() && LocalDate.parse(finDelPrimero).isBefore(reloj.hoy())) {
+            return;
+        }
         boolean creado =
                 crear.alIniciar(grupo, Moneda.valueOf(cuerpo.path("moneda").asText()), correlacion(registro));
         BITACORA.info("fondo del grupo {} -> {}", grupo, creado ? "creado" : "ya estaba");

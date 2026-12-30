@@ -268,7 +268,7 @@ class CUCierreDelModeloATest extends BaseDeCobertura {
     @DisplayName("el aviso de ciclo cerrado cierra una sola vez; sin correlacion o ilegible no se toca nada")
     void porElAviso() {
         Caso c = grupo("50.00");
-        var oyente = new ConsumidorDeCicloDelGrupoKafka(null, conReintento("250.00"));
+        var oyente = new ConsumidorDeCicloDelGrupoKafka(null, conReintento("250.00"), Reloj.delSistema());
         var aviso = new ConsumerRecord<>(
                 "aportaya.grupos.ciclo_cerrado", 0, 0L, "k", "{\"grupoId\":\"%s\"}".formatted(c.grupo()));
 

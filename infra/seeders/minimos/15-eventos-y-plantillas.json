@@ -1516,7 +1516,7 @@
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
         },
-        {"tipo": "FONDO_DEL_GRUPO_EN_ATENCION", "descripcion": "El fondo de garantía del grupo no alcanza o está por debajo del mínimo: se avisa a sus integrantes, sin datos de quien debe", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true}
+        {"tipo": "FONDO_DEL_GRUPO_EN_ATENCION", "descripcion": "El fondo de garantía del grupo no alcanza, está bajo el mínimo o su cierre se frenó: se avisa a sus integrantes, sin datos de quien debe", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true}
       ]
     },
     {
@@ -13698,7 +13698,7 @@
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null
         },
-        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "El fondo de tu grupo necesita atención", "cuerpo": "El fondo de garantía del grupo {{grupo}} no alcanza o está por debajo del mínimo. El equipo ya fue avisado.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null}
+        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "El fondo de tu grupo necesita atención", "cuerpo": "El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null}
       ]
     }
   ]

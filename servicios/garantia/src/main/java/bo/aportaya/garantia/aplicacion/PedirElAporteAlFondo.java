@@ -5,6 +5,7 @@ import bo.aportaya.garantia.infraestructura.AporteDelFondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -50,6 +51,7 @@ public class PedirElAporteAlFondo {
     private final AporteDelFondoRepositorio repositorio;
     private final ObjectProvider<NivelDelParticipante> niveles;
     private final Outbox outbox;
+    private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("garantia");
 
     public PedirElAporteAlFondo(
@@ -57,7 +59,9 @@ public class PedirElAporteAlFondo {
             AporteAlFondoDelModeloA aporte,
             AporteDelFondoRepositorio repositorio,
             ObjectProvider<NivelDelParticipante> niveles,
-            Outbox outbox) {
+            Outbox outbox,
+            Reloj reloj) {
+        this.reloj = reloj;
         this.datos = datos;
         this.aporte = aporte;
         this.repositorio = repositorio;
@@ -70,7 +74,8 @@ public class PedirElAporteAlFondo {
     public int pedir(Periodo p) {
         var ctx = ContextoSesion.deSistema(PROCESO, new Traza(p.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
-            if (!consumidos.registrar(dsl, p.eventoId(), CONSUMIDOR)) {
+            // Un periodo ya vencido (historia releida al encender) no genera cobros.
+            if (p.fechaFinGracia().isBefore(reloj.hoy()) || !consumidos.registrar(dsl, p.eventoId(), CONSUMIDOR)) {
                 return 0;
             }
             var inicio = repositorio.primerCalculo(dsl, p.grupoId(), CALCULADO).orElse(p.abiertoEn());

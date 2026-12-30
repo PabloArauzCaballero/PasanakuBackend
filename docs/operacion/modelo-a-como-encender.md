@@ -26,7 +26,8 @@ con el código.
 | Adaptador de `NivelDelParticipante` | El porcentaje del aporte al fondo depende del nivel de puntualidad y `transparencia` no expone esa consulta. Sin él no se calcula ningún aporte |
 | Quien llame a `RecargoPorMoraAutomatico` | `aportes` ya cobra un recargo por mora que entra al fondo (D34); llamar además a esta regla cobraría dos. Falta decidir cuál queda |
 | Quien llame a `RecuperacionDeLaDeudaConElFondo` | La reposición ya se cobra por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo); esta regla quedó reemplazada y se borra al confirmarlo |
-| Borrar `CierreDelCicloDelFondo` y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
+| Que `FirmasDelReparto` deje de llamar a `CierreDelCicloDelFondo` y borrar este y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
+| Grupos ya iniciados al encender | No reciben fondo: solo nace para grupos cuyo primer periodo no venció |
 | Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-85; el reparto sigue pidiendo sus dos firmas |
 | Reversa de una cobertura, de una recuperación y de un cierre | Solo existe la anulación del recargo |
 | `GET /grupos/{grupoId}/destinatarios-de-avisos` | **grupos no expone los destinatarios de los avisos del fondo:** `notificaciones` ya escucha, pero no tiene a quién preguntarle |

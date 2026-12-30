@@ -132,7 +132,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('FONDO_DEL_GRUPO_EN_ATENCION', 'El fondo de garantía del grupo no alcanza o está por debajo del mínimo: se avisa a sus integrantes, sin datos de quien debe', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP', 'IN_APP', TRUE)
+  ('FONDO_DEL_GRUPO_EN_ATENCION', 'El fondo de garantía del grupo no alcanza, está bajo el mínimo o su cierre se frenó: se avisa a sus integrantes, sin datos de quien debe', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP', 'IN_APP', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Una plantilla por (evento, canal). Las de canal externo nacen en BORRADOR: recién pasan a APROBADA cuando el proveedor devuelve su identificador, y sin `id_plantilla_proveedor` no se pueden enviar.
@@ -1142,5 +1142,5 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_EN_ESPERA_CORREO'), 1, 'es-BO', 'Tu cuenta de cobro está en la espera de seguridad', '{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'FONDO_DEL_GRUPO_EN_ATENCION_IN_APP'), 1, 'es-BO', 'El fondo de tu grupo necesita atención', 'El fondo de garantía del grupo {{grupo}} no alcanza o está por debajo del mínimo. El equipo ya fue avisado.', '{"grupo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'FONDO_DEL_GRUPO_EN_ATENCION_IN_APP'), 1, 'es-BO', 'El fondo de tu grupo necesita atención', 'El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.', '{"grupo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

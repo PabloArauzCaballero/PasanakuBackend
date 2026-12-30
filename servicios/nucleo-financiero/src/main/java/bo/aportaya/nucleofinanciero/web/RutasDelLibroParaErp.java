@@ -1,8 +1,12 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarBancoPropio;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldoDelFondo;
 import bo.aportaya.nucleofinanciero.web.generado.ContabilidadApi;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConteoDeHechos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaContableResumida;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeGasto;
@@ -12,10 +16,15 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechoDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosDelGrupo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosPorGrupo;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.MasaEnUnaMoneda;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.MovimientoDelBanco;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PrimerHechoDelGrupo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDeCuentaContable;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDelPozo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldosDelPeriodo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.TotalDelPeriodo;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -55,28 +64,29 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         this.hechosDelGrupo = hechosDelGrupo;
     }
 
-    private ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo> masaDelGrupo;
+    private ObjectProvider<ConsultarMasaDelGrupo> masaDelGrupo;
+    private ObjectProvider<ConsultarSaldoDelFondo> saldoDelFondo;
 
     @Autowired
-    void conMasaDelGrupo(ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo> masaDelGrupo) {
+    void conLoDeGarantia(
+            ObjectProvider<ConsultarMasaDelGrupo> masaDelGrupo, ObjectProvider<ConsultarSaldoDelFondo> saldoDelFondo) {
         this.masaDelGrupo = masaDelGrupo;
+        this.saldoDelFondo = saldoDelFondo;
     }
 
     /** CU-67 (dec8): garantia pide la masa del grupo sumada desde el mayor. Solo {@code SERVICIO_GARANTIA}. */
     @Override
     @Permiso("SERVICIO_GARANTIA")
-    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo> consultarMasaDelGrupo(
-            UUID grupoId) {
+    public ResponseEntity<MasaDelGrupo> consultarMasaDelGrupo(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
         var salida =
                 masaDelGrupo.getObject().de(grupoId, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
-        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo();
+        var respuesta = new MasaDelGrupo();
         respuesta.setGrupoId(grupoId);
         respuesta.setPorMoneda(salida.stream()
                 .map(m -> {
-                    var b = new bo.aportaya.nucleofinanciero.web.generado.modelo.MasaEnUnaMoneda();
-                    b.setMoneda(bo.aportaya.nucleofinanciero.web.generado.modelo.MasaEnUnaMoneda.MonedaEnum.fromValue(
-                            m.moneda()));
+                    var b = new MasaEnUnaMoneda();
+                    b.setMoneda(MasaEnUnaMoneda.MonedaEnum.fromValue(m.moneda()));
                     b.setMasa(importe(m.masa()));
                     return b;
                 })
@@ -84,37 +94,20 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         return ResponseEntity.ok(respuesta);
     }
 
-    private ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldoDelFondo> saldoDelFondo;
-
-    @Autowired
-    void conSaldoDelFondo(
-            ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldoDelFondo> saldoDelFondo) {
-        this.saldoDelFondo = saldoDelFondo;
-    }
-
     /** Modelo A: garantia pide el saldo del fondo de un grupo sumado desde el mayor. Solo {@code SERVICIO_GARANTIA}. */
     @Override
     @Permiso("SERVICIO_GARANTIA")
-    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDelPozo> consultarSaldoDelFondo(
-            UUID grupoId, String moneda) {
+    public ResponseEntity<SaldoDelPozo> consultarSaldoDelFondo(UUID grupoId, String moneda) {
         Traza.marcarCasoDeUso("CU-31", grupoId.toString());
-        bo.aportaya.plataforma.dominio.Moneda pedida;
-        try {
-            pedida = bo.aportaya.plataforma.dominio.Moneda.valueOf(moneda);
-        } catch (IllegalArgumentException desconocida) {
-            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                    bo.aportaya.plataforma.dominio.CodigoError.de(132, 4), "La moneda pedida no es BOB ni USD.");
-        }
         var saldo = saldoDelFondo
                 .getObject()
-                .de(grupoId, pedida, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
-        var dinero = new bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero();
-        dinero.setMonto(importe(saldo.monto()));
-        dinero.setMoneda(bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero.MonedaEnum.fromValue(
-                saldo.moneda().name()));
-        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDelPozo();
+                .de(
+                        grupoId,
+                        ConsultarSaldoDelFondo.pedida(moneda),
+                        IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
+        var respuesta = new SaldoDelPozo();
         respuesta.setGrupoId(grupoId);
-        respuesta.setSaldo(dinero);
+        respuesta.setSaldo(dinero(saldo.monto(), saldo.moneda().name()));
         return ResponseEntity.ok(respuesta);
     }
 
@@ -248,45 +241,44 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
     public ResponseEntity<CuentasDeGasto> listarCuentasDeGasto(String moneda) {
         Traza.marcarCasoDeUso("CU-103", "cuentas-de-gasto");
         var respuesta = new CuentasDeGasto();
-        respuesta.setCuentas(libro
-                .getObject()
-                .cuentasDeGasto(
-                        bo.aportaya.plataforma.dominio.Moneda.valueOf(moneda),
-                        IdentidadDeServicio.como(sesionDelLibro, SERVICIO))
-                .stream()
-                .map(c -> {
-                    var cuenta = new CuentaDeGasto();
-                    cuenta.setId(c.id());
-                    cuenta.setCodigo(c.codigo());
-                    cuenta.setNombre(c.nombre());
-                    return cuenta;
-                })
-                .toList());
+        respuesta.setCuentas(
+                libro
+                        .getObject()
+                        .cuentasDeGasto(Moneda.valueOf(moneda), IdentidadDeServicio.como(sesionDelLibro, SERVICIO))
+                        .stream()
+                        .map(c -> {
+                            var cuenta = new CuentaDeGasto();
+                            cuenta.setId(c.id());
+                            cuenta.setCodigo(c.codigo());
+                            cuenta.setNombre(c.nombre());
+                            return cuenta;
+                        })
+                        .toList());
         return ResponseEntity.ok(respuesta);
     }
 
-    private ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarBancoPropio> bancoPropio;
+    private ObjectProvider<ConsultarBancoPropio> bancoPropio;
 
     @Autowired
-    void conBancoPropio(ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarBancoPropio> bancoPropio) {
+    void conBancoPropio(ObjectProvider<ConsultarBancoPropio> bancoPropio) {
         this.bancoPropio = bancoPropio;
     }
 
     /** erp cruza el extracto del banco y arma el flujo de caja con el saldo del mayor (cuentas 1.1.04). */
     @Override
     @Permiso("SERVICIO_ERP")
-    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio> consultarBancoPropio(
+    public ResponseEntity<BancoPropio> consultarBancoPropio(
             String moneda, java.time.LocalDate desde, java.time.LocalDate hasta) {
         Traza.marcarCasoDeUso("CU-106", "banco-propio");
         var banco =
                 bancoPropio.getObject().de(moneda, desde, hasta, IdentidadDeServicio.como(sesionDelLibro, SERVICIO));
-        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.BancoPropio();
+        var respuesta = new BancoPropio();
         respuesta.setSaldoInicial(dinero(banco.saldoInicial(), moneda));
         respuesta.setSaldoFinal(dinero(banco.saldoFinal(), moneda));
         respuesta.setTruncado(banco.truncado());
         respuesta.setMovimientos(banco.movimientos().stream()
                 .map(m -> {
-                    var x = new bo.aportaya.nucleofinanciero.web.generado.modelo.MovimientoDelBanco();
+                    var x = new MovimientoDelBanco();
                     x.setAsientoId(m.asientoId());
                     x.setFecha(m.fecha());
                     x.setDebe(dinero(m.debe(), moneda));

@@ -469,7 +469,7 @@ reglas:
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_FONDO_DEL_GRUPO
-    runbook: docs/operacion/alarmas/ALR-85-fondos-de-grupo.md
+    runbook: docs/operacion/alarmas/ALR-85-fondos-de-grupo-con-problema.md
     detector: |
       SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_fondos_de_grupo_con_problema()
     evidencia: |

@@ -39,16 +39,14 @@ public class ConsumidorDeAportesAlFondoKafka {
 
     @KafkaListener(
             topics = "aportaya.grupos.grupo_iniciado",
-            groupId = "${spring.application.name}-aporte-al-fondo-inicio",
-            properties = "auto.offset.reset=latest")
+            groupId = "${spring.application.name}-aporte-al-fondo-inicio")
     public void alIniciar(ConsumerRecord<String, String> registro) {
         pedir.pedir(leerInicio(registro));
     }
 
     @KafkaListener(
             topics = "aportaya.grupos.periodo_abierto",
-            groupId = "${spring.application.name}-aporte-al-fondo-periodo",
-            properties = "auto.offset.reset=latest")
+            groupId = "${spring.application.name}-aporte-al-fondo-periodo")
     public void alAbrir(ConsumerRecord<String, String> registro) {
         pedir.pedir(leerPeriodo(registro));
     }

@@ -91,7 +91,8 @@ class ModeloACompletoContratoTest {
     private static boolean loLlamaElMarco(String codigo) {
         return codigo.contains("@KafkaListener(")
                 || codigo.contains("@Scheduled(")
-                || codigo.contains("implements SaldoDelFondoEnElMayor");
+                || codigo.contains("implements SaldoDelFondoEnElMayor")
+                || codigo.contains("implements CriterioDeResiduo");
     }
 
     private static Map<Path, String> delModeloA() {
