@@ -34,7 +34,7 @@ abstract class RutasDeRevisiones extends RutasDeAccesos {
 
     @Override
     @Permiso("ACCESOS_ADMINISTRAR")
-    @PermisoAlternativo("USUARIOS_INTERNOS_LEER")
+    @PermisoAlternativo({"USUARIOS_INTERNOS_LEER", "LECTURA_GENERAL"})
     public ResponseEntity<RevisionesDeAcceso> listarRevisionesDeAcceso() {
         return ResponseEntity.ok(new RevisionesDeAcceso()
                 .items(revisiones.ultimas(deQuien.actual()).stream()

@@ -76,7 +76,7 @@ public class UsuariosInternosController extends RutasDeFichas {
 
     @Override
     @Permiso("USUARIOS_INTERNOS_LEER")
-    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    @PermisoAlternativo({"ACCESOS_ADMINISTRAR", "LECTURA_GENERAL"})
     public ResponseEntity<List<UsuarioInternoResumen>> listarUsuariosInternos(
             String estado, String rol, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         sinBusquedaEnLaUrl();
@@ -116,7 +116,7 @@ public class UsuariosInternosController extends RutasDeFichas {
 
     @Override
     @Permiso("USUARIOS_INTERNOS_LEER")
-    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    @PermisoAlternativo({"ACCESOS_ADMINISTRAR", "LECTURA_GENERAL"})
     public ResponseEntity<UsuarioInternoDetalle> consultarUsuarioInterno(UUID id) {
         ContextoSesion ctx = sesion.actual();
         return casoDeUso.consultar(id, ctx).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound()
@@ -139,7 +139,7 @@ public class UsuariosInternosController extends RutasDeFichas {
     /** CU-197: el destino vuelve enmascarado; la ficha ya muestra el correo a quien puede leerlo. */
     @Override
     @Permiso("USUARIOS_INTERNOS_LEER")
-    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    @PermisoAlternativo({"ACCESOS_ADMINISTRAR", "LECTURA_GENERAL"})
     public ResponseEntity<EstadoDeInvitacionDeOperador> consultarInvitacionDeOperador(UUID id) {
         return invitacion
                 .consultar(id, sesion.actual())

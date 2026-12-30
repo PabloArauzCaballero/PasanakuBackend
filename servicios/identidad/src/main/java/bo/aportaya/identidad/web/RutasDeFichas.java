@@ -37,7 +37,7 @@ abstract class RutasDeFichas extends RutasDeRevisiones {
 
     @Override
     @Permiso("ACCESOS_ADMINISTRAR")
-    @PermisoAlternativo("USUARIOS_INTERNOS_GESTIONAR")
+    @PermisoAlternativo({"USUARIOS_INTERNOS_GESTIONAR", "LECTURA_GENERAL"})
     public ResponseEntity<TableroDeFichas> consultarCuentasSinFicha() {
         var t = fichas.tablero(deQuien.actual());
         return ResponseEntity.ok(new TableroDeFichas()
