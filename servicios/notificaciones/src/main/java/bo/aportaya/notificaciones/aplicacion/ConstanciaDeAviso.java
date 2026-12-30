@@ -32,6 +32,10 @@ final class ConstanciaDeAviso {
             "APELACION_RESUELTA",
             "APELACION_RECHAZADA",
             "APELACION_RESUELTA",
+            "RESTITUCION_HABILITADA",
+            "RESTITUCION_HABILITADA",
+            "RESTITUCION_DE_NEGOCIO_HABILITADA",
+            "RESTITUCION_DE_NEGOCIO_HABILITADA",
             INCIDENTE,
             INCIDENTE);
 

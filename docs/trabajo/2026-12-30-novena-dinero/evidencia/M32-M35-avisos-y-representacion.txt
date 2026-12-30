@@ -1,0 +1,14 @@
+integrationTest (dirigidas), sobre la rama claude/f1-decima4-dinero-20261230
+testsuite name="bo.aportaya.aportes.CU21RecargoPorDescargoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:34:37.995Z"
+testsuite name="bo.aportaya.aportes.CU21RecargoSembradoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:34:42.364Z"
+testsuite name="bo.aportaya.aportes.CU21RecargoSuspendidoTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:34:43.124Z"
+testsuite name="bo.aportaya.aportes.CU21RecargosDiariosTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:34:46.069Z"
+testsuite name="bo.aportaya.notificaciones.AvisosDeRestriccionYRecargoRepositorioTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:13:49.413Z"
+testsuite name="bo.aportaya.nucleofinanciero.CU245CobroAUnNegocioTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:14:21.851Z"
+
+testBarrido:
+BUILD SUCCESSFUL in 1m 22s
+contractTest (comun-pruebas, aportes, notificaciones, nucleo-financiero):
+BUILD SUCCESSFUL in 17s
+tipos_sin_confirmar=8 (tope 8) · a_mano_sin_comparar=5 (tope 5)
+extraer --verificar: 323 esquemas en el codigo, 323 en disco, 0 con deriva

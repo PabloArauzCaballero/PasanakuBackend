@@ -43,6 +43,9 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     private static final String MIS_COMPRAS = "/alianzas/tienda/mis-compras";
 
     /** Todo lo que un push puede abrir. Lo que no esta aca, no sale. */
+    /** CU-245: lo que se le va a cobrar y el plazo para reclamar. Reclamar no mueve dinero. */
+    private static final String COBROS = "/billetera/cobros-por-reclamar";
+
     public static final Set<String> DESTINOS = Set.of(
             BANDEJA,
             EXTRACTO,
@@ -57,7 +60,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             MIS_COMPRAS,
             EXPEDIENTES,
             RECUPERACION,
-            CUENTA_DE_COBRO);
+            CUENTA_DE_COBRO,
+            COBROS);
 
     private static final Map<String, AvisoEnPantallaBloqueada> DE_CUENTA_Y_DINERO = Map.ofEntries(
             // Seguridad
@@ -140,6 +144,12 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "La estamos revisando: no pagues de nuevo.",
                     EXTRACTO),
             hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
+            hecho(
+                    "RECARGO_ANULADO_POR_SUSPENSION",
+                    "Quitamos un cargo de tu aporte",
+                    "Mirá el detalle en la app.",
+                    MI_ESTADO),
+            hecho("RECARGO_REPUESTO", "Volvimos a sumar un cargo a tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGO_POR_DEVOLVER", "Te vamos a devolver un cargo", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGA_NO_CONFIRMADA", "Tu recarga no se confirmó", "Mirá qué pasó en la app.", EXTRACTO),
             hecho("RETIRO_SOLICITADO", "Pediste un retiro", "¿No fuiste vos? Tocá acá y avisanos ahora.", AYUDA),
@@ -191,6 +201,12 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Mirá qué pasó en tus movimientos.",
                     EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
+            hecho("RESTITUCION_HABILITADA", "Tenés un cobro para revisar", "Mirá el plazo para reclamar.", COBROS),
+            hecho(
+                    "RESTITUCION_DE_NEGOCIO_HABILITADA",
+                    "Hay un cobro para tu negocio",
+                    "Mirá el plazo para reclamar.",
+                    COBROS),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
             // Compras: sin producto, negocio ni importe

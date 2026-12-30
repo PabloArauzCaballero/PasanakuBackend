@@ -3,6 +3,8 @@ package bo.aportaya.notificaciones;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Resultado;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,6 +16,85 @@ class AvisosDeRestriccionYRecargoRepositorioTest extends BaseDeMovimientos {
     private static final String LEVANTADA = "garantia.restriccion_levantada";
     private static final String GENERADO = "aportes.recargo_generado";
     private static final String ANULADO = "aportes.recargo_anulado";
+    private static final String REPUESTO = "aportes.recargo_repuesto";
+
+    @Test
+    @DisplayName("idempotencia: quitado, repuesto y quitado otra vez avisa cada vez, sin repetir ante un reintento")
+    void quitarReponerQuitar() throws Exception {
+        sembrarPlantillas();
+        UUID persona = fixtura.usuario();
+        UUID recargo = UUID.randomUUID();
+        UUID otraVez = UUID.randomUUID();
+        String primero = quitado(recargo, persona, false);
+
+        llega(ANULADO, UUID.randomUUID(), recargo, DE_NOCHE, primero);
+        llega(REPUESTO, UUID.randomUUID(), recargo, DE_NOCHE, primero);
+        llega(ANULADO, otraVez, recargo, DE_NOCHE, quitado(recargo, persona, true));
+        assertThat(llega(ANULADO, otraVez, recargo, DE_NOCHE, quitado(recargo, persona, true)))
+                .isEqualTo(Resultado.YA_PROCESADO);
+
+        assertThat(bandeja(persona))
+                .hasSize(3)
+                .filteredOn(a -> a.startsWith("Quitamos un recargo |"))
+                .hasSize(2)
+                .allSatisfy(
+                        a -> assertThat(a).contains("cuenta estaba suspendida").doesNotContain("lo que nos contaste"));
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden: si el segundo «lo quitamos» llega primero, ni el repuesto ni el primero salen después")
+    void elUltimoLlegaPrimero() throws Exception {
+        sembrarPlantillas();
+        UUID persona = fixtura.usuario();
+        UUID recargo = UUID.randomUUID();
+
+        llega(ANULADO, UUID.randomUUID(), recargo, DE_NOCHE, quitado(recargo, persona, true));
+
+        assertThat(llega(REPUESTO, UUID.randomUUID(), recargo, DE_NOCHE, quitado(recargo, persona, false)))
+                .isEqualTo(Resultado.SUPERADO);
+        assertThat(llega(ANULADO, UUID.randomUUID(), recargo, DE_NOCHE, quitado(recargo, persona, false)))
+                .isEqualTo(Resultado.SUPERADO);
+        assertThat(bandeja(persona)).hasSize(1);
+    }
+
+    private static String quitado(UUID recargo, UUID persona, boolean despuesDeReponer) {
+        return "{\"obligacionId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"10.00\",\"moneda\":\"BOB\",\"porSuspension\":\"true\",\"despuesDeReponer\":\"%s\"}"
+                .formatted(recargo, persona, despuesDeReponer);
+    }
+
+    private void sembrarPlantillas() throws Exception {
+        dslFixtura.execute(Files.readString(Path.of("")
+                .toAbsolutePath()
+                .resolve("../../sql/60_semillas/15-eventos-y-plantillas.sql")
+                .normalize()));
+    }
+
+    @Test
+    @DisplayName("limite: el recargo que vuelve avisa una vez, y un «lo quitamos» que llega después ya no sale")
+    void recargoRepuesto() throws Exception {
+        dslFixtura.execute(Files.readString(Path.of("")
+                .toAbsolutePath()
+                .resolve("../../sql/60_semillas/15-eventos-y-plantillas.sql")
+                .normalize()));
+        UUID persona = fixtura.usuario();
+        UUID evento = UUID.randomUUID();
+        UUID recargo = UUID.randomUUID();
+        String cuerpo = "{\"obligacionId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"10.00\",\"moneda\":\"BOB\"}"
+                .formatted(recargo, persona);
+
+        llega("aportes.recargo_repuesto", evento, recargo, DE_NOCHE, cuerpo);
+        assertThat(llega("aportes.recargo_repuesto", evento, recargo, DE_NOCHE, cuerpo))
+                .isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(llega("aportes.recargo_anulado", UUID.randomUUID(), recargo, DE_NOCHE, cuerpo))
+                .isEqualTo(Resultado.SUPERADO);
+
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("Volvemos a sumar un recargo |")
+                .contains("10.00 BOB", "vuelve a quedar por pagar");
+    }
 
     @Test
     @DisplayName("restringida: se entera una vez, sabe que puede pagar igual, y otra cuando se la levantan")

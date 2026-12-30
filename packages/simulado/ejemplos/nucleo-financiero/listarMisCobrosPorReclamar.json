@@ -1,0 +1,59 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarMisCobrosPorReclamar",
+  "metodo": "get",
+  "ruta": "/billetera/restituciones/por-reclamar",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reversoId": "fd0eba84-00a9-4812-8da7-b296fdb7c296",
+            "porCobrar": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "fechaLimite": "2026-01-15T10:30:00Z",
+            "delNegocio": true,
+            "estado": "ABIERTO",
+            "motivo": "motivo"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reversoId": "fd0eba84-00a9-4812-8da7-b296fdb7c296",
+            "porCobrar": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "fechaLimite": "2026-01-15T10:30:00Z",
+            "delNegocio": true,
+            "estado": "ABIERTO",
+            "motivo": "motivo"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU245-07",
+        "mensaje": "Pedido invalido",
+        "detalle": {},
+        "trazaId": "traza-listarMisCobrosPorReclamar-rechazo"
+      }
+    }
+  }
+}

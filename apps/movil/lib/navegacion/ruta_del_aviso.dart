@@ -11,6 +11,7 @@ const String _prefijoDeInvitacion = '/pasanaku/unirse';
 const Set<String> destinosDeAvisos = {
   '/conversaciones',
   '/billetera/extracto',
+  '/billetera/cobros-por-reclamar',
   '/pasanaku',
   '/pasanaku/expedientes',
   '/pasanaku/mi-cuenta-de-cobro',
