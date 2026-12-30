@@ -1,0 +1,35 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *Barrido*: 28 · 56 pruebas · 0 fallas · 0 salteadas
+   aportes:testBarrido BarridoTest = 2
+   aportes:testBarrido SinImportesEnLogsBarridoTest = 2
+   auditoria:testBarrido BarridoTest = 2
+   comun-mensajeria:testBarrido BarridoTest = 2
+   comun-pruebas:testBarrido MetricasPorInstanciaBarridoTest = 1
+   comun-pruebas:testBarrido PlataformaBarridoTest = 2
+   comun-pruebas:testBarrido SalidasSensiblesBarridoTest = 2
+   comun-pruebas:testBarrido SecretosSinDefaultBarridoTest = 1
+   comun-pruebas:testBarrido SinHilosVirtualesBarridoTest = 3
+   comun-pruebas:testBarrido SpringSinSuperficieVulnerableBarridoTest = 2
+   comun-web:testBarrido BarridoTest = 3
+   conversaciones:testBarrido BarridoTest = 2
+   cumplimiento:testBarrido BarridoTest = 2
+   entregas:testBarrido BarridoTest = 2
+   erp:testBarrido BarridoTest = 2
+   garantia:testBarrido BarridoTest = 2
+   grupos:testBarrido BarridoTest = 2
+   identidad:testBarrido BarridoTest = 3
+   identidad:testBarrido EscritoresDeAccesosBarridoTest = 1
+   inversiones:testBarrido BarridoTest = 2
+   kyc:testBarrido BarridoTest = 2
+   notificaciones:testBarrido BarridoTest = 2
+   nucleo-financiero:testBarrido BarridoTest = 2
+   nucleo-financiero:testBarrido SinImportesEnLogsBarridoTest = 2
+   organizador:testBarrido BarridoTest = 2
+   publicidad:testBarrido BarridoTest = 2
+   tarifas:testBarrido BarridoTest = 2
+   transparencia:testBarrido BarridoTest = 2
+
+yarn typecheck 17/17 · test:front 17/17 · test:a11y 17/17 · build 9/9
