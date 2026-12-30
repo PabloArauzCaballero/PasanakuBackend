@@ -106816,7 +106816,133 @@
       {
         "codigo": "AP-CU67-23",
         "http": null,
-        "condicion": "SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta",
+        "condicion": "SOLO_SERVICIO · AP-CU132-04 moneda desconocida · AP-CU24-02 sin cuenta del plan en esa moneda",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarSaldoDelFondo",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/saldo-del-fondo",
+    "operationId": "consultarSaldoDelFondo",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El saldo del fondo de un grupo segun el mayor, en una moneda",
+    "explicacionNegocio": "Lectura de SOLO servicio para `garantia` (SERVICIO_GARANTIA, ADR-024). El saldo es haber menos debe de las cuentas logicas del fondo, de los recargos que entran a el y de la cuenta por cobrar al moroso, en los asientos NO borrador del grupo: la plata que el fondo tiene despues de cubrir. Si alguna cuenta no tiene codigo en el plan para esa moneda responde AP-CU24-02: no se informa un saldo a medias. Un grupo sin asientos devuelve 0.00.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarSaldoDelFondo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "retencion_saldo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `retencion_saldo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "reparto_del_cierre",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reparto_del_cierre` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSaldoDelFondo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SaldoDelPozo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "saldo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "moneda": "1"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "saldo": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El saldo del fondo del grupo en esa moneda",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin la identidad de servicio SERVICIO_GARANTIA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

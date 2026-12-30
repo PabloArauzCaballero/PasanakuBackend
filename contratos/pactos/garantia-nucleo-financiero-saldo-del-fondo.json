@@ -1,0 +1,55 @@
+{
+  "consumidor": "garantia",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "Nuevo (decima tanda, fondo separado). Consumidor: SaldoDelFondoPorHttp (garantia), que solo existe con MODELO_A_HABILITADO=true y hoy esta apagado. Productor: consultarSaldoDelFondo en nucleo-financiero.yaml. Pruebas: SaldoDelFondoPorHttpTest (garantia), SaldoDelFondoPactoWebTest (nucleo-financiero, el controlador real) y CU24RecuperacionEnBilleteraTest (la suma contra PostgreSQL real).",
+  "descripcion": "Regla 91.1.5: el saldo del fondo de un grupo sale del MAYOR. nucleo-financiero suma haber menos debe de las cuentas logicas FONDO_DEL_GRUPO, FONDO_DE_GARANTIA y CUENTA_POR_COBRAR_AL_MOROSO en los asientos no borrador del grupo. Si garantia no recibe una respuesta completa (otro grupo, otra moneda, importe negativo o ilegible, 4xx, 5xx, timeout) NO cierra el fondo.",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-saldo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f3100000-0000-4000-8000-000000000001/saldo-del-fondo",
+        "consulta": {
+          "moneda": "BOB"
+        },
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f3100000-0000-4000-8000-000000000001",
+          "saldo": {
+            "monto": "250.00",
+            "moneda": "BOB"
+          }
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f3100000-0000-4000-8000-000000000001/saldo-del-fondo",
+        "consulta": {
+          "moneda": "BOB"
+        },
+        "identidad": "SERVICIO_APORTES",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

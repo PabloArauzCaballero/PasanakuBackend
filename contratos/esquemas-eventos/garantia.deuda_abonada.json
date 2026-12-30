@@ -5,6 +5,12 @@
   "type": "object",
   "properties": {
     "asiento": {},
+    "deudaId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
     "moneda": {
       "type": "string"
     },
@@ -17,6 +23,8 @@
   },
   "required": [
     "asiento",
+    "deudaId",
+    "grupoId",
     "moneda",
     "monto",
     "pagoId"

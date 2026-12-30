@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.deuda_compensada",
+  "description": "Carga de aportaya.garantia.deuda_compensada. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CompensacionDelMoroso.java",
+  "type": "object",
+  "properties": {
+    "deudaId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "obligacionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "deudaId",
+    "grupoId",
+    "moneda",
+    "monto",
+    "obligacionId"
+  ],
+  "additionalProperties": false
+}

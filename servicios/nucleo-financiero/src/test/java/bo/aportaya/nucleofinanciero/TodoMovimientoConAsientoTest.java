@@ -24,17 +24,18 @@ class TodoMovimientoConAsientoTest {
     private static final String PRUEBAS = "servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/";
 
     /** Tipo -> la prueba que lo ejecuta y exige su asiento. */
-    private static final Map<String, String> CON_ASIENTO = Map.of(
-            "RECARGA", "CU10AsientoEspejoTest",
-            "RETIRO", "CU11RetiroDePuntaAPuntaTest",
-            "TRANSFERENCIA_P2P", "CU12AsientoDeTransferenciaTest",
-            "COMPRA_A_ALIADO", "CU12PagoANegocioPorQrTest",
-            "APORTE_A_GRUPO", "CU192OperacionesRealesTest",
-            "DEVOLUCION", "CU192OperacionesRealesTest",
-            "COBERTURA_GARANTIA", "CU192OperacionesRealesTest",
-            "ENTREGA_DE_FONDO", "CU192OperacionesRealesTest",
-            "REVERSO", "CU12AsientoDeTransferenciaTest",
-            "AJUSTE_OPERATIVO", "CU245EntregaDeLoRecuperadoTest");
+    private static final Map<String, String> CON_ASIENTO = Map.ofEntries(
+            Map.entry("RECARGA", "CU10AsientoEspejoTest"),
+            Map.entry("RETIRO", "CU11RetiroDePuntaAPuntaTest"),
+            Map.entry("TRANSFERENCIA_P2P", "CU12AsientoDeTransferenciaTest"),
+            Map.entry("COMPRA_A_ALIADO", "CU12PagoANegocioPorQrTest"),
+            Map.entry("APORTE_A_GRUPO", "CU192OperacionesRealesTest"),
+            Map.entry("DEVOLUCION", "CU192OperacionesRealesTest"),
+            Map.entry("COBERTURA_GARANTIA", "CU192OperacionesRealesTest"),
+            Map.entry("ENTREGA_DE_FONDO", "CU192OperacionesRealesTest"),
+            Map.entry("REVERSO", "CU12AsientoDeTransferenciaTest"),
+            Map.entry("AJUSTE_OPERATIVO", "CU245EntregaDeLoRecuperadoTest"),
+            Map.entry("REPOSICION_GARANTIA", "CU24RecuperacionEnBilleteraTest"));
 
     /**
      * Les falta la cuenta de la custodia de inversion, que define Contabilidad (ADR-094). La inversion se rechaza (AP-CU24-02); el
@@ -45,12 +46,13 @@ class TodoMovimientoConAsientoTest {
 
     /** En el catalogo de la base, pero el servicio no escribe ninguno. */
     private static final Set<String> NADIE_LOS_ESCRIBE =
-            Set.of("COBRO_COMISION", "COBRO_IMPUESTO", "COMPRA_EN_MERCADO", "RECARGO_MORA", "REPOSICION_GARANTIA");
+            Set.of("COBRO_COMISION", "COBRO_IMPUESTO", "COMPRA_EN_MERCADO", "RECARGO_MORA");
 
     /** Quien escribe en el libro -> como queda su asiento. */
     private static final Map<String, String> QUIEN_ESCRIBE = Map.ofEntries(
             Map.entry("AbonoDeRecarga", "nace con el"),
             Map.entry("AsentarConBilletera", "nace con el (entrega y cobertura)"),
+            Map.entry("AsentarRecuperacionDelFondo", "uno solo, el que propone garantia por su evento"),
             Map.entry("ConsumoDeAportes", "nace con el"),
             Map.entry("ConsumoDeReembolsos", "nace con el"),
             Map.entry("DevolucionDeCuotaPorQr", "nace con el"),

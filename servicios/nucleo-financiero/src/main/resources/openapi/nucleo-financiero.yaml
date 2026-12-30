@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.7.0
+  version: 4.8.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -3349,6 +3349,38 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU67-23 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/grupos/{grupoId}/saldo-del-fondo:
+    get:
+      operationId: consultarSaldoDelFondo   # modelo A de garantia · lectura de servicio (ADR-056 A2, regla 91.1.5)
+      summary: El saldo del fondo de un grupo segun el mayor, en una moneda
+      description: >-
+        Lectura de SOLO servicio para `garantia` (SERVICIO_GARANTIA, ADR-024). El saldo es haber menos debe de las cuentas
+        logicas del fondo, de los recargos que entran a el y de la cuenta por cobrar al moroso, en los asientos NO borrador
+        del grupo: la plata que el fondo tiene despues de cubrir. Si alguna cuenta no tiene codigo en el plan para esa
+        moneda responde AP-CU24-02: no se informa un saldo a medias. Un grupo sin asientos devuelve 0.00.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: moneda
+          in: query
+          required: true
+          schema: { type: string, enum: [BOB, USD] }
+      responses:
+        '200':
+          description: El saldo del fondo del grupo en esa moneda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SaldoDelPozo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU67-23 SOLO_SERVICIO · AP-CU132-04 moneda desconocida · AP-CU24-02 sin cuenta del plan en esa moneda
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

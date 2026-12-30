@@ -54,4 +54,12 @@ public record AsientosDeLaCobertura(Dinero monto) {
     public List<Map<String, Object>> pagoDeLaDeuda() {
         return Partidas.dos(CAJA_CUSTODIA, CUENTA_POR_COBRAR_AL_MOROSO, monto);
     }
+
+    /** Lo que sobro en el pozo vuelve al fondo y cancela la cuenta por cobrar: origen COBRO_CXC, por la cobertura. */
+    public Map<String, Object> reintegroComoCarga(java.util.UUID coberturaId) {
+        return Map.of(
+                "origenTipo", "COBRO_CXC",
+                "origenId", coberturaId.toString(),
+                "partidas", Partidas.dos(POZO_DEL_GRUPO, CUENTA_POR_COBRAR_AL_MOROSO, monto));
+    }
 }
