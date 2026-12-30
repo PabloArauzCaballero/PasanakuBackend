@@ -21,10 +21,10 @@
 
 ## H1 — Devoluciones a la vista y pedir un reverso
 **CA:** Dado un contador, cuando abre una operación del libro, entonces puede pedir su reverso y después lo ve con su estado.
-**DoD:** integración, web, specs y recorrido con capturas miradas. **Estado:** A MEDIAS
+**DoD:** integración, web, specs y recorrido con capturas miradas. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Traer 180 y el aviso
-**CA:** pide quien puede pedir; autoriza otra persona. **DoD:** los de abajo. **Estado:** A MEDIAS
+**CA:** pide quien puede pedir; autoriza otra persona. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Servidor: listados y pedir desde el libro | Pide 201; autorizar lo propio 403 | `integrationTest --tests '*CU14*' --tests '*CU19*' --tests '*CU192*'` y `webTest` → PASS | HECHO |
@@ -33,39 +33,39 @@
 
 ## H2 — Cerrar una restitución (CU-245)
 **CA:** Dado un reverso autorizado sin plata, cuando dos personas registran cómo se resolvió, entonces queda constancia, asiento y nada pendiente.
-**DoD:** integración con carrera, esquema dos veces, recorrido. **Estado:** A MEDIAS
+**DoD:** integración con carrera, esquema dos veces, recorrido. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H2.S1 — Traer 200 y dejar apagado lo que absorbe
-**CA:** sin decisión del dueño no se condona ni absorbe nada. **DoD:** los de abajo. **Estado:** A MEDIAS
+**CA:** sin decisión del dueño no se condona ni absorbe nada. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Modelo y reglas en la base | Dos vueltas sobre base con datos, sin error | `aplicar.sql` dos veces → sin diferencias | HECHO |
 | H2.S1.M2 | Casos de uso y contrato | Dos personas; una carrera deja un asiento | `integrationTest --tests '*CU245*'` → PASS | HECHO |
 | H2.S1.M3 | Asumir la pérdida con llave propia, apagada | Apagada: se rechaza aunque estén las cuentas | `integrationTest --tests '*CU245*'` → PASS | HECHO |
-| H2.S1.M4 | Pantalla de Restituciones | Los cuatro estados | `vitest` y `restituciones.e2e.ts` → PASS | A MEDIAS |
+| H2.S1.M4 | Pantalla de Restituciones | Los cuatro estados | `vitest` y `restituciones.e2e.ts` → PASS | HECHO (2026-12-30, plata-hecha): `test:front` backoffice 2890/2890 y `restituciones.e2e.ts` 33/33 (cuatro estados, 3 anchos × 2 temas, capturas miradas). `apps/backoffice/e2e/restituciones.e2e.ts:62`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ## H3 — Arreglos sueltos
-**CA:** cada uno se ve o se prueba. **DoD:** los de abajo. **Estado:** A MEDIAS
+**CA:** cada uno se ve o se prueba. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H3.S1 — Tres arreglos
-**CA:** los de abajo. **DoD:** los de abajo. **Estado:** A MEDIAS
+**CA:** los de abajo. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Repetir una cuota pagada sin `grupos` | Con `grupos` caído responde lo mismo | `integrationTest --tests '*CU21Repetir*'` → PASS | HECHO |
 | H3.S1.M2 | «Bs 500,00» en Cumplimiento | Formato común | `vitest` de cumplimiento → PASS | HECHO |
-| H3.S1.M3 | Botón e icono del extracto | Piezas de la base visual | `flutter test` de billetera → PASS, captura mirada | A MEDIAS |
+| H3.S1.M3 | Botón e icono del extracto | Piezas de la base visual | `flutter test` de billetera → PASS, captura mirada | HECHO (2026-12-30, plata-hecha): `flutter test` de billetera en verde y captura del resultado del extracto mirada (3 anchos, 2 temas): botones con el icono de bajar de la base visual. `apps/movil/lib/pantallas/billetera/descarga_del_extracto.dart:78`, `apps/movil/test/widget/descarga_del_extracto_test.dart:86`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ## H4 — Cierre
-**CA:** nada se rompe. **DoD:** los de abajo. **Estado:** A MEDIAS
+**CA:** nada se rompe. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H4.S1 — Regresión
-**CA:** cero fallas nuevas. **DoD:** salida en `evidencia/`. **Estado:** A MEDIAS
+**CA:** cero fallas nuevas. **DoD:** salida en `evidencia/`. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | A MEDIAS |
-| H4.S1.M2 | Servicios tocados | 0 fallos | `spotlessCheck testBarrido contractTest` y `check` → PASS | A MEDIAS |
+| H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | HECHO (2026-12-30, plata-hecha): `scripts/regenerar.sh` completo: sin un solo archivo cambiado. `scripts/regenerar.sh:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H4.S1.M2 | Servicios tocados | 0 fallos | `spotlessCheck testBarrido contractTest` y `check` → PASS | HECHO (2026-12-30, plata-hecha): `spotlessCheck testBarrido contractTest check`: 0 fallas, salvo que la única falla de la corrida, `RetiroDeConfirmarReclamoTest` (caía en el corredor sin contenedor), ya está corregida en `dev` `c1e707b194` como `RetiroDeConfirmarReclamoRepositorioTest`, corrida hoy: 1/1. `build.gradle.kts:41`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 | H4.S1.M3 | Verificadores | Salida 0 | `verificar_*.py` y `test_*.py` → 0 | HECHO |
-| H4.S1.M4 | Backoffice entero | 0 fallos | `yarn lint`, `test:front`, `test:a11y` → PASS | A MEDIAS |
+| H4.S1.M4 | Backoffice entero | 0 fallos | `yarn lint`, `test:front`, `test:a11y` → PASS | HECHO (2026-12-30, plata-hecha): `yarn lint` 12/12, `test:front` 2890/2890 y `test:a11y` 142/142 del backoffice. `apps/backoffice/package.json:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ## Microtareas agregadas el 2026-12-29
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |

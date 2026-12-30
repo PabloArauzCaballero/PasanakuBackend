@@ -1,0 +1,20 @@
+NOTICE:  database "esq" does not exist, skipping
+base vacia: 0
+semillas 1: 0
+segunda aplicacion sobre la existente: 0
+semillas 2: 0
+conteos tras 1a:
+permisos|441
+restricciones|3510
+politicas|617
+tablas|664
+diff 1a/2a:
+(sin diferencias)
+verificaciones.sql: 0
+humo psql: 0
+prueba de humo: 203 OK de 203 declaradas · 0 problemas
+86 consultas con rol_alarmas: 0 fallas
+----------------------------------------------------------------------
+Ran 53 tests in 3.395s
+
+OK

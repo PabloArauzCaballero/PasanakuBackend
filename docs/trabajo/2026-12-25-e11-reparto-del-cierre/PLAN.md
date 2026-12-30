@@ -36,7 +36,7 @@ y se fue. Nadie gana ni pierde.
 ## H1 — El reparto se paga
 **CA:** Dado un grupo que terminó con una bolsa corta y una persona retirada, cuando corre el reparto, entonces cada uno recibe lo suyo una
 sola vez y la billetera del grupo queda en cero.
-**DoD:** pruebas con PostgreSQL y rol real, y el recorrido con servicios reales. **Estado:** A MEDIAS
+**DoD:** pruebas con PostgreSQL y rol real, y el recorrido con servicios reales. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Esquema y aviso
 **CA:** el aviso sale una vez por grupo y no lleva importes calculados por otros. **DoD:** pruebas de `grupos` y pacto. **Estado:** HECHO
@@ -64,13 +64,13 @@ sola vez y la billetera del grupo queda en cero.
 | H1.S3.M3 | (agregada) Qué ve quien se fue mientras espera: estado, cuánto y desde cuándo | Ajeno: no aparece | `*CU65Reparto*`, `*GruposRetiroWebTest*` | HECHO |
 
 ### H1.S4 — Entrega
-**CA:** la cadena entera cierra en cero. **DoD:** recorrido, regresión y PR. **Estado:** A MEDIAS
+**CA:** la cadena entera cierra en cero. **DoD:** recorrido, regresión y PR. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | Recorrido real con alguien que se va | B recibe 100, C recibe 100, grupo en 0, mayor cuadrado | `ciclo_central_recorrido.py --con-retiro` | HECHO |
 | H1.S4.M2 | Regresión y controles | 0 fallos | suites | HECHO |
 | H1.S4.M3 | (agregada, revisión de R1 en #1048) Varios pedidos de retiro a la vez | Uno creado; los demás, AP-CU65-01 | `*CU65RetiroContraElCiclo*` | HECHO |
-| H1.S4.M4 | PR | Abierto | URL | A MEDIAS: rama subida; espera el turno de F1 y a sus predecesores |
+| H1.S4.M4 | PR | Abierto | URL | HECHO (2026-12-30, plata-hecha): PR #1162 fusionado, `9ab76f4d8c` en `dev` (ancestro de `origin/dev`, comprobado con git).  |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

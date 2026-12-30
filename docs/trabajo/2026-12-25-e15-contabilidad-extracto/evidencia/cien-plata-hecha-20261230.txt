@@ -1,0 +1,23 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *Reembolso*: 12 · 47 pruebas · 0 fallas · 0 salteadas
+   aportes:integrationTest CU14ReversaConReembolsoSolicitadoTest = 4
+   aportes:integrationTest CU19CanalSinReembolsoTest = 11
+   aportes:integrationTest CU19RecaudoTrasReembolsoTest = 1
+   aportes:webTest PagosReembolsoConOrigenWebTest = 1
+   aportes:webTest ReembolsosPorAutorizarWebTest = 5
+   conversaciones:integrationTest CU161ReembolsoRechazadoTest = 3
+   cumplimiento:test ConsumidorDeReembolsosRechazadosKafkaTest = 2
+   garantia:integrationTest CUReembolsoDeRecargoTest = 7
+   garantia:test ConsumidorDeReembolsosAplicadosKafkaTest = 2
+   notificaciones:test PactoDelReembolsoCerradoTest = 2
+   nucleo-financiero:integrationTest CUConsumoDeReembolsosTest = 5
+   nucleo-financiero:integrationTest CUReembolsoDeRecargoTest = 4
+## clases *CU14ReversoDeCuotaPorQr*: 1 · 5 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:integrationTest CU14ReversoDeCuotaPorQrTest = 5
+## clases *CU34AvisoDeTarifario*: 1 · 7 pruebas · 0 fallas · 0 salteadas
+   tarifas:integrationTest CU34AvisoDeTarifarioTest = 7
+## clases *AvisoDeTarifarioRepositorio*: 1 · 6 pruebas · 0 fallas · 0 salteadas
+   notificaciones:integrationTest AvisoDeTarifarioRepositorioTest = 6

@@ -15,7 +15,7 @@
 
 ## H1 — Congelar y resolver
 **CA:** Dado un reclamo abierto, cuando pasa el plazo, entonces la retención sigue; cuando soporte decide, entonces la plata va a uno solo.
-**DoD:** pruebas con el rol real, carreras y regresión. **Estado:** A MEDIAS
+**DoD:** pruebas con el rol real, carreras y regresión. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Datos y casos
 **CA:** la base impide cerrar una retención en reclamo sin resolverlo. **DoD:** `integrationTest --tests '*Reclamo*'`. **Estado:** HECHO
@@ -29,11 +29,11 @@
 | H1.S1.M6 | Carreras: congelar y vencer; código y cliente; dos decisiones contrarias | Gana una sola en cada ronda | ídem | HECHO |
 
 ### H1.S2 — Entrega
-**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** A MEDIAS
+**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Generados, controles y regresión | 0 fallos | suites y scripts | HECHO |
-| H1.S2.M2 | REPORTE, PR y aviso a E3, E5, R1 | PR abierto | URL | A MEDIAS: reporte escrito; el PR se abre cuando entre #976 |
+| H1.S2.M2 | REPORTE, PR y aviso a E3, E5, R1 | PR abierto | URL | HECHO (2026-12-30, plata-hecha): PR #1213 fusionado, `cbc1d724d4` en `dev` (ancestro de `origin/dev`, comprobado con git).  |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
