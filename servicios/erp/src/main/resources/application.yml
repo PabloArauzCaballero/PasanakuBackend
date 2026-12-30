@@ -77,6 +77,17 @@ aportaya:
     facturas-de-publicidad:
       habilitado: ${ERP_FACTURAS_PUBLICIDAD_HABILITADO:false}
       dias-de-vencimiento: ${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:}
+    cruce:
+      # Cuantos dias puede separar la linea del banco de su asiento o documento. PROVISORIO, a confirmar por Contabilidad.
+      dias-de-tolerancia: 3
+      # Limite tecnico de un archivo; el contrato dice el mismo numero.
+      maximo-de-lineas: 2000
+    libros:
+      # Limite tecnico de una respuesta: si el mes tiene mas, el libro avisa que esta cortado.
+      maximo-de-renglones: 5000
+    contratos:
+      # Con cuantos dias de anticipacion se marca un contrato «por vencer». PROVISORIO, a confirmar por Contabilidad.
+      dias-de-aviso: 30
     dinero:
       # Si este ambiente registra pagos a proveedor y cobros. Apagado por omision: produccion lo corta en el borde
       # (despliegue/kong/rutas-solo-test.yml) y la pantalla lo dice en vez de ofrecer un boton que responde 404.

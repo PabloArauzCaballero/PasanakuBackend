@@ -86,3 +86,14 @@
 - El coordinador pidió construir H5 y, con la decisión del dueño sobre el aviso (billetera activa a la que le rige la tarifa nueva, solo si algo sube o es nuevo), desbloquear H3.S1.M2.
 - El dueño corrigió H5: aprueba Dirección, no otra persona de Contabilidad. Y pidió H7 (grupos por moneda), después del aviso.
 - `GET /grupos/backoffice` ya trae `moneda`: no se toca el servicio. Un parámetro en porcentaje o días no tiene moneda: ahí no se filtra y la pantalla lo dice.
+
+## H9 — Tercera pasada (2026-12-30)
+**CA:** dado un precio con IVA, cuando se publica, factura o mide, entonces rige lo que decidió el dueño (se paga lo mismo; UIF con la cotización del día).
+**DoD:** `tarifas` y `cumplimiento`: `test` e `integrationTest`.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Con IVA el precio siempre lo incluye | la base rechaza «aparte»; las filas de antes no rompen la aplicación ni la copia | `CU30RechazosTest`, `CU34ClonarPreciosTest` | HECHO |
+| H9.S1.M2 | El guion no cambia el método con cobros sin facturar | los lista y no toca nada | `CU30ImpuestosDeLaSemillaTest` | HECHO |
+| H9.S1.M3 | Cómo volver a IVA 1,21 e IT 0,31 | `por_tipo=no` da 1,21 / 0,31 | `CU30ImpuestosDeLaSemillaTest` | HECHO |
+| H9.S1.M4 | 23:59 de La Paz con la fecha de la factura | 1,37 el 31; 1,18 el 1 | `CU32MetodoDelIvaTest` | HECHO |
+| H9.S1.M5 | UIF con la cotización del día (decisión 38) | sin la del día queda «Sin cotización del día» y se completa al llegar | `CotizacionDeUmbralesRepositorioTest`, `PrimeraCorridaRepositorioTest` | HECHO |

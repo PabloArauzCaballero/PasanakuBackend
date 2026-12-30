@@ -67,6 +67,49 @@ class CU34ClonarPreciosTest {
         });
     }
 
+    @Test
+    void unPrecioViejoConElIvaAparteSeCopiaConElIvaAdentro() {
+        var f = new FixturaDeTarifas(dslFixtura);
+        String sufijo = UUID.randomUUID().toString().substring(0, 8);
+        UUID anterior = f.tarifarioBorrador("VIEJO-" + sufijo);
+        UUID concepto = f.conceptoPorcentual(
+                anterior,
+                f.hechoGenerador("HECHO-" + sufijo),
+                f.politicaDeRedondeo("RED-" + sufijo, "0.01", "BANCARIO"),
+                null,
+                "PRECIO-1",
+                "0.0030",
+                null,
+                null,
+                true,
+                true,
+                "ORGANIZADOR");
+        // Una fila de antes de la regla: se quita, se escribe y se repone como la deja la base existente (NOT VALID).
+        dslFixtura.execute("ALTER TABLE tarifas.concepto_tarifa DROP CONSTRAINT ck_concepto_precio_iva_incluido");
+        dslFixtura.execute("UPDATE tarifas.concepto_tarifa SET precio_incluye_impuesto = false WHERE id = ?", concepto);
+        dslFixtura.execute(
+                """
+                ALTER TABLE tarifas.concepto_tarifa ADD CONSTRAINT ck_concepto_precio_iva_incluido
+                    CHECK (precio_incluye_impuesto OR NOT gravado_iva) NOT VALID
+                """);
+        f.activar(anterior);
+        transaccion.execute(estado -> {
+            estado.setRollbackOnly();
+            var repo = new CambioTarifarioRepositorio();
+            UUID nuevo = repo.clonar(
+                    dsl,
+                    repo.ver(dsl, anterior).orElseThrow(),
+                    "Version clonada",
+                    30,
+                    OffsetDateTime.now().plusDays(30));
+            assertThat(dsl.fetchValue(
+                            "SELECT precio_incluye_impuesto FROM tarifas.concepto_tarifa WHERE tarifario_id = ?",
+                            nuevo))
+                    .isEqualTo(true);
+            return null;
+        });
+    }
+
     private Object precios(UUID id) {
         return dsl.fetchValue(
                 """

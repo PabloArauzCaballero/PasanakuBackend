@@ -200,6 +200,8 @@ ALTER TABLE erp.cobro_cuenta_por_cobrar ADD COLUMN IF NOT EXISTS clave_idempoten
 COMMENT ON COLUMN erp.cobro_cuenta_por_cobrar.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE erp.cobro_cuenta_por_cobrar ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN erp.cobro_cuenta_por_cobrar.registrado_por IS 'FK, NULL';
+ALTER TABLE erp.cuenta_por_cobrar ADD COLUMN IF NOT EXISTS abierta_en TIMESTAMPTZ;
+COMMENT ON COLUMN erp.cuenta_por_cobrar.abierta_en IS 'NULL';
 ALTER TABLE erp.cuenta_por_cobrar ADD COLUMN IF NOT EXISTS abierta_por UUID;
 COMMENT ON COLUMN erp.cuenta_por_cobrar.abierta_por IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS cargada_en TIMESTAMPTZ;

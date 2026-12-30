@@ -1,0 +1,133 @@
+{
+  "servicio": "erp",
+  "operacion": "consultarFlujoDeCaja",
+  "metodo": "get",
+  "ruta": "/erp/flujo-de-caja",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "fecha": "2026-01-15",
+        "saldoHoySegunMayor": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "vencidoPorCobrar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "vencidoPorPagar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "realizado": [
+          {
+            "mes": "4444-44",
+            "ingresos": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "egresos": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "previsto": [
+          {
+            "mes": "4444-44",
+            "porCobrar": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "porPagar": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "saldoProyectado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "fecha": "2026-01-15",
+        "saldoHoySegunMayor": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "vencidoPorCobrar": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "vencidoPorPagar": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "realizado": [],
+        "previsto": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "fecha": "2026-01-15",
+        "saldoHoySegunMayor": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "vencidoPorCobrar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "vencidoPorPagar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "realizado": [
+          {
+            "mes": "4444-44",
+            "ingresos": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "egresos": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "previsto": [
+          {
+            "mes": "4444-44",
+            "porCobrar": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "porPagar": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "saldoProyectado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU106-10",
+        "mensaje": "Libro no disponible",
+        "detalle": {},
+        "trazaId": "traza-consultarFlujoDeCaja-rechazo"
+      }
+    }
+  }
+}

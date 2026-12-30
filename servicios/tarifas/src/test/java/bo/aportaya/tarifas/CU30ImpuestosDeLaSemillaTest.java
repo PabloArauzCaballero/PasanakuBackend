@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Con la semilla cargada rigen los importes de siempre; el metodo por tipo entra solo con la correccion versionada. */
+/** Con la semilla cargada el IVA va por dentro (provisorio); volver a «por fuera» es una correccion versionada. */
 class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
 
     private final LocalDate hoy = LocalDate.now(Reloj.ZONA);
@@ -34,6 +34,11 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
         fixtura.limpiar();
         ejecutar(
                 Map.of("search_path", "catalogo, nucleo_financiero, public"), leer("sql/60_semillas/05-impuestos.sql"));
+        // El guion mira todos los cobros sin facturar: los que dejan otras pruebas se apartan (son de la duena,
+        // append-only).
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision DISABLE TRIGGER USER");
+        dslFixtura.execute("UPDATE tarifas.devengo_comision SET estado = 'REVERSADO' WHERE estado <> 'REVERSADO'");
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision ENABLE TRIGGER USER");
     }
 
     @AfterEach
@@ -42,23 +47,32 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("cuadre: con la semilla, 10,50 incluido lleva 1,21 de IVA y 0,31 de IT, y un neto de 10,00 suma 11,60")
+    @DisplayName("cuadre: con la semilla el IVA va por dentro: 10,50 lleva IVA 1,37 e IT 0,27 y la persona paga 10,50")
     void comoHoy() {
-        espera(hoy, "10.50", true, "1.21", "0.31", "10.50");
-        espera(hoy, "10.00", false, "1.30", "0.30", "11.60");
+        espera(hoy, "10.50", true, "1.37", "0.27", "10.50");
+        espera(hoy, "10.00", false, "1.54", "0.30", "11.84");
     }
 
     @Test
-    @DisplayName("cuadre: la correccion enciende el metodo desde manana y hoy no cambia; repetirla no hace nada")
+    @DisplayName(
+            "cuadre: con el mismo guion se pasa a «por fuera» desde manana y hoy no cambia; repetirlo no hace nada")
     void desdeManana() {
         corregir("0.13", "si", manana);
         corregir("0.13", "si", manana);
 
         assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
                 .isEqualTo(2);
-        espera(hoy, "10.50", true, "1.21", "0.31", "10.50");
-        espera(manana, "10.50", true, "1.37", "0.27", "10.50");
-        espera(manana, "10.00", false, "1.54", "0.30", "11.84");
+        espera(hoy, "10.50", true, "1.37", "0.27", "10.50");
+        espera(manana, "10.50", true, "1.18", "0.27", "10.50");
+        espera(manana, "10.00", false, "1.30", "0.30", "11.60");
+    }
+
+    @Test
+    @DisplayName("cuadre: para volver a IVA 1,21 e IT 0,31 va por_tipo=no; con «si» daria 1,18")
+    void volverALaCuentaDeAntes() {
+        corregir("0.13", "no", manana);
+
+        espera(manana, "10.50", true, "1.21", "0.31", "10.50");
     }
 
     @Test
@@ -71,6 +85,36 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
                 .isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("rechaza cambiar el metodo con cobros sin facturar; solo la alicuota si, y ya facturados tambien")
+    void cobrosSinFacturar() {
+        var facturacion = new FixturaDeFacturacion(dslFixtura);
+        String unico = java.util.UUID.randomUUID().toString().substring(0, 8);
+        var tarifario = fixtura.tarifarioVigente("TAR-" + unico);
+        var concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                fixtura.hechoGenerador("HECHO-" + unico),
+                fixtura.politicaDeRedondeo("CENT-" + unico, "0.01", "BANCARIO"),
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                null,
+                null,
+                true,
+                true);
+        var usuario = fixtura.usuario();
+        var devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "10.50", "2026-12");
+
+        assertThatThrownBy(() -> corregir("0.13", "si", manana)).hasStackTraceContaining("sin facturar");
+        assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
+                .isEqualTo(1);
+
+        facturacion.factura(devengo, usuario, facturacion.datosDeFacturacion(usuario), "10.50", "VALIDADA", null);
+        corregir("0.13", "si", manana);
+        assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
+                .isEqualTo(2);
+    }
+
     private void corregir(String alicuota, String porTipo, LocalDate desde) {
         ejecutar(
                 Map.of(
@@ -79,7 +123,7 @@ class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
                         "cambio.alicuota",
                         alicuota,
                         "cambio.tipo_calculo",
-                        "INCLUIDO_EN_PRECIO",
+                        "SOBRE_PRECIO",
                         "cambio.por_tipo",
                         porTipo,
                         "cambio.base_legal",

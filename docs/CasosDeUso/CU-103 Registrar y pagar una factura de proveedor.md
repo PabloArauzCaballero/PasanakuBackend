@@ -290,3 +290,7 @@ Entonces ve las que piden segunda firma, antes y después de darla, y ninguna ot
 ## Ver también
 
 [[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-210 Anular un documento de compra o de cobro]] · [[CU-211 Fijar el tope de la segunda aprobación]] · [[CU-212 Guardar el archivo de una factura]]
+
+## Rendición de gastos
+
+Quien pagó un gasto por la empresa lo rinde y otra persona aprueba o rechaza, una sola vez (`R-CTB-63`). Aprobar no paga ni asienta.

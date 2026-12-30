@@ -534,6 +534,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-61 | Una clave cerrada no admite después ningún pago de esa cuota, y no se cierra la de un pago que ya existe | Lo mismo que R-BIL-60, para la cuota: si no, la persona paga dos veces | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
+| R-BIL-64 | El reclamo de quien debe por un reverso se presenta solo con el aviso guardado, lo resuelve otra persona y, resuelto, no se edita; el aviso no se borra | No se cobra a alguien que no se enteró ni pudo reclamar (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -2611,6 +2612,16 @@ ALTER TABLE concepto_tarifa
       NOT (gravado_iva AND NOT precio_incluye_impuesto
            AND sujeto_obligado IN ('BENEFICIARIO_DEL_TURNO','PAGADOR_DE_LA_OPERACION'))
   );
+-- Decisión del dueño (2026-12-30): con IVA se paga lo mismo, lo pague quien lo pague: el precio lo incluye siempre.
+-- NOT VALID y solo si no existe (regla 97.3.5): las filas de antes quedan como se publicaron; ninguna nueva entra así.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_concepto_precio_iva_incluido'
+                    AND conrelid = 'tarifas.concepto_tarifa'::regclass) THEN
+    ALTER TABLE tarifas.concepto_tarifa
+      ADD CONSTRAINT ck_concepto_precio_iva_incluido CHECK (precio_incluye_impuesto OR NOT gravado_iva) NOT VALID;
+  END IF;
+END $$;
 
 -- R-TAR-13 · toda factura offline bajo un evento significativo
 ALTER TABLE factura_electronica
@@ -7080,6 +7091,39 @@ BEGIN
     EXECUTE format('ALTER TABLE garantia.%I ADD CONSTRAINT %I CHECK (%I >= 0)', v_tabla, v_nombre, v_col);
   END LOOP;
 END $r_gar_18$;
+
+-- R-BIL-64 · aviso y reclamo antes de cobrar (CU-245)
+ALTER TABLE aviso_de_restitucion DROP CONSTRAINT IF EXISTS ck_aviso_restitucion_forma;
+ALTER TABLE aviso_de_restitucion
+  ADD CONSTRAINT ck_aviso_restitucion_forma CHECK (
+        (guardado_en IS NULL) = (fecha_limite IS NULL)
+    AND (fecha_limite IS NULL OR fecha_limite > guardado_en)
+    AND (estado_del_reclamo IS NULL) = (reclamado_en IS NULL)
+    AND (estado_del_reclamo IS NULL) = (reclamo_motivo IS NULL)
+    AND (estado_del_reclamo IS NULL OR guardado_en IS NOT NULL)
+    AND COALESCE(estado_del_reclamo IN ('ACEPTADO', 'RECHAZADO'), FALSE) = (resuelto_por IS NOT NULL)
+    AND (resuelto_por IS NULL) = (resuelto_en IS NULL)
+    AND (resuelto_por IS NULL) = (motivo_de_la_resolucion IS NULL)
+    AND (resuelto_por IS NULL OR resuelto_por <> usuario_id));
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_aviso_de_restitucion() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-64: un aviso de restitucion no se borra';
+  END IF;
+  IF OLD.estado_del_reclamo IN ('ACEPTADO', 'RECHAZADO')
+     OR NEW.reverso_transaccion_id <> OLD.reverso_transaccion_id OR NEW.usuario_id <> OLD.usuario_id
+     OR (OLD.guardado_en IS NOT NULL AND (NEW.guardado_en IS DISTINCT FROM OLD.guardado_en
+                                          OR NEW.fecha_limite IS DISTINCT FROM OLD.fecha_limite)) THEN
+    RAISE EXCEPTION 'R-BIL-64: el aviso guardado y el reclamo resuelto no se editan';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_aviso_de_restitucion ON aviso_de_restitucion;
+CREATE TRIGGER tg_aviso_de_restitucion
+  BEFORE UPDATE OR DELETE ON aviso_de_restitucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_aviso_de_restitucion();
 ```
 
 ---
@@ -7586,6 +7630,9 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida. Mientras una corrección recibida no tenga su nota, esa cuenta no se cobra | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle, y ninguna de las dos autoriza esos pagos. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-61 | Un mes no se cierra mientras le quede una nota de crédito de publicidad sin asentar: la corrección recibida sin su nota, o la nota que el libro todavía no tiene. Frena su mes y no otro | Código de Comercio (asientos completos del período) | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-62 | Un archivo de extracto de la empresa entra una sola vez, con sus líneas; el cruce propone y no asienta | Control interno · conciliación | [[CU-106 Generar el estado financiero del período]] |
+| R-CTB-63 | Quien rinde un gasto no lo aprueba ni lo rechaza, se resuelve una sola vez y resuelta no admite más gastos | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-64 | Un contrato por proveedor y número, que termina el día en que empieza o después; se reemplaza una sola vez y por el mismo proveedor | Control interno | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -9515,6 +9562,55 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUM
      AND f.monto < erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
      AND x.suma >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
 $$ LANGUAGE sql STABLE;
+
+-- R-CTB-62 · el extracto de la empresa entra una vez
+CREATE UNIQUE INDEX IF NOT EXISTS uq_extracto_de_empresa_huella ON extracto_de_empresa (huella);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_de_extracto_orden ON linea_de_extracto_de_empresa (extracto_de_empresa_id, orden);
+
+-- R-CTB-63 · dos personas en la rendición de gastos
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_rendicion ON resolucion_de_rendicion (rendicion_de_gastos_id);
+
+CREATE OR REPLACE FUNCTION fn_ctb_rendicion_entre_dos() RETURNS trigger AS $$
+DECLARE v_rindio UUID;
+BEGIN
+  -- Se toma la rendición: resolver y agregar un gasto a la vez se ven uno al otro.
+  SELECT rendida_por INTO v_rindio FROM erp.rendicion_de_gastos WHERE id = NEW.rendicion_de_gastos_id FOR NO KEY UPDATE;
+  IF TG_TABLE_NAME = 'resolucion_de_rendicion' THEN
+    IF NEW.resuelta_por = v_rindio THEN
+      RAISE EXCEPTION 'R-CTB-63: % rindió esos gastos; no puede además resolverlos', NEW.resuelta_por;
+    END IF;
+  ELSIF EXISTS (SELECT 1 FROM erp.resolucion_de_rendicion r WHERE r.rendicion_de_gastos_id = NEW.rendicion_de_gastos_id) THEN
+    RAISE EXCEPTION 'R-CTB-63: la rendición % ya está resuelta; no admite gastos', NEW.rendicion_de_gastos_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_rendicion_entre_dos ON resolucion_de_rendicion;
+CREATE TRIGGER tg_rendicion_entre_dos BEFORE INSERT ON resolucion_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+DROP TRIGGER IF EXISTS tg_rendicion_cerrada ON gasto_de_rendicion;
+CREATE TRIGGER tg_rendicion_cerrada BEFORE INSERT ON gasto_de_rendicion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_rendicion_entre_dos();
+
+-- R-CTB-64 · contratos con proveedores
+CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_con_proveedor_numero ON contrato_con_proveedor (tercero_comercial_id, numero);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_contrato_reemplazado ON contrato_con_proveedor (reemplaza_a) WHERE reemplaza_a IS NOT NULL;
+ALTER TABLE contrato_con_proveedor DROP CONSTRAINT IF EXISTS ck_contrato_con_proveedor_vigencia;
+ALTER TABLE contrato_con_proveedor ADD CONSTRAINT ck_contrato_con_proveedor_vigencia CHECK (
+      fecha_fin >= fecha_inicio AND (monto IS NULL) = (moneda IS NULL) AND (monto IS NULL OR monto > 0));
+
+CREATE OR REPLACE FUNCTION fn_ctb_contrato_reemplaza() RETURNS trigger AS $$
+BEGIN
+  IF NEW.reemplaza_a IS NOT NULL AND NOT EXISTS (SELECT 1 FROM erp.contrato_con_proveedor c
+       WHERE c.id = NEW.reemplaza_a AND c.tercero_comercial_id = NEW.tercero_comercial_id) THEN
+    RAISE EXCEPTION 'R-CTB-64: un contrato solo reemplaza a otro del mismo proveedor';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_contrato_reemplaza ON contrato_con_proveedor;
+CREATE TRIGGER tg_contrato_reemplaza BEFORE INSERT ON contrato_con_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_contrato_reemplaza();
 ```
 
 ---

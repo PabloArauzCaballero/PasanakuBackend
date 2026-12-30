@@ -170,6 +170,15 @@ public class ExpedientesDeSocio {
                 v.controles());
     }
 
+    /** Si quien representa al negocio alcanza HOY el nivel exigido. Sin respuesta de identidad no se decide (503). */
+    boolean representanteAlcanza(UUID representante) {
+        return identidad
+                .consultar(List.of(representante))
+                .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida)
+                .stream()
+                .anyMatch(p -> config.kycAlcanza(p.nivelKyc()));
+    }
+
     public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
         if (estado != null && !ESTADOS.contains(estado)) {
             throw new ErrorDeSocio(400, "AP-VAL-01", "Estado desconocido.", java.util.Map.of("campo", "estado"));

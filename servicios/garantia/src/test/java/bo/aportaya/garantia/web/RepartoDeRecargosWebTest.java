@@ -50,10 +50,10 @@ class RepartoDeRecargosWebTest {
     void cadaFirmaConSuPermiso() throws Exception {
         mvc.perform(post(BASE)).andExpect(status().isUnauthorized());
         mvc.perform(post(BASE + "/autorizacion")).andExpect(status().isUnauthorized());
-        for (String permiso : new String[] {"GRUPO_ADMINISTRAR", "REPARTO_RECARGOS_AUTORIZAR"}) {
+        for (String permiso : new String[] {"GRUPO_ADMINISTRAR", "FONDO_ADMINISTRAR", "REPARTO_RECARGOS_AUTORIZAR"}) {
             mvc.perform(post(BASE).with(Sesiones.como("BACKOFFICE", permiso))).andExpect(status().isForbidden());
         }
-        for (String permiso : new String[] {"GRUPO_ADMINISTRAR", "FONDO_ADMINISTRAR"}) {
+        for (String permiso : new String[] {"GRUPO_ADMINISTRAR", "FONDO_ADMINISTRAR", "REPARTO_RECARGOS_PREPARAR"}) {
             mvc.perform(post(BASE + "/autorizacion").with(Sesiones.como("BACKOFFICE", permiso)))
                     .andExpect(status().isForbidden());
         }

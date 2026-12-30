@@ -168,3 +168,8 @@ Entonces los ve una vez cada uno, del más nuevo al más viejo, y cada uno visto
 ## Ver también
 
 [[CU-100 Abrir y cerrar el período contable]]
+
+## Cruce con el banco
+
+El extracto del banco de la empresa entra por archivo una sola vez (`R-CTB-62`). El cruce propone coincidencias con el mayor, los pagos y
+los cobros; no asienta ni paga. La tolerancia de tres días es provisoria.

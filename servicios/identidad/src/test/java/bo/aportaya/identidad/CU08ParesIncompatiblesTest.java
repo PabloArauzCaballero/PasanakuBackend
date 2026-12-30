@@ -45,7 +45,7 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
                         "PUBLICIDAD_APROBAR_CAMPANA con PUBLICIDAD_MODERAR",
                         "PUSH_CAMPANA_APROBAR con PUSH_CAMPANA_GESTIONAR",
                         "RESTITUCION_AUTORIZAR con TESORERIA_OPERAR",
-                        "FONDO_ADMINISTRAR con REPARTO_RECARGOS_AUTORIZAR");
+                        "REPARTO_RECARGOS_AUTORIZAR con REPARTO_RECARGOS_PREPARAR");
         for (Par par : pares) {
             assertThat(SegregacionDeFunciones.conflicto(Set.of(par.otro(), par.uno()), pares))
                     .as("par %s", par)

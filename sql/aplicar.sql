@@ -289,6 +289,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/reverso_transaccion.sql
 \ir 10_tablas/10_billetera_custodia/solicitud_reverso.sql
 \ir 10_tablas/10_billetera_custodia/acto_de_restitucion.sql
+\ir 10_tablas/10_billetera_custodia/aviso_de_restitucion.sql
 \ir 10_tablas/10_billetera_custodia/cuota_de_restitucion.sql
 \ir 10_tablas/10_billetera_custodia/instrumento_fondeo.sql
 \ir 10_tablas/10_billetera_custodia/evidencia_mfa_consumida.sql
@@ -450,6 +451,12 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/resolucion_de_anulacion.sql
 \ir 10_tablas/13_contabilidad_erp/ejecucion_presupuestaria.sql
 \ir 10_tablas/13_contabilidad_erp/enlace_asiento_documento.sql
+\ir 10_tablas/13_contabilidad_erp/extracto_de_empresa.sql
+\ir 10_tablas/13_contabilidad_erp/linea_de_extracto_de_empresa.sql
+\ir 10_tablas/13_contabilidad_erp/rendicion_de_gastos.sql
+\ir 10_tablas/13_contabilidad_erp/gasto_de_rendicion.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_rendicion.sql
+\ir 10_tablas/13_contabilidad_erp/contrato_con_proveedor.sql
 --    módulo 14 — Publicidad y Campañas
 \ir 10_tablas/14_publicidad_campanas/socio_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/anunciante.sql

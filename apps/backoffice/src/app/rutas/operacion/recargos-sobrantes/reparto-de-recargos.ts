@@ -1,13 +1,12 @@
-import { HttpErrorResponse } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { Monto } from '@aportaya/ui/monto/monto'
-import { mensajeDe } from '../../../nucleo/errores'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
+import { errorLeido } from '../../contabilidad/listado/paginas-por-numero'
 import { repartoDeRecargosDe, type RepartoDeRecargos } from './dominio/cu29-reparto-de-recargos'
 import { textosRecargosSobrantes } from './textos'
 
@@ -53,7 +52,7 @@ export class RepartoDeRecargosSobrantes {
   protected readonly t = textosRecargosSobrantes
   private readonly sesion = inject(Sesion)
   private readonly servicio = repartoDeRecargosDe()
-  protected readonly prepara = computed(() => this.sesion.puede('FONDO_ADMINISTRAR'))
+  protected readonly prepara = computed(() => this.sesion.puede('REPARTO_RECARGOS_PREPARAR'))
   protected readonly autoriza = computed(() => this.sesion.puede('REPARTO_RECARGOS_AUTORIZAR'))
   protected readonly grupo = signal('')
   protected readonly errorDelGrupo = signal('')
@@ -85,8 +84,7 @@ export class RepartoDeRecargosSobrantes {
     try {
       this.hecho.set({ paso, reparto: await this.servicio[paso](this.grupo().trim().toLowerCase()) })
     } catch (e) {
-      const http = e instanceof HttpErrorResponse ? e : null
-      this.aviso.set(mensajeDe(http?.error?.codigo, http?.status ?? 0))
+      this.aviso.set(errorLeido(e).mensaje)
     } finally {
       this.enviando.set(false)
       this.confirmando.set(null)

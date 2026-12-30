@@ -1,0 +1,50 @@
+{
+  "servicio": "erp",
+  "operacion": "registrarContratoConProveedor",
+  "metodo": "post",
+  "ruta": "/erp/contratos",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "contratoId": "f9511bf4-4f5d-47b0-860c-cc4448aef3a4"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "contratoId": "f9511bf4-4f5d-47b0-860c-cc4448aef3a4"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "contratoId": "f9511bf4-4f5d-47b0-860c-cc4448aef3a4"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "contratoId": "f9511bf4-4f5d-47b0-860c-cc4448aef3a4"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU102-17",
+        "mensaje": "Contrato no admitido",
+        "detalle": {},
+        "trazaId": "traza-registrarContratoConProveedor-rechazo"
+      }
+    }
+  }
+}
