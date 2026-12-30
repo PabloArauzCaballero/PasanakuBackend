@@ -81,7 +81,8 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto: cada uno recupera lo suyo del fondo y los recargos segun lo que aporto al grupo")
+    @DisplayName(
+            "Dado un fondo con aportes y recargos sobrantes y el reparto encendido · Cuando se cierra el grupo · Entonces cada uno recupera lo suyo y los recargos según lo que aportó")
     void segunLoAportado() {
         Caso c = caso("130.00");
         fixtura.aportarAlFondo(c.fondoId(), c.uno(), "60.00", "60.00");
@@ -99,7 +100,8 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite: un fondo con solo recargos asigna el centavo que sobra; repetirlo no escribe nada")
+    @DisplayName(
+            "Dado un fondo con solo recargos que no se dividen exactos · Cuando se devuelve dos veces · Entonces el centavo que sobra queda asignado y la segunda vez no escribe nada")
     void residuoYRepeticion() {
         Caso c = caso("10.01");
         UUID tercero = fixtura.otroParticipante(c.grupoId());
@@ -125,7 +127,8 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("un recargo reversado no se reparte: solo los que siguen en pie")
+    @DisplayName(
+            "Dado un recargo reversado · Cuando se cierra el fondo · Entonces solo se reparten los recargos que siguen en pie")
     void elReversadoNoSeReparte() {
         Caso c = caso("20.00");
         movimiento(c.fondoId(), "RECARGO_MORA", "TRANSACCION_BILLETERA", "30.00");

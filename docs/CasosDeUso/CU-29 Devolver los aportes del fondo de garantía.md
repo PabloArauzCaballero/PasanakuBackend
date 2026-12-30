@@ -175,6 +175,18 @@ Entonces el evento propone un asiento con la reserva del fondo al debe y el sald
 Dado un fondo que se cierra en cero
 Cuando se publica la devolución
 Entonces el evento no propone ningún asiento
+
+Dado un fondo con aportes y recargos sobrantes y el reparto encendido
+Cuando se cierra el grupo
+Entonces cada uno recupera lo suyo y los recargos según lo que aportó
+
+Dado un fondo con solo recargos que no se dividen exactos
+Cuando se devuelve dos veces
+Entonces el centavo que sobra queda asignado y la segunda vez no escribe nada
+
+Dado un recargo reversado
+Cuando se cierra el fondo
+Entonces solo se reparten los recargos que siguen en pie
 ```
 
 ## Ver también

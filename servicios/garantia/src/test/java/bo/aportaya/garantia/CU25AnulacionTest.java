@@ -28,7 +28,7 @@ class CU25AnulacionTest extends BaseDeAnulacion {
 
     @Test
     @DisplayName(
-            "Dado un expediente anulado a mano entre dos personas · Cuando el sistema vuelve a declarar la cuota · Entonces no lo reabre; cuando lo retoma una persona · Entonces abre otro que apunta al anterior, con su propio plazo")
+            "Dado un expediente anulado a mano entre dos personas · Cuando lo retoma una persona · Entonces abre otro que apunta al anterior, con su propio plazo, y el sistema solo no lo reabre")
     void anuladoAManoLoRetomaUnaPersona() {
         Caso c = sinAviso();
         var propuesto = proponer(c, operador());

@@ -49,7 +49,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("Dada una cuenta suspendida o bloqueada · Cuando corre el recargo · Entonces la cuota vence sin recargo")
+    @DisplayName(
+            "Dada una cuenta suspendida o bloqueada · Cuando corre el recargo · Entonces la cuota vence sin recargo")
     void suspendidaNoSumaRecargo() {
         for (Acceso acceso : new Acceso[] {Acceso.RESTRINGIDO, Acceso.NINGUNO}) {
             UUID usuario = fixtura.usuario();
@@ -61,7 +62,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: suspendida antes del vencimiento y de vuelta hoy · ningun dia de atraso cuenta todavia")
+    @DisplayName(
+            "Dada una cuenta suspendida antes del vencimiento y devuelta hoy · Cuando corre el recargo · Entonces ningún día de atraso cuenta todavía")
     void vuelveHoy() {
         UUID usuario = fixtura.usuario();
         UUID obligacion = cuotaVencida(usuario);
@@ -72,7 +74,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: volvio hace dias · el atraso posterior si suma, una sola vez")
+    @DisplayName(
+            "Dada una cuenta que volvió hace unos días · Cuando corre el recargo dos veces · Entonces suma solo el atraso posterior, una sola vez")
     void trasVolverSuma() {
         UUID usuario = fixtura.usuario();
         UUID obligacion = cuotaVencida(usuario);
@@ -84,7 +87,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("el aviso repetido se anota una vez, y uno viejo que llega tarde no pisa al mas nuevo")
+    @DisplayName(
+            "Dado un aviso de acceso ya anotado · Cuando llega repetido o llega tarde uno más viejo · Entonces se anota una vez y no pisa al más nuevo")
     void repetidoYDesordenado() {
         UUID usuario = fixtura.usuario();
         UUID obligacion = cuotaVencida(usuario);

@@ -74,7 +74,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
 | 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
-| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`), y, superado el umbral, [[registro_incumplimiento]] |
+| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`) y nunca mientras la cuenta está suspendida (`R-GRP-26`), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
 | 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61). La app dice «No sabemos si tu pago salió» y ofrece «Comprobar el pago»: el primer minuto repite ese mismo pago; después, pregunta. Si no salió lo dice, y pagar de nuevo es otro pago |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
@@ -532,6 +532,22 @@ Entonces la cuota no se toca, y se anula sola si el pago se rechaza o queda paga
 Dado un pago mandado que todavía no se debitó
 Cuando otro servicio pregunta cómo viene esa persona
 Entonces dice que hay uno en proceso, y resuelto deja de decirlo
+
+Dada una cuenta suspendida o bloqueada
+Cuando corre el recargo
+Entonces la cuota vence sin recargo
+
+Dada una cuenta suspendida antes del vencimiento y devuelta hoy
+Cuando corre el recargo
+Entonces ningún día de atraso cuenta todavía
+
+Dada una cuenta que volvió hace unos días
+Cuando corre el recargo dos veces
+Entonces suma solo el atraso posterior, una sola vez
+
+Dado un aviso de acceso ya anotado
+Cuando llega repetido o llega tarde uno más viejo
+Entonces se anota una vez y no pisa al más nuevo
 ```
 
 ## Ver también

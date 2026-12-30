@@ -148,6 +148,12 @@ cortó; las cantidades son las de lo que alcanzó a mirar.
 
 ---
 
+### `AccesoParaRecargo` / `acceso_para_recargo`
+
+**Qué es.** La copia de cada cambio de acceso de una cuenta (completo, sin acceso, restringido) que publica identidad.
+**Para qué sirve (negocio).** Para que una cuenta suspendida no sume recargo por atraso, ni cuente después los días en que estuvo
+suspendida, sin leer la base de identidad. Solo crece.
+
 ### `PlanRegularizacion` / `plan_regularizacion`
 
 **Qué es.** El acuerdo de pago en cuotas para alguien que se atrasó.
