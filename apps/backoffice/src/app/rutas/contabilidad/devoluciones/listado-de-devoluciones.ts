@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, type OnInit, runInInjectionContext, signal } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, type ElementRef, inject, Injector, input, type OnInit, runInInjectionContext, signal, viewChild } from '@angular/core'
 import { RouterLink } from '@angular/router'
+import { Boton } from '@aportaya/ui/boton/boton'
 import { BotonCopiar } from '@aportaya/ui/boton-copiar/boton-copiar'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
@@ -7,10 +8,13 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { Sesion } from '../../../nucleo/sesion'
+import { textosPorAutorizar } from '../../operacion/por-autorizar/textos'
 import { diasSinAviso } from '../../cumplimiento/descargos/dominio/sin-aviso'
 import { devolucionesDe, type ClaseDeDevolucion, type Devolucion } from '../dominio/cu14-devoluciones'
 import { EstadosDePaginas } from '../listado/estados-de-paginas'
 import { crearPaginasPorNumero, type PaginasPorNumero } from '../listado/paginas-por-numero'
+import { RetirarPedido } from './retirar-pedido'
 import { textosDevoluciones } from './textos'
 
 const T = textosDevoluciones
@@ -28,9 +32,10 @@ const COLUMNAS: Columna<Devolucion>[] = [
 @Component({
   selector: 'ap-listado-de-devoluciones',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BotonCopiar, ChipEstado, EstadosDePaginas, EstadoVacio, Fecha, ListaDeOpciones, Monto, RouterLink, TablaDeDatos],
+  imports: [Boton, BotonCopiar, ChipEstado, EstadosDePaginas, EstadoVacio, Fecha, ListaDeOpciones, Monto, RetirarPedido, RouterLink, TablaDeDatos],
   template: `
     <header><h2>{{ c().titulo }}</h2><p>{{ c().explica }}</p></header>
+    <p #resultado class="listo" role="status" tabindex="-1">{{ aviso() }}</p>
     <ap-lista-de-opciones [etiqueta]="t.estado" [opciones]="opciones()" [textoVacio]="t.todos" [(valor)]="estado" />
     @if (paginas; as p) {
       <ap-estados-de-paginas [titulo]="c().titulo" [paginas]="p" [textoCargando]="c().cargando" [textoError]="c().error" [textoDenegado]="t.denegado">
@@ -38,7 +43,12 @@ const COLUMNAS: Columna<Devolucion>[] = [
           <ng-template #celda let-d let-columna="columna">
             @switch (columna.clave) {
               @case ('monto') { <ap-monto [monto]="d.monto" [moneda]="d.moneda" [etiqueta]="columna.titulo" /> }
-              @case ('estado') { <ap-chip-estado [tono]="estadoDe(d).tono">{{ estadoDe(d).texto }}</ap-chip-estado> }
+              @case ('estado') {
+                <span class="pila">
+                  <ap-chip-estado [tono]="estadoDe(d).tono">{{ estadoDe(d).texto }}</ap-chip-estado>
+                  @if (retirable(d)) { <ap-boton variante="fantasma" (pulsado)="aviso.set(''); retirando.set(d.id)">{{ retirar }}</ap-boton> }
+                </span>
+              }
               @case ('pedidaEn') {
                 <span class="pila">
                   <ap-fecha [iso]="d.pedidaEn" />
@@ -68,12 +78,14 @@ const COLUMNAS: Columna<Devolucion>[] = [
           @else { <ap-estado-vacio [titulo]="c().vacio" [explicacion]="t.vacioExplica" /> }
         </div>
       </ap-estados-de-paginas>
+      @if (clase() === 'reversos') { <ap-retirar-pedido [(solicitud)]="retirando" (retirado)="trasRetirar()" (abandonado)="p.recargar()" /> }
     }
   `,
   styleUrl: '../asientos/enlace.css',
   styles: `
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
     h2, p { margin: 0; }
+    .listo:empty { display: none; }
     h2 { font: var(--t-titulo-3); color: var(--text); }
     header p, small { color: var(--text-2); }
     small { font: var(--t-cuerpo-chico); }
@@ -101,6 +113,25 @@ export class ListadoDeDevoluciones implements OnInit {
   protected readonly antiguedad = (d: Devolucion) => T.antiguedad(diasSinAviso(d.pedidaEn, Date.now()))
   /** El final distingue; el valor entero va en el título y en el botón de copiar. */
   protected readonly corto = (id: string) => `…${id.slice(-8)}`
+
+  private readonly sesion = inject(Sesion)
+  protected readonly retirar = textosPorAutorizar.retirar
+  protected readonly retirando = signal<string | null>(null)
+  protected readonly aviso = signal('')
+  private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
+
+  /** Solo lo propio y sin resolver, con un permiso que el servidor acepte para retirarlo (él lo vuelve a exigir). */
+  protected retirable(d: Devolucion): boolean {
+    const puede = this.sesion.puede('REVERSO_SOLICITAR') || this.sesion.puede('REVERSO_AUTORIZAR')
+    return this.clase() === 'reversos' && d.estado === 'SOLICITADA' && !!d.pidio && d.pidio === this.sesion.sujeto() && puede
+  }
+
+  protected trasRetirar(): void {
+    this.aviso.set(textosPorAutorizar.retiro.listo)
+    this.paginas?.recargar()
+    // El botón que tenía el foco se va con la lista vieja: el foco pasa a lo que se acaba de decir.
+    afterNextRender(() => this.resultado().nativeElement.focus(), { injector: this.inyector })
+  }
 
   ngOnInit(): void {
     this.paginas = runInInjectionContext(this.inyector, () => crearPaginasPorNumero(devolucionesDe().listar(this.clase()), this.filtros, 10))

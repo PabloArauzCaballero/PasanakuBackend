@@ -10,7 +10,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.List;
 import java.util.Map;
@@ -271,14 +270,8 @@ public class CU215RepartirAlCierre {
         devoluciones.cerrar(dsl, aporte.aporteId(), parte, r.solicitudId());
         outbox.emitir(
                 dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_cerrado",
-                        "transaccion_billetera",
-                        aporte.aporteId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "grupoId", g.grupoId().toString()),
-                        UUID.fromString(ctx.traza().id())));
+                AporteCerradoEvento.de(
+                        g.grupoId(), aporte, UUID.fromString(ctx.traza().id())));
     }
 
     private static ContextoSesion sistema(Traza traza) {
