@@ -964,9 +964,24 @@ entity "devolucion_fondo" as devfondo {
   monto_aportado : DECIMAL(14,2)
   monto_consumido : DECIMAL(14,2)
   monto_a_devolver : DECIMAL(14,2)
+  monto_por_recargos : DECIMAL(14,2) <<NULL>>
   estado : VARCHAR(15) <<CK>>
   motivo_retencion : VARCHAR(200) <<NULL>>
   fecha : TIMESTAMPTZ
+}
+
+entity "reparto_de_recargos" as reprec {
+  * id : UUID <<PK>>
+  --
+  # fondo_id : UUID <<FK, UQ>>
+  grupo_id : UUID
+  monto : DECIMAL(14,2)
+  moneda : CHAR(3)
+  anotado_en : TIMESTAMPTZ
+  # preparado_por : UUID <<FK, NULL>>
+  preparado_en : TIMESTAMPTZ <<NULL>>
+  # autorizado_por : UUID <<FK, NULL>>
+  autorizado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "registro_incumplimiento" as reginc {

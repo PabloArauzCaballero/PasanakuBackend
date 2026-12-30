@@ -5133,6 +5133,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
 | R-GRP-24 | El tope del recargo por mora lo fija cada grupo al crearse, en la moneda del grupo, y nunca pasa de 100. Con el grupo en marcha no cambia. Quien no lo fija usa el de la política general, leído en la moneda de su grupo. Los días y la tasa de un grupo con tope propio son los de la política general cuando arrancó: si la general cambia después, ese grupo conserva los suyos | Transparencia del costo · Decisión del dueño 2026-12-27 | [[CU-20 Crear grupo y congelar tarifario]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-25 | Una votación frenada por la plataforma deja, una sola vez y para siempre, su motivo, quién la frenó y cuándo; las personas del grupo no leen esa constancia | Gobernanza · Evidencia oponible | [[CU-63 Proponer y votar un acuerdo]] |
+| R-GRP-26 | Una cuota que vence con la cuenta suspendida o bloqueada no suma recargo mientras dure; al volver, los días en que no se pudo entrar completo no cuentan como atraso. La cuota vence igual. Lo que avisa identidad lo escribe solo el sistema y no se edita ni se borra | Debido proceso (regla 91.4) · Decisión del dueño 2026-12-29 | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -5199,6 +5200,22 @@ DROP TRIGGER IF EXISTS tg_recargo_no_supera_la_cuota ON obligacion_aporte;
 CREATE TRIGGER tg_recargo_no_supera_la_cuota
   BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
   FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
+
+-- R-GRP-26 · los cambios de acceso que avisa identidad y que el recargo por mora descuenta: los escribe solo el sistema.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_acceso_para_recargo_cambio
+  ON acceso_para_recargo (usuario_id, desde, acceso);
+ALTER TABLE acceso_para_recargo DROP CONSTRAINT IF EXISTS ck_acceso_para_recargo_no_futuro;
+ALTER TABLE acceso_para_recargo
+  ADD CONSTRAINT ck_acceso_para_recargo_no_futuro CHECK (desde <= registrada_en + interval '1 minute');
+ALTER TABLE acceso_para_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE acceso_para_recargo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_acceso_para_recargo_lectura ON acceso_para_recargo;
+CREATE POLICY pol_acceso_para_recargo_lectura ON acceso_para_recargo
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
+DROP POLICY IF EXISTS pol_acceso_para_recargo_alta ON acceso_para_recargo;
+CREATE POLICY pol_acceso_para_recargo_alta ON acceso_para_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GRP-24 · el tope del recargo por mora: lo fija cada grupo, en la moneda del grupo, y nunca pasa de 100. R-GRP-22 sigue
 -- mandando: ni la tasa ni la cuota cambian. Con el grupo en marcha el tope no cambia.
@@ -5871,7 +5888,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-01 | El plazo de descargo se calcula al notificar y se guarda | Debido proceso | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-02 | La evidencia de incumplimiento es inmutable | Debido proceso · auditoría | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-05 | Una restricción vigente por usuario y tipo, y su levantamiento se motiva | Consumidor financiero | [[CU-27 Restringir al deudor e incluirlo en la lista interna]] |
-| R-GAR-06 | La devolución del fondo no supera lo aportado ni es negativa | Contabilidad | [[CU-29 Devolver los aportes del fondo de garantía]] |
+| R-GAR-06 | La devolución del fondo no supera lo aportado (salvo la parte de recargos sobrantes, `monto_por_recargos`) ni es negativa | Contabilidad | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-07 | Una alerta temprana abierta por usuario, grupo y código, y no se cierra sin desenlace | Gestión de riesgo | [[CU-97 Anticipar el riesgo con alertas tempranas]] |
 | R-GAR-14 | Un movimiento del fondo por fondo y clave de idempotencia: el mismo hecho (evento reentregado, reintento) no mueve el fondo dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-15 | Un abono de recuperación por deuda y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] (sin escritor todavía: F2 garantía) |
@@ -5882,9 +5899,10 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-20 | Una devolución que el fondo no puede descontar queda registrada una sola vez, con su importe, y solo la escribe el sistema | Exactitud del dinero (regla 91.1.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
-| R-GAR-30 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado por error nuestro, con motivo de lista cerrada, y que nadie reemplazó | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-30 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado —por error nuestro, con motivo de lista cerrada, o a mano entre dos personas (R-GAR-32)— y que nadie reemplazó. El sistema solo no reabre lo anulado a mano: lo retoma una persona | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-31 | Una cuota tiene un solo aviso de mora, y un expediente que nació de él no se muestra ni se comunica hasta que `aportes` confirme otra vez que se debe | Debido proceso (regla 91.4): a nadie se le dice que debe sin haberlo confirmado | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-32 | Un expediente se anula a mano con dos personas: una propone con motivo y **otra** confirma; rechazar la propuesta lo hace una sola. Ninguna es la persona del expediente, hay a lo sumo una propuesta sin decidir por expediente, no se anula si ya se movió dinero por él (cobertura o deuda), y sin confirmación no existe un «anulado por error» hecho por una persona. Propuestas y decisiones no se editan ni se borran | Debido proceso (regla 91.4) · cuatro ojos | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-33 | Los recargos sobrantes de un fondo no se reparten sin dos firmas de personas distintas: una prepara y otra autoriza, y lo repartido no supera lo autorizado | Dinero (regla 91.4) · cuatro ojos | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -5932,15 +5950,43 @@ ALTER TABLE lista_restriccion_interna
 -- R-GAR-06 · la devolución del fondo no inventa dinero
 ALTER TABLE devolucion_fondo
   ADD CONSTRAINT ck_devolucion_no_negativa CHECK (monto_a_devolver >= 0),
+  -- Lo unico que puede superar lo aportado al fondo es la parte de los recargos por atraso que sobraron.
   ADD CONSTRAINT ck_devolucion_hasta_lo_aportado CHECK (
-        monto_a_devolver <= monto_aportado),
+        monto_a_devolver - COALESCE(monto_por_recargos, 0) <= monto_aportado),
   ADD CONSTRAINT ck_devolucion_cuadra CHECK (
-        monto_a_devolver = GREATEST(monto_aportado - monto_consumido, 0)),
+        COALESCE(monto_por_recargos, 0) >= 0
+        AND monto_a_devolver - COALESCE(monto_por_recargos, 0) = GREATEST(monto_aportado - monto_consumido, 0)),
   ADD CONSTRAINT ck_devolucion_retencion_motivada CHECK (
         estado <> 'RETENIDA' OR motivo_retencion IS NOT NULL);
 
 CREATE UNIQUE INDEX uq_devolucion_fondo_participante
   ON devolucion_fondo (fondo_id, participante_id);
+
+-- R-GAR-33 · repartir los recargos que sobraron pide dos personas: una prepara y otra autoriza.
+ALTER TABLE reparto_de_recargos
+  ADD CONSTRAINT ck_reparto_recargos_monto CHECK (monto > 0),
+  ADD CONSTRAINT ck_reparto_recargos_firmas CHECK (
+        (preparado_por IS NULL) = (preparado_en IS NULL)
+    AND (autorizado_por IS NULL) = (autorizado_en IS NULL)
+    AND (autorizado_por IS NULL OR (preparado_por IS NOT NULL AND autorizado_por <> preparado_por)));
+
+CREATE OR REPLACE FUNCTION garantia.fn_gar_reparto_autorizado() RETURNS trigger AS $$
+BEGIN
+  IF COALESCE(NEW.monto_por_recargos, 0) > 0 AND NOT EXISTS (
+       SELECT 1 FROM garantia.reparto_de_recargos r
+        WHERE r.fondo_id = NEW.fondo_id AND r.autorizado_por IS NOT NULL
+          AND r.monto >= NEW.monto_por_recargos + COALESCE((SELECT sum(d.monto_por_recargos) FROM garantia.devolucion_fondo d
+                                                             WHERE d.fondo_id = NEW.fondo_id AND d.id <> NEW.id), 0)) THEN
+    RAISE EXCEPTION 'R-GAR-33: el reparto de recargos del fondo % no esta autorizado por ese importe', NEW.fondo_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_devolucion_reparto_autorizado
+  BEFORE INSERT OR UPDATE ON devolucion_fondo
+  FOR EACH ROW EXECUTE FUNCTION garantia.fn_gar_reparto_autorizado();
 
 -- R-GAR-07 · una alerta abierta por causa, y el cierre lleva desenlace
 CREATE UNIQUE INDEX uq_alerta_temprana_abierta
@@ -6704,7 +6750,11 @@ BEGIN
       JOIN LATERAL (SELECT h.estado_nuevo, h.motivo_anulacion FROM garantia.historial_estado_incumplimiento h
                      WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
      WHERE r.id = NEW.reemplaza_a_id AND r.obligacion_id = NEW.obligacion_id AND r.usuario_id = NEW.usuario_id
-       AND h.estado_nuevo = 'ANULADO_POR_ERROR' AND h.motivo_anulacion IS NOT NULL) THEN
+       AND h.estado_nuevo = 'ANULADO_POR_ERROR'
+       AND (h.motivo_anulacion IS NOT NULL OR EXISTS (
+            SELECT 1 FROM garantia.propuesta_de_anulacion p
+              JOIN garantia.decision_de_anulacion d ON d.propuesta_de_anulacion_id = p.id
+             WHERE p.registro_id = r.id AND d.decision = 'CONFIRMADA'))) THEN
     RAISE EXCEPTION 'R-GAR-30: el expediente % no se puede reemplazar', NEW.reemplaza_a_id USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;

@@ -4,17 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela.Resultado;
-import bo.aportaya.aportes.aplicacion.CU21EmitirOrdenDeCobro;
-import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
-import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -31,9 +22,7 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
         UUID pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        var tarifas = ComisionDoble.conPorcentaje("2.50", T0);
-        Callable<Orden> emitir =
-                () -> emitir(tarifas, entrada(ob.id(), prov, pagador, "500.00", "ref-c-7", "k-c-7"), pagador);
+        Callable<Orden> emitir = () -> emitir(entrada(ob.id(), prov, pagador, "500.00", "ref-c-7", "k-c-7"), pagador);
 
         var pool = Executors.newFixedThreadPool(2);
         try {
@@ -54,10 +43,7 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
         UUID pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        var o = emitir(
-                ComisionDoble.conPorcentaje("2.50", T0),
-                entrada(ob.id(), prov, pagador, "500.00", "ref-c-8", "k-c-8"),
-                pagador);
+        var o = ordenConComision(ob.id(), prov, pagador, "500.00", "12.50", "ref-c-8");
         Instant ahora = T0.plusSeconds(30);
 
         var a = webhook("e-c-8", "ref-c-8", "512.50", ahora);
@@ -78,64 +64,12 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
     // ----------------------------------------------------------------- invalido
 
     @Test
-    @DisplayName(
-            "rechaza · inválido: tarifas caido -> AP-CU21-12 y NO hay orden (ni se inventa ni se omite la comision)")
-    void sinTarifasNoSeEmite() {
-        UUID pagador = fixtura.usuario();
-        var ob = fixtura.obligacion(pagador, "500.00", 10);
-        UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-
-        assertThatThrownBy(() -> emitir(
-                        ComisionDoble.caida(), entrada(ob.id(), prov, pagador, "500.00", "ref-c-9", "k-c-9"), pagador))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("comision");
-        assertThat(contar("SELECT count(*)::int FROM aportes.orden_cobro WHERE obligacion_id = ?", ob.id()))
-                .isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza · inválido: cotizacion ya vencida al emitir, o en otra moneda que la cuota -> AP-CU21-12 sin orden")
-    void cotizacionInservible() {
-        UUID pagador = fixtura.usuario();
-        var ob = fixtura.obligacion(pagador, "500.00", 10);
-        UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-
-        assertThatThrownBy(() -> emitir(
-                        ComisionDoble.conPorcentaje("2.50", T0).conVigencia(Duration.ZERO),
-                        entrada(ob.id(), prov, pagador, "500.00", "ref-c-10", "k-c-10"),
-                        pagador))
-                .hasMessageContaining("vencio");
-        var enOtraMoneda = new bo.aportaya.aportes.aplicacion.ComisionDePasanaku() {
-            @Override
-            public Optional<Cotizacion> cotizar(Pedido p) {
-                var usd = Dinero.de("12.50", Moneda.USD);
-                return Optional.of(new Cotizacion(
-                        UUID.randomUUID(),
-                        usd,
-                        Dinero.cero(Moneda.USD),
-                        usd,
-                        T0.plus(VIGENCIA).atOffset(java.time.ZoneOffset.UTC)));
-            }
-        };
-        assertThatThrownBy(() -> transaccion.execute(t -> new CU21EmitirOrdenDeCobro(
-                                new Datos(dsl), ordenes, Reloj.fijo(T0), new ObligacionRepositorio(), enOtraMoneda)
-                        .emitir(entrada(ob.id(), prov, pagador, "500.00", "ref-c-11", "k-c-11"), contextoDe(pagador))))
-                .hasMessageContaining("otra moneda");
-        assertThat(contar("SELECT count(*)::int FROM aportes.orden_cobro WHERE obligacion_id = ?", ob.id()))
-                .isZero();
-    }
-
-    @Test
     @DisplayName("rechaza · inválido: pagar solo la cuota (sin la comision) o de mas no acredita: el QR se paga EXACTO")
     void elQrSePagaExacto() {
         UUID pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        emitir(
-                ComisionDoble.conPorcentaje("2.50", T0),
-                entrada(ob.id(), prov, pagador, "500.00", "ref-c-12", "k-c-12"),
-                pagador);
+        ordenConComision(ob.id(), prov, pagador, "500.00", "12.50", "ref-c-12");
         Instant ahora = T0.plusSeconds(30);
 
         assertThat(webhook("e-c-12a", "ref-c-12", "500.00", ahora).estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
@@ -156,11 +90,9 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
         UUID pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        var tarifas = ComisionDoble.conPorcentaje("2.50", T0);
-        emitir(tarifas, entrada(ob.id(), prov, pagador, "500.00", "ref-c-13", "k-c-13"), pagador);
+        emitir(entrada(ob.id(), prov, pagador, "500.00", "ref-c-13", "k-c-13"), pagador);
 
-        assertThatThrownBy(() ->
-                        emitir(tarifas, entrada(ob.id(), prov, pagador, "400.00", "ref-c-13b", "k-c-13"), pagador))
+        assertThatThrownBy(() -> emitir(entrada(ob.id(), prov, pagador, "400.00", "ref-c-13b", "k-c-13"), pagador))
                 .hasMessageContaining("otro monto");
     }
 

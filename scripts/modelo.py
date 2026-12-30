@@ -611,6 +611,8 @@ APPEND_ONLY = {
     "propuesta_de_anulacion", "decision_de_anulacion",
     # R-GAR-22 · cuando no pudo entrar la persona: borrarlo haria correr un plazo que estuvo frenado.
     "acceso_de_persona",
+    # R-GRP-26 · mientras la cuenta esta suspendida no se suma recargo: borrar el periodo lo haria aparecer.
+    "acceso_para_recargo",
     # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.
     "devolucion_sin_saldo",
     "historial_estado_incumplimiento", "registro_incumplimiento",

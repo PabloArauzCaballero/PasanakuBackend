@@ -33,7 +33,7 @@ final class AperturaDelExpediente {
         // la misma falta a la misma persona. Salvo que el anterior se haya anulado por error nuestro (R-GAR-30).
         var previo = expedientes.porObligacion(dsl, entrada.obligacionId());
         boolean reemplaza = previo.isPresent()
-                && reemplazos.sePuedeReemplazar(dsl, previo.get().id());
+                && reemplazos.sePuedeReemplazar(dsl, previo.get().id(), !ctx.esSistema());
         if (previo.isPresent() && !reemplaza) {
             var expediente = previo.get();
             return new SalidaDeclaracion(

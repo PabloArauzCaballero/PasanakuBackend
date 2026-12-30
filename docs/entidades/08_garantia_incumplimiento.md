@@ -1042,3 +1042,9 @@ inevitablemente.
 **Por qué debe existir.** Sin ella, un pago tardío no se podría atribuir a la cobertura que lo originó, y un mismo pago podría contarse dos veces como recuperación.
 
 **A nivel de sistema.** Append-only. `pago_id` único: un pago recupera una sola vez (R-GAR-11). Apunta a la línea recuperada y al `movimiento_reserva` de tipo RECUPERACION que la registró en el libro.
+
+### `RepartoDeRecargos` / `reparto_de_recargos`
+
+**Qué es.** El reparto de los recargos por atraso que sobraron de un fondo, esperando dos firmas.
+
+**Para qué sirve (negocio).** Que la plata no se reparta sin que una persona la prepare y otra la autorice (R-GAR-33).

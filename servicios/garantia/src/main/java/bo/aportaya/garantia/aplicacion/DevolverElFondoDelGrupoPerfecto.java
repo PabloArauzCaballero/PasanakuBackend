@@ -43,7 +43,8 @@ public class DevolverElFondoDelGrupoPerfecto {
         DEVUELTO,
         YA_DEVUELTO,
         SIN_FONDO,
-        DUPLICADO
+        DUPLICADO,
+        ESPERA_FIRMAS
     }
 
     /** Lo que {@code garantia} lee de {@code transparencia.grupo_perfecto_otorgado}. */
@@ -84,6 +85,9 @@ public class DevolverElFondoDelGrupoPerfecto {
         }
         var salida = devolver.devolver(
                 new CU29DevolverFondo.EntradaDevolucion(e.grupoId(), true, estado.deudasVivas()), ctx);
+        if (salida.enEsperaDeFirmas()) {
+            return Resultado.ESPERA_FIRMAS;
+        }
         return salida.devoluciones().isEmpty() ? Resultado.YA_DEVUELTO : Resultado.DEVUELTO;
     }
 

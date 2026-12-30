@@ -4,13 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.AnulacionDeExpedientes.Impedimento;
+import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaResolucion;
+import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaDeclaracion;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -19,6 +25,60 @@ import org.junit.jupiter.api.Test;
 
 /** R-GAR-32 · anular un expediente pide dos personas y cierra a favor de la persona. Conecta como {@code svc_garantia}. */
 class CU25AnulacionTest extends BaseDeAnulacion {
+
+    @Test
+    @DisplayName(
+            "Dado un expediente anulado a mano entre dos personas · Cuando lo retoma una persona · Entonces abre otro que apunta al anterior, con su propio plazo, y el sistema solo no lo reabre")
+    void anuladoAManoLoRetomaUnaPersona() {
+        Caso c = sinAviso();
+        var propuesto = proponer(c, operador());
+        confirmar(c, propuesto.propuesta().propuestaId(), operador());
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+
+        var solo = declararDeNuevo(c, sistema);
+        var persona = declararDeNuevo(c, operador());
+
+        assertThat(solo.esNuevo())
+                .as("el sistema no deshace lo que decidieron dos personas")
+                .isFalse();
+        assertThat(solo.expedienteId()).isEqualTo(c.expedienteId());
+        assertThat(persona.esNuevo()).isTrue();
+        assertThat(persona.expedienteId()).isNotEqualTo(c.expedienteId());
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT reemplaza_a_id FROM garantia.registro_incumplimiento WHERE id = ?",
+                                persona.expedienteId())
+                        .get(0, UUID.class))
+                .isEqualTo(c.expedienteId());
+        assertThat(declararDeNuevo(c, operador()).expedienteId()).isEqualTo(persona.expedienteId());
+    }
+
+    private SalidaDeclaracion declararDeNuevo(Caso c, ContextoSesion quien) {
+        var f = dslFixtura.fetchOne(
+                "SELECT participante_id, grupo_id, periodo_id, cupo_id, obligacion_id FROM garantia.registro_incumplimiento WHERE id = ?",
+                c.expedienteId());
+        return transaccion.execute(t -> expedienteSinAvisoCU.declarar(
+                new EntradaDeclaracion(
+                        "EXP-" + SufijoUnico.nuevo(),
+                        c.usuario(),
+                        f.get("participante_id", UUID.class),
+                        f.get("grupo_id", UUID.class),
+                        f.get("periodo_id", UUID.class),
+                        f.get("cupo_id", UUID.class),
+                        f.get("obligacion_id", UUID.class),
+                        "APORTE_IMPAGO",
+                        "GRAVE",
+                        "AUDITORIA_INTERNA",
+                        Dinero.de("300.00", Moneda.BOB),
+                        30,
+                        false,
+                        "LOG_SISTEMA",
+                        "Vencido y sin pago",
+                        null,
+                        null),
+                quien));
+    }
 
     @Test
     @DisplayName(

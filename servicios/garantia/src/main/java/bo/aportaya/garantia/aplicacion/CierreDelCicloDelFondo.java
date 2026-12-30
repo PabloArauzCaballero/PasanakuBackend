@@ -180,6 +180,7 @@ public class CierreDelCicloDelFondo {
                                 d.aportado(),
                                 d.parteDelIncobrable(),
                                 d.aDevolver(),
+                                Dinero.cero(d.aDevolver().moneda()),
                                 "CALCULADA",
                                 ahora);
                         if (d.aDevolver().esCero()) {

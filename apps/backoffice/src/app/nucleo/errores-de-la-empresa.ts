@@ -102,4 +102,5 @@ export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
   'AP-CU132-03': 'La aprobación tiene que hacerla otra persona desde su propia sesión.',
   'AP-CU132-04': 'Otra persona ya resolvió esta propuesta. Actualizá el catálogo y revisá el historial.',
   'AP-CU132-05': 'La clave de esta propuesta ya se usó con otros datos. No repitas el envío; revisá el estado del parámetro.',
+  'AP-CU29-08': 'No se puede con este reparto: tiene que prepararlo una persona y autorizarlo otra, con el mismo importe.',
 }

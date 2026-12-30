@@ -47,7 +47,9 @@ class CargoDireccionRepositorioTest {
                         "TABLERO_COMERCIAL_VER",
                         "TABLERO_SISTEMAS_VER",
                         "TABLERO_META_APROBAR",
-                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE");
+                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE",
+                        // CU-245 (decision del dueno): la segunda firma de dar plata por perdida.
+                        "RESTITUCION_ASUMIR");
         // La segunda aprobacion de compras grandes (CU-211) es decision del dueno: la tiene solo Direccion y no la
         // junta
         // nadie que compre, apruebe o pague.

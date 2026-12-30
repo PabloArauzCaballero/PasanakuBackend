@@ -67,8 +67,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                         new Datos(dsl),
                         ordenes,
                         Reloj.fijo(T0),
-                        new bo.aportaya.aportes.infraestructura.ObligacionRepositorio(),
-                        ComisionDoble.sinComision(T0))
+                        new bo.aportaya.aportes.infraestructura.ObligacionRepositorio())
                 .emitir(
                         new CU21EmitirOrdenDeCobro.Entrada(
                                 ob.id(), prov, Dinero.de(monto, Moneda.BOB), ref, "k-" + ref, VIGENCIA, usuario),

@@ -5231,6 +5231,25 @@ CREATE TRIGGER tg_recargo_no_supera_la_cuota
   BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
   FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
 
+-- R-GRP-26 · los cambios de acceso que avisa identidad y que el recargo por mora descuenta: los escribe solo el sistema.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_acceso_para_recargo_cambio
+  ON acceso_para_recargo (usuario_id, desde, acceso);
+ALTER TABLE acceso_para_recargo DROP CONSTRAINT IF EXISTS ck_acceso_para_recargo_no_futuro;
+ALTER TABLE acceso_para_recargo DROP CONSTRAINT IF EXISTS ck_acceso_para_recargo_no_futuro;
+ALTER TABLE acceso_para_recargo
+  ADD CONSTRAINT ck_acceso_para_recargo_no_futuro CHECK (desde <= registrada_en + interval '1 minute');
+ALTER TABLE acceso_para_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE acceso_para_recargo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_acceso_para_recargo_lectura ON acceso_para_recargo;
+DROP POLICY IF EXISTS pol_acceso_para_recargo_lectura ON acceso_para_recargo;
+CREATE POLICY pol_acceso_para_recargo_lectura ON acceso_para_recargo
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
+DROP POLICY IF EXISTS pol_acceso_para_recargo_alta ON acceso_para_recargo;
+DROP POLICY IF EXISTS pol_acceso_para_recargo_alta ON acceso_para_recargo;
+CREATE POLICY pol_acceso_para_recargo_alta ON acceso_para_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
 -- R-GRP-24 · el tope del recargo por mora: lo fija cada grupo, en la moneda del grupo, y nunca pasa de 100. R-GRP-22 sigue
 -- mandando: ni la tasa ni la cuota cambian. Con el grupo en marcha el tope no cambia.
 ALTER TABLE grupo DROP CONSTRAINT IF EXISTS ck_grupo_tope_recargo_mora;
@@ -6010,15 +6029,46 @@ ALTER TABLE devolucion_fondo DROP CONSTRAINT IF EXISTS ck_devolucion_cuadra;
 ALTER TABLE devolucion_fondo DROP CONSTRAINT IF EXISTS ck_devolucion_retencion_motivada;
 ALTER TABLE devolucion_fondo
   ADD CONSTRAINT ck_devolucion_no_negativa CHECK (monto_a_devolver >= 0),
+  -- Lo unico que puede superar lo aportado al fondo es la parte de los recargos por atraso que sobraron.
   ADD CONSTRAINT ck_devolucion_hasta_lo_aportado CHECK (
-        monto_a_devolver <= monto_aportado),
+        monto_a_devolver - COALESCE(monto_por_recargos, 0) <= monto_aportado),
   ADD CONSTRAINT ck_devolucion_cuadra CHECK (
-        monto_a_devolver = GREATEST(monto_aportado - monto_consumido, 0)),
+        COALESCE(monto_por_recargos, 0) >= 0
+        AND monto_a_devolver - COALESCE(monto_por_recargos, 0) = GREATEST(monto_aportado - monto_consumido, 0)),
   ADD CONSTRAINT ck_devolucion_retencion_motivada CHECK (
         estado <> 'RETENIDA' OR motivo_retencion IS NOT NULL);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_fondo_participante
   ON devolucion_fondo (fondo_id, participante_id);
+
+-- R-GAR-33 · repartir los recargos que sobraron pide dos personas: una prepara y otra autoriza.
+ALTER TABLE reparto_de_recargos DROP CONSTRAINT IF EXISTS ck_reparto_recargos_monto;
+ALTER TABLE reparto_de_recargos DROP CONSTRAINT IF EXISTS ck_reparto_recargos_firmas;
+ALTER TABLE reparto_de_recargos
+  ADD CONSTRAINT ck_reparto_recargos_monto CHECK (monto > 0),
+  ADD CONSTRAINT ck_reparto_recargos_firmas CHECK (
+        (preparado_por IS NULL) = (preparado_en IS NULL)
+    AND (autorizado_por IS NULL) = (autorizado_en IS NULL)
+    AND (autorizado_por IS NULL OR (preparado_por IS NOT NULL AND autorizado_por <> preparado_por)));
+
+CREATE OR REPLACE FUNCTION garantia.fn_gar_reparto_autorizado() RETURNS trigger AS $$
+BEGIN
+  IF COALESCE(NEW.monto_por_recargos, 0) > 0 AND NOT EXISTS (
+       SELECT 1 FROM garantia.reparto_de_recargos r
+        WHERE r.fondo_id = NEW.fondo_id AND r.autorizado_por IS NOT NULL
+          AND r.monto >= NEW.monto_por_recargos + COALESCE((SELECT sum(d.monto_por_recargos) FROM garantia.devolucion_fondo d
+                                                             WHERE d.fondo_id = NEW.fondo_id AND d.id <> NEW.id), 0)) THEN
+    RAISE EXCEPTION 'R-GAR-33: el reparto de recargos del fondo % no esta autorizado por ese importe', NEW.fondo_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_reparto_autorizado ON devolucion_fondo;
+CREATE TRIGGER tg_devolucion_reparto_autorizado
+  BEFORE INSERT OR UPDATE ON devolucion_fondo
+  FOR EACH ROW EXECUTE FUNCTION garantia.fn_gar_reparto_autorizado();
 
 -- R-GAR-07 · una alerta abierta por causa, y el cierre lleva desenlace
 CREATE UNIQUE INDEX IF NOT EXISTS uq_alerta_temprana_abierta
@@ -6834,7 +6884,11 @@ BEGIN
       JOIN LATERAL (SELECT h.estado_nuevo, h.motivo_anulacion FROM garantia.historial_estado_incumplimiento h
                      WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
      WHERE r.id = NEW.reemplaza_a_id AND r.obligacion_id = NEW.obligacion_id AND r.usuario_id = NEW.usuario_id
-       AND h.estado_nuevo = 'ANULADO_POR_ERROR' AND h.motivo_anulacion IS NOT NULL) THEN
+       AND h.estado_nuevo = 'ANULADO_POR_ERROR'
+       AND (h.motivo_anulacion IS NOT NULL OR EXISTS (
+            SELECT 1 FROM garantia.propuesta_de_anulacion p
+              JOIN garantia.decision_de_anulacion d ON d.propuesta_de_anulacion_id = p.id
+             WHERE p.registro_id = r.id AND d.decision = 'CONFIRMADA'))) THEN
     RAISE EXCEPTION 'R-GAR-30: el expediente % no se puede reemplazar', NEW.reemplaza_a_id USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;

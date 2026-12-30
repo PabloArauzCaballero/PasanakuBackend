@@ -28,7 +28,7 @@ public class ExpedienteDeLaCuota {
     public boolean existe(UUID obligacionId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> expedientes
                 .porObligacion(dsl, obligacionId)
-                .filter(e -> !reemplazos.sePuedeReemplazar(dsl, e.id()))
+                .filter(e -> !reemplazos.sePuedeReemplazar(dsl, e.id(), !ctx.esSistema()))
                 .isPresent());
     }
 }

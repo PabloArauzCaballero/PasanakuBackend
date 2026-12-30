@@ -9,6 +9,11 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
+ALTER TABLE aportes.acceso_para_recargo DROP CONSTRAINT IF EXISTS fk_acceso_para_recargo_usuario_id;
+ALTER TABLE aportes.acceso_para_recargo
+  ADD CONSTRAINT fk_acceso_para_recargo_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.asiento_contable DROP CONSTRAINT IF EXISTS fk_asiento_contable_asiento_reversa_id;
 ALTER TABLE nucleo_financiero.asiento_contable
   ADD CONSTRAINT fk_asiento_contable_asiento_reversa_id

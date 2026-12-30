@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { abrir, boton, enlaces, id } from '../listado/libro.apoyo'
-import { acto, conLista, restitucion, TESORERIA, URL_LISTA, YO } from './restituciones.apoyo'
+import { acto, CONTABILIDAD, conLista, restitucion, TESORERIA, URL_LISTA, YO } from './restituciones.apoyo'
 
 const ESPERA = { estado: 'SOLICITADO', resueltoPor: null, resueltoEn: null, asientoId: null }
 
@@ -26,10 +26,15 @@ describe('Restituciones · [UI contra HTTP simulado] CU-245', () => {
     expect(enlaces(p.el())).toEqual(expect.arrayContaining([`/contabilidad/asientos/${id(805)}`, `/contabilidad/operaciones/MOVIMIENTO/${id(101)}`]))
   })
 
-  it('lo que registró otra persona se autoriza; al salir bien se dice y la lista se vuelve a leer', async () => {
+  it('Tesorería no autoriza ni rechaza lo que pidió otra persona', async () => {
     const p = await conLista([restitucion(1, { actos: [acto(5, ESPERA)] })])
     expect(p.el().textContent).toContain('Espera autorización')
     expect(accion(p.el(), 'Registrar un paso'), 'con uno esperando no se pide otro').toBeUndefined()
+    for (const b of ['Autorizar', 'Rechazar']) expect(accion(p.el(), b), b).toBeUndefined()
+  })
+
+  it('Contabilidad autoriza lo que pidió Tesorería; al salir bien se dice y la lista se vuelve a leer', async () => {
+    const p = await conLista([restitucion(1, { actos: [acto(5, ESPERA)] })], CONTABILIDAD)
     accion(p.el(), 'Autorizar')!.click()
     await p.asentar()
     expect(p.el().querySelector('dialog[open]')?.textContent).toContain('no se puede deshacer')

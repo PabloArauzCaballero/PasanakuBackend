@@ -102,6 +102,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/obligacion_aporte.sql
 \ir 10_tablas/03_aportes_pagos_qr/preferencia_pago_automatico.sql
 \ir 10_tablas/03_aportes_pagos_qr/corrida_pago_automatico.sql
+\ir 10_tablas/03_aportes_pagos_qr/acceso_para_recargo.sql
 \ir 10_tablas/03_aportes_pagos_qr/plan_regularizacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/proveedor_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/orden_cobro.sql
@@ -213,6 +214,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/reverso_sin_recargo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_sin_saldo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
+\ir 10_tablas/08_garantia_incumplimiento/reparto_de_recargos.sql
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql

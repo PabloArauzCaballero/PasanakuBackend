@@ -567,6 +567,7 @@ ALTER TABLE garantia.descargo_participante ALTER COLUMN resolucion DROP NOT NULL
 ALTER TABLE garantia.descargo_participante ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE garantia.descargo_participante ALTER COLUMN resuelto_por DROP NOT NULL;
 ALTER TABLE garantia.deuda_participante ALTER COLUMN cobertura_id DROP NOT NULL;
+ALTER TABLE garantia.devolucion_fondo ALTER COLUMN monto_por_recargos DROP NOT NULL;
 ALTER TABLE garantia.devolucion_fondo ALTER COLUMN motivo_retencion DROP NOT NULL;
 ALTER TABLE garantia.disolucion_anticipada ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
 ALTER TABLE garantia.disolucion_anticipada ALTER COLUMN cerrada_en DROP NOT NULL;
@@ -613,6 +614,10 @@ ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN reemplaza_a_id DROP NO
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN reportado_por DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN responsable_gestion DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN resumen_resolucion DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN autorizado_en DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN autorizado_por DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN preparado_en DROP NOT NULL;
+ALTER TABLE garantia.reparto_de_recargos ALTER COLUMN preparado_por DROP NOT NULL;
 ALTER TABLE garantia.sancion ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
 ALTER TABLE garantia.sancion ALTER COLUMN aplicada_por DROP NOT NULL;
 ALTER TABLE garantia.sancion ALTER COLUMN firme_en DROP NOT NULL;

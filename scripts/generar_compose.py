@@ -225,6 +225,7 @@ DE_DESARROLLO = {
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "false",
     # nucleo-financiero · dar por perdido lo que un reverso no pudo devolver (CU-245): apagado hasta que lo decida el dueno.
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "false",
+    "RESTITUCION_DEVOLVER_HABILITADO": "false",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
@@ -428,6 +429,7 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    "REPARTO_DE_RECARGOS_HABILITADO": "false",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
     # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
@@ -488,7 +490,6 @@ DE_DESARROLLO = {
     # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "true",
     "PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO": "true",
-    "COMISION_CODIGO_TARIFARIO": "GENERAL",
     "COMISION_DEVENGO_CONSUMO_HABILITADO": "true",
     "GRUPO_PERFECTO_CONSUMO_HABILITADO": "true",
     # transparencia · sello automatico del periodo recaudado (F1.L5.M22): ENCENDIDO.
@@ -754,6 +755,7 @@ DE_ENTORNO = {
     "REVERSO_DE_PAGO_CON_QR_HABILITADO": "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}",
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}",
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:-false}",
+    "RESTITUCION_DEVOLVER_HABILITADO": "${RESTITUCION_DEVOLVER_HABILITADO:-false}",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",
@@ -845,6 +847,7 @@ DE_ENTORNO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    "REPARTO_DE_RECARGOS_HABILITADO": "${REPARTO_DE_RECARGOS_HABILITADO:-false}",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
     # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
@@ -969,7 +972,6 @@ DE_ENTORNO = {
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
     "PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO": "${PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO:-true}",
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}",
-    "COMISION_CODIGO_TARIFARIO": "${COMISION_CODIGO_TARIFARIO:-GENERAL}",
     "COMISION_DEVENGO_CONSUMO_HABILITADO": "${COMISION_DEVENGO_CONSUMO_HABILITADO:-true}",
     "GRUPO_PERFECTO_CONSUMO_HABILITADO": "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}",
     "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",

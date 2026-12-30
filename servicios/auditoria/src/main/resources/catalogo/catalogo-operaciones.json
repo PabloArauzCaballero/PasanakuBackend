@@ -2408,7 +2408,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Recibir la confirmacion de la pasarela de pagos",
-    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario, Q-02 DECIDIDA 2026-09-21): la pasarela no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese mismo `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos (invariante de la firma: se verifica ANTES de leer una sola linea del payload). Reenviar un webhook capturado con otro timestamp rompe la firma.\nEvento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7): mismo resultado, sin reprocesar ni duplicar el efecto financiero.\nEl monto confirmado de una ORDEN de cobro es el TOTAL del QR: la cuota mas la linea de comision de Pasanaku (H3.S8.M3). Tiene que coincidir EXACTO; a la obligacion se le acredita solo la cuota y la comision sale aparte (`aportes.comision_de_orden_cobrada`), una sola vez por orden.\nEl cuerpo se declara `text/plain` a proposito, no `application/json`: la firma exige el byte exacto que mando la pasarela, y con `application/json` el conversor de Jackson reformatea el cuerpo antes de que se pueda verificar la firma sobre el original.",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario, Q-02 DECIDIDA 2026-09-21): la pasarela no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese mismo `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos (invariante de la firma: se verifica ANTES de leer una sola linea del payload). Reenviar un webhook capturado con otro timestamp rompe la firma.\nEvento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7): mismo resultado, sin reprocesar ni duplicar el efecto financiero.\nEl monto confirmado de una ORDEN de cobro es el TOTAL del QR y tiene que coincidir EXACTO. Desde 2026-12-30 el total es la cuota. En una orden emitida antes con comision, a la obligacion se le acredita solo la cuota y la comision sale aparte (`aportes.comision_de_orden_cobrada`), una sola vez por orden.\nEl cuerpo se declara `text/plain` a proposito, no `application/json`: la firma exige el byte exacto que mando la pasarela, y con `application/json` el conversor de Jackson reformatea el cuerpo antes de que se pueda verificar la firma sobre el original.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `recibirWebhookPasarela`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -3642,7 +3642,7 @@
       {
         "codigo": "AP-CU21-12",
         "http": null,
-        "condicion": "COMISION_NO_DISPONIBLE · tarifas no contesto, no tiene concepto, la cotizo en otra moneda, con un total que",
+        "condicion": "COMISION_NO_DISPONIBLE · retirado: la cuota por QR ya no lleva comision (2026-12-30) y no se emite",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -4365,9 +4365,9 @@
     "tablasImpactadas": [
       {
         "esquema": "aportes",
-        "tabla": "politica_mora",
+        "tabla": "acceso_para_recargo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_mora` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `acceso_para_recargo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -51187,6 +51187,228 @@
         "http": 410,
         "condicion": "La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que reintentar). El codigo dice cual.",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-prepararRepartoDeRecargos",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/fondos/{grupoId}/reparto-de-recargos",
+    "operationId": "prepararRepartoDeRecargos",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Primera firma, prepara el reparto de los recargos sobrantes que el sistema dejo pendiente",
+    "explicacionNegocio": "Primera firma, prepara el reparto de los recargos sobrantes que el sistema dejo pendiente",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `prepararRepartoDeRecargos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `prepararRepartoDeRecargos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "reparto_de_recargos",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reparto_de_recargos` al invocar `prepararRepartoDeRecargos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `prepararRepartoDeRecargos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_prepararRepartoDeRecargos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RepartoDeRecargos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Importe en decimal"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El reparto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-autorizarRepartoDeRecargos",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/fondos/{grupoId}/reparto-de-recargos/autorizacion",
+    "operationId": "autorizarRepartoDeRecargos",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Segunda firma, de otra persona, autoriza y reparte en el acto",
+    "explicacionNegocio": "Segunda firma, de otra persona, autoriza y reparte en el acto",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `autorizarRepartoDeRecargos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `autorizarRepartoDeRecargos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "reparto_de_recargos",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reparto_de_recargos` al invocar `autorizarRepartoDeRecargos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `autorizarRepartoDeRecargos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_autorizarRepartoDeRecargos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RepartoDeRecargos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Importe en decimal"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El reparto",
+        "siguiente": "Respuesta de la operación"
       },
       {
         "codigo": "HTTP_422",
@@ -102145,7 +102367,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Autorizar un paso pedido por otra persona y escribir su asiento",
-    "explicacionNegocio": "La persona sale del token y es distinta de quien lo pidio y de quienes participaron en el reverso. Se autoriza una sola vez. Un ACUERDO no lleva asiento. Exige TESORERIA_OPERAR.",
+    "explicacionNegocio": "La persona sale del token y es distinta de quien lo pidio y de quienes participaron en el reverso. Se autoriza una sola vez. Un ACUERDO no lleva asiento. Lo pide Tesoreria y lo aprueba Contabilidad: exige RESTITUCION_AUTORIZAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `autorizarActoDeRestitucion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -102341,7 +102563,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TESORERIA_OPERAR",
+        "condicion": "Sin RESTITUCION_AUTORIZAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -102369,7 +102591,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Rechazar un paso pendiente, o retirarlo quien lo pidio",
-    "explicacionNegocio": "No escribe ningun asiento y libera la restitucion para pedir otro. Exige TESORERIA_OPERAR.",
+    "explicacionNegocio": "No escribe ningun asiento y libera la restitucion para pedir otro. Quien lo pidio lo retira con TESORERIA_OPERAR; rechazar el de otra persona exige RESTITUCION_AUTORIZAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `rechazarActoDeRestitucion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -102565,7 +102787,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TESORERIA_OPERAR",
+        "condicion": "Sin TESORERIA_OPERAR ni RESTITUCION_AUTORIZAR, o sin RESTITUCION_AUTORIZAR sobre el pedido de otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
