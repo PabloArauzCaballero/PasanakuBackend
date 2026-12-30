@@ -2408,7 +2408,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Recibir la confirmacion de la pasarela de pagos",
-    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario, Q-02 DECIDIDA 2026-09-21): la pasarela no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese mismo `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos (invariante de la firma: se verifica ANTES de leer una sola linea del payload). Reenviar un webhook capturado con otro timestamp rompe la firma.\nEvento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7): mismo resultado, sin reprocesar ni duplicar el efecto financiero.\nEl monto confirmado de una ORDEN de cobro es el TOTAL del QR: la cuota mas la linea de comision de Pasanaku (H3.S8.M3). Tiene que coincidir EXACTO; a la obligacion se le acredita solo la cuota y la comision sale aparte (`aportes.comision_de_orden_cobrada`), una sola vez por orden.\nEl cuerpo se declara `text/plain` a proposito, no `application/json`: la firma exige el byte exacto que mando la pasarela, y con `application/json` el conversor de Jackson reformatea el cuerpo antes de que se pueda verificar la firma sobre el original.",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario, Q-02 DECIDIDA 2026-09-21): la pasarela no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese mismo `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos (invariante de la firma: se verifica ANTES de leer una sola linea del payload). Reenviar un webhook capturado con otro timestamp rompe la firma.\nEvento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7): mismo resultado, sin reprocesar ni duplicar el efecto financiero.\nEl monto confirmado de una ORDEN de cobro es el TOTAL del QR y tiene que coincidir EXACTO. Desde 2026-12-30 el total es la cuota. En una orden emitida antes con comision, a la obligacion se le acredita solo la cuota y la comision sale aparte (`aportes.comision_de_orden_cobrada`), una sola vez por orden.\nEl cuerpo se declara `text/plain` a proposito, no `application/json`: la firma exige el byte exacto que mando la pasarela, y con `application/json` el conversor de Jackson reformatea el cuerpo antes de que se pueda verificar la firma sobre el original.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `recibirWebhookPasarela`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -3642,7 +3642,7 @@
       {
         "codigo": "AP-CU21-12",
         "http": null,
-        "condicion": "COMISION_NO_DISPONIBLE · tarifas no contesto, no tiene concepto, la cotizo en otra moneda, con un total que",
+        "condicion": "COMISION_NO_DISPONIBLE · retirado: la cuota por QR ya no lleva comision (2026-12-30) y no se emite",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

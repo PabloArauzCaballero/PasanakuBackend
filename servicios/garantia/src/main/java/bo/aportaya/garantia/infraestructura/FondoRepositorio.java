@@ -106,8 +106,7 @@ public class FondoRepositorio {
     public record RecargoAnotado(UUID fondoId, BigDecimal monto) {}
 
     /**
-     * El recargo y su reverso llegan por dos temas y pueden procesarse a la vez. Sin esto, cada uno lee antes de que el
-     * otro confirme, ninguno lo ve y el reverso se pierde. Se toma ANTES de leer y se suelta con la transaccion.
+     * El recargo y su reverso llegan por dos temas: sin este candado, tomado ANTES de leer, el reverso se puede perder.
      */
     public void serializarPorTransaccion(DSLContext dsl, UUID transaccionOriginalId) {
         dsl.execute(
