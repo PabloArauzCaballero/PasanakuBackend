@@ -29,7 +29,8 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 - Qué no anda: los envíos fallidos del outbox no se listan uno por uno; solo se cuentan por servicio.
 - Qué falta exactamente: que cada servicio exponga sus fallidos (o los publique) y `auditoria` los junte. `auditoria` no puede leer
   la base de otro servicio (regla 98.1), así que es un contrato nuevo en cada servicio con outbox.
-- Dónde quedó: `CU191AtenderColasMuertas`; compila y sus pruebas pasan.
+- Dónde quedó: `CU191AtenderColasMuertas` en `dev`; compila y sus pruebas pasan. Un intento del 2026-12-30 (rama `claude/f1-erp-cierre-20261230`,
+  `8685db2bbf`) fue rechazado en revisión: leía los outbox ajenos con `svc_auditoria`, que ADR-017 y ADR-031 no cubren. No está en `dev`.
 
 ## Pendiente
 

@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 36 — 80,6 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
+> **AVANCE: 30 / 36 — 83,3 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
 
 # Reporte — E1: dinero en el servidor
 
@@ -38,7 +38,7 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 |---|---|---|
 | H4.S2.M9 a M11 | TODO | Nada externo: es el PR siguiente (comisión cero explícita del QR, nombres del catálogo de tarifas, 24 horas de espera) |
 | H4.S2.M12 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) |
-| H4.S2.M6 | TODO | El cambio está escrito en `…-h7`. E1 abre el PR y F1 lo fusiona, junto con las apps de E2 y E4 y `publicidad` de E3, y con el pacto publicidad → nucleo en verde |
+| H4.S2.M6 | HECHO (2026-12-30) | La omisión del compose es `true` para transferir y comprar (`evidencia/h4s2m6.txt`) |
 
 ## Hallazgos corregidos
 | Gravedad | Qué pasaba | Dónde quedó |
@@ -127,7 +127,7 @@ Riesgo residual: en TEST los dos interruptores quedan apagados hasta que la app 
 ## Riesgos residuales
 - Este PR integra #991, que debe entrar antes.
 - `identidad` 2.7.0 se despliega **antes** que `nucleo-financiero` 3.0.0: con la anterior, la app no puede pedir la confirmación de un pago por QR.
-- El valor por omisión de los interruptores en el compose de TEST es `false`. R1 lo marcó como P2; se dejó por decisión de la orquestadora, con comentario, hasta H4.S2.M6.
+- La omisión de los dos interruptores en el compose pasó a `true` el 2026-12-30 (H4.S2.M6): una app que no mande la confirmación no puede transferir.
 - El puerto viejo `ProveedorDeRetiro`, `instruirPago` y `ReconciliacionDeRetiros` siguen en el código, sin uso: deuda para otro trabajo.
 - Cada retiro deja una línea en el rastro de lectura de la cuenta de cobro.
 - El retiro del saldo de un socio no lo despacha este trabajo: sigue detrás de su bandera.
