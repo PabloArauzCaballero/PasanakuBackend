@@ -26,8 +26,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Condicion 155 · una ley cambia el metodo del IVA a partir de una fecha. Cada factura usa el que regia el dia que nacio la
- * comision, y una nota de credito el de la factura original. Fechas sinteticas.
+ * Condicion 155 · una ley cambia el metodo del IVA a partir de una fecha. Cada factura usa el que rige el dia en que se
+ * emite, y una nota de credito el de la factura original. Fechas sinteticas.
  */
 class CU32MetodoDelIvaTest extends BaseDeTarifas {
 
@@ -104,11 +104,9 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName(
-            "cuadre: la ultima factura por dentro lleva 1,37 y la primera por fuera 1,18, aunque se emitan el mismo dia")
-    void aLosDosLados() {
-        // 23:59 del 31 en La Paz ya es 1 de junio en UTC: manda el dia de Bolivia.
-        assertThat(ivaFacturado(comisionDel("2026-05-31 23:59:00-04"), null)).isEqualByComparingTo("1.37");
+    @DisplayName("cuadre: una comision de antes del cambio, facturada hoy, lleva el metodo de hoy: 1,18 y no 1,37")
+    void mandaLaFechaDeLaFactura() {
+        assertThat(ivaFacturado(comisionDel("2026-05-31 12:00:00-04"), null)).isEqualByComparingTo("1.18");
         assertThat(ivaFacturado(comisionDel("2026-06-01 00:00:00-04"), null)).isEqualByComparingTo("1.18");
     }
 
@@ -120,14 +118,14 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza: un IVA informado que no es el de esa fecha, y una fecha sin impuestos cargados")
+    @DisplayName("rechaza: un IVA informado que no es el de la fecha de la factura, y una fecha sin impuestos cargados")
     void rechazos() {
         UUID vieja = comisionDel("2026-05-31 12:00:00-04");
-        assertThatThrownBy(() -> ivaFacturado(vieja, "1.21"))
+        assertThatThrownBy(() -> ivaFacturado(vieja, "1.37"))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU32-05"));
-        assertThat(ivaFacturado(vieja, "1.37")).isEqualByComparingTo("1.37");
+        assertThat(ivaFacturado(vieja, "1.18")).isEqualByComparingTo("1.18");
 
         assertThatThrownBy(() -> impuestosDe("10.50", LocalDate.of(2025, 12, 31)))
                 .isInstanceOfSatisfying(
@@ -137,8 +135,8 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "cuadre: la factura lleva el IVA anotado al cobrar la comision, aunque el metodo cambie antes de facturar")
-    void loAnotadoAlCobrar() {
+            "cuadre: si el metodo cambia entre cobrar y facturar, la factura lleva el nuevo y lo anotado no se toca")
+    void cambiaAntesDeFacturar() {
         dslFixtura.execute("DELETE FROM tarifas.calculo_impuesto");
         dslFixtura.execute("DELETE FROM catalogo.impuesto");
         facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-01-01", null);
@@ -171,7 +169,17 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
         dslFixtura.execute("UPDATE tarifas.devengo_comision SET estado = 'COBRADO' WHERE id = ?", devengo.devengoId());
         dslFixtura.execute("ALTER TABLE tarifas.devengo_comision ENABLE TRIGGER USER");
 
-        assertThat(ivaFacturado(devengo.devengoId(), null)).isEqualByComparingTo("1.37");
+        assertThat(ivaFacturado(devengo.devengoId(), null)).isEqualByComparingTo("1.18");
+        assertThat(dslFixtura
+                        .fetchOne(
+                                """
+                                SELECT c.monto_impuesto FROM tarifas.calculo_impuesto c
+                                  JOIN catalogo.impuesto i ON i.id = c.impuesto_id
+                                 WHERE c.devengo_id = ? AND i.codigo = 'IVA'
+                                """,
+                                devengo.devengoId())
+                        .get(0, BigDecimal.class))
+                .isEqualByComparingTo("1.37");
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.calculo_impuesto WHERE devengo_id = ?", devengo.devengoId()))
                 .isEqualTo(2);
