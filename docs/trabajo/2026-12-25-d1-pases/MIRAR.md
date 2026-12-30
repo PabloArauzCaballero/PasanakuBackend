@@ -3,7 +3,7 @@
 Se copia **todo** el bloque, se pega en el servidor y se manda lo que muestra a la orquestadora. No detiene, no arranca y no escribe en la base: solo descarga el código de `test`. No muestra claves ni datos de personas. Termina en `CAMINO 1`, `2` o `3`.
 
 ```bash
-cd /opt/aportaya && PASE=84c61c8838aea720aa892790581da8d65f022856 SOLO_MIRAR=1 bash <<'FIN_MIRAR'
+cd /opt/aportaya && PASE=eec2132979ea03591695adecd855eea285661872 SOLO_MIRAR=1 bash <<'FIN_MIRAR'
 # Paso 0: como esta TEST antes de tocar nada. SOLO LEE: no detiene, no arranca y no escribe en la base; fuera de pase/ no escribe nada.
 # Lo corre «bash pase/pase.sh mirar», tambien con la base caida. No muestra claves ni datos de personas.
 ANTES=2cb096d08bfc0a4e9b85321112a229a27b2d70a3
