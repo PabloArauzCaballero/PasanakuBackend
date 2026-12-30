@@ -171,8 +171,9 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
         assertThat(salida.enEsperaDeFirmas()).isTrue();
         assertThat(devueltos(c)).isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.reparto_de_recargos WHERE fondo_id = ? AND monto = 15.00"
-                                + " AND preparado_por IS NULL AND autorizado_por IS NULL",
+                        """
+                        SELECT count(*)::int FROM garantia.reparto_de_recargos
+                         WHERE fondo_id = ? AND monto = 15.00 AND preparado_por IS NULL AND autorizado_por IS NULL""",
                         c.fondoId()))
                 .isEqualTo(1);
         assertThat(devolver(c, uno).devoluciones()).hasSize(1);
