@@ -12,12 +12,12 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** El cargo de Direccion tal como queda con las semillas reales: aprueba metas y nada de dinero ni de personas. */
+/** El cargo de Direccion tal como queda con las semillas reales: aprueba, no opera dinero ni personas. */
 class CargoDireccionRepositorioTest {
 
     @Test
     @DisplayName(
-            "Dado el catálogo sembrado · Cuando se mira quién aprueba metas · Entonces solo Dirección, sin dinero ni personas, y se da entre dos")
+            "Dado el catálogo sembrado · Cuando se mira quién aprueba metas · Entonces solo Dirección, sin operar dinero ni personas, y se da entre dos")
     void soloDireccionApruebaMetas() {
         DSLContext base =
                 DSL.using(ComoElServicio.duenoDe(BaseDePrueba.otraBase("cargo_direccion")), SQLDialect.POSTGRES);
@@ -47,7 +47,9 @@ class CargoDireccionRepositorioTest {
                         "TABLERO_COMERCIAL_VER",
                         "TABLERO_SISTEMAS_VER",
                         "TABLERO_META_APROBAR",
-                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE");
+                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE",
+                        // Decision del dueno (2026-12-30): la anulacion que pide Contabilidad la aprueba Direccion.
+                        "FACTURA_ANULACION_APROBAR");
         // La segunda aprobacion de compras grandes (CU-211) es decision del dueno: la tiene solo Direccion y no la
         // junta
         // nadie que compre, apruebe o pague.

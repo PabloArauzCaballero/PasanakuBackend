@@ -56,7 +56,7 @@ La salida de la CI del PR #1238 es la que vale. En la Mac, antes de subir: `noti
 - El aviso, con una lista grande de verdad: puede superar el intervalo máximo de consumo de Kafka.
 
 ## Desvíos del plan
-- Se cambió una prueba de `conversaciones`, fuera del lote: fijaba quién confirma reclamos.
+- Se cambiaron dos pruebas fuera del lote que fijaban permisos: `conversaciones` (quién confirma reclamos) e `identidad` (`CargoDireccionRepositorioTest`: Dirección suma la aprobación de anulaciones).
 - La anulación pasó de «otra persona de Contabilidad» a Dirección (decisión posterior).
 - Se quitó `TARIFARIO_MODIFICADO` de la lista de avisos sin emisor y se actualizaron las cifras de tablas y restricciones en los planes.
 
