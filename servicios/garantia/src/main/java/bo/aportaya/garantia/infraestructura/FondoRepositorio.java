@@ -244,7 +244,6 @@ public class FondoRepositorio {
             Dinero porRecargos,
             String estado,
             OffsetDateTime ahora) {
-
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("garantia", "devolucion_fondo")))
                 .set(DSL.field("id", UUID.class), id)
