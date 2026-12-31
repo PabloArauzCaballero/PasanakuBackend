@@ -46,7 +46,8 @@ Ninguna tiene valor por omisión. En `nucleo-financiero`, las cuentas lógicas d
 Además, resueltos estos tres puntos, que dependen de decisiones del dueño y hoy no están resueltos:
 
 - **El sobrante devuelto y reversado no frena el cierre.** La plata salió del pozo del grupo, no de la billetera del fondo, así que
-  el cuadre del fondo no lo ve: solo queda la marca y la alarma ALR-86.
+  el cuadre del fondo no lo ve: solo queda la marca y la alarma ALR-86 (leído en el código, sin prueba).
 - **La marca `PARTIDA_DEVUELTA_REVERSADA` no tiene salida.** Nadie puede darla por resuelta. Con una reposición deja el fondo
   frenado por cuadre; con un aporte, que solo llega a un fondo ya cerrado, no frena nada y queda solo en la alarma.
-- **La devolución a mano por CU-29 no compara con el libro.** Puede devolver un fondo que el cierre automático frenaría.
+- **La devolución a mano por CU-29 no compara con el libro.** Puede devolver un fondo que el cierre automático frenaría
+  (leído en el código, sin prueba).
