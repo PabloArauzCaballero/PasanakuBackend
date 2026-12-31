@@ -5,6 +5,7 @@ export const textosPartidas = {
   situaciones: { pendiente: 'Sin propuesta', propuesta: 'Espera autorización', sinDestino: 'No consta quién la pagó' },
   esMia: 'La propusiste vos: la autoriza otra persona.',
   destino: 'Billetera de quien la pagó',
+  botones: { proponer: 'Proponer', autorizar: 'Autorizar' },
   acciones: { proponer: 'Proponer devolución', autorizar: 'Autorizar devolución' },
   confirmar: { proponer: 'Enviar propuesta', autorizar: 'Autorizar y devolver' },
   consecuencia: {

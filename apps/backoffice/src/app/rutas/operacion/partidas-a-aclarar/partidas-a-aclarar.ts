@@ -46,15 +46,15 @@ const situacionDe = (p: PartidaAAclarar): Situacion => (!p.conQuienDevolver ? 's
             }
           </ng-template>
           <ng-template #acciones let-p>
-            @if (actoPosible(p); as acto) { <ap-boton variante="secundario" (pulsado)="abrir(p, acto)">{{ t.acciones[acto] }}</ap-boton> }
-            @else if (p.propuestaPorMi) { <span class="nota">{{ t.esMia }}</span> }
+            @if (actoPosible(p); as acto) { <ap-boton variante="secundario" (pulsado)="abrir(p, acto)">{{ t.botones[acto] }}</ap-boton> }
+            @else if (p.propuestaPorMi) { <span class="nota mia">{{ t.esMia }}</span> }
           </ng-template>
         </ap-listado>
       }
       @if (firmando(); as f) { <ap-dialogo-firmar-partida [partida]="f.partida" [acto]="f.acto" (cerrar)="cerrar()" (firmada)="terminar(f.acto)" /> }
     </section>
   `,
-  styles: `.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .nota { color: var(--text-2); font: var(--t-cuerpo-chico); } .grupo { display: inline-grid; justify-items: start; } code { font-family: var(--mono); }`,
+  styles: `.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .nota { color: var(--text-2); font: var(--t-cuerpo-chico); } .mia { display: inline-block; max-width: calc(var(--s7) * 3); white-space: normal; } .grupo { display: inline-grid; justify-items: start; } code { font-family: var(--mono); }`,
 })
 export class PartidasAAclarar {
   protected readonly t = textosPartidas
