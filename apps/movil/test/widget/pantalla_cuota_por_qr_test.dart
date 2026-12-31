@@ -25,6 +25,14 @@ void main() {
         .toIso8601String(),
   };
 
+  Map<String, dynamic> saldada() => {
+    ...Map<String, dynamic>.from(
+      ejemplo('aportes', 'consultarMiObligacion', 'ok')['cuerpo'] as Map,
+    ),
+    'estado': 'PAGADO',
+    'pendiente': {'monto': '0.00', 'moneda': 'BOB'},
+  };
+
   Map<String, dynamic> rechazo(String codigo) => {
     'codigo': codigo,
     'mensaje': 'x',
@@ -59,6 +67,12 @@ void main() {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (o, h) {
+          // Tras PAGADA la pantalla relee la cuota: acá, saldada.
+          if (o.path == '/aportes/obligaciones/$_obligacion') {
+            return h.resolve(
+              Response(requestOptions: o, statusCode: 200, data: saldada()),
+            );
+          }
           if (o.path != _ruta) return h.next(o);
           claves.add(o.headers['Idempotency-Key'] as String);
           final (estado, cuerpo) =

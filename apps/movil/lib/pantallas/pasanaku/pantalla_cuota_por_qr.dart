@@ -65,6 +65,13 @@ class _PantallaCuotaPorQrState extends ConsumerState<PantallaCuotaPorQr> {
   }
 
   Widget _orden(OrdenDeCobroDeCuota o, CuotaPorQr qr, bool consultando) {
+    if (o.estado == OrdenDeCobroDeCuotaEstadoEnum.PAGADA) {
+      return CuotaPagada(
+        obligacionId: widget.obligacionId,
+        ordenCobroId: o.ordenCobroId,
+        alPedirOtro: qr.pedirOtro,
+      );
+    }
     final vencidaAca = _vencida == o.ordenCobroId;
     if (!sePuedePagar(o) || vencidaAca) {
       return OrdenCerrada(

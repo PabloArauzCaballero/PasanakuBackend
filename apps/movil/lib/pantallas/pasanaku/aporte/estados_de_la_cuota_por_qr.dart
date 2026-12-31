@@ -1,11 +1,15 @@
 import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/esqueleto.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/errores.dart';
+import 'dominio/proveedores_de_obligaciones.dart';
 import 'textos_de_la_cuota_por_qr.dart';
 
 Widget _volver(BuildContext context) => Boton(
@@ -20,7 +24,7 @@ Widget _pedirOtro(VoidCallback alPedir) => Boton(
   onPressed: alPedir,
 );
 
-/// La orden que ya no se puede pagar: pagada, vencida o anulada.
+/// La orden que ya no se puede pagar: vencida o anulada. La pagada es [CuotaPagada].
 class OrdenCerrada extends StatelessWidget {
   const OrdenCerrada({
     super.key,
@@ -32,11 +36,6 @@ class OrdenCerrada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (estado) {
-    OrdenDeCobroDeCuotaEstadoEnum.PAGADA => EstadoVacio(
-      titulo: TextosDeLaCuotaPorQr.pagada,
-      mensaje: TextosDeLaCuotaPorQr.pagadaDetalle,
-      accion: _volver(context),
-    ),
     OrdenDeCobroDeCuotaEstadoEnum.ANULADA => EstadoVacio(
       titulo: TextosDeLaCuotaPorQr.anulado,
       mensaje: TextosDeLaCuotaPorQr.anuladoDetalle,
@@ -48,6 +47,57 @@ class OrdenCerrada extends StatelessWidget {
       accion: _pedirOtro(alPedirOtro),
     ),
   };
+}
+
+/// El pago llegó. Que la cuota quede saldada lo dice su lectura, no la orden: un recargo
+/// posterior al QR deja un resto, y se muestra con la forma de pedirlo.
+class CuotaPagada extends ConsumerWidget {
+  const CuotaPagada({
+    super.key,
+    required this.obligacionId,
+    required this.ordenCobroId,
+    required this.alPedirOtro,
+  });
+  final String obligacionId;
+  final String ordenCobroId;
+  final VoidCallback alPedirOtro;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final proveedor = saldoTrasElPagoProvider((
+      obligacionId: obligacionId,
+      ordenCobroId: ordenCobroId,
+    ));
+    return ref
+        .watch(proveedor)
+        .when(
+          loading: () => const Esqueleto(filas: 3),
+          error: (e, _) => EstadoError(
+            error: e,
+            reintentar: () => ref.invalidate(proveedor),
+          ),
+          data: (c) {
+            if (!c.admitePago || c.pendiente.monto == '0.00') {
+              return EstadoVacio(
+                titulo: TextosDeLaCuotaPorQr.pagada,
+                mensaje: TextosDeLaCuotaPorQr.pagadaDetalle,
+                accion: _volver(context),
+              );
+            }
+            final falta = formatearMonto(
+              monto: c.pendiente.monto,
+              moneda: c.pendiente.moneda,
+            );
+            return EstadoVacio(
+              titulo: TextosDeLaCuotaPorQr.pagadaEnParte,
+              mensaje: TextosDeLaCuotaPorQr.todaviaFalta(falta),
+              accion: c.cuotaPorQr && !c.pagoEnProceso
+                  ? _pedirOtro(alPedirOtro)
+                  : _volver(context),
+            );
+          },
+        );
+  }
 }
 
 /// No hay QR: apagado, nada por pagar, una regla que lo impide o una falla que se reintenta.

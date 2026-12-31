@@ -14,6 +14,9 @@ abstract final class TextosDeLaCuotaPorQr {
   static const referencia = 'Referencia';
   static const pagada = 'Cuota pagada';
   static const pagadaDetalle = 'Recibimos la confirmación de tu pago.';
+  static const pagadaEnParte = 'Recibimos tu pago';
+  static String todaviaFalta(String monto) =>
+      'Tu cuota cambió después de que pediste el QR: todavía debés $monto.';
   static const sinDeuda = 'No tenés nada por pagar acá';
   static const sinDeudaDetalle =
       'Esta cuota ya no tiene saldo pendiente. Revisá el estado de tu grupo.';

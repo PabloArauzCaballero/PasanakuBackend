@@ -5,6 +5,7 @@ import '../../../dominio/cliente.dart';
 import '../../../dominio/errores.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
+import '../aporte/dominio/proveedores_de_obligaciones.dart';
 
 /// La orden sigue esperando el pago y trae el QR para mostrar.
 bool sePuedePagar(OrdenDeCobroDeCuota o) =>
@@ -18,7 +19,8 @@ bool sePuedePagar(OrdenDeCobroDeCuota o) =>
 /// CU-21 · el QR externo de la cuota. No mueve plata y la app no dicta nada: el importe y la
 /// vigencia son del servidor. Mientras la orden sirve se conserva la clave, así que volver a
 /// preguntar trae la MISMA orden y su estado; cuando ya no sirve, la clave se libera y
-/// [pedirOtro] emite una nueva.
+/// [pedirOtro] emite una nueva. Una orden PAGADA libera la clave al llegar: si la cuota todavía
+/// debe (un recargo posterior al QR), lo que falta se pide con otra.
 class CuotaPorQr extends AsyncNotifier<OrdenDeCobroDeCuota> {
   CuotaPorQr(this.obligacionId);
   final String obligacionId;
@@ -39,7 +41,11 @@ class CuotaPorQr extends AsyncNotifier<OrdenDeCobroDeCuota> {
             idempotencyKey: clave,
             body: const <String, Object?>{},
           );
-      return r.data!;
+      final orden = r.data!;
+      if (orden.estado == OrdenDeCobroDeCuotaEstadoEnum.PAGADA) {
+        idempotencia.cerrar(_formulario, clave: clave);
+      }
+      return orden;
     } catch (e) {
       final error = errorDeDominio(e);
       // Un rechazo de regla no emitió nada con esta clave: el próximo pedido es otro.
@@ -50,8 +56,17 @@ class CuotaPorQr extends AsyncNotifier<OrdenDeCobroDeCuota> {
     }
   }
 
-  /// Pregunta cómo quedó ESTA orden.
-  void refrescar() => ref.invalidateSelf();
+  /// Pregunta cómo quedó ESTA orden. Ya PAGADA no se vuelve a pedir (saldría una orden nueva
+  /// sin que la persona la pida): se relee lo que la cuota todavía debe.
+  void refrescar() {
+    if (state case AsyncData(
+      :final value,
+    ) when value.estado == OrdenDeCobroDeCuotaEstadoEnum.PAGADA) {
+      ref.invalidate(saldoTrasElPagoProvider);
+      return;
+    }
+    ref.invalidateSelf();
+  }
 
   void pedirOtro() {
     ref.read(idempotenciaProvider.notifier).cerrar(_formulario);
