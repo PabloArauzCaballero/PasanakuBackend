@@ -111,6 +111,15 @@ abstract class BaseDeCuotaPorQr extends BaseDeAportes {
         return Sesiones.de(persona, "PARTICIPANTE", "BILLETERA_OPERAR", "BILLETERA_VER");
     }
 
+    /** Lo que `consultarMiObligacion` le dice a la app sobre pagar esta cuota por QR. */
+    protected boolean seOfrece(RequestPostProcessor sesion) {
+        Http r = llamar(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                        "/aportes/obligaciones/{id}", obligacion)
+                .with(sesion));
+        exigir(r, 200);
+        return r.json().path("cuotaPorQrDisponible").asBoolean();
+    }
+
     protected Http pedir(UUID clave) {
         return llamar(ordenDe(obligacion, clave).with(dueno()));
     }

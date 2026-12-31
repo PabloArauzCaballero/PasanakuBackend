@@ -49,7 +49,7 @@ const codigosDeRechazoDefinitivo = <String>{
   // Pagar una cuota.
   'AP-CU21-01', 'AP-CU21-02', 'AP-CU21-03', 'AP-CU21-04', 'AP-CU21-05',
   'AP-CU21-06', 'AP-CU21-10',
-  'AP-CU21-11',
+  'AP-CU21-11', 'AP-CU21-21',
   // Comprar en la tienda, calificar y sugerir.
   'AP-CU139-01', 'AP-CU139-02', 'AP-CU139-03', 'AP-CU139-04', 'AP-CU139-05',
   'AP-CU139-06', 'AP-CU139-10', 'AP-CU139-11',

@@ -92,6 +92,7 @@ const Map<String, String> pagoDeCuotaConSaldo = {
   'AP-CU21-06': 'Esta cuota no es tuya.',
   'AP-CU21-07':
       'No pudimos confirmar la cuota con el grupo. Esperá un momento y probá de nuevo.',
+  'AP-CU21-21': 'Pagar la cuota con QR no está disponible por ahora.',
 };
 
 /// CU-18 · cuenta destino (entregas.yaml): «Cobrar mi turno» pega cada texto a su campo.

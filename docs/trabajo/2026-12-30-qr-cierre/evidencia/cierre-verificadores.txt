@@ -1,0 +1,23 @@
+rc=0 scripts/verificar_boveda.py
+rc=0 scripts/verificar_carriles.py
+rc=0 scripts/verificar_contratos_limites.py
+rc=0 scripts/verificar_criterios.py
+rc=0 scripts/verificar_dinero_del_erp.py
+rc=0 scripts/verificar_estados_frontend.py
+rc=0 scripts/verificar_eventos_sin_oyente.py
+rc=0 scripts/verificar_frontend.py
+rc=0 scripts/verificar_identidad_local.py
+rc=0 scripts/verificar_maqueta.py
+rc=0 scripts/verificar_matriz_negativa.py
+rc=0 scripts/verificar_narrativas.py
+rc=0 scripts/verificar_porcentajes.py
+rc=0 scripts/verificar_pruebas_web.py
+rc=0 scripts/verificar_rol_real.py
+rc=0 scripts/verificar_rutas_frontend.py
+rc=0 scripts/verificar_rutas_llamadas.py
+rc=0 scripts/verificar_seguridad.py
+rc=0 scripts/verificar_tarifas.py
+extraer --verificar: 325 esquemas en el codigo, 325 en disco, 0 con deriva
+deriva de sql/:  3 files changed, 3 insertions(+), 3 deletions(-)
+docker-compose.coolify.yml:320:      CUOTA_POR_QR_HABILITADO: "${CUOTA_POR_QR_HABILITADO:-false}"
+servicios/aportes/src/main/resources/application.yml:60:      habilitado: ${CUOTA_POR_QR_HABILITADO:false}
