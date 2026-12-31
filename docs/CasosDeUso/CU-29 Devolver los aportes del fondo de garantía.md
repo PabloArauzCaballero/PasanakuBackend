@@ -142,7 +142,7 @@ export const ErroresCU29 = {
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-GAR-06` ·
 `R-GRP-13` · `R-GAR-14` · `R-GAR-15` · `R-GAR-18` · `R-GAR-19` ·
-`R-GAR-20`
+`R-GAR-20` · `R-GAR-34` (una partida a aclarar se devuelve con dos personas y motivo)
 
 ## Evidencia que deja
 

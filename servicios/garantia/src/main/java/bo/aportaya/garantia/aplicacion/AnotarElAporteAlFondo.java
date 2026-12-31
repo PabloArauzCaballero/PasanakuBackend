@@ -88,7 +88,8 @@ public class AnotarElAporteAlFondo {
                                 p.grupoId(),
                                 p.transaccionId(),
                                 p.monto(),
-                                true,
+                                PartidasAAclarar.Origen.APORTE,
+                                p.participanteId(),
                                 reloj.ahora().atOffset(ZoneOffset.UTC));
                 return Resultado.SIN_FONDO_ACTIVO;
             }

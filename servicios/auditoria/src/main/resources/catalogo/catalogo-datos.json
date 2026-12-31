@@ -110,11 +110,11 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 44,
-   "tablasDeNegocio": 37,
-   "columnas": 471,
-   "relaciones": 100,
-   "appendOnly": 10,
+   "tablas": 45,
+   "tablasDeNegocio": 38,
+   "columnas": 479,
+   "relaciones": 103,
+   "appendOnly": 11,
    "conDatosPersonales": 1,
    "servicio": "garantia"
   },
@@ -52313,6 +52313,16 @@
     "entrantes": [
      {
       "columna": "movimiento_fondo_id",
+      "tabla": "paso_de_partida",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_paso_de_partida_movimiento_fondo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "movimiento_fondo_id",
       "tabla": "cobertura_incumplimiento",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -52333,7 +52343,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento. Reglas nombradas: uq_movimiento_fondo_clave.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento, paso_de_partida. Reglas nombradas: uq_movimiento_fondo_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -52352,6 +52362,156 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "paso_de_partida",
+   "esquema": "garantia",
+   "tipo": "NEGOCIO",
+   "modulo": "08",
+   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
+   "servicio": "garantia",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La historia de una partida a aclarar del modelo A: de quién era la plata, quién propuso devolverla y quién lo autorizó.",
+    "negocio": "Que la plata que entró y no tiene dónde imputarse vuelva a quien la pagó, con dos personas.",
+    "porQue": "La partida es un movimiento_fondo, que no se edita: quién pagó y las dos firmas van en filas aparte."
+   },
+   "notaDeSistema": "Una fila por paso (ANOTADA, PROPUESTA, AUTORIZADA), única por partida (R-GAR-34). Retención: la misma que movimiento_fondo.",
+   "reglas": [
+    "uq_paso_de_partida",
+    "ck_paso_de_partida_firma"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "movimiento_fondo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "movimiento_fondo",
+     "negocio": "Referencia por clave foránea a la entidad movimiento_fondo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a movimiento_fondo, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "garantia"
+    },
+    {
+     "nombre": "paso",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa paso en el modelo de paso_de_partida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen",
+     "tipo": "VARCHAR(12)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa origen en el modelo de paso_de_partida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "participante_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "participante",
+     "negocio": "Referencia al miembro participante en el círculo de ahorro pasanaku.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a participante.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "actor_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(200)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(200), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de registrado en paso_de_partida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "movimiento_fondo_id",
+      "tabla": "movimiento_fondo",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_paso_de_partida_movimiento_fondo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "participante_id",
+      "tabla": "participante",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_paso_de_partida_participante_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "actor_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_paso_de_partida_actor_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de grupos.participante, identidad.usuario, movimiento_fondo. Reglas nombradas: uq_paso_de_partida, ck_paso_de_partida_firma.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "politica_sancion",
@@ -59453,6 +59613,16 @@
      },
      {
       "columna": "participante_id",
+      "tabla": "paso_de_partida",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_paso_de_partida_participante_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "participante_id",
       "tabla": "devolucion_fondo",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -59543,7 +59713,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, aportes.preferencia_pago_automatico, calificacion_turno, cupo, entregas.entrega_fondo, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, aportes.preferencia_pago_automatico, calificacion_turno, cupo, entregas.entrega_fondo, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.paso_de_partida, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -74825,6 +74995,16 @@
       "obligatoria": false
      },
      {
+      "columna": "actor_id",
+      "tabla": "paso_de_partida",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_paso_de_partida_actor_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "preparado_por",
       "tabla": "reparto_de_recargos",
       "esquema": "garantia",
@@ -77396,7 +77576,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.acceso_para_recargo, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.adjunto_ticket, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.evento_ticket, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.mensaje_ticket, conversaciones.miembro_socio_chat, conversaciones.nota_ticket, conversaciones.operador_soporte, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, conversaciones.reclamo_entrega, conversaciones.respuesta_guardada, conversaciones.ticket_atencion, conversaciones.version_respuesta_guardada, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.cierre_aviso_incidente, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_de_personas, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.estimacion_afectados_incidente, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.freno_de_salidas, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.lista_afectados_incidente, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, cumplimiento.titular_afectado, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, envio_de_correo, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.archivo_de_factura, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.cobro_cuenta_por_cobrar, erp.contrato_con_proveedor, erp.cuenta_de_proveedor, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.extracto_de_empresa, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.rendicion_de_gastos, erp.resolucion_de_anulacion, erp.resolucion_de_cuenta_de_proveedor, erp.resolucion_de_rendicion, erp.resolucion_de_tope, erp.segunda_aprobacion_factura, erp.tercero_comercial, erp.tope_de_compra, evidencia_medida_cuenta, evidencia_step_up_consumida, excepcion_segregacion, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.decision_de_anulacion, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.propuesta_de_anulacion, garantia.registro_incumplimiento, garantia.reparto_de_recargos, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.acto_de_restitucion, nucleo_financiero.asiento_contable, nucleo_financiero.aviso_de_restitucion, nucleo_financiero.bloqueo_saldo, nucleo_financiero.caso_contable, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.liberacion_de_devolucion, nucleo_financiero.orden_retiro, nucleo_financiero.paso_caso_contable, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.regla_automatizacion, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.coincidencia_por_aclarar, publicidad.compra_a_aliado, publicidad.cribado_de_socio, publicidad.declaracion_sin_vinculo, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_legal_anterior, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, recuperacion_asistida, referencia_personal, reputacion_usuario, restriccion_usuario, revision_de_acceso, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_de_ficha, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.propuesta_tarifario, tarifas.simulacion_tarifa, texto_de_medida_cuenta, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.acceso_para_recargo, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.adjunto_ticket, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.evento_ticket, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.mensaje_ticket, conversaciones.miembro_socio_chat, conversaciones.nota_ticket, conversaciones.operador_soporte, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, conversaciones.reclamo_entrega, conversaciones.respuesta_guardada, conversaciones.ticket_atencion, conversaciones.version_respuesta_guardada, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.cierre_aviso_incidente, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_de_personas, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.estimacion_afectados_incidente, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.freno_de_salidas, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.lista_afectados_incidente, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, cumplimiento.titular_afectado, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, envio_de_correo, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.archivo_de_factura, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.cobro_cuenta_por_cobrar, erp.contrato_con_proveedor, erp.cuenta_de_proveedor, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.extracto_de_empresa, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.rendicion_de_gastos, erp.resolucion_de_anulacion, erp.resolucion_de_cuenta_de_proveedor, erp.resolucion_de_rendicion, erp.resolucion_de_tope, erp.segunda_aprobacion_factura, erp.tercero_comercial, erp.tope_de_compra, evidencia_medida_cuenta, evidencia_step_up_consumida, excepcion_segregacion, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.decision_de_anulacion, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.paso_de_partida, garantia.promesa_pago, garantia.propuesta_de_anulacion, garantia.registro_incumplimiento, garantia.reparto_de_recargos, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.acto_de_restitucion, nucleo_financiero.asiento_contable, nucleo_financiero.aviso_de_restitucion, nucleo_financiero.bloqueo_saldo, nucleo_financiero.caso_contable, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.liberacion_de_devolucion, nucleo_financiero.orden_retiro, nucleo_financiero.paso_caso_contable, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.regla_automatizacion, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.coincidencia_por_aclarar, publicidad.compra_a_aliado, publicidad.cribado_de_socio, publicidad.declaracion_sin_vinculo, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_legal_anterior, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, recuperacion_asistida, referencia_personal, reputacion_usuario, restriccion_usuario, revision_de_acceso, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_de_ficha, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.propuesta_tarifario, tarifas.simulacion_tarifa, texto_de_medida_cuenta, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,

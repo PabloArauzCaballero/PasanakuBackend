@@ -6631,7 +6631,9 @@ CREATE CONSTRAINT TRIGGER tg_devolucion_con_su_origen
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.tipo IN ('DEVOLUCION', 'REVERSO')
                      AND NEW.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
-                     AND NEW.clave_idempotencia NOT LIKE 'reparto-del-cierre:%')
+                     AND NEW.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+                     -- R-GAR-34: la partida a aclarar devuelve un saldo sin imputar; su unicidad es por partida.
+                     AND NEW.clave_idempotencia NOT LIKE 'partida-devuelta:%')
   EXECUTE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen();
 
 -- ALR-35 · cuantos movimientos ya volvieron de mas, y cuantas devoluciones no dicen de que movimiento salen. Tiene que dar cero. Se
@@ -6643,6 +6645,7 @@ CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
         + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
             WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
               AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+              AND t.clave_idempotencia NOT LIKE 'partida-devuelta:%'
               AND NOT (t.tipo = 'DEVOLUCION' AND t.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%')
               AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id)))::integer
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
@@ -7259,6 +7262,38 @@ CREATE TRIGGER tg_anulacion_a_mano_confirmada
   BEFORE INSERT ON historial_estado_incumplimiento
   FOR EACH ROW WHEN (NEW.estado_nuevo = 'ANULADO_POR_ERROR' AND NOT NEW.es_automatico)
   EXECUTE FUNCTION fn_gar_anulacion_a_mano_confirmada();
+
+-- R-GAR-34 · partidas a aclarar: cada paso una sola vez, motivo en las dos firmas y dos personas distintas.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_paso_de_partida
+  ON paso_de_partida (movimiento_fondo_id, paso);
+ALTER TABLE paso_de_partida DROP CONSTRAINT IF EXISTS ck_paso_de_partida_firma;
+ALTER TABLE paso_de_partida
+  ADD CONSTRAINT ck_paso_de_partida_firma CHECK (
+        (paso = 'ANOTADA' AND origen IS NOT NULL AND actor_id IS NULL)
+     OR (paso <> 'ANOTADA' AND actor_id IS NOT NULL AND length(btrim(coalesce(motivo, ''))) > 0));
+CREATE OR REPLACE FUNCTION garantia.fn_gar_partida_dos_personas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.paso = 'AUTORIZADA' AND NOT EXISTS (
+       SELECT 1 FROM garantia.paso_de_partida p
+        WHERE p.movimiento_fondo_id = NEW.movimiento_fondo_id AND p.paso = 'PROPUESTA' AND p.actor_id <> NEW.actor_id) THEN
+    RAISE EXCEPTION 'R-GAR-34: la partida % la autoriza una persona distinta de la que la propuso', NEW.movimiento_fondo_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_paso_de_partida_dos_personas ON paso_de_partida;
+CREATE TRIGGER tg_paso_de_partida_dos_personas
+  BEFORE INSERT ON paso_de_partida
+  FOR EACH ROW EXECUTE FUNCTION garantia.fn_gar_partida_dos_personas();
+ALTER TABLE paso_de_partida ENABLE ROW LEVEL SECURITY;
+ALTER TABLE paso_de_partida FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_paso_de_partida_lectura ON paso_de_partida;
+CREATE POLICY pol_paso_de_partida_lectura ON paso_de_partida
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+DROP POLICY IF EXISTS pol_paso_de_partida_alta ON paso_de_partida;
+CREATE POLICY pol_paso_de_partida_alta ON paso_de_partida
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
 -- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
@@ -10034,7 +10069,7 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
       FROM garantia.evento_dominio e
      WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
                       'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado',
-                      'garantia.cobertura_reintegrada')
+                      'garantia.cobertura_reintegrada', 'garantia.partida_devuelta')
        AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
@@ -10110,7 +10145,14 @@ RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
     FROM garantia.movimiento_fondo m
    WHERE m.referencia_tipo IN ('PARTIDA_EN_FONDO', 'PARTIDA_EN_POZO')
      AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo a
-                      WHERE a.fondo_id = m.fondo_id AND a.clave_idempotencia = 'ANULA_ACLARAR|' || m.referencia_id)
+                      WHERE a.fondo_id = m.fondo_id
+                        AND a.clave_idempotencia IN ('ANULA_ACLARAR|' || m.referencia_id, 'RESOLVER|' || m.referencia_id))
+  HAVING count(*) > 0
+  UNION ALL
+  -- El cobro se reverso despues de devolver su partida: esa plata salio dos veces y la mira Tesoreria.
+  SELECT 'PARTIDA_DEVUELTA_REVERSADA', count(*), min(m.fecha)
+    FROM garantia.movimiento_fondo m
+   WHERE m.referencia_tipo = 'PARTIDA_DEVUELTA_REVERSADA'
   HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 

@@ -89,6 +89,9 @@ final class SalidasDeDineroDeclaradas {
                     "tarifas/autorizarDevolucionDeComision",
                     "Del equipo, con dos personas: devuelve una comision a quien la pago."),
             Map.entry(
+                    "garantia/autorizarDevolucionDePartida",
+                    "Del equipo, con dos personas: devuelve a quien la pago una partida a aclarar. Apagada."),
+            Map.entry(
                     "erp/pagarFacturaDeProveedor",
                     "Del equipo: plata de la empresa; quien aprobo la factura no la paga."),
             Map.entry(
@@ -134,7 +137,7 @@ final class SalidasDeDineroDeclaradas {
                     """
                     declararIncumplimiento presentarDescargo avisarDeNuevo resolverDescargo apelarDescargo
                     resolverApelacion ejecutarAval restringirDeudor levantarRestriccion devolverFondo proponerReemplazo
-                    prepararRepartoDeRecargos autorizarRepartoDeRecargos
+                    prepararRepartoDeRecargos autorizarRepartoDeRecargos proponerDevolucionDePartida
                     aprobarReemplazo cancelarReemplazo iniciarDisolucion cancelarDisolucion proponerAnulacion
                     rechazarAnulacion
                     """),

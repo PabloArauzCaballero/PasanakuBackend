@@ -58,7 +58,13 @@ public class ReintegrarAlFondo {
 
     /** {@code referenciaId}: la transaccion de billetera de la reposicion, o la cobertura de la que sobro. */
     public record Vuelta(
-            UUID eventoId, UUID correlationId, UUID grupoId, UUID obligacionId, UUID referenciaId, Dinero monto) {}
+            UUID eventoId,
+            UUID correlationId,
+            UUID grupoId,
+            UUID obligacionId,
+            UUID referenciaId,
+            UUID participanteId,
+            Dinero monto) {}
 
     private final Datos datos;
     private final DeudaRepositorio deudas;
@@ -119,7 +125,9 @@ public class ReintegrarAlFondo {
             if (v.monto().esMayorQue(debido)) {
                 // Lo que no tiene deuda que abonar no se pierde: queda a aclarar (ALR-86).
                 UUID grupo = deuda == null ? v.grupoId() : deuda.grupoId();
-                partidas.anotar(dsl, grupo, v.referenciaId(), v.monto().menos(debido), !moverDelPozo, ahora);
+                var origen = moverDelPozo ? PartidasAAclarar.Origen.SOBRANTE : PartidasAAclarar.Origen.REPOSICION;
+                partidas.anotar(
+                        dsl, grupo, v.referenciaId(), v.monto().menos(debido), origen, v.participanteId(), ahora);
             }
             if (debido.esCero()) {
                 return Resultado.SIN_DEUDA;
@@ -172,6 +180,10 @@ public class ReintegrarAlFondo {
             }
             boolean habiaPartida =
                     partidas.anular(dsl, transaccionOriginalId, reloj.ahora().atOffset(ZoneOffset.UTC));
+            if (habiaPartida) {
+                // Una entrega tardia del mismo cobro no vuelve a imputar lo que ya se revirtio.
+                consumidos.registrar(dsl, transaccionOriginalId, MARCA_REVERSADA);
+            }
             var abono =
                     porCuota.abonoPorClave(dsl, clave(transaccionOriginalId)).orElse(null);
             if (abono == null) {

@@ -49,6 +49,7 @@ aportaya:
         garantia.cobertura_aplicada,
         garantia.deuda_abonada,
         garantia.cobertura_reintegrada,
+        garantia.partida_devuelta,
         garantia.recargo_aplicado,
         garantia.recargo_anulado,
         garantia.fondo_cerrado

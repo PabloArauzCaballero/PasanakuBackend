@@ -2,7 +2,7 @@ package bo.aportaya.garantia.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.garantia.aplicacion.CierreDelCicloDelFondo;
+import bo.aportaya.garantia.aplicacion.CierreDelFondoDelModeloA;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,8 +14,8 @@ class GuardiaDelModeloATest {
 
     private static final String BANDERA = "aportaya.modelo-a.habilitado";
 
-    private final ApplicationContextRunner contexto =
-            new ApplicationContextRunner().withUserConfiguration(GuardiaDelModeloA.class, CierreDelCicloDelFondo.class);
+    private final ApplicationContextRunner contexto = new ApplicationContextRunner()
+            .withUserConfiguration(GuardiaDelModeloA.class, CierreDelFondoDelModeloA.class);
 
     @ParameterizedTest
     @ValueSource(strings = {"local", "test", "staging", "production"})
@@ -31,6 +31,13 @@ class GuardiaDelModeloATest {
                             .satisfies(e -> GuardiaDelModeloA.faltantes()
                                     .forEach(f -> assertThat(e.getMessage()).contains(f)));
                 });
+    }
+
+    @Test
+    @DisplayName("el reparto de recargos con deudas vivas figura entre lo que falta: sin el hay grupos que no cierran")
+    void recargosConDeudaViva() {
+        contexto.withPropertyValues(BANDERA + "=true").run(c -> assertThat(c.getStartupFailure())
+                .hasMessageContaining("no hay reparto de recargos cuando quedan deudas vivas"));
     }
 
     @Test

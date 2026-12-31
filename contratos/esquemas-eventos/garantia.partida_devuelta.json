@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.partida_devuelta",
+  "description": "Carga de aportaya.garantia.partida_devuelta. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/ResolverPartidasAAclarar.java",
+  "type": "object",
+  "properties": {
+    "asiento": {},
+    "bolsillo": {},
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "partidaId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "asiento",
+    "bolsillo",
+    "grupoId",
+    "moneda",
+    "monto",
+    "partidaId",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}
