@@ -13,11 +13,10 @@ export type Acto = 'proponer' | 'autorizar'
 export function partidasAAclararDe() {
   const http = inject(HttpClient)
   const base = `${inject(GATEWAY)}/garantia/partidas-a-aclarar`
-  const firmar = (id: string, paso: 'propuesta' | 'autorizacion', motivo: string) =>
-    firstValueFrom(http.post<PartidaFirmada>(`${base}/${id}/${paso}`, { motivo }))
   return {
     listar: () => firstValueFrom(http.get<PartidasAAclarar>(base)).then((r) => r.partidas),
-    proponer: (id: string, motivo: string) => firmar(id, 'propuesta', motivo),
-    autorizar: (id: string, motivo: string) => firmar(id, 'autorizacion', motivo),
+    // Cada ruta escrita entera: verificar_rutas_frontend las cruza contra el contrato.
+    proponer: (id: string, motivo: string) => firstValueFrom(http.post<PartidaFirmada>(`${base}/${id}/propuesta`, { motivo })),
+    autorizar: (id: string, motivo: string) => firstValueFrom(http.post<PartidaFirmada>(`${base}/${id}/autorizacion`, { motivo })),
   }
 }

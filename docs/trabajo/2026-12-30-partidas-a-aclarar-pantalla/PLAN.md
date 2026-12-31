@@ -16,28 +16,28 @@
 ## H1 — La devolución de una partida se puede terminar desde el backoffice
 **CA:** dado una partida pendiente, cuando una persona la propone y otra la autoriza, entonces las dos lo hacen desde la pantalla y
 la que propuso no ve «Autorizar». **DoD:** `tareas-por-rol` y la suite del backoffice en verde, lint, e2e con capturas miradas.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Servidor
 **CA:** cualquiera de los dos permisos lee; el mismo actor sigue rechazado. **DoD:** pruebas de garantia en verde.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Lectura con cualquiera de los dos permisos | 401 sin sesión, 403 sin ninguno | `PartidasAAclararWebTest` | EN CURSO |
-| H1.S1.M2 | `propuestaPorMi` calculado en el servidor | verdadero solo para quien propuso, que no autoriza | `CU29PartidaAAclararTest` | TODO |
-| H1.S1.M3 | Contrato 7.5.0 y artefactos regenerados | `regenerar.sh` sin cambios | segunda corrida | TODO |
+| H1.S1.M1 | Lectura con cualquiera de los dos permisos | 401 sin sesión, 403 sin ninguno | `PartidasAAclararWebTest` | HECHO |
+| H1.S1.M2 | `propuestaPorMi` calculado en el servidor | verdadero solo para quien propuso, que no autoriza | `CU29PartidaAAclararTest` | HECHO |
+| H1.S1.M3 | Contrato 7.5.0 y artefactos regenerados | `regenerar.sh` sin cambios | segunda corrida | HECHO |
 
 ### H1.S2 — Pantalla
 **CA:** cuatro estados, apagado explicado, sin doble envío, permisos iguales a los del servidor. **DoD:** specs, typecheck, lint.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Lista, diálogo de las dos firmas, ruta y menú | la pantalla cumple el CA | `partidas-a-aclarar.spec.ts` | TODO |
-| H1.S2.M2 | Accesibilidad y teclado | sin violaciones axe, foco en el diálogo | spec a11y y e2e | TODO |
-| H1.S2.M3 | Suite completa, typecheck, lint | verde | `yarn test`, `yarn lint` | TODO |
-| H1.S2.M4 | E2E con capturas en tres anchos y dos temas | capturas miradas | `yarn e2e` dirigido | TODO |
+| H1.S2.M1 | Lista, diálogo de las dos firmas, ruta y menú | la pantalla cumple el CA | `partidas-a-aclarar.spec.ts` | HECHO |
+| H1.S2.M2 | Accesibilidad y teclado | sin violaciones axe, foco en el diálogo | spec a11y y e2e | HECHO |
+| H1.S2.M3 | Suite completa, typecheck, lint | verde | `yarn test`, `yarn lint` | HECHO |
+| H1.S2.M4 | E2E con capturas en tres anchos y dos temas | capturas miradas | `yarn e2e` dirigido | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
