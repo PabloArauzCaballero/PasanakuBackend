@@ -1,8 +1,8 @@
-> **AVANCE: 1 / 2 — 50,0 %.** Medido y corregido en los apoyos comunes; falta ver la CI en verde.
+> **AVANCE: 2 / 2 — 100,0 %.** Microtareas cerradas; el hito sigue A MEDIAS porque la causa no está demostrada.
 
 # Reporte — Captura intermitente en las pruebas de la web
 
-- Fecha: 2026-12-31 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-captura-intermitente-20261231` · Peldaño: `RUNS`
+- Fecha: 2026-12-31 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-captura-intermitente-20261231` · Peldaño: `TESTED` (pruebas de pantalla en verde en la CI)
 
 ## Causa
 Muy probable, no demostrada: la captura se pide antes de que el navegador dibuje un cuadro del tamaño nuevo.
@@ -16,13 +16,15 @@ Muy probable, no demostrada: la captura se pide antes de que el navegador dibuje
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Falla reproducida en Linux con carga | `medir-por-tandas.cjs` (52898663608) y `medir.cjs` (52901572256) | `evidencia/medicion.txt` |
+| H1.S1.M2 | Los dos apoyos comunes esperan el dibujo; las pruebas de pantalla pasan | CI del PR #1286, corrida 52913103627 (44c33b25fb) | PASS: web 61 passed; backoffice 6, 832 y 818 passed, sin fallas ni inestables; `evidencia/ci-52913103627.txt` |
+| (extra) | La prueba de invitación repetida con el arreglo | `playwright test invitacion.e2e.ts --repeat-each=60 --retries=0` en la Mac | PASS: 300 passed; `evidencia/invitacion-repeat-each-60.txt`. En la Mac la falla nunca se reprodujo: no prueba la causa |
 
 ## A medias
-### H1.S1.M2 — Esperar el dibujo antes de capturar
-- Qué anda: `capturaDiagnosticada` y `capturar` esperan dos cuadros; los tipos cierran.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: ver las pruebas de pantalla de la CI en verde.
-- Dónde quedó: `apps/backoffice/e2e/apoyo/`.
+### H1 — Causa y arreglo
+- Qué anda: el apoyo común espera el dibujo y las pruebas de pantalla pasan en la CI.
+- Qué no anda: la causa sigue sin demostrar. La reproducción fue sobre una página sintética y la comparación justa (1 en 5311 contra 0 en 5303) no es concluyente.
+- Qué falta exactamente: una medición concluyente con la página de invitación, o un rojo nuevo con su traza que confirme o descarte la causa. Las filas espejo (kong H6.S1.M10, dec3-cierres H1.S1.M8, dec3-correcciones-c H1.S1.M6, s5 H1.S1.M3) siguen A MEDIAS por esto.
+- Dónde quedó: `apps/backoffice/e2e/apoyo/`, ya integrado.
 
 ## Pendiente
 ninguna
