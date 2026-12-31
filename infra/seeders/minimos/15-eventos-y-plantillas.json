@@ -11258,7 +11258,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "No pudimos enviar tu entrega",
-          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app. Después nuestro equipo tiene que volver a enviar tu entrega. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -11335,7 +11335,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "No pudimos enviar tu entrega",
-          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app. Después nuestro equipo tiene que volver a enviar tu entrega. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -11412,7 +11412,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "No pudimos enviar tu entrega",
-          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app. Después nuestro equipo tiene que volver a enviar tu entrega. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
             "comprobante": "string",

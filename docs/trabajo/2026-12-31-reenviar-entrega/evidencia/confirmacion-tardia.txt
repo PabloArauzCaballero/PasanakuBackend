@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests *CU28ConfirmacionTardiaTrasReenviarTest --tests *CU28PagoSobreOrdenCerradaTest
+<testsuite name="bo.aportaya.entregas.CU28ConfirmacionTardiaTrasReenviarTest" tests="2" skipped="0" failures="0" errors="0"
+<testcase name="fuera de orden · la confirmacion tardia llega antes de reenviar: no se emite otra orden y el mayor no recibe ningun asiento"
+<testcase name="fuera de orden · la confirmacion tardia llega despues de reenviar: la orden nueva se acredita igual, con un solo asiento, y el primer pago queda solo como incidencia"
+<testsuite name="bo.aportaya.entregas.CU28PagoSobreOrdenCerradaTest" tests="5" skipped="0" failures="0" errors="0"
+<testcase name="Dada una orden CANCELADA con la cancelacion confirmada · Cuando el proveedor informa despues un pago · Entonces la orden siguiente se frena con 409 AP-CU28-22"
+<testcase name="Dada una orden CANCELADA sin pago informado · Cuando se emite otra · Entonces se emite (control R10-23)"
+<testcase name="Dada una RETENIDA con monto en discusion sobre cuenta apta · Cuando llega otra referencia · Entonces la incidencia no manda «gestionar el recupero»"
+<testcase name="Dada una RETENIDA por desenlace con un pago retenido por cuenta no apta · Cuando la cuenta vuelve a estar apta y el proveedor reenvia el pago · Entonces se acredita y la incidencia de recupero se resuelve"
+<testcase name="Dada una orden RECHAZADA (fallo definitivo) · Cuando el proveedor informa despues que pago · Entonces queda anotado con una incidencia CRITICA de posible doble pago (una sola), sin acreditar"
+BUILD SUCCESSFUL
+
+ infra/seeders/minimos/15-eventos-y-plantillas.json | 6 +++---
+ sql/60_semillas/15-eventos-y-plantillas.sql        | 6 +++---
+ 2 files changed, 6 insertions(+), 6 deletions(-)
