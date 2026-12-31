@@ -12,7 +12,7 @@ describe('PartidasAAclarar · accesibilidad', () => {
     const f = await montar(PartidasAAclarar, ['REPARTO_RECARGOS_PREPARAR'])
     await responder(f, http.expectOne(`${GW}/garantia/partidas-a-aclarar`), { partidas: [PARTIDA] })
     expect(await axe(f.nativeElement)).toHaveNoViolations()
-    boton(f, 'Proponer devolución')!.click()
+    boton(f, 'Proponer')!.click()
     await asentar(f)
     expect(f.nativeElement.querySelector('textarea')).not.toBeNull()
     expect(await axe(f.nativeElement)).toHaveNoViolations()
