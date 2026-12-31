@@ -37,3 +37,11 @@ $ python3 scripts/test_generar_gateway.py           → Ran 43 tests, OK
 $ python3 scripts/test_generar_compose.py           → Ran 29 tests, OK
 $ python3 scripts/registrar_esquemas.py extraer --verificar → 326 en el código, 326 en disco, 0 con deriva
 $ bash scripts/regenerar.sh --rapido                → Todo al dia
+
+--- Tras la revisión (unido origin/dev) ---
+$ bash scripts/regenerar.sh                          → Todo al dia: no cambio ningun archivo generado.
+$ gradlew spotlessApply spotlessCheck test webTest testBarrido :servicios:*:integrationTest (EnviosFallidos* y ArranqueTest) contractTest
+BUILD SUCCESSFUL in 8m 50s
+$ gradlew :plataforma:comun-mensajeria:integrationTest   → BUILD SUCCESSFUL in 2m 26s
+$ backoffice test:front → 402 archivos, 2953 pruebas en verde · typecheck y lint sin errores · e2e de la pantalla 1 passed
+$ verificar_*.py en 0 · test_generar_gateway 44 OK · test_generar_compose OK · esquemas 0 con deriva

@@ -51,6 +51,8 @@ export function consultaDeEnvios() {
   const conMas = signal<readonly Pedido[]>([])
   const sinRespuesta = signal<readonly Pedido[]>([])
   const cargando = signal(true)
+  /** Sube con cada recarga: lo que contesta tarde de una consulta anterior se descarta. */
+  let consulta = 0
 
   const pedir = ({ servicio, despuesDe }: Pedido): Promise<Respuesta> =>
     firstValueFrom(llamadas(http, gateway, { params: despuesDe ? new HttpParams().set('despuesDe', despuesDe) : new HttpParams() })[servicio]()).then(
@@ -60,8 +62,10 @@ export function consultaDeEnvios() {
 
   /** Pide las páginas indicadas y las suma a lo que ya hay; la que falla queda anotada para volver a pedirla. */
   async function traer(pedidos: readonly Pedido[]): Promise<void> {
+    const vuelta = consulta
     cargando.set(true)
     const respuestas = await Promise.all(pedidos.map(pedir))
+    if (vuelta !== consulta) return
     const nuevas = respuestas.flatMap((r) => r.pagina?.envios.map((e) => filaDeEnvio(r.servicio, e)) ?? [])
     filas.update((f) => [...f, ...nuevas].sort((a, b) => Date.parse(a.ocurridoIso) - Date.parse(b.ocurridoIso) || a.id.localeCompare(b.id)))
     const pedidosAhora = new Set(pedidos.map((p) => p.servicio))
@@ -72,6 +76,7 @@ export function consultaDeEnvios() {
   }
 
   function recargar(): void {
+    consulta++
     filas.set([])
     conMas.set([])
     sinRespuesta.set([])

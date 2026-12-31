@@ -710,7 +710,8 @@ def coleccion_de_humo() -> dict:
     sin_token, abiertas = [], []
     for servicio in sorted(PREFIJOS):
         host = anfitrion(servicio)
-        prefijo = sorted(PREFIJOS[servicio])[0]
+        # La sonda usa un prefijo de negocio: la ruta comun de envios fallidos no identifica al servicio.
+        prefijo = sorted(p for p in PREFIJOS[servicio] if not p.startswith("/envios-fallidos/"))[0]
         sin_token.append(_peticion(
             f"{host} · {prefijo} sin token -> 401 de Kong", "GET", f"{PREFIJO_PUBLICO}{prefijo}",
             ["pm.test('401', () => pm.response.to.have.status(401));",

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -23,7 +23,7 @@ import { EnviosFallidos } from './envios-fallidos'
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Sistemas" [titulo]="t.titulo" [descripcion]="t.proposito">
-        <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="bandeja.isLoading()" (pulsado)="bandeja.reload()">Volver a consultar</ap-boton>
+        <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="bandeja.isLoading()" (pulsado)="consultarDeNuevo()">Volver a consultar</ap-boton>
       </ap-cabecera-de-pagina>
       @if (recortada(); as cuantos) { <ap-alerta tono="aviso" titulo="Puede haber más mensajes">No se revisó toda la cola: se miran los últimos {{ cuantos }} registros de cada partición, atendidos o no, y la consulta se corta a los 10 segundos. Las cifras cuentan solo lo revisado.</ap-alerta> }
       @if (aviso(); as texto) { <p class="nota" role="status">{{ texto }}</p> }
@@ -53,6 +53,12 @@ export class PantallaColasMuertas {
   protected readonly t = textosSistemas.colasMuertas
   protected readonly bandeja = recursoColasMuertas()
   protected readonly eligiendo = signal<string | null>(null)
+  private readonly envios = viewChild.required(EnviosFallidos)
+
+  protected consultarDeNuevo(): void {
+    this.bandeja.reload()
+    this.envios().recargar()
+  }
   protected readonly aviso = signal<string | null>(null)
   private readonly salida = computed(() => (this.bandeja.hasValue() ? this.bandeja.value() : undefined))
   protected readonly recortada = computed(() => (this.salida()?.recortada ? this.salida()!.ultimosPorParticion : null))

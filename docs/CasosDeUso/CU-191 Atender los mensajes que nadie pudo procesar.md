@@ -131,7 +131,8 @@ Entonces responde 400
 ## Envíos que no salieron
 
 Cada servicio publica los suyos en `GET /envios-fallidos/<servicio>` (permiso `TABLERO_SISTEMAS_VER`): evento, aviso, fecha, intentos
-y el motivo en palabras, leídos de su propio outbox; ningún servicio lee el de otro (ADR-017). La pantalla le pregunta a cada uno,
+y el motivo en palabras, leídos de su propio outbox; ningún servicio lee el de otro (ADR-017). Solo se nombran los avisos declarados visibles; los demás salen como «aviso reservado», con un
+motivo único. La pantalla le pregunta a cada uno,
 junta las respuestas y dice cuál no contestó. Es solo lectura: los reintenta el relevo.
 
 ## Ver también

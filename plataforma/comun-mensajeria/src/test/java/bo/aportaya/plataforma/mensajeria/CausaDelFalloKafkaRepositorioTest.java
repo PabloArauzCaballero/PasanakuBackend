@@ -24,8 +24,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 @Timeout(value = 180, unit = TimeUnit.SECONDS)
 class CausaDelFalloKafkaRepositorioTest extends BaseDePruebaMensajeria {
 
-    private final String tipo =
-            "nucleo_financiero.causa_" + UUID.randomUUID().toString().replaceAll("[^a-f]", "");
+    private final String tipo = "nucleo_financiero.qr_pagado";
 
     private UUID emitir() {
         UUID caso = UUID.randomUUID();

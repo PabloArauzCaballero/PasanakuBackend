@@ -34,12 +34,15 @@ class EnviosFallidosRepositorioTest extends BaseDePruebaMensajeria {
     }
 
     private UUID fila(String estado, String error, int intentos, String cuando) {
+        return fila("nucleo_financiero.qr_emitido", estado, error, intentos, cuando);
+    }
+
+    private UUID fila(String tipo, String estado, String error, int intentos, String cuando) {
         UUID caso = UUID.randomUUID();
         new Outbox(ESQUEMA)
                 .emitir(
                         dsl,
-                        new EventoDominio(
-                                "prueba.envio", "prueba", caso, java.util.Map.of("n", "contenido-del-aviso"), caso));
+                        new EventoDominio(tipo, "prueba", caso, java.util.Map.of("n", "contenido-del-aviso"), caso));
         dsl.update(tabla())
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("ultimo_error", String.class), error)
@@ -62,11 +65,48 @@ class EnviosFallidosRepositorioTest extends BaseDePruebaMensajeria {
         var envio = pagina.envios().getFirst();
         assertThat(pagina.envios()).hasSize(1);
         assertThat(envio.eventoId()).isEqualTo(fallido);
-        assertThat(envio.tipo()).isEqualTo("prueba.envio");
+        assertThat(envio.tipo()).isEqualTo("nucleo_financiero.qr_emitido");
         assertThat(envio.ocurridoEn().toInstant()).isEqualTo(Instant.parse("2026-12-01T10:00:00Z"));
         assertThat(envio.intentos()).isEqualTo(10);
         assertThat(envio.motivo()).isEqualTo("La cola de mensajes no respondió a tiempo o el destino no existe.");
         assertThat(pagina.toString()).doesNotContain("persona-de-prueba", "contenido-del-aviso", "kafka");
+    }
+
+    @Test
+    @DisplayName("un aviso no declarado visible sale reservado, con el mismo motivo sea cual sea su error")
+    void invalidoTipoNoDeclarado() {
+        fila("prueba.aviso_sin_declarar", "FALLIDO", ERROR, 1, "2026-12-01T10:00:00Z");
+        fila("prueba.otro_sin_declarar", "FALLIDO", "java.lang.IllegalStateException", 1, "2026-12-01T11:00:00Z");
+
+        var pagina = envios.pagina(null, 20);
+
+        assertThat(pagina.envios())
+                .extracting(EnvioFallido::tipo, EnvioFallido::motivo)
+                .containsOnly(org.assertj.core.groups.Tuple.tuple("aviso reservado", "El envío falló."))
+                .hasSize(2);
+        assertThat(pagina.toString()).doesNotContain("sin_declarar", "prueba.");
+    }
+
+    @Test
+    @DisplayName("cada aviso declarado visible existe en los contratos de eventos")
+    void limiteListaSinNombresMuertos() throws java.io.IOException {
+        var raiz = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isDirectory(raiz.resolve("contratos/esquemas-eventos"))) {
+            raiz = raiz.getParent();
+        }
+        var fuente = java.nio.file.Files.readString(raiz.resolve(
+                "plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/TiposVisibles.java"));
+        var declarados = java.util.regex.Pattern.compile("\"([a-z_]+\\.[a-z_]+)\"")
+                .matcher(fuente)
+                .results()
+                .map(m -> m.group(1))
+                .toList();
+
+        assertThat(declarados).isNotEmpty();
+        for (var tipo : declarados) {
+            assertThat(raiz.resolve("contratos/esquemas-eventos/" + tipo + ".json"))
+                    .exists();
+        }
     }
 
     @Test

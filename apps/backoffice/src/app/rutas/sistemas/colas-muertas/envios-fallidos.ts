@@ -33,6 +33,7 @@ import { consultaDeEnvios, type FilaDeEnvio } from '../dominio/envios-fallidos'
 export class EnviosFallidos {
   protected readonly c = consultaDeEnvios()
   protected readonly filas = computed(() => [...this.c.filas()])
+  recargar = () => this.c.recargar()
   protected readonly identidad = (f: FilaDeEnvio) => `${f.servicio}:${f.id}`
   protected readonly columnas: Columna<FilaDeEnvio>[] = [
     { clave: 'servicio', titulo: 'Servicio' },

@@ -723,6 +723,10 @@ class GenerarGatewayTest(unittest.TestCase):
         for entorno, salida in gg.SALIDAS:
             self.assertEqual(salida.read_text(encoding="utf-8"), gg.emitir(entorno), salida.name)
 
+    def test_la_sonda_sin_token_usa_un_prefijo_de_negocio(self):
+        sondas = json.dumps(gg.coleccion_de_humo(), ensure_ascii=False)
+        self.assertNotRegex(sondas, r"/envios-fallidos/[a-z-]+ sin token")
+
     def test_toda_route_captura_camino(self):
         # Sin `camino`, el request-transformer global deja el URI vacio y Kong responde 500.
         for config in (self.local, self.test, self.desplegado):

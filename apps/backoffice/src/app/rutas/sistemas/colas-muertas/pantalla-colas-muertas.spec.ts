@@ -45,6 +45,14 @@ describe('PantallaColasMuertas · CU-191', () => {
   })
   afterEach(() => vista.destroy())
 
+  it('«Volver a consultar» recarga también los envíos que no salieron', async () => {
+    await listar({ disponible: true, recortada: false, ultimosPorParticion: 100, mensajes: [] })
+    boton(/Volver a consultar/)!.click()
+    await new Promise((r) => setTimeout(r))
+    expect(http.match((r) => r.url.includes('/envios-fallidos/'))).toHaveLength(17)
+    http.match(`${GW}/plataforma/colas-muertas`)
+  })
+
   it('cargando: no dice que está vacía', () => {
     expect(texto()).not.toContain('No hay mensajes sin procesar')
     http.expectOne(`${GW}/plataforma/colas-muertas`)

@@ -19,13 +19,14 @@ const MENSAJES = Array.from({ length: 6 }, (_, i) => ({
 }))
 
 test('mensajes sin procesar: lista, confirmación y reproceso', async ({ page }) => {
-  const errores: string[] = []
-  page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
+  const errores: { texto: string; url: string }[] = []
+  page.on('console', (m) => m.type() === 'error' && errores.push({ texto: m.text(), url: m.location().url }))
   const json = (cuerpo: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(cuerpo) })
   await page.route((u) => u.pathname.endsWith('/plataforma/colas-muertas'), (r) => r.fulfill(json({ disponible: true, recortada: true, ultimosPorParticion: 100, mensajes: MENSAJES })))
   // Cada servicio contesta sus envíos; `erp` caído, para ver el aviso de cuál falta.
   const envio = { eventoId: 'a0000000-0000-4000-8000-0000000000e1', tipo: 'aportes.pago_acreditado', intentos: 5, ocurridoEn: '2026-12-27T10:00:00Z', motivo: 'El servicio no pudo armar el mensaje.' }
   await page.route((u) => u.pathname.includes('/envios-fallidos/'), (r) => (r.request().url().includes('/erp') ? r.fulfill({ status: 503 }) : r.fulfill(json({ envios: r.request().url().includes('/aportes') ? [envio] : [], hayMas: false }))))
+  await page.route((u) => u.pathname.endsWith('/sesion/correo'), (r) => r.fulfill(json({ confirmado: true, destinoEnmascarado: null })))
   await page.route((u) => u.pathname.endsWith('/reprocesos'), (r) => r.fulfill(json({ republicados: 3, estacionados: 0 })))
   await abrirSesionDePruebaYNavegar(page, PERMISOS, 'PLATAFORMA', '/sistemas/mensajes-sin-procesar')
   await expect(page.getByRole('row').filter({ hasText: 'Apartado' }).first()).toBeVisible()
@@ -44,6 +45,6 @@ test('mensajes sin procesar: lista, confirmación y reproceso', async ({ page })
   await dialogo.getByRole('button', { name: 'Reprocesar' }).click()
   await expect(dialogo).toBeHidden()
   await expect(page.getByText('Se volvieron a entregar 3')).toBeVisible()
-  // El 503 es el servicio caído del doble, y `/sesion/correo` no tiene doble en la sesión de prueba.
-  expect(errores.filter((e) => !e.includes('503') && !e.includes('404'))).toEqual([])
+  // Solo se tolera el 503 del servicio que el doble deja caído.
+  expect(errores.filter((e) => !(e.url.endsWith('/envios-fallidos/erp') && e.texto.includes('503')))).toEqual([])
 })

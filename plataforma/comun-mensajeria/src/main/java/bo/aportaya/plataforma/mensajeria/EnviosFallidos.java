@@ -45,9 +45,15 @@ public class EnviosFallidos {
                 .and(desde)
                 .orderBy(fecha, id)
                 .limit(limite + 1)
-                .fetch(f -> new EnvioFallido(
-                        f.value1(), f.value2(), f.value3(), f.value4(), MotivoDeEnvio.enPalabras(f.value5())));
+                .fetch(f -> envio(f.value1(), f.value2(), f.value3(), f.value4(), f.value5()));
         boolean hayMas = envios.size() > limite;
         return new PaginaDeEnviosFallidos(hayMas ? envios.subList(0, limite) : envios, hayMas);
+    }
+
+    /** Un aviso no declarado visible no dice ni su nombre ni un motivo que lo distinga de otro reservado. */
+    private static EnvioFallido envio(UUID id, String tipo, OffsetDateTime fecha, int intentos, String error) {
+        return TiposVisibles.es(tipo)
+                ? new EnvioFallido(id, tipo, fecha, intentos, MotivoDeEnvio.enPalabras(error))
+                : new EnvioFallido(id, TiposVisibles.RESERVADO, fecha, intentos, TiposVisibles.MOTIVO_RESERVADO);
     }
 }
