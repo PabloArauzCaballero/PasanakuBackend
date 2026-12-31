@@ -648,7 +648,7 @@ cargadas() {
     grep -qixF "$par" "$f" && { echo "corregir $par"; mal=1; }
   done
   for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO RECARGA_AVISOS_PROVEEDOR RECARGA_AVISOS_SECRETO SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE; do
-    grep -E "^$v=" "$f" | grep -qv '=(vacia)$' && { echo "borrar $v"; mal=1; }
+    grep -E "^$v=" "$f" | grep -qvE '=(\(vacia\))?$' && { echo "borrar $v"; mal=1; }
   done
   if texto pase docker-compose.coolify.yml | grep -q CRIBADO_DOBLE_DISPONIBLE; then # en false, la fuente de listas aparece caida
     grep -qxF CRIBADO_DOBLE_DISPONIBLE=true "$f" || { echo "cargar CRIBADO_DOBLE_DISPONIBLE=true"; mal=1; }
@@ -982,11 +982,13 @@ Con `AVISAR Y SEGUIR`, avisar la cantidad **antes del pase** a la orquestadora, 
 <!-- pase: preparar,abrir | seguir -->
 ```bash
 siembra_de_administradores() { docker exec coolify php artisan tinker --execute='$v=(string)(\App\Models\Application::find(13)?->environment_variables()->where("is_preview",false)->where("key","IDENTIDAD_SIEMBRA_OPERADORES")->first()?->value); echo (str_contains($v,"SUPER_ADMIN=") && str_contains($v,"ADMIN_PLATAFORMA=")) ? "CARGADA" : "FALTA";' < /dev/null 2>/dev/null | grep -q CARGADA; }
-fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; [1-9]*'|'[1-9]*) if [ "${v%|*}" = "${v#*|}" ] && [ ! -e pase/estado/base-tocada ] && siembra_de_administradores; then echo "SEGUIR: $v sin ficha; las dos cuentas nuevas nacen con el despliegue. En «abrir» se vuelve a exigir"; return; fi; echo "PARAR: administradores|sin ficha = $v$([ "${v%|*}" = "${v#*|}" ] && echo ", NINGUNO TIENE")";; *) echo "PARAR: no se pudo leer";; esac; }
+fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; '6|4') echo "SEGUIR: 6|4, los dos nuevos tienen ficha; las cuatro viejas quedan asi por decision del dueno (30/12)";; [1-9]*'|'[1-9]*) if [ "${v%|*}" = "${v#*|}" ] && [ ! -e pase/estado/base-tocada ] && siembra_de_administradores; then echo "SEGUIR: $v sin ficha; las dos cuentas nuevas nacen con el despliegue. En «abrir» se vuelve a exigir"; return; fi; echo "PARAR: administradores|sin ficha = $v$([ "${v%|*}" = "${v#*|}" ] && echo ", NINGUNO TIENE")";; *) echo "PARAR: no se pudo leer";; esac; }
 fichas
 ```
 
 Decisión del dueño (2026-12-30): se instala y se crean dos administradores nuevos con la siembra. Antes de tocar la base, `SEGUIR` si `IDENTIDAD_SIEMBRA_OPERADORES` ya trae los dos; en `abrir` tienen que existir con su ficha.
+
+Desde el primer pase los dos nuevos existen con su ficha: `6|4` es el estado aceptado (las cuatro cuentas viejas siguen igual hasta comprobar que los nuevos entran). Cualquier otra cantidad sin ficha frena.
 
 Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga la fila a mano en la base.** Una cuenta que ya existe no se completa desde ninguna pantalla: esa persona se da de alta de nuevo en «Usuarios internos», con otro correo y otro teléfono; otra persona aprueba su cargo; y **recién después** se le revoca el rol a la cuenta vieja. Nunca al último administrador.
 
