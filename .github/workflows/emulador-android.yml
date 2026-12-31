@@ -30,7 +30,7 @@ jobs:
         modo: [camara, pago]
     env:
       # Los que hacen falta para pagar un QR y ver la vista previa de un grupo.
-      SOLO_SERVICIOS: identidad nucleo-financiero grupos notificaciones tarifas
+      SOLO_SERVICIOS: identidad nucleo-financiero grupos notificaciones tarifas transparencia
     steps:
       - uses: actions/checkout@v4
       - name: espacio para las imágenes y el emulador
@@ -64,16 +64,28 @@ jobs:
           yarn workspace @aportaya/simulado build
           yarn workspace @aportaya/diseno-flutter build
           yarn workspace @aportaya/movil build
-      - name: dependencias de los guiones
-        run: python3 -m pip install -q argon2-cffi cryptography 'qrcode[pil]' pillow
-      - name: compilar la app de prueba (calienta Gradle antes de emitir el QR, que vence)
+      # H5.S3.M1 (doble del perfil): `test:front` deja `test/rendimiento` fuera de la CI. No mide un teléfono.
+      - name: doble del costo por cuadro de Inicio (arnés, sin GPU)
+        if: matrix.modo == 'camara'
         working-directory: apps/movil
         run: |
-          flutter pub get
-          flutter build apk --debug --target-platform android-x64 -t integration_test/emulador/e02_camara_del_alta_test.dart
+          mkdir -p ../../evidencia-emulador/camara
+          set -o pipefail
+          flutter test test/rendimiento/costo_por_cuadro_test.dart --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true |
+            tee ../../evidencia-emulador/camara/costo-por-cuadro.txt
+      - name: dependencias de los guiones
+        run: python3 -m pip install -q argon2-cffi cryptography 'qrcode[pil]' pillow
       - name: pila local reducida (servicios reales; banco y correo son dobles)
         if: matrix.modo == 'pago'
         run: bash despliegue/ensayos/ciclo_central_stack.sh
+      # Con la pila arriba y ANTES de emitir el QR (que vence) y de arrancar el emulador.
+      - name: compilar los APK de prueba
+        run: bash scripts/emulador/compilar.sh ${{ matrix.modo }} "$RUNNER_TEMP/apk"
+      - name: memoria para el emulador
+        run: |
+          sudo fallocate -l 8G /mnt/intercambio && sudo chmod 600 /mnt/intercambio
+          sudo mkswap /mnt/intercambio && sudo swapon /mnt/intercambio
+          free -h
       - name: datos sintéticos y cartel de la cámara
         run: |
           mkdir -p "$RUNNER_TEMP/datos" evidencia-emulador/${{ matrix.modo }}
@@ -90,11 +102,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 3072M
+          ram-size: 2560M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
           pre-emulator-launch-script: bash scripts/emulador/escena.sh "$RUNNER_TEMP/datos/cartel.png"
-          script: bash scripts/emulador/correr.sh ${{ matrix.modo }} "$RUNNER_TEMP/datos"
+          script: bash scripts/emulador/correr.sh ${{ matrix.modo }} "$RUNNER_TEMP/datos" "$RUNNER_TEMP/apk"
       - name: registros de los servicios si algo falló
         if: failure() && matrix.modo == 'pago'
         run: |

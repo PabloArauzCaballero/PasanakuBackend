@@ -1,0 +1,15 @@
+CI run https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/52971111186 (dev, c4375022b2), intento 2 · job 164202759077 «App — navegación en simulador iOS (macOS)» · conclusion success
+##[group]Run patrol test --target integration_test/arranque_y_registro_test.dart -d "$SIMULADOR_UDID" --dart-define=API=http://127.0.0.1:4010/api/v1 --verbose
+patrol test --target integration_test/arranque_y_registro_test.dart -d "$SIMULADOR_UDID" --dart-define=API=http://127.0.0.1:4010/api/v1 --verbose
+Received test target: /Users/runner/work/PasanakuBackend/PasanakuBackend/apps/movil/integration_test/arranque_y_registro_test.dart
+	        name = "arranque_y_registro_test portada y formulario de registro";
+	2026-12-31 20:23:05.053141+0000 RunnerUITests-Runner[55658:151291] RunnerUITests.testInvocations(): selectorName = arranque_y_registro_test portada y formulario de registro, signature: <NSMethodSignature: 0xbd6a487980197787>
+	Test Case '-[RunnerUITests arranque_y_registro_test portada y formulario de registro]' started.
+	2026-12-31 20:24:14.704627+0000 RunnerUITests-Runner[55658:151291] PatrolAppServiceClient.runDartTest(arranque_y_registro_test portada y formulario de registro)
+✅ portada y formulario de registro (integration_test/arranque_y_registro_test.dart) (5s)
+	2026-12-31 20:24:20.225837+0000 RunnerUITests-Runner[55658:151920] runDartTest("arranque_y_registro_test portada y formulario de registro"): call finished, test result: PASSED
+	Test Case '-[RunnerUITests arranque_y_registro_test portada y formulario de registro]' passed (76.235 seconds).
+Test summary:
+📝 Total: 1
+✅ Successful: 1
+❌ Failed: 0
