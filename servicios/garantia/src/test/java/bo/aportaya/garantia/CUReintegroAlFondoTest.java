@@ -71,6 +71,7 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
                 c.grupo(),
                 c.obligacion(),
                 referencia,
+                c.participante(),
                 Dinero.de(monto, Moneda.BOB));
     }
 
@@ -269,6 +270,9 @@ class CUReintegroAlFondoTest extends BaseDeCobertura {
         assertThat(reversar(transaccionId)).isEqualTo(Resultado.REVERTIDO);
         assertThat(saldo(c)).isEqualByComparingTo("150.00");
         assertThat(partidas(c)).isEqualTo("ANULA_EN_FONDO 30.00, PARTIDA_EN_FONDO 30.00");
+        // Una entrega tardia del mismo cobro, con otro evento, no vuelve a imputar.
+        assertThat(reposicion(vuelta(c, transaccionId, "80.00"))).isEqualTo(Resultado.REVERSADO_ANTES);
+        assertThat(saldo(c)).isEqualByComparingTo("150.00");
     }
 
     @Test

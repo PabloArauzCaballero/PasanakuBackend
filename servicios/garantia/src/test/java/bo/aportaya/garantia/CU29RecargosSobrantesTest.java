@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo.EntradaDevolucion;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo.SalidaDevolucion;
-import bo.aportaya.garantia.aplicacion.CierreDelCicloDelFondo;
 import bo.aportaya.garantia.aplicacion.FirmasDelReparto;
 import bo.aportaya.garantia.aplicacion.RepartoDeRecargosSobrantes;
 import bo.aportaya.garantia.dominio.puertos.AportadoPorParticipante;
@@ -78,9 +77,7 @@ class CU29RecargosSobrantesTest extends BaseDeGarantia {
                 new Datos(dsl),
                 cu29(aportado, encendido),
                 new RepartoDeRecargosSobrantes(encendido, aportado),
-                Reloj.delSistema(),
-                new org.springframework.beans.factory.support.StaticListableBeanFactory()
-                        .getBeanProvider(CierreDelCicloDelFondo.class));
+                Reloj.delSistema());
     }
 
     private SalidaDevolucion sistema(Caso c, AportadoPorParticipante aportado) {

@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.Resultado;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.MasaDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -48,6 +49,7 @@ class CU24RecuperacionEnBilleteraTest extends BaseDeEntregas {
                 soloAsiento,
                 new CuentaBilleteraRepositorio(),
                 new DestinoRepositorio(),
+                new CuentasDeSistemaRepositorio(),
                 libroReal,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
@@ -154,6 +156,52 @@ class CU24RecuperacionEnBilleteraTest extends BaseDeEntregas {
         assertThat(saldoDelFondo(a.grupo()))
                 .isEqualByComparingTo("80.00")
                 .isEqualByComparingTo(segunElMayor(a.grupo()));
+    }
+
+    @Test
+    @DisplayName("cuadre: una partida devuelta sale del fondo a la billetera de quien pago, con su asiento, una vez")
+    void partidaDevuelta() {
+        var a = fondoQueCubrio();
+        UUID partida = UUID.randomUUID();
+        var carga = JSON.createObjectNode()
+                .put("grupoId", a.grupo().toString())
+                .put("partidaId", partida.toString())
+                .put("usuarioId", a.usuario().toString())
+                .put("bolsillo", "FONDO")
+                .put("monto", "10.00")
+                .put("moneda", "BOB");
+        var partidas = carga.putObject("asiento")
+                .put("origenTipo", "AJUSTE")
+                .put("origenId", partida.toString())
+                .putArray("partidas");
+        partida(partidas.addObject(), "FONDO_DEL_GRUPO", "10.00", "0.00");
+        partida(partidas.addObject(), "SALDO_USUARIOS", "0.00", "10.00");
+        var evento = new EventoRecibido(
+                UUID.randomUUID(), AsentarRecuperacionDelFondo.PARTIDA_DEVUELTA, UUID.randomUUID(), carga);
+
+        assertThat(recuperar(evento)).isEqualTo(Resultado.REGISTRADO);
+        assertThat(recuperar(evento)).isEqualTo(Resultado.DUPLICADO);
+
+        assertThat(saldoDelFondo(a.grupo()))
+                .isEqualByComparingTo("20.00")
+                .isEqualByComparingTo(segunElMayor(a.grupo()));
+        assertThat(asientosDe(partida)).isEqualTo(1);
+        Asentado.exigir(
+                dsl,
+                dsl.fetchOne(
+                                "SELECT id FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = ?",
+                                "partida-devuelta:" + partida)
+                        .get(0, UUID.class));
+        dsl.fetch(
+                        """
+                        SELECT c.codigo, m.debe, m.haber FROM nucleo_financiero.movimiento_contable m
+                          JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                          JOIN nucleo_financiero.asiento_contable s ON s.id = m.asiento_id
+                         WHERE s.origen_id = ?
+                        """,
+                        partida)
+                .forEach(r -> System.out.println(
+                        "ASIENTO-PARTIDA-MAYOR " + r.get(0) + " debe=" + r.get(1) + " haber=" + r.get(2)));
     }
 
     @Test

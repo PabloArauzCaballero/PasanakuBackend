@@ -117,6 +117,19 @@ error si el recargo se reprocesa tarde. Solo guarda identificadores, sin importe
 
 ---
 
+### `PasoDePartida` / `paso_de_partida` — **append-only**
+
+**Qué es.** La historia de una partida a aclarar del modelo A: de quién era la plata, quién propuso devolverla y quién lo autorizó.
+
+**Para qué sirve (negocio).** Que la plata que entró y no tiene dónde imputarse vuelva a quien la pagó, con dos personas.
+
+**Por qué debe existir.** La partida es un `movimiento_fondo`, que no se edita: quién pagó y las dos firmas van en filas aparte.
+
+**A nivel de sistema.** Una fila por paso (`ANOTADA`, `PROPUESTA`, `AUTORIZADA`), única por partida (`R-GAR-34`). Retención: la
+misma que `movimiento_fondo`.
+
+---
+
 ### `DevolucionSinSaldo` / `devolucion_sin_saldo` — **append-only**
 
 **Qué es.** Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo

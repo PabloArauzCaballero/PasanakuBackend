@@ -64,6 +64,10 @@ public class ConsumidorDeReintegrosKafka {
                     uuid(cuerpo.path("grupoId").asText()),
                     uuid(cuerpo.path("obligacionId").asText()),
                     uuid(cuerpo.path(referencia).asText()),
+                    // Falta en los hechos anteriores al campo: la partida queda sin saber a quien devolver.
+                    cuerpo.hasNonNull("participanteId")
+                            ? uuid(cuerpo.path("participanteId").asText())
+                            : null,
                     Dinero.de(
                             cuerpo.path("monto").asText(),
                             Moneda.valueOf(cuerpo.path("moneda").asText())));

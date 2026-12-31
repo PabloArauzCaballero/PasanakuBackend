@@ -1,0 +1,137 @@
+Pruebas de las 17 filas, PostgreSQL 16 local, commit de la rama claude/f1-fondo-cierre-20261230. Lineas literales del XML de JUnit.
+Datos sinteticos.
+
+## H1.S1.M19
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUCoberturaYAnulacionTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:44.091Z">
+    <testcase name="la cuota que quedo sin saldo y cambio de expediente se cubre a nombre del expediente abierto" time="0.112"/>
+    <testcase name="repetition 1 of 10" time="0.102"/>
+    <testcase name="repetition 2 of 10" time="0.101"/>
+    <testcase name="repetition 3 of 10" time="0.098"/>
+    <testcase name="repetition 4 of 10" time="0.098"/>
+    <testcase name="repetition 5 of 10" time="0.101"/>
+    <testcase name="repetition 6 of 10" time="0.097"/>
+    <testcase name="repetition 7 of 10" time="0.098"/>
+    <testcase name="repetition 8 of 10" time="0.098"/>
+    <testcase name="repetition 9 of 10" time="0.107"/>
+    <testcase name="repetition 10 of 10" time="0.103"/>
+    <testcase name="un expediente terminado por descargo aceptado no se cubre" time="0.09"/>
+    <testcase name="un expediente anulado no se cubre: fondo, cobertura y deuda quedan como estaban" time="0.097"/>
+    <testcase name="si la anulacion llega primero, la cobertura espera su candado y despues no cubre" time="0.101"/>
+    <testcase name="si la cobertura llega primero, la anulacion espera su candado y se rechaza por dinero ya movido" time="0.098"/>
+
+## H2.S2.M1
+garantia:test <testsuite name="bo.aportaya.garantia.RepartoDelCierreA5Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:17:54.010Z">
+    <testcase name="cuadre: lo devuelto es lo aportado menos las deudas" time="0.009"/>
+    <testcase name="rechaza: lo incobrable mayor que lo que pusieron los cumplidores no se cierra solo" time="0.001"/>
+    <testcase name="limite: nadie paga mas de lo que puso; lo que no alcanza se reparte entre los demas" time="0.001"/>
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUCierreDelModeloATest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:42.005Z">
+    <testcase name="concurrencia: la devolucion del organizador despues del cierre no encuentra nada que devolver" time="0.11"/>
+    <testcase name="el cierre frenado se anota una vez, se reintenta y cierra cuando el libro cuadra" time="0.147"/>
+    <testcase name="cuadre: lo cubierto sale de lo que se le iba a devolver al moroso; los demas reciben lo suyo entero" time="0.124"/>
+    <testcase name="idempotencia: el mismo aviso dos veces cierra y devuelve una sola vez" time="0.121"/>
+    <testcase name="concurrencia: cuatro cierres a la vez devuelven una sola vez" time="0.113"/>
+    <testcase name="rechaza: el cierre de un grupo no toca el fondo de otro, y un grupo sin fondo no hace nada" time="0.167"/>
+    <testcase name="concurrencia: si la devolucion llego primero, el cierre no vuelve a devolver" time="0.11"/>
+    <testcase name="limite: deuda mayor que su aporte: no recibe nada, se reparte entre cumplidores y la deuda sigue" time="0.123"/>
+    <testcase name="limite: el centavo que no divide se asigna y no se pierde" time="0.109"/>
+    <testcase name="rechaza: si el mayor no responde o no cuadra, no se escribe nada" time="0.12"/>
+    <testcase name="el aviso de ciclo cerrado cierra una sola vez; sin correlacion o ilegible no se toca nada" time="0.113"/>
+
+## H2.S2.M2
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUCierreDelModeloATest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:42.005Z">
+    <testcase name="concurrencia: la devolucion del organizador despues del cierre no encuentra nada que devolver" time="0.11"/>
+    <testcase name="el cierre frenado se anota una vez, se reintenta y cierra cuando el libro cuadra" time="0.147"/>
+    <testcase name="cuadre: lo cubierto sale de lo que se le iba a devolver al moroso; los demas reciben lo suyo entero" time="0.124"/>
+    <testcase name="idempotencia: el mismo aviso dos veces cierra y devuelve una sola vez" time="0.121"/>
+    <testcase name="concurrencia: cuatro cierres a la vez devuelven una sola vez" time="0.113"/>
+    <testcase name="rechaza: el cierre de un grupo no toca el fondo de otro, y un grupo sin fondo no hace nada" time="0.167"/>
+    <testcase name="concurrencia: si la devolucion llego primero, el cierre no vuelve a devolver" time="0.11"/>
+    <testcase name="limite: deuda mayor que su aporte: no recibe nada, se reparte entre cumplidores y la deuda sigue" time="0.123"/>
+    <testcase name="limite: el centavo que no divide se asigna y no se pierde" time="0.109"/>
+    <testcase name="rechaza: si el mayor no responde o no cuadra, no se escribe nada" time="0.12"/>
+    <testcase name="el aviso de ciclo cerrado cierra una sola vez; sin correlacion o ilegible no se toca nada" time="0.113"/>
+
+## H2.S2.M3
+nucleo-financiero:integrationTest <testsuite name="bo.aportaya.nucleofinanciero.CU24RecuperacionEnBilleteraTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:32:40.379Z">
+    <testcase name="cuadre: una partida devuelta sale del fondo a la billetera de quien pago, con su asiento, una vez" time="0.408"/>
+    <testcase name="cuadre: el pago de la deuda asienta y mueve la billetera del fondo una sola vez, aunque llegue dos" time="0.189"/>
+    <testcase name="cuadre: despues de cubrir, el saldo del libro es el de la billetera del fondo, no el de la cuenta sola" time="0.133"/>
+    <testcase name="concurrencia: el mismo pago por cuatro hilos deja un asiento y un movimiento" time="0.178"/>
+    <testcase name="rechaza: el fondo de un grupo no informa ni recibe lo de otro" time="0.275"/>
+    <testcase name="cuadre: un mismo pago que salda dos deudas mueve las dos" time="0.153"/>
+    <testcase name="rechaza: otra identidad no lee el saldo del fondo" time="0.109"/>
+
+## H2.S2.M4
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUCierreDelModeloATest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:42.005Z">
+    <testcase name="concurrencia: la devolucion del organizador despues del cierre no encuentra nada que devolver" time="0.11"/>
+    <testcase name="el cierre frenado se anota una vez, se reintenta y cierra cuando el libro cuadra" time="0.147"/>
+    <testcase name="cuadre: lo cubierto sale de lo que se le iba a devolver al moroso; los demas reciben lo suyo entero" time="0.124"/>
+    <testcase name="idempotencia: el mismo aviso dos veces cierra y devuelve una sola vez" time="0.121"/>
+    <testcase name="concurrencia: cuatro cierres a la vez devuelven una sola vez" time="0.113"/>
+    <testcase name="rechaza: el cierre de un grupo no toca el fondo de otro, y un grupo sin fondo no hace nada" time="0.167"/>
+    <testcase name="concurrencia: si la devolucion llego primero, el cierre no vuelve a devolver" time="0.11"/>
+    <testcase name="limite: deuda mayor que su aporte: no recibe nada, se reparte entre cumplidores y la deuda sigue" time="0.123"/>
+    <testcase name="limite: el centavo que no divide se asigna y no se pierde" time="0.109"/>
+    <testcase name="rechaza: si el mayor no responde o no cuadra, no se escribe nada" time="0.12"/>
+    <testcase name="el aviso de ciclo cerrado cierra una sola vez; sin correlacion o ilegible no se toca nada" time="0.113"/>
+
+## H2.S3.M1
+garantia:test <testsuite name="bo.aportaya.garantia.SaldoDelFondoPorHttpTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:17:54.021Z">
+    <testcase name="correcto y limite: el importe del grupo pedido, tambien cero" time="0.182"/>
+    <testcase name="invalido: otro grupo, otra moneda, negativo, ilegible o error: vacio, nunca cero" time="0.025"/>
+nucleo-financiero:webTest <testsuite name="bo.aportaya.nucleofinanciero.web.SaldoDelFondoPactoWebTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:34:51.130Z">
+    <testcase name="pacto · correcto: el mayor responde exactamente el ejemplo" time="0.155"/>
+    <testcase name="pacto · invalido: otra identidad 403 y sin token 401, sin leer el mayor" time="0.012"/>
+
+## H2.S3.M2
+garantia:test <testsuite name="bo.aportaya.garantia.infraestructura.CriterioDeResiduoPorIdentificadorTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:17:56.156Z">
+    <testcase name="correcto y limite: orden estable por identificador; sin participantes no hay orden que dar" time="0.002"/>
+
+## H2.S3.M3
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUFondoDelGrupoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:45.600Z">
+    <testcase name="idempotencia: el grupo que inicia tiene UN fondo, vacio, aunque el aviso se repita" time="0.071"/>
+    <testcase name="rechaza: sin la cuenta contable no se arma, y una moneda sin cuenta no crea fondo" time="0.074"/>
+
+## H2.S3.M4
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUReintegroAlFondoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:52.133Z">
+    <testcase name="cuadre: el aporte al fondo se anota una vez a nombre de quien pago, y su reversa lo resta" time="0.085"/>
+    <testcase name="limite: un pago sin deuda queda entero a aclarar y un aporte tras el cierre tambien" time="0.094"/>
+    <testcase name="fuera de orden: la reversa que llega antes impide el abono" time="0.08"/>
+    <testcase name="limite y rechaza: pide el porcentaje del nivel; cero no pide; sin nivel no se calcula nada" time="0.13"/>
+    <testcase name="reintento: la reversa de la reposicion devuelve la deuda una sola vez" time="0.099"/>
+    <testcase name="cuadre: el sobrante abona y propone mover del pozo al fondo" time="0.085"/>
+    <testcase name="idempotencia: la reposicion abona la deuda una vez, repetida o republicada" time="0.087"/>
+    <testcase name="limite: el excedente queda a aclarar una vez, sin tocar el saldo, y su reversa lo anula" time="0.109"/>
+aportes:integrationTest <testsuite name="bo.aportaya.aportes.CU21CoberturaDelFondoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:28:55.628Z">
+    <testcase name="cuadre: la reposicion se paga con el periodo ya cerrado y avisa de que cuota era, una vez" time="0.407"/>
+    <testcase name="cuadre: con un pago parcial previo, cubre lo que falta y devuelve el resto al fondo" time="0.148"/>
+    <testcase name="cuadre: lo compensado al cierre del fondo ya no se le cobra a la persona, ni repetido" time="0.114"/>
+    <testcase name="evento duplicado: el mismo aviso, o republicado con otro id, cubre una sola vez" time="0.104"/>
+    <testcase name="cuadre: la cuota cubierta no admite otro pago y nace la reposicion por lo cubierto" time="0.129"/>
+    <testcase name="concurrencia: cubrir y pagar la misma cuota a la vez nunca la cobra dos veces" time="0.427"/>
+    <testcase name="evento duplicado: el aporte al fondo nace como concepto aparte una sola vez y avisa su cobro" time="0.129"/>
+
+## H2.S3.M5
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUCoberturaDeLasVencidasTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:43.866Z">
+    <testcase name="idempotencia: la vencida se cubre una vez con el fondo de SU grupo, aunque el recorrido se repita" time="0.134"/>
+    <testcase name="limite y rechaza: en el ultimo dia de gracia, con un pago en curso, sin deuda o sin respuesta no cubre" time="0.088"/>
+
+## H2.S3.M8
+garantia:test <testsuite name="bo.aportaya.garantia.TrabajosDelModeloATest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:17:54.230Z">
+    <testcase name="correcto: las tres tareas llaman a la cobertura, al cierre frenado y a la solvencia" time="0.067"/>
+garantia:integrationTest <testsuite name="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:23:58.732Z">
+    <testcase name="limite · saldo igual al umbral no alerta; cero alerta; la segunda vuelta del mismo dia no repite el aviso; un fondo cerrado no se vigila" time="0.137"/>
+    <testcase name="correcto · el fondo bajo el umbral (499.99) publica un aviso con el faltante 0.01; el solvente (800.00) no publica nada" time="0.083"/>
+    <testcase name="invalido · mayor que no responde = no verificable (nunca solvente ni alerta); mayor que explota en un fondo no frena a los demas" time="0.119"/>
+
+## H2.S3.M11
+notificaciones:integrationTest <testsuite name="bo.aportaya.notificaciones.CU80AvisoDelFondoDelGrupoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:28:05.376Z">
+    <testcase name="evento duplicado: cada integrante recibe el aviso una sola vez; un grupo desconocido no avisa" time="0.528"/>
+notificaciones:test <testsuite name="bo.aportaya.notificaciones.ConsumidorDeAvisosDelFondoKafkaTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:35:45.962Z">
+    <testcase name="cobertura sin saldo y fondo en alerta llegan al aviso del grupo" time="0.03"/>
+
+## H2.S3.M12
+notificaciones:integrationTest <testsuite name="bo.aportaya.notificaciones.CU80AvisoDelFondoDelGrupoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T22:28:05.376Z">
+    <testcase name="evento duplicado: cada integrante recibe el aviso una sola vez; un grupo desconocido no avisa" time="0.528"/>
+notificaciones:test <testsuite name="bo.aportaya.notificaciones.ConsumidorDeAvisosDelFondoKafkaTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T23:35:45.962Z">
+    <testcase name="cobertura sin saldo y fondo en alerta llegan al aviso del grupo" time="0.03"/>

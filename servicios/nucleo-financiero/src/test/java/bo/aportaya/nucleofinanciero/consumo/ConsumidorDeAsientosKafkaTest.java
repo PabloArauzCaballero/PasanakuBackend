@@ -125,6 +125,7 @@ class ConsumidorDeAsientosKafkaTest {
                         "aportaya.garantia.cobertura_aplicada",
                         "aportaya.garantia.deuda_abonada",
                         "aportaya.garantia.cobertura_reintegrada",
+                        "aportaya.garantia.partida_devuelta",
                         "aportaya.garantia.recargo_aplicado",
                         "aportaya.garantia.recargo_anulado",
                         "aportaya.garantia.fondo_cerrado",
