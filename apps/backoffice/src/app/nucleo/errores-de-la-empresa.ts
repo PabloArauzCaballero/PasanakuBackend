@@ -76,7 +76,7 @@ export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
   'AP-CU105-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU110-01': 'Esa persona no puede ser anunciante: tiene que haber creado un grupo y tener la identidad aprobada. Revisá el identificador.',
   'AP-CU110-02': 'El tipo de anunciante y el identificador no coinciden. Elegí el tipo y poné un solo identificador, el que corresponde.',
-  'AP-CU110-03': 'Ese socio comercial todavía no está verificado. Verificalo antes de darlo de alta como anunciante.',
+  'AP-CU110-03': 'No se puede dar de alta como anunciante a ese socio comercial. Revisá que exista y que su estado sea activo.',
   'AP-CU110-05': 'No pudimos comprobar a la persona, así que no se dio de alta. Probá de nuevo en unos minutos.',
   'AP-CU110-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU111-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',

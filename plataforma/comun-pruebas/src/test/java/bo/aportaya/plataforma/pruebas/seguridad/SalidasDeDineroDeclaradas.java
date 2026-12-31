@@ -161,7 +161,7 @@ final class SalidasDeDineroDeclaradas {
                     cotizarOperacion solicitarRecarga acreditarRecarga proponerResolucionDeRecarga
                     rechazarResolucionDeRecarga pagarRecargaDePrueba pagarAlTercero marcarEjecucionPendiente
                     liberarRetencionDeCompra liberarRetencionDelMercado acreditarRescate simularDesembolso
-                    simularPagoDeRecargaAjena simularDesembolsoAjeno emitirQrDeNegocioDePrueba
+                    simularPagoDeRecargaAjena simularRechazoDeRecargaAjena simularDesembolsoAjeno emitirQrDeNegocioDePrueba
                     consultarDestinoDeTransferencia consultarDestinoDeCompra solicitarReverso rechazarReverso
                     descargarExtracto comprobarExtracto solicitarCierreBilletera bloquearPorAutoridad
                     levantarBloqueoPorAutoridad emitirQr leerQr conciliarCustodia ejecutarCierreDiario

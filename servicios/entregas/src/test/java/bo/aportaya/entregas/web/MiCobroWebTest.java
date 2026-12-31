@@ -127,6 +127,42 @@ class MiCobroWebTest {
     }
 
     @Test
+    @DisplayName("B-34 · el aviso de envio rechazado solo sale con la entrega AUTORIZADA y sobre la cuenta rechazada")
+    void envioRechazadoSoloSiSigueAutorizada() throws Exception {
+        UUID cuentaId = UUID.randomUUID();
+        for (String estado : List.of(
+                "AUTORIZADA",
+                "ANULADA",
+                "REVERSADA",
+                "RECHAZADA_POR_BENEFICIARIO",
+                "BLOQUEADA_POR_FONDO_INCOMPLETO",
+                "BLOQUEADA_POR_VALIDACION")) {
+            var entrega = new MiEntrega(
+                    UUID.randomUUID(),
+                    estado,
+                    UUID.randomUUID(),
+                    LocalDate.of(2026, 12, 20),
+                    null,
+                    new BigDecimal("6000.00"),
+                    new BigDecimal("0.00"),
+                    new BigDecimal("6000.00"),
+                    "BOB",
+                    cuentaId);
+            var cuenta = new MiCuenta(cuentaId, "****8899", "Banco", "VERIFICADA", "BOB", null);
+            when(miCobro.ver(eq(GRUPO), anyString(), any()))
+                    .thenReturn(new ConsultarMiCobro.MiCobro(
+                            GRUPO, Optional.of(cuenta), Optional.of(entrega), List.of(), Optional.empty()));
+
+            mvc.perform(get("/entregas/mi-cobro")
+                            .param("grupoId", GRUPO.toString())
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.entrega.estado").value(estado))
+                    .andExpect(jsonPath("$.entrega.envioRechazado").value("AUTORIZADA".equals(estado)));
+        }
+    }
+
+    @Test
     @DisplayName("6.3.0 · en proceso sin entrega: dice el turno y nada del motivo")
     void enProceso() throws Exception {
         UUID turno = UUID.randomUUID();

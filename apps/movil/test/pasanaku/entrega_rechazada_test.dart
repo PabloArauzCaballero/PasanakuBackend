@@ -45,6 +45,11 @@ void main() {
     expect(find.text(_titulo), findsWidgets);
     expect(find.textContaining('sigue guardado para vos'), findsOneWidget);
     expect(find.textContaining('cambiá tu cuenta de cobro'), findsOneWidget);
+    // No hay reenvío automático: el texto no lo promete, lo hace el equipo.
+    expect(
+      find.textContaining('nuestro equipo tiene que volver a enviar'),
+      findsOneWidget,
+    );
     expect(find.text('Autorizada'), findsNothing);
     expect(find.text('El banco no aceptó esta cuenta'), findsOneWidget);
     expect(

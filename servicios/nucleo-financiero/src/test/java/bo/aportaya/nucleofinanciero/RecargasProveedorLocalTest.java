@@ -96,6 +96,18 @@ class RecargasProveedorLocalTest {
         }
 
         @Test
+        void loRechazadoNoQuedaConfirmadoYLoConfirmadoNoSeRechaza() {
+            var monto = Dinero.de("10.00", Moneda.BOB);
+            proveedor.marcarRechazado(orden, monto);
+            assertThat(proveedor.consultar(orden).estado()).isEqualTo("RECHAZADO");
+
+            var pagada = UUID.randomUUID();
+            proveedor.marcarPagado(pagada, monto);
+            proveedor.marcarRechazado(pagada, monto);
+            assertThat(proveedor.consultar(pagada).estado()).isEqualTo("CONFIRMADO");
+        }
+
+        @Test
         void noEmiteQrPorCeroNiPorUnMontoNegativo() {
             assertThatThrownBy(() -> proveedor.solicitar(orden, Dinero.de("0.00", Moneda.BOB)))
                     .isInstanceOf(IllegalArgumentException.class);

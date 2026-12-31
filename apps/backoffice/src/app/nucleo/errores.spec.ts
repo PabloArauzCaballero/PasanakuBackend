@@ -73,4 +73,12 @@ describe('errores · códigos de CU-110 (alta de anunciante)', () => {
     expect(m).toContain(texto)
     expect(m).not.toContain(codigo)
   })
+
+  /** AP-CU110-03 sale cuando el socio no existe, no esta verificado o esta en otro estado: el texto sirve a los tres. */
+  it('AP-CU110-03 no afirma cuál de las tres causas fue', () => {
+    const m = mensajeDe('AP-CU110-03', 422)
+    expect(m).toContain('exista')
+    expect(m).toContain('activo')
+    expect(m).not.toContain('todavía no está verificado')
+  })
 })

@@ -56,8 +56,9 @@ public class PagoDeRecargaDePrueba {
 
     /**
      * El proveedor de prueba rechaza la recarga. La orden la cierra el camino de siempre ({@link
-     * RecargasConProveedor#confirmar}), que contesta con un rechazo: aca ese rechazo es el resultado pedido, y solo se
-     * acepta si la orden quedo de verdad {@code RECHAZADA}. Repetirlo no cambia nada.
+     * RecargasConProveedor#confirmar}), que contesta con un rechazo: aca ese rechazo es el resultado pedido. Solo se
+     * da por hecho si la orden quedo de verdad {@code RECHAZADA}, conteste lo que conteste: un pago que entra en el
+     * medio la acredita y el rechazo falla. Repetirlo no cambia nada.
      */
     public void rechazar(UUID ordenId, ContextoSesion ctx) {
         var proveedor = simulador.orElseThrow(() -> new IllegalStateException("Sin proveedor de prueba."));
@@ -72,12 +73,16 @@ public class PagoDeRecargaDePrueba {
             throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa recarga no se puede rechazar.");
         }
         proveedor.marcarRechazado(orden.id(), orden.bruto());
+        ErrorDeNegocio respuesta = null;
         try {
             recargas.confirmar(orden.id(), ctx);
         } catch (ErrorDeNegocio rechazo) {
-            if (!"RECHAZADA".equals(ordenes.consultarPropia(ordenId, ctx).estado())) {
-                throw rechazo;
-            }
+            respuesta = rechazo;
+        }
+        if (!"RECHAZADA".equals(ordenes.consultarPropia(ordenId, ctx).estado())) {
+            throw respuesta != null
+                    ? respuesta
+                    : new ErrorDeNegocio(CodigoError.de(10, 5), "Esa recarga no quedo rechazada.");
         }
     }
 }

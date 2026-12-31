@@ -131,7 +131,8 @@ abstract final class TextosDelCobro {
   static const envioRechazado = 'No pudimos enviar tu entrega';
   static const envioRechazadoDetalle =
       'El banco no aceptó tu cuenta. El dinero no se perdió: sigue guardado para vos. '
-      'Corregí o cambiá tu cuenta de cobro para que se pueda enviar de nuevo.';
+      'Corregí o cambiá tu cuenta de cobro. Después nuestro equipo tiene que '
+      'volver a enviar tu entrega.';
   static const cuentaNoAceptada = 'El banco no aceptó esta cuenta';
 
   static String desvioTitulo(DesvioDeEntrega d) => switch (d) {
