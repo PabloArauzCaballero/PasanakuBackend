@@ -1,0 +1,6 @@
+Antes del cambio (RellenoAlArrancarRepositorioTest, PostgreSQL 16 local):
+  tests=3 failures=2 timestamp=2026-12-31T03:00:28.180Z
+  FAILED al apagar termina el periodo en curso y no empieza el siguiente 
+    org.opentest4j.AssertionFailedError: Expecting value to be true but was false
+  FAILED el servicio queda listo mientras el relleno sigue corriendo, y el disparo diario no corre encima 
+    org.opentest4j.AssertionFailedError: [listo con el relleno a medias] Expecting value to be true but was false
