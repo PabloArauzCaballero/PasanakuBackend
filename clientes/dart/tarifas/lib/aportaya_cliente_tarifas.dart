@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_tarifas/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_tarifas/src/api/default_api.dart';
+export 'package:aportaya_cliente_tarifas/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_tarifas/src/model/aceptar_cotizacion200_response.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cambio_de_tarifario.dart';
@@ -36,12 +37,14 @@ export 'package:aportaya_cliente_tarifas/src/model/entrada_rechazo_cotizacion_ma
 export 'package:aportaya_cliente_tarifas/src/model/entrada_rechazo_version_parametro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_segmento.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_version_parametro.dart';
+export 'package:aportaya_cliente_tarifas/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_tarifas/src/model/error.dart';
 export 'package:aportaya_cliente_tarifas/src/model/hecho_simulable.dart';
 export 'package:aportaya_cliente_tarifas/src/model/impuesto_del_importe.dart';
 export 'package:aportaya_cliente_tarifas/src/model/impuestos_de_un_importe.dart';
 export 'package:aportaya_cliente_tarifas/src/model/linea_desglose.dart';
 export 'package:aportaya_cliente_tarifas/src/model/pagina_de_devoluciones_pendientes.dart';
+export 'package:aportaya_cliente_tarifas/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_tarifas/src/model/pagina_de_propuestas.dart';
 export 'package:aportaya_cliente_tarifas/src/model/pagina_de_tarifarios.dart';
 export 'package:aportaya_cliente_tarifas/src/model/parametro_financiero.dart';

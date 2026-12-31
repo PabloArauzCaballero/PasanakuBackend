@@ -1,0 +1,54 @@
+{
+  "servicio": "kyc",
+  "operacion": "listarEnviosFallidos",
+  "metodo": "get",
+  "ruta": "/envios-fallidos/kyc",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "envios": [
+          {
+            "eventoId": "e2f5f50a-263f-4736-84ca-623c09358c40",
+            "tipo": "tipo",
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "intentos": 1,
+            "motivo": "motivo"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "envios": [],
+        "hayMas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "envios": [
+          {
+            "eventoId": "e2f5f50a-263f-4736-84ca-623c09358c40",
+            "tipo": "tipo",
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "intentos": 1,
+            "motivo": "motivo"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU191-01",
+        "mensaje": "Nada que reprocesar",
+        "detalle": {},
+        "trazaId": "traza-listarEnviosFallidos-rechazo"
+      }
+    }
+  }
+}

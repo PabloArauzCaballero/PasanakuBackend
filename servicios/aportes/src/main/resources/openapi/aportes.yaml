@@ -82,8 +82,10 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 5.4.0
+  version: 5.5.0
   description: >-
+    5.5.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
+
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
@@ -1408,6 +1410,28 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU100-13 alcance y pagoIds no concuerdan (SELECCION sin ids, o TODOS con ids) · AP-CU100-12 verificacion fallida
 
+  /envios-fallidos/aportes:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [enviosFallidos]
+      summary: Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: CU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1419,6 +1443,26 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EnvioFallido' }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [eventoId, tipo, ocurridoEn, intentos, motivo]
+      properties:
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        ocurridoEn: { type: string, format: date-time }
+        intentos: { type: integer }
+        motivo: { type: string, maxLength: 200 }
     SimuladorDePagos:
       type: object
       additionalProperties: false

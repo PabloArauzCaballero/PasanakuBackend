@@ -55,6 +55,7 @@ class ArranqueTest {
      * pregunta cumplimiento (condicion 125).
      */
     private static final java.util.List<String> RUTAS_DEL_CONTRATO = java.util.List.of(
+            "/envios-fallidos/kyc",
             "/usuarios/{usuarioId}/verificacion/nivel-completo",
             "/usuarios/verificaciones/correo/{verificacionId}/borrador",
             "/identidad/verificaciones",

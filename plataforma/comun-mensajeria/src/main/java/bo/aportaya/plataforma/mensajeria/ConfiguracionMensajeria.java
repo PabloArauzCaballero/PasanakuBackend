@@ -112,6 +112,15 @@ public class ConfiguracionMensajeria {
         return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
     }
 
+    /** CU-191 · los envios fallidos del outbox propio; la base se pide recien al consultar. */
+    @Bean
+    @ConditionalOnMissingBean
+    public EnviosFallidos enviosFallidos(
+            @Value("${aportaya.esquema}") String esquema,
+            org.springframework.beans.factory.ObjectProvider<DSLContext> base) {
+        return new EnviosFallidos(esquema, base);
+    }
+
     /** CU-191 · leer lo que hay en las colas muertas, para la bandeja de operaciones. */
     @Bean
     @ConditionalOnMissingBean

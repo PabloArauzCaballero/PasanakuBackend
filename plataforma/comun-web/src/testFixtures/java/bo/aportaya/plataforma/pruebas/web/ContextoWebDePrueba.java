@@ -76,6 +76,15 @@ public class ContextoWebDePrueba {
         return Reloj.fijo(AHORA);
     }
 
+    /**
+     * CU-191: todo servicio publica sus envios fallidos y la consulta pide la base. El corte que carga todos los
+     * controladores la recibe doblada aca, no en cada prueba.
+     */
+    @Bean
+    public bo.aportaya.plataforma.mensajeria.EnviosFallidos enviosFallidos() {
+        return org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.EnviosFallidos.class);
+    }
+
     @Bean
     public TraduccionDeRestricciones traduccionDeRestricciones() {
         // El catalogo real, generado desde sql/. Un catalogo de mentira dejaria pasar

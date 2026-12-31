@@ -24,8 +24,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 @Timeout(value = 180, unit = TimeUnit.SECONDS)
 class CausaDelFalloKafkaRepositorioTest extends BaseDePruebaMensajeria {
 
-    private final String tipo =
-            "nucleo_financiero.causa_" + UUID.randomUUID().toString().replaceAll("[^a-f]", "");
+    private final String tipo = "nucleo_financiero.qr_pagado";
 
     private UUID emitir() {
         UUID caso = UUID.randomUUID();
@@ -74,6 +73,20 @@ class CausaDelFalloKafkaRepositorioTest extends BaseDePruebaMensajeria {
             var fila = filaDe(segundo);
             assertThat(fila.get("intentos", Integer.class)).isEqualTo(1);
             assertThat(fila.get("ultimo_error", String.class)).isEqualTo("java.util.concurrent.TimeoutException");
+
+            // CU-191: ese envio, fallido de verdad contra Kafka, es el que la lista muestra.
+            var contexto = new org.springframework.beans.factory.support.StaticListableBeanFactory();
+            contexto.addBean("dsl", dsl);
+            assertThat(new EnviosFallidos(ESQUEMA, contexto.getBeanProvider(org.jooq.DSLContext.class))
+                            .pagina(null, 100)
+                            .envios())
+                    .filteredOn(e -> e.eventoId().equals(segundo))
+                    .singleElement()
+                    .satisfies(e -> {
+                        assertThat(e.intentos()).isEqualTo(1);
+                        assertThat(e.motivo())
+                                .isEqualTo("La cola de mensajes no respondió a tiempo o el destino no existe.");
+                    });
         } finally {
             fabrica.destroy();
         }
