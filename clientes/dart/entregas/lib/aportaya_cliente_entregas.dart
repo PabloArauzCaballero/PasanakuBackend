@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_entregas/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_entregas/src/api/default_api.dart';
+export 'package:aportaya_cliente_entregas/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_entregas/src/model/cuenta_en_cola.dart';
 export 'package:aportaya_cliente_entregas/src/model/cuenta_por_confirmar.dart';
@@ -30,6 +31,7 @@ export 'package:aportaya_cliente_entregas/src/model/entrada_retoma_de_entrega.da
 export 'package:aportaya_cliente_entregas/src/model/entrada_verificacion_operador.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrega_detenida.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrega_en_lista.dart';
+export 'package:aportaya_cliente_entregas/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_entregas/src/model/error.dart';
 export 'package:aportaya_cliente_entregas/src/model/estado_de_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/estado_de_las_firmas.dart';
@@ -46,6 +48,7 @@ export 'package:aportaya_cliente_entregas/src/model/pagina_de_cuentas_por_verifi
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_desembolsos.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas_detenidas.dart';
+export 'package:aportaya_cliente_entregas/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_entregas/src/model/rechazo_que_se_revisa.dart';
 export 'package:aportaya_cliente_entregas/src/model/recibido_de_un_participante.dart';
 export 'package:aportaya_cliente_entregas/src/model/recibido_del_grupo.dart';

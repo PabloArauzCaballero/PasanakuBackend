@@ -6,7 +6,28 @@ import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { GATEWAY } from '../../../nucleo/gateway'
 
 /** CU-191 · Los envíos que cada servicio no pudo entregar a la cola. Se le pregunta a cada uno: nunca llega el contenido. */
-export const SERVICIOS_CON_ENVIOS = ['aportes', 'auditoria', 'conversaciones', 'cumplimiento', 'entregas', 'erp', 'garantia', 'grupos', 'identidad', 'inversiones', 'kyc', 'notificaciones', 'nucleo-financiero', 'organizador', 'publicidad', 'tarifas', 'transparencia'] as const
+/** Una llamada escrita por servicio: así los gates de rutas comparan cada una contra su contrato. */
+const llamadas = (http: HttpClient, gateway: string, o: { params: HttpParams }) => ({
+  aportes: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/aportes`, o),
+  auditoria: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/auditoria`, o),
+  conversaciones: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/conversaciones`, o),
+  cumplimiento: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/cumplimiento`, o),
+  entregas: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/entregas`, o),
+  erp: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/erp`, o),
+  garantia: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/garantia`, o),
+  grupos: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/grupos`, o),
+  identidad: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/identidad`, o),
+  inversiones: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/inversiones`, o),
+  kyc: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/kyc`, o),
+  notificaciones: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/notificaciones`, o),
+  'nucleo-financiero': () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/nucleo-financiero`, o),
+  organizador: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/organizador`, o),
+  publicidad: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/publicidad`, o),
+  tarifas: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/tarifas`, o),
+  transparencia: () => http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/transparencia`, o),
+})
+type Servicio = keyof ReturnType<typeof llamadas>
+export const SERVICIOS_CON_ENVIOS: readonly Servicio[] = ['aportes', 'auditoria', 'conversaciones', 'cumplimiento', 'entregas', 'erp', 'garantia', 'grupos', 'identidad', 'inversiones', 'kyc', 'notificaciones', 'nucleo-financiero', 'organizador', 'publicidad', 'tarifas', 'transparencia']
 
 export type FilaDeEnvio = { id: string; servicio: string; tipo: string; motivo: string; ocurrido: string; ocurridoIso: string; intentos: string }
 
@@ -20,7 +41,7 @@ export const filaDeEnvio = (servicio: string, e: EnvioFallido): FilaDeEnvio => (
   intentos: e.intentos.toLocaleString('es-BO'),
 })
 
-type Pedido = { servicio: string; despuesDe?: string }
+type Pedido = { servicio: Servicio; despuesDe?: string }
 type Respuesta = Pedido & { pagina: PaginaDeEnviosFallidos | null }
 
 export function consultaDeEnvios() {
@@ -32,7 +53,7 @@ export function consultaDeEnvios() {
   const cargando = signal(true)
 
   const pedir = ({ servicio, despuesDe }: Pedido): Promise<Respuesta> =>
-    firstValueFrom(http.get<PaginaDeEnviosFallidos>(`${gateway}/envios-fallidos/${servicio}`, { params: despuesDe ? new HttpParams().set('despuesDe', despuesDe) : new HttpParams() })).then(
+    firstValueFrom(llamadas(http, gateway, { params: despuesDe ? new HttpParams().set('despuesDe', despuesDe) : new HttpParams() })[servicio]()).then(
       (pagina) => ({ servicio, despuesDe, pagina }),
       () => ({ servicio, despuesDe, pagina: null }),
     )

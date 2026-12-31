@@ -37,7 +37,8 @@ class CU191EnviosFallidosWebTest {
     private EnviosFallidos envios;
 
     @Test
-    @DisplayName("con el permiso del tablero de sistemas se ve la pagina, sin mas campos que los del contrato")
+    @DisplayName(
+            "Dado un envío que un servicio no pudo entregar a la cola · Cuando se le piden sus envíos fallidos · Entonces sale con su motivo en palabras y sin el contenido")
     void correcto() throws Exception {
         var id = UUID.fromString("a0000000-0000-4000-8000-0000000000e1");
         when(envios.pagina(null, 20))
@@ -56,7 +57,8 @@ class CU191EnviosFallidosWebTest {
     }
 
     @Test
-    @DisplayName("sin sesion 401 y con otro permiso 403: no se consulta nada")
+    @DisplayName(
+            "Dado alguien sin el permiso del tablero de sistemas · Cuando pide los envíos fallidos · Entonces responde 401 sin sesión y 403 con ella")
     void sinPermiso() throws Exception {
         mvc.perform(get(RUTA)).andExpect(status().isUnauthorized());
         mvc.perform(get(RUTA).with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
@@ -67,7 +69,7 @@ class CU191EnviosFallidosWebTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"limite=0", "limite=101", "limite=abc", "despuesDe=no-es-un-identificador"})
-    @DisplayName("un parametro fuera de su dominio es 400 y no se consulta nada")
+    @DisplayName("Dado un parámetro fuera de su dominio · Cuando se piden los envíos fallidos · Entonces responde 400")
     void invalido(String consulta) throws Exception {
         var partes = consulta.split("=");
         when(envios.pagina(any(), anyInt())).thenReturn(new PaginaDeEnviosFallidos(List.of(), false));

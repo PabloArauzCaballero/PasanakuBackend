@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
@@ -19,7 +19,7 @@ import { consultaDeEnvios, type FilaDeEnvio } from '../dominio/envios-fallidos'
           <ap-alerta tono="aviso" titulo="Falta la respuesta de algunos servicios">No contestaron: {{ c.faltan().join(', ') }}. <ap-boton variante="secundario" tamano="sm" [deshabilitado]="c.cargando()" (pulsado)="c.reintentar()">Volver a pedirlos</ap-boton></ap-alerta>
         }
         @if (c.filas().length > 0) {
-          <ap-tabla-de-datos titulo="Envíos que no salieron" [tituloVisible]="false" densidad="compacta" [columnas]="columnas" [filas]="c.filas()" [identidad]="identidad" />
+          <ap-tabla-de-datos titulo="Envíos que no salieron" [tituloVisible]="false" densidad="compacta" [columnas]="columnas" [filas]="filas()" [identidad]="identidad" />
         } @else if (!c.cargando()) {
           <p>{{ c.faltan().length > 0 ? 'No hay envíos fallidos en los servicios que contestaron.' : 'No hay envíos fallidos.' }}</p>
         }
@@ -32,6 +32,7 @@ import { consultaDeEnvios, type FilaDeEnvio } from '../dominio/envios-fallidos'
 })
 export class EnviosFallidos {
   protected readonly c = consultaDeEnvios()
+  protected readonly filas = computed(() => [...this.c.filas()])
   protected readonly identidad = (f: FilaDeEnvio) => `${f.servicio}:${f.id}`
   protected readonly columnas: Columna<FilaDeEnvio>[] = [
     { clave: 'servicio', titulo: 'Servicio' },

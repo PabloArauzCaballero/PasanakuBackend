@@ -114,7 +114,25 @@ Entonces responde 403
 Dado un motivo de menos de diez caracteres
 Cuando se pide reprocesar
 Entonces responde 400
+
+Dado un envío que un servicio no pudo entregar a la cola
+Cuando se le piden sus envíos fallidos
+Entonces sale con su motivo en palabras y sin el contenido
+
+Dado alguien sin el permiso del tablero de sistemas
+Cuando pide los envíos fallidos
+Entonces responde 401 sin sesión y 403 con ella
+
+Dado un parámetro fuera de su dominio
+Cuando se piden los envíos fallidos
+Entonces responde 400
 ```
+
+## Envíos que no salieron
+
+Cada servicio publica los suyos en `GET /envios-fallidos/<servicio>` (permiso `TABLERO_SISTEMAS_VER`): evento, aviso, fecha, intentos
+y el motivo en palabras, leídos de su propio outbox; ningún servicio lee el de otro (ADR-017). La pantalla le pregunta a cada uno,
+junta las respuestas y dice cuál no contestó. Es solo lectura: los reintenta el relevo.
 
 ## Ver también
 

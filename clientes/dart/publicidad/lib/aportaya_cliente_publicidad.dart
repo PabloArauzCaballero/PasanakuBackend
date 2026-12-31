@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_publicidad/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_publicidad/src/api/default_api.dart';
+export 'package:aportaya_cliente_publicidad/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_publicidad/src/model/acceso_de_usuario.dart';
 export 'package:aportaya_cliente_publicidad/src/model/aliado_del_catalogo.dart';
@@ -94,6 +95,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sucursal.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sugerencia.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sugerencias_leidas.dart';
+export 'package:aportaya_cliente_publicidad/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_publicidad/src/model/error.dart';
 export 'package:aportaya_cliente_publicidad/src/model/error_de_celda.dart';
 export 'package:aportaya_cliente_publicidad/src/model/expediente_de_socio.dart';
@@ -134,6 +136,7 @@ export 'package:aportaya_cliente_publicidad/src/model/pagina_de_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_coincidencias.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_compras_trabadas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_enlaces.dart';
+export 'package:aportaya_cliente_publicidad/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes_items_inner.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_facturas.dart';

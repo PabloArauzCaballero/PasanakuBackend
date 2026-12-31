@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 31 — 96,8 %.**
+> **AVANCE: 31 / 31 — 100 %.**
 
 Contado sobre las filas del PLAN.md (`plan_status.py`, 2026-12-30). Las secciones de abajo describen el PR original, salvo «A medias» y «Pendiente».
 
@@ -25,13 +25,7 @@ Contado sobre las filas del PLAN.md (`plan_status.py`, 2026-12-30). Las seccione
 | H6.S1.M3 | Siete servicios ya no corren sus trabajos programados durante las pruebas | suites de los siete | PASS · [salida](./evidencia/cu10-consulta-intermitente.txt) |
 
 ## A medias
-### H4.S1.M1 — Lista de colas muertas y envíos fallidos
-- Qué anda: cada mensaje en cola muerta se lista con su motivo en palabras y sin su contenido (`a27ae66ba5`, `CU191Test`).
-- Qué no anda: los envíos fallidos del outbox no se listan uno por uno; solo se cuentan por servicio.
-- Qué falta exactamente: que cada servicio exponga sus fallidos por su API y `auditoria` los junte (o un ADR que autorice la lectura
-  entre esquemas), y probarlo con un envío que falle de verdad contra Kafka.
-- Dónde quedó: `CU191AtenderColasMuertas` en `dev`. El intento de la rama `claude/f1-erp-cierre-20261230` (`8685db2bbf`) fue rechazado
-  en revisión (ADR-017 y ADR-031 no cubren esa lectura) y no está en `dev`.
+ninguna. H4.S1.M1 (envíos fallidos uno por uno) se cerró en [envíos fallidos](../2026-12-30-envios-fallidos/REPORTE.md).
 
 ## Pendiente
 ninguna según el PLAN.md (las demás filas se cerraron después del PR que describe este reporte).

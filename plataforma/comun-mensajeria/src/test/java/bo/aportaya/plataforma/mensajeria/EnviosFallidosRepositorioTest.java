@@ -3,6 +3,7 @@ package bo.aportaya.plataforma.mensajeria;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -39,10 +40,13 @@ class EnviosFallidosRepositorioTest extends BaseDePruebaMensajeria {
                         dsl,
                         new EventoDominio(
                                 "prueba.envio", "prueba", caso, java.util.Map.of("n", "contenido-del-aviso"), caso));
-        dsl.execute(
-                "UPDATE {0} SET estado = {1}, ultimo_error = {2}, intentos = {3}, ocurrido_en = {4}::timestamptz"
-                        + " WHERE agregado_id = {5}",
-                tabla(), DSL.val(estado), DSL.val(error), DSL.val(intentos), DSL.val(cuando), DSL.val(caso));
+        dsl.update(tabla())
+                .set(DSL.field("estado", String.class), estado)
+                .set(DSL.field("ultimo_error", String.class), error)
+                .set(DSL.field("intentos", Integer.class), intentos)
+                .set(DSL.field("ocurrido_en", OffsetDateTime.class), OffsetDateTime.parse(cuando))
+                .where(DSL.field("agregado_id").eq(caso))
+                .execute();
         return dsl.fetchOne("SELECT id FROM {0} WHERE agregado_id = {1}", tabla(), DSL.val(caso))
                 .get(0, UUID.class);
     }

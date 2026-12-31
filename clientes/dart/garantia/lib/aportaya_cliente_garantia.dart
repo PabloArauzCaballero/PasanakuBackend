@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_garantia/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_garantia/src/api/default_api.dart';
+export 'package:aportaya_cliente_garantia/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_garantia/src/model/aprobar_reemplazo200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/atraso_de_una_obligacion.dart';
@@ -29,6 +30,7 @@ export 'package:aportaya_cliente_garantia/src/model/entrada_reemplazo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_resolucion_apelacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_resolucion_descargo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_restriccion.dart';
+export 'package:aportaya_cliente_garantia/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_garantia/src/model/error.dart';
 export 'package:aportaya_cliente_garantia/src/model/estado_de_anulacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/evidencia_de_mi_expediente.dart';
@@ -41,6 +43,7 @@ export 'package:aportaya_cliente_garantia/src/model/mi_expediente.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_anulaciones_pendientes.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_apelaciones_pendientes.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_descargos_pendientes.dart';
+export 'package:aportaya_cliente_garantia/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_expedientes_sin_aviso.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_mis_expedientes.dart';
 export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dart';
