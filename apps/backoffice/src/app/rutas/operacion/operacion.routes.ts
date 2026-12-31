@@ -148,6 +148,8 @@ export const rutasOperacion: Routes = [
     title: 'Recargos que sobraron · AportaYa',
     canMatch: [requiereAlguno('REPARTO_RECARGOS_PREPARAR', 'REPARTO_RECARGOS_AUTORIZAR')],
   },
+  // CU-29 · partidas a aclarar: la lectura abre con cualquiera de las dos firmas.
+  { path: 'partidas-a-aclarar', title: 'Partidas a aclarar · AportaYa', canMatch: [requiereAlguno('REPARTO_RECARGOS_PREPARAR', 'REPARTO_RECARGOS_AUTORIZAR')], loadComponent: () => import('./partidas-a-aclarar/partidas-a-aclarar').then((m) => m.PartidasAAclarar) },
   {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.
     path: 'reversos',

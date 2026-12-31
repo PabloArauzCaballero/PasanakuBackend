@@ -75,7 +75,8 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/operacion/entregas-detenidas', texto: 'Entregas detenidas', icono: 'advertencia', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR', 'AUDITORIA_LEER')] },
               { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] },
               { ruta: '/operacion/repartos', texto: 'Pagos al terminar un grupo', icono: 'grupo', requiere: [OPERACION, p('TESORERIA_OPERAR')] },
-              { ruta: '/operacion/recargos-sobrantes', texto: 'Recargos que sobraron', icono: 'moneda', requiere: [OPERACION, p('REPARTO_RECARGOS_PREPARAR', 'REPARTO_RECARGOS_AUTORIZAR')] }] },
+              { ruta: '/operacion/recargos-sobrantes', texto: 'Recargos que sobraron', icono: 'moneda', requiere: [OPERACION, p('REPARTO_RECARGOS_PREPARAR', 'REPARTO_RECARGOS_AUTORIZAR')] },
+              { ruta: '/operacion/partidas-a-aclarar', texto: 'Partidas a aclarar', icono: 'advertencia', requiere: [OPERACION, p('REPARTO_RECARGOS_PREPARAR', 'REPARTO_RECARGOS_AUTORIZAR')] }] },
           { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', grupo: [ // Lo que espera la segunda firma, y lo ya hecho.
               { ruta: '/operacion/por-autorizar', texto: 'Por autorizar', icono: 'deshacer', requiere: [OPERACION, p('REVERSO_AUTORIZAR')] },
               { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },

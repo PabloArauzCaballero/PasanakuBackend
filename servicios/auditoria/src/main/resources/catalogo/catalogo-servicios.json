@@ -26,7 +26,7 @@
         "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
         "titulo": "aportes",
         "version": "6.0.0",
-        "descripcion": "6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR. 5.5.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "descripcion": "6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR.",
         "rutas": 46
       },
       "fuentes": {
@@ -251,8 +251,8 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "7.4.0",
-        "descripcion": "7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "version": "7.5.0",
+        "descripcion": "7.5.0 (2026-12-31, compatible) · `listarPartidasAAclarar` abre tambien con REPARTO_RECARGOS_AUTORIZAR (quien firma segundo tiene que ver el importe) y cada partida dice `propuestaPorMi`. CU-29, apagado con el modelo A.",
         "rutas": 36
       },
       "fuentes": {

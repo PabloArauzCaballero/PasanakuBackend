@@ -1,0 +1,44 @@
+# corrida 52898663608 (una tanda por condicion)
+sin espera 153.0.8010.12 244 capturas 0 fallas {}
+sin espera 153.0.8010.12 248 capturas 0 fallas {}
+sin espera 153.0.8010.12 244 capturas 0 fallas {}
+sin espera 153.0.8010.12 301 capturas 0 fallas {}
+sin espera 153.0.8010.12 307 capturas 0 fallas {}
+sin espera 153.0.8010.12 305 capturas 0 fallas {}
+sin espera 153.0.8010.12 208 capturas 0 fallas {}
+sin espera 153.0.8010.12 214 capturas 2 fallas {"page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot":2}
+sin espera 153.0.8010.12 217 capturas 8 fallas {"page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot":8}
+con espera 153.0.8010.12 233 capturas 0 fallas {}
+con espera 153.0.8010.12 235 capturas 0 fallas {}
+con espera 153.0.8010.12 235 capturas 0 fallas {}
+con espera 153.0.8010.12 222 capturas 0 fallas {}
+con espera 153.0.8010.12 220 capturas 0 fallas {}
+con espera 153.0.8010.12 221 capturas 0 fallas {}
+con espera 153.0.8010.12 235 capturas 0 fallas {}
+con espera 153.0.8010.12 233 capturas 0 fallas {}
+con espera 153.0.8010.12 235 capturas 0 fallas {}
+# corrida 52901572256 (alternando en el mismo navegador)
+MEDIDO sin-espera 0/254 fallas; con-espera 0/253 fallas
+MEDIDO sin-espera 0/255 fallas; con-espera 0/255 fallas
+MEDIDO sin-espera 0/254 fallas; con-espera 0/253 fallas
+MEDIDO sin-espera 0/199 fallas; con-espera 0/198 fallas
+MEDIDO sin-espera 0/198 fallas; con-espera 0/198 fallas
+MEDIDO sin-espera 0/196 fallas; con-espera 0/195 fallas
+MEDIDO sin-espera 0/243 fallas; con-espera 0/242 fallas
+MEDIDO sin-espera 0/240 fallas; con-espera 0/239 fallas
+MEDIDO sin-espera 0/244 fallas; con-espera 0/244 fallas
+MEDIDO sin-espera 0/196 fallas; con-espera 0/196 fallas
+MEDIDO sin-espera 0/196 fallas; con-espera 0/196 fallas
+MEDIDO sin-espera 0/197 fallas; con-espera 0/197 fallas
+MEDIDO sin-espera 0/201 fallas; con-espera 0/201 fallas
+MEDIDO sin-espera 0/205 fallas; con-espera 0/204 fallas
+MEDIDO sin-espera 0/205 fallas; con-espera 0/205 fallas
+MEDIDO sin-espera 0/198 fallas; con-espera 0/198 fallas
+MEDIDO sin-espera 0/198 fallas; con-espera 0/198 fallas
+MEDIDO sin-espera 0/202 fallas; con-espera 0/202 fallas
+MEDIDO sin-espera 0/289 fallas; con-espera 0/288 fallas
+MEDIDO sin-espera 0/286 fallas; con-espera 0/286 fallas
+MEDIDO sin-espera 0/286 fallas; con-espera 0/286 fallas
+MEDIDO sin-espera 0/188 fallas; con-espera 0/188 fallas
+MEDIDO sin-espera 1/190 fallas; con-espera 0/190 fallas
+MEDIDO sin-espera 0/191 fallas; con-espera 0/191 fallas

@@ -169,6 +169,11 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   ),
   PantallaDeCaptura('billetera', 'transferir', '/billetera/transferir'),
   PantallaDeCaptura('billetera', 'extracto', '/billetera/extracto'),
+  PantallaDeCaptura(
+    'billetera',
+    'cobros-por-reclamar',
+    '/billetera/cobros-por-reclamar',
+  ),
   // Grupos
   // Sin sus parámetros estas dos rutas caían en otra pantalla o en un error: se abren como
   // las abre la app (tarjeta del grupo y fila «Tu puntaje»).
@@ -265,6 +270,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     'aportar',
     '/pasanaku/obligaciones/$_obligacion/aportar',
     patron: '/pasanaku/obligaciones/:obligacionId/aportar',
+  ),
+  PantallaDeCaptura(
+    'grupos',
+    'cuota-por-qr',
+    '/pasanaku/obligaciones/$_obligacion/pagar-por-qr',
+    patron: '/pasanaku/obligaciones/:obligacionId/pagar-por-qr',
   ),
   PantallaDeCaptura('grupos', 'mis-reclamos', '/pasanaku/reclamos'),
   PantallaDeCaptura('grupos', 'reclamo-nuevo', '/pasanaku/reclamos/nuevo'),
