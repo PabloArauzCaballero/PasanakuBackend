@@ -1,0 +1,29 @@
+== ROJO (semilla de antes)
+· este cambio encima, con despliegue, vez 2
+  esquema: columnas expandidas: 0 · tipos ensanchados: 0
+  esquema: restricciones CHECK actualizadas: 0 · agregadas: 0
+1,55c1,55
+< ADMIN_PLATAFORMA GLOBAL SISTEMAS -
+< ANALISTA_CUMPLIMIENTO GLOBAL CUMPLIMIENTO -
+< ANUNCIANTE GLOBAL COMERCIAL -
+< APROBADOR_PUBLICIDAD GLOBAL COMERCIAL -
+< AUDITOR_INTERNO GLOBAL AUDITORIA RAIZ
+< AUDITOR_READONLY GLOBAL AUDITORIA DUPLICADO
+< COLLECTIONS_AGENT GLOBAL OPERACIONES -
+< COLLECTIONS_MANAGER GLOBAL OPERACIONES -
+< COMERCIAL GLOBAL COMERCIAL RAIZ
+::error title=Esquema sobre una base existente::hay cargos que en una base actualizada quedan distintos de una nueva, y con otro acceso (despliegue).
+== VERDE (con el arreglo)
+· este cambio encima, con despliegue, vez 1
+  esquema: columnas expandidas: 5 · tipos ensanchados: 0
+  esquema: restricciones CHECK actualizadas: 1 · agregadas: 0
+· este cambio encima, con despliegue, vez 2
+  esquema: columnas expandidas: 0 · tipos ensanchados: 0
+  esquema: restricciones CHECK actualizadas: 0 · agregadas: 0
+· este cambio encima, con directo, vez 1
+· este cambio encima, con directo, vez 2
+OK · una base de origin/te se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+FIN
+ M infra/seeders/minimos/10-roles-y-permisos.json
+ M scripts/ci/esquema_sobre_base_existente.sh
+ M sql/60_semillas/10-roles-y-permisos.sql
