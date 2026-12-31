@@ -28,6 +28,12 @@ que resuelven dos personas.
 - **A (recomendada): dejarlo así.** La persona pagó para esa cuota y la plata entró; acreditarla evita mora y trabajo manual.
 - B: todo aviso sobre un QR anulado va a pagos sin aplicar. Más control, pero la cuota sigue impaga hasta que alguien la resuelva.
 
+**Segunda pregunta (hallazgo BAJA de la revisión, sin resolver a propósito): el período se cierra con un QR todavía vivo. ¿Qué hacemos?**
+Hoy: cerrar el período no anula la orden; el servidor ya no emite QR nuevos ni repite el viejo (`AP-CU21-04`), pero el que la persona
+ya tiene en pantalla o en el banco sigue vivo hasta que vence, y su aviso se trata con la regla de la pregunta anterior.
+- **A (recomendada): dejarlo así.** La vigencia es corta y la plata que entra por una cuota que se debe se acredita.
+- B: cerrar el período anula las órdenes vivas. Obliga a definir qué pasa con quien ya pagó ese QR.
+
 ## Qué falta para encender
 1. Respuesta a la pregunta de arriba.
 2. La vigencia del QR (`CUOTA_POR_QR_VIGENCIA`): no tiene valor por omisión y sin ella aportes no arranca encendido.
@@ -43,6 +49,15 @@ que resuelven dos personas.
   Hay que repetirla después de unir.
 - **Al desplegar, el esquema cierra datos existentes**: `sql/15_infra/correccion_ordenes_de_cobro_vivas.sql` pasa a `ANULADA`/`EXPIRADA`
   las órdenes vivas repetidas, vencidas o de cuotas que ya no se cobran. No borra filas y la segunda corrida toca 0.
+
+## Unión con `dev` y hallazgos de la revisión (rama `claude/f1-qr-cierre-20261230`)
+- Unido con `dev` hasta #1275. Quedan R-BIL-65 (de `dev`) y R-BIL-66; lo de «Antes de unir con `dev`» ya está hecho.
+- **Defecto de la app (MEDIA), corregido:** se pagaba un QR anterior a un recargo y la app decía «Recibimos tu pago» sin dejar pedir el
+  resto. Ahora la clave se libera cuando la orden llega `PAGADA`, la pantalla relee la cuota y, si queda saldo, dice cuánto y ofrece
+  otro QR. Prueba `cuota_por_qr_pagada_en_parte_test.dart`, en rojo antes (2 de 3). La prueba anterior que terminaba en «Cuota pagada»
+  ahora responde también la lectura de la cuota.
+- Base de `dev` con órdenes repetidas, vencidas y de cuota pagada sembradas: se actualiza dos veces por los dos caminos, sin perder
+  filas, y queda igual que una nueva; las 127 tablas append-only siguen selladas (`evidencia/union-base-dev.txt`).
 
 ## Cambios de comportamiento
 - Misma clave con la orden cerrada porque cambió el pendiente: sigue respondiendo `AP-CU21-02`. Si el pendiente es el mismo (p. ej. un pago
