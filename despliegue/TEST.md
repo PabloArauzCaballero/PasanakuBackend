@@ -531,6 +531,11 @@ del despliegue, no en los logs de Docker:
 docker exec coolify php artisan tinker --execute='$d=\App\Models\ApplicationDeploymentQueue::where("application_id",13)->orderByDesc("id")->first(); echo $d->status;'
 ```
 
+Desde 2026-12-30 `reconstruir-si-cambio.sh` no escribe «listo en <sha>» al encolar: espera a que todo lo encolado termine
+en `finished` (tope 30 minutos, `APORTAYA_TOPE_DESPLIEGUE` en segundos). `failed`, cancelado, vencido, nada encolado o
+cola ilegible dejan `FALLA el despliegue de <sha>` con el motivo. El guion del host se instala a mano:
+`install -m 700 despliegue/host/reconstruir-si-cambio.sh /opt/aportaya/bin/`.
+
 > Ojo con `disparar-despliegue.sh`: su salida pasa por `tail -2`, así que el registro
 > solo muestra las dos últimas aplicaciones encoladas. Que `aportaya-api` no aparezca
 > en el log **no** significa que no se encoló.

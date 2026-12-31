@@ -17,13 +17,18 @@ FROM postgres:16
 LABEL coolify.managed=true
 
 # E6 (2026-12-25): la misma imagen corre el evaluador de alarmas (servicio `alarmas` del compose): ya trae psql y ya se
-# construye en el host, asi que no hace falta un guion nuevo ahi. El codigo de las alarmas NO viaja adentro: se monta desde el
-# clon, como las configuraciones de metricas.
+# construye en el host, asi que no hace falta un guion nuevo ahi. El codigo de las alarmas y los archivos de Grafana viajan
+# ADENTRO (2026-12-30): Coolify no copia carpetas del repositorio y un montaje relativo llegaba vacio.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-yaml \
- && rm -rf /var/lib/apt/lists/* && install -d -o postgres -g postgres /estado
+ && rm -rf /var/lib/apt/lists/* \
+ && install -d -o postgres -g postgres /estado /destino/fuentes /destino/proveedores /destino/tableros
 
 COPY sql /sql
 COPY despliegue/aplicar-esquema.sh /aplicar-esquema.sh
+COPY --chmod=755 despliegue/alertas /alertas
+COPY --chmod=755 despliegue/observabilidad/grafana/desplegado /grafana/fuentes
+COPY --chmod=755 despliegue/observabilidad/grafana/aprovisionamiento/dashboards /grafana/proveedores
+COPY --chmod=755 despliegue/observabilidad/grafana/tableros /grafana/tableros
 
 USER postgres
 ENTRYPOINT ["/aplicar-esquema.sh"]

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# La espera del despliegue del guion REAL, con un `docker` falso en el PATH que contesta como la cola de Coolify (doble
+# declarado). No toca Docker ni la red: corre en cualquier maquina.
+#
+#   despliegue/host/pruebas/probar_espera_despliegue.sh
+set -uo pipefail
+GUION=$(cd "$(dirname "$0")/.." && pwd)/reconstruir-si-cambio.sh
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+mkdir "$T/bin"
+# Cada consulta lee la respuesta siguiente ($T/r1, r2...); la ultima se repite.
+cat >"$T/bin/docker" <<'FALSO'
+#!/usr/bin/env bash
+n=$(($(cat "$DOBLE/n" 2>/dev/null || echo 0) + 1))
+echo "$n" >"$DOBLE/n"
+[ -e "$DOBLE/r$n" ] && cp "$DOBLE/r$n" "$DOBLE/ultima"
+cat "$DOBLE/ultima" 2>/dev/null
+FALSO
+chmod +x "$T/bin/docker"
+FALLOS=0
+caso() { # descripcion salida_esperada texto respuesta...
+  local d=$1 rc=$2 texto=$3 i=0 r salida obtenido
+  shift 3
+  rm -f "$T"/r* "$T/n" "$T/ultima"
+  for r in "$@"; do i=$((i + 1)); printf '%b' "$r" >"$T/r$i"; done
+  salida=$(PATH="$T/bin:$PATH" DOBLE=$T APORTAYA_TOPE_DESPLIEGUE=${TOPE:-20} APORTAYA_SONDEO_DESPLIEGUE=0 \
+    bash "$GUION" --esperar-despliegues 5 2>&1)
+  obtenido=$?
+  if [ "$obtenido" = "$rc" ] && grep -qF -- "$texto" <<<"$salida"; then
+    echo "PASS $d"
+  else
+    echo "FAIL $d (salida $obtenido: $salida)"
+    FALLOS=$((FALLOS + 1))
+  fi
+}
+
+echo "== correcto"
+caso "todo terminado" 0 "despliegues terminados" 'D 6 13 finished\nD 7 20 finished\nLEIDO\n'
+caso "encolado, en curso y despues terminado" 0 "despliegues terminados" \
+  'D 6 13 queued\nLEIDO\n' 'D 6 13 in_progress\nLEIDO\n' 'D 6 13 finished\nLEIDO\n'
+echo "== limite"
+caso "uno termina y el otro sigue: no alcanza" 0 "despliegues terminados" \
+  'D 6 13 finished\nD 7 20 in_progress\nLEIDO\n' 'D 6 13 finished\nD 7 20 finished\nLEIDO\n'
+caso "una lectura fallida en el medio no corta la espera" 0 "despliegues terminados" \
+  'D 6 13 in_progress\nLEIDO\n' 'PHP Fatal error\n' 'D 6 13 finished\nLEIDO\n'
+TOPE=1 caso "vencido el tope" 1 "vencio el tope de 1 s (app 13: in_progress)" 'D 6 13 in_progress\nLEIDO\n'
+TOPE=1 caso "no se encolo nada" 1 "no encolo ningun despliegue" 'LEIDO\n'
+echo "== invalido"
+caso "failed" 1 "Coolify termino mal (app 13: failed)" 'D 6 13 failed\nD 7 20 finished\nLEIDO\n'
+caso "cancelado" 1 "cancelled-by-user" 'D 6 13 cancelled-by-user\nLEIDO\n'
+TOPE=1 caso "la cola no se puede leer" 1 "no se pudo leer la cola de Coolify" 'PHP Fatal error\n'
+TOPE=1 caso "respuesta cortada sin el final" 1 "no se pudo leer la cola" 'D 6 13 finished\n'
+salida=$(bash "$GUION" --esperar-despliegues 'x; rm' 2>&1)
+if [ $? = 2 ]; then echo "PASS un id que no es numero se rechaza"; else
+  echo "FAIL id invalido: $salida"
+  FALLOS=$((FALLOS + 1))
+fi
+
+echo "fallos: $FALLOS"
+[ "$FALLOS" = 0 ]

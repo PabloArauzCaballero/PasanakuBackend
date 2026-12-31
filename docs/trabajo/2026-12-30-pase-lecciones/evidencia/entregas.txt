@@ -1,0 +1,15 @@
+$ integrationTest --tests *CombinacionesDeDesembolso* (ANTES del arreglo)
+CombinacionesDeDesembolsoRepositorioTest > el servicio arranca con cualquier mezcla y no emite ordenes que nadie vaya a contestar > automatica=false banco-simulado=true proveedor=false FAILED
+        org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations
+CombinacionesDeDesembolsoRepositorioTest > el servicio arranca con cualquier mezcla y no emite ordenes que nadie vaya a contestar > automatica=true banco-simulado=false proveedor=false FAILED
+CombinacionesDeDesembolsoRepositorioTest > el servicio arranca con cualquier mezcla y no emite ordenes que nadie vaya a contestar > automatica=true banco-simulado=false proveedor=true FAILED
+CombinacionesDeDesembolsoRepositorioTest > el servicio arranca con cualquier mezcla y no emite ordenes que nadie vaya a contestar > automatica=true banco-simulado=true proveedor=false FAILED
+        org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations
+8 tests completed, 4 failed
+> Task :servicios:entregas:integrationTest FAILED
+BUILD FAILED in 21s
+
+$ entregas test/integrationTest/webTest/testBarrido (DESPUES)
+BUILD SUCCESSFUL in 2m 28s
+test 124/0 · integrationTest 467/0 · webTest 139/0 · testBarrido 2/0 (fallas), 0 omitidas
+registro en las mezclas: 'banco simulado queda APAGADO' x2 · 'sin banco que conteste' x3
