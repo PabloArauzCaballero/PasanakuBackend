@@ -48,8 +48,9 @@ class CU28ConfirmacionTardiaTrasReenviarTest extends EscenarioDePagoTardio {
         assertThat(estadoDe(vieja.ordenId())).isEqualTo("RECHAZADA");
         assertThat(estadoDe(nueva.ordenId())).isEqualTo("ACREDITADA");
         assertThat(contar(
-                        "SELECT count(*)::int FROM entregas.orden_desembolso WHERE entrega_id = ?"
-                                + " AND referencia_proveedor IS NOT NULL",
+                        """
+                        SELECT count(*)::int FROM entregas.orden_desembolso
+                         WHERE entrega_id = ? AND referencia_proveedor IS NOT NULL""",
                         c.entregaId()))
                 .isEqualTo(2);
         assertThat(estadoEntrega(c)).isEqualTo("ENTREGADA");

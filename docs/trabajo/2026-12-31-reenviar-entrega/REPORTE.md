@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 4 — 75,0 %.**
+> **AVANCE: 4 / 5 — 80,0 %.**
 
 # Reporte — Volver a enviar una entrega cuya orden fue rechazada
 
@@ -51,7 +51,8 @@ requisito a pedirle al contratarlo.
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Los dos órdenes de la confirmación tardía, con sus asientos | `./gradlew :servicios:entregas:integrationTest --tests '*CU28ConfirmacionTardiaTrasReenviarTest' --tests '*CU28PagoSobreOrdenCerradaTest'` | PASS: 2/2 y 5/5 (BUILD SUCCESSFUL) |
-| H1.S1.M2 | El aviso `ENTREGA_NO_ENVIADA` ya no dice que se envía solo | `python3 scripts/generar_semillas.py` | Cambian solo los tres cuerpos (JSON y SQL) |
+| H1.S1.M2 | El aviso `ENTREGA_NO_ENVIADA` ya no dice que se envía solo | `python3 scripts/generar_semillas.py` | Cambian solo los tres avisos |
+| H1.S1.M5 | Versión 2 vigente y versión 1 cerrada con su texto original; la segunda corrida no cambia nada | `evidencia/semilla-v2.txt` | PASS; base limpia: humo 203/203 |
 | H1.S1.M4 | Pregunta lista | este reporte | — |
 
 ## A medias
@@ -64,12 +65,17 @@ ninguna
 
 ## Evidencia
 - `evidencia/confirmacion-tardia.txt`
+- `evidencia/semilla-v2.txt`
 
 ## No cubierto
 CI, TEST, teléfono. Las pruebas usan el proveedor simulado. No se probó el asiento en `nucleo-financiero`: se comprobó la propuesta
-que sale de `entregas`. La semilla regenerada no se aplicó contra una base.
+que sale de `entregas`.
 
 ## Desvíos del plan
+La primera redacción se había cambiado sobre la versión 1 y además pasaba los 300 caracteres de la bandeja (320); la prueba de
+`notificaciones` lo detectó. La versión 2 entra en 298. La prueba de la confirmación tardía armaba una consulta concatenando texto y
+ponía en rojo `verificar_seguridad.py`; corregida.
+
 El pedido original era poner el botón llamando a `emitirOrdenDesembolso`; esa operación está retirada y se decidió no poner botón.
 
 ## Riesgos residuales

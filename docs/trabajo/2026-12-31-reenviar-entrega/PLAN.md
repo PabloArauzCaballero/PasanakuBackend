@@ -21,9 +21,10 @@
 | ID | Microtarea | CA (binario) | DoD (verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Prueba de la confirmación tardía antes y después de reenviar, con asientos | Los dos órdenes quedan fotografiados | `./gradlew :servicios:entregas:integrationTest --tests '*CU28ConfirmacionTardiaTrasReenviarTest'` en verde | HECHO |
-| H1.S1.M2 | Plantilla `ENTREGA_NO_ENVIADA` sin promesa de reenvío automático | Los tres canales dicen lo mismo que la app | `python3 scripts/generar_semillas.py` + diff de los tres cuerpos | HECHO |
+| H1.S1.M2 | Plantilla `ENTREGA_NO_ENVIADA` sin promesa de reenvío automático | Los tres canales dicen lo mismo que la app | `python3 scripts/generar_semillas.py` + `:servicios:notificaciones:test` | HECHO |
 | H1.S1.M3 | Acción «Volver a enviar» en la bandeja de excepciones | — | — | BLOQUEADO — DECISION_REQUIRED (dueño del producto). Además `emitirOrdenDesembolso` responde 410: no hay operación que llamar |
 | H1.S1.M4 | Pregunta para el dueño con opciones, recomendación y puntos a tocar | Está en REPORTE.md | lectura del REPORTE contra `archivo:línea` | HECHO |
+| H1.S1.M5 | El texto nuevo sale como versión 2 y la 1 queda cerrada (pedido de la revisión) | En una base sembrada con dev y actualizada queda vigente solo la 2 y la segunda corrida no cambia nada | `evidencia/semilla-v2.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
