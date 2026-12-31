@@ -71,16 +71,40 @@ const deReembolso = (r: ReembolsoPendiente): Pendiente => ({
   cifras: [{ nombre: T.cifras.pago, monto: r.montoDelPago }, { nombre: T.cifras.otros, monto: r.otrosReembolsos }, { nombre: T.cifras.conEste, monto: r.queda }],
 })
 
-type Acto = { readonly lista: string; readonly leer: (r: unknown) => Pendiente; readonly firma: (p: Pendiente) => string; readonly rechazo: (p: Pendiente) => string }
 /** Cada ruta devuelve su propio tipo: la clase dice cuál. */
-const ACTOS: Record<Clase, Acto> = {
-  reversos: { lista: '/billetera/reversos/pendientes', leer: (r) => deReverso(r as ReversoPendiente), firma: (p) => `/billetera/reversos/${p.id}/autorizacion`, rechazo: (p) => `/billetera/reversos/${p.id}/rechazo` },
-  comisiones: { lista: '/comisiones/devoluciones/pendientes', leer: (r) => deComision(r as DevolucionPendiente), firma: (p) => `/comisiones/devoluciones/${p.id}/autorizacion`, rechazo: (p) => `/comisiones/devoluciones/${p.id}/rechazo` },
-  reembolsos: { lista: '/pagos/reembolsos/pendientes', leer: (r) => deReembolso(r as ReembolsoPendiente), firma: (p) => `/pagos/reembolsos/${p.id}/aprobacion`, rechazo: (p) => `/pagos/reembolsos/${p.id}/rechazo` },
-  proveedores: { lista: '/pagos/proveedores/pendientes', leer: (r) => deProveedor(r as ProveedorPorActivar), firma: (p) => `/pagos/proveedores/${p.id}/activacion`, rechazo: (p) => `/pagos/proveedores/${p.id}/rechazo` },
-  inversiones: { lista: '/inversiones/corridas/pendientes', leer: (r) => deCorrida(r as CorridaPorAprobar), firma: (p) => `/inversiones/corridas/${p.id}/aprobacion`, rechazo: (p) => `/inversiones/corridas/${p.id}/rechazo` },
-  administradores: { lista: '/grupos/administrador/sustituciones-pendientes', leer: (r) => deSustitucion(r as SustitucionPendiente), firma: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/aprobacion`, rechazo: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/rechazo` },
+const LEER: Record<Clase, (r: unknown) => Pendiente> = {
+  reversos: (r) => deReverso(r as ReversoPendiente),
+  comisiones: (r) => deComision(r as DevolucionPendiente),
+  reembolsos: (r) => deReembolso(r as ReembolsoPendiente),
+  proveedores: (r) => deProveedor(r as ProveedorPorActivar),
+  inversiones: (r) => deCorrida(r as CorridaPorAprobar),
+  administradores: (r) => deSustitucion(r as SustitucionPendiente),
 }
+const LISTAS: Record<Clase, string> = {
+  reversos: '/billetera/reversos/pendientes',
+  comisiones: '/comisiones/devoluciones/pendientes',
+  reembolsos: '/pagos/reembolsos/pendientes',
+  proveedores: '/pagos/proveedores/pendientes',
+  inversiones: '/inversiones/corridas/pendientes',
+  administradores: '/grupos/administrador/sustituciones-pendientes',
+}
+const FIRMAS: Record<Clase, (p: Pendiente) => string> = {
+  reversos: (p) => `/billetera/reversos/${p.id}/autorizacion`,
+  comisiones: (p) => `/comisiones/devoluciones/${p.id}/autorizacion`,
+  reembolsos: (p) => `/pagos/reembolsos/${p.id}/aprobacion`,
+  proveedores: (p) => `/pagos/proveedores/${p.id}/activacion`,
+  inversiones: (p) => `/inversiones/corridas/${p.id}/aprobacion`,
+  administradores: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/aprobacion`,
+}
+const RECHAZOS: Record<Clase, (p: Pendiente) => string> = {
+  reversos: (p) => `/billetera/reversos/${p.id}/rechazo`,
+  comisiones: (p) => `/comisiones/devoluciones/${p.id}/rechazo`,
+  reembolsos: (p) => `/pagos/reembolsos/${p.id}/rechazo`,
+  proveedores: (p) => `/pagos/proveedores/${p.id}/rechazo`,
+  inversiones: (p) => `/inversiones/corridas/${p.id}/rechazo`,
+  administradores: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/rechazo`,
+}
+
 /** La fecha límite es un dato de `cumplimiento`: si no contesta, la lista se ve igual y la tarjeta lo dice. */
 async function conPlazoDelReclamo(http: HttpClient, gateway: string, items: readonly Pendiente[]): Promise<readonly Pendiente[]> {
   const reclamos = [...new Set(items.flatMap((p) => p.reclamoId ?? []))]
@@ -93,15 +117,14 @@ async function conPlazoDelReclamo(http: HttpClient, gateway: string, items: read
 export function pendientesDe(clase: Clase) {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  const acto = ACTOS[clase]
   return {
     async pedir(cursor: Cursor | null): Promise<Pagina> {
       type Respuesta = { items: unknown[]; proximoDespuesDe?: string; proximoDespuesDeId?: string }
-      const p = await pedirJson<Respuesta>(http, `${gateway}${acto.lista}`, { limite: 25, despuesDe: cursor?.a, despuesDeId: cursor?.b })
-      const items = p.items.map((r) => acto.leer(r))
+      const p = await pedirJson<Respuesta>(http, `${gateway}${LISTAS[clase]}`, { limite: 25, despuesDe: cursor?.a, despuesDeId: cursor?.b })
+      const items = p.items.map((r) => LEER[clase](r))
       return { items: await conPlazoDelReclamo(http, gateway, items), siguiente: cursorDe(items, p.proximoDespuesDe, p.proximoDespuesDeId) }
     },
-    firmar: (p: Pendiente) => firstValueFrom(http.post<unknown>(`${gateway}${acto.firma(p)}`, null)),
-    rechazar: (p: Pendiente, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}${acto.rechazo(p)}`, { motivo })),
+    firmar: (p: Pendiente) => firstValueFrom(http.post<unknown>(`${gateway}${FIRMAS[clase](p)}`, null)),
+    rechazar: (p: Pendiente, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}${RECHAZOS[clase](p)}`, { motivo })),
   }
 }
