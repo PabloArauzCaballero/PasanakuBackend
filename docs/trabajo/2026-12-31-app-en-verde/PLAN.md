@@ -13,5 +13,5 @@
 | H1.S1.M1 | Inventario con `/billetera/cobros-por-reclamar` | ruta inventariada y capturada | `inventario_test` + capturas | HECHO |
 | H1.S1.M2 | Contrato de conversaciones | cada operación clasificada | `contrato_completo_test` | HECHO |
 | H1.S1.M3 | Contrato del retiro | pasa con node disponible | `contrato_del_retiro_test` | HECHO |
-| H1.S1.M4 | Escáner sin espera fija | pasa repetido con carga | 10 vueltas con la máquina cargada | A MEDIAS |
-| H1.S1.M5 | Suite completa | sin fallas | CI o `flutter test` | TODO |
+| H1.S1.M4 | Escáner sin espera fija | pasa repetido con carga | 10 vueltas con la máquina cargada | HECHO |
+| H1.S1.M5 | Suite completa | sin fallas | CI o `flutter test` | A MEDIAS |

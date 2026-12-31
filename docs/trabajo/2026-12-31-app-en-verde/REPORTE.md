@@ -1,6 +1,6 @@
 # Reporte — la suite de la app en verde
 
-> **AVANCE: 3 / 5 — 60,0 %.** Corte intermedio: falta la prueba con carga del escáner y la suite completa.
+> **AVANCE: 4 / 5 — 80,0 %.** Las 4 pruebas están en verde; la suite completa en un solo entorno Linux queda para la CI.
 
 - Fecha: 2026-12-31 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-app-en-verde-20261231` · Peldaño: `TESTED` (dirigidas, Mac)
 
@@ -13,28 +13,27 @@
 
 Las cuatro juntas: `115 All tests passed`.
 
+| H1.S1.M4 | Causa: el escáner esperaba 300 ms fijos (desde `80a447bf76`). Ahora espera la hoja o el resultado | 10 vueltas con 20 procesos ocupando CPU (carga 50) | 0 fallas; la versión anterior tampoco falló en esas vueltas |
+
 ## A medias
-### H1.S1.M4 — Escáner del carnet
-- Qué anda: espera la condición (hoja abierta o resultado) en vez de 300 ms y 50 ms; pasa en la corrida dirigida.
-- Qué no anda: nada visto; falta demostrarlo con carga.
-- Qué falta exactamente: `flutter test test/widget/escaner_del_carnet_test.dart` 10 veces con la máquina cargada.
-- Dónde quedó: subido en esta rama; compila.
+### H1.S1.M5 — Suite completa
+- Qué anda: en la Mac, sin `test/goldens`, 2922 en verde y 4 salteadas.
+- Qué no anda: 17 comparaciones de imagen fuera de `test/goldens` fallan en la Mac (imágenes hechas en Linux). Esas pruebas pasaron en la suite en Linux del 2026-12-30; `apps/movil` no cambió entre esa base de `dev` y esta.
+- Qué falta exactamente: ver la CI del PR en verde.
+- Dónde quedó: en esta rama.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M5 | TODO | Correr la suite: `cd apps/movil && flutter test --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true` (los goldens solo valen en Linux). |
-
-## Próximo comando
-Antes: `./gradlew generateOpenApiClients --no-parallel && apps/movil/scripts/generar-clientes.sh`. Después, el de H1.S1.M4 y el de H1.S1.M5.
+ninguna
 
 ## Evidencia
 ```text
 las 4 dirigidas            +115 All tests passed
 capturas de la pantalla    +30 All tests passed
+suite en la Mac sin goldens +2922 ~4 -17 (las 17: "Pixel test failed")
+format / analyze / verificar_frontend   en verde
 ```
 ## No cubierto
-CI, teléfono real.
+CI, teléfono real, `test/goldens` en esta rama (no cambia ninguna pantalla). La intermitencia del escáner no se reprodujo en las vueltas con carga: la vista fue una vez en Linux.
 ## Desvíos del plan
 ninguno
 ## Riesgos residuales
