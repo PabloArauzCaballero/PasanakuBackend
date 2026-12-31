@@ -42,8 +42,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     private static final String ESQUEMA = "s3";
 
     private final MinioClient cliente;
-    /** El mismo almacen con un tope para el pedido entero: una lectura puede durar lo que tarde quien la recibe. */
-    private final MinioClient paraGuardar;
+    private final SubidaConPlazo subida;
 
     private final String bucket;
 
@@ -57,17 +56,12 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         this.cupo = cupo;
         long porPaso = PlazosDeSubida.GUARDADO.toMillis();
         var http = HttpUtils.newDefaultHttpClient(PlazosDeSubida.CONEXION.toMillis(), porPaso, porPaso);
-        var conTope = http.newBuilder().callTimeout(PlazosDeSubida.GUARDADO).build();
         this.cliente = MinioClient.builder()
                 .endpoint(url)
                 .credentials(usuario, clave)
                 .httpClient(http)
                 .build();
-        this.paraGuardar = MinioClient.builder()
-                .endpoint(url)
-                .credentials(usuario, clave)
-                .httpClient(conTope)
-                .build();
+        this.subida = new SubidaConPlazo(url, usuario, clave, http);
         this.bucket = bucket;
     }
 
@@ -87,13 +81,17 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         }
 
         ClaveObjeto clave = nuevaClave(ambito, destino, tipo);
+        // Desde antes de armar el pedido: la primera vez, cargar el cliente tambien gasta del plazo.
+        long limite = System.nanoTime() + PlazosDeSubida.GUARDADO.toNanos();
         try (InputStream flujo = new ByteArrayInputStream(datos)) {
-            paraGuardar.putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
+            var pedido = PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
                             flujo, datos.length, -1)
                     .contentType(tipo)
                     .userMetadata(metadatos(ambito, contenido.nombreOriginal()))
-                    .build());
+                    .build();
+            subida.subir(pedido, limite);
         } catch (Exception e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new ErrorDeDominio("No pudimos guardar el archivo. Probá de nuevo.", e);
         }
         return new ArchivoGuardado(clave, sha256(datos), tipo, datos.length);
@@ -143,9 +141,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         }
     }
 
-    /**
-     * Lo que hay en la carpeta de alguien: comprueba el expediente sin abrir fotos (listar no es mirar).
-     */
+    /** Lo que hay en la carpeta de alguien: comprueba el expediente sin abrir fotos (listar no es mirar). */
     @Override
     public java.util.List<ClaveObjeto> listar(AmbitoArchivo ambito, String carpeta) {
         String prefijo = ambito.prefijo() + "/" + DestinoDeObjeto.carpetaValida(carpeta) + "/";
@@ -178,11 +174,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         }
     }
 
-    /**
-     * `identidad/<usuarioId>/anverso-<uuid>.jpg` — la carpeta agrupa el expediente de
-     * una persona y el UUID del final evita pisar la foto anterior: los objetos no se
-     * sobrescriben (ADR-034), sacarse la foto de nuevo agrega una al lado.
-     */
+    /** `identidad/<usuarioId>/anverso-<uuid>.jpg`: el UUID evita pisar la foto anterior (ADR-034, no se sobrescribe). */
     private static ClaveObjeto nuevaClave(AmbitoArchivo ambito, DestinoDeObjeto destino, String tipo) {
         String ruta = "%s/%s/%s-%s%s"
                 .formatted(ambito.prefijo(), destino.carpeta(), destino.etiqueta(), UUID.randomUUID(), extension(tipo));
