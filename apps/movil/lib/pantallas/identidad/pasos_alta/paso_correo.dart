@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,18 +26,20 @@ class PasoCorreo extends ConsumerWidget {
       final nombre = partes.first;
       final visible = nombre.length <= 2 ? nombre : nombre.substring(0, 2);
       final dominio = partes.length > 1 ? '@${partes.last}' : '';
-      return '${TextosIdentidad.codigoPorCorreo} $visible•••$dominio';
+      return '$visible•••$dominio';
     }
     final telefono = datos.telefono;
     final ultimos = telefono.length >= 2
         ? telefono.substring(telefono.length - 2)
         : telefono;
-    return '${TextosIdentidad.codigoPorSms} +591 •••••• $ultimos';
+    return '+591 •••••• $ultimos';
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(altaProvider);
+    final t = Tokens.of(context);
+    final porSms = estado.datos.canalVerificacion != 'CORREO';
     return Padding(
       padding: const EdgeInsets.all(Espacio.s4),
       child: Column(
@@ -44,20 +47,41 @@ class PasoCorreo extends ConsumerWidget {
         children: [
           BloqueDeFormulario(
             icono: IconosDeMarca.correo,
-            titulo: 'Confirmar correo',
+            titulo: TextosDelCodigoDeAlta.titulo,
             hijos: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    estado.destinoVerificacion == null
-                        ? _aDonde(estado.datos)
-                        : '${TextosIdentidad.codigoPorCorreo} ${estado.destinoVerificacion}',
+                  // El destino y el aviso de spam, juntos y en un solo anuncio para el lector.
+                  MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          porSms
+                              ? TextosDelCodigoDeAlta.buscaEnSms
+                              : TextosDelCodigoDeAlta.buscaEn,
+                        ),
+                        Text(
+                          estado.destinoVerificacion ?? _aDonde(estado.datos),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: Espacio.s2),
+                        const Text(TextosDelCodigoDeAlta.revisaSpam),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: Espacio.s2),
-                  Text(
-                    TextosIdentidad.codigoNoLlega,
-                    style: Tipo.ayuda.copyWith(color: Tokens.of(context).text3),
+                  const SizedBox(height: Espacio.s4),
+                  // F1.L4.M13: el servidor no dice si el correo ya tiene cuenta; el bloque es igual para todos.
+                  Alerta(
+                    titulo: TextosDelCodigoDeAlta.yaTenesCuenta,
+                    detalle: TextosDelCodigoDeAlta.yaTenesCuentaDetalle,
+                    accion: Boton(
+                      texto: TextosIdentidad.yaTengoCuenta,
+                      variante: BotonVariante.secundario,
+                      expandido: true,
+                      onPressed: () => context.go('/ingreso'),
+                    ),
                   ),
                   const SizedBox(height: Espacio.s4),
                   CampoOTP(
@@ -96,12 +120,9 @@ class PasoCorreo extends ConsumerWidget {
                               .solicitarCodigoCorreo(nuevo: true),
                   ),
                   const SizedBox(height: Espacio.s3),
-                  // F1.L4.M13: el servidor no dice si el correo ya tiene cuenta; esta salida es la misma para todos.
-                  Boton(
-                    texto: TextosIdentidad.yaTengoCuenta,
-                    variante: BotonVariante.secundario,
-                    expandido: true,
-                    onPressed: () => context.go('/ingreso'),
+                  Text(
+                    TextosIdentidad.codigoNoLlega,
+                    style: Tipo.ayuda.copyWith(color: t.text3),
                   ),
                 ],
               ),
