@@ -51,6 +51,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: aportes--envios-fallidos-aportes
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/aportes(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: aportes--pagos
     paths:
     - ~/api/v1(?<camino>/pagos(?:/.*)?)$
@@ -203,6 +220,23 @@ services:
   - name: auditoria--auditoria
     paths:
     - ~/api/v1(?<camino>/auditoria(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: auditoria--envios-fallidos-auditoria
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/auditoria(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
@@ -440,6 +474,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: conversaciones--envios-fallidos-conversaciones
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/conversaciones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: conversaciones--en-vivo--conversaciones-tiempo-real
     methods:
     - GET
@@ -489,6 +540,23 @@ services:
   - name: cumplimiento--cumplimiento
     paths:
     - ~/api/v1(?<camino>/cumplimiento(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: cumplimiento--envios-fallidos-cumplimiento
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/cumplimiento(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
@@ -622,6 +690,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: entregas--envios-fallidos-entregas
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/entregas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: entregas--publico--recibiravisodelproveedordedesembolso
     methods:
     - POST
@@ -639,6 +724,23 @@ services:
   write_timeout: 15000
   retries: 0
   routes:
+  - name: erp--envios-fallidos-erp
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/erp(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: erp--erp
     paths:
     - ~/api/v1(?<camino>/erp(?:/.*)?)$
@@ -668,6 +770,23 @@ services:
   - name: garantia--cobranza
     paths:
     - ~/api/v1(?<camino>/cobranza(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: garantia--envios-fallidos-garantia
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/garantia(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
@@ -728,6 +847,23 @@ services:
   - name: grupos--acuerdos
     paths:
     - ~/api/v1(?<camino>/acuerdos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: grupos--envios-fallidos-grupos
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/grupos(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
@@ -824,6 +960,23 @@ services:
   - name: identidad--cuentas-servicio
     paths:
     - ~/api/v1(?<camino>/cuentas\-servicio(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--envios-fallidos-identidad
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/identidad(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
@@ -1373,6 +1526,23 @@ services:
   write_timeout: 15000
   retries: 0
   routes:
+  - name: inversiones--envios-fallidos-inversiones
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/inversiones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: inversiones--inversiones
     paths:
     - ~/api/v1(?<camino>/inversiones(?:/.*)?)$
@@ -1399,6 +1569,23 @@ services:
   write_timeout: 15000
   retries: 0
   routes:
+  - name: kyc--envios-fallidos-kyc
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/kyc(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: kyc--identidad-verificaciones
     paths:
     - ~/api/v1(?<camino>/identidad/verificaciones(?:/.*)?)$
@@ -1696,6 +1883,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: notificaciones--envios-fallidos-notificaciones
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/notificaciones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: notificaciones--notificaciones
     paths:
     - ~/api/v1(?<camino>/notificaciones(?:/.*)?)$
@@ -1851,6 +2055,23 @@ services:
   - name: nucleo-financiero--custodia
     paths:
     - ~/api/v1(?<camino>/custodia(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: nucleo-financiero--envios-fallidos-nucleo-financiero
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/nucleo\-financiero(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
@@ -2023,6 +2244,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: organizador--envios-fallidos-organizador
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/organizador(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: organizador--organizadores
     paths:
     - ~/api/v1(?<camino>/organizadores(?:/.*)?)$
@@ -2145,6 +2383,23 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: publicidad--envios-fallidos-publicidad
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/publicidad(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: publicidad--paginas-de-enlaces
     paths:
     - ~/api/v1(?<camino>/paginas\-de\-enlaces(?:/.*)?)$
@@ -2346,6 +2601,23 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: tarifas--envios-fallidos-tarifas
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/tarifas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: tarifas--facturas
     paths:
     - ~/api/v1(?<camino>/facturas(?:/.*)?)$
@@ -2409,6 +2681,23 @@ services:
   write_timeout: 15000
   retries: 0
   routes:
+  - name: transparencia--envios-fallidos-transparencia
+    paths:
+    - ~/api/v1(?<camino>/envios\-fallidos/transparencia(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: transparencia--publico
     paths:
     - ~/api/v1(?<camino>/publico(?:/.*)?)$

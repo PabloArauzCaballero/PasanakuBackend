@@ -13,8 +13,10 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 3.2.0   # 3.2.0 = CU-02 (aditivo): `consultarNivelCompleto` y `pedirNivelCompleto` (subir a AVANZADO, apagado por omision) y `nivelSolicitado` en ExpedienteEnRevision; nadie decide su propio expediente (AP-CU01-22). 3.1.0 = condicion 125 (aditivo, interno): `compararDocumentosDeListas` y `consultarDocumentosSinComparar` para cumplimiento. 3.0.0 = incompatible: `resolverVerificacion` exige ademas DOCUMENTO_IDENTIDAD_VER (decide solo quien puede ver el documento) · 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
+  version: 3.3.0   # 3.2.0 = CU-02 (aditivo): `consultarNivelCompleto` y `pedirNivelCompleto` (subir a AVANZADO, apagado por omision) y `nivelSolicitado` en ExpedienteEnRevision; nadie decide su propio expediente (AP-CU01-22). 3.1.0 = condicion 125 (aditivo, interno): `compararDocumentosDeListas` y `consultarDocumentosSinComparar` para cumplimiento. 3.0.0 = incompatible: `resolverVerificacion` exige ademas DOCUMENTO_IDENTIDAD_VER (decide solo quien puede ver el documento) · 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
+    3.3.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
+
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
 
@@ -679,6 +681,28 @@ paths:
         '503':
           description: AP-CU143-17, este ambiente no tiene la clave para comparar. No es «no coincide»
 
+  /envios-fallidos/kyc:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [enviosFallidos]
+      summary: Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: CU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
+
 components:
   parameters:
     MotivoDeLectura:
@@ -698,6 +722,26 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EnvioFallido' }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [eventoId, tipo, ocurridoEn, intentos, motivo]
+      properties:
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        ocurridoEn: { type: string, format: date-time }
+        intentos: { type: integer }
+        motivo: { type: string, maxLength: 200 }
     ArchivoDelExpediente:
       type: object
       additionalProperties: false
