@@ -1,0 +1,9 @@
+Envío real de un nucleo-financiero local (captura con el recolector y el exportador a archivo): 1871 puntos,
+~2185 series de Prometheus, 643 KB por envío; kafka = 1593 de esas series.
+
+Comparación de nombres (comparar.py, sobre las lecturas de :8889 antes y después):
+antes guarda 117 con filtro guarda 117 perdidas [] nuevas []
+quedan en el recolector y Prometheus descarta ['hikaricp_connections_acquire_milliseconds_bucket', 'hikaricp_connections_creation_milliseconds_bucket', 'hikaricp_connections_usage_milliseconds_bucket']
+
+scripts/test_generar_compose.py: Ran 33 tests ... OK
+scripts/verificar_*.py (20): sin fallas · generar_tableros.py --verificar: tableros: 4 al dia
