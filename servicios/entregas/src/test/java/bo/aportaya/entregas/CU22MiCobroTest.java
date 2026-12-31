@@ -265,7 +265,8 @@ class CU22MiCobroTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("limite · sin rechazo, o con un envio posterior vivo, no se dice que hubo rechazo")
+    @DisplayName(
+            "Dado un beneficiario sin rechazo, o con un envio posterior al rechazo · Cuando consulta su cobro · Entonces la lectura no dice que hubo rechazo")
     void sinRechazoVigente() {
         Cobro c = cobroFondeado(true);
         respuestaDeGrupos = Optional.of(new ParticipacionEnGrupo.Respuesta(true, c.e().participanteId()));
