@@ -1,0 +1,56 @@
+H3.S1.M2 · recorrido de la salida de plata de un negocio. 2026-12-30, pila desechable de 17 servicios y Kong, datos sinteticos.
+Guion: ../../2026-12-30-cien-por-ciento/recorridos2/guiones/salida_de_plata.py (despues del recorrido del reclamo, que deja la venta).
+Solo en la pila (archivo fuera del repo): SOCIOS_RETIROS_HABILITADOS=true, SOCIOS_RETIROS_DICTAMEN_L11=true (SINTETICO), despacho desde 2026-01-01,
+enfriamiento de 1 s, desembolso de prueba, y los criterios de cribado sinteticos de las pruebas (sin ellos el control falla cerrado, 503).
+La guardia del dictamen solo actua con los perfiles production y staging: en esta pila (perfil local) no se evaluo.
+Precondicion sintetica: el NIT del socio de demostracion se puso en digitos. El control contra listas se disparo con la cuenta de servicio de publicidad.
+
+--- 1. la venta ya esta en la billetera del negocio
+OK    el negocio tiene saldo de sus ventas ('45.00', '0.00')
+--- 2. cuenta donde cobra
+OK    cuenta con otro titular se rechaza -> 422 AP-CU149-05
+OK    la registra un operador -> 200 
+OK    quien registro no verifica -> 403 AP-CU149-04
+OK    otra persona la verifica -> 200 
+--- 3. primer retiro: sale por el despacho y se paga
+OK    retiro de 10.00 aceptado -> 201 
+OK    la plata queda retenida ('45.00', '0.00') -> ('35.00', '10.00')
+OK    el despacho la manda sola EN_PROCESO
+OK    el proveedor de prueba contesta PAGADO -> 200 
+OK    queda pagado PAGADA
+OK    salieron 10.00 y nada quedo retenido ('45.00', '0.00') -> ('35.00', '0.00')
+--- 4. Cumplimiento frena el negocio
+OK    Cumplimiento no puede disparar el control a mano -> 403 AP-SEG-01
+OK    un control nuevo encuentra la coincidencia -> 201 COINCIDENCIA_POTENCIAL
+OK    el oficial la confirma -> 200 
+--- 5. frenado: no sale plata
+      billetera mientras esta frenado: {'disponible': {'monto': '0.00', 'moneda': 'BOB'}, 'porLiberar': {'monto': '0.00', 'moneda': 'BOB'}, 'enRetiro': {'monto': '0.00', 'moneda': 'BOB'}, 'retirosHabilitados': True, 'enRevision': {'monto': '35.00', 'moneda': 'BOB'}}
+OK    el retiro se rechaza -> 409 AP-CU149-06
+OK    no se retiene ni se mueve nada ('0.00', '0.00') -> ('0.00', '0.00')
+OK    Cumplimiento ve que solo salio el retiro anterior al freno -> 200
+--- 6. otra persona libera y sale
+OK    quien confirmo no libera -> 403 AP-CU143-18
+OK    otro oficial libera -> 200 
+OK    un importe igual al reciente se frena hasta que se diga que es otro -> 422 AP-CU11-25
+OK    el retiro vuelve a entrar -> 201 
+OK    repetir la misma clave devuelve la misma orden -> 201
+OK    el despacho la manda EN_PROCESO
+OK    Tesoreria lo ve como pendiente -> 200
+OK    el proveedor contesta PAGADO -> 200 
+OK    queda pagado PAGADA
+OK    en total salieron 20.00 ('45.00', '0.00') -> ('25.00', '0.00')
+      asiento 27    1.1.01     debe     0.00 haber    10.00
+      asiento 27    2.3.02     debe    10.00 haber     0.00
+      mayor entero: debe=17055.00 haber=17055.00
+OK    el mayor entero cuadra 
+28/28 TODO OK
+
+--- Asientos de los dos retiros, leidos al terminar (el del segundo se escribe despues del pago):
+ monto_solicitado | estado | asiento | codigo | debe  | haber 
+------------------+--------+---------+--------+-------+-------
+            10.00 | PAGADA |      27 | 1.1.01 |  0.00 | 10.00
+            10.00 | PAGADA |      27 | 2.3.02 | 10.00 |  0.00
+            10.00 | PAGADA |      28 | 1.1.01 |  0.00 | 10.00
+            10.00 | PAGADA |      28 | 2.3.02 | 10.00 |  0.00
+(4 rows)
+
