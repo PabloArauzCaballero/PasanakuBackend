@@ -37,8 +37,10 @@ no llegarían a nadie con los servicios levantados.
 - Rojo antes, verde después: en las 12 filas `HECHO` que solo tenían verde se quitó el arreglo de a uno, la prueba falló y se
   volvió a poner (`evidencia/rojo-por-fila-20261231.txt`). Lo mismo con la reversa de abajo.
 - Reversa de un cobro cuya partida ya se devolvió: antes se deshacía entera y quedaba en la cola muerta. Ahora el abono se
-  revierte, la partida queda marcada `PARTIDA_DEVUELTA_REVERSADA` y ALR-86 la muestra. La billetera del fondo queda corta en ese
-  importe, así que el cierre de ese grupo se frena por cuadre hasta que se decida (pregunta 2). La marca no se borra sola: la
+  revierte, la partida queda marcada `PARTIDA_DEVUELTA_REVERSADA` y ALR-86 la muestra. Con una
+  reposición la billetera del fondo queda corta y el cierre se frena por cuadre (`CUCierreTrasReversaTest`). Con un aporte no:
+  esa partida solo nace con el fondo ya cerrado, así que no hay cierre que frenar. Con un sobrante la plata sale del pozo y el
+  cuadre del fondo no la ve. En esos dos casos queda solo en ALR-86 (pregunta 2). La marca no se borra sola: la
   tabla solo admite altas.
 - Guardia: salieron los tres faltantes `DESCARTADO`; esas tres clases ya no son componentes y `FirmasDelReparto` usa solo CU-29.
   El modelo A sigue sin poder encenderse: faltan el nivel de puntualidad y los destinatarios de los avisos en `grupos`.
@@ -47,6 +49,9 @@ no llegarían a nadie con los servicios levantados.
   prueba: no hay broker.
 - La segunda falla de la corrida de 1612 pruebas de núcleo fue `CU10RechazosTest` «rechaza por R-AUD-10»: esperaba 0 eslabones
   rotos de la cadena y halló 3; sola pasa. Depende de lo que dejan otras pruebas en la misma base.
+
+- Guardia: figura también «no hay reparto de recargos cuando quedan deudas vivas», y la guía anota como requisitos antes de
+  encender el sobrante que no frena, la marca sin salida y el CU-29 manual que no compara con el libro.
 
 Preguntas para el dueño (no se decidió ninguna):
 

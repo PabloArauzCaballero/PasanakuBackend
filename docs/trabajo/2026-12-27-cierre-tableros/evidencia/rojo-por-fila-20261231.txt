@@ -90,3 +90,9 @@ Fallas literales del XML de JUnit (recortadas). Datos sinteticos.
     tests=7 failures=1 errors=0 timestamp=2026-12-31T00:20:46.163Z
     FAILED cuadre: la reversa de un cobro con la partida ya devuelta deshace el abono y deja la partida a la vista
       java.lang.IllegalStateException: ya se devolvio
+
+## Guardia: reparto de recargos con deudas vivas · GuardiaDelModeloATest
+  prueba escrita antes de agregar el faltante
+    tests=6 failures=1 timestamp=2026-12-31T01:51:51.135Z
+    FAILED el reparto de recargos con deudas vivas figura entre lo que falta: sin el hay grupos que no cierran 
+      java.lang.AssertionError: Expecting throwable message: "El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: NivelDelParticipante. Reglas que nadie llama: . Eventos sin oyente: . En otros servicios: grupos no expone los destinatarios de los avisos del fondo. To

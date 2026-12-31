@@ -40,6 +40,9 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
     /** Con el interruptor prendido, autorizar el reparto correria el cierre viejo, que reparte mal y no cuadra. */
     static final List<String> LLAMAN_AL_CIERRE_VIEJO = List.of();
 
+    /** Estados del dinero del que el modelo no sabe salir: un grupo que cae ahi no cierra nunca. */
+    static final List<String> FLUJOS_SIN_SALIDA = List.of("no hay reparto de recargos cuando quedan deudas vivas");
+
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {
         throw new IllegalStateException(
@@ -48,7 +51,8 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
                         + String.join(", ", REGLAS_QUE_NADIE_LLAMA) + ". Eventos sin oyente: "
                         + String.join(", ", EVENTOS_SIN_OYENTE) + ". En otros servicios: "
                         + String.join(", ", PIEZAS_EN_OTROS_SERVICIOS) + ". Todavia llaman al cierre viejo: "
-                        + String.join(", ", LLAMAN_AL_CIERRE_VIEJO) + ". Ponelo en false. Todo lo que falta: "
+                        + String.join(", ", LLAMAN_AL_CIERRE_VIEJO) + ". Flujos sin salida: "
+                        + String.join(", ", FLUJOS_SIN_SALIDA) + ". Ponelo en false. Todo lo que falta: "
                         + GUIA_PARA_ENCENDER);
     }
 
@@ -58,7 +62,8 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
                         REGLAS_QUE_NADIE_LLAMA,
                         EVENTOS_SIN_OYENTE,
                         PIEZAS_EN_OTROS_SERVICIOS,
-                        LLAMAN_AL_CIERRE_VIEJO)
+                        LLAMAN_AL_CIERRE_VIEJO,
+                        FLUJOS_SIN_SALIDA)
                 .flatMap(List::stream);
     }
 }

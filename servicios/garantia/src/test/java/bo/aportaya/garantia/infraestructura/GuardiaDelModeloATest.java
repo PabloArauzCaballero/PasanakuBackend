@@ -34,6 +34,13 @@ class GuardiaDelModeloATest {
     }
 
     @Test
+    @DisplayName("el reparto de recargos con deudas vivas figura entre lo que falta: sin el hay grupos que no cierran")
+    void recargosConDeudaViva() {
+        contexto.withPropertyValues(BANDERA + "=true").run(c -> assertThat(c.getStartupFailure())
+                .hasMessageContaining("no hay reparto de recargos cuando quedan deudas vivas"));
+    }
+
+    @Test
     @DisplayName("apagado, o sin la variable, no molesta")
     void apagadoArranca() {
         contexto.withPropertyValues(BANDERA + "=false").run(c -> assertThat(c).hasNotFailed());
