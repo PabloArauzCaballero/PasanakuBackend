@@ -112,6 +112,7 @@ final class SalidasDeDineroDeclaradas {
                     pedirDevolucionDeRecargo proponerResolucionDePago rechazarResolucionDePago enrutarCobro
                     recibirWebhookPasarela generarObligacionesDelPeriodo emitirAvisoDePagoSimulado simularAvisoDeMiPago
                     emitirAvisosSimuladosDelGrupo cerrarClaveDePagoDeCuota emitirOrdenDeCobroDeCuota
+                    activarProveedorDePago rechazarProveedorDePago
                     """),
             Map.entry(
                     "entregas",
@@ -147,7 +148,7 @@ final class SalidasDeDineroDeclaradas {
                     """
                     sincronizarCatalogoDeInversion sincronizarValoresDeCuota sincronizarOrdenDeInversion
                     solicitarRescateDeInversion sincronizarRescateDeInversion correrDevengoDeDpf simularCajaDeInversion
-                    reintentarInstruccionesAlLibro
+                    reintentarInstruccionesAlLibro aprobarCorridaDeInversiones rechazarCorridaDeInversiones
                     """),
             // Cerrar una clave: la pide el titular (el retiro de negocio, solo su ADMIN) despues de 60 s; no mueve
             // plata y
