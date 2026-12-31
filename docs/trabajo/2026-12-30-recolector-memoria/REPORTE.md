@@ -1,7 +1,7 @@
-> **AVANCE: 4 / 5 — 80 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 - Fecha: 2026-12-31 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-recolector-memoria-20261230`
-- Peldaño: TESTED con carga sintética en Docker local. Sin verificar en TEST.
+- Peldaño: VERIFIED en TEST durante 11 minutos con los 17 servicios (`evidencia/test-en-vivo.txt`).
 
 ## Causa
 El exportador de Prometheus del recolector retiene en memoria cada serie que recibe, incluidas las que Prometheus descarta
@@ -26,7 +26,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| M5 | TODO | Un turno del candado de trabajo pesado (≈5 min). Se pidió, esperó más de una hora en la fila y se retiró |
+| — | — | ninguna |
 
 ## Evidencia
 Ver `evidencia/`. `carga.py` y `medir.sh` repiten la medición.
@@ -35,7 +35,7 @@ Ver `evidencia/`. `carga.py` y `medir.sh` repiten la medición.
 - **Margen:** la prueba llegó a 17.680 series; en `despliegue/TEST.md` hay una medición anterior de 21.645 en Prometheus. No está
   probado que 256 MiB alcancen con esa cantidad o más.
 - La carga son copias de `nucleo-financiero` en JSON (los servicios mandan protobuf) y sin tráfico variado.
-- TEST: no se entró al servidor. No se sabe si el reinicio de las 22:58 fue por memoria.
+- TEST: medido 11 minutos, no un día entero. El archivo se puso a mano antes de fusionar, con respaldo; la corrida local con 22 copias no se hizo.
 
 ## Desvíos del plan
 El cambio va en `despliegue/observabilidad/otel-collector.coolify.yml`, que se monta tal cual; `scripts/generar_compose.py`

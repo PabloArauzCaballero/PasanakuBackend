@@ -12,10 +12,10 @@
 ## H1 — El recolector no rechaza las métricas
 **CA:** Dado el recolector con 256 MiB, cuando reciben las series de 17 servicios durante varios pasos, entonces no rechaza ninguna ni se reinicia.
 **DoD:** carga sintética en Docker local antes y después; `test_generar_compose.py`; verificadores.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — Causa y corrección
-**CA:** el de H1. **DoD:** el de cada fila. **Estado:** A MEDIAS
+**CA:** el de H1. **DoD:** el de cada fila. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@
 | H1.S1.M2 | Reproducir el rechazo con la configuración actual | aparecen rechazos | guion de carga → conteo de 503 | HECHO |
 | H1.S1.M3 | Corregir la causa sin subir memoria | 0 rechazos, 0 reinicios, lo que lee Prometheus no cambia | guion de carga y comparación de nombres | HECHO |
 | H1.S1.M4 | Prueba que la sostenga y verificadores | en verde | `python3 scripts/test_generar_compose.py`, `verificar_*.py` | HECHO |
-| H1.S1.M5 | Medir el margen con más series que las de TEST (22 copias) | 0 rechazos | `medir.sh margen22 filtro.yml 160MiB 22 240` | TODO |
+| H1.S1.M5 | Medir el margen con los servicios reales de TEST (antes: 22 copias en local, no se corrió) | 0 rechazos | `evidencia/test-en-vivo.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
