@@ -1,0 +1,3 @@
+Barridos y contratos
+./gradlew spotlessCheck :plataforma:comun-pruebas:contractTest testBarrido -> rc=0
+Antes: rojo en SalidasDeDineroContratoTest (4 rutas sin declarar) y en tamano-archivo (300 lineas); corregido.

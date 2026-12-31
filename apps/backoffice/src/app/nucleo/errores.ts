@@ -1,6 +1,7 @@
 import { desdeCuando } from '@aportaya/ui/fecha/fecha'
 import { ERRORES_DE_LA_EMPRESA } from './errores-de-la-empresa'
 import { ERRORES_DE_LOS_ENLACES } from './errores-de-los-enlaces'
+import { ERRORES_DE_DOS_PERSONAS } from './errores-de-dos-personas'
 
 /**
  * Traducción de `AP-CU<NN>-<nn>` a lenguaje humano. Un `403` responde «no tenés acceso»
@@ -11,6 +12,7 @@ export type ErrorTraducido = { mensaje: string; /** `detalle.razon` del contrato
 const CATALOGO: Readonly<Record<string, string>> = {
   ...ERRORES_DE_LA_EMPRESA,
   ...ERRORES_DE_LOS_ENLACES,
+  ...ERRORES_DE_DOS_PERSONAS,
   // La clave de idempotencia (comun-web): ninguno de los dos dice que la operación haya fallado.
   'AP-CU00-01': 'Ya mandaste esta operación con otros datos y pudo haber quedado registrada. Revisá su estado antes de repetirla.',
   'AP-CU00-02': 'La operación todavía se está procesando. Esperá un momento y volvé a intentar: si la repetís igual, no se duplica.',
@@ -56,8 +58,6 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU68-09': 'Esa solicitud ya fue resuelta, o la clave de la operación pertenece a otra decisión. Actualizá el expediente antes de repetir.',
   'AP-CU68-10': 'Falta el motivo de la decisión, o el grupo no tiene exactamente un administrador vigente. Completá el motivo y revisá el grupo.',
   'AP-CU68-11': 'La persona que quedaría como administradora no es participante activa del grupo. Elegí a otra.',
-  'AP-CU68-12': 'Esa persona ya es la administradora del grupo: no hay nada que sustituir.',
-  'AP-CU68-13': 'Quien decide la sustitución no puede ser quien queda como administrador. Lo tiene que resolver otra persona.',
   'AP-CU68-14': 'La persona elegida no está habilitada como organizadora. Habilitala antes de designarla.',
   'AP-CU68-15': 'Este grupo exige admisión humana: la decisión del organizador es una propuesta y la resuelve backoffice.',
   'AP-CU90-03': 'La postulación no existe o ya fue resuelta. Actualizá el expediente y revisá la última decisión.',

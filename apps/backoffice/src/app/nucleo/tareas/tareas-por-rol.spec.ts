@@ -60,6 +60,7 @@ const CONDICIONALES: Record<string, string> = {
   '/cumplimiento/verificaciones/:verificacionId GET /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido': 'sin DOCUMENTO_IDENTIDAD_VER la ficha explica que falta el permiso',
   '/cumplimiento/negocios/:socioId GET /socios/expedientes/{socioId}/documentos/{documentoId}/contenido': 'Cumplimiento abre todos por la apertura con motivo; la descarga directa es la de Publicidad (`seccion-de-documentos.ts`)',
   '/operacion/retiros-pendientes GET /contabilidad/retiros-pendientes/{ordenId}/titular': 'se pide al abrir «Liberar», que solo se muestra con TESORERIA_OPERAR',
+  '/operacion/por-autorizar': 'cada sección aparece con el permiso que pide su servicio',
   '/publicidad/campanas GET /publicidad/anunciantes': 'se piden al abrir «Nueva campaña», que exige el permiso',
   '/publicidad/anuncios/:anuncioId GET /anuncios/imagenes': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',
   '/publicidad/anuncios/:anuncioId GET /anuncios/lugares': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',

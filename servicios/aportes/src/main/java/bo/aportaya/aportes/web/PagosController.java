@@ -3,13 +3,16 @@ package bo.aportaya.aportes.web;
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19AprobarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
+import bo.aportaya.aportes.aplicacion.CU99ActivarProveedor;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.CasoDeOrigen;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
 import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
+import bo.aportaya.aportes.web.generado.modelo.EntradaRechazoDeProveedor;
 import bo.aportaya.aportes.web.generado.modelo.EntradaReembolso;
+import bo.aportaya.aportes.web.generado.modelo.PaginaDeProveedoresPorActivar;
 import bo.aportaya.aportes.web.generado.modelo.ProveedorDePagoResumen;
 import bo.aportaya.aportes.web.generado.modelo.SalidaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.SalidaEjecucionReembolso;
@@ -18,11 +21,13 @@ import bo.aportaya.aportes.web.generado.modelo.SalidaProveedor;
 import bo.aportaya.aportes.web.generado.modelo.SalidaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.SalidaWebhook;
 import bo.aportaya.aportes.web.generado.modelo.WebhookRecibido;
+import bo.aportaya.plataforma.web.CursorDePagina;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -36,6 +41,7 @@ public class PagosController extends RutasDeReembolsos {
     private final CU19ReembolsarPago cu19;
     private final CU19AprobarReembolso aprobacion;
     private final CU99EnrutarProveedor cu99;
+    private final CU99ActivarProveedor activacion;
     private final CU100RecibirWebhookPasarela cu100;
     private final ConsultarPlataformaDePagos plataforma;
     private final SesionDeLaPeticion sesion;
@@ -44,12 +50,14 @@ public class PagosController extends RutasDeReembolsos {
             CU19ReembolsarPago cu19,
             CU19AprobarReembolso aprobacion,
             CU99EnrutarProveedor cu99,
+            CU99ActivarProveedor activacion,
             CU100RecibirWebhookPasarela cu100,
             ConsultarPlataformaDePagos plataforma,
             SesionDeLaPeticion sesion) {
         this.cu19 = cu19;
         this.aprobacion = aprobacion;
         this.cu99 = cu99;
+        this.activacion = activacion;
         this.cu100 = cu100;
         this.plataforma = plataforma;
         this.sesion = sesion;
@@ -148,14 +156,44 @@ public class PagosController extends RutasDeReembolsos {
                         Boolean.TRUE.equals(cuerpo.getTieneContratoVigente()),
                         Boolean.TRUE.equals(cuerpo.getPruebasCompletas()),
                         // F1.L1.M09: antes la clave llegaba y se descartaba.
-                        idempotencyKey.toString()),
+                        idempotencyKey.toString(),
+                        cuerpo.getMotivo()),
                 sesion.actual());
 
+        return ResponseEntity.status(HttpStatus.CREATED).body(proveedor(salida));
+    }
+
+    @Override
+    @Permiso("PROVEEDOR_PAGO_REGISTRAR")
+    public ResponseEntity<SalidaProveedor> activarProveedorDePago(UUID idempotencyKey, UUID proveedorId) {
+        Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
+        return ResponseEntity.ok(proveedor(activacion.activar(proveedorId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PROVEEDOR_PAGO_REGISTRAR")
+    public ResponseEntity<SalidaProveedor> rechazarProveedorDePago(
+            UUID idempotencyKey, UUID proveedorId, EntradaRechazoDeProveedor cuerpo) {
+        Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
+        return ResponseEntity.ok(proveedor(activacion.rechazar(proveedorId, cuerpo.getMotivo(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PROVEEDOR_PAGO_REGISTRAR")
+    public ResponseEntity<PaginaDeProveedoresPorActivar> listarProveedoresPorActivar(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        var cursor = new CursorDePagina(despuesDe, despuesDeId);
+        var ctx = sesion.actual();
+        var filas = activacion.pendientes(cursor.fecha(), cursor.id(), limite + 1, ctx);
+        return ResponseEntity.ok(MapeoDeProveedoresPorActivar.pagina(filas, limite, ctx.usuarioId()));
+    }
+
+    private static SalidaProveedor proveedor(CU99EnrutarProveedor.SalidaAlta salida) {
         var respuesta = new SalidaProveedor();
         respuesta.setProveedorId(salida.proveedorId());
         respuesta.setCodigo(salida.codigo());
         respuesta.setActivo(salida.activo());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return respuesta;
     }
 
     @Override

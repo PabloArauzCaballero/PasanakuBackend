@@ -1,5 +1,7 @@
 {
  "informativos": {
+  "aportes.proveedor_dado_de_alta": "Queda apagado esperando a la segunda persona (CU-99, R-TAR-34); quien decide lo ve en la bandeja, no por el evento.",
+  "aportes.proveedor_rechazado": "Rastro de quién rechazó un proveedor y cuándo; no recibió ningún cobro y nadie tiene que actuar.",
   "nucleo_financiero.devolucion_permitida": "Rastro de cada firma del permiso de una sola devolución; el permiso vive en nucleo y no lo consume nadie más.",
   "aportes.reembolso_solicitado": "Espera una aprobación por API; la plata sale con aportes.reembolso_ejecutado, que nucleo escucha.",
   "conversaciones.mensaje_denunciado": "La denuncia se atiende en la bandeja de moderación del propio servicio (CU-158).",

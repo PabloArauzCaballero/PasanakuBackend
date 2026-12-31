@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 9 — 88,9 %.**
+> **AVANCE: 9 / 9 — 100 %.** H1.S4.M1 se cerró el 2026-12-31: ver [2026-12-31-final-e17](../2026-12-31-final-e17/REPORTE.md). Lo de abajo es del 2026-12-29 y no se reescribió.
 
 - Fecha: 2026-12-29. Plan: [PLAN.md](./PLAN.md). Rama: claude/f1-cierre-e17-20261227, con la septima (ed537ea0e) unida.
 - Peldaño: TESTED en identidad, grupos, aportes y publicidad. Nada verificado en un ambiente desplegado.

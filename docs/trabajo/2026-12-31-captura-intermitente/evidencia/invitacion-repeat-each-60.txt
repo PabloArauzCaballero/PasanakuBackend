@@ -1,0 +1,5 @@
+# Mac, sobre a2d579fdc6 (con el apoyo común): yarn workspace @aportaya/web playwright test invitacion.e2e.ts --repeat-each=60 --retries=0 --workers=2
+Running 300 tests using 2 workers
+[1/300] [chromium] › pruebas/e2e/invitacion.e2e.ts:36:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[300/300] [chromium] › pruebas/e2e/invitacion.e2e.ts:79:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+  300 passed (1.4m)

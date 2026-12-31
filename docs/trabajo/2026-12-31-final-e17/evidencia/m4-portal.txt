@@ -1,0 +1,7 @@
+M4 · portal (apps/backoffice)
+yarn typecheck -> rc=0 · yarn lint -> rc=0
+yarn test:front -> 2972 pasan, 1 falla: tareas-por-rol (2 rutas de garantia/partidas-a-aclarar sin pantalla).
+  La MISMA falla se reprodujo en dev 2781f20521 sin estos cambios. Con esas 2 lineas puestas de forma temporal: 6/6.
+yarn test:a11y -> 142/142
+playwright visual-segunda-persona + operacion/por-autorizar --trace off --retries=0 -> 22 passed (servidor simulado)
+No hubo rojo previo de las pruebas del portal: la pantalla se porto junto con sus specs.

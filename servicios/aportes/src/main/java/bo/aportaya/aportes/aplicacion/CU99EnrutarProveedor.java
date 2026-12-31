@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
@@ -94,7 +95,7 @@ public class CU99EnrutarProveedor {
             // vive en cumplimiento y las pruebas en su propio expediente.
             if (!entrada.tieneContratoVigente()) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(99, 2), "No se activa un proveedor sin contrato de tercero vigente.");
+                        CodigoError.de(99, 2), "No se da de alta un proveedor sin contrato de tercero vigente.");
             }
             if (!entrada.pruebasCompletas()) {
                 throw new ErrorDeNegocio(
@@ -113,18 +114,22 @@ public class CU99EnrutarProveedor {
                     entrada.soportaWebhook(),
                     entrada.soportaConsultaEstado(),
                     entrada.prioridad(),
-                    entrada.claveIdempotencia());
+                    entrada.claveIdempotencia(),
+                    ctx.usuarioId(),
+                    TextoSinDatosPersonales.de(entrada.motivo()),
+                    ahora);
 
             outbox.emitir(
                     dsl,
                     new EventoDominio(
-                            "aportes.proveedor_activado",
+                            "aportes.proveedor_dado_de_alta",
                             "proveedor_pago",
                             proveedorId,
                             Map.of("codigo", entrada.codigo(), "prioridad", Integer.toString(entrada.prioridad())),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaAlta(proveedorId, entrada.codigo(), true);
+            // Nace apagado: lo activa otra persona (R-TAR-34, CU99ActivarProveedor).
+            return new SalidaAlta(proveedorId, entrada.codigo(), false);
         });
     }
 
@@ -177,7 +182,8 @@ public class CU99EnrutarProveedor {
             int prioridad,
             boolean tieneContratoVigente,
             boolean pruebasCompletas,
-            String claveIdempotencia) {}
+            String claveIdempotencia,
+            String motivo) {}
 
     public record SalidaAlta(UUID proveedorId, String codigo, boolean activo) {}
 

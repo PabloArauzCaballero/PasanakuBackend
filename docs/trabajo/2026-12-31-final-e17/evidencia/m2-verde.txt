@@ -1,0 +1,3 @@
+M2 · verde
+./gradlew :servicios:inversiones:{test,webTest,integrationTest}
+test 37, webTest 50, integrationTest 189: 0 fallos, 0 saltados

@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -51,7 +52,7 @@ public class CU123Devengo {
             int previos = 0;
             BigDecimal total = BigDecimal.ZERO;
             for (Posicion p : posiciones.dpfAbiertos(dsl)) {
-                if (fecha.isBefore(p.fechaConstitucion()) || fecha.isAfter(p.fechaVencimiento())) {
+                if (!alcanza(p, fecha)) {
                     continue;
                 }
                 Condiciones c = catalogo.version(dsl, p.versionId()).orElseThrow();
@@ -78,5 +79,16 @@ public class CU123Devengo {
             }
             return new SalidaDevengo(fecha, nuevos, previos, total);
         }));
+    }
+
+    /** Cuantas posiciones abiertas corre ese dia, esten o no devengadas ya. */
+    int alcanzadas(DSLContext dsl, LocalDate fecha) {
+        return (int) posiciones.dpfAbiertos(dsl).stream()
+                .filter(p -> alcanza(p, fecha))
+                .count();
+    }
+
+    private static boolean alcanza(Posicion p, LocalDate fecha) {
+        return !fecha.isBefore(p.fechaConstitucion()) && !fecha.isAfter(p.fechaVencimiento());
     }
 }

@@ -59,7 +59,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- GENERADO desde infra/seeders/dev/19-proveedor-qr-interop-activo-test.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Activa QR_INTEROP solo en dev/test; la semilla minima de produccion lo deja inactivo. UPDATE re-ejecutable: sin filas que cambiar en la segunda corrida.
-UPDATE proveedor_pago SET activo = TRUE WHERE codigo = 'QR_INTEROP' AND activo = FALSE;
+UPDATE proveedor_pago SET activo = TRUE, activado_en = now(), creado_en = COALESCE(creado_en, now()), motivo = COALESCE(motivo, 'Semilla de desarrollo: pasarela simulada, sin contrato con un proveedor'), creado_por = COALESCE(creado_por, (SELECT id FROM usuario WHERE codigo_publico = 'USR000008')), activado_por = COALESCE(activado_por, (SELECT id FROM usuario WHERE codigo_publico = 'USR000007')) WHERE codigo = 'QR_INTEROP' AND activo = FALSE AND rechazado_por IS NULL AND (creado_por IS NULL OR activado_por IS NOT NULL);
 SQL_SEMILLA_PROVEEDOR_QR
 # <<< SQL-GENERADO
   local SP; SP="$(printf '%s\n' "$SEMILLA_SQL" | grep -m1 '^SET search_path')"

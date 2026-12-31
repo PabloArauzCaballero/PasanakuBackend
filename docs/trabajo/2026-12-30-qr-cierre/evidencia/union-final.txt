@@ -1,0 +1,14 @@
+Union con origin/dev (#1277). Comprobaciones, una por modulo con base fresca:
+base=0 (codigo de salida)
+aportes-u=0 (codigo de salida)
+aportes-it=0 (codigo de salida)
+ct-aportes=0 (codigo de salida)
+barrido=0 (codigo de salida)
+spotless=0 (codigo de salida)
+clientes=0 (codigo de salida)
+build_runner=0 (codigo de salida)
+test=0 (codigo de salida)
+analyze=0 (codigo de salida)
+verificadores=0 (codigo de salida)
+00:01 +14: All tests passed!
+No issues found! (ran in 7.5s)

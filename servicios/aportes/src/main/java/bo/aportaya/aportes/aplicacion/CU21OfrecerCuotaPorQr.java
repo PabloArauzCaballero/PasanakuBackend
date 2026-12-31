@@ -32,8 +32,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p><b>Nace apagado</b> ({@code aportaya.aportes.cuota-por-qr.habilitado}). La vigencia no tiene valor por omision: es una
  * decision de negocio, y encendido sin ella el servicio no arranca.
  *
- * <p>Una sola orden vigente por cuota: repetir el pedido, con la misma clave o con otra, devuelve la misma mientras no venza
- * y el importe siga siendo el pendiente. La pasarela se llama fuera de la transaccion (invariante 6).
+ * <p>Una sola orden vigente por cuota (R-BIL-66): repetir el pedido, con la misma clave o con otra, devuelve la misma mientras
+ * no venza y la cuota se siga pudiendo pagar por ese importe. La pasarela se llama fuera de la transaccion (invariante 6).
  */
 @Service
 public class CU21OfrecerCuotaPorQr {
@@ -100,8 +100,12 @@ public class CU21OfrecerCuotaPorQr {
         return duracion;
     }
 
+    public boolean encendido() {
+        return vigencia.isPresent();
+    }
+
     public void exigirEncendido() {
-        if (vigencia.isEmpty()) {
+        if (!encendido()) {
             throw new ErrorDeNegocio(CodigoError.de(21, 21), "Pagar la cuota por QR todavia no esta disponible.");
         }
     }
@@ -123,6 +127,7 @@ public class CU21OfrecerCuotaPorQr {
             var cuota = obligaciones.bloquear(dsl, obligacionId).orElseThrow(CU21OfrecerCuotaPorQr::inexistente);
             var previa = previa(dsl, clave, cuota);
             if (previa.isPresent()) {
+                revisarPrevia(dsl, previa.get(), cuota, periodoAbierto);
                 return new Emitida(previa.get(), false);
             }
             Dinero pendiente = exigirPagable(dsl, cuota, periodoAbierto);
@@ -159,6 +164,7 @@ public class CU21OfrecerCuotaPorQr {
                 .activoConWebhook(dsl, proveedorCodigo)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(99, 4), "No hay como cobrar por QR ahora."));
         var previa = previa(dsl, clave, cuota);
+        previa.ifPresent(p -> revisarPrevia(dsl, p, cuota, periodoAbierto));
         Dinero monto = previa.map(p ->
                         Dinero.de(p.orden().cuota(), cuota.saldo().pendiente().moneda()))
                 .orElseGet(() -> exigirPagable(dsl, cuota, periodoAbierto));
@@ -168,15 +174,22 @@ public class CU21OfrecerCuotaPorQr {
     /** La orden de esta clave; si no hay, la vigente de la cuota por el mismo importe. */
     private Optional<OrdenConClave> previa(DSLContext dsl, String clave, Obligacion cuota) {
         Dinero pendiente = cuota.saldo().pendiente();
-        var deLaClave = ordenes.conClave(dsl, cuota.id(), clave);
-        if (deLaClave.isPresent()) {
-            if (abierta(deLaClave.get())) {
-                exigirMismoImporte(Dinero.de(deLaClave.get().orden().cuota(), pendiente.moneda()), pendiente);
-            }
-            return deLaClave;
+        return ordenes.conClave(dsl, cuota.id(), clave).or(() -> ordenes.abiertaDe(dsl, cuota.id(), ahora())
+                .filter(o -> o.orden().cuota().compareTo(pendiente.monto()) == 0));
+    }
+
+    /**
+     * Tener una orden no la vuelve pagable: salvo que ya este PAGADA, la cuota se valida de nuevo. La que se cerro porque
+     * el pendiente cambio lo dice (AP-CU21-02): para lo que falta hay que pedir un QR nuevo.
+     */
+    private void revisarPrevia(DSLContext dsl, OrdenConClave previa, Obligacion cuota, boolean periodoAbierto) {
+        if ("PAGADA".equals(previa.orden().estado())) {
+            return;
         }
-        return ordenes.abiertaDe(dsl, cuota.id(), ahora())
-                .filter(o -> o.orden().cuota().compareTo(pendiente.monto()) == 0);
+        Dinero pendiente = exigirPagable(dsl, cuota, periodoAbierto);
+        if (abierta(previa) || "ANULADA".equals(previa.orden().estado())) {
+            exigirMismoImporte(Dinero.de(previa.orden().cuota(), pendiente.moneda()), pendiente);
+        }
     }
 
     private Dinero exigirPagable(DSLContext dsl, Obligacion cuota, boolean periodoAbierto) {

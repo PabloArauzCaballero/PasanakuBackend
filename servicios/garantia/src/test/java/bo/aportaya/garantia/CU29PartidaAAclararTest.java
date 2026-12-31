@@ -165,6 +165,14 @@ class CU29PartidaAAclararTest extends BaseDeCobertura {
         assertThat(eventos(p.id())).isEqualTo(1);
     }
 
+    private boolean mia(ContextoSesion quien, UUID partidaId) {
+        return resolutor().pendientes(quien).stream()
+                .filter(x -> x.id().equals(partidaId))
+                .findFirst()
+                .orElseThrow()
+                .propuestaPorMi();
+    }
+
     @Test
     @DisplayName("rechaza por R-GAR-34: la misma persona, sin propuesta, sin motivo o a favor propio")
     void unaSolaPersona() {
@@ -173,6 +181,8 @@ class CU29PartidaAAclararTest extends BaseDeCobertura {
                 .hasMessageContaining("nadie propuso");
         assertThatThrownBy(() -> resolutor().proponer(p.id(), " ", tesoreria)).hasMessageContaining("motivo");
         resolutor().proponer(p.id(), "pago de mas", tesoreria);
+        assertThat(mia(tesoreria, p.id())).isTrue();
+        assertThat(mia(contabilidad, p.id())).isFalse();
         assertThatThrownBy(() -> resolutor().autorizar(p.id(), "revisado", tesoreria))
                 .hasMessageContaining("no la autoriza");
         var elMismo = ContextoSesion.de(titular, "CONTABILIDAD", contabilidad.traza());

@@ -1,0 +1,74 @@
+{
+  "servicio": "grupos",
+  "operacion": "rechazarSustitucionDeAdministrador",
+  "metodo": "post",
+  "ruta": "/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "012e199a-bc5f-4f0a-8d71-c690bd8df8a4",
+        "grupoId": "cf0922d1-b16a-4e77-8e63-5ca68073a148",
+        "salienteParticipanteId": "0d6d520d-3941-4a1b-842c-281646aecc28",
+        "entranteParticipanteId": "8ff8c64b-7ba5-44ab-845d-22e00b9eaaf6",
+        "motivo": "motivo",
+        "solicitadaPor": "23376a37-8e90-4aa5-8da7-2092b1c7b4dc",
+        "solicitadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "012e199a-bc5f-4f0a-8d71-c690bd8df8a4",
+        "grupoId": "cf0922d1-b16a-4e77-8e63-5ca68073a148",
+        "salienteParticipanteId": "0d6d520d-3941-4a1b-842c-281646aecc28",
+        "entranteParticipanteId": "8ff8c64b-7ba5-44ab-845d-22e00b9eaaf6",
+        "motivo": "motivo",
+        "solicitadaPor": "23376a37-8e90-4aa5-8da7-2092b1c7b4dc",
+        "solicitadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "012e199a-bc5f-4f0a-8d71-c690bd8df8a4",
+        "grupoId": "cf0922d1-b16a-4e77-8e63-5ca68073a148",
+        "salienteParticipanteId": "0d6d520d-3941-4a1b-842c-281646aecc28",
+        "entranteParticipanteId": "8ff8c64b-7ba5-44ab-845d-22e00b9eaaf6",
+        "motivo": "motivo",
+        "solicitadaPor": "23376a37-8e90-4aa5-8da7-2092b1c7b4dc",
+        "solicitadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "012e199a-bc5f-4f0a-8d71-c690bd8df8a4",
+        "grupoId": "cf0922d1-b16a-4e77-8e63-5ca68073a148",
+        "salienteParticipanteId": "0d6d520d-3941-4a1b-842c-281646aecc28",
+        "entranteParticipanteId": "8ff8c64b-7ba5-44ab-845d-22e00b9eaaf6",
+        "motivo": "motivo",
+        "solicitadaPor": "23376a37-8e90-4aa5-8da7-2092b1c7b4dc",
+        "solicitadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU68-13",
+        "mensaje": "La operación fue rechazada por la regla AP-CU68-13.",
+        "detalle": {},
+        "trazaId": "traza-rechazarSustitucionDeAdministrador-rechazo"
+      }
+    }
+  }
+}

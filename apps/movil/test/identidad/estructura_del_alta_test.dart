@@ -5,6 +5,7 @@ import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/estado_alta.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_registro.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/transicion_de_paso_alta.dart';
+import 'package:aportaya_movil/pantallas/identidad/textos_del_alta.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,7 +101,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('FASE 1 DE 4'), findsOneWidget);
     expect(contenedor.read(altaProvider).paso, PasoAlta.correo);
-    expect(find.text('CONFIRMAR CORREO'), findsOneWidget);
+    expect(
+      find.text(TextosDelCodigoDeAlta.titulo.toUpperCase()),
+      findsOneWidget,
+    );
     notifier.siguiente(); // documento
     await tester.pumpAndSettle();
     expect(find.text('FASE 2 DE 4'), findsOneWidget);

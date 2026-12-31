@@ -1,0 +1,3 @@
+M3 · verde
+./gradlew :servicios:grupos:{test,webTest,integrationTest}
+test 166, webTest 299, integrationTest 600: 0 fallos, 0 saltados

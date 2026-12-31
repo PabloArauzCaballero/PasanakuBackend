@@ -23,6 +23,19 @@ final obligacionProvider = FutureProvider.autoDispose
       return ref.watch(puertoDeObligacionesProvider).obligacion(id);
     });
 
+/// Lo que la cuota debe DESPUÉS de una orden pagada. Va por orden para no heredar la lectura
+/// anterior al pago que la pantalla de aportar todavía tiene viva.
+final saldoTrasElPagoProvider = FutureProvider.autoDispose
+    .family<ObligacionAbierta, ({String obligacionId, String ordenCobroId})>((
+      ref,
+      id,
+    ) {
+      ref.watch(generacionDeSesionProvider);
+      return ref
+          .watch(puertoDeObligacionesProvider)
+          .obligacion(id.obligacionId);
+    });
+
 /// Las cuotas abiertas de una participación, la que vence primero adelante.
 final obligacionesAbiertasProvider = FutureProvider.autoDispose
     .family<List<ObligacionAbierta>, String>((ref, participanteId) async {

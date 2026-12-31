@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.proveedor_dado_de_alta",
+  "description": "Carga de aportaya.aportes.proveedor_dado_de_alta. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU99EnrutarProveedor.java",
+  "type": "object",
+  "properties": {
+    "codigo": {},
+    "prioridad": {}
+  },
+  "required": [
+    "codigo",
+    "prioridad"
+  ],
+  "additionalProperties": false
+}

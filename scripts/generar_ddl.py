@@ -109,6 +109,25 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-31 · R-INV-11: con que se pidio correr un trabajo a mano, quien lo pidio y quien lo decidio. NULL en las
+    # corridas del reloj y en las de antes.
+    ("corrida_trabajo", "parametro"),
+    ("corrida_trabajo", "pedida_por"),
+    ("corrida_trabajo", "aprobada_por"),
+    ("corrida_trabajo", "aprobada_en"),
+    ("corrida_trabajo", "motivo"),
+    ("corrida_trabajo", "rechazada_por"),
+    ("corrida_trabajo", "motivo_rechazo"),
+    # 2026-12-31 · R-TAR-34: quien dio de alta un proveedor de pago, quien lo activo o lo rechazo y por que. NULL en los de
+    # antes: nadie lo sabe, y uno apagado de antes no se activa; se da de alta de nuevo.
+    ("proveedor_pago", "creado_por"),
+    ("proveedor_pago", "creado_en"),
+    ("proveedor_pago", "motivo"),
+    ("proveedor_pago", "activado_por"),
+    ("proveedor_pago", "activado_en"),
+    ("proveedor_pago", "rechazado_por"),
+    ("proveedor_pago", "rechazado_en"),
+    ("proveedor_pago", "motivo_rechazo"),
     # 2026-12-30 · CU-245: por que negocios se le aviso a esa persona como representante. NULL en las de antes: ninguno.
     ("aviso_de_restitucion", "socios_representados"),
     # 2026-12-30 · CU-29: la parte de la devolucion que viene de recargos sobrantes. NULL en las de antes: ninguna la tenia.
@@ -1325,6 +1344,7 @@ def generar():
     escribir_correccion_compra_pieza()
     escribir_correccion_semillas_repetidas()
     escribir_correccion_entrega_pagada()
+    escribir_correccion_ordenes_de_cobro_vivas()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -2279,6 +2299,31 @@ BEGIN
 END $correccion_304$;
 """
     (OUT / "15_infra" / "correccion_304_entrega_pagada.sql").write_text(sql, encoding="utf-8")
+
+
+def escribir_correccion_ordenes_de_cobro_vivas():
+    """CU-21: antes de `uq_orden_cobro_viva` (R-BIL-66) una cuota podia quedar con varias ordenes de cobro vivas, o con una
+    viva sobre una cuota que ya no se paga. Se cierran (nunca se borran): vencida → EXPIRADA, el resto → ANULADA; queda viva
+    la mas nueva de cada cuota que todavia se debe. Idempotente: la segunda corrida toca 0 filas. Un aviso de pago sobre
+    una orden cerrada aca sigue el camino de siempre (se acredita o queda sin aplicar): no se pierde plata.
+    """
+    sql = """-- CU-21 · una sola orden de cobro viva por cuota (antes del indice uq_orden_cobro_viva, R-BIL-66).
+-- Generado por scripts/generar_ddl.py — no editar a mano. Idempotente: la segunda corrida toca 0 filas.
+UPDATE aportes.orden_cobro o
+   SET estado = CASE WHEN o.expira_en <= now() THEN 'EXPIRADA' ELSE 'ANULADA' END
+ WHERE o.estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA')
+   AND (o.expira_en <= now()
+        OR EXISTS (SELECT 1 FROM aportes.obligacion_aporte c
+                    WHERE c.id = o.obligacion_id
+                      AND c.estado IN ('PAGADO', 'ANULADO', 'CONDONADO', 'EXONERADO', 'CUBIERTO_POR_GARANTIA'))
+        OR EXISTS (SELECT 1 FROM aportes.pago q
+                    WHERE q.obligacion_id = o.obligacion_id AND q.estado = 'EN_PROCESO'
+                      AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_pago h WHERE h.pago_id = q.id))
+        OR EXISTS (SELECT 1 FROM aportes.orden_cobro n
+                    WHERE n.obligacion_id = o.obligacion_id AND n.estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA')
+                      AND n.expira_en > now() AND (n.emitida_en, n.id) > (o.emitida_en, o.id)));
+"""
+    (OUT / "15_infra" / "correccion_ordenes_de_cobro_vivas.sql").write_text(sql, encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -3318,6 +3363,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_303_semillas_sin_repetidos.sql"]
     L += ["", "-- 2c\'\') 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada (solo donde falta).",
           "\\ir 15_infra/correccion_304_entrega_pagada.sql"]
+    L += ["", "-- 2c'') R-BIL-66: antes del indice, cada cuota queda con a lo sumo una orden de cobro viva (idempotente).",
+          "\\ir 15_infra/correccion_ordenes_de_cobro_vivas.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

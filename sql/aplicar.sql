@@ -84,6 +84,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/02_grupos_turnos/solicitud_ingreso.sql
 \ir 10_tablas/02_grupos_turnos/decision_ingreso.sql
 \ir 10_tablas/02_grupos_turnos/sustitucion_administrador.sql
+\ir 10_tablas/02_grupos_turnos/solicitud_sustitucion.sql
 \ir 10_tablas/02_grupos_turnos/enlace_grupo.sql
 \ir 10_tablas/02_grupos_turnos/invitacion.sql
 \ir 10_tablas/02_grupos_turnos/periodo.sql
@@ -584,6 +585,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2c'') 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada (solo donde falta).
 \ir 15_infra/correccion_304_entrega_pagada.sql
+
+-- 2c'') R-BIL-66: antes del indice, cada cuota queda con a lo sumo una orden de cobro viva (idempotente).
+\ir 15_infra/correccion_ordenes_de_cobro_vivas.sql
 
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql

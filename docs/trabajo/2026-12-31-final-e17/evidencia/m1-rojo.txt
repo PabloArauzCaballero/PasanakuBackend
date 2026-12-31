@@ -1,0 +1,10 @@
+M1 · rojo antes del cambio (codigo de dev 2781f20521)
+./gradlew :servicios:aportes:integrationTest --tests '*CU99DosPersonasTest'
+CU99DosPersonasTest > laBaseNoDejaInsertarUnoActivoConElRolDelServicio() FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+CU99DosPersonasTest > elAltaQuedaApagada() FAILED
+    org.opentest4j.AssertionFailedError: 
+    Expecting value to be false but was true
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 44s

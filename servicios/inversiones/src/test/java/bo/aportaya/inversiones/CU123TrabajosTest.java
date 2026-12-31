@@ -105,8 +105,8 @@ class CU123TrabajosTest extends BaseDeAnalisis {
         UUID posicion = dpf10000();
         String clave = clave();
 
-        var primera = operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(10), clave, "API", sistema());
-        var segunda = operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(10), clave, "API", sistema());
+        var primera = operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(10), clave, "PROGRAMADO", sistema());
+        var segunda = operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(10), clave, "PROGRAMADO", sistema());
 
         assertThat(segunda).isEqualTo(primera);
         assertThat(devengosDe(posicion)).isEqualTo(1);
@@ -120,15 +120,15 @@ class CU123TrabajosTest extends BaseDeAnalisis {
     void claveConOtroContenido() {
         dpf10000();
         String clave = clave();
-        operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(10), clave, "API", sistema());
+        operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(10), clave, "PROGRAMADO", sistema());
 
-        assertThatThrownBy(() -> operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(11), clave, "API", sistema()))
+        assertThatThrownBy(() -> operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(11), clave, "PROGRAMADO", sistema()))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-03"));
 
         // La clave se reserva por operacion: la misma clave en OTRA operacion es una corrida distinta.
         String compartida = clave();
         operaciones.sincronizarValores(compartida, "API", sistema());
-        assertThat(operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(12), compartida, "API", sistema()))
+        assertThat(operaciones.devengar(DIA0_DE_LA_POSICION.plusDays(12), compartida, "PROGRAMADO", sistema()))
                 .containsKey("devengadas");
     }
 

@@ -97,3 +97,15 @@ class TextosDelAlta {
       'Acepto el tratamiento de mis datos personales';
   static const aceptarYContinuar = 'Aceptar y continuar';
 }
+
+/// El paso del código. La app no sabe, ni debe decir, si el correo ya tiene cuenta:
+/// estos textos se muestran igual en los dos casos y no afirman que el código salió.
+class TextosDelCodigoDeAlta {
+  static const titulo = 'Revisá tu correo';
+  static const buscaEn = 'Buscá el código de seis dígitos en';
+  static const buscaEnSms = 'Buscá el código de seis dígitos en el SMS al';
+  static const revisaSpam = 'Revisá también spam o correo no deseado.';
+  static const yaTenesCuenta = '¿Ya tenés cuenta con este correo?';
+  static const sinConexion =
+      'No hay conexión. Revisá tu señal y probá de nuevo.';
+}

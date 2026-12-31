@@ -3,11 +3,16 @@ package bo.aportaya.grupos.web;
 import bo.aportaya.grupos.web.generado.GruposApi;
 import bo.aportaya.grupos.web.generado.modelo.DecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionIngreso;
+import bo.aportaya.grupos.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
+import bo.aportaya.grupos.web.generado.modelo.PaginaDeSustitucionesPendientes;
+import bo.aportaya.grupos.web.generado.modelo.SolicitudSustitucion;
 import bo.aportaya.grupos.web.generado.modelo.SustitucionAdministrador;
+import bo.aportaya.plataforma.web.CursorDePagina;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -39,9 +44,31 @@ abstract class RutasDeAdmision implements GruposApi {
 
     @Override
     @Permiso("GRUPO_ADMINISTRADOR_SUSTITUIR")
-    public ResponseEntity<SustitucionAdministrador> sustituirAdministrador(
+    public ResponseEntity<SolicitudSustitucion> sustituirAdministrador(
             UUID grupoId, UUID idempotencyKey, EntradaSustitucionAdministrador cuerpo) {
-        return ResponseEntity.ok(admision.sustituir(grupoId, idempotencyKey, cuerpo, sesion.actual()));
+        return ResponseEntity.accepted()
+                .body(admision.pedirSustitucion(grupoId, idempotencyKey, cuerpo, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRADOR_SUSTITUIR")
+    public ResponseEntity<PaginaDeSustitucionesPendientes> listarSustitucionesPendientes(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        var cursor = new CursorDePagina(despuesDe, despuesDeId);
+        return ResponseEntity.ok(admision.sustitucionesPendientes(cursor, limite, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRADOR_SUSTITUIR")
+    public ResponseEntity<SolicitudSustitucion> rechazarSustitucionDeAdministrador(
+            UUID grupoId, UUID pedidoId, EntradaRechazo cuerpo) {
+        return ResponseEntity.ok(admision.rechazarSustitucion(grupoId, pedidoId, cuerpo.getMotivo(), sesion.actual()));
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRADOR_SUSTITUIR")
+    public ResponseEntity<SustitucionAdministrador> aprobarSustitucionDeAdministrador(UUID grupoId, UUID pedidoId) {
+        return ResponseEntity.ok(admision.aprobarSustitucion(grupoId, pedidoId, sesion.actual()));
     }
 
     /**

@@ -25,9 +25,9 @@
       "contrato": {
         "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
         "titulo": "aportes",
-        "version": "5.5.0",
-        "descripcion": "5.5.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 43
+        "version": "6.0.0",
+        "descripcion": "6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR.",
+        "rutas": 46
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -251,8 +251,8 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "7.4.0",
-        "descripcion": "7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "version": "7.5.0",
+        "descripcion": "7.5.0 (2026-12-31, compatible) · `listarPartidasAAclarar` abre tambien con REPARTO_RECARGOS_AUTORIZAR (quien firma segundo tiene que ver el importe) y cada partida dice `propuestaPorMi`. CU-29, apagado con el modelo A.",
         "rutas": 36
       },
       "fuentes": {
@@ -289,9 +289,9 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "3.23.0",
-        "descripcion": "3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 52
+        "version": "4.0.0",
+        "descripcion": "4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con GRUPO_ADMINISTRADOR_SUSTITUIR. 3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "rutas": 55
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -364,9 +364,9 @@
       "contrato": {
         "ruta": "servicios/inversiones/src/main/resources/openapi/inversiones.yaml",
         "titulo": "inversiones",
-        "version": "1.4.0",
-        "descripcion": "1.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 21
+        "version": "2.0.0",
+        "descripcion": "2.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-123, R-INV-11): devengar y reintentar a mano responden 202 con la corrida PEDIDA y corren cuando otra persona la aprueba. Se piden, aprueban y rechazan con INVERSIONES_PROCESAR.",
+        "rutas": 24
       },
       "fuentes": {
         "contrato": "openapi info",

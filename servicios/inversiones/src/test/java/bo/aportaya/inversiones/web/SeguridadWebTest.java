@@ -41,6 +41,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private OperacionesProgramables operaciones;
 
     @MockitoBean
+    private bo.aportaya.inversiones.aplicacion.CorridasDeDosPersonas aMano;
+
+    @MockitoBean
     private CU126DistribuirIntereses cu126;
 
     @MockitoBean

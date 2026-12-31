@@ -1,0 +1,16 @@
+# Sin las reglas nuevas (rojo)
+CU68FirmaTest > rechaza por R-GRP-27 rechazar o aplicar a nombre de otra persona FAILED
+CU68FirmaTest > rechaza por R-GRP-27 cambiar el administrador suelto, directo en la base > [1] sql=UPDATE grupos.participante SET es_organizador=true WHERE id=?::uuid FAILED
+CU68FirmaTest > rechaza por R-GRP-27 cambiar el administrador suelto, directo en la base > [2] sql=UPDATE grupos.participante SET es_organizador=false WHERE grupo_id = (SELECT grupo_id FROM grupos.par
+CU68FirmaTest > rechaza por R-GRP-27 cambiar el administrador suelto, directo en la base > [3] sql=UPDATE grupos.participante SET usuario_id=gen_random_uuid() WHERE es_organizador AND grupo_id = (SELE
+CU68FirmaTest > rechaza por R-GRP-27 pedir a nombre de otra persona FAILED
+5 tests completed, 5 failed
+CU99FirmaTest > rechaza por R-TAR-34 firmar a nombre de otra persona, directo en la base > [1] sql=insert into aportes.proveedor_pago (codigo, nombre, tipo, activo, prioridad, url_base, referencia_cre
+CU99FirmaTest > rechaza por R-TAR-34 firmar a nombre de otra persona, directo en la base > [2] sql=update aportes.proveedor_pago set activo = true, activado_por = '%3$s', activado_en = now() where id 
+CU99FirmaTest > rechaza por R-TAR-34 firmar a nombre de otra persona, directo en la base > [3] sql=update aportes.proveedor_pago set rechazado_por = '%3$s', rechazado_en = now(), motivo_rechazo = 'no'
+3 tests completed, 3 failed
+CU123DosPersonasTest > rechaza por R-INV-11 firmar a nombre de otra persona, directo en la base > [1] sql=update inversiones.corrida_trabajo set estado = 'EN_CURSO', aprobada_por = '%2$s' where id = '
+CU123DosPersonasTest > rechaza por R-INV-11 firmar a nombre de otra persona, directo en la base > [2] sql=update inversiones.corrida_trabajo set estado = 'RECHAZADA', rechazada_por = '%2$s', motivo_re
+CU123DosPersonasTest > rechaza por R-INV-11 firmar a nombre de otra persona, directo en la base > [3] sql=insert into inversiones.corrida_trabajo (operacion, clave_idempotencia, hash_solicitud, origen
+CU123DosPersonasTest > Dado un devengo pedido a mano · Cuando otra persona lo rechaza con su motivo · Entonces no corre, deja de esperar y no se puede aprobar FAILED
+24 tests completed, 4 failed

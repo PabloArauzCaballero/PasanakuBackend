@@ -69,7 +69,14 @@ public class ResolverPartidasAAclarar {
 
     /** Lo que se muestra: sin identificadores de la persona. */
     public record Pendiente(
-            UUID id, UUID grupoId, String monto, String moneda, String origen, boolean propuesta, boolean conPagador) {}
+            UUID id,
+            UUID grupoId,
+            String monto,
+            String moneda,
+            String origen,
+            boolean propuesta,
+            boolean propuestaPorMi,
+            boolean conPagador) {}
 
     public List<Pendiente> pendientes(ContextoSesion quien) {
         return enSistema(quien, pasos::abiertas).stream()
@@ -80,6 +87,7 @@ public class ResolverPartidasAAclarar {
                         p.moneda(),
                         p.origen(),
                         p.propuestaPor() != null,
+                        quien.usuarioId().equals(p.propuestaPor()),
                         p.participanteId() != null))
                 .toList();
     }

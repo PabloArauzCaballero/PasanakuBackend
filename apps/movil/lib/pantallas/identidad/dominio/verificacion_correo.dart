@@ -9,6 +9,7 @@ import '../../../dominio/cliente.dart';
 import '../../../dominio/errores.dart' show ErrorDeApi;
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart' show almacenSeguroProvider;
+import '../textos_del_alta.dart';
 import 'estado_sesion.dart' show mensajeDeError;
 import 'verificacion_correo_guardada.dart';
 
@@ -22,9 +23,8 @@ class VerificacionCorreo {
 
   static const _formulario = 'cu01-verificacion-correo';
 
-  /// Clave del almacén seguro donde sobrevive la verificación si la app se cierra a
-  /// mitad del alta. Sin esto, volver a empezar pedía otro código y el servidor
-  /// cortaba por tope de emisiones (AP-CU01-08).
+  /// Donde sobrevive la verificación si la app se cierra a mitad del alta: sin esto,
+  /// volver a empezar pedía otro código y el servidor cortaba por tope (AP-CU01-08).
   static const claveGuardada = 'alta.verificacion_correo';
 
   /// Si el almacén del teléfono no responde, el alta sigue sin el rescate: nunca
@@ -186,7 +186,9 @@ class VerificacionCorreo {
 VerificacionCorreoException _excepcion(DioException e) {
   final problema = errorDeDominio(e);
   return VerificacionCorreoException(
-    mensajeDeError(problema),
+    problema is ErrorPresentable && problema.sinConexion
+        ? TextosDelCodigoDeAlta.sinConexion
+        : mensajeDeError(problema),
     problema is ErrorPresentable ? problema.trazaId : null,
     problema is ErrorDeApi ? problema.codigo : null,
     problema is ErrorDeApi ? problema.campoDelServidor : null,

@@ -107,12 +107,10 @@ class TextosIdentidad {
   static const telefono = 'Celular';
   static const tipoDocumento = 'Tipo de documento';
   static const numeroDocumento = 'Número de CI';
-  static const codigoPorSms = 'Te enviamos un código por SMS al';
-  static const codigoPorCorreo = 'Te enviamos un código al correo';
   static const codigoNoLlega =
-      'El código dura 10 minutos. Si no llega, pedí una combinación nueva. Si '
-      'ya tenés una cuenta con este correo, no te mandamos un código: te '
-      'avisamos por ese correo. Ingresá con tu cuenta o pedí ayuda a soporte.';
+      'El código dura 10 minutos. Si ya tenés cuenta con este correo no llega '
+      'un código: te mandamos un aviso. Si no llega nada, pedí una combinación '
+      'nueva o escribinos a soporte.';
   static const yaTengoCuenta = 'Ya tengo una cuenta';
   static const reenviarCodigo = 'Enviar una combinación nueva';
   static const enviandoCodigo = 'Enviando código...';

@@ -1,0 +1,4 @@
+
+M1 · verde
+./gradlew :servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:integrationTest
+test 131, webTest 199, integrationTest 638: 0 fallos, 0 saltados

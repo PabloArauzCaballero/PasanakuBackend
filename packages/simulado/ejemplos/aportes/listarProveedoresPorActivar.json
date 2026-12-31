@@ -1,0 +1,75 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarProveedoresPorActivar",
+  "metodo": "get",
+  "ruta": "/pagos/proveedores/pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "proveedorId": "8429b354-0b74-4aa8-8f5d-a9fc8f9dcdfc",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "tipo": "BANCO",
+            "urlBase": "urlBase",
+            "comisionFija": "comisionFija",
+            "comisionPorcentual": "comisionPorcentual",
+            "soportaWebhook": true,
+            "soportaConsultaEstado": true,
+            "prioridad": 1,
+            "solicitadoPor": "fcfb50bb-fea7-41b5-825c-e10efba30270",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "motivo": "motivo",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "d3fb13c6-01f1-409a-820a-435cd5ec6460"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "d3fb13c6-01f1-409a-820a-435cd5ec6460"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "proveedorId": "8429b354-0b74-4aa8-8f5d-a9fc8f9dcdfc",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "tipo": "BANCO",
+            "urlBase": "urlBase",
+            "comisionFija": "comisionFija",
+            "comisionPorcentual": "comisionPorcentual",
+            "soportaWebhook": true,
+            "soportaConsultaEstado": true,
+            "prioridad": 1,
+            "solicitadoPor": "fcfb50bb-fea7-41b5-825c-e10efba30270",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "motivo": "motivo",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "d3fb13c6-01f1-409a-820a-435cd5ec6460"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU99-01",
+        "mensaje": "Codigo duplicado",
+        "detalle": {},
+        "trazaId": "traza-listarProveedoresPorActivar-rechazo"
+      }
+    }
+  }
+}
