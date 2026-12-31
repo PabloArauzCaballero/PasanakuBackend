@@ -137,6 +137,37 @@ class CU10QrDinamicoTest extends BaseDeBilletera {
     }
 
     @Test
+    void siElPagoGanaLaCarreraElRechazoNoSeDaPorHecho() {
+        var orden = flujo.solicitarConQr(entrada("carrera", "150.00"), titular)
+                .salida()
+                .ordenRecargaId();
+        // El pago entra entre que el rechazo vio la orden PENDIENTE y que el proveedor la marca.
+        var pagaJustoAntes = new SimuladorDePagoDeRecarga() {
+            @Override
+            public void marcarPagado(UUID referencia, Dinero monto) {
+                proveedor.marcarPagado(referencia, monto);
+            }
+
+            @Override
+            public void marcarRechazado(UUID referencia, Dinero monto) {
+                pago.pagar(orden, titular);
+                proveedor.marcarRechazado(referencia, monto);
+            }
+        };
+        var rechazo = new PagoDeRecargaDePrueba(
+                flujo, recargaTransaccional(), FlujosDePrueba.qr(), simulador(pagaJustoAntes));
+
+        assertThatThrownBy(() -> rechazo.rechazar(orden, titular))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU10-05"));
+        assertThat(texto("SELECT estado FROM nucleo_financiero.orden_recarga WHERE id=?", orden))
+                .isEqualTo("ACREDITADA");
+        assertThat(contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id=?", cuenta))
+                .isEqualTo(150);
+    }
+
+    @Test
     void sinElDobleDePruebaLaOperacionNoEstaDisponible() {
         var sinDoble = new PagoDeRecargaDePrueba(
                 flujo,

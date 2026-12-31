@@ -1,0 +1,20 @@
+Rechazo de recarga en el simulador de pruebas. Pruebas vistas en rojo ANTES de implementar:
+--- ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU11SimulacionDeOperacionTest' (antes)
+CU11SimulacionDeOperacionTest > rechaza · una recarga ya acreditada no se puede rechazar, ni la propia FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 422
+--
+CU11SimulacionDeOperacionTest > rechaza · la recarga que el proveedor de prueba rechaza queda cerrada: ni saldo, ni asiento, ni cobro despues FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"735af190-3dea-49e4-9820-8a45007c8113"}] 
+    expected: 200
+--
+--- backoffice, ordenes-simuladas.spec.ts (antes)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 32 passed (33)
+--- DESPUES: webTest e integrationTest (--tests *Simulacion* *PagosDePrueba* *CU10QrDinamico* *RecargaDePrueba*)
+BUILD SUCCESSFUL in 2m 20s
+resultados XML: integrationTest 44 pruebas, 0 fallos, 0 saltadas (CU11SimulacionDeOperacionTest 12, CU10SimulacionEscenarios 10, ArranqueSimulaciones 15, CU10QrDinamico 6, CU10SimulacionSaldoMaximo 1); webTest 285, 0 fallos (incluye SimulacionDeOperacionEnProduccionWebTest: en production la ruta nueva es 404).
+--- DESPUES: backoffice (simulador y errores)
+ Test Files  4 passed (4)
+      Tests  60 passed (60)
+--- scripts/verificar_{boveda,criterios,frontend,rutas_frontend,estados_frontend,rutas_llamadas,seguridad,contratos_limites,dinero_del_erp,matriz_negativa,pruebas_web,rol_real}.py: salida 0; scripts/regenerar.sh completo: regenerado y sumado.

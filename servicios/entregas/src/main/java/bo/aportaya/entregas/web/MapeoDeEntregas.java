@@ -204,6 +204,11 @@ final class MapeoDeEntregas {
             entrega.setTotalDeducciones(dinero(x.totalDeducciones(), x.moneda()));
             entrega.setNeto(dinero(x.neto(), x.moneda()));
             entrega.setMoneda(MiCobroEntrega.MonedaEnum.fromValue(x.moneda()));
+            // Solo si la entrega sigue AUTORIZADA (una anulada, revertida o bloqueada ya no se reenvia) y lo rechazado
+            // es
+            // la cuenta que se muestra: quien ya la cambio no tiene nada que corregir.
+            entrega.setEnvioRechazado("AUTORIZADA".equals(x.estado())
+                    && c.cuenta().map(m -> m.id().equals(x.cuentaRechazada())).orElse(false));
             entrega.setDeducciones(c.deducciones().stream()
                     .map(d -> {
                         var linea = new LineaDeDeduccion();

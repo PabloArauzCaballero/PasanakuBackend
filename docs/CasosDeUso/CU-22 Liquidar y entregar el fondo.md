@@ -222,6 +222,14 @@ Entonces queda AUTORIZADA y ese segundo factor ya no sirve otra vez
 Dada una entrega fondeada y vencida la convivencia del segundo factor
 Cuando Riesgos la autoriza sin segundo factor
 Entonces se rechaza con AP-CU22-13 y la entrega sigue PROGRAMADA
+
+Dado un envio que el banco rechazo
+Cuando el beneficiario consulta su cobro
+Entonces la lectura dice que cuenta fue rechazada
+
+Dado un beneficiario sin rechazo, o con un envio posterior al rechazo
+Cuando consulta su cobro
+Entonces la lectura no dice que hubo rechazo
 ```
 
 ## Ver también

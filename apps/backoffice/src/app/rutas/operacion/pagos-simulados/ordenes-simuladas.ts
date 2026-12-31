@@ -15,8 +15,8 @@ import { textosPagosSimulados } from './textos'
 const T = textosPagosSimulados.ordenes
 
 /**
- * Las recargas o los retiros que esperan al proveedor de prueba, cada uno con lo que puede contestar: una recarga se
- * paga; un retiro se paga o se rechaza. Mientras una orden viaja, ninguna otra acción se puede pulsar.
+ * Las recargas o los retiros que esperan al proveedor de prueba, cada uno con lo que puede contestar: se pagan o se
+ * rechazan. Mientras una orden viaja, ninguna otra acción se puede pulsar.
  */
 @Component({
   selector: 'ap-ordenes-simuladas',
@@ -80,7 +80,8 @@ export class OrdenesSimuladas {
     try {
       const r = await this.mandar(this.clase, o.ordenId, final)
       // Se dice lo que contestó el servidor, no lo que se pidió.
-      this.hecho.set(textosPagosSimulados.finales[r.estado](r.ordenId.slice(0, 8), montoComoSeVe(o.monto)))
+      const decir = this.clase === 'recargas' && r.estado === 'RECHAZADA' ? textosPagosSimulados.recargaRechazada : textosPagosSimulados.finales[r.estado]
+      this.hecho.set(decir(r.ordenId.slice(0, 8), montoComoSeVe(o.monto)))
     } catch (e) {
       const { codigo, estado } = e as ErrorTraducido
       // El 404 no trae código a propósito: el servidor no confirma qué órdenes existen.

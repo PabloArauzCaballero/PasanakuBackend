@@ -73,6 +73,21 @@ describe('OrdenesSimuladas · [UI contra un doble del contrato]', () => {
     await responder(f, lista('retiros'), VACIA)
   })
 
+  it('correcto: «Rechazar» una recarga llama al rechazo y no dice que la plata volvió: nunca entró', async () => {
+    const f = await abrir('recargas')
+    pulsar(f, 'Rechazar')
+    const p = envio()
+    expect(p.request.url).toBe(`${GW}/pagos-de-prueba/operacion/recargas/${A}/rechazo`)
+    expect(p.request.body).toBeNull()
+    expect(p.request.headers.get('Idempotency-Key')).toBeTruthy()
+    p.flush({ ordenId: A, estado: 'RECHAZADA' })
+    await asentar(f)
+    expect(texto(f)).toContain('quedó rechazada')
+    expect(texto(f)).toContain('no se sumó nada')
+    expect(texto(f)).not.toContain('volvió al saldo')
+    await responder(f, lista('recargas'), VACIA)
+  })
+
   it('límite: mientras una viaja no sale otra, ni de la misma fila ni de otra', async () => {
     const f = await abrir('retiros')
     pulsar(f, 'Dar por pagado')

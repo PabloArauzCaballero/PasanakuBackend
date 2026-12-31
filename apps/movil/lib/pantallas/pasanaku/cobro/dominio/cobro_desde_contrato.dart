@@ -60,6 +60,7 @@ MiEntrega _entrega(e.MiCobroEntrega en, String? trazaId) {
     neto: importe(en.neto),
     fechaProgramada: en.fechaProgramada,
     fechaEntrega: en.fechaEntrega,
+    envioRechazado: en.envioRechazado ?? false,
     deducciones: [
       for (final d in en.deducciones)
         LineaDeDeduccion(

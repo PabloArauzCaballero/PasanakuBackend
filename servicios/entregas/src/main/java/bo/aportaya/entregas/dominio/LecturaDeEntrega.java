@@ -75,7 +75,9 @@ public final class LecturaDeEntrega {
             BigDecimal bruto,
             BigDecimal totalDeducciones,
             BigDecimal neto,
-            String moneda) {}
+            String moneda,
+            UUID cuentaRechazada) {}
+    // cuentaRechazada: la cuenta del ULTIMO envio si el banco lo rechazo; null si no hubo rechazo o salio otro despues.
 
     /** B-34 · la cuenta destino del beneficiario, solo enmascarada. */
     public record MiCuenta(

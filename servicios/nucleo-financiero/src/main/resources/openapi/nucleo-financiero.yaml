@@ -70,8 +70,11 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.10.0
+  version: 4.11.0
   description: >-
+    4.11.0 (2026-12-31, compatible) · se AGREGA simularRechazoDeRecargaAjena: el proveedor de PRUEBA rechaza una recarga.
+    Solo existe en local/test; en cualquier otro ambiente responde 404.
+
     4.10.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
 
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
@@ -1485,6 +1488,32 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU10-05 vencida o sin QR de prueba · AP-CU10-11 es una recarga propia
+        '403':
+          description: Sin RECARGA_ACREDITAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/operacion/recargas/{ordenId}/rechazo:
+    post:
+      operationId: simularRechazoDeRecargaAjena   # CU-10 · solo ambientes de prueba (4.11.0)
+      summary: El proveedor de PRUEBA rechaza la recarga de otra persona
+      description: >-
+        [CONTRATO] Exige RECARGA_ACREDITAR. Existe SOLO en `local`/`test` con el proveedor de prueba; si no, 404 como una ruta
+        inexistente. La orden queda RECHAZADA, sin saldo ni asiento; repetirlo no cambia nada.
+      parameters:
+        - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Como termino la orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrdenSimulada' }
+        '404':
+          description: El ambiente no simula, o la orden no existe (AP-CU10-09)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU10-05 no esta pendiente o sin QR de prueba · AP-CU10-11 es una recarga propia
         '403':
           description: Sin RECARGA_ACREDITAR
         '401':

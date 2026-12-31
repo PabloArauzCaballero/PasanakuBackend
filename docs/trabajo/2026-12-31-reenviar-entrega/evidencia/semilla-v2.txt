@@ -1,0 +1,30 @@
+# base sembrada con la semilla de origin/dev y despues actualizada (esquema + sembrar.sql, dos veces)
+--- sembrada con la semilla de dev
+ENTREGA_NO_ENVIADA_CORREO | 1 | VIGENTE | texto original
+ENTREGA_NO_ENVIADA_IN_APP | 1 | VIGENTE | texto original
+ENTREGA_NO_ENVIADA_PUSH | 1 | VIGENTE | texto original
+--- actualizada, primera corrida
+ENTREGA_NO_ENVIADA_CORREO | 1 | cerrada | texto original
+ENTREGA_NO_ENVIADA_CORREO | 2 | VIGENTE | texto nuevo
+ENTREGA_NO_ENVIADA_IN_APP | 1 | cerrada | texto original
+ENTREGA_NO_ENVIADA_IN_APP | 2 | VIGENTE | texto nuevo
+ENTREGA_NO_ENVIADA_PUSH | 1 | cerrada | texto original
+ENTREGA_NO_ENVIADA_PUSH | 2 | VIGENTE | texto nuevo
+--- actualizada, segunda corrida
+ENTREGA_NO_ENVIADA_CORREO | 1 | cerrada | texto original
+ENTREGA_NO_ENVIADA_CORREO | 2 | VIGENTE | texto nuevo
+ENTREGA_NO_ENVIADA_IN_APP | 1 | cerrada | texto original
+ENTREGA_NO_ENVIADA_IN_APP | 2 | VIGENTE | texto nuevo
+ENTREGA_NO_ENVIADA_PUSH | 1 | cerrada | texto original
+ENTREGA_NO_ENVIADA_PUSH | 2 | VIGENTE | texto nuevo
+huella de todos los datos: tras 1a=cb6a19f812ab tras 2a=cb6a19f812ab
+
+# base limpia
+aplicar rc=0
+sembrar 1 rc=0
+sembrar 2 rc=0
+sembrar_dev rc=0
+humo psql rc=0
+prueba de humo: 203 OK de 203 declaradas · 0 problemas
+revisar_humo rc=0
+dropdb rc=0

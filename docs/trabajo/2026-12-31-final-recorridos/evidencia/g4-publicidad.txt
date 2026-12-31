@@ -1,0 +1,16 @@
+Precondiciones sinteticas: preparar_creador.sql (registro de alta del grupo de ejemplo, INSERT 0 1) y preparar_campana.py (campaña creada por API por el operador: 201).
+--- MODERADOR_CONTENIDO
+OK    la pieza queda aprobada en la base APROBADA
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA MODERADOR_CONTENIDO
+--- OPERADOR_PUBLICIDAD
+OK    quien no creo un grupo: se rechaza y dice por que, sin perder lo escrito 
+OK    el anunciante y su cuenta quedan en la base ACTIVO cuentas=1
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA OPERADOR_PUBLICIDAD
+OK    campaña creada -> 201 
+1/1 TODO OK
+--- APROBADOR_PUBLICIDAD
+OK    la campaña «Campana sintetica del recorrido» deja de estar en revision ACTIVA
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA APROBADOR_PUBLICIDAD

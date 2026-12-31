@@ -28,6 +28,10 @@ abstract class BaseDeSimulacionDeOperacion extends BaseConRolReal {
     @BeforeEach
     void soloLoDeEstaPrueba() {
         dslFixtura.execute("DELETE FROM nucleo_financiero.orden_retiro");
+        // Segun el orden de las clases, otra deja una orden pendiente «cobrada sin acreditar»: ese registro no se borra
+        // (R-BIL-42), asi que su orden se cierra y sale de la lista; las demas pendientes se borran.
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.orden_recarga SET estado = 'EXPIRADA' WHERE estado = 'PENDIENTE' AND id IN (SELECT orden_recarga_id FROM nucleo_financiero.recarga_sin_acreditar)");
         dslFixtura.execute("DELETE FROM nucleo_financiero.orden_recarga WHERE estado = 'PENDIENTE'");
         fixtura.tipoDeCambioDeHoy();
         fixtura.limite("RECARGA", "ESTANDAR", "MES", new BigDecimal("10000.00"), null);
@@ -64,6 +68,16 @@ abstract class BaseDeSimulacionDeOperacion extends BaseConRolReal {
 
     Http acreditar(UUID quien, UUID orden, String... permisos) {
         return mandar(quien, post("/pagos-de-prueba/operacion/recargas/{ordenId}/pago", orden), permisos);
+    }
+
+    Http rechazarRecarga(UUID quien, UUID orden, String... permisos) {
+        return mandar(quien, post("/pagos-de-prueba/operacion/recargas/{ordenId}/rechazo", orden), permisos);
+    }
+
+    static String estadoDeLaRecarga(UUID orden) {
+        return dslFixtura
+                .fetchOne("SELECT estado FROM nucleo_financiero.orden_recarga WHERE id = ?", orden)
+                .get(0, String.class);
     }
 
     Http terminar(UUID quien, UUID orden, String resultado, String... permisos) {

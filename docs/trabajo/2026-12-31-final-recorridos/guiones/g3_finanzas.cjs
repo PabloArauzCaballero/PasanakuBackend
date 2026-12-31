@@ -1,0 +1,112 @@
+/** G3 · contabilidad y finanzas. Uso: ASIENTO=<id> node g3_finanzas.cjs <CARGO...> */
+const fs = require('node:fs')
+const { correr, ver, sql, plano, captura, firmar, ir, sesion } = require('./comun_pantalla.cjs')
+const n = () => Date.now() % 1000000
+
+async function proveedor({ page }, cargo) {
+  const nombre = `Proveedor sintetico ${n()}`
+  await ir(page, '/contabilidad/compras')
+  await page.getByRole('tab', { name: 'Proveedores' }).click()
+  await page.getByRole('button', { name: /Nuevo proveedor|Dar de alta/ }).first().click()
+  const d = page.getByRole('dialog')
+  await d.getByLabel('Nombre o razón social').fill(nombre)
+  await d.getByLabel('NIT o documento').fill(String(8000000 + n()))
+  await d.getByRole('button', { name: 'Dar de alta' }).click()
+  await d.waitFor({ state: 'hidden' })
+  await page.getByText(nombre).first().waitFor()
+  const tabla = sql(`SELECT table_schema||'.'||table_name FROM information_schema.columns WHERE table_schema='erp' AND column_name='razon_social' AND table_name ILIKE '%tercero%' LIMIT 1`)
+  ver('el proveedor queda en la base', sql(`SELECT count(*) FROM ${tabla} WHERE razon_social='${nombre}'`) === '1', tabla)
+  await captura(page, `proveedor-${cargo}`)
+}
+
+/** Paga la factura aprobada que dejo factura_aprobada.py (la cargaron y aprobaron otras dos personas). */
+async function pagar({ page, malas }, cargo) {
+  const { numero, id } = JSON.parse(fs.readFileSync(`${process.env.CICLO_SECRETOS}/factura.json`, 'utf8'))
+  await ir(page, '/contabilidad/compras')
+  await page.getByRole('tab', { name: 'Facturas de proveedor' }).click()
+  const fila = page.getByRole('row').filter({ hasText: numero })
+  await fila.getByRole('button', { name: /Registrar el pago/ }).click()
+  const d = page.getByRole('dialog')
+  await d.getByRole('textbox', { name: /Monto a pagar/ }).fill('150.00')
+  await d.getByRole('textbox', { name: /omprobante|transferencia|cheque/i }).fill(`CMP-${numero}`)
+  await d.getByRole('button', { name: `Registrar el pago de ${numero}` }).click()
+  await d.waitFor({ state: 'hidden' })
+  await fila.getByText(/Pagada/i).first().waitFor()
+  const pago = sql(`SELECT count(*)||' pago(s) por '||sum(monto)||' de '||(SELECT monto FROM erp.factura_proveedor WHERE id='${id}')||' asiento='||count(asiento_contable_id)
+    FROM erp.pago_a_proveedor WHERE factura_proveedor_id='${id}'`)
+  ver('el pago queda en la base por el total de la factura', pago.startsWith('1 pago(s) por 150.00 de 150.00'), pago)
+  await captura(page, `pago-${cargo}`)
+}
+
+async function reverso({ page }, cargo) {
+  const tes = await sesion(page.context().browser(), 'TESORERIA')
+  const p = tes.page
+  await ir(p, `/contabilidad/asientos/${process.env.ASIENTO}`)
+  await p.locator('main a[href*="/contabilidad/operaciones/"]').first().click()
+  await p.waitForURL(/\/contabilidad\/operaciones\//)
+  await p.getByRole('button', { name: 'Pedir un reverso' }).click()
+  const d = p.getByRole('dialog')
+  const radio = d.getByRole('radio', { name: /Error/i })
+  if (await radio.count()) await radio.first().check()
+  else await d.getByRole('combobox', { name: /Tipo/ }).selectOption({ index: 1 })
+  await d.getByLabel(/Qué pasó/).fill('Prueba sintetica del recorrido entre dos personas')
+  await d.getByRole('button', { name: 'Pedir el reverso' }).click()
+  await p.getByText('Falta que otra persona lo autorice').first().waitFor()
+  ver('precondicion: Tesoreria lo pide desde la pantalla', true)
+  await tes.ctx.close()
+  await ir(page, '/operacion/por-autorizar')
+  await page.getByRole('button', { name: 'Autorizar' }).first().click()
+  const c = page.getByRole('dialog')
+  await c.getByRole('button', { name: 'Autorizar' }).click()
+  await c.waitFor({ state: 'hidden' })
+  await page.waitForLoadState('networkidle')
+  const tabla = sql(`SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_name ILIKE '%reverso%' AND table_schema='nucleo_financiero' ORDER BY length(table_name) LIMIT 1`)
+  const fila = sql(`SELECT to_jsonb(t)::text FROM ${tabla} t ORDER BY 1 DESC LIMIT 5`)
+  ver('el reverso queda autorizado en la base', /AUTORIZAD|APLICAD|EJECUTAD|autorizado_por":\s*"/i.test(fila), `${tabla}: ${fila.slice(0, 260)}`)
+  await captura(page, `reverso-${cargo}`)
+}
+
+async function parametro({ page }, cargo) {
+  await ir(page, '/configuracion/parametros-financieros')
+  const articulo = page.getByRole('article', { name: /Enfriamiento tras verificar/ })
+  await articulo.getByRole('button', { name: 'Proponer cambio' }).click()
+  const f = page.locator('section.formulario')
+  await f.getByLabel('Valor (decimal)').fill('2')
+  const manana = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
+  await f.locator('input[type="datetime-local"]').fill(`${manana}T09:00`)
+  await f.getByLabel('Fuente de la decisión').fill('Acta sintetica del recorrido')
+  await f.getByLabel('Referencia de la fuente').fill('ACTA-SINTETICA-1')
+  await f.getByLabel('Fecha de la fuente').fill(new Date(Date.now() - 86400000).toISOString().slice(0, 10))
+  await f.getByRole('button', { name: 'Registrar propuesta' }).click()
+  await f.waitFor({ state: 'hidden' })
+  await page.waitForLoadState('networkidle')
+  const fila = sql(`SELECT estado||' valor='||valor||' propuesta_por_esta_sesion='||(propuesto_en > now() - interval '1 minute') FROM tarifas.version_parametro ORDER BY propuesto_en DESC NULLS LAST LIMIT 1`)
+  ver('la propuesta queda en la base', fila.startsWith('PROPUESTA') && fila.endsWith('true'), fila)
+  await captura(page, `parametro-${cargo}`)
+}
+
+async function meta({ page }, cargo) {
+  const autor = await sesion(page.context().browser(), 'COMERCIAL')
+  await ir(autor.page, '/tablero/metas')
+  const seccion = autor.page.locator('ap-metas-de-indicadores')
+  await seccion.getByLabel('Indicador').selectOption({ label: 'Grupos nuevos' })
+  await seccion.getByLabel('Unidad').selectOption({ index: 1 })
+  await seccion.getByRole('textbox', { name: /Período/ }).fill('2027-03')
+  await seccion.getByRole('textbox', { name: 'Meta' }).fill('10')
+  await seccion.getByRole('button', { name: 'Proponer meta' }).click()
+  await seccion.getByText(/2027/).first().waitFor()
+  ver('precondicion: otra persona propone la meta desde la pantalla', true)
+  await autor.ctx.close()
+  await ir(page, '/tablero/metas')
+  await page.getByRole('button', { name: 'Aprobar' }).first().click()
+  const d = page.getByRole('dialog')
+  await d.getByRole('button', { name: 'Aprobar' }).click()
+  await d.waitFor({ state: 'hidden' })
+  await page.waitForLoadState('networkidle')
+  const tabla = sql(`SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_name ILIKE 'meta%indicador%' LIMIT 1`)
+  const fila = sql(`SELECT to_jsonb(t)::text FROM ${tabla} t LIMIT 3`)
+  ver('la meta queda aprobada en la base', /aprobad[oa]_(por|en)":\s*"/i.test(fila) || /APROBADA/.test(fila), `${tabla}: ${fila.slice(0, 260)}`)
+  await captura(page, `meta-${cargo}`)
+}
+
+correr({ CONTABILIDAD: proveedor, FINANCE_MANAGER: pagar, RISK_MANAGER: reverso, COMERCIAL: parametro, DIRECCION: meta })

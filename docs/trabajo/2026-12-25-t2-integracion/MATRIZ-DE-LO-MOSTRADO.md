@@ -1,4 +1,4 @@
-# Matriz de lo mostrado · versión 10 (2026-12-30) sobre la 9 y la 8 (2026-12-26, 04:25 UTC)
+# Matriz de lo mostrado · versión 11 (2026-12-31) sobre la 10, la 9 y la 8 (2026-12-26, 04:25 UTC)
 
 > **Cerradas en los tres escenarios, tocando la pantalla contra servicios: ventas, sucursales y billetera con retiro del portal.** Con fallas o huecos
 > declarados: todo lo demás. App (E8): 35 de 47 casos pasan. Portal y backoffice (E9): las fallas que quedan están abajo.
@@ -29,12 +29,20 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 | Pagar a un proveedor | REAL Q, pantalla: PASA (queda sin asentar: la pila no tiene mes abierto ni cuenta de banco) | doble clic, un pago PASA | importe cero y de más PASA; cuenta recién cambiada, se explica: SIN PROBAR (se miró, sin salida guardada) |
 | Operación: reverso entre dos | REAL Q, pantalla: PASA | doble clic al pedir y al autorizar, uno solo PASA | motivo corto, quien pide no autoriza, ya devuelta PASA; compra entregada y cuota por QR no se reversan: SIN PROBAR (se miró, sin salida guardada) |
 
-**Siguen en «sin probar» (dinero o identidad), con lo que falta:**
+**Versión 11** (2026-12-31): recarga rechazada y entrega que falla, por pantalla, contra la pila local → `../2026-12-31-final-recorridos/evidencia/`
+(`h2-recarga-rechazada.*`, `h2-entrega-rechazada.*`). Banco y pasarela siguen siendo dobles.
+| Qué | Ideal | Límite | Errores |
+|---|---|---|---|
+| Cargar con QR: rechazada | — | — | REAL, pantalla (app web y backoffice, claro y oscuro): la app dice que no se acreditó y qué hacer; saldo y libro sin cambios PASA |
+| Entrega del turno rechazada por el banco | — | — | REAL, pantalla: aviso en la app, «Cobrar mi turno» y bandeja de desembolsos PASA (**«Cobrar mi turno» NO PASABA** hasta hoy: decía «Autorizada» y «Lista para recibir») |
+| Pagar a un proveedor con la cuenta recién cambiada | — | REAL, pantalla: lo explica y no paga PASA | — |
+
+En la entrega rechazada **no se probó** corregir la cuenta y que el envío salga de nuevo. En la bandeja del operador la fila muestra el código del banco y no ofrece ninguna acción.
+
+**Sigue en «sin probar» (dinero o identidad), con lo que falta:**
 | Qué | Falta |
 |---|---|
-| Cargar con QR: rechazada (pantalla) | La pasarela simulada solo confirma (`/recargas-de-prueba/{id}/pago`); hace falta que sepa rechazar y recorrer la app |
-| Pagar por QR (pantalla) | Lee con la cámara: un teléfono real |
-| Entrega del turno: errores | Mostrar en pantalla una entrega que falla (banco simulado que rechace) sobre un grupo con un ciclo completo |
+| Pagar por QR (pantalla) | Lee con la cámara: **pendiente de un teléfono real** |
 
 ## Novedades de la versión 8
 **N** = `50c9180b7`, 17 servicios, por HTTP salvo donde dice pantalla. Estas filas reemplazan lo que digan abajo.
@@ -58,7 +66,7 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
 | Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIN PROBAR 429 y servicio apagado |
-| Cargar con QR: rechazada | REAL U: saldo igual, puede pedir otra. Pantalla: SIMULADO | REAL U: respuesta del banco perdida, una sola orden | Pantalla: SIN PROBAR |
+| Cargar con QR: rechazada (ver versión 11) | REAL U: saldo igual, puede pedir otra. Pantalla: PASA (versión 11) | REAL U: respuesta del banco perdida, una sola orden | Pantalla: rechazo PASA (versión 11) |
 | Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. P (E8, `a73a719e6`): vence, el banco confirma después, se acredita una vez y al volver a entrar lo dice PASA; si la persona se queda en la pantalla no cambia sola | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión. Pantalla de la recarga en revisión: SIN PROBAR | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. El aviso se crea; que llegue por correo o teléfono y el envío de la alarma: SIN PROBAR. P: **una recarga sin QR NO PASA** (recuadro gris) |
 | Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
 | Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: SIN PROBAR |

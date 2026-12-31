@@ -1,0 +1,52 @@
+# Cierre de la revisión (2026-12-31). Rojo antes del arreglo, después verde. Recortes literales.
+
+## ROJO
+### webTest entregas · MiCobroWebTest
+MiCobroWebTest > B-34 · el aviso de envio rechazado solo sale con la entrega AUTORIZADA y sobre la cuenta rechazada FAILED
+5 tests completed, 1 failed
+> Task :servicios:entregas:webTest FAILED
+BUILD FAILED in 8s
+### integrationTest nucleo · carrera pagar/rechazar y rastro
+CU10SimulacionDeRechazoTest > reintento · rechazar dos veces emite un solo aviso y la bitacora dice que se contesto y por quien FAILED
+CU10SimulacionDeRechazoTest > rechaza · una ya acreditada no emite aviso, y el rastro dice que se pidio pero no que quedo rechazada FAILED
+CU10QrDinamicoTest > siElPagoGanaLaCarreraElRechazoNoSeDaPorHecho() FAILED
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+10 tests completed, 3 failed
+BUILD FAILED in 32s
+### app · entrega_rechazada_test.dart (texto anterior)
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing nuestro equipo tiene que
+00:00 +0 -1: correcto: rechazado por el banco, lo dice y qué hacer [E]
+00:00 +0 -1: límite: sin rechazo, o un servidor anterior, no lo dice
+00:00 +1 -1: Some tests failed.
+### backoffice · errores.spec.ts (texto anterior)
+     × AP-CU110-03 no afirma cuál de las tres causas fue 3ms
+ FAIL   backoffice  src/app/nucleo/errores.spec.ts > errores · códigos de CU-110 (alta de anunciante) > AP-CU110-03 no afirma cuál de las tres causas fue
+     78|   it('AP-CU110-03 no afirma cuál de las tres causas fue', () => {
+     80|     expect(m).toContain('exista')
+
+## VERDE
+### integrationTest completo de nucleo-financiero
+BUILD SUCCESSFUL in 12m 39s
+### integrationTest dirigido (CU10*, CU11*, *Simulacion*)
+BUILD SUCCESSFUL in 2m 2s
+### integrationTest entregas (CU22*)
+BUILD SUCCESSFUL in 39s
+### webTest y test de nucleo-financiero y entregas
+BUILD SUCCESSFUL in 1m 19s
+### testBarrido de todos los módulos: el único rojo es de inversiones (rama de e17; lo corrige otra sesión)
+    Expecting empty but was: ["test/java/bo/aportaya/inversiones/CU123DosPersonasTest.java  306 lineas (limite 300)"]
+> Task :servicios:inversiones:testBarrido FAILED
+### testBarrido de nucleo-financiero y entregas + spotlessCheck, al final: BUILD SUCCESSFUL
+### backoffice test:front
+ Test Files  404 passed (404)
+      Tests  2991 passed (2991)
+### app entrega_rechazada_test.dart
+00:00 +1: límite: sin rechazo, o un servidor anterior, no lo dice
+00:00 +2: All tests passed!
+### app test/identidad test/pasanaku test/widget (PAGOS_DE_PRUEBA=true): 16 rojas, todas de comparación de imágenes en la Mac
+02:42 +1458 -16: apps/movil/test/widget/pantalla_recargar_test.dart: antes de cargar se avisa si no se puede sacar (true)
+### yarn lint: salió con código 0
+### registrar_esquemas y verificar_*.py
+extraer --verificar: 329 esquemas en el codigo, 329 en disco, 0 con deriva
+verificar_*.py: todos salieron con código 0

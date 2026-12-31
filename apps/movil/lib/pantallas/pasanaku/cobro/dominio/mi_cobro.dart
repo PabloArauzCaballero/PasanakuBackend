@@ -94,8 +94,12 @@ class MiEntrega {
     required this.neto,
     this.fechaProgramada,
     this.fechaEntrega,
+    this.envioRechazado = false,
   });
   final String entregaId;
+
+  /// El banco no aceptó el último envío a la cuenta que se muestra, y no salió otro.
+  final bool envioRechazado;
 
   /// El código tal como lo guarda `entrega_fondo.estado`.
   final String estado;

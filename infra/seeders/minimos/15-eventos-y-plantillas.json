@@ -11255,10 +11255,10 @@
             "$ref": "plantilla_mensaje",
             "codigo": "ENTREGA_NO_ENVIADA_IN_APP"
           },
-          "version": 1,
+          "version": 2,
           "idioma": "es-BO",
           "asunto": "No pudimos enviar tu entrega",
-          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí tu cuenta de cobro en la app. Nuestro equipo debe volver a enviar tu entrega. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -11332,10 +11332,10 @@
             "$ref": "plantilla_mensaje",
             "codigo": "ENTREGA_NO_ENVIADA_PUSH"
           },
-          "version": 1,
+          "version": 2,
           "idioma": "es-BO",
           "asunto": "No pudimos enviar tu entrega",
-          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí tu cuenta de cobro en la app. Nuestro equipo debe volver a enviar tu entrega. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -11409,10 +11409,10 @@
             "$ref": "plantilla_mensaje",
             "codigo": "ENTREGA_NO_ENVIADA_CORREO"
           },
-          "version": 1,
+          "version": 2,
           "idioma": "es-BO",
           "asunto": "No pudimos enviar tu entrega",
-          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí tu cuenta de cobro en la app. Nuestro equipo debe volver a enviar tu entrega. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -14392,7 +14392,7 @@
         ],
         "si_nulo": "vigente_hasta"
       },
-      "comentario": "RECLAMO_RESUELTO en la app y por push: la versión 1 queda cerrada porque la 2 está publicada. En una base ya sembrada se cierra al volver a sembrar; la fecha del primer cierre no se mueve.",
+      "comentario": "RECLAMO_RESUELTO en la app y por push, y ENTREGA_NO_ENVIADA en sus tres canales: la versión 1 queda cerrada porque la 2 está publicada. En una base ya sembrada se cierra al volver a sembrar; la fecha del primer cierre no se mueve.",
       "filas": [
         {
           "plantilla_id": {
@@ -14446,7 +14446,73 @@
             "$sql": "now()"
           }
         },
-        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "El fondo de tu grupo necesita atención", "cuerpo": "El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null}
+        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "El fondo de tu grupo necesita atención", "cuerpo": "El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null},
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_NO_ENVIADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "No pudimos enviar tu entrega",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string",
+            "motivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_NO_ENVIADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "No pudimos enviar tu entrega",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string",
+            "motivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_NO_ENVIADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "No pudimos enviar tu entrega",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string",
+            "motivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
+        }
       ]
     }
   ]

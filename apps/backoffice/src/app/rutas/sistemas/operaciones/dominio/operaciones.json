@@ -101649,6 +101649,143 @@
     }
   },
   {
+    "id": "nucleo-financiero-simularRechazoDeRecargaAjena",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/pagos-de-prueba/operacion/recargas/{ordenId}/rechazo",
+    "operationId": "simularRechazoDeRecargaAjena",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El proveedor de PRUEBA rechaza la recarga de otra persona",
+    "explicacionNegocio": "[CONTRATO] Exige RECARGA_ACREDITAR. Existe SOLO en `local`/`test` con el proveedor de prueba; si no, 404 como una ruta inexistente. La orden queda RECHAZADA, sin saldo ni asiento; repetirlo no cambia nada.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `simularRechazoDeRecargaAjena`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "liberacion_de_devolucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `liberacion_de_devolucion` al invocar `simularRechazoDeRecargaAjena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "acto_de_restitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `acto_de_restitucion` al invocar `simularRechazoDeRecargaAjena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "aviso_de_restitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aviso_de_restitucion` al invocar `simularRechazoDeRecargaAjena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_simularRechazoDeRecargaAjena",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "OrdenSimulada",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACREDITADA, PAGADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "ACREDITADA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como termino la orden",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RECARGA_ACREDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ambiente no simula, o la orden no existe (AP-CU10-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-listarRetirosPorSimular",
     "servicio": "nucleo-financiero",
     "metodo": "GET",

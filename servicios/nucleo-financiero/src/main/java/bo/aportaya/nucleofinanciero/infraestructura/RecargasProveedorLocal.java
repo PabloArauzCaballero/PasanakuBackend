@@ -68,6 +68,17 @@ public class RecargasProveedorLocal implements ProveedorDeRecargas, SimuladorDeP
                                 ref, UUID.randomUUID(), monto, "CONFIRMADO", OffsetDateTime.now(ZoneOffset.UTC)));
     }
 
+    @Override
+    public void marcarRechazado(UUID referencia, Dinero monto) {
+        Objects.requireNonNull(referencia, "referencia");
+        exigirPositivo(monto);
+        operaciones.compute(
+                referencia,
+                (ref, actual) -> actual != null && "CONFIRMADO".equals(actual.estado())
+                        ? actual
+                        : new Confirmacion(ref, null, monto, "RECHAZADO", null));
+    }
+
     /** Texto plano, sin datos de la persona: la referencia de la orden y el importe que cobra. */
     static String contenido(UUID referencia, Dinero monto) {
         return PREFIJO + "|NO-PAGABLE|ref=" + referencia + "|monto="

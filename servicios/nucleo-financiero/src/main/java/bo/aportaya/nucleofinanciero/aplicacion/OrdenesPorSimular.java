@@ -125,6 +125,25 @@ public class OrdenesPorSimular {
         });
     }
 
+    /** El resultado de lo que se habia pedido con {@link #tomar}: otra linea de bitacora, la anterior no se toca. */
+    @Transactional
+    public void anotarResultado(Clase clase, OrdenPorSimular orden, String resultado, String ip, ContextoSesion ctx) {
+        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        datos.conContexto(ctx, dsl -> {
+            ordenes.anotar(
+                    dsl,
+                    clase.entidad,
+                    orden,
+                    resultado,
+                    ctx.usuarioId(),
+                    ctx.rol(),
+                    UUID.fromString(ctx.traza().id()),
+                    ip,
+                    ahora);
+            return orden;
+        });
+    }
+
     private OrdenPorSimular buscar(DSLContext dsl, Clase clase, UUID ordenId) {
         return clase == Clase.RECARGA
                 ? ordenes.recarga(dsl, ordenId).orElseThrow(() -> new ConsultarRecarga.RecargaNoEncontrada(ordenId))

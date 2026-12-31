@@ -91,12 +91,13 @@ class SimulacionDeOperacionEnProduccionWebTest {
     private RetirosConProveedor retiros;
 
     @Test
-    @DisplayName("en production las cuatro operaciones son 404 como una ruta inexistente, con todos los permisos")
+    @DisplayName("en production las cinco operaciones son 404 como una ruta inexistente, con todos los permisos")
     void noExisten() throws Exception {
         for (var pedido : List.of(
                 get("/pagos-de-prueba/operacion/recargas"),
                 get("/pagos-de-prueba/operacion/retiros"),
                 post("/pagos-de-prueba/operacion/recargas/{ordenId}/pago", ORDEN),
+                post("/pagos-de-prueba/operacion/recargas/{ordenId}/rechazo", ORDEN),
                 post("/pagos-de-prueba/operacion/retiros/{ordenId}/desembolso", ORDEN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"resultado\":\"PAGADO\"}"))) {

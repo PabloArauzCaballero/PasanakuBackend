@@ -177,8 +177,8 @@
       "contrato": {
         "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
         "titulo": "entregas",
-        "version": "7.4.0",
-        "descripcion": "7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "version": "7.5.0",
+        "descripcion": "7.5.0 (2026-12-31, compatible) · `MiCobro.entrega` suma `envioRechazado` (CU-22): la persona ve en su cobro que el banco no acepto el envio.",
         "rutas": 27
       },
       "fuentes": {
@@ -479,9 +479,9 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "4.10.0",
-        "descripcion": "4.10.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 113
+        "version": "4.11.0",
+        "descripcion": "4.11.0 (2026-12-31, compatible) · se AGREGA simularRechazoDeRecargaAjena: el proveedor de PRUEBA rechaza una recarga. Solo existe en local/test; en cualquier otro ambiente responde 404.",
+        "rutas": 114
       },
       "fuentes": {
         "contrato": "openapi info",
