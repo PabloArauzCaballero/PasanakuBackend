@@ -105,8 +105,11 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 7.4.0
+  version: 7.5.0
   description: >-
+    7.5.0 (2026-12-31, compatible) · `MiCobro.entrega` suma `envioRechazado` (CU-22): la persona ve en su cobro que el
+    banco no acepto el envio.
+
     7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
 
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
@@ -2001,6 +2004,11 @@ components:
             estado:           { $ref: '#/components/schemas/EstadoDeEntrega' }
             fechaProgramada:  { type: [string, 'null'], format: date }
             fechaEntrega:     { type: [string, 'null'], format: date-time }
+            envioRechazado:
+              type: boolean
+              description: >-
+                7.5.0 · el banco rechazo el ultimo envio a la cuenta que se muestra y no salio otro. La app lo dice y
+                ofrece cambiar la cuenta. Ausente en un servidor anterior.
             bruto:            { $ref: '#/components/schemas/Dinero' }
             totalDeducciones: { $ref: '#/components/schemas/Dinero' }
             neto:             { $ref: '#/components/schemas/Dinero' }

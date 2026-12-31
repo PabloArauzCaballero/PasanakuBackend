@@ -101,7 +101,8 @@ class MiCobroWebTest {
                         new BigDecimal("6000.00"),
                         new BigDecimal("150.00"),
                         new BigDecimal("5850.00"),
-                        "BOB")),
+                        "BOB",
+                        null)),
                 List.of(new Deduccion(
                         "DEUDA_VENCIDA_PROPIA", "Cuota vencida propia", new BigDecimal("150.00"), true, null)),
                 Optional.empty());

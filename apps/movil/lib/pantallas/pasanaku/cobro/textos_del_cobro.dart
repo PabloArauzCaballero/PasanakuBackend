@@ -128,6 +128,11 @@ abstract final class TextosDelCobro {
       'lista: fijate más arriba qué le falta.';
 
   static const pasos = ['Programada', 'Autorizada', 'Depositando', 'Entregada'];
+  static const envioRechazado = 'No pudimos enviar tu entrega';
+  static const envioRechazadoDetalle =
+      'El banco no aceptó tu cuenta. El dinero no se perdió: sigue guardado para vos. '
+      'Corregí o cambiá tu cuenta de cobro para que se pueda enviar de nuevo.';
+  static const cuentaNoAceptada = 'El banco no aceptó esta cuenta';
 
   static String desvioTitulo(DesvioDeEntrega d) => switch (d) {
     DesvioDeEntrega.faltaPlata => 'Falta completar el pozo',

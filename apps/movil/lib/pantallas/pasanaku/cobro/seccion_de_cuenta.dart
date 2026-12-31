@@ -31,9 +31,13 @@ class SeccionDeCuenta extends ConsumerStatefulWidget {
     super.key,
     required this.cuenta,
     this.permitirCambio = false,
+    this.noAceptada,
   });
   final CuentaDestino? cuenta;
   final bool permitirCambio;
+
+  /// La cuenta que el banco rechazó: no se la muestra como lista para recibir.
+  final String? noAceptada;
 
   @override
   ConsumerState<SeccionDeCuenta> createState() => _SeccionDeCuentaState();
@@ -161,7 +165,12 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
               const SizedBox(height: Espacio.s3),
               Alerta(titulo: _errorDeValidacion!, tono: Tono.error),
             ],
-          ] else
+          ] else if (c.cuentaId == widget.noAceptada)
+            const Alerta(
+              titulo: TextosDelCobro.cuentaNoAceptada,
+              tono: Tono.aviso,
+            )
+          else
             DisponibilidadDeLaCuenta(cuenta: c),
         ],
       ),

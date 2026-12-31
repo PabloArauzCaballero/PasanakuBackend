@@ -124,7 +124,13 @@ class VistaDelCobro extends StatelessWidget {
           style: Tipo.titulo3.copyWith(color: t.text),
         ),
         const SizedBox(height: Espacio.s3),
-        SeccionDeCuenta(cuenta: cobro.cuenta),
+        SeccionDeCuenta(
+          cuenta: cobro.cuenta,
+          permitirCambio: entrega?.envioRechazado ?? false,
+          noAceptada: (entrega?.envioRechazado ?? false)
+              ? cobro.cuenta?.cuentaId
+              : null,
+        ),
         const SizedBox(height: Espacio.s6),
         Text(
           TextosDelCobro.tuEntrega,

@@ -92,7 +92,7 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Rechazo de recarga en el simulador de pruebas, imposible en producción | prueba roja antes y verde después | pruebas del servicio | HECHO — `evidencia/h2-rechazo-pruebas.txt` |
 | H2.S1.M2 | «Cargar rechazada» vista en pantalla | la persona lee que se rechazó y el saldo no cambia | captura + base | HECHO — `evidencia/h2-recarga-rechazada.txt` y `.png` |
-| H2.S1.M3 | Una entrega que falla, vista en pantalla | el operador ve el motivo y qué hacer | captura + base | TODO |
+| H2.S1.M3 | Una entrega que falla, vista en pantalla | el operador ve el motivo y qué hacer | captura + base | HECHO — `evidencia/h2-entrega-rechazada.txt` y `.png`; se corrigio que «Cobrar mi turno» no lo decia |
 | H2.S1.M4 | Matriz y filas actualizadas (t2 H3.S5.M10, cierre-recorridos H1.S2.M10, cierre-roles H1.S1.M11, e13 H4.S1.M5) | dicen solo lo visto | diff | TODO |
 
 ## Riesgos y bloqueos previstos

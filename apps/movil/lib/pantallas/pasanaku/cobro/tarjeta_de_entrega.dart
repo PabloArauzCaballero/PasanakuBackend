@@ -43,7 +43,9 @@ class TarjetaDeEntrega extends StatelessWidget {
     final desvio = enProceso && e.desvio == DesvioDeEntrega.enRevision
         ? null
         : e.desvio;
-    final sinPasos = enProceso && e.etapa == EtapaDeEntrega.programada;
+    final rechazado = e.envioRechazado && e.etapa != EtapaDeEntrega.entregada;
+    final sinPasos =
+        rechazado || (enProceso && e.etapa == EtapaDeEntrega.programada);
     final paso = e.etapa.index;
     final fecha = e.fechaProgramada;
     return Column(
@@ -66,12 +68,14 @@ class TarjetaDeEntrega extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ChipEstado(
-                texto: desvio != null
+                texto: rechazado
+                    ? TextosDelCobro.envioRechazado
+                    : desvio != null
                     ? TextosDelCobro.desvioTitulo(desvio)
                     : (sinPasos
                           ? TextosDelCobro.enProceso
                           : TextosDelCobro.pasos[paso]),
-                tono: desvio != null
+                tono: rechazado || desvio != null
                     ? Tono.aviso
                     : (e.etapa == EtapaDeEntrega.entregada
                           ? Tono.ok
@@ -100,6 +104,14 @@ class TarjetaDeEntrega extends StatelessWidget {
             ],
           ),
         ),
+        if (rechazado) ...[
+          const SizedBox(height: Espacio.s3),
+          const Alerta(
+            titulo: TextosDelCobro.envioRechazado,
+            detalle: TextosDelCobro.envioRechazadoDetalle,
+            tono: Tono.aviso,
+          ),
+        ],
         if (desvio != null) ...[
           const SizedBox(height: Espacio.s3),
           Alerta(

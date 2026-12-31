@@ -232,4 +232,51 @@ class CU22MiCobroTest extends BaseDeEntregas {
                         new Datos(dsl).conContexto(de(yo), d -> d.fetch("SELECT 1 FROM comun.registro_acceso_datos"))))
                 .hasMessageContaining("permission denied");
     }
+
+    private void ordenEn(Cobro c, String estado, UUID cuentaId) {
+        fixtura.fueraDeEnfriamiento(cuentaId);
+        dslFixtura.execute(
+                """
+                INSERT INTO entregas.orden_desembolso
+                    (id, entrega_id, proveedor_id, cuenta_destino_id, monto, moneda, estado, glosa, clave_idempotencia)
+                VALUES (gen_random_uuid(), ?, ?, ?, 6000.00, 'BOB', ?, 'envio de prueba', ?)""",
+                c.entregaId(),
+                fixtura.proveedor(),
+                cuentaId,
+                estado,
+                "mi-cobro-" + UUID.randomUUID());
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un envio que el banco rechazo · Cuando el beneficiario consulta su cobro · Entonces la lectura dice que cuenta fue rechazada")
+    void envioRechazadoPorElBanco() {
+        Cobro c = cobroFondeado(true);
+        respuestaDeGrupos = Optional.of(new ParticipacionEnGrupo.Respuesta(true, c.e().participanteId()));
+        UUID cuentaId = comoServicio(() -> miCobro.ver(c.e().grupoId(), "127.0.0.1", de(c.usuario())))
+                .cuenta()
+                .orElseThrow()
+                .id();
+        ordenEn(c, "RECHAZADA", cuentaId);
+
+        var v = comoServicio(() -> miCobro.ver(c.e().grupoId(), "127.0.0.1", de(c.usuario())));
+
+        assertThat(v.entrega().orElseThrow().cuentaRechazada()).isEqualTo(cuentaId);
+    }
+
+    @Test
+    @DisplayName("limite · sin rechazo, o con un envio posterior vivo, no se dice que hubo rechazo")
+    void sinRechazoVigente() {
+        Cobro c = cobroFondeado(true);
+        respuestaDeGrupos = Optional.of(new ParticipacionEnGrupo.Respuesta(true, c.e().participanteId()));
+        var antes = comoServicio(() -> miCobro.ver(c.e().grupoId(), "127.0.0.1", de(c.usuario())));
+        assertThat(antes.entrega().orElseThrow().cuentaRechazada()).isNull();
+
+        UUID cuentaId = antes.cuenta().orElseThrow().id();
+        ordenEn(c, "RECHAZADA", cuentaId);
+        ordenEn(c, "CREADA", cuentaId);
+
+        var v = comoServicio(() -> miCobro.ver(c.e().grupoId(), "127.0.0.1", de(c.usuario())));
+        assertThat(v.entrega().orElseThrow().cuentaRechazada()).isNull();
+    }
 }

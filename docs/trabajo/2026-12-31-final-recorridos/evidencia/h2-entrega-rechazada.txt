@@ -1,0 +1,28 @@
+Entrega del turno rechazada, vista en pantalla. Pila local, datos sinteticos.
+Precondicion: scripts/ciclo_central_recorrido.py --hasta 7 (grupo de 3 cupos a Bs 100; neto 300.00). El banco SIMULADO de entregas ya rechaza un importe exacto (importe-rechazo, 666.66 por omision): solo en la pila, por un override fuera del repositorio, se puso APORTAYA_PROVEEDOR_DESEMBOLSO_ACH_SIMULADO_IMPORTE_RECHAZO=300.00. No se toco el simulador.
+Base: orden RECHAZADA, entrega AUTORIZADA, monto entregado 0.00, una sola orden.
+  base: entrega.estado=AUTORIZADA · ordenes de desembolso de la entrega=1
+| P6 | FAIL | manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno AUTORIZADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco] |
+(P6 dice FAIL en el recorrido porque ESPERA una entrega exitosa: aca el rechazo es lo buscado.)
+Aviso a la persona, visto en la app: «No pudimos enviar tu entrega ... la cuenta esta cerrada. El dinero no se perdio ...» (ENTREGA_NO_ENVIADA).
+Para entrar desde un navegador nuevo se desactivo el autenticador sintetico de esa persona en la base desechable.
+--- node guiones/entrega_rechazada.cjs (despues del arreglo)
+--- cobro-rechazado-light
+OK    el cobro dice que no se pudo enviar y que la plata sigue guardada 
+OK    ya no dice «Lista para recibir» y ofrece cambiar la cuenta 
+--- cobro-rechazado-dark
+OK    el cobro dice que no se pudo enviar y que la plata sigue guardada 
+OK    ya no dice «Lista para recibir» y ofrece cambiar la cuenta 
+--- operador (TESORERIA, /operacion/desembolsos)
+OK    el operador ve la entrega rechazada con el codigo del banco 31 dic 2026, 02:54 (La Paz) Bs 300,00 Rechazada 1 Fallido CUENTA_CERRADA — ad70a70e-0d5c-43cb-93e1-9a7f4ea04800
+
+DEFECTO corregido: antes del arreglo «Cobrar mi turno» decia «Estado: Autorizada» y «Lista para recibir» sobre la cuenta que el banco habia rechazado.
+--- rojo antes (Dart)
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "No pudimos enviar tu entrega": []>
+00:01 +1 -1: Some tests failed.
+--- rojo antes (Java, CU22MiCobroTest)
+8 tests completed, 1 failed: expected <cuenta rechazada> but was: null
+--- verde: entregas integrationTest 21/21 (CU22MiCobroTest 8, CU22TurnoEnProcesoTest 13) y webTest 145/145
+--- verde: flutter test --dart-define=PAGOS_DE_PRUEBA=true (cobro, turno, cuenta de cobro, mi turno llego)
+00:09 +58: All tests passed!
+Sin ese define, 4 pruebas de mi_cuenta_de_cobro_test fallan tambien sin este cambio (piden la pasarela de prueba). flutter analyze de lo tocado: No issues found. scripts/verificar_*.py: salida 0.

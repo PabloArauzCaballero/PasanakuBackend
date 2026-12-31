@@ -27,8 +27,13 @@ public class LecturaDelBeneficiarioRepositorio {
         return dsl.fetchOptional(
                         """
                         SELECT id, estado, turno_id, fecha_programada, fecha_entrega, monto_bolsa_bruto,
-                               total_deducciones, monto_neto_a_entregar, moneda
-                          FROM entregas.entrega_fondo
+                               total_deducciones, monto_neto_a_entregar, moneda,
+                               (SELECT CASE WHEN o.estado = 'RECHAZADA' THEN o.cuenta_destino_id END
+                                  FROM entregas.orden_desembolso o
+                                 WHERE o.entrega_id = e.id
+                                 ORDER BY o.creada_en DESC, o.id DESC
+                                 LIMIT 1) AS cuenta_rechazada
+                          FROM entregas.entrega_fondo e
                          WHERE grupo_id = ? AND beneficiario_participante_id = ?
                            AND turno_id = COALESCE(CAST(? AS uuid), turno_id)
                          ORDER BY fecha_programada DESC, id DESC
@@ -45,7 +50,8 @@ public class LecturaDelBeneficiarioRepositorio {
                         r.get("monto_bolsa_bruto", BigDecimal.class),
                         r.get("total_deducciones", BigDecimal.class),
                         r.get("monto_neto_a_entregar", BigDecimal.class),
-                        r.get("moneda", String.class).trim()));
+                        r.get("moneda", String.class).trim(),
+                        r.get("cuenta_rechazada", UUID.class)));
     }
 
     /**
