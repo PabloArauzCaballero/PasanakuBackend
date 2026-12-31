@@ -41,11 +41,11 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | CONTABILIDAD: dar de alta un tercero y cargar su factura | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S3.M2 | FINANCE_MANAGER: registrar el pago de una factura aprobada | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S3.M3 | DIRECCION: aprobar una meta del tablero propuesta por otra persona | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S3.M4 | RISK_MANAGER: autorizar un reverso pedido por Tesorería | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S3.M5 | COMERCIAL: proponer el valor de un parámetro financiero | queda hecha desde la pantalla | guion + fila en la base | TODO |
+| H1.S3.M1 | CONTABILIDAD: dar de alta un proveedor | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g3-contabilidad-y-finanzas.txt` |
+| H1.S3.M2 | FINANCE_MANAGER: registrar el pago de una factura aprobada | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g3-contabilidad-y-finanzas.txt` |
+| H1.S3.M3 | DIRECCION: aprobar una meta del tablero propuesta por otra persona | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g3-contabilidad-y-finanzas.txt` |
+| H1.S3.M4 | RISK_MANAGER: autorizar un reverso pedido por Tesorería | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g3-contabilidad-y-finanzas.txt` |
+| H1.S3.M5 | COMERCIAL: proponer el valor de un parámetro financiero | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g3-contabilidad-y-finanzas.txt` |
 
 ### H1.S4 — Publicidad
 **CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO

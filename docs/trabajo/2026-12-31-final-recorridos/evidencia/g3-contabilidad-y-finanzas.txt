@@ -1,0 +1,32 @@
+Precondiciones por API: factura_aprobada.py (proveedor, cuenta confirmada por otra persona, factura aprobada por otra) y recarga_sintetica.py (asiento reversible). En la pila, y solo ahi, ERP_ESPERA_CUENTA_PROVEEDOR paso de PT24H a PT2S (override fuera del repo): con 24 h el pago se rechaza con «La cuenta de este proveedor cambio hace poco», que es lo correcto.
+--- primera corrida (CONTABILIDAD, RISK_MANAGER, DIRECCION)
+--- CONTABILIDAD
+OK    el proveedor queda en la base erp.tercero_comercial
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA CONTABILIDAD
+--- RISK_MANAGER
+OK    precondicion: Tesoreria lo pide desde la pantalla 
+OK    el reverso queda autorizado en la base nucleo_financiero.solicitud_reverso: {"id": "11daaeee-51f8-4e77-8791-049ea057d6c7", "tipo": "ERROR_OPERATIVO", "estado": "EJECUTADA", "motivo": "Prueba sintetica del recorrido entre dos personas", "resuelta_en": "2026-12-31T01:27:45.999426-04:00", "rechazada_por": null, "solicitada_en": "2026-12-
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA RISK_MANAGER
+--- DIRECCION
+OK    precondicion: otra persona propone la meta desde la pantalla 
+OK    la meta queda aprobada en la base auditoria.meta_de_indicador: {"id": "cd07b9b2-3bfd-4ec7-aed3-d803a7d8d9a6", "valor": 10.0000, "codigo": "GRUPOS_NUEVOS", "estado": "APROBADA", "unidad": "BOB", "periodo": "2027-03", "version": 2, "aprobada_en": "2026-12-31T01:28:01.333764-04:00", "aprobada_por": "e83b2d83-86f2-4168-ab1f-e
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA DIRECCION
+--- COMERCIAL (repetida: la primera corrida miraba una tabla equivocada)
+--- COMERCIAL
+OK    la propuesta queda en la base PROPUESTA valor=2.000000 propuesta_por_esta_sesion=true
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COMERCIAL
+--- FINANCE_MANAGER
+OK    alta del proveedor -> 201 
+OK    cuenta propuesta -> 201 
+OK    la confirma otra persona escribiendo el numero -> 204 
+OK    factura registrada -> 201 
+OK    la aprueba otra persona -> 200 
+5/5 TODO OK
+--- FINANCE_MANAGER
+OK    el pago queda en la base por el total de la factura 1 pago(s) por 150.00 de 150.00 asiento=0
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA FINANCE_MANAGER

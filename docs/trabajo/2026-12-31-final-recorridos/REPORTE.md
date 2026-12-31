@@ -1,5 +1,5 @@
-> AVANCE: 25/38
+> AVANCE: 30/38
 
 # Reporte — recorridos finales (en curso)
 
-Avance parcial: 29 de 34 cargos recorridos (25 hechos, 4 a medias); faltan finanzas y la matriz.
+Avance parcial: los 34 cargos recorridos (30 hechos, 4 a medias); falta la matriz.
