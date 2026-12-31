@@ -54,6 +54,11 @@ aportaya:
         telefono: ${APORTES_SERVICIO_TELEFONO:}
         clave: ${APORTES_SERVICIO_CLAVE:}
         factor-totp-semilla: ${APORTES_SERVICIO_TOTP_SEMILLA:}
+    # La cuota por QR externo (CU-21). APAGADO por omision. Encendido exige `vigencia` (ISO-8601, p. ej. PT30M), que no tiene
+    # valor por omision: cuanto vive el QR es una decision de negocio. Sin ella aportes no arranca.
+    cuota-por-qr:
+      habilitado: ${CUOTA_POR_QR_HABILITADO:false}
+      vigencia: ${CUOTA_POR_QR_VIGENCIA:}
     # Pasarela de pagos (puerto dominio.PasarelaDePagos). `simulada` = doble determinista, SOLO local/test: en cualquier otro
     # perfil el arranque FALLA (GuardiaDePasarelaSimulada, regla 90.3.4). `real` exige el adaptador de infraestructura/pasarela/real
     # (hoy no existe y el arranque lo dice). docs/operacion/pasarela-real-como-enchufar.md

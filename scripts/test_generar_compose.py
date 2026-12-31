@@ -341,5 +341,38 @@ class InfraDelHostTest(unittest.TestCase):
             self.assertIn("KAFKA_HEAP_OPTS", kafka["environment"], r)
 
 
+def sin_esperar_al_esquema(compose):
+    """Servicios que entran a la base y no esperan a que el esquema termine de aplicarse."""
+    marcas = ("PGHOST", "jdbc:postgresql", "psql")
+    return sorted(
+        nombre for nombre, s in compose["services"].items()
+        if nombre != "esquema"
+        and any(m in str([s.get("environment"), s.get("entrypoint"), s.get("command")]) for m in marcas)
+        and ((s.get("depends_on") or {}).get("esquema") or {}).get("condition") != "service_completed_successfully"
+    )
+
+
+class EsperaAlEsquemaTest(unittest.TestCase):
+    """TEST 2026-12-30: `alarmas` leia la base mientras `esquema` la alteraba; deadlock y despliegue fallido."""
+
+    def test_correcto_todo_el_que_entra_a_la_base_espera_al_esquema(self):
+        compose = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))
+        self.assertIn("alarmas", compose["services"])
+        self.assertEqual(sin_esperar_al_esquema(compose), [])
+
+    def test_limite_quien_no_entra_a_la_base_o_es_el_esquema_no_tiene_que_esperar(self):
+        compose = {"services": {"esquema": {"environment": {"PGHOST": "postgres"}}, "gateway": {"environment": None}}}
+        self.assertEqual(sin_esperar_al_esquema(compose), [])
+
+    def test_invalido_sin_dependencia_o_sin_esperar_a_que_termine(self):
+        compose = {"services": {
+            "alarmas": {"environment": {"PGHOST": "postgres"}},
+            "java": {"environment": ["SPRING_DATASOURCE_URL=jdbc:postgresql://p/x"],
+                     "depends_on": {"esquema": {"condition": "service_started"}}},
+            "guion": {"entrypoint": ["x", "--psql", "psql"]},
+        }}
+        self.assertEqual(sin_esperar_al_esquema(compose), ["alarmas", "guion", "java"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

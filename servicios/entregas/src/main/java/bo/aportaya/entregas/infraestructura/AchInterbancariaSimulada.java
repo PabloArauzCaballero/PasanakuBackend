@@ -47,7 +47,10 @@ import org.springframework.transaction.support.TransactionOperations;
  */
 @Component
 @Profile({"local", "test"})
-@ConditionalOnProperty(name = "aportaya.proveedor-desembolso.ach-simulado.habilitado", havingValue = "true")
+// Contesta por CU-28, que solo existe con el proveedor encendido: sin el, el banco simulado tampoco existe.
+@ConditionalOnProperty(
+        name = {"aportaya.proveedor-desembolso.ach-simulado.habilitado", "aportaya.proveedor-desembolso.habilitado"},
+        havingValue = "true")
 public class AchInterbancariaSimulada {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(AchInterbancariaSimulada.class);

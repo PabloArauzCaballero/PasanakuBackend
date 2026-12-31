@@ -266,6 +266,9 @@ DE_DESARROLLO = {
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     # Hasta que grupos despliegue consultarTitularParaCobro: encendido antes, ofrece un pago automatico que no cobra.
     "PAGO_AUTOMATICO_HABILITADO": "false",
+    # aportes · la cuota por QR externo (CU-21). Apagado; para probarlo con la pasarela simulada hace falta tambien la vigencia.
+    "CUOTA_POR_QR_HABILITADO": "false",
+    "CUOTA_POR_QR_VIGENCIA": "",
     "QR_COMISION_EN_EL_LOCAL": "CERO",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
@@ -823,6 +826,8 @@ DE_ENTORNO = {
     # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "PAGO_AUTOMATICO_HABILITADO": "${PAGO_AUTOMATICO_HABILITADO:-false}",
+    "CUOTA_POR_QR_HABILITADO": "${CUOTA_POR_QR_HABILITADO:-false}",
+    "CUOTA_POR_QR_VIGENCIA": "${CUOTA_POR_QR_VIGENCIA:-}",
     # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
     "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
@@ -1119,6 +1124,13 @@ volumes:
     name: aportaya-datos-grafana
   datos_alarmas:
     name: aportaya-datos-alarmas
+  # Los archivos de Grafana: los copia `grafana-archivos` desde la imagen en cada despliegue.
+  grafana_fuentes:
+    name: aportaya-grafana-fuentes
+  grafana_proveedores:
+    name: aportaya-grafana-proveedores
+  grafana_tableros:
+    name: aportaya-grafana-tableros
 
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
@@ -1261,9 +1273,43 @@ services:
   # arriba. Entra solo quien tiene usuario: sin acceso anonimo y sin registro. El puerto se publica UNICAMENTE en la propia
   # maquina (tunel SSH); publicarlo con dominio es una decision pendiente (despliegue/TEST.md). Sin una clave de al menos 16
   # caracteres no arranca: con la variable vacia Grafana usaria admin/admin.
+  # Coolify no copia carpetas del repositorio (un montaje relativo llega vacio): los archivos viajan en la imagen del
+  # esquema, que ya se construye en el servidor, y este trabajo los deja en los volumenes de Grafana y termina.
+  grafana-archivos:
+    image: aportaya/esquema:test
+    pull_policy: never
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for d in fuentes proveedores tableros; do
+          rm -f /destino/$$d/*
+          cp /grafana/$$d/* /destino/$$d/
+        done
+    read_only: true
+    network_mode: none
+    volumes:
+      - grafana_fuentes:/destino/fuentes
+      - grafana_proveedores:/destino/proveedores
+      - grafana_tableros:/destino/tableros
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64m
+    cpus: "0.1"
+    mem_limit: 64m
+
   grafana:
     image: grafana/grafana:13.3.1
     restart: unless-stopped
+    depends_on:
+      grafana-archivos:
+        condition: service_completed_successfully
     entrypoint:
       - /bin/sh
       - -c
@@ -1299,9 +1345,9 @@ services:
       GF_LOG_LEVEL: warn
       GOMEMLIMIT: 320MiB
     volumes:
-      - ./despliegue/observabilidad/grafana/desplegado/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
-      - ./despliegue/observabilidad/grafana/aprovisionamiento/dashboards:/etc/grafana/provisioning/dashboards:ro
-      - ./despliegue/observabilidad/grafana/tableros:/etc/grafana/tableros:ro
+      - grafana_fuentes:/etc/grafana/provisioning/datasources:ro
+      - grafana_proveedores:/etc/grafana/provisioning/dashboards:ro
+      - grafana_tableros:/etc/grafana/tableros:ro
       - datos_grafana:/var/lib/grafana
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -1328,12 +1374,15 @@ services:
     image: aportaya/esquema:test
     pull_policy: never
     restart: unless-stopped
+    # Entra a la base: sin esperar al esquema, evaluaba reglas mientras se aplicaba y se trababan (deadlock, TEST 2026-12-30).
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
     entrypoint: ["python3", "-B", "/alertas/evaluar_alarmas.py", "--psql", "psql", "--continuo", "60", "--estado", "/estado"]
     read_only: true
     tmpfs:
       - /tmp
     volumes:
-      - ./despliegue/alertas:/alertas:ro
       - datos_alarmas:/estado
     environment:
       PGHOST: postgres

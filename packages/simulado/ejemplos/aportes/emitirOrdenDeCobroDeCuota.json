@@ -1,0 +1,90 @@
+{
+  "servicio": "aportes",
+  "operacion": "emitirOrdenDeCobroDeCuota",
+  "metodo": "post",
+  "ruta": "/aportes/obligaciones/{obligacionId}/orden-de-cobro",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenCobroId": "77407fba-f239-44d6-8579-2b6c6979d490",
+        "obligacionId": "34a6ee06-c01e-4918-84b8-371ef4c5c71e",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "GENERADA",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "referencia": "referencia",
+        "contenidoQr": "contenidoQr",
+        "esDePrueba": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenCobroId": "77407fba-f239-44d6-8579-2b6c6979d490",
+        "obligacionId": "34a6ee06-c01e-4918-84b8-371ef4c5c71e",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "estado": "GENERADA",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "referencia": "referencia",
+        "contenidoQr": "contenidoQr",
+        "esDePrueba": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenCobroId": "77407fba-f239-44d6-8579-2b6c6979d490",
+        "obligacionId": "34a6ee06-c01e-4918-84b8-371ef4c5c71e",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "GENERADA",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "referencia": "referencia",
+        "contenidoQr": "contenidoQr",
+        "esDePrueba": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenCobroId": "77407fba-f239-44d6-8579-2b6c6979d490",
+        "obligacionId": "34a6ee06-c01e-4918-84b8-371ef4c5c71e",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "GENERADA",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "referencia": "referencia",
+        "contenidoQr": "contenidoQr",
+        "esDePrueba": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU21-21",
+        "mensaje": "Cobro por qr no disponible",
+        "detalle": {},
+        "trazaId": "traza-emitirOrdenDeCobroDeCuota-rechazo"
+      }
+    }
+  }
+}
