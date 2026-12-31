@@ -35,7 +35,7 @@ DoD: suites de los servicios tocados, contractTest, testBarrido, spotless, `scri
 ### H1.S2: portal
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M4 | Bandeja «por autorizar» con proveedores, trabajos y cambios de administrador | cada seccion aparece con su permiso; aprobar y rechazar llaman a su ruta | specs del backoffice, typecheck, lint y capturas miradas | TODO |
+| H1.S2.M4 | Bandeja «por autorizar» con proveedores, trabajos y cambios de administrador | cada seccion aparece con su permiso; aprobar y rechazar llaman a su ruta | specs del backoffice, typecheck, lint y capturas miradas | HECHO (evidencia/m4-portal.txt y capturas) |
 
 ## H2: cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
