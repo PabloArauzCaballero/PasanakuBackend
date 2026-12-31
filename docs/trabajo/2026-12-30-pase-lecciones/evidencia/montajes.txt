@@ -1,0 +1,15 @@
+$ verificar_montajes.py (compose de origin/dev)
+FALLA montaje relativo que Coolify no copia — docker-compose.coolify.yml · grafana: ./despliegue/observabilidad/grafana/desplegado/datasources.yml
+FALLA montaje relativo que Coolify no copia — docker-compose.coolify.yml · grafana: ./despliegue/observabilidad/grafana/aprovisionamiento/dashboards
+FALLA montaje relativo que Coolify no copia — docker-compose.coolify.yml · grafana: ./despliegue/observabilidad/grafana/tableros
+FALLA montaje relativo que Coolify no copia — docker-compose.coolify.yml · alarmas: ./despliegue/alertas
+
+$ despues
+self-test: 4 admitidos y 6 rechazados
+montajes: 5 compose desplegados sin montajes del repositorio nuevos
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+Ran 26 tests in 0.974s
+
+OK
+
+$ imagen esquema construida en local + copia a volumenes + grafana/grafana:13.3.1 con esos volumenes: /api/search devolvio los tableros de la carpeta AportaYa y /api/datasources devolvio Prometheus; evaluar_alarmas.py --help corre desde /alertas dentro de la imagen con --read-only
