@@ -533,12 +533,13 @@ docker exec coolify php artisan tinker --execute='$d=\App\Models\ApplicationDepl
 
 Desde 2026-12-30 `reconstruir-si-cambio.sh` no escribe «listo en <sha>» al encolar: espera a que todo lo encolado termine
 en `finished` (tope 30 minutos, `APORTAYA_TOPE_DESPLIEGUE` en segundos). `failed`, cancelado, vencido, nada encolado o
-cola ilegible dejan `FALLA el despliegue de <sha>` con el motivo. El guion del host se instala a mano:
+cola ilegible dejan `FALLA el despliegue de <sha>` con el motivo. Despues de `finished` mira que los contenedores de cada
+aplicacion queden sanos dentro del mismo tope; cada llamada a docker de la espera tiene 60 s y vencida es FALLA. El guion del host se instala a mano:
 `install -m 700 despliegue/host/reconstruir-si-cambio.sh /opt/aportaya/bin/`.
 
-> Ojo con `disparar-despliegue.sh`: su salida pasa por `tail -2`, así que el registro
-> solo muestra las dos últimas aplicaciones encoladas. Que `aportaya-api` no aparezca
-> en el log **no** significa que no se encoló.
+> `disparar-despliegue.sh` (versionado en `despliegue/host/`) escribe una linea `encolado <nombre> <uuid> en <sha>` por
+> aplicacion y falla si alguna no se encola. La copia vieja del host pasaba su salida por `tail -2`: hasta instalar la
+> versionada, que `aportaya-api` no aparezca en el log no significa que no se encolo.
 
 ## La limpieza de Coolify borra las imágenes que construye el host (2026-10-29)
 

@@ -24,6 +24,8 @@
 | H1.S1.M3 | Verificación que falle ante un montaje relativo nuevo | falla con el compose anterior | `verificar_montajes.py --self-test`, en CI | HECHO |
 | H1.S1.M4 | «listo» solo cuando Coolify terminó | `failed` o vencido es FALLA | `probar_espera_despliegue.sh` y `probar_reconstruir.sh` | HECHO |
 | H1.S1.M5 | Todo servicio que entra a la base espera al esquema (agregada a mitad del trabajo) | `alarmas` depende de `esquema` terminado; una prueba lo exige | `python3 scripts/test_generar_compose.py` | HECHO |
+| H1.S1.M6 | La espera no se cuelga (ajuste pedido tras la revisión) | cada `docker` de la espera con 60 s; vencido es FALLA | `probar_espera_despliegue.sh` | HECHO |
+| H1.S1.M7 | `disparar-despliegue.sh` versionado | falla si no encola todas; los contenedores quedan sanos dentro del tope | `probar_disparar.sh` y `probar_espera_despliegue.sh` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

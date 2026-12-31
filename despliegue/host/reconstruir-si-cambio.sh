@@ -48,29 +48,70 @@ leer_cors_de_coolify() {
 # disparo y lo que siga en curso. `failed`, cancelado, vencido el tope, nada encolado o cola ilegible: FALLA.
 TOPE_DESPLIEGUE=${APORTAYA_TOPE_DESPLIEGUE:-1800}
 SONDEO_DESPLIEGUE=${APORTAYA_SONDEO_DESPLIEGUE:-15}
+# Cada llamada a docker de la espera tiene su propio limite: colgada, el tope de arriba no corria y el candado quedaba
+# tomado. Vencido es FALLA, sin volver a intentar.
+TOPE_DOCKER=${APORTAYA_TOPE_DOCKER:-60}
 COOLIFY_APP=${COOLIFY_APP:-13}
 # shellcheck disable=SC2016  # es PHP: los `$` no son de bash
 APPS_DE_APORTAYA='\App\Models\Application::where("name","like","aportaya%")->pluck("id")->push('"$COOLIFY_APP"')->map(fn($i)=>(string)$i)'
 ultimo_despliegue() { # ID del ultimo de la cola (0 si no hay ninguno); vacio si no se pudo leer
-  docker exec coolify php artisan tinker --execute='echo "ULTIMO=".(int)\App\Models\ApplicationDeploymentQueue::max("id")."\n";' 2>/dev/null |
+  timeout "$TOPE_DOCKER" docker exec coolify php artisan tinker --execute='echo "ULTIMO=".(int)\App\Models\ApplicationDeploymentQueue::max("id")."\n";' 2>/dev/null |
     sed -n 's/^ULTIMO=\([0-9][0-9]*\)$/\1/p'
 }
+# shellcheck disable=SC2016  # es PHP: los `$` no son de bash
 despliegues_desde() { # id -> «D <id> <app> <estado>» por cada uno y una linea LEIDO al final
-  docker exec coolify php artisan tinker --execute='foreach(\App\Models\ApplicationDeploymentQueue::whereIn("application_id",'"$APPS_DE_APORTAYA"')->where(fn($q)=>$q->where("id",">",'"$1"')->orWhereIn("status",["queued","in_progress"]))->orderBy("id")->get() as $d) echo "D ".$d->id." ".$d->application_id." ".$d->status."\n"; echo "LEIDO\n";' 2>/dev/null
+  timeout "$TOPE_DOCKER" docker exec coolify php artisan tinker --execute='foreach(\App\Models\ApplicationDeploymentQueue::whereIn("application_id",'"$APPS_DE_APORTAYA"')->where(fn($q)=>$q->where("id",">",'"$1"')->orWhereIn("status",["queued","in_progress"]))->orderBy("id")->get() as $d) echo "D ".$d->id." ".$d->application_id." ".$d->status."\n"; echo "LEIDO\n";' 2>/dev/null
 }
-# Sale 0 si todo lo encolado termino en `finished`; si no, dice por que y sale 1.
+# Una linea «nombre estado salud codigo politica» por contenedor de la aplicacion (etiqueta que pone Coolify).
+contenedores_de() { # id_de_aplicacion
+  local ids
+  ids=$(timeout "$TOPE_DOCKER" docker ps -aq --filter "label=coolify.applicationId=$1" 2>/dev/null) || return
+  [ -n "$ids" ] || return 0
+  # shellcheck disable=SC2086  # un id por palabra
+  timeout "$TOPE_DOCKER" docker inspect -f '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}ninguna{{end}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}' $ids 2>/dev/null
+}
+# Sano: corriendo (y healthy si tiene healthcheck), o un trabajo de una vez (restart "no") que termino en 0.
+# Deja en ENFERMOS lo que falta; sale 2 si un trabajo termino mal (no se arregla esperando), 124 si docker no contesto.
+revisar_salud() { # ids de aplicacion
+  local app filas rc
+  ENFERMOS=""
+  for app in "$@"; do
+    filas=$(contenedores_de "$app")
+    rc=$?
+    [ "$rc" != 124 ] || return 124
+    if [ "$rc" != 0 ] || [ -z "$filas" ]; then
+      ENFERMOS="${ENFERMOS}app $app: sin contenedores a la vista;"
+      continue
+    fi
+    ENFERMOS+=$(awk '!($2=="running" && ($3=="healthy" || $3=="ninguna")) && !($2=="exited" && $4==0 && $5=="no") {printf "%s: %s %s %s;", substr($1,2), $2, $3, $4}' <<<"$filas")
+    if awk '$2=="exited" && $4!=0 && $5=="no" {m=1} END {exit !m}' <<<"$filas"; then return 2; fi
+  done
+  [ -z "$ENFERMOS" ]
+}
+# Sale 0 si todo lo encolado termino en `finished` y sus contenedores quedan sanos; si no, dice por que y sale 1.
 esperar_despliegues() { # ultimo_id_previo
-  local desde=$1 limite salida="" leido=0 pendientes="" malos="" n=0
+  local desde=$1 limite salida="" leido=0 pendientes="" malos="" n=0 rc
+  ENFERMOS=""
   limite=$(($(date +%s) + TOPE_DESPLIEGUE))
   while :; do
     salida=$(despliegues_desde "$desde")
+    [ $? != 124 ] || { echo "Coolify no contesto en ${TOPE_DOCKER} s"; return 1; }
     if grep -qx LEIDO <<<"$salida"; then
       leido=1
       n=$(grep -c '^D ' <<<"$salida")
       malos=$(awk '$1=="D" && $4!="finished" && $4!="queued" && $4!="in_progress" {print "app " $3 ": " $4}' <<<"$salida" | paste -sd';' -)
       pendientes=$(awk '$1=="D" && ($4=="queued" || $4=="in_progress") {print "app " $3 ": " $4}' <<<"$salida" | paste -sd';' -)
       [ -z "$malos" ] || { echo "Coolify termino mal ($malos)"; return 1; }
-      [ "$n" -eq 0 ] || [ -n "$pendientes" ] || return 0
+      if [ "$n" -gt 0 ] && [ -z "$pendientes" ]; then
+        # shellcheck disable=SC2046  # ids numericos
+        revisar_salud $(awk '$1=="D" {print $3}' <<<"$salida" | sort -un)
+        rc=$?
+        case $rc in
+          0) return 0 ;;
+          2) echo "contenedores mal despues del despliegue (${ENFERMOS%;})"; return 1 ;;
+          124) echo "docker no contesto en ${TOPE_DOCKER} s"; return 1 ;;
+        esac
+      fi
     else
       leido=0
     fi
@@ -81,8 +122,10 @@ esperar_despliegues() { # ultimo_id_previo
     echo "no se pudo leer la cola de Coolify en ${TOPE_DESPLIEGUE} s"
   elif [ "$n" -eq 0 ]; then
     echo "Coolify no encolo ningun despliegue"
-  else
+  elif [ -n "$pendientes" ]; then
     echo "vencio el tope de ${TOPE_DESPLIEGUE} s ($pendientes)"
+  else
+    echo "vencio el tope de ${TOPE_DESPLIEGUE} s con contenedores sin sanar (${ENFERMOS%;})"
   fi
   return 1
 }

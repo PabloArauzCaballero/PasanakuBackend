@@ -69,7 +69,7 @@ case "$*" in
   *) echo "VALOR=https://sitio.invalid" ;;
 esac
 PHP
-if docker inspect coolify >/dev/null 2>&1; then docker start coolify >/dev/null; else docker run -d --name coolify alpine:3.20 sleep 1000000 >/dev/null; fi
+if docker inspect coolify >/dev/null 2>&1; then docker start coolify >/dev/null; else docker run -d --name coolify --label coolify.applicationId=13 alpine:3.20 sleep 1000000 >/dev/null; fi
 chmod +x "$T/coolify/php"
 docker cp "$T/coolify/php" coolify:/usr/bin/php
 docker network inspect aportaya-interna >/dev/null 2>&1 || docker network create aportaya-interna >/dev/null

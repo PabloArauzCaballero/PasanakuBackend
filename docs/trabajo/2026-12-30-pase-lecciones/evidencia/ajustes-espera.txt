@@ -1,0 +1,45 @@
+$ despliegue/host/pruebas/probar_espera_despliegue.sh
+== correcto
+PASS todo terminado
+PASS encolado, en curso y despues terminado
+== limite
+PASS uno termina y el otro sigue: no alcanza
+PASS una lectura fallida en el medio no corta la espera
+PASS vencido el tope
+PASS no se encolo nada
+== invalido
+PASS failed
+PASS cancelado
+PASS la cola no se puede leer
+PASS respuesta cortada sin el final
+== salud de los contenedores
+PASS espera a que pase de starting a healthy
+PASS el trabajo de una vez termino en 0
+PASS corriendo sin healthcheck
+PASS unhealthy hasta vencer el tope
+PASS un servicio detenido no es sano aunque salga en 0
+PASS finished sin ningun contenedor
+PASS el esquema salio con 3
+== docker colgado
+PASS la cola no contesta: FALLA sin esperar el tope
+PASS inspect no contesta
+PASS un id que no es numero se rechaza
+fallos: 0
+
+$ despliegue/host/pruebas/probar_disparar.sh
+== correcto
+PASS las dos encoladas
+PASS pide el commit del clon, sin forzar la construccion
+== limite
+PASS una sola aplicacion
+PASS ninguna aplicacion
+PASS una se saltea
+== invalido
+PASS cola llena
+PASS respuesta cortada
+PASS tinker sale con error
+PASS Coolify no contesta
+PASS sin clon no se encola nada
+fallos: 0
+
+$ en Linux (Docker dentro de Docker): probar_reconstruir.sh, probar_espera_despliegue.sh, probar_disparar.sh -> fallos: 0 / 0 / 0
