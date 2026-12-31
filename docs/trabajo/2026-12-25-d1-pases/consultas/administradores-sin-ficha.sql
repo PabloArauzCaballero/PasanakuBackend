@@ -1,5 +1,5 @@
 -- Personas activas que pueden administrar accesos o roles y no tienen ficha de personal interno. SOLO LECTURA.
--- Tiene que salir `sin_ficha` 0 (E13 y orquestadora). Muestra cantidades, sin personas. No se carga la fila a mano en la base.
+-- Tiene que salir `sin_ficha` 0 (E13 y orquestadora). Muestra cantidades, sin personas. No se carga la fila a mano en la base. (TEST: 6|4 aceptado por el dueno, 30/12)
 -- `administradores` tiene que ser mayor que 0: con 0, la consulta no encontro los permisos y no prueba nada.
 SET row_security = off;
 WITH admin AS (
