@@ -4,11 +4,54 @@ Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJ
 
 > **UN SOLO PASE, CON TODO.** Lleva lo que iba en el paso 1, las tres primeras tandas (#1204, #1205 y #1206) y las tandas cuatro y cinco. **El día que fije la orquestadora, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
 
-- **De dónde a dónde:** de `2cb096d08`, lo que hoy tiene `test`, al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si cambia, la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; en el servidor se repiten los pasos 1, 5 y 6 de la hoja corta.
+- **De dónde a dónde:** de `eec2132979` (el primer pase, instalado el 30/12) al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si cambia, la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; en el servidor se repite el paso 1 de la hoja corta.
 - Se ensayó en Docker, con datos sintéticos, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes, con día y hora**: durante el pase nadie puede usar TEST. Si hubiera que volver atrás, se pierde lo que carguen después del respaldo.
 - Qué cambia para el servidor respecto de la guía anterior: [DIFERENCIA-PASE-COMPLETO.md](./DIFERENCIA-PASE-COMPLETO.md).
+
+> **SEGUNDO PASE.** Parte de `eec2132979`. No se crean cuentas ni se corre `correo`. Trae 5 tablas, canales nuevos, el contrato 6 de cumplimiento (el backoffice va junto) y el gateway fuera de la red compartida (en TEST ya está así).
+> **Antes de `mirar`, cerrar el primer pase** (sección siguiente). Donde esta guía habla de «la primera vez», ya está hecho.
+> **Freno conocido que sigue:** un SUPER_ADMIN invitado que no activó su cuenta hace que `confirmar` diga `PARAR` («superusuarios que no recibirían los avisos»). Lo resuelve el dueño **antes del pase**: que la persona active su cuenta, o que se le quite el cargo desde el backoffice.
+
+## Antes del segundo pase · cerrar el anterior
+
+El primer pase quedó instalado, pero `confirmar` no llegó a `SEGUIR` y nunca se corrió `abrir`. Mientras sigan sus marcas, `preparar` y `cerrar` dicen que el pase ya empezó a cambiar la base.
+
+Este bloque **no está dentro de `pase.sh`**: se copia entero y se pega, una sola vez, con el sí de la orquestadora. **Mueve** las marcas a `respaldos/estado-pase-1/`, no borra nada, deja el respaldo del primer pase donde está, prende el vigía y **no prende** el despliegue automático. Desde acá `volver` ya no puede llevar la base a antes del primer pase. Se puede repetir.
+
+```bash
+cerrar_pase_anterior() (
+  cd /opt/aportaya || { echo "PARAR: no esta /opt/aportaya"; exit 1; }
+  D=respaldos/estado-pase-1; V=eec2132979
+  [ ! -e "$D/.completo" ] || { echo "el primer pase ya se habia cerrado el $(cat "$D/.completo"): SEGUIR"; exit 0; }
+  [ ! -e pase/.corriendo ] || flock -n pase/.corriendo true || { echo "PARAR: hay una etapa del pase corriendo"; exit 1; }
+  [ ! -e reconstruir.lock ] || flock -n reconstruir.lock true || { echo "PARAR: hay un despliegue corriendo"; exit 1; }
+  [ "$(systemctl is-active aportaya-autodespliegue.timer)" != active ] || { echo "PARAR: el despliegue automatico esta prendido: avisar"; exit 1; }
+  f=pase/estado/comprobar; [ -e "$f" ] || f=$D/comprobar
+  case "$(cut -d' ' -f1,2 "$f" 2>/dev/null)" in "SEGUIR $V"*) ;; *) echo "PARAR: «comprobar» no esta en SEGUIR para $V. No se movio nada"; exit 1 ;; esac
+  case "$(cat ultimo-construido 2>/dev/null)" in "$V"*) ;; *) echo "PARAR: lo desplegado no es $V. No se movio nada"; exit 1 ;; esac
+  for e in cerrar desplegar confirmar; do
+    [ ! -e "pase/estado/$e" ] || case "$(cut -d' ' -f2 "pase/estado/$e")" in "$V"*) ;; *) echo "PARAR: «${e}» es de otro codigo: el segundo pase ya empezo. No se movio nada"; exit 1 ;; esac
+  done
+  if [ -e respaldos/pase-en-curso.txt ]; then
+    read -r R _ < respaldos/pase-en-curso.txt; [ -s "$R" ] || { echo "PARAR: no esta el respaldo del primer pase ($R). No se movio nada"; exit 1; }
+  fi
+  mkdir -p "$D" && chmod 700 "$D" || { echo "PARAR: no se pudo crear $D"; exit 1; }
+  mover() { [ -e "$1" ] || return 0; [ ! -e "$D/$2" ] || { echo "PARAR: ya existe $D/$2 y no se pisa"; exit 1; }; mv "$1" "$D/$2" || { echo "PARAR: no se pudo mover $1"; exit 1; }; echo "movido: $1"; }
+  for e in pase/estado/*; do mover "$e" "$(basename "$e")"; done
+  mover respaldos/pase-en-curso.txt pase-en-curso.txt
+  mover respaldos/servicios-detenidos.txt servicios-detenidos.txt
+  mover respaldos/bin-antes.txt bin-antes.txt
+  mover vigia/mantenimiento vigia-mantenimiento
+  systemctl enable --now aportaya-vigia.timer 2>/dev/null || systemctl start aportaya-vigia.timer
+  [ "$(systemctl is-active aportaya-vigia.timer)" = active ] || { echo "PARAR: el vigia no quedo prendido: avisar y repetir"; exit 1; }
+  TZ=America/La_Paz date '+%d/%m %H:%M' > "$D/.completo"
+  ls -l "$D"; echo SEGUIR
+)
+cerrar_pase_anterior
+```
+
 
 ## Cómo se corre
 
@@ -194,20 +237,14 @@ Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la
 <!-- pase: preparar | juez=version -->
 ```bash
 { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
-sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con el tramo 1: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)||', base con este pase: '||(to_regclass('nucleo_financiero.devolucion_de_movimiento') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
+sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con el tramo 1: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)||', base con este pase: '||(to_regclass('garantia.paso_de_partida') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
 ```
 
 | Sale | Qué es | Qué hacer |
 |---|---|---|
-| `5b391ffd8` y las tres en `false` | Antes de #1001 | **Desplegar primero #1001**, con su guía. En esta versión no existe el rol de servicio de `aportes`, así que su cuenta no se puede crear antes del pase, y sin ella nadie podría pagar una cuota |
-| `e74ddb1b6`, y `true` / `false` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
-| `e0e600dbc`, y `true` / `false` / `false` | #1001 y #1132 desplegados | Seguir |
-| `fc3963287`, y `true` / `true` / `false` | El tramo 1 (#1167) desplegado | Seguir. A esa versión se vuelve si algo falla: el respaldo del paso 4 ya la incluye |
-| `3e2d52360`, y `true` / `true` / `false` | #1183 desplegado, encima del tramo 1. No cambia la base ni las variables | Seguir: falta desplegar #1190, que no cambia la base ni las variables. El pase lo trae |
-| `a1cea2507`, y `true` / `true` / `false` | #1190 desplegado, y #1199 todavía no. No cambia la base ni las variables | Seguir: el pase trae #1199 |
-| `2cb096d08`, y `true` / `true` / `false` | #1199 desplegado, encima de #1190. Solo cambia `grupos`: ni la base ni las variables | Seguir, con la comprobación de abajo |
-| Otra, con el mismo contenido que `2cb096d08` | Se deshizo un pase con un commit nuevo | Seguir: `pase.sh` compara el contenido, no el código |
-| Otra más nueva que `2cb096d08` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
+| `eec213297`, y `true` / `true` / `false` | El primer pase instalado. Es de donde parte este | Seguir, con la comprobación de abajo |
+| Otra, con el mismo contenido que `eec2132979` | Se deshizo un pase con un commit nuevo | Seguir: `pase.sh` compara el contenido, no el código |
+| Otra más nueva que `eec2132979` | Entró otro cambio a `test` | **Parar** y avisar: hay que repetir la comparación con el pase |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
 **Que los servicios de #1183 y #1190 hayan quedado arriba.** Los cambios están en `aportes`, `nucleo-financiero` y `grupos`. Solo lee:
@@ -216,7 +253,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet 9720b345 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet "$PASE" "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet eec2132979 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet "$PASE" "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
   for s in nucleo-financiero aportes grupos; do
     c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); if [ -e pase/estado/caido ] && { [ -z "$c" ] || [ "$(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null)" != healthy ]; }; then echo "AVISAR: $s no esta sano (TEST caido, paso 0)"; continue; fi
     [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
@@ -338,7 +375,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga.** El servidor de este pase no la lee. Si ya está cargada, borrarla.
 - **`PUBLICIDAD_PUBLICOS_POR_COMPRAS` no se carga** (nueva): queda en `false`, y los anuncios no se eligen por lo que la persona compró.
-- **`APORTAYA_RETENCION_VENCIMIENTO_CRON` va en `-`** desde ahora, y se borra en el paso 7.
+- **`APORTAYA_RETENCION_VENCIMIENTO_CRON` va en `-`** desde ahora, y se borra en el paso 7. **En el segundo pase hay que volver a cargarla** (se borró al cerrar el primero): sin ella `preparar` dice «cargar APORTAYA_RETENCION_VENCIMIENTO_CRON». No rige hasta el despliegue; no redesplegar.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -1610,7 +1647,7 @@ Con `PARAR`, no hay pase hoy. No se cierra desde las 12:00: con 6 horas se llega
 [ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
-Y que `test` ya contenga el código del pase (la fusión está hecha, #1211) y que lo demás sean documentos:
+Y que `test` ya contenga el código del pase y que lo demás sean documentos. **En el segundo pase la orquestadora fusiona en `test` antes de `preparar`, y solo con el despliegue automático ya pausado** (y «Auto Deploy» apagado en Coolify): si no, se desplegaría solo, sin respaldo ni canales. El paso 5 lo vuelve a comprobar:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
@@ -2182,6 +2219,8 @@ A=$(docker ps --format '{{.Names}}' | grep '^alarmas-' | head -1); docker inspec
 docker exec "$A" python3 -B /alertas/evaluar_alarmas.py --prueba; sleep 120
 sql -c "SELECT rol_destinatario, creado_en, leido_en IS NOT NULL AS vista FROM notificaciones.aviso_interno WHERE titulo = 'Alarma: prueba de alarmas' AND creado_en > now() - interval '15 minutes' ORDER BY creado_en DESC"
 ```
+
+**Antes de mirar la campana, cerrar sesión en el backoffice y volver a entrar.** El pase les pone departamento a los cargos de sistema, y la sesión abierta de antes no lo toma: la campana puede verse vacía.
 
 Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la campana y marcarla como leída**: al menos una fila con `vista` en `t`. Si en cinco minutos no llegó, las demás tampoco llegan: cerrar la entrada y avisar a E6.
 

@@ -8,7 +8,7 @@ columna() { awk -F'|' -v h="$2" '{x=$0; gsub(/ /, "", x)} pide==2 {gsub(/ /, "",
 j_version() {
   local v; v=$(sed -n 1p "$1")
   grep -q 'base con #1001: true, base con el tramo 1: true, base con este pase: false' "$1" || { echo "PARAR: la base no es la que se espera; ver la tabla de la guia"; return; }
-  [ "$v" = 2cb096d08 ] || git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2> /dev/null || { echo "PARAR: lo desplegado es $v, y la guia espera 2cb096d08"; return; }
+  [ "$v" = eec213297 ] || git -C repo diff --quiet eec2132979 "$v" -- . ':!docs' 2> /dev/null || { echo "PARAR: lo desplegado es $v, y la guia espera eec213297"; return; }
   [ ! -s ultimo-fallido ] && echo SEGUIR || echo "AVISAR: el ultimo despliegue tuvo un fallo anotado"
 }
 j_frenado() {

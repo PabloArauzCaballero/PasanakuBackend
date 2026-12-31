@@ -1,6 +1,8 @@
 # Pase a TEST: qué hacer el día del pase
 
-**TEST está caído. Va en dos tramos: HOY se mira, se respalda y se cargan las cuentas y las variables, sin cortar ni construir nada. MAÑANA, desde las 08:00, se prepara, se cierra y se despliega.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
+**SEGUNDO PASE.** TEST está andando con el primer pase (`eec2132979`). Antes de las 08:00 no hace falta nada. Se prepara desde las 08:00 con TEST andando, y se cierra y despliega de 10:00 a 16:00. Hora de Bolivia.
+
+> **Todavía sin código final:** no empezar hasta que la orquestadora mande esta hoja sin este renglón.
 
 ## Cómo se trabaja
 
@@ -21,21 +23,15 @@
 
 **No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
 
-## HOY · a cualquier hora, con TEST caído
-
-Nada de esto corta, construye ni arranca servicios.
-
-> **HOY NO se cargan las `*_SERVICIO_*` ni las `*_ARCHIVOS_*`, y no se corre `cuentas` ni `correo`: todo eso es mañana.**
-
- Si no se llega hoy, se hace mañana antes del paso 2.
+## Antes · una sola vez
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 0 | El bloque de [MIRAR.md](./MIRAR.md), entero. No hace falta instalar nada antes. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
-| 1 | Bajar los guiones (abajo) | `SEGUIR` |
-| 1-bis | `bash pase/pase.sh respaldar` | `SEGUIR`. Hay un respaldo de hoy, probado |
-| 1-ter | `systemctl disable --now aportaya-autodespliegue.timer`, para que no despliegue solo mientras se cargan variables | No dice nada, o que quitó el enlace. Comprobar con `systemctl is-active aportaya-autodespliegue.timer`: tiene que decir `inactive` |
-| 1-cuar | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar de [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) **todo menos las cuentas de servicio (`*_SERVICIO_*`) y las ocho del almacén (`*_ARCHIVOS_*`)**, y guardar. **No redesplegar** | Quedó cargado. El paso 5 lo revisa |
+| A | El dueño resuelve el SUPER_ADMIN invitado que no activó su cuenta (que la active, o quitarle el cargo). Sin eso `confirmar` va a decir `PARAR` | Hecho |
+| B | El bloque «cerrar el anterior» de la [guía](./GUIA-DEL-PASE.md#antes-del-segundo-pase--cerrar-el-anterior), entero | `SEGUIR` |
+| C | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
+| D | En Coolify, `aportaya-api`: cargar `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-` y guardar. **No redesplegar.** No se carga nada más. Mirar que «Auto Deploy» siga **apagado** | Quedó cargada |
+| E | **Recién con C y D hechos**, avisar a la orquestadora: ella fusiona en `test`, con un mensaje **sin `[skip ci]`**. Nada se despliega todavía | Contesta que `test` tiene el código y que la app se construyó |
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
@@ -51,9 +47,6 @@ El paso 1 termina con: `codigo del pase: eec213297 · guia: 5491e2980850320e1bf1
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
 | 1-quin | `bash pase/pase.sh mirar`. Anota cómo está TEST; los pasos que siguen lo usan | Lo mismo que ayer |
-| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas. Con TEST caído arranca `identidad` un momento, o si no tiene contenedor presta uno, y lo deja como estaba |
-| 3 | En Coolify, cargar lo que faltaba de la lista: las `*_SERVICIO_*` y las `*_ARCHIVOS_*`. Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env`. **No redesplegar** | Toda la lista quedó cargada |
-| 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |
 | 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir. Si pide confirmar tarifas que cobran, mandarlo a la orquestadora: ella dice el comando con `TARIFA_CONFIRMADA=` |
 | 6 | `bash pase/pase.sh canales` | `SEGUIR` |
 | 7 | Mandar el [aviso 1](./AVISO-A-QUIENES-PRUEBAN.md) a quienes prueban, si no salió todavía, y confirmar a las personas de abajo | Todas contestaron |
@@ -62,19 +55,19 @@ El paso 1 termina con: `codigo del pase: eec213297 · guia: 5491e2980850320e1bf1
 - Si la orquestadora cambia el código del paso 1, repetir los pasos 1, 5 y 6 con la hoja nueva.
 - **Si a las 10:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Desde esa hora no hay pase, y `cerrar` dice `PARAR`.
 
-**Si `cuentas` se cortó** y no se repite enseguida, borrar a mano el contenedor prestado: `docker rm -f prestada-identidad; rm -f /dev/shm/identidad.*` (si dice que no existe, está bien).
+No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 
 ## De 10:00 a 16:00 · El pase
 
 | Hora | Copiar o hacer | Si sale bien |
 |---|---|---|
 | 10:00 | `bash pase/pase.sh cerrar` y, cuando lo pide, escribir `CERRAR` | `SEGUIR`. TEST quedó cerrado, con un respaldo probado |
-| 10:30 | Avisar a la orquestadora. **La fusión en `test` ya está hecha** (#1211); si hiciera falta otra, la hace ella, nadie más | Ella contesta que `test` tiene el código |
+| 10:30 | Nada que hacer: la fusión en `test` ya se hizo en el paso E; si hiciera falta otra, la hace la orquestadora, nadie más | — |
 | 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
 | 13:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
 | 13:20 | En Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y **ahora sí** apretar «Redeploy». Anotar la hora en que termina | En Coolify, `aportaya-api`, pestaña «Deployments»: el de más arriba dice **Success**. Si dice Failed o Cancelled, o a los 20 minutos sigue In progress, es `PARAR` |
 | 13:30 | Las personas de abajo prueban con la app nueva. En el backoffice, **Plataforma → Configuración → Parámetros financieros**: una busca `ENFRIAMIENTO_DE_CUENTA_DESTINO`, aprieta «Proponer cambio» y carga `1`; otra, con su sesión, lo aprueba en «Pendientes de mi aprobación» | Todas dicen que anduvo |
-| 14:00 | Con 15 minutos o más desde el «Redeploy»: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
+| 14:00 | Sistemas **cierra sesión en el backoffice y vuelve a entrar**. Con 15 minutos o más desde el «Redeploy»: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
 | 14:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md). Terminó |
 
 **Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra. Cuando la orquestadora diga que está resuelto, copiar otra vez el mismo comando de las 13:10: abre la entrada solo y vuelve a revisar.
@@ -86,7 +79,7 @@ El paso 1 termina con: `codigo del pase: eec213297 · guia: 5491e2980850320e1bf1
 | Qué pasó | Qué hacer, solo cuando la orquestadora lo diga |
 |---|---|
 | `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir`. Para `abandonar`, antes la orquestadora deshace la fusión, que ya está hecha |
-| Se preparó y al final no hay pase | `bash pase/pase.sh abandonar` |
+| Se preparó y al final no hay pase | La orquestadora deshace la fusión y después `bash pase/pase.sh abandonar` |
 | `mirar` dijo `CAMINO 2` y algo falla | **No hay vuelta a la versión de antes** (`volver` se niega: la base ya tiene el esquema nuevo). Se corrige y se repite la etapa que falló. Si lo que se rompió son los datos: `bash pase/pase.sh restaurar respaldos/ARCHIVO.dump` (sin archivo, los lista) y escribir `RESTAURAR`. Guarda antes lo que hay, deja los servicios detenidos y después se empieza otra vez desde `mirar`. Lo cargado después de ese respaldo deja de verse |
 | `guardadas`, en `desplegar`, dice que no hay imagen | Las imágenes de la versión anterior se borraron: no se podría volver atrás. Parar y mandarlo a la orquestadora |
 | `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 10:00.** La orquestadora deshace la fusión con un commit nuevo |
