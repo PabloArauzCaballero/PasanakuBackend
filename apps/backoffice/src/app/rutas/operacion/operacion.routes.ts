@@ -128,11 +128,11 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
-    // CU-14, CU-19 y CU-33 · lo que espera la segunda firma: las tres lecturas y sus firmas exigen REVERSO_AUTORIZAR.
+    // Lo que espera a una segunda persona. Cada sección pide su permiso; la pantalla se abre con cualquiera de ellos.
     path: 'por-autorizar',
     loadComponent: () => import('./por-autorizar/pantalla-por-autorizar').then((m) => m.PantallaPorAutorizar),
-    title: 'Devoluciones por autorizar · AportaYa',
-    canMatch: [requierePermiso('REVERSO_AUTORIZAR')],
+    title: 'Esperan una segunda persona · AportaYa',
+    canMatch: [requierePermiso('REVERSO_AUTORIZAR', 'PROVEEDOR_PAGO_REGISTRAR', 'INVERSIONES_PROCESAR', 'GRUPO_ADMINISTRADOR_SUSTITUIR')],
   },
   {
     // CU-215 · `listarRepartosPorRevisar` (solo lectura) exige TESORERIA_OPERAR.
