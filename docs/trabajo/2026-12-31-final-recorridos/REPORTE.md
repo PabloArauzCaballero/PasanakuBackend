@@ -1,5 +1,5 @@
-> AVANCE: 12/38
+> AVANCE: 22/38
 
 # Reporte — recorridos finales (en curso)
 
-Avance parcial: 12 de 34 cargos con su tarea hecha; la matriz sin empezar. El detalle final reemplaza este texto.
+Avance parcial: 26 de 34 cargos recorridos (22 hechos, 4 a medias); faltan publicidad, finanzas y la matriz.

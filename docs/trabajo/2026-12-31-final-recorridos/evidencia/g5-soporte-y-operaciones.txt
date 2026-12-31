@@ -1,0 +1,43 @@
+Precondicion: preparar_soporte.py (2 casos y 2 reclamos por API como persona sembrada, 4/4; 1 solicitud escalada sintetica por SQL).
+Salida de node g5_soporte.cjs (las dos fallas de PUNTO_RECLAMO y OPERATIONS_ANALYST de la primera corrida eran del guion: nombre de columna mal escrito; se repitieron):
+--- SOPORTE
+OK    el ticket queda tomado y respondido en la base SOP-ZR2BDR2M EN_ATENCION
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA SOPORTE
+--- SUPPORT_AGENT
+OK    el ticket queda tomado y respondido en la base SOP-J54GJW9R EN_ATENCION
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA SUPPORT_AGENT
+--- SUPPORT_MANAGER
+OK    el cambio queda en la base conversaciones.respuesta_guardada
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA SUPPORT_MANAGER
+--- PUNTO_RECLAMO
+ERROR:  column "codigo_reclamo" does not exist
+LINE 1: SELECT codigo_reclamo FROM cumplimiento.reclamo_cliente WHER...
+               ^
+FALLA la tarea llega al final Command failed: docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc SELECT codigo_reclamo FROM cumplimiento.reclamo_cliente WHERE codigo_reclamo<>'REC-DEMO-0001' AND estado='INGRESADO' ORDER BY codigo_reclamo LIMIT 1
+   pedidos rechazados: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones
+   en pantalla: ro. Hay pendientes Consultada 31 dic 2026, 01:16 (La Paz) Abrir bandeja Monitoreo Indicadores de la plataforma. Solo mostramos los que un servicio publica; el resto lo decimos. Salud de integraciones Indicador no disponible Todavía no se registra el estado de los proveedores externos; cuando se registre, aparece acá. Conciliación del día Indicador no disponible No hay proyección de la conciliación diaria: el resultado se ve en la bandeja de operación. Accesos Mis tableros Los que armaste y los que comparte tu área. Tablero de soporte Los reclamos que entran, los que se resuelven y en cuánto tiempo. Operación Billetera, cobranza, entregas y cierre. Cumplimiento UIF, alertas, casos y gobierno.
+TAREA CON FALLAS PUNTO_RECLAMO
+--- OPERATIONS_ANALYST
+ERROR:  column "codigo_reclamo" does not exist
+LINE 1: SELECT codigo_reclamo FROM cumplimiento.reclamo_cliente WHER...
+               ^
+FALLA la tarea llega al final Command failed: docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc SELECT codigo_reclamo FROM cumplimiento.reclamo_cliente WHERE codigo_reclamo<>'REC-DEMO-0001' AND estado='INGRESADO' ORDER BY codigo_reclamo LIMIT 1
+   pedidos rechazados: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones
+   en pantalla: la de cada bandeja que tu rol puede atender. Decimos si hay algo pendiente; la cantidad la ves en la bandeja. Reclamos abiertos Reclamos ingresados o en análisis, el que vence antes primero. Hay pendientes Consultada 31 dic 2026, 01:16 (La Paz) Abrir bandeja Monitoreo Indicadores de la plataforma. Solo mostramos los que un servicio publica; el resto lo decimos. Salud de integraciones Indicador no disponible Todavía no se registra el estado de los proveedores externos; cuando se registre, aparece acá. Conciliación del día Indicador no disponible No hay proyección de la conciliación diaria: el resultado se ve en la bandeja de operación. Accesos Operación Billetera, cobranza, entregas y cierre.
+TAREA CON FALLAS OPERATIONS_ANALYST
+--- OPERATIONS_MANAGER
+OK    la solicitud queda resuelta en la base RECHAZADA revisada=true
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA OPERATIONS_MANAGER
+--- repeticion
+--- PUNTO_RECLAMO
+OK    REC-2026-31ae3c51 queda respondido en la base CERRADO
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA PUNTO_RECLAMO
+--- OPERATIONS_ANALYST
+OK    REC-2026-f9f0a770 queda respondido en la base CERRADO
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA OPERATIONS_ANALYST

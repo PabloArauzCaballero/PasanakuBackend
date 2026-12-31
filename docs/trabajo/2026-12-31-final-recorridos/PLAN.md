@@ -61,26 +61,26 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | SOPORTE: tomar un caso y responder | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S5.M2 | SUPPORT_AGENT: tomar un caso y responder | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S5.M3 | SUPPORT_MANAGER: guardar un cambio en una respuesta de equipo | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S5.M4 | PUNTO_RECLAMO: tomar y responder un reclamo | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S5.M5 | OPERATIONS_ANALYST: tomar y responder un reclamo | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S5.M6 | OPERATIONS_MANAGER: resolver una solicitud de ingreso escalada | queda hecha desde la pantalla | guion + fila en la base | TODO |
+| H1.S5.M1 | SOPORTE: tomar un caso y responder | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
+| H1.S5.M2 | SUPPORT_AGENT: tomar un caso y responder | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
+| H1.S5.M3 | SUPPORT_MANAGER: guardar un cambio en una respuesta de equipo | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
+| H1.S5.M4 | PUNTO_RECLAMO: tomar y responder un reclamo | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
+| H1.S5.M5 | OPERATIONS_ANALYST: tomar y responder un reclamo | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
+| H1.S5.M6 | OPERATIONS_MANAGER: resolver una solicitud de ingreso escalada | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
 
 ### H1.S6 — Consulta
 **CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | AUDITOR_INTERNO: ejecutar un reporte | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M2 | AUDITOR_READONLY: ejecutar un reporte | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M3 | EXECUTIVE_READONLY: armar un tablero propio | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M4 | DATA_QUALITY_ANALYST: consultar la ficha de una tabla (su catálogo no le da otra escritura) | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M5 | QA_ENGINEER: consultar el tablero de sistemas (su catálogo no le da otra escritura) | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M6 | MERCHANT_OPERATIONS: su catálogo solo le da entrar: comprobar que no tiene tarea en pantalla | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M7 | COLLECTIONS_AGENT: levantar una restricción de cobranza | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S6.M8 | COLLECTIONS_MANAGER: levantar una restricción de cobranza | queda hecha desde la pantalla | guion + fila en la base | TODO |
+| H1.S6.M1 | AUDITOR_INTERNO: ejecutar un reporte | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g6-consulta.txt` |
+| H1.S6.M2 | AUDITOR_READONLY: ejecutar un reporte | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g6-consulta.txt` |
+| H1.S6.M3 | EXECUTIVE_READONLY: armar un tablero propio | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g6-consulta.txt` |
+| H1.S6.M4 | DATA_QUALITY_ANALYST: consultar la ficha de una tabla (su catálogo no le da otra escritura) | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g6-consulta.txt` |
+| H1.S6.M5 | QA_ENGINEER: consultar el tablero de sistemas (su catálogo no le da otra escritura) | queda hecha desde la pantalla | guion + fila en la base | A MEDIAS: el tablero de sistemas abre desde la pantalla; en esta pila sin OpenTelemetry dice «la fuente no está disponible» y no se vio ninguna cifra — `evidencia/g6-consulta.txt` |
+| H1.S6.M6 | MERCHANT_OPERATIONS: su catálogo solo le da entrar: comprobar que no tiene tarea en pantalla | queda hecha desde la pantalla | guion + fila en la base | A MEDIAS: su catálogo solo le da entrar; el menú tiene solo Tablero, no hay tarea que hacer. Qué tarea le toca es decisión de negocio — `evidencia/g6-consulta.txt` |
+| H1.S6.M7 | COLLECTIONS_AGENT: levantar una restricción de cobranza | queda hecha desde la pantalla | guion + fila en la base | A MEDIAS: entra y ve Reclamos; levantar una restricción de cobranza no tiene pantalla (`sin-pantalla` en tareas-que-no-cierran.txt) — `evidencia/g6-consulta.txt` |
+| H1.S6.M8 | COLLECTIONS_MANAGER: levantar una restricción de cobranza | queda hecha desde la pantalla | guion + fila en la base | A MEDIAS: entra y ve Reclamos; levantar una restricción de cobranza no tiene pantalla (`sin-pantalla` en tareas-que-no-cierran.txt) — `evidencia/g6-consulta.txt` |
 
 ## H2 — Matriz de lo mostrado
 **CA:** se ve la recarga rechazada y la entrega que falla. **DoD:** capturas miradas y base. **Estado:** TODO

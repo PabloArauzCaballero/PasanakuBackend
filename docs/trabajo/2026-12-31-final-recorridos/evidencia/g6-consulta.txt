@@ -1,0 +1,38 @@
+Salida literal de node g6_consulta.cjs. En MERCHANT_OPERATIONS y COLLECTIONS_* «TAREA HECHA» solo dice que el guion de revision del menu termino: esos cargos NO tienen su tarea en pantalla.
+--- AUDITOR_INTERNO
+OK    la ejecucion se muestra con su huella Ejecutar «Cartera en mora por tramo» Ejecución completada: sin filas (cero también es una respuesta). Huella del resultado: e3b0c44298fc1c14
+OK    y queda en la base auditoria.ejecucion_reporte: 0 -> 1
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA AUDITOR_INTERNO
+--- AUDITOR_READONLY
+OK    la ejecucion se muestra con su huella Ejecutar «Cartera en mora por tramo» Ejecución completada: sin filas (cero también es una respuesta). Huella del resultado: e3b0c44298fc1c14
+OK    y queda en la base auditoria.ejecucion_reporte: 1 -> 2
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA AUDITOR_READONLY
+--- EXECUTIVE_READONLY
+OK    el tablero propio queda en la base auditoria.tablero
+OK    y se ve en pantalla 
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA EXECUTIVE_READONLY
+--- DATA_QUALITY_ANALYST
+OK    la ficha de identidad.rol muestra sus columnas columnas en la base: 11
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA DATA_QUALITY_ANALYST
+--- QA_ENGINEER
+OK    el tablero de sistemas pinta sus indicadores Tablero de sistemas Cuánto se usó la plataforma, cuánto falló y cuánto tardó, desde OpenTelemetry. Día Mes Año Mes Tráfico Solicitudes Sin datos en el período La fuente de este dato no está disponible
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA QA_ENGINEER
+--- MERCHANT_OPERATIONS
+      menu: /tablero
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA MERCHANT_OPERATIONS
+--- COLLECTIONS_AGENT
+      menu: /tablero /operacion/reclamos
+OK    ninguna pantalla de cobranza en su menu 
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COLLECTIONS_AGENT
+--- COLLECTIONS_MANAGER
+      menu: /tablero /operacion/reclamos
+OK    ninguna pantalla de cobranza en su menu 
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COLLECTIONS_MANAGER
