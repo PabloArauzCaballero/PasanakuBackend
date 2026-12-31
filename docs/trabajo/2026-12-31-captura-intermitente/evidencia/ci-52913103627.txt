@@ -1,0 +1,19 @@
+# CI del PR #1286: corrida 52913103627, cabeza 44c33b25fb. Extraído con gh api .../actions/jobs/<id>/logs
+## Frontend (job 163816896715): test:e2e de apps/web
+8921:2026-12-31T06:33:24.9541597Z yarn workspace @aportaya/web test:e2e
+9164:2026-12-31T06:34:02.4575063Z Running 61 tests using 2 workers
+9200:2026-12-31T06:34:31.6363510Z   ✓  35 [chromium] › pruebas/e2e/invitacion.e2e.ts:36:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storag
+9201:2026-12-31T06:34:32.2371086Z   ✓  37 [chromium] › pruebas/e2e/invitacion.e2e.ts:52:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve (585ms)
+9202:2026-12-31T06:34:32.7282828Z   ✓  38 [chromium] › pruebas/e2e/invitacion.e2e.ts:65:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la UR
+9203:2026-12-31T06:34:33.2521095Z   ✓  39 [chromium] › pruebas/e2e/invitacion.e2e.ts:72:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio (509ms)
+9204:2026-12-31T06:34:33.6726690Z   ✓  40 [chromium] › pruebas/e2e/invitacion.e2e.ts:79:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa (40
+9228:2026-12-31T06:34:51.5906340Z   61 passed (1.1m)
+## E2E del backoffice (job 163816671557)
+519:2026-12-31T06:23:13.4501623Z   6 passed (12.9m)
+## E2E del backoffice (job 163816671604)
+1378:2026-12-31T06:42:13.5356581Z   832 passed (27.5m)
+## E2E del backoffice (job 163816671649)
+1362:2026-12-31T06:31:30.9999814Z   818 passed (21.1m)
+## Portal del socio (job 163815420261)
+10086:2026-12-31T06:10:16.8744414Z [36;1myarn workspace @aportaya/portal-socios test:e2e[0m
+10414:2026-12-31T06:17:32.9883873Z   71 passed (7.0m)
