@@ -113,6 +113,7 @@ export const ErroresCU99 = {
   SIN_COBERTURA:           'AP-CU99-04',
   CREDENCIAL_EN_TABLA:     'AP-CU99-05',
   PROVEEDOR_DEGRADADO:     'AP-CU99-06',
+  DINERO_REAL_DESHABILITADO: 'AP-CU99-07',
   MISMA_PERSONA:           'AP-CU99-08',
   PROVEEDOR_NO_ACTIVABLE:  'AP-CU99-09',
 } as const
@@ -126,6 +127,7 @@ export const ErroresCU99 = {
 | `SIN_COBERTURA` | Ningún proveedor activo cubre esa entidad, moneda y operación |
 | `CREDENCIAL_EN_TABLA` | Se intentó guardar una credencial en vez de su referencia (`R-SEG-01`) |
 | `PROVEEDOR_DEGRADADO` | El elegido está bajo el umbral de salud; se conmuta |
+| `DINERO_REAL_DESHABILITADO` | El interruptor de dinero real está apagado y se pidió un adaptador real |
 | `MISMA_PERSONA` | Lo quiere activar quien lo dio de alta (`R-TAR-34`) |
 | `PROVEEDOR_NO_ACTIVABLE` | No existe, o es anterior a la regla y no se sabe quién lo dio de alta |
 

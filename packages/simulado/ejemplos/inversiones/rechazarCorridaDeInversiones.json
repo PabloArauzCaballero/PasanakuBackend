@@ -1,0 +1,90 @@
+{
+  "servicio": "inversiones",
+  "operacion": "rechazarCorridaDeInversiones",
+  "metodo": "post",
+  "ruta": "/inversiones/corridas/{corridaId}/rechazo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "corridaId": "7abe71d8-b98f-4eb0-8331-7f68344d8088",
+        "operacion": "SINCRONIZAR_CATALOGO",
+        "clave": "clave",
+        "origen": "API",
+        "estado": "PEDIDA",
+        "parametro": "parametro",
+        "pedidaPor": "6685613b-b32f-4d2d-85aa-cc1619b50e68",
+        "resultado": {},
+        "error": "error",
+        "iniciadaEn": "2026-01-15T10:30:00Z",
+        "terminadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "corridaId": "7abe71d8-b98f-4eb0-8331-7f68344d8088",
+        "operacion": "SINCRONIZAR_CATALOGO",
+        "clave": "clave",
+        "origen": "API",
+        "estado": "PEDIDA",
+        "parametro": "parametro",
+        "pedidaPor": "6685613b-b32f-4d2d-85aa-cc1619b50e68",
+        "resultado": {},
+        "error": "error",
+        "iniciadaEn": "2026-01-15T10:30:00Z",
+        "terminadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "corridaId": "7abe71d8-b98f-4eb0-8331-7f68344d8088",
+        "operacion": "SINCRONIZAR_CATALOGO",
+        "clave": "clave",
+        "origen": "API",
+        "estado": "PEDIDA",
+        "parametro": "parametro",
+        "pedidaPor": "6685613b-b32f-4d2d-85aa-cc1619b50e68",
+        "resultado": {},
+        "error": "error",
+        "iniciadaEn": "2026-01-15T10:30:00Z",
+        "terminadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "corridaId": "7abe71d8-b98f-4eb0-8331-7f68344d8088",
+        "operacion": "SINCRONIZAR_CATALOGO",
+        "clave": "clave",
+        "origen": "API",
+        "estado": "PEDIDA",
+        "parametro": "parametro",
+        "pedidaPor": "6685613b-b32f-4d2d-85aa-cc1619b50e68",
+        "resultado": {},
+        "error": "error",
+        "iniciadaEn": "2026-01-15T10:30:00Z",
+        "terminadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU123-05",
+        "mensaje": "Misma persona",
+        "detalle": {},
+        "trazaId": "traza-rechazarCorridaDeInversiones-rechazo"
+      }
+    }
+  }
+}

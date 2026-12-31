@@ -1534,7 +1534,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Dar de alta un proveedor de pago",
-    "explicacionNegocio": "La columna referencia_credenciales guarda una REFERENCIA al almacen de secretos, nunca el secreto. Se comprueba antes de tocar la base: una clave que llega a la fila ya se filtro aunque la transaccion se revierta.",
+    "explicacionNegocio": "La columna referencia_credenciales guarda una REFERENCIA al almacen de secretos, nunca el secreto. Se comprueba antes de tocar la base: una clave que llega a la fila ya se filtro aunque la transaccion se revierta. Desde 6.0.0 nace apagado (`activo: false`): lo activa otra persona con activarProveedorDePago (R-TAR-34).",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `darDeAltaProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -1645,6 +1645,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo pruebasCompletas de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Lo lee quien lo aprueba. Sin datos personales."
         }
       ]
     },
@@ -1686,7 +1693,8 @@
       "soportaConsultaEstado": true,
       "prioridad": 1,
       "tieneContratoVigente": true,
-      "pruebasCompletas": true
+      "pruebasCompletas": true,
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -1697,8 +1705,365 @@
       {
         "codigo": "EXITO",
         "http": 201,
+        "condicion": "Proveedor dado de alta, sin recibir cobros hasta que otra persona lo active",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-activarProveedorDePago",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/proveedores/{proveedorId}/activacion",
+    "operationId": "activarProveedorDePago",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Activar un proveedor de pago que dio de alta otra persona",
+    "explicacionNegocio": "Exige PROVEEDOR_PAGO_REGISTRAR. Quien lo dio de alta recibe AP-CU99-08; uno que no existe o sin autor conocido, AP-CU99-09. Activar uno ya activo responde lo mismo y no cambia nada.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `activarProveedorDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `activarProveedorDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_activarProveedorDePago",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "proveedorId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro proveedorId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaProveedor",
+      "campos": [
+        {
+          "nombre": "proveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedorId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "proveedorId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "activo": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
         "condicion": "Proveedor activo",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PROVEEDOR_PAGO_REGISTRAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-listarProveedoresPorActivar",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/pagos/proveedores/pendientes",
+    "operationId": "listarProveedoresPorActivar",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Los proveedores de pago que esperan a la segunda persona, el más viejo primero",
+    "explicacionNegocio": "Exige PROVEEDOR_PAGO_REGISTRAR. Nunca devuelve referencia_credenciales. Cursor (solicitadoEn, id): van los dos o ninguno. No trae a los apagados sin autor conocido: hay que darlos de alta de nuevo.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarProveedoresPorActivar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarProveedoresPorActivar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeProveedoresPorActivar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Falta si no hay más."
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los pendientes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PROVEEDOR_PAGO_REGISTRAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-rechazarProveedorDePago",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/proveedores/{proveedorId}/rechazo",
+    "operationId": "rechazarProveedorDePago",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Rechazar un proveedor de pago que dio de alta otra persona",
+    "explicacionNegocio": "Exige PROVEEDOR_PAGO_REGISTRAR. No se puede deshacer: su código queda usado. AP-CU99-08 lo dio de alta quien lo rechaza · AP-CU99-09 no espera decisión. Repetirlo responde lo mismo y no cambia nada.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `rechazarProveedorDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `rechazarProveedorDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoDeProveedor",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaProveedor",
+      "campos": [
+        {
+          "nombre": "proveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedorId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "activo": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Proveedor rechazado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PROVEEDOR_PAGO_REGISTRAR",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
@@ -56460,6 +56825,127 @@
     }
   },
   {
+    "id": "grupos-listarSustitucionesPendientes",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/administrador/sustituciones-pendientes",
+    "operationId": "listarSustitucionesPendientes",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Los pedidos de cambiar al administrador de un grupo que esperan a la segunda persona, el más viejo primero",
+    "explicacionNegocio": "De todos los grupos. Exige GRUPO_ADMINISTRADOR_SUSTITUIR. Cursor (solicitadaEn, id): van los dos o ninguno. Un pedido deja de estar pendiente cuando se aprueba, se rechaza o el grupo ya tiene otro administrador.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `listarSustitucionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sustitucion_administrador",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sustitucion_administrador` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSustitucionesPendientes",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeSustitucionesPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Falta si no hay más."
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los pedidos pendientes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin GRUPO_ADMINISTRADOR_SUSTITUIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-sustituirAdministrador",
     "servicio": "grupos",
     "metodo": "POST",
@@ -56467,8 +56953,8 @@
     "operationId": "sustituirAdministrador",
     "modulo": "grupos",
     "cu": null,
-    "proposito": "Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones",
-    "explicacionNegocio": "Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.",
+    "proposito": "Backoffice pide cambiar al administrador del grupo; lo aprueba otra persona",
+    "explicacionNegocio": "Deja el pedido y no cambia nada (R-GRP-27). El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). Idempotente por clave. AP-CU68-08 rol o datos · 09 clave de otro pedido · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `sustituirAdministrador`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -56489,6 +56975,14 @@
         "tabla": "sustitucion_administrador",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `sustitucion_administrador` al invocar `sustituirAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "solicitud_sustitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_sustitucion` al invocar `sustituirAdministrador`.",
         "principal": true,
         "auditoria": false
       },
@@ -56517,6 +57011,104 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 1000",
           "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "nuevoAdministradorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Pedido registrado, o el original si es un reintento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-aprobarSustitucionDeAdministrador",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/aprobacion",
+    "operationId": "aprobarSustitucionDeAdministrador",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Otra persona aprueba el cambio de administrador, y recién ahí ocurre",
+    "explicacionNegocio": "El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `aprobarSustitucionDeAdministrador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `grupo` al invocar `aprobarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sustitucion_administrador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sustitucion_administrador` al invocar `aprobarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "solicitud_sustitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_sustitucion` al invocar `aprobarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarSustitucionDeAdministrador",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "pedidoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro pedidoId"
         }
       ]
     },
@@ -56575,8 +57167,8 @@
       ]
     },
     "payloadEjemplo": {
-      "nuevoAdministradorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "motivo": "Ejemplo de texto"
+      "grupoId": "ejemplo-uuid",
+      "pedidoId": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -56591,8 +57183,171 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Sustitución registrada o la original si es un reintento",
+        "condicion": "Sustitución registrada, o la original si es un reintento",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin GRUPO_ADMINISTRADOR_SUSTITUIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-rechazarSustitucionDeAdministrador",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo",
+    "operationId": "rechazarSustitucionDeAdministrador",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Otra persona rechaza el cambio de administrador, y el grupo sigue como estaba",
+    "explicacionNegocio": "AP-CU68-13 lo rechaza quien quedaría administrando · 18 lo rechaza quien lo pidió · 19 ese pedido no está pendiente. Repetirlo responde lo mismo y no cambia nada.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `rechazarSustitucionDeAdministrador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `grupo` al invocar `rechazarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sustitucion_administrador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sustitucion_administrador` al invocar `rechazarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "solicitud_sustitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_sustitucion` al invocar `rechazarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazo",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SolicitudSustitucion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "salienteParticipanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo salienteParticipanteId de la operación"
+        },
+        {
+          "nombre": "entranteParticipanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entranteParticipanteId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "solicitadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaPor de la operación"
+        },
+        {
+          "nombre": "solicitadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "salienteParticipanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "entranteParticipanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "Ejemplo de texto",
+      "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pedido rechazado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin GRUPO_ADMINISTRADOR_SUSTITUIR",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
@@ -83648,8 +84403,8 @@
     "operationId": "correrDevengoDeDpf",
     "modulo": "inversiones",
     "cu": null,
-    "proposito": "Devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
-    "explicacionNegocio": "Devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
+    "proposito": "Pide el devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
+    "explicacionNegocio": "Pide el devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
     "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `correrDevengoDeDpf`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -83683,59 +84438,27 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Lo lee quien lo aprueba. Sin datos personales."
         }
       ]
     },
-    "dtoSalida": {
-      "nombre": "SalidaDevengo",
-      "campos": [
-        {
-          "nombre": "fecha",
-          "tipo": "string (date)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo fecha de la operación"
-        },
-        {
-          "nombre": "devengadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo devengadas de la operación"
-        },
-        {
-          "nombre": "yaDevengadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo yaDevengadas de la operación"
-        },
-        {
-          "nombre": "total",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo total de la operación"
-        }
-      ]
-    },
+    "dtoSalida": null,
     "payloadEjemplo": {
-      "fecha": "2026-10-20"
-    },
-    "payloadRespuesta": {
       "fecha": "2026-10-20",
-      "devengadas": 1,
-      "yaDevengadas": 1,
-      "total": {
-        "monto": {},
-        "moneda": {}
-      }
+      "motivo": "Ejemplo de texto"
     },
+    "payloadRespuesta": null,
     "decisiones": [
       {
         "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Resultado de la corrida",
+        "http": 202,
+        "condicion": "La corrida queda PEDIDA hasta que otra persona la apruebe (R-INV-11)",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -84629,8 +85352,8 @@
     "operationId": "reintentarInstruccionesAlLibro",
     "modulo": "Operaciones",
     "cu": null,
-    "proposito": "Reintenta ahora las instrucciones pendientes al libro, sin esperas ni tope de intentos",
-    "explicacionNegocio": "Lo que el reloj hace cada minuto con espera exponencial y un maximo de intentos, hecho a mano por una persona de plataforma. La clave de idempotencia se reserva: repetirla con el mismo contenido devuelve el resultado guardado.",
+    "proposito": "Pide reintentar ya las instrucciones pendientes al libro, sin esperas ni tope de intentos",
+    "explicacionNegocio": "Lo que el reloj hace cada minuto con espera exponencial y un maximo de intentos, hecho a mano: una persona lo pide y otra lo aprueba. Repetir la clave con el mismo contenido devuelve la misma corrida.",
     "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `reintentarInstruccionesAlLibro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -84659,6 +85382,13 @@
       "nombre": "EntradaReintento",
       "campos": [
         {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Lo lee quien lo aprueba. Sin datos personales."
+        },
+        {
           "nombre": "limite",
           "tipo": "integer",
           "requerido": false,
@@ -84667,69 +85397,17 @@
         }
       ]
     },
-    "dtoSalida": {
-      "nombre": "SalidaReintento",
-      "campos": [
-        {
-          "nombre": "aplicadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo aplicadas de la operación"
-        },
-        {
-          "nombre": "rechazadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo rechazadas de la operación"
-        },
-        {
-          "nombre": "siguenPendientes",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo siguenPendientes de la operación"
-        },
-        {
-          "nombre": "esperando",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esperando de la operación"
-        },
-        {
-          "nombre": "atascadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo atascadas de la operación"
-        },
-        {
-          "nombre": "cortada",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "El barrido paso su plazo maximo y el resto queda para la proxima vuelta."
-        }
-      ]
-    },
+    "dtoSalida": null,
     "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
       "limite": 1
     },
-    "payloadRespuesta": {
-      "aplicadas": 1,
-      "rechazadas": 1,
-      "siguenPendientes": 1,
-      "esperando": 1,
-      "atascadas": 1,
-      "cortada": true
-    },
+    "payloadRespuesta": null,
     "decisiones": [
       {
         "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Lo que dejo el barrido",
+        "http": 202,
+        "condicion": "La corrida queda PEDIDA hasta que otra persona la apruebe (R-INV-11)",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -84940,6 +85618,479 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin TABLERO_SISTEMAS_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-listarCorridasPorAprobar",
+    "servicio": "inversiones",
+    "metodo": "GET",
+    "ruta": "/inversiones/corridas/pendientes",
+    "operationId": "listarCorridasPorAprobar",
+    "modulo": "Operaciones",
+    "cu": null,
+    "proposito": "Lo que una persona pidió correr y espera a la segunda, lo más viejo primero",
+    "explicacionNegocio": "Exige INVERSIONES_PROCESAR. Cursor (solicitadaEn, id): van los dos o ninguno.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `listarCorridasPorAprobar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `producto_inversion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCorridasPorAprobar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCorridasPorAprobar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Falta si no hay más."
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las pendientes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin INVERSIONES_PROCESAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-rechazarCorridaDeInversiones",
+    "servicio": "inversiones",
+    "metodo": "POST",
+    "ruta": "/inversiones/corridas/{corridaId}/rechazo",
+    "operationId": "rechazarCorridaDeInversiones",
+    "modulo": "Operaciones",
+    "cu": null,
+    "proposito": "Rechaza lo que pidió otra persona, sin correr nada",
+    "explicacionNegocio": "Exige INVERSIONES_PROCESAR. Quien la pidio recibe AP-CU123-05; una que no espera decisión, AP-CU123-06. Repetirlo responde lo mismo y no cambia nada.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `rechazarCorridaDeInversiones`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `producto_inversion` al invocar `rechazarCorridaDeInversiones`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "inversiones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazo",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Corrida",
+      "campos": [
+        {
+          "nombre": "corridaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo corridaId de la operación"
+        },
+        {
+          "nombre": "operacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SINCRONIZAR_CATALOGO, SINCRONIZAR_VALORES, DEVENGAR, REINTENTAR_INSTRUCCIONES",
+          "descripcion": "Campo operacion de la operación"
+        },
+        {
+          "nombre": "clave",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo clave de la operación"
+        },
+        {
+          "nombre": "origen",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: API, PROGRAMADO",
+          "descripcion": "Campo origen de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, EN_CURSO, OK, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "parametro",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La fecha del devengo o cuantas instrucciones; solo si la pidio una persona."
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si la pidio una persona."
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "object",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "error",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo error de la operación"
+        },
+        {
+          "nombre": "iniciadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadaEn de la operación"
+        },
+        {
+          "nombre": "terminadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "corridaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "operacion": "SINCRONIZAR_CATALOGO",
+      "clave": "Ejemplo de texto",
+      "origen": "API",
+      "estado": "PEDIDA",
+      "parametro": "Ejemplo de texto",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": {},
+      "error": "Ejemplo de texto",
+      "iniciadaEn": "2026-10-20T14:30:00Z",
+      "terminadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La corrida rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-aprobarCorridaDeInversiones",
+    "servicio": "inversiones",
+    "metodo": "POST",
+    "ruta": "/inversiones/corridas/{corridaId}/aprobacion",
+    "operationId": "aprobarCorridaDeInversiones",
+    "modulo": "Operaciones",
+    "cu": null,
+    "proposito": "Aprueba y corre lo que pidio otra persona",
+    "explicacionNegocio": "Exige INVERSIONES_PROCESAR. Quien la pidio recibe AP-CU123-05; una que no existe o que corrio el reloj, AP-CU123-06. Aprobar una ya terminada devuelve lo que dejo; una fallida se vuelve a correr.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `aprobarCorridaDeInversiones`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `producto_inversion` al invocar `aprobarCorridaDeInversiones`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "inversiones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarCorridaDeInversiones",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "corridaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro corridaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Corrida",
+      "campos": [
+        {
+          "nombre": "corridaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo corridaId de la operación"
+        },
+        {
+          "nombre": "operacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SINCRONIZAR_CATALOGO, SINCRONIZAR_VALORES, DEVENGAR, REINTENTAR_INSTRUCCIONES",
+          "descripcion": "Campo operacion de la operación"
+        },
+        {
+          "nombre": "clave",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo clave de la operación"
+        },
+        {
+          "nombre": "origen",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: API, PROGRAMADO",
+          "descripcion": "Campo origen de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, EN_CURSO, OK, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "parametro",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La fecha del devengo o cuantas instrucciones; solo si la pidio una persona."
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si la pidio una persona."
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "object",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "error",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo error de la operación"
+        },
+        {
+          "nombre": "iniciadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadaEn de la operación"
+        },
+        {
+          "nombre": "terminadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "corridaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "corridaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "operacion": "SINCRONIZAR_CATALOGO",
+      "clave": "Ejemplo de texto",
+      "origen": "API",
+      "estado": "PEDIDA",
+      "parametro": "Ejemplo de texto",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": {},
+      "error": "Ejemplo de texto",
+      "iniciadaEn": "2026-10-20T14:30:00Z",
+      "terminadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La corrida con su resultado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
