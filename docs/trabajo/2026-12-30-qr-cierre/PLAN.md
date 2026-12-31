@@ -62,7 +62,7 @@
 | Repositorio público | sin datos personales ni detalles reservados |
 
 ## Trabajo que apareció en el camino (dentro de las microtareas de arriba)
-- El servidor no decía si el cobro estaba apagado: campo aditivo `cuotaPorQrDisponible` (aportes 5.5.0), en H1.S4.M1.
+- El servidor no decía si el cobro estaba apagado: campo aditivo `cuotaPorQrDisponible` (aportes 5.6.0), en H1.S4.M1.
 - La rama de partida tenía `SalidasDeDineroContratoTest` en rojo (ruta del QR sin declarar): declarada, en H1.S5.M1.
 - `dev` ya usa R-BIL-65: la regla nueva es **R-BIL-66**.
 

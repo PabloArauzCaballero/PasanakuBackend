@@ -20,7 +20,7 @@ ninguna
 ## Pendiente
 Ver «Qué falta para encender».
 
-## Pregunta para el dueño
+## Preguntas para el dueño
 **Llega un aviso de pago firmado para un QR vencido o anulado. ¿Qué hacemos?**
 Hoy: si la cuota todavía debe **por lo menos** ese importe y no hay un pago con saldo en proceso, **se acredita** (si ahora debe más,
 queda pagada en parte). Si ya está pagada, anulada, debe menos o hay un pago en proceso, **no se acredita** y queda en pagos sin aplicar,
@@ -34,8 +34,13 @@ ya tiene en pantalla o en el banco sigue vivo hasta que vence, y su aviso se tra
 - **A (recomendada): dejarlo así.** La vigencia es corta y la plata que entra por una cuota que se debe se acredita.
 - B: cerrar el período anula las órdenes vivas. Obliga a definir qué pasa con quien ya pagó ese QR.
 
+**Tercera pregunta (abierta, sin regla propuesta): llega el pago de un QR por más de lo que se debe** (la cuota se condonó en parte,
+o una parte ya se pagó con saldo). **¿Qué se hace con esa plata?**
+Hoy queda en pagos sin aplicar y ninguna de las dos salidas sirve: `APLICAR_A_LA_CUOTA` falla con `CUOTA_CERRADA` y `ANULAR` diría que
+la plata no entró, cuando sí entró.
+
 ## Qué falta para encender
-1. Respuesta a la pregunta de arriba.
+1. Respuesta a las preguntas de arriba.
 2. La vigencia del QR (`CUOTA_POR_QR_VIGENCIA`): no tiene valor por omisión y sin ella aportes no arranca encendido.
 3. El adaptador de una pasarela real: hoy solo existe la simulada, que no arranca fuera de `local`/`test`.
 4. El control que depende de Cumplimiento sigue pendiente de su decisión.
@@ -69,7 +74,7 @@ No se corrieron goldens (no se regeneran en la Mac) ni `test/a11y` sobre la uni�
 ## Cambios de comportamiento
 - Misma clave con la orden cerrada porque cambió el pendiente: sigue respondiendo `AP-CU21-02`. Si el pendiente es el mismo (p. ej. un pago
   con saldo rechazado), devuelve la orden `ANULADA` sin QR y la app ofrece pedir otro.
-- Contrato aportes 5.5.0: `ObligacionDelParticipante.cuotaPorQrDisponible` (opcional; ausente = no se ofrece; falso con sesión restringida).
+- Contrato aportes 5.6.0: `ObligacionDelParticipante.cuotaPorQrDisponible` (opcional; ausente = no se ofrece; falso con sesión restringida).
 
 ## Evidencia
 Carpeta `evidencia/`. Capturas de la pantalla (datos, vencido, apagado, error; 360, 768 y 1280; claro y oscuro) se generaron con una prueba
@@ -92,4 +97,14 @@ Campo nuevo en el contrato, declaración de la ruta en la lista de salidas de di
 - Si la app consulta mientras el banco todavía no confirmó, sigue mostrando el QR; el texto de «vencido» pide no pagar dos veces.
 
 ## Decisiones y ambigüedades
-La regla del aviso tardío no se decidió (pregunta arriba).
+La regla del aviso tardío no se decidió (preguntas arriba).
+
+## Relevo (WIP 2026-12-31)
+Hecho, sin comprobar todavía: unión con `origin/dev` (#1278), aportes 5.6.0 y tercera pregunta al dueño. PR #1283 abierto.
+
+Falta: terminar de regenerar, correr contrato de `aportes`, `testBarrido`, `verificar_*.py`, `spotlessCheck` y las 14 pruebas de la app, y
+cerrar con un commit sin salto de CI.
+
+Próximo comando (con el candado de la máquina; revisar `git status` y sumar lo regenerado):
+`bash scripts/regenerar.sh && ./gradlew :servicios:aportes:contractTest testBarrido spotlessCheck && for f in scripts/verificar_*.py; do python3 $f; done`,
+y en `apps/movil`: `flutter test test/widget/cuota_por_qr_pagada_en_parte_test.dart test/widget/pantalla_cuota_por_qr_test.dart test/widget/acceso_a_la_cuota_por_qr_test.dart`.

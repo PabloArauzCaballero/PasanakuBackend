@@ -44,7 +44,7 @@ class ObligacionAbierta {
   /// Devolución aprobada que todavía no llegó a la billetera (aportes 4.16.0).
   final Importe? devolucionEnCamino;
 
-  /// El servidor ofrece hoy pagarla con QR desde el banco (`cuotaPorQrDisponible`, aportes 5.5.0).
+  /// El servidor ofrece hoy pagarla con QR desde el banco (`cuotaPorQrDisponible`, aportes 5.6.0).
   /// Sin ese dato no se ofrece.
   final bool cuotaPorQr;
 
