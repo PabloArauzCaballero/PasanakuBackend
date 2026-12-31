@@ -29,7 +29,7 @@ import { textosPorAutorizar, type TextosDeClase } from './textos'
     } @else {
       <ul>
         @for (p of items(); track p.id) {
-          <li><ap-tarjeta-de-pendiente [pendiente]="p" [conRetiro]="clase() === 'reversos' || clase() === 'comisiones' || clase() === 'reembolsos'" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
+          <li><ap-tarjeta-de-pendiente [pendiente]="p" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
         }
       </ul>
       @if (siguiente()) { <ap-boton [cargando]="trayendoMas()" (pulsado)="masFilas()">{{ t.mas }}</ap-boton> }

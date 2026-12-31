@@ -91,6 +91,23 @@ describe('Esperan una segunda persona · CU-68, CU-99 y CU-123', () => {
     expect(texto(f)).toContain('Listo: quedó rechazado.')
   })
 
+  it.each(TODOS)('correcto · %s: retirar lo propio manda el motivo al rechazo y lo saca de la lista', async (acto) => {
+    const f = await abrir({ [acto]: [ACTOS[acto].fila({ impedimento: 'LA_PEDISTE' })] })
+    enTarjeta(f, 'Retirar mi pedido')!.click()
+    await asentar(f)
+    const area = f.nativeElement.querySelector('dialog[open] textarea') as HTMLTextAreaElement
+    area.value = 'Lo pedí por error, no corresponde.'
+    area.dispatchEvent(new Event('input'))
+    enDialogo(f, 'Retirar').click()
+    await asentar(f)
+    const p = http.expectOne((r) => r.method === 'POST' && r.url === GW + ACTOS[acto].rechazo)
+    expect(p.request.body).toEqual({ motivo: 'Lo pedí por error, no corresponde.' })
+    p.flush({})
+    await asentar(f)
+    expect(texto(f)).toContain('Listo: retiraste tu pedido.')
+    expect(f.nativeElement.querySelectorAll('ap-tarjeta-de-pendiente')).toHaveLength(0)
+  })
+
   it.each(TODOS)('límite · %s: lo que pidió uno mismo no se autoriza ni se rechaza, solo se retira', async (acto) => {
     const f = await abrir({ [acto]: [ACTOS[acto].fila({ impedimento: 'LA_PEDISTE' })] })
     expect(texto(f)).toContain('La pediste vos: la firma otra persona.')

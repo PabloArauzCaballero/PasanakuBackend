@@ -92,8 +92,6 @@ export class TarjetaDePendiente {
     const r = this.pendiente().reclamo
     return !!r && !r.sinDato && Date.parse(r.limiteVigente) < Date.now()
   })
-  /** Retirar el pedido propio, solo donde el servidor lo acepta. */
-  readonly conRetiro = input(true)
   /** Con parte en la operación tampoco se rechaza la de otro: el servidor lo vuelve a exigir. */
-  protected readonly rechazable = computed(() => this.pendiente().impedimento !== 'TENES_PARTE' && (this.conRetiro() || !this.mia()))
+  protected readonly rechazable = computed(() => this.pendiente().impedimento !== 'TENES_PARTE')
 }
