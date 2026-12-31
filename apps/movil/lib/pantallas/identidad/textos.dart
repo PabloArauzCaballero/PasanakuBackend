@@ -108,8 +108,9 @@ class TextosIdentidad {
   static const tipoDocumento = 'Tipo de documento';
   static const numeroDocumento = 'Número de CI';
   static const codigoNoLlega =
-      'El código dura 10 minutos. Si no llega, pedí una combinación nueva o '
-      'escribinos a soporte.';
+      'El código dura 10 minutos. Si ya tenés cuenta con este correo no llega '
+      'un código: te mandamos un aviso. Si no llega nada, pedí una combinación '
+      'nueva o escribinos a soporte.';
   static const yaTengoCuenta = 'Ya tengo una cuenta';
   static const reenviarCodigo = 'Enviar una combinación nueva';
   static const enviandoCodigo = 'Enviando código...';

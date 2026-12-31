@@ -1,9 +1,9 @@
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_tamano.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,15 +73,23 @@ class PasoCorreo extends ConsumerWidget {
                   ),
                   const SizedBox(height: Espacio.s4),
                   // F1.L4.M13: el servidor no dice si el correo ya tiene cuenta; el bloque es igual para todos.
-                  Alerta(
-                    titulo: TextosDelCodigoDeAlta.yaTenesCuenta,
-                    detalle: TextosDelCodigoDeAlta.yaTenesCuentaDetalle,
-                    accion: Boton(
-                      texto: TextosIdentidad.yaTengoCuenta,
-                      variante: BotonVariante.secundario,
-                      expandido: true,
-                      onPressed: () => context.go('/ingreso'),
-                    ),
+                  // En una línea si entra; con letra grande o pantalla angosta, en dos.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Espacio.s3,
+                    runSpacing: Espacio.s2,
+                    children: [
+                      Text(
+                        TextosDelCodigoDeAlta.yaTenesCuenta,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Boton(
+                        texto: TextosIdentidad.yaTengoCuenta,
+                        tamano: BotonTamano.sm,
+                        onPressed: () => context.go('/ingreso'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: Espacio.s4),
                   CampoOTP(

@@ -106,9 +106,6 @@ class TextosDelCodigoDeAlta {
   static const buscaEnSms = 'Buscá el código de seis dígitos en el SMS al';
   static const revisaSpam = 'Revisá también spam o correo no deseado.';
   static const yaTenesCuenta = '¿Ya tenés cuenta con este correo?';
-  static const yaTenesCuentaDetalle =
-      'En ese caso no llega un código: te mandamos un aviso. Ingresá con tu '
-      'cuenta.';
   static const sinConexion =
       'No hay conexión. Revisá tu señal y probá de nuevo.';
 }
