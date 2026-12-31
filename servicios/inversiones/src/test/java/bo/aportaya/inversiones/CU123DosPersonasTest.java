@@ -3,66 +3,16 @@ package bo.aportaya.inversiones;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.inversiones.aplicacion.VistaCorrida;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /** CU-123 · R-INV-11: lo que una persona pide correr a mano lo aprueba otra. Todo corre como {@code svc_inversiones}. */
-class CU123DosPersonasTest extends BaseDeAnalisis {
-
-    private static final LocalDate FECHA = LocalDate.of(2026, 10, 22);
-
-    private static final String MOTIVO = "El reloj no corrió ese día";
-
-    private UUID posicion;
-    private ContextoSesion quien;
-    private ContextoSesion otra;
-
-    @BeforeEach
-    void personas() {
-        conSaldo("20000.00");
-        posicion = posicionConfirmada(PRODUCTO_DPF, "10000.00");
-        quien = comoPersonal(persona());
-        otra = comoPersonal(persona());
-    }
-
-    /** Como lo emite identidad para el personal: sin ese rol, las politicas de fila no dejan ver las posiciones ajenas. */
-    private static ContextoSesion comoPersonal(UUID id) {
-        return ContextoSesion.de(id, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
-    }
-
-    private UUID persona() {
-        UUID id = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,
-                                               estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
-                VALUES (?, ?, 'Persona', 'De prueba', ?, DATE '1990-01-01', 'ACTIVO', 'BASICO', 'es', 'America/La_Paz', now())
-                """,
-                id,
-                id.toString().substring(0, 12),
-                "+5917" + String.format("%07d", Math.floorMod(id.getLeastSignificantBits(), 10_000_000)));
-        return id;
-    }
-
-    private int devengos() {
-        return contar("select count(*)::int from inversiones.devengo_dpf where posicion_inversion_id = ?", posicion);
-    }
-
-    private VistaCorrida pedida() {
-        return aMano.pedirDevengo(FECHA, MOTIVO, clave(), quien);
-    }
+class CU123DosPersonasTest extends BaseDeDosPersonas {
 
     @Test
     @DisplayName(
@@ -174,49 +124,6 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
         }
     }
 
-    @ParameterizedTest
-    @ValueSource(
-            strings = {
-                "update inversiones.corrida_trabajo set estado = 'EN_CURSO' where id = '%1$s'",
-                "update inversiones.corrida_trabajo set estado = 'EN_CURSO', aprobada_por = pedida_por where id = '%1$s'",
-                "update inversiones.corrida_trabajo set estado = 'OK', terminada_en = now() where id = '%1$s'",
-                "update inversiones.corrida_trabajo set pedida_por = '%2$s' where id = '%1$s'",
-                "update inversiones.corrida_trabajo set pedida_por = null where id = '%1$s'",
-                "update inversiones.corrida_trabajo set parametro = '2030-01-01' where id = '%1$s'",
-                "insert into inversiones.corrida_trabajo (operacion, clave_idempotencia, hash_solicitud, origen, estado, iniciada_en) values ('DEVENGAR', '%1$s', repeat('a', 64), 'API', 'EN_CURSO', now())"
-            })
-    @DisplayName("rechaza por R-INV-11 tambien directo en la base, con el rol del servicio")
-    void laBaseTampoco(String sql) {
-        var corrida = pedida();
-
-        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(otra, d -> {
-                    return d.execute(sql.formatted(corrida.id(), otra.usuarioId()));
-                })))
-                .hasStackTraceContaining("R-INV-11");
-
-        assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
-    }
-
-    @ParameterizedTest
-    @ValueSource(
-            strings = {
-                "update inversiones.corrida_trabajo set estado = 'EN_CURSO', aprobada_por = '%2$s' where id = '%1$s'",
-                "update inversiones.corrida_trabajo set estado = 'RECHAZADA', rechazada_por = '%2$s', motivo_rechazo = 'no', terminada_en = now() where id = '%1$s'",
-                "insert into inversiones.corrida_trabajo (operacion, clave_idempotencia, hash_solicitud, origen, estado, iniciada_en, pedida_por) values ('DEVENGAR', '%1$s', repeat('a', 64), 'API', 'PEDIDA', now(), '%2$s')"
-            })
-    @DisplayName("rechaza por R-INV-11 firmar a nombre de otra persona, directo en la base")
-    void firmaAjena(String sql) {
-        var corrida = pedida();
-        UUID tercero = persona();
-
-        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(otra, d -> {
-                    return d.execute(sql.formatted(corrida.id(), tercero));
-                })))
-                .hasStackTraceContaining("la firma la pone quien tiene la sesión");
-
-        assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
-    }
-
     private List<UUID> pendientes() {
         return aMano.pendientes(null, null, 100, otra).stream()
                 .map(p -> p.corrida().id())
@@ -271,36 +178,5 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
         assertThatThrownBy(() -> aMano.rechazar(corrida.id(), "Tarde para decir que no", otra))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-06"));
         assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("OK");
-    }
-
-    @ParameterizedTest
-    @ValueSource(
-            strings = {
-                "update inversiones.corrida_trabajo set estado = 'RECHAZADA', terminada_en = now(), rechazada_por = '%2$s' where id = '%1$s'",
-                "update inversiones.corrida_trabajo set rechazada_por = '%2$s', motivo_rechazo = 'x' where id = '%1$s'",
-                "update inversiones.corrida_trabajo set motivo = 'otro' where id = '%1$s'"
-            })
-    @DisplayName("rechaza por R-INV-11 un rechazo mal hecho directo en la base, con el rol del servicio")
-    void laBaseCuidaElRechazo(String sql) {
-        var corrida = pedida();
-        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(otra, d -> {
-                    return d.execute(sql.formatted(corrida.id(), otra.usuarioId()));
-                })))
-                .hasStackTraceContaining("R-INV-11");
-        assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
-    }
-
-    @Test
-    @DisplayName("rechaza por R-INV-11 volver a poner en marcha una corrida rechazada")
-    void laRechazadaNoVuelve() {
-        var corrida = pedida();
-        aMano.rechazar(corrida.id(), "No corresponde ese día", otra);
-        assertThatThrownBy(() -> tx.en(() -> {
-                    dsl.execute(
-                            "update inversiones.corrida_trabajo set estado = 'EN_CURSO', terminada_en = null, aprobada_por = ? where id = ?",
-                            otra.usuarioId(),
-                            corrida.id());
-                }))
-                .hasStackTraceContaining("R-INV-11");
     }
 }

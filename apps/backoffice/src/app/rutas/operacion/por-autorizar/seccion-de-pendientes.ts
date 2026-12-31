@@ -44,7 +44,8 @@ import { textosPorAutorizar, type TextosDeClase } from './textos'
     header p { color: var(--text-2); }
     .aviso:empty { display: none; }
     ul { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
-    ap-boton { justify-self: start; }
+    /* «Actualizar administradores de grupos» no entra en un renglón en un teléfono: se parte en vez de ensanchar la página. */
+    ap-boton { justify-self: start; max-width: 100%; min-width: 0; --boton-texto-ajuste: normal; }
   `,
 })
 export class SeccionDePendientes implements OnInit {
