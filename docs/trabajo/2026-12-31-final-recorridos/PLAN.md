@@ -52,9 +52,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | OPERADOR_PUBLICIDAD: dar de alta un anunciante | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S4.M2 | APROBADOR_PUBLICIDAD: aprobar una campaña | queda hecha desde la pantalla | guion + fila en la base | TODO |
-| H1.S4.M3 | MODERADOR_CONTENIDO: resolver una pieza o denuncia | queda hecha desde la pantalla | guion + fila en la base | TODO |
+| H1.S4.M1 | OPERADOR_PUBLICIDAD: dar de alta un anunciante | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g4-publicidad.txt` |
+| H1.S4.M2 | APROBADOR_PUBLICIDAD: aprobar una campaña | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g4-publicidad.txt` |
+| H1.S4.M3 | MODERADOR_CONTENIDO: resolver una pieza o denuncia | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g4-publicidad.txt` |
 
 ### H1.S5 — Soporte y operaciones
 **CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO

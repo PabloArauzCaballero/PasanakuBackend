@@ -1,0 +1,6 @@
+Defecto del producto: el rechazo AP-CU110-01 se mostraba como «Algo salio mal de nuestro lado. Proba de nuevo».
+Prueba en rojo ANTES del arreglo (errores.spec.ts):
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 23 passed (27)
+Despues:
+      Tests  27 passed (27)

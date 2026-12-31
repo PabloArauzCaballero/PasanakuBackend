@@ -59,3 +59,18 @@ describe('errores · un código por correo que todavía no se puede mandar', () 
     }
   })
 })
+
+/** El alta de un anunciante rechazada por una regla decia «algo salio mal de nuestro lado»: mandaba a reintentar en vano. */
+describe('errores · códigos de CU-110 (alta de anunciante)', () => {
+  it.each([
+    ['AP-CU110-01', 'identidad aprobada'],
+    ['AP-CU110-02', 'identificador'],
+    ['AP-CU110-03', 'socio'],
+    ['AP-CU110-05', 'no se dio de alta'],
+  ])('%s dice qué pasó y no el genérico', (codigo, texto) => {
+    const m = mensajeDe(codigo, 422)
+    expect(m).not.toContain('Algo salió mal')
+    expect(m).toContain(texto)
+    expect(m).not.toContain(codigo)
+  })
+})
