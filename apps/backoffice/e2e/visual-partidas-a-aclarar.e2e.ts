@@ -16,7 +16,7 @@ const VIEWPORTS = [
 const TEMAS = ['light', 'dark'] as const
 const id = (n: number) => `29000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
 const partida = (n: number, cambios: object = {}) => ({ partidaId: id(n), grupoId: id(n + 10), monto: '37.50', moneda: 'BOB', origen: 'APORTE', propuesta: false, propuestaPorMi: false, conQuienDevolver: true, ...cambios })
-const DATOS = { partidas: [partida(1), partida(2, { origen: 'REPOSICION', monto: '1250.00', propuesta: true }), partida(3, { origen: 'SOBRANTE', monto: '0.40', conQuienDevolver: false })] }
+const DATOS = { partidas: [partida(1), partida(2, { origen: 'REPOSICION', monto: '1250.00', propuesta: true }), partida(3, { origen: 'SOBRANTE', monto: '0.40', conQuienDevolver: false }), partida(4, { propuesta: true, propuestaPorMi: true })] }
 const VISTAS = [
   { nombre: 'datos', status: 200, cuerpo: DATOS, espera: 'No consta quién la pagó' },
   { nombre: 'vacio', status: 200, cuerpo: { partidas: [] }, espera: 'No hay partidas a aclarar.' },
@@ -87,8 +87,8 @@ for (const viewport of VIEWPORTS) {
         return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ partidaId: id(2), yaEstaba: false }) })
       })
       await abrir(page, 'CONTABILIDAD', 200, DATOS)
-      await expect(page.getByRole('button', { name: 'Proponer devolución' })).toHaveCount(0)
-      const autorizar = page.getByRole('button', { name: 'Autorizar devolución' }).locator('visible=true')
+      await expect(page.getByRole('button', { name: 'Proponer', exact: true })).toHaveCount(0)
+      const autorizar = page.getByRole('button', { name: 'Autorizar', exact: true }).locator('visible=true')
       await autorizar.focus()
       await page.keyboard.press('Enter')
       const dialogo = page.getByRole('dialog')

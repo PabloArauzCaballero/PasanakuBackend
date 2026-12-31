@@ -33,7 +33,7 @@ describe('PartidasAAclarar · [UI contra HTTP simulado] CU-29', () => {
 
   it('propone con motivo, ve importe y destino, y manda una sola vez', async () => {
     const f = await abrir([PREPARA], [partida()])
-    await pulsar(f, 'Proponer devolución')
+    await pulsar(f, 'Proponer')
     expect(texto(f)).toContain('37,50')
     expect(texto(f)).toContain('Billetera de quien la pagó')
     expect(boton(f, 'Enviar propuesta')!.disabled).toBe(true)
@@ -49,20 +49,20 @@ describe('PartidasAAclarar · [UI contra HTTP simulado] CU-29', () => {
 
   it('quien propuso no ve autorizar, aunque tenga las dos firmas', async () => {
     const f = await abrir([PREPARA, AUTORIZA], [partida({ propuesta: true, propuestaPorMi: true })])
-    expect(boton(f, 'Autorizar devolución')).toBeUndefined()
+    expect(boton(f, 'Autorizar')).toBeUndefined()
     expect(texto(f)).toContain('La propusiste vos')
   })
 
   it('cada permiso ofrece solo su firma', async () => {
     const soloAutoriza = await abrir([AUTORIZA], [partida()])
-    expect(boton(soloAutoriza, 'Proponer devolución')).toBeUndefined()
+    expect(boton(soloAutoriza, 'Proponer')).toBeUndefined()
     const soloPrepara = await abrir([PREPARA], [partida({ propuesta: true })])
-    expect(boton(soloPrepara, 'Autorizar devolución')).toBeUndefined()
+    expect(boton(soloPrepara, 'Autorizar')).toBeUndefined()
   })
 
   it('autoriza otra persona y el rechazo del servidor se muestra en palabras', async () => {
     const f = await abrir([AUTORIZA], [partida({ propuesta: true })])
-    await pulsar(f, 'Autorizar devolución')
+    await pulsar(f, 'Autorizar')
     expect(texto(f)).toContain('no se puede deshacer')
     await escribirMotivo(f, 'revisado')
     await pulsar(f, 'Autorizar y devolver')
@@ -74,7 +74,7 @@ describe('PartidasAAclarar · [UI contra HTTP simulado] CU-29', () => {
 
   it('mientras la firma viaja no se cierra con Cancelar ni Escape, y el doble clic manda una sola', async () => {
     const f = await abrir([AUTORIZA], [partida({ propuesta: true })])
-    await pulsar(f, 'Autorizar devolución')
+    await pulsar(f, 'Autorizar')
     await escribirMotivo(f, 'revisado')
     boton(f, 'Autorizar y devolver')!.click()
     boton(f, 'Autorizar y devolver')?.click()
@@ -92,7 +92,7 @@ describe('PartidasAAclarar · [UI contra HTTP simulado] CU-29', () => {
 
   it('un 400 queda en el campo del motivo', async () => {
     const f = await abrir([PREPARA], [partida()])
-    await pulsar(f, 'Proponer devolución')
+    await pulsar(f, 'Proponer')
     await escribirMotivo(f, 'x')
     await pulsar(f, 'Enviar propuesta')
     await responder(f, http.expectOne(`${LISTA}/${ID}/propuesta`), { codigo: 'AP-CU00-10', mensaje: 'crudo', trazaId: 't' }, 400)
@@ -101,7 +101,7 @@ describe('PartidasAAclarar · [UI contra HTTP simulado] CU-29', () => {
 
   it('límite: sin quién la pagó no ofrece firma; vacío orienta', async () => {
     const sin = await abrir([PREPARA, AUTORIZA], [partida({ conQuienDevolver: false })])
-    expect(boton(sin, 'Proponer devolución')).toBeUndefined()
+    expect(boton(sin, 'Proponer')).toBeUndefined()
     expect(texto(sin)).toContain('No consta quién la pagó')
     const vacia = await abrir([PREPARA], [])
     expect(texto(vacia)).toContain('No hay partidas a aclarar.')
