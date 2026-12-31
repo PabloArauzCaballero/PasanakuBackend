@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import path from 'node:path'
+import { esperarDibujo } from './captura-diagnosticada'
 
 /**
  * Apoyo de las pruebas visuales de H12 (carril F2): capturas por viewport y tema, desborde horizontal y contraste medido
@@ -53,6 +54,7 @@ export async function capturar(page: Page, prefijo: string, nombre: string, view
   await page.evaluate(() => document.fonts.ready)
   // El puntero queda donde hizo clic en otro ancho y, al cambiar el viewport, cae sobre otra pestaña: se ve «hover» como si fuera estado.
   await page.mouse.move(0, 0)
+  await esperarDibujo(page)
   await page.screenshot({ path: path.join(CAPTURAS, `${prefijo}-${nombre}-${viewport}-${tema}.png`), fullPage: true })
   const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(desborde, `${nombre} ${viewport} ${tema}: la página no desplaza en horizontal`).toBeLessThanOrEqual(0)

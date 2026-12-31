@@ -10,12 +10,12 @@
 - IN: medición en Linux y el apoyo que saca capturas. OUT: reintentos, plazos y las pantallas.
 
 ## H1 — Causa y arreglo
-**CA:** Dada una captura después de cambiar el tamaño, cuando la máquina está cargada, entonces no falla. **DoD:** medición con y sin espera. **Estado:** EN CURSO
+**CA:** Dada una captura después de cambiar el tamaño, cuando la máquina está cargada, entonces no falla. **DoD:** medición con y sin espera. **Estado:** A MEDIAS
 
 ### H1.S1 — Medir y corregir
-**CA:** igual al del hito. **DoD:** los comandos de la tabla. **Estado:** EN CURSO
+**CA:** igual al del hito. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reproducir la falla en Linux con carga | Falla al menos una vez sin la espera y ninguna con ella | flujo temporal `medicion captura` | EN CURSO |
-| H1.S1.M2 | Esperar el cuadro del tamaño nuevo antes de capturar | Ninguna prueba captura justo después de cambiar el tamaño | pruebas de pantalla de la web y el backoffice | TODO |
+| H1.S1.M1 | Reproducir la falla en Linux con carga | Falla al menos una vez sin la espera y ninguna con ella | `evidencia/medicion.txt` | HECHO |
+| H1.S1.M2 | Esperar el cuadro del tamaño nuevo antes de capturar | Los apoyos comunes, por donde pasaron las fallas de la CI, esperan el dibujo | pruebas de pantalla de la web y el backoffice | A MEDIAS — escrito en los dos apoyos comunes; falta ver en verde las pruebas de pantalla de la CI |
