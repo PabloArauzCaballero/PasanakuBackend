@@ -23,14 +23,21 @@ jobs:
   emulador:
     name: ${{ matrix.modo }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        modo: [camara, pago]
+        # Cada recorrido levanta solo sus servicios: con seis JVM, Kafka y el emulador el runner de 16 GB dejaba
+        # de responder (corrida 53049260108).
+        include:
+          - modo: camara
+            servicios: ''
+          - modo: pago
+            servicios: identidad nucleo-financiero
+          - modo: grupo
+            servicios: identidad nucleo-financiero grupos notificaciones transparencia
     env:
-      # Los que hacen falta para pagar un QR y ver la vista previa de un grupo.
-      SOLO_SERVICIOS: identidad nucleo-financiero grupos notificaciones tarifas transparencia
+      SOLO_SERVICIOS: ${{ matrix.servicios }}
     steps:
       - uses: actions/checkout@v4
       - name: espacio para las imágenes y el emulador
@@ -76,7 +83,7 @@ jobs:
       - name: dependencias de los guiones
         run: python3 -m pip install -q argon2-cffi cryptography 'qrcode[pil]' pillow
       - name: pila local reducida (servicios reales; banco y correo son dobles)
-        if: matrix.modo == 'pago'
+        if: matrix.modo != 'camara'
         run: bash despliegue/ensayos/ciclo_central_stack.sh
       # Con la pila arriba y ANTES de emitir el QR (que vence) y de arrancar el emulador.
       - name: compilar los APK de prueba
@@ -85,17 +92,25 @@ jobs:
         run: |
           sudo fallocate -l 8G /mnt/intercambio && sudo chmod 600 /mnt/intercambio
           sudo mkswap /mnt/intercambio && sudo swapon /mnt/intercambio
+          # El demonio de Kotlin sobrevive a `gradlew --stop` con su memoria reservada.
+          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+          # El emulador (sin GPU) y el agente del runner primero; los servicios, con lo que sobre.
+          docker ps -q | xargs -r docker update --cpu-shares 256 >/dev/null
           free -h
       - name: datos sintéticos y cartel de la cámara
         run: |
           mkdir -p "$RUNNER_TEMP/datos" evidencia-emulador/${{ matrix.modo }}
-          if [ "${{ matrix.modo }}" = pago ]; then
-            python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos" | tee evidencia-emulador/pago/preparar.txt
-            cp "$RUNNER_TEMP/datos/qr-cobro.png" "$RUNNER_TEMP/datos/cartel.png"
-          else
+          if [ "${{ matrix.modo }}" = camara ]; then
             python3 scripts/emulador/imagenes.py "$RUNNER_TEMP/datos/cartel.png"
+          else
+            python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos" |
+              tee evidencia-emulador/${{ matrix.modo }}/preparar.txt
+            qr=$([ "${{ matrix.modo }}" = pago ] && echo qr-cobro.png || echo qr-invitacion.png)
+            cp "$RUNNER_TEMP/datos/$qr" "$RUNNER_TEMP/datos/cartel.png"
           fi
       - name: pruebas en el emulador
+        # Si algo se cuelga, que corte acá y todavía se puedan leer los registros.
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -108,10 +123,10 @@ jobs:
           pre-emulator-launch-script: bash scripts/emulador/escena.sh "$RUNNER_TEMP/datos/cartel.png"
           script: bash scripts/emulador/correr.sh ${{ matrix.modo }} "$RUNNER_TEMP/datos" "$RUNNER_TEMP/apk"
       - name: registros de los servicios si algo falló
-        if: failure() && matrix.modo == 'pago'
+        if: failure() && matrix.modo != 'camara'
         run: |
           for s in $SOLO_SERVICIOS gateway; do
-            docker logs --tail 150 "aportaya-$s" > "evidencia-emulador/pago/servicio-$s.log" 2>&1 || true
+            docker logs --tail 150 "aportaya-$s" > "evidencia-emulador/${{ matrix.modo }}/servicio-$s.log" 2>&1 || true
           done
       - uses: actions/upload-artifact@v4
         if: always()

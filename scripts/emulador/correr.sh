@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 # Corre las pruebas de apps/movil/integration_test/emulador/ en el emulador ya arrancado.
-#   correr.sh <camara|pago> <carpeta-de-datos-fuera-del-repo> <carpeta-de-apk (compilar.sh)>
+#   correr.sh <camara|pago|grupo> <carpeta-de-datos-fuera-del-repo> <carpeta-de-apk (compilar.sh)>
 # Deja en evidencia-emulador/ las capturas y las líneas literales; sale distinto de 0 si algo no pasó.
 set -uo pipefail
-modo="${1:?camara|pago}"; datos="${2:?carpeta}"; apks="${3:?carpeta de apk}"
+modo="${1:?camara|pago|grupo}"; datos="${2:?carpeta}"; apks="${3:?carpeta de apk}"
 raiz="$(cd "$(dirname "$0")/../.." && pwd)"; evid="$raiz/evidencia-emulador/$modo"
 mkdir -p "$evid/capturas"
 serie=emulator-5554; app=bo.aportaya.aportaya_movil; fallo=0
 adb -s $serie wait-for-device
 adb -s $serie reverse tcp:5099 tcp:5099
+# El lanzador del emulador sin GPU se cuelga y su cartel «isn't responding» tapa las capturas.
+adb -s $serie shell settings put global hide_error_dialogs 1
+adb -s $serie shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 # El permiso de cámara se concede apenas la app queda instalada (nadie puede tocar el diálogo).
 (while true; do adb -s $serie shell pm grant $app android.permission.CAMERA >/dev/null 2>&1; sleep 1; done) &
 concede=$!
-if [ "$modo" = pago ]; then cuenta="$datos/cuenta"; else cuenta="$datos/sin-cuenta"; printf '\n\n\n' > "$cuenta"; fi
+if [ "$modo" != camara ]; then cuenta="$datos/cuenta"; else cuenta="$datos/sin-cuenta"; printf '\n\n\n' > "$cuenta"; fi
 python3 -I "$raiz/scripts/puente_telefono.py" android $serie "$evid/capturas" 127.0.0.1 < "$cuenta" &
 puente=$!
 trap 'kill $concede $puente 2>/dev/null' EXIT
@@ -29,18 +32,14 @@ probar() { # nombre de la prueba, sin extensión
   if [ "$rc" -ne 0 ] || grep -qE '^FILA\|[^|]+\|FAIL' "$log" || ! grep -qE '^FILA\|[^|]+\|PASS' "$log"; then fallo=1; fi
 }
 
-if [ "$modo" = camara ]; then
-  probar e02_camara_del_alta_test
-else
-  probar e01_pagar_qr_leido_test
-  python3 "$raiz/scripts/emulador/preparar.py" saldo "$datos" | grep '^PREPARAR|SALDO' >> "$evid/resumen.txt" || fallo=1
-  if [ -s "$datos/qr-invitacion.png" ]; then
-    # La cámara vuelve a leer la escena al abrirse: se cambia el cartel entre una prueba y otra.
-    cp "$datos/qr-invitacion.png" "$ANDROID_HOME/emulator/resources/custom.png"
-    probar e03_vista_previa_del_grupo_test
-  else
-    echo "e03: no se corrió, no hubo QR de invitación (ver PREPARAR|AVISO)" >> "$evid/resumen.txt"
-  fi
-fi
+case "$modo" in
+  camara) probar e02_camara_del_alta_test ;;
+  pago)
+    probar e01_pagar_qr_leido_test
+    python3 "$raiz/scripts/emulador/preparar.py" saldo "$datos" | grep '^PREPARAR|SALDO' >> "$evid/resumen.txt" || fallo=1
+    ;;
+  grupo) probar e03_vista_previa_del_grupo_test ;;
+esac
+free -h
 echo "===== resumen ====="; cat "$evid/resumen.txt"
 exit $fallo
