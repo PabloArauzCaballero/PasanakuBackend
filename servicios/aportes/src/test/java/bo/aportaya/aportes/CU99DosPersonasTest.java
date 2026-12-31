@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor.EntradaAlta;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor.EntradaEnrutamiento;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
@@ -147,7 +148,8 @@ class CU99DosPersonasTest extends BaseDeAportes {
         UUID id = alta("directo");
 
         assertThatThrownBy(
-                        () -> transaccion.executeWithoutResult(t -> dsl.execute(sql.formatted(id, otra.usuarioId()))))
+                        () -> transaccion.executeWithoutResult(t ->
+                                new Datos(dsl).conContexto(otra, d -> d.execute(sql.formatted(id, otra.usuarioId())))))
                 .hasStackTraceContaining("R-TAR-34");
 
         assertThat(activo(id)).isFalse();
@@ -233,7 +235,8 @@ class CU99DosPersonasTest extends BaseDeAportes {
     void laBaseCuidaElRechazo(String sql) {
         UUID id = alta("directo");
         assertThatThrownBy(
-                        () -> transaccion.executeWithoutResult(t -> dsl.execute(sql.formatted(id, otra.usuarioId()))))
+                        () -> transaccion.executeWithoutResult(t ->
+                                new Datos(dsl).conContexto(otra, d -> d.execute(sql.formatted(id, otra.usuarioId())))))
                 .hasStackTraceContaining("R-TAR-34");
         assertThat(pendientes()).containsExactly(id);
     }

@@ -189,10 +189,30 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
     void laBaseTampoco(String sql) {
         var corrida = pedida();
 
-        assertThatThrownBy(() -> tx.en(() -> {
-                    dsl.execute(sql.formatted(corrida.id(), otra.usuarioId()));
-                }))
+        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(otra, d -> {
+                    return d.execute(sql.formatted(corrida.id(), otra.usuarioId()));
+                })))
                 .hasStackTraceContaining("R-INV-11");
+
+        assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "update inversiones.corrida_trabajo set estado = 'EN_CURSO', aprobada_por = '%2$s' where id = '%1$s'",
+                "update inversiones.corrida_trabajo set estado = 'RECHAZADA', rechazada_por = '%2$s', motivo_rechazo = 'no', terminada_en = now() where id = '%1$s'",
+                "insert into inversiones.corrida_trabajo (operacion, clave_idempotencia, hash_solicitud, origen, estado, iniciada_en, pedida_por) values ('DEVENGAR', '%1$s', repeat('a', 64), 'API', 'PEDIDA', now(), '%2$s')"
+            })
+    @DisplayName("rechaza por R-INV-11 firmar a nombre de otra persona, directo en la base")
+    void firmaAjena(String sql) {
+        var corrida = pedida();
+        UUID tercero = persona();
+
+        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(otra, d -> {
+                    return d.execute(sql.formatted(corrida.id(), tercero));
+                })))
+                .hasStackTraceContaining("la firma la pone quien tiene la sesión");
 
         assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
     }
@@ -252,9 +272,9 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
     @DisplayName("rechaza por R-INV-11 un rechazo mal hecho directo en la base, con el rol del servicio")
     void laBaseCuidaElRechazo(String sql) {
         var corrida = pedida();
-        assertThatThrownBy(() -> tx.en(() -> {
-                    dsl.execute(sql.formatted(corrida.id(), otra.usuarioId()));
-                }))
+        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(otra, d -> {
+                    return d.execute(sql.formatted(corrida.id(), otra.usuarioId()));
+                })))
                 .hasStackTraceContaining("R-INV-11");
         assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
     }

@@ -2639,6 +2639,7 @@ CREATE TRIGGER tg_proveedor_pago_personas_no_se_borran
      OR (OLD.motivo_rechazo IS NOT NULL AND NEW.motivo_rechazo IS DISTINCT FROM OLD.motivo_rechazo)))
   EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quién dio de alta, quién decidió y por qué no se borran');
 
+
 -- R-TAR-11 · no devolver más de lo cobrado
 -- R1-01 (REV-1): bajo READ COMMITTED dos devoluciones simultáneas no ven la fila sin confirmar de la otra y las
 -- dos pasan el tope (8 pedidos de Bs 18 sobre Bs 18 dejaban Bs 144). Se serializa por devengo con un candado
@@ -3815,6 +3816,68 @@ $$ LANGUAGE sql STABLE;
 CREATE OR REPLACE FUNCTION fn_seg_es_sistema() RETURNS BOOLEAN AS $$
   SELECT COALESCE(current_setting('app.rol', true), '') = 'sistema';
 $$ LANGUAGE sql STABLE;
+
+-- R-TAR-34 / R-INV-11 / R-GRP-27 · la firma es de quien tiene la sesión: un servicio no escribe el nombre de otra persona
+-- (ni firma sin sesion). Van aca porque el WHEN necesita que fn_seg_usuario_actual ya exista.
+CREATE OR REPLACE FUNCTION fn_seg_firma_de_la_sesion() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION '%: la firma la pone quien tiene la sesión', TG_ARGV[0];
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_firma_alta ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_firma_alta
+  BEFORE INSERT ON proveedor_pago
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.creado_por IS NOT NULL
+                     AND NEW.creado_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-TAR-34');
+DROP TRIGGER IF EXISTS tg_proveedor_pago_firma_activa ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_firma_activa
+  BEFORE UPDATE OF activado_por ON proveedor_pago
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.activado_por IS NOT NULL AND NEW.activado_por IS DISTINCT FROM OLD.activado_por
+                     AND NEW.activado_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-TAR-34');
+DROP TRIGGER IF EXISTS tg_proveedor_pago_firma_rechaza ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_firma_rechaza
+  BEFORE UPDATE OF rechazado_por ON proveedor_pago
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.rechazado_por IS NOT NULL AND NEW.rechazado_por IS DISTINCT FROM OLD.rechazado_por
+                     AND NEW.rechazado_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-TAR-34');
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_firma_pide ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_firma_pide
+  BEFORE INSERT ON grupos.solicitud_sustitucion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.solicitada_por IS NOT NULL
+                     AND NEW.solicitada_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-GRP-27');
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_firma_rechaza ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_firma_rechaza
+  BEFORE UPDATE OF rechazada_por ON grupos.solicitud_sustitucion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.rechazada_por IS NOT NULL AND NEW.rechazada_por IS DISTINCT FROM OLD.rechazada_por
+                     AND NEW.rechazada_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-GRP-27');
+DROP TRIGGER IF EXISTS tg_sustitucion_administrador_firma ON grupos.sustitucion_administrador;
+CREATE TRIGGER tg_sustitucion_administrador_firma
+  BEFORE INSERT ON grupos.sustitucion_administrador
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.actor_id IS NOT NULL
+                     AND NEW.actor_id IS DISTINCT FROM fn_seg_usuario_actual() AND NOT fn_seg_es_sistema())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-GRP-27');
+DROP TRIGGER IF EXISTS tg_corrida_trabajo_firma_pide ON corrida_trabajo;
+CREATE TRIGGER tg_corrida_trabajo_firma_pide
+  BEFORE INSERT ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.pedida_por IS NOT NULL
+                     AND NEW.pedida_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-INV-11');
+DROP TRIGGER IF EXISTS tg_corrida_trabajo_firma_aprueba ON corrida_trabajo;
+CREATE TRIGGER tg_corrida_trabajo_firma_aprueba
+  BEFORE UPDATE OF aprobada_por ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.aprobada_por IS NOT NULL AND NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por
+                     AND NEW.aprobada_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-INV-11');
+DROP TRIGGER IF EXISTS tg_corrida_trabajo_firma_rechaza ON corrida_trabajo;
+CREATE TRIGGER tg_corrida_trabajo_firma_rechaza
+  BEFORE UPDATE OF rechazada_por ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.rechazada_por IS NOT NULL AND NEW.rechazada_por IS DISTINCT FROM OLD.rechazada_por
+                     AND NEW.rechazada_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-INV-11');
 
 -- La cobertura NO se escribe a mano. Una lista de tablas escrita a mano se
 -- desactualiza en el primer módulo nuevo, y una tabla olvidada no falla: queda
@@ -5778,6 +5841,7 @@ CREATE TRIGGER tg_sustitucion_administrador_dos_personas
 -- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo.
 CREATE OR REPLACE FUNCTION fn_grp_pedido_de_sustitucion_fijo() RETURNS trigger AS $$
 BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-GRP-27: %', TG_ARGV[0]; END IF;
   IF TG_OP = 'UPDATE' AND OLD.rechazada_por IS NULL AND NEW.rechazada_por IS NOT NULL
      AND NEW.rechazada_por <> OLD.solicitada_por AND NEW.rechazada_en IS NOT NULL
      AND length(btrim(coalesce(NEW.motivo_rechazo, ''))) > 0
@@ -5797,6 +5861,47 @@ CREATE TRIGGER tg_solicitud_sustitucion_nace_sin_decidir
   BEFORE INSERT ON grupos.solicitud_sustitucion
   FOR EACH ROW WHEN (NEW.rechazada_por IS NOT NULL)
   EXECUTE FUNCTION fn_grp_pedido_de_sustitucion_fijo();
+
+
+-- Quién administra un grupo no se cambia suelto. Un servicio solo pone la marca al crear el grupo (quien lo crea, sobre sí,
+-- y si el grupo no tiene administrador) o la mueve junto con la sustitución que queda escrita en la misma transacción.
+CREATE OR REPLACE FUNCTION fn_grp_administrador_solo_por_su_camino() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NOT fn_seg_es_sistema() AND (NEW.usuario_id IS DISTINCT FROM fn_seg_usuario_actual()
+       OR EXISTS (SELECT 1 FROM grupos.participante p WHERE p.grupo_id = NEW.grupo_id AND p.es_organizador)) THEN
+      RAISE EXCEPTION 'R-GRP-27: administrador nace solo quien crea su propio grupo';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
+                  WHERE a.grupo_id = NEW.grupo_id AND a.xmin = pg_current_xact_id()::xid
+                    AND NEW.id = CASE WHEN NEW.es_organizador THEN a.entrante_participante_id
+                                      ELSE a.saliente_participante_id END) THEN
+    RAISE EXCEPTION 'R-GRP-27: el administrador se cambia con su sustitución escrita en la misma transacción';
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_participante_administrador_nace ON grupos.participante;
+CREATE TRIGGER tg_participante_administrador_nace
+  BEFORE INSERT ON grupos.participante
+  FOR EACH ROW WHEN (NEW.es_organizador AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_grp_administrador_solo_por_su_camino();
+
+DROP TRIGGER IF EXISTS tg_participante_administrador_fijo ON grupos.participante;
+CREATE TRIGGER tg_participante_administrador_fijo
+  BEFORE UPDATE OF usuario_id, grupo_id ON grupos.participante
+  FOR EACH ROW WHEN (OLD.es_organizador AND current_user LIKE 'svc\_%'
+                     AND (NEW.usuario_id, NEW.grupo_id) IS DISTINCT FROM (OLD.usuario_id, OLD.grupo_id))
+  EXECUTE FUNCTION fn_grp_pedido_de_sustitucion_fijo('la fila del administrador no se le pasa a otra persona ni a otro grupo');
+
+DROP TRIGGER IF EXISTS tg_participante_administrador_cambia ON grupos.participante;
+CREATE CONSTRAINT TRIGGER tg_participante_administrador_cambia
+  AFTER UPDATE OF es_organizador ON grupos.participante
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW WHEN (OLD.es_organizador IS DISTINCT FROM NEW.es_organizador AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_grp_administrador_solo_por_su_camino();
 
 -- R-GRP-18 · plantel, calendario y reglas congelados al comprometer el sorteo
 ALTER TABLE grupos.snapshot_sorteo
@@ -12666,6 +12771,7 @@ CREATE TRIGGER tg_corrida_trabajo_personas_no_se_borran
      OR (OLD.origen <> 'API' AND NEW.origen = 'API')))
   EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida('quién pidió y quién aprobó no se borran, y el origen no se cambia');
 ```
+
 
 ---
 
