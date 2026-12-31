@@ -1270,7 +1270,7 @@
       ]
     },
     {
-      "name": "rechazarProveedorDePago · Rechazar un proveedor de pago que dio de alta otra persona",
+      "name": "rechazarProveedorDePago · Rechazar o retirar un proveedor de pago que espera",
       "request": {
         "method": "POST",
         "header": [
@@ -1307,7 +1307,7 @@
             }
           ]
         },
-        "description": "## Rechazar un proveedor de pago que dio de alta otra persona\n\nExige PROVEEDOR_PAGO_REGISTRAR. No se puede deshacer: su código queda usado. AP-CU99-08 lo dio de alta quien lo rechaza · AP-CU99-09 no espera decisión. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `rechazarProveedorDePago` |\n| **Ruta** | `POST /api/v1/pagos/proveedores/{proveedorId}/rechazo` |\n| **Permiso** | `PROVEEDOR_PAGO_REGISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Rechazar o retirar un proveedor de pago que espera\n\nExige PROVEEDOR_PAGO_REGISTRAR. No se puede deshacer: su código queda usado. Lo rechaza otra persona, o lo retira quien lo dio de alta. AP-CU99-09 no espera decisión. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `rechazarProveedorDePago` |\n| **Ruta** | `POST /api/v1/pagos/proveedores/{proveedorId}/rechazo` |\n| **Permiso** | `PROVEEDOR_PAGO_REGISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",

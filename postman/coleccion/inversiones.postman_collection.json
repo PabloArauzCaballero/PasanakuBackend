@@ -1716,7 +1716,7 @@
       ]
     },
     {
-      "name": "rechazarCorridaDeInversiones · Rechaza lo que pidió otra persona, sin correr nada",
+      "name": "rechazarCorridaDeInversiones · Rechazar o retirar una corrida pedida, sin correr nada",
       "request": {
         "method": "POST",
         "header": [
@@ -1753,7 +1753,7 @@
             }
           ]
         },
-        "description": "## Rechaza lo que pidió otra persona, sin correr nada\n\nExige INVERSIONES_PROCESAR. Quien la pidio recibe AP-CU123-05; una que no espera decisión, AP-CU123-06. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `rechazarCorridaDeInversiones` |\n| **Ruta** | `POST /api/v1/inversiones/corridas/{corridaId}/rechazo` |\n| **Permiso** | `INVERSIONES_PROCESAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Rechazar o retirar una corrida pedida, sin correr nada\n\nExige INVERSIONES_PROCESAR. La rechaza otra persona, o la retira quien la pidió. Una que no espera decisión, AP-CU123-06. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `rechazarCorridaDeInversiones` |\n| **Ruta** | `POST /api/v1/inversiones/corridas/{corridaId}/rechazo` |\n| **Permiso** | `INVERSIONES_PROCESAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",

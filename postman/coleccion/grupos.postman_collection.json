@@ -935,7 +935,7 @@
       ]
     },
     {
-      "name": "rechazarSustitucionDeAdministrador · Otra persona rechaza el cambio de administrador, y el grupo sigue como estaba",
+      "name": "rechazarSustitucionDeAdministrador · Rechazar o retirar el cambio de administrador pedido; el grupo sigue como estaba",
       "request": {
         "method": "POST",
         "header": [
@@ -974,7 +974,7 @@
             }
           ]
         },
-        "description": "## Otra persona rechaza el cambio de administrador, y el grupo sigue como estaba\n\nAP-CU68-13 lo rechaza quien quedaría administrando · 18 lo rechaza quien lo pidió · 19 ese pedido no está pendiente. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `rechazarSustitucionDeAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo` |\n| **Permiso** | `GRUPO_ADMINISTRADOR_SUSTITUIR` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Rechazar o retirar el cambio de administrador pedido; el grupo sigue como estaba\n\nLo rechaza otra persona, o lo retira quien lo pidió. AP-CU68-13 lo rechaza quien quedaría administrando · 19 ese pedido no está pendiente. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `rechazarSustitucionDeAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo` |\n| **Permiso** | `GRUPO_ADMINISTRADOR_SUSTITUIR` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
