@@ -367,9 +367,10 @@ paths:
   /grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo:
     post:
       operationId: rechazarSustitucionDeAdministrador
-      summary: Otra persona rechaza el cambio de administrador, y el grupo sigue como estaba
+      summary: Rechazar o retirar el cambio de administrador pedido; el grupo sigue como estaba
       description: >-
-        AP-CU68-13 lo rechaza quien quedaría administrando · 18 lo rechaza quien lo pidió · 19 ese pedido no está pendiente.
+        Lo rechaza otra persona, o lo retira quien lo pidió. AP-CU68-13 lo rechaza quien quedaría administrando · 19 ese pedido
+        no está pendiente.
         Repetirlo responde lo mismo y no cambia nada.
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }

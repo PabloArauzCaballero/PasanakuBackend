@@ -72,7 +72,10 @@ public class CU99ActivarProveedor {
         });
     }
 
-    /** Rechazar uno ya rechazado por la misma persona devuelve lo mismo y no escribe nada. */
+    /**
+     * Lo rechaza la segunda persona, o lo retira quien lo dio de alta. Repetirlo la misma persona devuelve lo mismo y no
+     * escribe nada.
+     */
     @Transactional
     public CU99EnrutarProveedor.SalidaAlta rechazar(UUID proveedorId, String motivo, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
@@ -81,7 +84,10 @@ public class CU99ActivarProveedor {
                     .filter(p -> !p.activo())
                     .orElseThrow(CU99ActivarProveedor::noEspera);
             if (!proveedor.rechazadoPor().filter(ctx.usuarioId()::equals).isPresent()) {
-                exigirQuePuedaDecidir(proveedor, ctx);
+                exigirConAutor(proveedor);
+                if (proveedor.rechazadoPor().isPresent()) {
+                    throw noEspera();
+                }
                 pendientes.rechazar(
                         dsl,
                         proveedorId,
@@ -108,17 +114,20 @@ public class CU99ActivarProveedor {
     }
 
     private static void exigirQuePuedaDecidir(ProveedorPagoRepositorio.ParaActivar proveedor, ContextoSesion ctx) {
-        UUID creador = proveedor
-                .creadoPor()
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(99, 9),
-                        "No se sabe quien dio de alta a este proveedor: hay que darlo de alta de nuevo."));
-        if (creador.equals(ctx.usuarioId())) {
+        if (exigirConAutor(proveedor).equals(ctx.usuarioId())) {
             throw new ErrorDeNegocio(CodigoError.de(99, 8), "Lo decide otra persona que quien lo dio de alta.");
         }
         if (proveedor.rechazadoPor().isPresent()) {
             throw noEspera();
         }
+    }
+
+    private static UUID exigirConAutor(ProveedorPagoRepositorio.ParaActivar proveedor) {
+        return proveedor
+                .creadoPor()
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(99, 9),
+                        "No se sabe quien dio de alta a este proveedor: hay que darlo de alta de nuevo."));
     }
 
     private static ErrorDeNegocio noEspera() {

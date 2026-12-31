@@ -91,10 +91,11 @@ describe('Esperan una segunda persona · CU-68, CU-99 y CU-123', () => {
     expect(texto(f)).toContain('Listo: quedó rechazado.')
   })
 
-  it.each(TODOS)('límite · %s: lo que pidió uno mismo no se autoriza ni se rechaza, y dice por qué', async (acto) => {
+  it.each(TODOS)('límite · %s: lo que pidió uno mismo no se autoriza ni se rechaza, solo se retira', async (acto) => {
     const f = await abrir({ [acto]: [ACTOS[acto].fila({ impedimento: 'LA_PEDISTE' })] })
     expect(texto(f)).toContain('La pediste vos: la firma otra persona.')
-    for (const x of ['Autorizar', 'Rechazar', 'Retirar mi pedido']) expect(enTarjeta(f, x)).toBeUndefined()
+    for (const x of ['Autorizar', 'Rechazar']) expect(enTarjeta(f, x)).toBeUndefined()
+    expect(enTarjeta(f, 'Retirar mi pedido')).toBeDefined()
   })
 
   it('inválido · si ya lo resolvió otra persona, la tarjeta dice por qué y no muestra el mensaje interno', async () => {

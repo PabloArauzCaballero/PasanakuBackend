@@ -2596,9 +2596,9 @@ BEGIN
     RAISE EXCEPTION 'R-TAR-34: un proveedor rechazado no se activa ni se vuelve a decidir';
   END IF;
   IF OLD.rechazado_por IS NULL AND NEW.rechazado_por IS NOT NULL
-     AND (OLD.activo OR NEW.activo OR NEW.creado_por IS NULL OR NEW.rechazado_por = NEW.creado_por
+     AND (OLD.activo OR NEW.activo OR NEW.creado_por IS NULL
           OR length(btrim(coalesce(NEW.motivo_rechazo, ''))) = 0) THEN
-    RAISE EXCEPTION 'R-TAR-34: a un proveedor que espera lo rechaza otra persona que quien lo dio de alta, y dice por qué';
+    RAISE EXCEPTION 'R-TAR-34: se rechaza o se retira un proveedor que espera, y se dice por qué';
   END IF;
   IF NEW.activo AND NOT OLD.activo THEN
     IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
@@ -5838,19 +5838,20 @@ CREATE TRIGGER tg_sustitucion_administrador_dos_personas
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
   EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
 
--- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo.
+-- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez y con motivo. Si lo firma quien
+-- lo pidió, es un retiro: sin eso un pedido que nadie decide queda trabado.
 CREATE OR REPLACE FUNCTION fn_grp_pedido_de_sustitucion_fijo() RETURNS trigger AS $$
 BEGIN
   IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-GRP-27: %', TG_ARGV[0]; END IF;
   IF TG_OP = 'UPDATE' AND OLD.rechazada_por IS NULL AND NEW.rechazada_por IS NOT NULL
-     AND NEW.rechazada_por <> OLD.solicitada_por AND NEW.rechazada_en IS NOT NULL
+     AND NEW.rechazada_en IS NOT NULL
      AND length(btrim(coalesce(NEW.motivo_rechazo, ''))) > 0
      AND to_jsonb(NEW) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
          = to_jsonb(OLD) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
      AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a WHERE a.clave_idempotencia = OLD.id) THEN
     RETURN NEW;
   END IF;
-  RAISE EXCEPTION 'R-GRP-27: lo pedido no se cambia ni se borra; lo rechaza otra persona, una vez y con motivo';
+  RAISE EXCEPTION 'R-GRP-27: lo pedido no se cambia ni se borra; se rechaza o se retira una vez y con motivo';
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_solicitud_sustitucion_fija
@@ -12732,9 +12733,9 @@ BEGIN
       RAISE EXCEPTION 'R-INV-11: el motivo de lo que se pidió no se cambia';
     END IF;
     IF NEW.estado = 'RECHAZADA' THEN
-      IF OLD.pedida_por IS NULL OR NEW.rechazada_por IS NULL OR NEW.rechazada_por = OLD.pedida_por
+      IF OLD.pedida_por IS NULL OR NEW.rechazada_por IS NULL
          OR NEW.aprobada_por IS NOT NULL OR length(btrim(coalesce(NEW.motivo_rechazo, ''))) = 0 THEN
-        RAISE EXCEPTION 'R-INV-11: la corrida la rechaza otra persona que quien la pidió, y dice por qué';
+        RAISE EXCEPTION 'R-INV-11: se rechaza o se retira una corrida pedida, y se dice por qué';
       END IF;
     ELSIF NEW.estado <> 'PEDIDA'
        AND (OLD.pedida_por IS NULL OR NEW.aprobada_por IS NULL OR NEW.aprobada_por = OLD.pedida_por) THEN

@@ -602,9 +602,9 @@ paths:
   /pagos/proveedores/{proveedorId}/rechazo:
     post:
       operationId: rechazarProveedorDePago      # CU-99 · R-TAR-34
-      summary: Rechazar un proveedor de pago que dio de alta otra persona
+      summary: Rechazar o retirar un proveedor de pago que espera
       description: >-
-        Exige PROVEEDOR_PAGO_REGISTRAR. No se puede deshacer: su código queda usado. AP-CU99-08 lo dio de alta quien lo rechaza ·
+        Exige PROVEEDOR_PAGO_REGISTRAR. No se puede deshacer: su código queda usado. Lo rechaza otra persona, o lo retira quien lo dio de alta.
         AP-CU99-09 no espera decisión. Repetirlo responde lo mismo y no cambia nada.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'

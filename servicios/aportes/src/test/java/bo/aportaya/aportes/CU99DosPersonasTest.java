@@ -184,10 +184,6 @@ class CU99DosPersonasTest extends BaseDeAportes {
     void rechazado() {
         UUID id = alta("rechazado");
         assertThat(pendientes()).containsExactly(id);
-        assertThatThrownBy(() -> rechazar(id, quien)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
-                        e.codigo().valor())
-                .isEqualTo("AP-CU99-08"));
-
         rechazar(id, otra);
         rechazar(id, otra);
 
@@ -203,6 +199,19 @@ class CU99DosPersonasTest extends BaseDeAportes {
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.proveedor_rechazado' AND agregado_id = ?",
                         id))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un proveedor recién dado de alta · Cuando quien lo dio de alta lo retira · Entonces deja de esperar y no se puede activar")
+    void retirado() {
+        UUID id = alta("retirado");
+
+        rechazar(id, quien);
+
+        assertThat(pendientes()).isEmpty();
+        rechaza(id, otra, "AP-CU99-09");
+        assertThat(activo(id)).isFalse();
     }
 
     @Test
@@ -226,7 +235,6 @@ class CU99DosPersonasTest extends BaseDeAportes {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "UPDATE aportes.proveedor_pago SET rechazado_por = creado_por, motivo_rechazo = 'x' WHERE id = '%1$s'",
                 "UPDATE aportes.proveedor_pago SET rechazado_por = '%2$s' WHERE id = '%1$s'",
                 "UPDATE aportes.proveedor_pago SET rechazado_por = '%2$s', motivo_rechazo = 'x', activo = true WHERE id = '%1$s'",
                 "UPDATE aportes.proveedor_pago SET motivo = 'otro' WHERE id = '%1$s'"

@@ -235,9 +235,6 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
                     assertThat(p.alcance()).isPositive();
                     assertThat(p.motivo()).isEqualTo(MOTIVO);
                 });
-        assertThatThrownBy(() -> aMano.rechazar(corrida.id(), "No corresponde", quien))
-                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-05"));
-
         assertThat(aMano.rechazar(corrida.id(), "No corresponde ese día", otra).estado())
                 .isEqualTo("RECHAZADA");
         assertThat(aMano.rechazar(corrida.id(), "No corresponde ese día", otra).estado())
@@ -248,6 +245,21 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-06"));
         assertThat(devengos()).isZero();
         assertThat(deLaCorrida(corrida.clave(), "motivo_rechazo")).isEqualTo("No corresponde ese día");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un devengo pedido a mano · Cuando quien lo pidió lo retira con su motivo · Entonces no corre y deja de esperar")
+    void retirada() {
+        var corrida = pedida();
+
+        assertThat(aMano.rechazar(corrida.id(), "Lo pedí por error", quien).estado())
+                .isEqualTo("RECHAZADA");
+
+        assertThat(pendientes()).doesNotContain(corrida.id());
+        assertThatThrownBy(() -> aMano.aprobar(corrida.id(), otra))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-06"));
+        assertThat(devengos()).isZero();
     }
 
     @Test
@@ -264,7 +276,6 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "update inversiones.corrida_trabajo set estado = 'RECHAZADA', terminada_en = now(), rechazada_por = pedida_por, motivo_rechazo = 'x' where id = '%1$s'",
                 "update inversiones.corrida_trabajo set estado = 'RECHAZADA', terminada_en = now(), rechazada_por = '%2$s' where id = '%1$s'",
                 "update inversiones.corrida_trabajo set rechazada_por = '%2$s', motivo_rechazo = 'x' where id = '%1$s'",
                 "update inversiones.corrida_trabajo set motivo = 'otro' where id = '%1$s'"

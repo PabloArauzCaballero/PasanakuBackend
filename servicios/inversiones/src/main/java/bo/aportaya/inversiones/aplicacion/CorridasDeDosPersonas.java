@@ -110,15 +110,12 @@ public class CorridasDeDosPersonas {
         return VistaCorrida.de(leer(corridaId, ctx));
     }
 
-    /** La segunda persona dice que no: no corre nada. Repetirlo la misma persona devuelve lo mismo. */
+    /** La segunda persona dice que no, o quien la pidió la retira: no corre nada. Repetirlo devuelve lo mismo. */
     public VistaCorrida rechazar(UUID corridaId, String motivo, ContextoSesion ctx) {
         return tx.en(() -> datos.conContexto(ctx, dsl -> {
             Corrida corrida = corridas.bloquear(dsl, corridaId)
                     .filter(c -> c.pedidaPor() != null)
                     .orElseThrow(CorridasDeDosPersonas::noEspera);
-            if (corrida.pedidaPor().equals(ctx.usuarioId())) {
-                throw Errores.de(123, 5, "La tiene que decidir otra persona que quien la pidio.");
-            }
             if (ctx.usuarioId().equals(corrida.rechazadaPor())) {
                 return VistaCorrida.de(corrida);
             }

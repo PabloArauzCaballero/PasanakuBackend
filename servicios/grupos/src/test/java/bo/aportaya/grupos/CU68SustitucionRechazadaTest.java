@@ -3,7 +3,9 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.SustituirAdministrador.Entrada;
 import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.util.List;
 import java.util.UUID;
@@ -71,7 +73,6 @@ class CU68SustitucionRechazadaTest extends BaseDeSustitucion {
             "Dado un pedido de cambiar al administrador · Cuando otra persona lo rechaza con su motivo · Entonces el grupo sigue como estaba y ese pedido ya no se puede aprobar")
     void rechazado() {
         var pedido = pedido();
-        rechazaCon("AP-CU68-18", () -> rechazar(pedido.id(), quien));
         rechazaCon("AP-CU68-13", () -> rechazar(pedido.id(), delPersonal(entranteUsuario)));
 
         rechazar(pedido.id(), otra);
@@ -87,6 +88,21 @@ class CU68SustitucionRechazadaTest extends BaseDeSustitucion {
                 .isEqualTo(1);
         assertThatThrownBy(() -> insertarDirecto(pedido.id(), entrante, otra.usuarioId()))
                 .hasStackTraceContaining("R-GRP-27");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un pedido de cambiar al administrador · Cuando quien lo pidió lo retira, con un teléfono en los textos · Entonces deja de esperar y el teléfono no queda guardado")
+    void retirado() {
+        var pedido = transaccion.execute(tx -> pedidos.dejar(
+                new Entrada(grupo, entranteUsuario, UUID.randomUUID(), "Llamar al 70012345"), quien));
+        assertThat(pedido.motivo()).isEqualTo("Llamar al " + TextoSinDatosPersonales.TAPADO);
+
+        rechazar(pedido.id(), quien);
+
+        assertThat(pendientes()).doesNotContain(pedido.id());
+        rechazaCon("AP-CU68-19", () -> aprobar(pedido.id(), otra));
+        assertThat(sustituciones()).isZero();
     }
 
     @Test
@@ -106,7 +122,6 @@ class CU68SustitucionRechazadaTest extends BaseDeSustitucion {
         pedido();
         for (String cambio : List.of(
                 "UPDATE grupos.solicitud_sustitucion SET motivo='otro'",
-                "UPDATE grupos.solicitud_sustitucion SET rechazada_por=solicitada_por, rechazada_en=now(), motivo_rechazo='x'",
                 "UPDATE grupos.solicitud_sustitucion SET rechazada_por=gen_random_uuid(), rechazada_en=now()",
                 "DELETE FROM grupos.solicitud_sustitucion")) {
             assertThat(rechazaLaBase(cambio)).as(cambio).contains("R-GRP-27");

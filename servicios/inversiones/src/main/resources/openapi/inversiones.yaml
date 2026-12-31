@@ -516,10 +516,10 @@ paths:
     post:
       operationId: rechazarCorridaDeInversiones      # CU-123 · R-INV-11
       tags: [Operaciones]
-      summary: Rechaza lo que pidió otra persona, sin correr nada
+      summary: Rechazar o retirar una corrida pedida, sin correr nada
       description: >-
-        Exige INVERSIONES_PROCESAR. Quien la pidio recibe AP-CU123-05; una que no espera decisión, AP-CU123-06. Repetirlo
-        responde lo mismo y no cambia nada.
+        Exige INVERSIONES_PROCESAR. La rechaza otra persona, o la retira quien la pidió. Una que no espera decisión,
+        AP-CU123-06. Repetirlo responde lo mismo y no cambia nada.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - { name: corridaId, in: path, required: true, schema: { type: string, format: uuid } }

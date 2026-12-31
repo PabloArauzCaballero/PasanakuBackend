@@ -41,6 +41,7 @@ public class PedirSustitucion {
     public PedidoDeSustitucion dejar(Entrada entrada, ContextoSesion ctx) {
         SustituirAdministrador.exigirBackoffice(ctx);
         SustituirAdministrador.exigirCompleta(entrada);
+        var motivo = TextoSinDatosPersonales.de(entrada.motivo());
         return datos.conContexto(ctx, dsl -> {
             sustituciones.bloquearGrupo(dsl, entrada.grupoId());
             var previo = pedidos.porClave(dsl, entrada.clave());
@@ -48,7 +49,7 @@ public class PedirSustitucion {
                 var p = previo.get();
                 boolean igual = p.grupoId().equals(entrada.grupoId())
                         && p.solicitadaPor().equals(ctx.usuarioId())
-                        && p.motivo().equals(entrada.motivo())
+                        && p.motivo().equals(motivo)
                         && sustituciones
                                 .participante(dsl, p.entranteParticipanteId())
                                 .filter(e -> e.usuarioId().equals(entrada.nuevoAdministradorUsuarioId()))
@@ -69,7 +70,7 @@ public class PedirSustitucion {
                     saliente.id(),
                     entrante.id(),
                     entrada.clave(),
-                    entrada.motivo(),
+                    motivo,
                     ctx.usuarioId(),
                     reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC),
                     UUID.fromString(ctx.traza().id()),
@@ -79,7 +80,10 @@ public class PedirSustitucion {
         });
     }
 
-    /** La segunda persona dice que no: el grupo sigue como estaba. Repetirlo la misma persona devuelve lo mismo. */
+    /**
+     * La segunda persona dice que no, o quien lo pidió lo retira: el grupo sigue como estaba. Repetirlo la misma persona
+     * devuelve lo mismo.
+     */
     @Transactional
     public PedidoDeSustitucion rechazar(UUID grupoId, UUID pedidoId, String motivo, ContextoSesion ctx) {
         SustituirAdministrador.exigirBackoffice(ctx);
@@ -89,8 +93,8 @@ public class PedirSustitucion {
             if (pedido.rechazadaPor().filter(ctx.usuarioId()::equals).isPresent()) {
                 return pedido;
             }
-            SustituirAdministrador.deOtraPersona(pedidos, dsl, grupoId, pedidoId, ctx);
-            if (sustituciones.porClave(dsl, pedidoId).isPresent()) {
+            if (pedido.rechazadaPor().isPresent()
+                    || sustituciones.porClave(dsl, pedidoId).isPresent()) {
                 throw SustituirAdministrador.noPendiente();
             }
             boolean quedaria = sustituciones
