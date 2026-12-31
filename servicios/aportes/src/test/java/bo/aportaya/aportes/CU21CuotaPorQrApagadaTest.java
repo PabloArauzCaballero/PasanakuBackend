@@ -22,4 +22,10 @@ class CU21CuotaPorQrApagadaTest extends BaseDeCuotaPorQr {
         assertThat(ordenes()).isZero();
         org.mockito.Mockito.verifyNoInteractions(grupos);
     }
+
+    @Test
+    @DisplayName("Dado el cobro por QR apagado · Cuando la app lee la cuota · Entonces el servidor no lo ofrece")
+    void noSeOfrece() {
+        assertThat(seOfrece(dueno())).isFalse();
+    }
 }

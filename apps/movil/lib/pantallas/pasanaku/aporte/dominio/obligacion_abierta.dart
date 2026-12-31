@@ -23,6 +23,7 @@ class ObligacionAbierta {
     required this.vence,
     this.pagoEnProceso = false,
     this.devolucionEnCamino,
+    this.cuotaPorQr = false,
   });
   final String obligacionId;
   final String grupoId;
@@ -42,6 +43,10 @@ class ObligacionAbierta {
 
   /// Devolución aprobada que todavía no llegó a la billetera (aportes 4.16.0).
   final Importe? devolucionEnCamino;
+
+  /// El servidor ofrece hoy pagarla con QR desde el banco (`cuotaPorQrDisponible`, aportes 5.5.0).
+  /// Sin ese dato no se ofrece.
+  final bool cuotaPorQr;
 
   /// Solo el estado `PAGADO` del servidor dice que está pagada (R3-02): un pendiente en cero
   /// no alcanza para afirmarlo.

@@ -100,8 +100,12 @@ public class CU21OfrecerCuotaPorQr {
         return duracion;
     }
 
+    public boolean encendido() {
+        return vigencia.isPresent();
+    }
+
     public void exigirEncendido() {
-        if (vigencia.isEmpty()) {
+        if (!encendido()) {
             throw new ErrorDeNegocio(CodigoError.de(21, 21), "Pagar la cuota por QR todavia no esta disponible.");
         }
     }

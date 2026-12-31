@@ -71,6 +71,12 @@ final List<RouteBase> _rutasDeOperacion = [
     },
   ),
   GoRoute(
+    path: '/pasanaku/obligaciones/:obligacionId/pagar-por-qr',
+    name: 'pasanaku.cuotaPorQr',
+    builder: (context, state) =>
+        PantallaCuotaPorQr(obligacionId: state.pathParameters['obligacionId']!),
+  ),
+  GoRoute(
     path: '/pasanaku/obligaciones/:obligacionId/aportar',
     name: 'pasanaku.aportar',
     // UX-M-02: el monto NO viaja en la URL; la pantalla lee la cuota por id.

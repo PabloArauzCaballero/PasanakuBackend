@@ -266,6 +266,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/obligaciones/$_obligacion/aportar',
     patron: '/pasanaku/obligaciones/:obligacionId/aportar',
   ),
+  PantallaDeCaptura(
+    'grupos',
+    'cuota-por-qr',
+    '/pasanaku/obligaciones/$_obligacion/pagar-por-qr',
+    patron: '/pasanaku/obligaciones/:obligacionId/pagar-por-qr',
+  ),
   PantallaDeCaptura('grupos', 'mis-reclamos', '/pasanaku/reclamos'),
   PantallaDeCaptura('grupos', 'reclamo-nuevo', '/pasanaku/reclamos/nuevo'),
   PantallaDeCaptura('grupos', 'escanear', '/pasanaku/escanear'),

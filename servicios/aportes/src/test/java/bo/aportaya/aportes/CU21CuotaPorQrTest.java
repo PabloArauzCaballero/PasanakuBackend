@@ -195,6 +195,15 @@ SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_co
 
     @Test
     @DisplayName(
+            "Dado el cobro por QR encendido · Cuando la app lee la cuota · Entonces se ofrece solo con sesion plena")
+    void seOfreceConSesionPlena() {
+        assertThat(seOfrece(dueno())).isTrue();
+        assertThat(seOfrece(bo.aportaya.plataforma.pruebas.web.Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER")))
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName(
             "Dado un período cerrado o un pendiente que cambió · Cuando se pide el QR · Entonces se rechaza, y con una clave nueva la orden sale por lo que falta")
     void estadosDeLaCuota() {
         when(grupos.admisibilidad(any(), any())).thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, false)));
