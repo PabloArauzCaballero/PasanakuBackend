@@ -1,0 +1,110 @@
+# Emulador Android en la nube, con cámara virtual, para lo que antes esperaba «un teléfono».
+# No mide rendimiento ni reemplaza a un teléfono real: cámara y GPU son simuladas.
+name: Emulador Android (cámara virtual)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [claude/f1-emulador-nube-20261231]
+    paths:
+      - .github/workflows/emulador-android.yml
+      - scripts/emulador/**
+      - apps/movil/integration_test/emulador/**
+      - despliegue/ensayos/ciclo_central_stack.sh
+
+concurrency:
+  group: emulador-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  emulador:
+    name: ${{ matrix.modo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        modo: [camara, pago]
+    env:
+      # Los que hacen falta para pagar un QR y ver la vista previa de un grupo.
+      SOLO_SERVICIOS: identidad nucleo-financiero grupos notificaciones tarifas
+    steps:
+      - uses: actions/checkout@v4
+      - name: espacio para las imágenes y el emulador
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+      - name: permisos de KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - name: clientes generados, tokens y diseño
+        run: |
+          ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q
+          corepack enable
+          yarn install --immutable
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/simulado build
+          yarn workspace @aportaya/diseno-flutter build
+          yarn workspace @aportaya/movil build
+      - name: dependencias de los guiones
+        run: python3 -m pip install -q argon2-cffi cryptography 'qrcode[pil]' pillow
+      - name: compilar la app de prueba (calienta Gradle antes de emitir el QR, que vence)
+        working-directory: apps/movil
+        run: |
+          flutter pub get
+          flutter build apk --debug --target-platform android-x64 -t integration_test/emulador/e02_camara_del_alta_test.dart
+      - name: pila local reducida (servicios reales; banco y correo son dobles)
+        if: matrix.modo == 'pago'
+        run: bash despliegue/ensayos/ciclo_central_stack.sh
+      - name: datos sintéticos y cartel de la cámara
+        run: |
+          mkdir -p "$RUNNER_TEMP/datos" evidencia-emulador/${{ matrix.modo }}
+          if [ "${{ matrix.modo }}" = pago ]; then
+            python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos" | tee evidencia-emulador/pago/preparar.txt
+            cp "$RUNNER_TEMP/datos/qr-cobro.png" "$RUNNER_TEMP/datos/cartel.png"
+          else
+            python3 scripts/emulador/imagenes.py "$RUNNER_TEMP/datos/cartel.png"
+          fi
+      - name: pruebas en el emulador
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
+          pre-emulator-launch-script: bash scripts/emulador/escena.sh "$RUNNER_TEMP/datos/cartel.png"
+          script: bash scripts/emulador/correr.sh ${{ matrix.modo }} "$RUNNER_TEMP/datos"
+      - name: registros de los servicios si algo falló
+        if: failure() && matrix.modo == 'pago'
+        run: |
+          for s in $SOLO_SERVICIOS gateway; do
+            docker logs --tail 150 "aportaya-$s" > "evidencia-emulador/pago/servicio-$s.log" 2>&1 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador-${{ matrix.modo }}
+          path: evidencia-emulador/
+          if-no-files-found: warn
+          retention-days: 14
