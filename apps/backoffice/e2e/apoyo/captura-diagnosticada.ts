@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test'
 
 /**
- * Espera a que el navegador dibuje dos cuadros. Tras cambiar el tamaño de la ventana, una captura pedida enseguida puede
- * llegar sin ningún cuadro del tamaño nuevo y Chromium responde «Unable to capture screenshot». Se espera por una
- * condición, no por un tiempo. Medición: docs/trabajo/2026-12-31-captura-intermitente.
+ * Espera a que el navegador dibuje dos cuadros. Causa probable, no demostrada, de «Unable to capture screenshot»: tras
+ * cambiar el tamaño de la ventana, la captura llega antes de que haya un cuadro del tamaño nuevo. Se espera por una
+ * condición, no por un tiempo. Medición y sus límites: docs/trabajo/2026-12-31-captura-intermitente.
  */
 export async function esperarDibujo(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((listo) => requestAnimationFrame(() => requestAnimationFrame(() => listo()))))
@@ -15,8 +15,8 @@ export async function esperarDibujo(page: Page): Promise<void> {
  * No reintenta ni traga nada: la prueba sigue fallando igual.
  */
 export async function capturaDiagnosticada(page: Page, ruta: string): Promise<void> {
-  await esperarDibujo(page)
   try {
+    await esperarDibujo(page)
     await page.screenshot({ path: ruta, fullPage: true })
   } catch (error) {
     const estado = await page
