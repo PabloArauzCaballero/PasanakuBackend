@@ -39,13 +39,14 @@ cerrar_pase_anterior() (
   fi
   mkdir -p "$D" && chmod 700 "$D" || { echo "PARAR: no se pudo crear $D"; exit 1; }
   mover() { [ -e "$1" ] || return 0; [ ! -e "$D/$2" ] || { echo "PARAR: ya existe $D/$2 y no se pisa"; exit 1; }; mv "$1" "$D/$2" || { echo "PARAR: no se pudo mover $1"; exit 1; }; echo "movido: $1"; }
-  for e in pase/estado/*; do mover "$e" "$(basename "$e")"; done
+  for e in pase/estado/*; do [ "$e" = pase/estado/base-tocada ] || mover "$e" "$(basename "$e")"; done
   mover respaldos/pase-en-curso.txt pase-en-curso.txt
   mover respaldos/servicios-detenidos.txt servicios-detenidos.txt
   mover respaldos/bin-antes.txt bin-antes.txt
   mover vigia/mantenimiento vigia-mantenimiento
   systemctl enable --now aportaya-vigia.timer 2>/dev/null || systemctl start aportaya-vigia.timer
   [ "$(systemctl is-active aportaya-vigia.timer)" = active ] || { echo "PARAR: el vigia no quedo prendido: avisar y repetir"; exit 1; }
+  mover pase/estado/base-tocada base-tocada # al final: mientras este, un cierre a medias no deja correr preparar ni cerrar
   TZ=America/La_Paz date '+%d/%m %H:%M' > "$D/.completo"
   ls -l "$D"; echo SEGUIR
 )
@@ -812,7 +813,7 @@ SELECT 'politicas de recargo que frenan el pase' AS que, count(*) FROM aportes.p
 UNION ALL SELECT 'mensajes en cola que podrian salir', count(*) FROM notificaciones.cola_envio
 UNION ALL SELECT 'asientos descuadrados', count(*) FROM (SELECT 1 FROM nucleo_financiero.movimiento_contable
  GROUP BY asiento_id, moneda HAVING sum(debe) <> sum(haber)) x
-UNION ALL SELECT 'rescates de inversion viejos', count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'RESCATE_INVERSION' AND estado = 'APLICADA'
+UNION ALL SELECT 'rescates de inversion viejos', count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'RESCATE_INVERSION' AND orden_inversion_id IS NULL AND estado = 'APLICADA'
 UNION ALL SELECT 'creditos de rescate pendientes con el importe viejo', count(*) FROM inversiones.instruccion_libro i JOIN inversiones.comprobante_inversion c ON c.origen_id = i.origen_id
  WHERE i.tipo = 'ACREDITAR' AND i.estado = 'PENDIENTE' AND i.monto > c.principal
 UNION ALL SELECT 'cuentas de desarrollo con datos reales', count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000090','USR000091') AND correo NOT LIKE '%@example.com'
@@ -838,9 +839,9 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Fila | Qué hacer |
 |---|---|
 | Políticas de recargo | **Parar.** Es una decisión de negocio |
-| Mensajes en cola | Cargar `NOTIFICACIONES_DESPACHO_HABILITADO=false` en Coolify y avisar. El código nuevo prende el envío y podrían salir avisos viejos |
+| Mensajes en cola | Con el despacho **ya encendido** en `notificaciones`, es trabajo normal: dice `AVISAR` con la cantidad y **no se carga nada** (cargarlo en `false` dejaría a TEST sin avisos). Si está apagado o no se puede leer, dice `PARAR`: cargar `NOTIFICACIONES_DESPACHO_HABILITADO=false` en Coolify y avisar, porque el código nuevo prende el envío y podrían salir avisos viejos |
 | Asientos descuadrados | **Parar.** Hay que explicarlo antes de tocar nada |
-| Rescates de inversión viejos, o créditos pendientes con el importe viejo | **Parar.** Se resuelven uno por uno, con dos personas, siguiendo `docs/trabajo/2026-12-25-e11-rescate-de-inversion/evidencia/antes-de-desplegar.sql` (#1007) |
+| Rescates de inversión viejos (los que no dicen su orden: desde R-BIL-39 todo rescate la dice), o créditos pendientes con el importe viejo | **Parar.** Se resuelven uno por uno, con dos personas, siguiendo `docs/trabajo/2026-12-25-e11-rescate-de-inversion/evidencia/antes-de-desplegar.sql` (#1007) |
 | Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
 | Comprobantes de publicidad repetidos | **Parar.** El índice que lo impide no se podría crear. Los resuelve Contabilidad con E14, antes del pase |
 | Cuotas acreditadas por un aviso que no confirmaba el pago | Seguir y avisar a E6 cuántas son. Se reversan por el camino normal, **nunca a mano** |
@@ -1647,7 +1648,7 @@ Con `PARAR`, no hay pase hoy. No se cierra desde las 12:00: con 6 horas se llega
 [ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
-Y que `test` ya contenga el código del pase y que lo demás sean documentos. **En el segundo pase la orquestadora fusiona en `test` antes de `preparar`, y solo con el despliegue automático ya pausado** (y «Auto Deploy» apagado en Coolify): si no, se desplegaría solo, sin respaldo ni canales. El paso 5 lo vuelve a comprobar:
+Y que `test` ya contenga el código del pase y que lo demás sean documentos. **En el segundo pase la orquestadora fusiona en `test` antes de `preparar`, y solo con el despliegue automático ya pausado** (y «Auto Deploy» apagado en Coolify en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`): si no, se desplegaría solo, sin respaldo ni canales. El paso 5 lo vuelve a comprobar:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash

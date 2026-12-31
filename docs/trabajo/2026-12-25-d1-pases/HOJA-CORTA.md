@@ -28,10 +28,10 @@
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
 | A | El dueño resuelve el SUPER_ADMIN invitado que no activó su cuenta (que la active, o quitarle el cargo). Sin eso `confirmar` va a decir `PARAR` | Hecho |
-| B | El bloque «cerrar el anterior» de la [guía](./GUIA-DEL-PASE.md#antes-del-segundo-pase--cerrar-el-anterior), entero | `SEGUIR` |
-| C | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
-| D | En Coolify, `aportaya-api`: cargar `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-` y guardar. **No redesplegar.** No se carga nada más. Mirar que «Auto Deploy» siga **apagado** | Quedó cargada |
-| E | **Recién con C y D hechos**, avisar a la orquestadora: ella fusiona en `test`, con un mensaje **sin `[skip ci]`**. Nada se despliega todavía | Contesta que `test` tiene el código y que la app se construyó |
+| B | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
+| C | El bloque «cerrar el anterior» de la [guía](./GUIA-DEL-PASE.md#antes-del-segundo-pase--cerrar-el-anterior), entero | `SEGUIR` |
+| D | En Coolify, `aportaya-api`: cargar `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-` y guardar. **No redesplegar.** No se carga nada más. Mirar que «Auto Deploy» siga **apagado** en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil` | Quedó cargada |
+| E | **Recién con B, C y D hechos**, avisar a la orquestadora: ella fusiona en `test`, con un mensaje **sin `[skip ci]`**. Nada se despliega todavía | Contesta que `test` tiene el código y que la app se construyó |
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
@@ -46,7 +46,7 @@ El paso 1 termina con: `codigo del pase: eec213297 · guia: 5491e2980850320e1bf1
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 1-quin | `bash pase/pase.sh mirar`. Anota cómo está TEST; los pasos que siguen lo usan | Lo mismo que ayer |
+| 1-quin | `bash pase/pase.sh mirar`. Anota cómo está TEST; los pasos que siguen lo usan | Termina diciendo `CAMINO 1`. Con otra cosa, avisar a la orquestadora |
 | 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir. Si pide confirmar tarifas que cobran, mandarlo a la orquestadora: ella dice el comando con `TARIFA_CONFIRMADA=` |
 | 6 | `bash pase/pase.sh canales` | `SEGUIR` |
 | 7 | Mandar el [aviso 1](./AVISO-A-QUIENES-PRUEBAN.md) a quienes prueban, si no salió todavía, y confirmar a las personas de abajo | Todas contestaron |

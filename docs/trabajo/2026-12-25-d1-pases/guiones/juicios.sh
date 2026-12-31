@@ -4,6 +4,7 @@
 valor_hoy() { sed -n "s/^$1=//p" respaldos/valores-de-test.txt 2>/dev/null; }                 # lo cargado en Coolify, paso 1-D
 filas_de() { grep -oE '^\(([0-9]+) (rows?|filas?)\)' "$1" | grep -oE '[0-9]+'; }                # las cantidades de «(N rows)»
 columna() { awk -F'|' -v h="$2" '{x=$0; gsub(/ /, "", x)} pide==2 {gsub(/ /, "", $c); print $c; exit} pide==1 {pide=2; next} {for (i=1; i<=NF; i++) {y=$i; gsub(/ /, "", y); if (y==h) {c=i; pide=1}}}' "$1"; }
+despacho_ahora() { local c; c=$(docker ps --format '{{.Names}}' 2>/dev/null | grep '^notificaciones-' | head -1); [ -z "$c" ] || docker exec "$c" printenv NOTIFICACIONES_DESPACHO_HABILITADO 2>/dev/null; }
 
 j_version() {
   local v; v=$(sed -n 1p "$1")
@@ -24,7 +25,11 @@ j_datos() {
     [[ $n =~ ^[0-9]+$ ]] || continue
     LEIDAS=$((${LEIDAS:-0} + 1)); [ "$n" = 0 ] && continue
     case $que in
-      'mensajes en cola'*) [ "$(valor_hoy NOTIFICACIONES_DESPACHO_HABILITADO)" = false ] && avisa="$avisa · $que: $n" || mal="$mal · $que: $n" ;;
+      'mensajes en cola'*) # con el despacho ya encendido, la fila es trabajo normal: apagarlo dejaria TEST sin avisos
+        if [ "$(despacho_ahora)" = true ]; then avisa="$avisa · $que: $n (el despacho ya esta encendido)"
+          [ "$(valor_hoy NOTIFICACIONES_DESPACHO_HABILITADO)" != false ] || avisa="$avisa · pero en Coolify esta cargado en false: borrarlo antes de desplegar, o TEST queda sin avisos"
+        elif [ "$(valor_hoy NOTIFICACIONES_DESPACHO_HABILITADO)" = false ]; then avisa="$avisa · $que: $n"
+        else mal="$mal · $que: $n"; fi ;;
       'cuentas de desarrollo'* | 'cuotas acreditadas'* | 'representantes'*) avisa="$avisa · $que: $n" ;;
       *) mal="$mal · $que: $n" ;;
     esac
