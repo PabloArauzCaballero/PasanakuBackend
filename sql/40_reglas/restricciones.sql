@@ -2553,7 +2553,10 @@ CREATE TRIGGER tg_pedido_anulacion_fijo
 CREATE OR REPLACE FUNCTION fn_tar_segunda_persona_de_proveedor() RETURNS trigger AS $$
 BEGIN
   IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-34: %', TG_ARGV[0]; END IF;
-  IF NEW.creado_por IS DISTINCT FROM OLD.creado_por AND NEW.creado_por IS NOT NULL THEN
+  -- A uno sin autor (los de la semilla) solo se lo escribe quien administra la base: que un servicio no toque el autor lo
+  -- corta tg_proveedor_pago_autor_no_lo_pone_un_servicio, porque aca adentro current_user es el dueno (SECURITY DEFINER).
+  -- Activarlo sigue pidiendo dos personas distintas.
+  IF OLD.creado_por IS NOT NULL AND NEW.creado_por IS NOT NULL AND NEW.creado_por <> OLD.creado_por THEN
     RAISE EXCEPTION 'R-TAR-34: quien dio de alta al proveedor no se cambia';
   END IF;
   IF OLD.rechazado_por IS NOT NULL AND (NEW.activo OR NEW.rechazado_por <> OLD.rechazado_por) THEN
@@ -2586,6 +2589,14 @@ CREATE TRIGGER tg_proveedor_pago_no_nace_activo
   BEFORE INSERT ON proveedor_pago
   FOR EACH ROW WHEN ((NEW.activo OR NEW.creado_por IS NULL) AND current_user LIKE 'svc\_%')
   EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('un proveedor nace apagado y con quien lo dio de alta');
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_autor_no_lo_pone_un_servicio ON proveedor_pago;
+DROP TRIGGER IF EXISTS tg_proveedor_pago_autor_no_lo_pone_un_servicio ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_autor_no_lo_pone_un_servicio
+  BEFORE UPDATE OF creado_por ON proveedor_pago
+  FOR EACH ROW WHEN (NEW.creado_por IS DISTINCT FROM OLD.creado_por AND NEW.creado_por IS NOT NULL
+                     AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quien dio de alta al proveedor no se cambia');
 
 DROP TRIGGER IF EXISTS tg_proveedor_pago_personas_no_se_borran ON proveedor_pago;
 DROP TRIGGER IF EXISTS tg_proveedor_pago_personas_no_se_borran ON proveedor_pago;
