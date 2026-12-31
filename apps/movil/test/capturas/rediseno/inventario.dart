@@ -169,6 +169,11 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   ),
   PantallaDeCaptura('billetera', 'transferir', '/billetera/transferir'),
   PantallaDeCaptura('billetera', 'extracto', '/billetera/extracto'),
+  PantallaDeCaptura(
+    'billetera',
+    'cobros-por-reclamar',
+    '/billetera/cobros-por-reclamar',
+  ),
   // Grupos
   // Sin sus parámetros estas dos rutas caían en otra pantalla o en un error: se abren como
   // las abre la app (tarjeta del grupo y fila «Tu puntaje»).

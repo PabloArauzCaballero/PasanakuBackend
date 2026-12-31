@@ -11,6 +11,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// El anverso y el reverso salen del escáner del sistema; lo que devuelve pasa el
 /// chequeo de Atlas (lado largo y proporción ID-1) antes de quedar en el riel.
+/// Espera a que pase [listo]. La lectura y la decodificación de la imagen son E/S real:
+/// avanzan dentro de `runAsync` y su continuación con `pump`; una espera fija no alcanza
+/// cuando la máquina está cargada.
+Future<void> esperarHasta(WidgetTester tester, bool Function() listo) async {
+  while (!listo()) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+bool hojaDeRechazo() => find.text('Repetí la foto').evaluate().isNotEmpty;
+
 void main() {
   Future<String> png(WidgetTester tester, int ancho, int alto) async =>
       (await tester.runAsync(() async {
@@ -32,28 +47,29 @@ void main() {
     ResultadoDelEscaner escaneo,
   ) async {
     Object? resultado;
+    var terminado = false;
     await tester.pumpWidget(
       MaterialApp(
         theme: temaDesde(Tokens.claro, Brightness.light),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () async => resultado = await sacarCaptura(
-                context,
-                CaraDelCarril.anverso,
-                escanear: () async => escaneo,
-              ),
+              onPressed: () async {
+                resultado = await sacarCaptura(
+                  context,
+                  CaraDelCarril.anverso,
+                  escanear: () async => escaneo,
+                );
+                terminado = true;
+              },
               child: const Text('escanear'),
             ),
           ),
         ),
       ),
     );
-    await tester.runAsync(() async {
-      await tester.tap(find.text('escanear'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => tester.tap(find.text('escanear')));
+    await esperarHasta(tester, () => terminado || hojaDeRechazo());
     return resultado;
   }
 
@@ -104,21 +120,14 @@ void main() {
       ),
     );
 
-    await tester.runAsync(() async {
-      await tester.tap(find.text('escanear'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => tester.tap(find.text('escanear')));
+    await esperarHasta(tester, hojaDeRechazo);
     expect(find.text('Repetí la foto'), findsOneWidget);
     expect(find.text('Repetir foto del anverso'), findsOneWidget);
     expect(find.text('Usar esta foto igual'), findsOneWidget);
 
     await tester.tap(find.text('Usar esta foto igual'));
-    await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
+    await esperarHasta(tester, () => resultado != null);
     expect(find.text('Usar esta foto igual'), findsNothing);
     final capturas = resultado! as Map<CaraDelCarril, Captura>;
     expect(capturas.keys, [CaraDelCarril.anverso]);
@@ -151,16 +160,10 @@ void main() {
         ),
       );
 
-      await tester.runAsync(() async {
-        await tester.tap(find.text('escanear'));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-      });
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => tester.tap(find.text('escanear')));
+      await esperarHasta(tester, hojaDeRechazo);
       await tester.tap(find.text('Repetir foto del reverso'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
-      await tester.pumpAndSettle();
+      await esperarHasta(tester, () => resultado != null);
 
       expect(intentos, 2);
       final capturas = resultado! as Map<CaraDelCarril, Captura>;
