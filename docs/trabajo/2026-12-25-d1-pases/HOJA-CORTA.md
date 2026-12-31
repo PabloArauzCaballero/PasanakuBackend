@@ -2,7 +2,6 @@
 
 **SEGUNDO PASE.** TEST está andando con el primer pase (`eec2132979`). Antes de las 08:00 no hace falta nada. Se prepara desde las 08:00 con TEST andando, y se cierra y despliega de 10:00 a 16:00. Hora de Bolivia.
 
-> **Todavía sin código final:** no empezar hasta que la orquestadora mande esta hoja sin este renglón.
 
 ## Cómo se trabaja
 
@@ -36,11 +35,11 @@
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
 ```bash
-I=13d1516cd954a7562dfc44788ac17f21e40cecc4; cd /opt/aportaya
+I=ab05cf55eefc38a8f82d604b037453e92bd33103; cd /opt/aportaya
 git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
-El paso 1 termina con: `codigo del pase: eec213297 · guia: 5491e2980850320e1bf19227ba53543515e96bab` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
+El paso 1 termina con: `codigo del pase: a2d579fdc · guia: 5f91082da5b3972184e29be27e8728e505156fee` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
 ## MAÑANA · desde las 08:00
 
