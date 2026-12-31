@@ -38,8 +38,8 @@
 | H1.S1.M19 | cierre-links · H4.S1.M7: Contrato del aviso de ERP, con Kafka | el de su plan de origen | el de su plan de origen | HECHO |
 | H1.S1.M20 | cierre-links · H4.S2.M2: Incidentes: repositorio y Kafka | el de su plan de origen | el de su plan de origen | HECHO |
 | H1.S1.M21 | l7 · H4.S1.M5: Ficha de servicio contra `auditoria` real | el de su plan de origen | el de su plan de origen | HECHO |
-| H1.S1.M22 | e10 · H4.S1.M1: Listar uno por uno los envíos fallidos del outbox | el de su plan de origen | el de su plan de origen | A MEDIAS |
-| H1.S1.M23 | cierre-links · H2.S2.M1: La misma fila, en su plan gemelo | el de su plan de origen | el de su plan de origen | A MEDIAS |
+| H1.S1.M22 | e10 · H4.S1.M1: Listar uno por uno los envíos fallidos del outbox | el de su plan de origen | el de su plan de origen | HECHO |
+| H1.S1.M23 | cierre-links · H2.S2.M1: La misma fila, en su plan gemelo | el de su plan de origen | el de su plan de origen | HECHO |
 | H1.S1.M24 | avisos-erp · H3.S1.M2: Recorrido de la salida de plata en pila desechable | el de su plan de origen | el de su plan de origen | BLOQUEADO |
 
 `H1.S1.M24`: **DECISION_REQUIRED**, no es un bloqueo de ejecución (ver la pregunta 1 del REPORTE y la simulación en su plan).

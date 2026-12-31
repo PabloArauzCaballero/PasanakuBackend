@@ -14,6 +14,7 @@ export 'package:aportaya_cliente_identidad/src/api/correo_de_la_cuenta_api.dart'
 export 'package:aportaya_cliente_identidad/src/api/cuenta_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/cuentas_de_servicio_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/default_api.dart';
+export 'package:aportaya_cliente_identidad/src/api/envios_fallidos_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/invitaciones_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/participantes_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/recuperaciones_asistidas_api.dart';
@@ -94,6 +95,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_rotacion_totp.dart'
 export 'package:aportaya_cliente_identidad/src/model/entrada_token_de_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_validacion_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_verificacion_de_step_up.dart';
+export 'package:aportaya_cliente_identidad/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_identidad/src/model/error.dart';
 export 'package:aportaya_cliente_identidad/src/model/estado_de_invitacion_de_operador.dart';
 export 'package:aportaya_cliente_identidad/src/model/estado_de_recuperacion_asistida.dart';
@@ -118,6 +120,7 @@ export 'package:aportaya_cliente_identidad/src/model/nivel_kyc.dart';
 export 'package:aportaya_cliente_identidad/src/model/nombre_de_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_accesos.dart';
+export 'package:aportaya_cliente_identidad/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/par_incompatible.dart';
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';

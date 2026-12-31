@@ -1,10 +1,10 @@
-> **AVANCE: 21 / 24 — 87,5 %.**
+> **AVANCE: 23 / 24 — 95,8 %.**
 
 # Reporte — Lote `avisos`
 
 - Fecha: 2026-12-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/cien-avisos-20261230` · Sin PR
 - Peldaño: `TESTED` en general; `VERIFIED` para el cambio de proveedor, el correo de alarma y la ficha (pila local completa). El trabajo queda en `TESTED`.
-- En las filas de los 13 planes: 222 HECHO, 5 DESCARTADO, 2 A MEDIAS y 1 BLOQUEADO (230).
+- En las filas de los 13 planes: 224 HECHO, 5 DESCARTADO y 1 BLOQUEADO (230).
 
 ## Completado
 | Qué se logró | Cómo se comprobó |
@@ -20,12 +20,7 @@
 El detalle y las salidas están en el `REPORTE.md` y en `evidencia/` de cada plan.
 
 ## A medias
-### e10 H4.S1.M1 y cierre-links H2.S2.M1 — Envíos fallidos del outbox
-- Qué anda: la cola muerta se lista con su motivo y se reprocesa; los fallidos del outbox se cuentan por servicio.
-- Qué no anda: los fallidos del outbox no se listan uno por uno.
-- Qué falta exactamente: cada servicio es dueño de su outbox, así que hace falta una lectura interna en los 17 (en `plataforma`,
-  solo para `auditoria`, sin cuerpo del mensaje), su cuenta de servicio, la unión en `auditoria` y la tabla en el backoffice.
-- Dónde quedó: sin código en esta rama.
+ninguna. e10 H4.S1.M1 y cierre-links H2.S2.M1 se cerraron en [envíos fallidos](../../2026-12-30-envios-fallidos/REPORTE.md).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -62,8 +57,7 @@ En `evidencia/` de cada plan. Regresión final de esta rama: ver [`evidencia/reg
 ## Decisiones y ambigüedades
 1. ¿Se declara el dictamen en una pila desechable para recorrer la salida de plata? Recomendación: sí, con un texto marcado como
    sintético y solo en esa pila. (Dueño)
-2. ¿Se construye la lista de envíos fallidos uno por uno? Recomendación: dejarla para después del piloto; el conteo y la cola muerta
-   ya permiten actuar. (Dueño)
+2. Lista de envíos fallidos uno por uno: construida.
 3. El aviso de precio nuevo va también a quien está en un grupo que conserva el precio anterior, porque lo paga fuera de ese grupo.
    Recomendación: dejarlo así. (Dueño)
 4. «Billetera activa» incluye las limitadas. Recomendación: dejarlo así. (Dueño)
