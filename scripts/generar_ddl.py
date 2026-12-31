@@ -2280,12 +2280,12 @@ END $correccion_304$;
 
 
 def escribir_correccion_ordenes_de_cobro_vivas():
-    """CU-21: antes de `uq_orden_cobro_viva` (R-BIL-65) una cuota podia quedar con varias ordenes de cobro vivas, o con una
+    """CU-21: antes de `uq_orden_cobro_viva` (R-BIL-66) una cuota podia quedar con varias ordenes de cobro vivas, o con una
     viva sobre una cuota que ya no se paga. Se cierran (nunca se borran): vencida → EXPIRADA, el resto → ANULADA; queda viva
     la mas nueva de cada cuota que todavia se debe. Idempotente: la segunda corrida toca 0 filas. Un aviso de pago sobre
     una orden cerrada aca sigue el camino de siempre (se acredita o queda sin aplicar): no se pierde plata.
     """
-    sql = """-- CU-21 · una sola orden de cobro viva por cuota (antes del indice uq_orden_cobro_viva, R-BIL-65).
+    sql = """-- CU-21 · una sola orden de cobro viva por cuota (antes del indice uq_orden_cobro_viva, R-BIL-66).
 -- Generado por scripts/generar_ddl.py — no editar a mano. Idempotente: la segunda corrida toca 0 filas.
 UPDATE aportes.orden_cobro o
    SET estado = CASE WHEN o.expira_en <= now() THEN 'EXPIRADA' ELSE 'ANULADA' END
@@ -3341,7 +3341,7 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_303_semillas_sin_repetidos.sql"]
     L += ["", "-- 2c\'\') 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada (solo donde falta).",
           "\\ir 15_infra/correccion_304_entrega_pagada.sql"]
-    L += ["", "-- 2c'') R-BIL-65: antes del indice, cada cuota queda con a lo sumo una orden de cobro viva (idempotente).",
+    L += ["", "-- 2c'') R-BIL-66: antes del indice, cada cuota queda con a lo sumo una orden de cobro viva (idempotente).",
           "\\ir 15_infra/correccion_ordenes_de_cobro_vivas.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]

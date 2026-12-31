@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** CU-21 / R-BIL-65 · una sola orden de cobro viva por cuota, y se cierra junto con lo que la deja sin sentido. */
+/** CU-21 / R-BIL-66 · una sola orden de cobro viva por cuota, y se cierra junto con lo que la deja sin sentido. */
 class CU21CuotaPorQrUnaVivaTest extends BaseDeCuotaPorQr {
 
     private static final String VIVAS =
@@ -36,12 +36,13 @@ class CU21CuotaPorQrUnaVivaTest extends BaseDeCuotaPorQr {
                 .get(0, String.class);
     }
 
-    private void cambiar(String asignaciones) {
-        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET " + asignaciones + " WHERE id = ?", obligacion);
+    private void cambiar(String sentencia) {
+        dslFixtura.execute(sentencia, obligacion);
     }
 
     @Test
-    @DisplayName("invalido · la base rechaza una segunda orden viva de la misma cuota")
+    @DisplayName(
+            "Dado una cuota con su orden viva · Cuando se intenta insertar una segunda orden viva · Entonces la base la rechaza")
     void laBaseImpideDos() {
         pedir(UUID.randomUUID());
 
@@ -57,7 +58,8 @@ SELECT gen_random_uuid(), obligacion_id, proveedor_id, monto_exacto, moneda, 'se
     }
 
     @Test
-    @DisplayName("Dado una orden viva · Cuando se paga con saldo · Entonces queda ANULADA junto con el pago en proceso")
+    @DisplayName(
+            "Dado una orden viva · Cuando la persona paga con saldo · Entonces la orden queda ANULADA junto con el pago en proceso")
     void elSaldoLaCierra() {
         Http orden = pedir(UUID.randomUUID());
 
@@ -68,7 +70,7 @@ SELECT gen_random_uuid(), obligacion_id, proveedor_id, monto_exacto, moneda, 'se
     }
 
     @Test
-    @DisplayName("limite · si el pago con saldo se rechaza, la orden sigue viva")
+    @DisplayName("Dado una orden viva · Cuando el pago con saldo se rechaza · Entonces la orden sigue viva")
     void elSaldoRechazadoNoLaToca() {
         Http orden = pedir(UUID.randomUUID());
 
@@ -78,17 +80,18 @@ SELECT gen_random_uuid(), obligacion_id, proveedor_id, monto_exacto, moneda, 'se
     }
 
     @Test
-    @DisplayName("Dado una orden viva · Cuando cambia lo que falta o la cuota deja de cobrarse · Entonces se cierra")
+    @DisplayName(
+            "Dado una orden viva · Cuando cambia lo que falta o la cuota deja de cobrarse · Entonces la orden se cierra")
     void cambiaElPendiente() {
         for (String cambio : List.of(
-                "monto_recargo = 5.00",
-                "monto_condonado = 10.00",
-                "monto_cubierto_garantia = 10.00",
-                "monto_pagado = 10.00, estado = 'PAGADO_PARCIAL'",
-                "estado = 'ANULADO'",
-                "estado = 'CUBIERTO_POR_GARANTIA'")) {
+                "UPDATE aportes.obligacion_aporte SET monto_recargo = 5.00 WHERE id = ?",
+                "UPDATE aportes.obligacion_aporte SET monto_condonado = 10.00 WHERE id = ?",
+                "UPDATE aportes.obligacion_aporte SET monto_cubierto_garantia = 10.00 WHERE id = ?",
+                "UPDATE aportes.obligacion_aporte SET monto_pagado = 10.00, estado = 'PAGADO_PARCIAL' WHERE id = ?",
+                "UPDATE aportes.obligacion_aporte SET estado = 'ANULADO' WHERE id = ?",
+                "UPDATE aportes.obligacion_aporte SET estado = 'CUBIERTO_POR_GARANTIA' WHERE id = ?")) {
             cambiar(
-                    "estado = 'PENDIENTE', monto_recargo = 0, monto_condonado = 0, monto_cubierto_garantia = 0, monto_pagado = 0");
+                    "UPDATE aportes.obligacion_aporte SET estado = 'PENDIENTE', monto_recargo = 0, monto_condonado = 0, monto_cubierto_garantia = 0, monto_pagado = 0 WHERE id = ?");
             Http orden = pedir(UUID.randomUUID());
             assertThat(contar(VIVAS, obligacion)).as(cambio).isEqualTo(1);
 
@@ -99,17 +102,19 @@ SELECT gen_random_uuid(), obligacion_id, proveedor_id, monto_exacto, moneda, 'se
     }
 
     @Test
-    @DisplayName("limite · pasar a mora sin cambiar lo que falta no la cierra")
+    @DisplayName(
+            "Dado una orden viva · Cuando la cuota pasa a mora sin cambiar lo que falta · Entonces la orden sigue viva")
     void laMoraSolaNoLaCierra() {
         Http orden = pedir(UUID.randomUUID());
 
-        cambiar("estado = 'EN_MORA'");
+        cambiar("UPDATE aportes.obligacion_aporte SET estado = 'EN_MORA' WHERE id = ?");
 
         assertThat(estadoDeLaOrden(orden)).isEqualTo("GENERADA");
     }
 
     @Test
-    @DisplayName("limite · una vencida sin marcar no estorba: al cambiar la cuota o emitir otra queda EXPIRADA")
+    @DisplayName(
+            "Dado una orden vencida que nadie marco · Cuando se emite otra · Entonces la vieja queda EXPIRADA y hay una sola viva")
     void vencidaSinMarcar() {
         Http primera = pedir(UUID.randomUUID());
         dslFixtura.execute(
@@ -123,7 +128,8 @@ SELECT gen_random_uuid(), obligacion_id, proveedor_id, monto_exacto, moneda, 'se
     }
 
     @Test
-    @DisplayName("carrera · saldo y QR a la vez, veinte veces: nunca queda un pago en proceso con un QR vivo")
+    @DisplayName(
+            "Dado una cuota pendiente · Cuando llegan a la vez el pago con saldo y el pedido del QR veinte veces · Entonces nunca queda un pago en proceso con un QR vivo")
     void saldoYQrALaVez() throws Exception {
         try (var hilos = Executors.newFixedThreadPool(2)) {
             for (int vuelta = 0; vuelta < 20; vuelta++) {

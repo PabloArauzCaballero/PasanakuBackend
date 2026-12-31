@@ -1,4 +1,4 @@
--- CU-21 · una sola orden de cobro viva por cuota (antes del indice uq_orden_cobro_viva, R-BIL-65).
+-- CU-21 · una sola orden de cobro viva por cuota (antes del indice uq_orden_cobro_viva, R-BIL-66).
 -- Generado por scripts/generar_ddl.py — no editar a mano. Idempotente: la segunda corrida toca 0 filas.
 UPDATE aportes.orden_cobro o
    SET estado = CASE WHEN o.expira_en <= now() THEN 'EXPIRADA' ELSE 'ANULADA' END

@@ -535,7 +535,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-62 | Un acto que cierra una restitución lo pide una persona y lo autoriza otra; ninguna participó en el reverso ni tiene una billetera en la operación, y lo resuelto no se edita | Debido control sobre plata de terceros (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-63 | Por una restitución no se registra más de lo que falta, un acuerdo suma justo lo que falta y una constancia respalda un solo pago | El saldo que falta es uno solo y sale de los actos autorizados (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
 | R-BIL-64 | El reclamo de quien debe por un reverso se presenta solo con el aviso guardado, lo resuelve otra persona y, resuelto, no se edita; el aviso no se borra, y a un reclamo resuelto solo se le pueden sumar negocios representados | No se cobra a alguien que no se enteró ni pudo reclamar (condición 200) | [[CU-245 Cerrar una restitución pendiente]] |
-| R-BIL-65 | Una cuota tiene a lo sumo una orden de cobro viva, y la viva se cierra en la misma transacción en que la cuota cambia lo que debe, deja de cobrarse o nace un pago con saldo en proceso | Dos QR vivos, o un QR de una cuota ya pagada, invitan a pagar dos veces | [[CU-21 Cobrar el aporte del período]] |
+| R-BIL-66 | Una cuota tiene a lo sumo una orden de cobro viva, y la viva se cierra en la misma transacción en que la cuota cambia lo que debe, deja de cobrarse o nace un pago con saldo en proceso | Dos QR vivos, o un QR de una cuota ya pagada, invitan a pagar dos veces | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1760,7 +1760,7 @@ CREATE TRIGGER tg_bloqueo_saldo_levanta_otra
   BEFORE INSERT OR UPDATE ON bloqueo_saldo
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona();
 
--- R-BIL-65 · una sola orden de cobro viva por cuota, y se cierra junto con lo que la deja sin sentido (CU-21). El indice
+-- R-BIL-66 · una sola orden de cobro viva por cuota, y se cierra junto con lo que la deja sin sentido (CU-21). El indice
 -- decide la carrera; los disparadores cubren todos los caminos que mueven el saldo (pago, cobertura, condonacion,
 -- recargo, retiro, reversa) sin que cada servicio tenga que acordarse. Las vencidas sin marcar salen como EXPIRADA.
 -- Cerrar la orden NO rechaza un aviso de pago que llegue despues: la plata recibida sigue el camino de siempre.

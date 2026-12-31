@@ -63,7 +63,7 @@ public class OrdenCobroRepositorio {
     }
 
     /**
-     * Cierra las ordenes vivas de la cuota antes de emitir otra (R-BIL-65 admite una sola): la vencida que nadie marco sale
+     * Cierra las ordenes vivas de la cuota antes de emitir otra (R-BIL-66 admite una sola): la vencida que nadie marco sale
      * {@code EXPIRADA} y la que ya no sirve, {@code ANULADA}. Se llama con la cuota bloqueada.
      */
     public void cerrarVivas(DSLContext dsl, UUID obligacionId, OffsetDateTime ahora) {

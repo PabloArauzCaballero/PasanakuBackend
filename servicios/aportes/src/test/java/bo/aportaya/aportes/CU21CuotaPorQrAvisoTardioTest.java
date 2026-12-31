@@ -41,12 +41,13 @@ SELECT count(*)::int FROM aportes.pago_sin_aplicar s JOIN aportes.orden_cobro o 
                 motivo);
     }
 
-    private void cambiar(String asignaciones) {
-        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET " + asignaciones + " WHERE id = ?", obligacion);
+    private void cambiar(String sentencia) {
+        dslFixtura.execute(sentencia, obligacion);
     }
 
     @Test
-    @DisplayName("HOY · orden vencida y cuota debida: se acredita, una sola vez aunque el aviso llegue dos veces")
+    @DisplayName(
+            "Dado una orden vencida de una cuota que se sigue debiendo · Cuando llega dos veces el aviso firmado · Entonces se acredita una sola vez")
     void vencidaSeAcredita() {
         String referencia = pedir(UUID.randomUUID()).texto("referencia");
         dslFixtura.execute(
@@ -62,10 +63,11 @@ SELECT count(*)::int FROM aportes.pago_sin_aplicar s JOIN aportes.orden_cobro o 
     }
 
     @Test
-    @DisplayName("HOY · orden anulada y la cuota se sigue debiendo entera: se acredita")
+    @DisplayName(
+            "Dado una orden anulada y la cuota todavia debida por ese importe o mas · Cuando llega el aviso firmado · Entonces hoy se acredita")
     void anuladaYDebida() {
         String referencia = pedir(UUID.randomUUID()).texto("referencia");
-        cambiar("monto_recargo = 5.00");
+        cambiar("UPDATE aportes.obligacion_aporte SET monto_recargo = 5.00 WHERE id = ?");
 
         assertThat(avisar(referencia, "evt-a", "100.00").texto("estado")).isEqualTo("PROCESADO");
 
@@ -73,7 +75,8 @@ SELECT count(*)::int FROM aportes.pago_sin_aplicar s JOIN aportes.orden_cobro o 
     }
 
     @Test
-    @DisplayName("orden anulada por pago con saldo en proceso: queda sin aplicar, no hay segundo pago")
+    @DisplayName(
+            "Dado una orden anulada por un pago con saldo en proceso · Cuando llega el aviso firmado · Entonces queda sin aplicar y no hay un segundo pago")
     void anuladaConPagoEnProceso() {
         String referencia = pedir(UUID.randomUUID()).texto("referencia");
         pagarConSaldo();
@@ -85,7 +88,8 @@ SELECT count(*)::int FROM aportes.pago_sin_aplicar s JOIN aportes.orden_cobro o 
     }
 
     @Test
-    @DisplayName("orden anulada y cuota ya pagada con saldo: queda sin aplicar, no se acredita dos veces")
+    @DisplayName(
+            "Dado una orden anulada de una cuota ya pagada con saldo · Cuando llega el aviso firmado · Entonces queda sin aplicar y no se acredita dos veces")
     void anuladaYPagada() {
         String referencia = pedir(UUID.randomUUID()).texto("referencia");
         UUID pago = pagarConSaldo();
@@ -100,10 +104,10 @@ SELECT count(*)::int FROM aportes.pago_sin_aplicar s JOIN aportes.orden_cobro o 
 
     @Test
     @DisplayName(
-            "dos QR de la misma cuota pagados (el viejo anulado y el nuevo): uno se acredita y el otro queda sin aplicar")
+            "Dado dos QR de la misma cuota, el viejo anulado y el nuevo · Cuando se pagan los dos · Entonces uno se acredita y el otro queda sin aplicar")
     void losDosQr() {
         String vieja = pedir(UUID.randomUUID()).texto("referencia");
-        cambiar("monto_condonado = 40.00");
+        cambiar("UPDATE aportes.obligacion_aporte SET monto_condonado = 40.00 WHERE id = ?");
         String nueva = pedir(UUID.randomUUID()).texto("referencia");
 
         assertThat(avisar(nueva, "evt-n", "60.00").texto("estado")).isEqualTo("PROCESADO");
@@ -114,10 +118,11 @@ SELECT count(*)::int FROM aportes.pago_sin_aplicar s JOIN aportes.orden_cobro o 
     }
 
     @Test
-    @DisplayName("orden anulada de una cuota anulada: queda sin aplicar")
+    @DisplayName(
+            "Dado una orden anulada de una cuota anulada · Cuando llega el aviso firmado · Entonces queda sin aplicar")
     void cuotaAnulada() {
         String referencia = pedir(UUID.randomUUID()).texto("referencia");
-        cambiar("estado = 'ANULADO'");
+        cambiar("UPDATE aportes.obligacion_aporte SET estado = 'ANULADO' WHERE id = ?");
 
         assertThat(avisar(referencia, "evt-c", "100.00").texto("estado")).isEqualTo("SIN_APLICAR");
 

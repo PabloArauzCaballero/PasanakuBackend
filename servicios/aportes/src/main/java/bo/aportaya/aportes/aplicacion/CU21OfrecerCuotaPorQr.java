@@ -32,7 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p><b>Nace apagado</b> ({@code aportaya.aportes.cuota-por-qr.habilitado}). La vigencia no tiene valor por omision: es una
  * decision de negocio, y encendido sin ella el servicio no arranca.
  *
- * <p>Una sola orden vigente por cuota (R-BIL-65): repetir el pedido, con la misma clave o con otra, devuelve la misma mientras
+ * <p>Una sola orden vigente por cuota (R-BIL-66): repetir el pedido, con la misma clave o con otra, devuelve la misma mientras
  * no venza y la cuota se siga pudiendo pagar por ese importe. La pasarela se llama fuera de la transaccion (invariante 6).
  */
 @Service
