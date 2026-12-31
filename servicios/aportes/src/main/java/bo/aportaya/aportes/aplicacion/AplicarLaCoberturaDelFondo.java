@@ -139,6 +139,7 @@ public class AplicarLaCoberturaDelFondo {
                             Map.of(
                                     "grupoId", c.grupoId().toString(),
                                     "obligacionId", c.obligacionId().toString(),
+                                    "participanteId", cuota.participanteId().toString(),
                                     "coberturaId", c.coberturaId().toString(),
                                     "deudaId", c.deudaId().toString(),
                                     "monto", sobrante.monto().toPlainString(),

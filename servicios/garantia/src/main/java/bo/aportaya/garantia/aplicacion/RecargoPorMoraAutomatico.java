@@ -15,17 +15,15 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * F3.S3.M4 · el recargo por mora, automatico al vencer la gracia, a favor del perjudicado, anulable con contra-asiento
  * si prospera el descargo. Se suma a la deuda del expediente (la deuda con el fondo nace en M2/M3), una sola vez: la
  * base lo sostiene con la precondicion en el UPDATE. Sin humano; el asiento se PROPONE en el evento (invariante 12).
+ *
+ * <p><b>Reemplazada</b> por el recargo por mora de aportes (D34). No es un bean: nadie la puede llamar en marcha. Se borra cuando el dueno lo confirme.
  */
-@Service
-@ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
 public class RecargoPorMoraAutomatico {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000f3");

@@ -7,9 +7,11 @@ import { createMockServer } from '@scalar/mock-server'
 import YAML from 'yaml'
 
 import { guardiaDeEvidencia } from './guardias.mjs'
+import { literalesPrimero } from './orden-de-rutas.mjs'
 
 const origen = fileURLToPath(new URL('../generado/prism/todos.yaml', import.meta.url))
 const documento = YAML.parse(readFileSync(origen, 'utf8'))
+documento.paths = literalesPrimero(documento.paths)
 const app = await createMockServer({ document: documento, origin: origen, logger: false })
 
 /** Antes del mock: lo que el servicio real rechazaría (p. ej. un código crudo en lugar de la evidencia) se rechaza igual. */

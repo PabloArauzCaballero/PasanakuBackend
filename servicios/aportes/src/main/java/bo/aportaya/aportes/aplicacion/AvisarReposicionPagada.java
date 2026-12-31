@@ -70,6 +70,7 @@ public class AvisarReposicionPagada {
                             Map.of(
                                     "grupoId", cuota.grupoId().toString(),
                                     "obligacionId", origen.get().toString(),
+                                    "participanteId", cuota.participanteId().toString(),
                                     "pagoId", a.pagoId().toString(),
                                     "transaccionId", a.transaccionId().toString(),
                                     "monto", a.monto().monto().toPlainString(),

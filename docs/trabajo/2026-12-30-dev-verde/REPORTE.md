@@ -22,6 +22,9 @@ ninguna
 de por qué se dejó firmar). Las dos están en `APPEND_ONLY` y selladas como las demás: disparador `BEFORE DELETE OR UPDATE` con
 `fn_aud_bloquear_mutacion()`, habilitado; el rol de su servicio tiene `INSERT` y no tiene `UPDATE`, `DELETE` ni `TRUNCATE`.
 
+Al unir `dev` (#1275) la cifra es **127**: se sumó `garantia.paso_de_partida` (R-GAR-34), ya contada allí. Las corridas de
+abajo con 126 son anteriores a esa unión.
+
 ## Cómo se actualiza la cifra (para quien agregue una tabla sellada)
 1. Agregar la tabla a `APPEND_ONLY` en `scripts/modelo.py` y correr `scripts/regenerar.sh`.
 2. En `sql/50_verificacion/prueba_humo.sql`, subir el número de R-AUD-01 (aparece tres veces) y anotar en el comentario qué tabla es.
@@ -53,6 +56,10 @@ AlmacenColgadoTest, con el arreglo:            2 de 2 en verde
 conversaciones, pruebas con MinIO real:        31 pruebas, 0 fallas
 conversaciones:integrationTest entera:         285 pruebas, 1 falla (CU161, zona horaria; ver riesgos)
 CU161RespuestasGuardadasTest con TZ=UTC:       en verde
+erp, identidad, kyc (test, integrationTest, testBarrido; TZ=UTC): 453 + 387 + 137 pruebas, 0 fallas
+comun-archivos:test con la cancelación:        en verde
+AlmacenColgadoTest con el adaptador de c52b3fcaf8:  3 en rojo (quedan 1, 1 y 5 pedidos vivos)
+AlmacenColgadoTest sin rechazo ni cancelación:      3 en rojo
 conversaciones:test y testBarrido:             en verde
 scripts/verificar_*.py:                        ninguno falla
 ```

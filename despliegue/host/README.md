@@ -8,9 +8,12 @@ jamas se habia aplicado al archivo real.
 
 Aca se versiona lo que se pudo auditar linea por linea. Los demas (`construir.sh`,
 `construir-todo.sh`, `construir-fronts.sh`, `construir-movil-web.sh`,
-`disparar-despliegue.sh`, `desplegar-una.sh`, `generar-clientes.sh`) siguen solo en el
+`desplegar-una.sh`, `generar-clientes.sh`) siguen solo en el
 host: pasan credenciales de base por `--build-arg` y no entran a un repositorio sin
 separarlas antes. **Eso queda pendiente.**
+
+`disparar-despliegue.sh` esta versionado desde 2026-12-30. Se escribio a partir de lo que hace el del host, sin leerlo:
+antes de instalarlo, compararlos. `install -m 700 despliegue/host/disparar-despliegue.sh /opt/aportaya/bin/`.
 
 ## Avisa cuando la copia del host quedo vieja (desde 2026-10-28)
 

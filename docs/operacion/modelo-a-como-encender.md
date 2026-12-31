@@ -24,12 +24,10 @@ con el código.
 | Qué falta | Por qué importa |
 |---|---|
 | Adaptador de `NivelDelParticipante` | El porcentaje del aporte al fondo depende del nivel de puntualidad y `transparencia` no expone esa consulta. Sin él no se calcula ningún aporte |
-| Quien llame a `RecargoPorMoraAutomatico` | `aportes` ya cobra un recargo por mora que entra al fondo (D34); llamar además a esta regla cobraría dos. Falta decidir cuál queda |
-| Quien llame a `RecuperacionDeLaDeudaConElFondo` | La reposición ya se cobra por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo); esta regla quedó reemplazada y se borra al confirmarlo |
-| Que `FirmasDelReparto` deje de llamar a `CierreDelCicloDelFondo` y borrar este y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
 | Grupos ya iniciados al encender | No reciben fondo: solo nace para grupos cuyo primer periodo no venció |
-| Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-86; el reparto sigue pidiendo sus dos firmas |
-| Reversa de una cobertura, de una recuperación y de un cierre | Solo existe la anulación del recargo |
+| Recargos por repartir en el fondo | **no hay reparto de recargos cuando quedan deudas vivas:** el cierre se frena, se reintenta cada hora y lo muestra ALR-86. El reparto pide sus dos firmas y sale por CU-29, que no reparte si queda deuda viva: **decisión del dueño** sobre quién reparte en ese caso (recomendado: que el cierre nuevo incluya los recargos ya firmados, según lo pagado) |
+| Pantalla para devolver partidas a aclarar | La operación existe (`/garantia/partidas-a-aclarar`, dos personas); el backoffice no tiene pantalla. Una partida sin quién la pagó (hecho anterior al campo `participanteId`) no se puede devolver desde ahí |
+| Reversa de una cobertura, de una recuperación, de un cierre y de una partida ya devuelta | Solo existe la anulación del recargo. La reversa de un cobro cuya partida ya se devolvió deshace el resto y la anota en ALR-86; **decisión del dueño** sobre quién cubre lo que salió dos veces (recomendado: registrarlo como deuda de esa persona con ese fondo, con descargo) |
 | `GET /grupos/{grupoId}/destinatarios-de-avisos` | **grupos no expone los destinatarios de los avisos del fondo:** `notificaciones` ya escucha, pero no tiene a quién preguntarle |
 
 ## 3. Configuración que el servicio exige encendido
@@ -44,3 +42,11 @@ Ninguna tiene valor por omisión. En `nucleo-financiero`, las cuentas lógicas d
 3. Cada paso repetido dos veces, sin duplicar nada; y con el servicio que escucha apagado y vuelto a encender.
 4. Los nuevos oyentes de dinero, dentro de la alarma ALR-11.
 5. Borrar `GuardiaDelModeloA` y su lista, en el mismo cambio que agrega la última pieza.
+
+Además, resueltos estos tres puntos, que dependen de decisiones del dueño y hoy no están resueltos:
+
+- **El sobrante devuelto y reversado no frena el cierre.** La plata salió del pozo del grupo, no de la billetera del fondo, así que
+  el cuadre del fondo no lo ve: solo queda la marca y la alarma ALR-86.
+- **La marca `PARTIDA_DEVUELTA_REVERSADA` no tiene salida.** Nadie puede darla por resuelta. Con una reposición deja el fondo
+  frenado por cuadre; con un aporte, que solo llega a un fondo ya cerrado, no frena nada y queda solo en la alarma.
+- **La devolución a mano por CU-29 no compara con el libro.** Puede devolver un fondo que el cierre automático frenaría.

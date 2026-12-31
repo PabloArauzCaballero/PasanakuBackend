@@ -15,17 +15,15 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * F3.S3.M3 · lo que paga el moroso se imputa primero a su deuda con el fondo; el resto (si lo hay) se devuelve al
  * llamador para que lo aplique a la cuota. Idempotente por pago: el mismo pago dos veces no abona dos veces (indice
  * {@code uq_abono_recuperacion_clave}). Contrato que consume H3.S1.M6: {@link #deudaConElFondo}.
+ *
+ * <p><b>Reemplazada</b> por ReintegrarAlFondo. No es un bean: nadie la puede llamar en marcha. Se borra cuando el dueno lo confirme.
  */
-@Service
-@ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
 public class RecuperacionDeLaDeudaConElFondo {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000f2");

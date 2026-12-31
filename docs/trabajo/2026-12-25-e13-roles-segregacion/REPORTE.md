@@ -252,3 +252,6 @@ D-1 a D-8 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, t
 ## 2026-12-30 · Lote `roles`
 
 Las filas cerradas, lo que queda y las preguntas están en [el reporte del lote](../2026-12-30-cien-por-ciento/roles/REPORTE.md). Queda una fila: H4.S1.M5.
+
+## Actualización 2026-12-30 (recorridos2)
+H4.S1.M5 A MEDIAS, ver evidencia/h4s1m5-*.md. Las secciones de arriba son del cierre anterior.

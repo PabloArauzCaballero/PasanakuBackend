@@ -215,9 +215,10 @@ $q$);
 -- contrato con proveedor (R-CTB-62 a 64, 2026-12-30).
 -- 124 → 126 al sellar identidad.revision_de_acceso (E13, lo revisado no se reescribe) y
 -- publicidad.declaracion_sin_vinculo (condición 190), 2026-12-30.
-SELECT CASE WHEN count(*) = 126
-            THEN 'OK    · R-AUD-01 las 126 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 126 tablas selladas' END
+-- 126 → 127 al sellar garantia.paso_de_partida (R-GAR-34, 2026-12-30).
+SELECT CASE WHEN count(*) = 127
+            THEN 'OK    · R-AUD-01 las 127 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 127 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
