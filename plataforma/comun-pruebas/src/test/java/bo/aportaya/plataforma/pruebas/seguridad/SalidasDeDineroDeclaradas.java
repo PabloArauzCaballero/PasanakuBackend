@@ -108,7 +108,7 @@ final class SalidasDeDineroDeclaradas {
                     cobroDeCuotaRetirado solicitarReembolso rechazarReembolso registrarDisputa darDeAltaProveedor
                     pedirDevolucionDeRecargo proponerResolucionDePago rechazarResolucionDePago enrutarCobro
                     recibirWebhookPasarela generarObligacionesDelPeriodo emitirAvisoDePagoSimulado simularAvisoDeMiPago
-                    emitirAvisosSimuladosDelGrupo cerrarClaveDePagoDeCuota
+                    emitirAvisosSimuladosDelGrupo cerrarClaveDePagoDeCuota emitirOrdenDeCobroDeCuota
                     """),
             Map.entry(
                     "entregas",
