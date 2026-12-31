@@ -1,0 +1,7 @@
+M2 · rojo antes del cambio
+./gradlew :servicios:inversiones:integrationTest --tests '*CU123DosPersonasTest'
+CU123DosPersonasTest > elDevengoAManoNoCorreConUnaSolaPersona() FAILED
+    expected: 0
+     but was: 1
+> Task :servicios:inversiones:integrationTest FAILED
+BUILD FAILED in 22s

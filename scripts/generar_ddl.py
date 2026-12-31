@@ -109,6 +109,15 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-31 · R-INV-11: con que se pidio correr un trabajo a mano, quien lo pidio y quien lo decidio. NULL en las
+    # corridas del reloj y en las de antes.
+    ("corrida_trabajo", "parametro"),
+    ("corrida_trabajo", "pedida_por"),
+    ("corrida_trabajo", "aprobada_por"),
+    ("corrida_trabajo", "aprobada_en"),
+    ("corrida_trabajo", "motivo"),
+    ("corrida_trabajo", "rechazada_por"),
+    ("corrida_trabajo", "motivo_rechazo"),
     # 2026-12-31 · R-TAR-34: quien dio de alta un proveedor de pago, quien lo activo o lo rechazo y por que. NULL en los de
     # antes: nadie lo sabe, y uno apagado de antes no se activa; se da de alta de nuevo.
     ("proveedor_pago", "creado_por"),

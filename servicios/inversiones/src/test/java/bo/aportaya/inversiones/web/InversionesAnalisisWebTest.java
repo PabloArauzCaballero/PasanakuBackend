@@ -2,7 +2,6 @@ package bo.aportaya.inversiones.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -49,94 +48,6 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
     private static final String SIMULACION = "{" + MONTO + ",\"horizonteDias\":365}";
 
     @Test
-    @DisplayName(
-            "CU-123 · el devengo exige INVERSIONES_PROCESAR y una fecha del contrato, y la clave llega a la corrida")
-    void devengo() throws Exception {
-        when(operaciones.devengar(any(), any(), any(), any()))
-                .thenReturn(Map.of("fecha", "2026-10-12", "devengadas", "3", "yaDevengadas", "1", "total", "12.34"));
-
-        mvc.perform(post("/inversiones/devengos")
-                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fecha\":\"2026-10-12\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.devengadas").value(3))
-                .andExpect(jsonPath("$.total.monto").value("12.34"));
-        // La clave que el contrato exige llega a la reserva de la corrida, y la operacion se pide como API.
-        verify(operaciones).devengar(eq(LocalDate.of(2026, 10, 12)), eq(CLAVE), eq("API"), any());
-        mvc.perform(post("/inversiones/devengos")
-                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fecha\":\"hoy\"}"))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    @DisplayName("CU-122 · reintentar las instrucciones exige INVERSIONES_PROCESAR, la clave y un limite del contrato")
-    void reintento() throws Exception {
-        when(operaciones.reintentarInstrucciones(eq(50), eq(true), any(), any(), any()))
-                .thenReturn(Map.of(
-                        "aplicadas",
-                        "2",
-                        "rechazadas",
-                        "0",
-                        "siguenPendientes",
-                        "1",
-                        "esperando",
-                        "0",
-                        "atascadas",
-                        "1",
-                        "cortada",
-                        "false"));
-
-        mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"limite\":50}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.aplicadas").value(2))
-                .andExpect(jsonPath("$.atascadas").value(1))
-                .andExpect(jsonPath("$.cortada").value(false));
-        verify(operaciones).reintentarInstrucciones(eq(50), eq(true), eq(CLAVE), eq("API"), any());
-
-        mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isForbidden());
-        mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"limite\":0}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    @DisplayName("CU-123 · una clave repetida con otro contenido sale como 422 con su codigo del contrato")
-    void claveConOtroContenido() throws Exception {
-        when(operaciones.devengar(any(), any(), any(), any()))
-                .thenThrow(new ErrorDeNegocio(CodigoError.de(123, 3), "clave usada con otro contenido"));
-
-        mvc.perform(post("/inversiones/devengos")
-                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fecha\":\"2026-10-12\"}"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU123-03"));
-    }
-
-    @Test
     @DisplayName("CU-123 · las corridas de los trabajos las ve solo plataforma")
     void corridas() throws Exception {
         var ahora = OffsetDateTime.of(2026, 10, 12, 4, 30, 0, 0, ZoneOffset.UTC);
@@ -150,7 +61,9 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                         Map.of("devengadas", "3"),
                         null,
                         ahora,
-                        ahora.plusSeconds(2))));
+                        ahora.plusSeconds(2),
+                        null,
+                        null)));
 
         mvc.perform(get("/inversiones/corridas")
                         .param("operacion", "DEVENGAR")

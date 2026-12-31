@@ -10,6 +10,7 @@ import bo.aportaya.inversiones.aplicacion.CU126DistribuirIntereses;
 import bo.aportaya.inversiones.aplicacion.CU127ComisionPorResultado;
 import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal;
 import bo.aportaya.inversiones.aplicacion.CU129SimularCaja;
+import bo.aportaya.inversiones.aplicacion.CorridasDeDosPersonas;
 import bo.aportaya.inversiones.aplicacion.OperacionesProgramables;
 import bo.aportaya.inversiones.aplicacion.VistaOrden;
 import java.math.BigDecimal;
@@ -50,6 +51,9 @@ abstract class BaseWebInversiones {
 
     @MockitoBean
     protected OperacionesProgramables operaciones;
+
+    @MockitoBean
+    protected CorridasDeDosPersonas aMano;
 
     @MockitoBean
     protected CU126DistribuirIntereses cu126;

@@ -29,7 +29,7 @@ DoD: suites de los servicios tocados, contractTest, testBarrido, spotless, `scri
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Proveedor de pago: nace apagado; otra persona lo activa o lo rechaza; lista de pendientes | la misma persona no; la base tampoco | prueba en rojo y despues `:servicios:aportes` test, webTest, integrationTest | HECHO (evidencia/m1-rojo.txt, m1-verde.txt) |
-| H1.S1.M2 | Inversiones: devengar y reintentar a mano quedan pedidos | idem | idem en `inversiones` | TODO |
+| H1.S1.M2 | Inversiones: devengar y reintentar a mano quedan pedidos | idem | idem en `inversiones` | HECHO (evidencia/m2-rojo.txt, m2-verde.txt) |
 | H1.S1.M3 | Grupos: cambio de administrador pedido, aprobado o rechazado por otra | idem, y un pedido viejo no revive | idem en `grupos` | TODO |
 
 ### H1.S2: portal
