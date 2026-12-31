@@ -1,0 +1,2 @@
+antes servicios=17 {"ok": 47, "503": 25, "otro": 58, "scrapes": 1, "series": 19746, "bytes": 6548609} rechazos_log=0 estado=exited/oom=true/reinicios=0 mem_max=249.2MiB
+filtro servicios=17 {"ok": 135, "503": 0, "otro": 0, "scrapes": 11, "series": 17680, "bytes": 5516057} rechazos_log=0 estado=running/oom=false/reinicios=0 mem_max=154.7MiB

@@ -381,5 +381,38 @@ class EsperaAlEsquemaTest(unittest.TestCase):
         self.assertEqual(sin_esperar_al_esquema(compose), ["alarmas", "guion", "java"])
 
 
+
+class TestRecolectorNoGuardaLoQuePrometheusDescarta(unittest.TestCase):
+    """El recolector retiene cada serie en memoria: su filtro y el descarte de Prometheus tienen que acompañarse."""
+
+    def setUp(self):
+        leer = lambda n: yaml.safe_load((RAIZ / "despliegue" / "observabilidad" / n).read_text(encoding="utf-8"))
+        recolector = leer("otel-collector.coolify.yml")
+        self.pasos = recolector["service"]["pipelines"]["metrics"]["processors"]
+        self.patrones = [re.compile(re.search(r'IsMatch\(name, "(.*)"\)', c).group(1).replace("\\\\", "\\"))
+                         for c in recolector["processors"]["filter/sin_uso"]["metrics"]["metric"]]
+        trabajo = leer("prometheus.yml")["scrape_configs"][0]
+        self.descarta = re.compile(trabajo["metric_relabel_configs"][0]["regex"])
+
+    def filtrada(self, nombre):
+        return any(p.search(nombre) for p in self.patrones)
+
+    def test_correcto_el_filtro_esta_en_el_camino_de_las_metricas(self):
+        self.assertEqual(self.pasos.index("filter/sin_uso"), 1)
+
+    def test_limite_todo_lo_que_filtra_prometheus_tambien_lo_descarta(self):
+        for otlp in ["spring.security.filterchains", "kafka.consumer.fetch.manager.records.lead.min",
+                     "kafka.consumer.coordinator.rebalance.total", "kafka.consumer.io.waittime.total",
+                     "kafka.app.info.start.time.ms", "tomcat.sessions.created", "jvm.buffer.count"]:
+            self.assertTrue(self.filtrada(otlp), otlp)
+            self.assertIsNotNone(self.descarta.fullmatch(otlp.replace(".", "_")), otlp)
+        self.assertIsNotNone(self.descarta.fullmatch("http_server_requests_active_milliseconds_bucket"))
+
+    def test_invalido_no_filtra_lo_que_usan_tableros_y_alarmas(self):
+        for otlp in ["http.server.requests", "aportaya.outbox.pendientes", "jvm.memory.used", "jvm.gc.pause",
+                     "kafka.consumer.fetch.manager.records.lag.max", "hikaricp.connections.pending"]:
+            self.assertFalse(self.filtrada(otlp), otlp)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
