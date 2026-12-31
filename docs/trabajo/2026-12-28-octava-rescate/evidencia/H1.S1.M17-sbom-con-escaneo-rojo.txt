@@ -1,0 +1,46 @@
+H1.S1.M17 · el SBOM sale aunque el escaneo de secretos de rojo. 2026-12-30, en local (no se toco la CI).
+Que se ejecuto: los pasos `run:` del job `seguridad` de .github/workflows/ci.yml, leidos del propio archivo, con la regla de
+GitHub para `if` (sin `if` = success(); `!cancelled()` corre aunque un paso haya fallado), en la rama manual (workflow_dispatch),
+sobre un clon desechable con un secreto SINTETICO generado al correr, sin remoto y que no se publico. Las acciones `uses:` no se
+ejecutan. La variante de push usa gitleaks-action, que no se ejecuta en local; la condicion de 19d es la misma.
+Guion: ../../2026-12-30-cien-por-ciento/recorridos2/guiones/job_seguridad.py
+
+Control previo, el mismo clon SIN el secreto: scripts/ci/escanear_secretos.sh -> salida 0, «no leaks found».
+
+### A. ci.yml tal como esta, con el escaneo en rojo
+accion    actions/checkout@v4 (no se ejecuta en local)
+SALTADO   19a · el catalogo de versiones no cambia en una rama de carril
+ROJO(1)  19b · escaneo de secretos (corrida a mano, desde la última historia revisada)
+    
+    [90m10:24PM[0m [32mINF[0m [1m2709 commits scanned.[0m
+    [90m10:24PM[0m [32mINF[0m [1mscanned ~57550673 bytes (57.55 MB) in 3m6s[0m
+    [90m10:24PM[0m [33mWRN[0m [1mleaks found: 1[0m
+SALTADO   19b · escaneo de secretos
+accion    actions/setup-java@v4 (no se ejecuta en local)
+accion    gradle/actions/setup-gradle@v4 (no se ejecuta en local)
+OK(0)  19d · SBOM CycloneDX por modulo desplegable (H2.S3)
+    
+    BUILD SUCCESSFUL in 1m 46s
+    43 actionable tasks: 37 executed, 6 from cache
+    Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+accion    actions/upload-artifact@v4 (no se ejecuta en local)
+trabajo: ROJO
+
+17
+(archivos *-bom.json producidos en A: 17)
+
+### B. contraprueba: la misma corrida quitando la guarda !cancelled()
+accion    actions/checkout@v4 (no se ejecuta en local)
+SALTADO   19a · el catalogo de versiones no cambia en una rama de carril
+ROJO(1)  19b · escaneo de secretos (corrida a mano, desde la última historia revisada)
+    
+    [90m10:29PM[0m [32mINF[0m [1m2709 commits scanned.[0m
+    [90m10:29PM[0m [32mINF[0m [1mscanned ~57550673 bytes (57.55 MB) in 3m23s[0m
+    [90m10:29PM[0m [33mWRN[0m [1mleaks found: 1[0m
+SALTADO   19b · escaneo de secretos
+SALTADO   actions/setup-java@v4
+SALTADO   gradle/actions/setup-gradle@v4
+SALTADO   19d · SBOM CycloneDX por modulo desplegable (H2.S3)
+SALTADO   actions/upload-artifact@v4
+trabajo: ROJO
+archivos SBOM: 0

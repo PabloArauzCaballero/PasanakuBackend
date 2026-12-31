@@ -1,4 +1,4 @@
-# Matriz de lo mostrado · versión 9 (2026-12-30) sobre la 8 (2026-12-26, 04:25 UTC)
+# Matriz de lo mostrado · versión 10 (2026-12-30) sobre la 9 y la 8 (2026-12-26, 04:25 UTC)
 
 > **Cerradas en los tres escenarios, tocando la pantalla contra servicios: ventas, sucursales y billetera con retiro del portal.** Con fallas o huecos
 > declarados: todo lo demás. App (E8): 35 de 47 casos pasan. Portal y backoffice (E9): las fallas que quedan están abajo.
@@ -21,15 +21,20 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 | Recuperar la clave | (versión 8) | REAL Q: no revela si la cuenta existe PASA | REAL Q: clave corta, distinta y código equivocado PASA |
 | Cobro del turno | (versión 8) | REAL Q: retirado y sin turnos PASA | REAL Q: `entregas` apagado PASA |
 
+**Versión 10** (mismo día): tres casillas que seguían sin probar se vieron por pantalla en el backoffice contra la pila →
+`evidencia/H3.S5.M10-backoffice-20261230.txt`.
+| Qué | Ideal | Límite | Errores |
+|---|---|---|---|
+| Quitar un acceso con la sesión abierta | REAL Q, pantalla: PASA | el doble clic revoca y lo confirma; que sea una sola vez, SIN PROBAR | código equivocado no revoca y conserva el motivo; la sesión quitada ve «Tu sesión venció» PASA |
+| Pagar a un proveedor | REAL Q, pantalla: PASA (queda sin asentar: la pila no tiene mes abierto ni cuenta de banco) | doble clic, un pago PASA | importe cero y de más PASA; cuenta recién cambiada, se explica: SIN PROBAR (se miró, sin salida guardada) |
+| Operación: reverso entre dos | REAL Q, pantalla: PASA | doble clic al pedir y al autorizar, uno solo PASA | motivo corto, quien pide no autoriza, ya devuelta PASA; compra entregada y cuota por QR no se reversan: SIN PROBAR (se miró, sin salida guardada) |
+
 **Siguen en «sin probar» (dinero o identidad), con lo que falta:**
 | Qué | Falta |
 |---|---|
-| Cargar con QR: rechazada (pantalla) | El doble de la pasarela solo confirma; hace falta que sepa rechazar |
+| Cargar con QR: rechazada (pantalla) | La pasarela simulada solo confirma (`/recargas-de-prueba/{id}/pago`); hace falta que sepa rechazar y recorrer la app |
 | Pagar por QR (pantalla) | Lee con la cámara: un teléfono real |
-| Entrega del turno: errores | Mostrar en pantalla una entrega que falla (banco simulado que rechace) |
-| Quitar un acceso con la sesión abierta (pantalla) | Recorrido del backoffice contra la pila (dos operadoras con segundo factor) |
-| Pagar a un proveedor (pantalla) | Recorrido del backoffice contra la pila con una factura aprobada |
-| Operación: límite | Ídem, reverso con dos personas por pantalla |
+| Entrega del turno: errores | Mostrar en pantalla una entrega que falla (banco simulado que rechace) sobre un grupo con un ciclo completo |
 
 ## Novedades de la versión 8
 **N** = `50c9180b7`, 17 servicios, por HTTP salvo donde dice pantalla. Estas filas reemplazan lo que digan abajo.
@@ -89,7 +94,7 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 | Autenticador | W: QR, activar, entrar PASA | W: respaldo usado dos veces PASA | W: código malo PASA. SIN PROBAR cambiar de autenticador y sesión vencida |
 | Roles | W: asignar y revocar PASA | W: dos toques, repetido, incompatibles, quitarse el propio, y dos administradores que se quitan el rol a la vez (queda uno) PASA; **aprobar un rol incompatible NO PASA** (el servidor lo frena y la pantalla no dice nada) | W: código malo, respuesta perdida, sin permiso PASA |
 | Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. W: las pantallas abren con siete roles, sin errores; no se operó cada una. Los tickets de soporte llegan con la unión 8+9 | SIN PROBAR | W: con el núcleo apagado, aviso y reintento PASA |
-| Proveedores y ERP | REAL: compra, pago, cobro y anulación con Kafka, un asiento cada uno (unión con `7f590752d`). W: aprobar una orden PASA; **pagar NO PASA** (ningún rol puede desde la pantalla) | REAL: evento repetido, otro importe, mes cerrado. W, con el acceso agregado a mano: dos toques y pagar de más PASA; **importe cero NO PASA** (mensaje genérico) | REAL: núcleo apagado. W: respuesta perdida PASA. Falta la alarma de lo que queda en espera (condición 217) |
+| Proveedores y ERP | (versión 10: el pago a proveedor por pantalla PASA) REAL: compra, pago, cobro y anulación con Kafka, un asiento cada uno (unión con `7f590752d`). W: aprobar una orden PASA; pagar NO PASABA hasta la versión 10 | REAL: evento repetido, otro importe, mes cerrado. W, con el acceso agregado a mano: dos toques y pagar de más PASA; importe cero NO PASABA hasta la versión 10 | REAL: núcleo apagado. W: respuesta perdida PASA. Falta la alarma de lo que queda en espera (condición 217) |
 | Grafana | W: tableros de E6 (`-h29`): 33 de 42 consultas con datos y ninguna con error PASA. Tablero de Proveedores: SIN PROBAR | SIN PROBAR | W: una falla provocada se ve PASA |
 
 Además del pedido, probado hoy en E, con el segundo factor encendido y cuadre: pagar la cuota, seis toques, cuota y otro gasto a la vez, entrega del turno, irse y volver.

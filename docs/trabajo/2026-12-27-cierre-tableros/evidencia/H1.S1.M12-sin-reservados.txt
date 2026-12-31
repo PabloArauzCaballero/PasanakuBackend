@@ -1,0 +1,24 @@
+H1.S1.M12 · Cumplimiento y Soporte sin reportes reservados. 2026-12-30, pila desechable de 17 servicios y Kong, datos sinteticos.
+Guion: ../../2026-12-30-cien-por-ciento/recorridos2/guiones/sin_reservados.py
+
+OK    cum: indicadores disponibles -> 200, 5: ['ALERTAS_ABIERTAS', 'CAPACITACIONES_APROBADAS', 'CASOS_FUERA_DE_PLAZO', 'COINCIDENCIAS_SIN_REVISAR', 'REPORTES_EN_PLAZO']
+OK    cum: ninguno de reportes reservados 
+OK    cum: el tablero publicado no los trae -> 200
+OK    sop: indicadores disponibles -> 200, 6: ['PRIMERA_RESPUESTA_TICKET', 'RECLAMOS_ABIERTOS', 'RECLAMOS_EN_PLAZO', 'RECLAMOS_INGRESADOS', 'TICKETS_ABIERTOS', 'TIEMPO_RESPUESTA_RECLAMO']
+OK    sop: ninguno de reportes reservados 
+OK    sop: el tablero publicado no los trae -> 200
+OK    jefe: indicadores disponibles -> 200, 10: ['ADMINISTRADORES_SIN_CORREO', 'LATENCIA_P50', 'LATENCIA_P95', 'LATENCIA_P99', 'SOLICITUDES_EXITOSAS', 'SOLICITUDES_FALLIDAS_4XX', 'SOLICITUDES_FALLIDAS_5XX', 'SOLICITUDES_TOTALES', 'TASA_ERROR', 'USUARIOS_ACTIVOS_HOY']
+OK    jefe: ninguno de reportes reservados 
+OK    jefe: el tablero publicado no los trae -> 200
+OK    Cumplimiento ve solo la cantidad -> 200 campos=['cantidad']
+OK    sop no ve la cantidad de pedidos vencidos -> 403 AP-SEG-01
+OK    jefe no ve la cantidad de pedidos vencidos -> 403 AP-SEG-01
+OK    sop no lista reportes regulatorios -> 403 AP-SEG-01
+13/13 TODO OK
+
+Filas de indicadores calculados en esa base: 810 (con 0, el tablero publicado sale vacio y solo prueba la lista de disponibles).
+
+Pruebas, el mismo dia: ./gradlew :servicios:cumplimiento:integrationTest (CU45Cola, CUIndicadoresDeCumplimiento) :servicios:cumplimiento:webTest (PedidosVencidos) -> BUILD SUCCESSFUL
+testsuite name="bo.aportaya.cumplimiento.CU45ColaTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.cumplimiento.CUIndicadoresDeCumplimientoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.cumplimiento.web.PedidosVencidosControllerWebTest" tests="8" skipped="0" failures="0" errors="0"
