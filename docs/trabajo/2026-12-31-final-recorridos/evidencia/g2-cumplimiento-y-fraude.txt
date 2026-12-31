@@ -1,0 +1,29 @@
+Precondiciones sinteticas: preparar_cumplimiento.sql (3 alertas; INSERT 0 3) y preparar_bloqueo.py (bloqueo por API registrado por OTRA persona: «OK bloqueo registrado -> 201», 1/1).
+
+--- ANALISTA_CUMPLIMIENTO
+OK    el caso queda en la base LFT-38b92367 ABIERTO
+TAREA HECHA ANALISTA_CUMPLIMIENTO
+--- COMPLIANCE_ANALYST
+OK    el caso queda en la base LFT-4939aa5f ABIERTO
+TAREA HECHA COMPLIANCE_ANALYST
+--- OFICIAL_CUMPLIMIENTO
+OK    CASO-LFT-0001 queda decidido en la base CERRADO DESCARTAR
+TAREA HECHA OFICIAL_CUMPLIMIENTO
+--- COMPLIANCE_MANAGER
+OK    LFT-38b92367 queda decidido en la base CERRADO DESCARTAR
+TAREA HECHA COMPLIANCE_MANAGER
+--- FRAUD_ANALYST  (PERSONA=USR000003)
+OK    la propuesta queda en la base identidad.expediente_medida_cuenta: FRAUDE_CON_EVIDENCIA SUSPENSION_TEMPORAL NOTIFICACION_PENDIENTE
+TAREA HECHA FRAUD_ANALYST
+--- RESPONSABLE_SEGURIDAD  (aprueba el texto de hechos de la medida de USR000003; la decision pide antes aviso y descargo)
+OK    el texto queda aprobado en pantalla 
+OK    y en la base identidad.texto_de_medida_cuenta: 1
+TAREA HECHA RESPONSABLE_SEGURIDAD
+--- RISK_ANALYST
+OK    la ficha se abre en pantalla 
+OK    la lectura queda registrada en la base 6 -> 8
+TAREA HECHA RISK_ANALYST
+--- SUPERVISOR_CUMPLIMIENTO
+OK    el bloqueo queda levantado en la base SINT-edff5211: LEVANTADO
+TAREA HECHA SUPERVISOR_CUMPLIMIENTO
+(cada corrida ademas: «OK sin respuestas 5xx ni errores de consola»)

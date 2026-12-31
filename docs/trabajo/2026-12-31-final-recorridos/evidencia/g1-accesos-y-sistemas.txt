@@ -1,0 +1,20 @@
+Salida literal de `node g1_sistemas.cjs <CARGO>` (pila local de 17 servicios, operadores sinteticos, Chromium 1280x900).
+--- INTERNAL_IDENTITY_ADMIN
+OK    la cuenta interna queda en la base estado/rol/otorgante: ACTIVO - -
+OK    se ve en el listado 
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA INTERNAL_IDENTITY_ADMIN
+--- SUPER_ADMIN
+OK    Sintetica 93751805 queda con el segundo cargo en la base SUPPORT_MANAGER
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA SUPER_ADMIN
+--- SYSTEMS_ADMIN
+OK    el incidente queda en la base SEV3 DETECTADO entregas
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA SYSTEMS_ADMIN
+--- DATA_GOVERNANCE_MANAGER
+OK    la ficha queda en la base auditoria.ficha_gobierno_tabla: 1
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA DATA_GOVERNANCE_MANAGER
+
+Nota del alta: el cargo inicial pedido (Soporte) es de riesgo alto; la pantalla dice «Todavia no tiene rol ... otra persona lo tiene que aprobar en Roles internos» (captura mirada).
