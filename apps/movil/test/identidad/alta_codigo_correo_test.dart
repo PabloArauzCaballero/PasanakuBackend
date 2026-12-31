@@ -7,6 +7,7 @@ import 'package:aportaya_movil/pantallas/identidad/textos.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_alta.dart';
 import 'package:aportaya_movil/proveedores/capacidades.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +111,22 @@ void main() {
       expect(find.text(TextosContinuarAlta.enlace), findsOneWidget);
     },
   );
+
+  for (final alto in [640.0, 740.0]) {
+    testWidgets('con el teclado abierto se ven las casillas · 360×$alto', (
+      tester,
+    ) async {
+      await abrir(tester, tamano: Size(1080, alto * 3), texto: 1.3);
+      await enviar(tester);
+      // 300 dp de teclado. El paso ya puso el foco en las casillas: nadie desplaza a mano.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await tester.pumpAndSettle();
+      final casillas = tester.getRect(find.byType(CampoOTP));
+      expect(casillas.top, greaterThanOrEqualTo(0));
+      expect(casillas.bottom, lessThanOrEqualTo(alto - 300));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   final casos = <String, ({Falla? falla, String texto})>{
     'AP-CU01-07 envío fallido': (
