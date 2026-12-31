@@ -14,6 +14,7 @@ import '../../proveedores/haptica.dart';
 import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/errores.dart';
 import '../../dominio/operacion_sin_respuesta.dart';
+import 'aporte/acceso_a_la_cuota_por_qr.dart';
 import 'aporte/cuota_a_pagar.dart';
 import 'aporte/dominio/motivos_del_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
@@ -124,6 +125,8 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                                 color: Tokens.of(context).text2,
                               ),
                             ),
+                            if (!enDuda && !estado.isLoading)
+                              AccesoALaCuotaPorQr(obligacionId: id),
                             const SizedBox(height: Espacio.s4),
                             if (errorDelPago != null)
                               FalloDelAporte(

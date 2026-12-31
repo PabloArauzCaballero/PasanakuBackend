@@ -1,0 +1,12 @@
+CU21ComisionEnLaOrdenInvalidosTest tests 5 failures 0 errors 0 skipped 0
+CU21ComisionEnLaOrdenTest tests 3 failures 0 errors 0 skipped 0
+CU21CuotaPorQrApagadaTest tests 1 failures 0 errors 0 skipped 0
+CU21CuotaPorQrAvisoTardioTest tests 6 failures 0 errors 0 skipped 0
+CU21CuotaPorQrNoPagableTest tests 3 failures 0 errors 0 skipped 0
+CU21CuotaPorQrTest tests 9 failures 0 errors 0 skipped 0
+CU21CuotaPorQrUnaVivaTest tests 7 failures 0 errors 0 skipped 0
+CUIndicadoresDeMoraPorMonedaTest tests 1 failures 0 errors 0 skipped 0
+CUIndicadoresDeMoraTest tests 9 failures 0 errors 0 skipped 0
+OrdenCobroRepositorioTest tests 4 failures 0 errors 0 skipped 0
+PeriodosSinCompletarRepositorioTest tests 4 failures 0 errors 0 skipped 0
+QuienDeLaCuotaRepositorioTest tests 2 failures 0 errors 0 skipped 0
