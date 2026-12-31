@@ -51,6 +51,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU99EnrutarProveedor cu99EnrutarProveedor;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
+
+    @MockitoBean
     private ConsultarEstadoDelParticipante consultarEstadoDelParticipante;
 
     @MockitoBean

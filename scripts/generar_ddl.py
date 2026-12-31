@@ -109,6 +109,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-31 · R-TAR-34: quien dio de alta un proveedor de pago, quien lo activo o lo rechazo y por que. NULL en los de
+    # antes: nadie lo sabe, y uno apagado de antes no se activa; se da de alta de nuevo.
+    ("proveedor_pago", "creado_por"),
+    ("proveedor_pago", "creado_en"),
+    ("proveedor_pago", "motivo"),
+    ("proveedor_pago", "activado_por"),
+    ("proveedor_pago", "activado_en"),
+    ("proveedor_pago", "rechazado_por"),
+    ("proveedor_pago", "rechazado_en"),
+    ("proveedor_pago", "motivo_rechazo"),
     # 2026-12-30 · CU-245: por que negocios se le aviso a esa persona como representante. NULL en las de antes: ninguno.
     ("aviso_de_restitucion", "socios_representados"),
     # 2026-12-30 · CU-29: la parte de la devolucion que viene de recargos sobrantes. NULL en las de antes: ninguna la tenia.

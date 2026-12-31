@@ -2511,6 +2511,58 @@ CREATE TRIGGER tg_pedido_anulacion_fijo
   BEFORE INSERT OR UPDATE OR DELETE ON pedido_anulacion_factura
   FOR EACH ROW EXECUTE FUNCTION fn_tar_pedido_anulacion_fijo();
 
+-- R-TAR-34 · dos personas: quien da de alta un proveedor de pago no lo activa, porque por ahi pasa la plata. Los de la
+-- semilla nacen activos y sin autor; un servicio no puede insertar uno activo ni sin autor. Uno apagado sin autor (de
+-- antes de esta columna) no se activa: se da de alta de nuevo.
+CREATE OR REPLACE FUNCTION fn_tar_segunda_persona_de_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-34: %', TG_ARGV[0]; END IF;
+  IF NEW.creado_por IS DISTINCT FROM OLD.creado_por AND NEW.creado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-34: quien dio de alta al proveedor no se cambia';
+  END IF;
+  IF OLD.rechazado_por IS NOT NULL AND (NEW.activo OR NEW.rechazado_por <> OLD.rechazado_por) THEN
+    RAISE EXCEPTION 'R-TAR-34: un proveedor rechazado no se activa ni se vuelve a decidir';
+  END IF;
+  IF OLD.rechazado_por IS NULL AND NEW.rechazado_por IS NOT NULL
+     AND (OLD.activo OR NEW.activo OR NEW.creado_por IS NULL OR NEW.rechazado_por = NEW.creado_por
+          OR length(btrim(coalesce(NEW.motivo_rechazo, ''))) = 0) THEN
+    RAISE EXCEPTION 'R-TAR-34: a un proveedor que espera lo rechaza otra persona que quien lo dio de alta, y dice por qué';
+  END IF;
+  IF NEW.activo AND NOT OLD.activo THEN
+    IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
+      RAISE EXCEPTION 'R-TAR-34: al proveedor lo activa otra persona que quien lo dio de alta';
+    END IF;
+  ELSIF NEW.activado_por IS DISTINCT FROM OLD.activado_por AND NEW.activado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-34: quién activó al proveedor se escribe al activarlo, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_segunda_persona ON proveedor_pago;
+DROP TRIGGER IF EXISTS tg_proveedor_pago_segunda_persona ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_segunda_persona
+  BEFORE UPDATE OF activo, creado_por, activado_por, rechazado_por ON proveedor_pago
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor();
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_no_nace_activo ON proveedor_pago;
+DROP TRIGGER IF EXISTS tg_proveedor_pago_no_nace_activo ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_no_nace_activo
+  BEFORE INSERT ON proveedor_pago
+  FOR EACH ROW WHEN ((NEW.activo OR NEW.creado_por IS NULL) AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('un proveedor nace apagado y con quien lo dio de alta');
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_personas_no_se_borran ON proveedor_pago;
+DROP TRIGGER IF EXISTS tg_proveedor_pago_personas_no_se_borran ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_personas_no_se_borran
+  BEFORE UPDATE OF creado_por, activado_por, rechazado_por, motivo, motivo_rechazo ON proveedor_pago
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.creado_por IS NOT NULL AND NEW.creado_por IS NULL)
+     OR (OLD.activado_por IS NOT NULL AND NEW.activado_por IS NULL)
+     OR (OLD.rechazado_por IS NOT NULL AND NEW.rechazado_por IS NULL)
+     OR (OLD.motivo IS NOT NULL AND NEW.motivo IS DISTINCT FROM OLD.motivo)
+     OR (OLD.motivo_rechazo IS NOT NULL AND NEW.motivo_rechazo IS DISTINCT FROM OLD.motivo_rechazo)))
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quién dio de alta, quién decidió y por qué no se borran');
+
 -- R-TAR-11 · no devolver más de lo cobrado
 -- R1-01 (REV-1): bajo READ COMMITTED dos devoluciones simultáneas no ven la fila sin confirmar de la otra y las
 -- dos pasan el tope (8 pedidos de Bs 18 sobre Bs 18 dejaban Bs 144). Se serializa por devengo con un candado

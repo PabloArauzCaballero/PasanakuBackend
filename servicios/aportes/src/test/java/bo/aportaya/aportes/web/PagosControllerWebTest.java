@@ -60,7 +60,6 @@ class PagosControllerWebTest {
     @Autowired
     private MockMvc mvc;
 
-    // Sistemas › Proveedores y Webhooks: comparte controlador.
     @MockitoBean
     private bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos consultarPlataforma;
 
@@ -75,6 +74,9 @@ class PagosControllerWebTest {
 
     @MockitoBean
     private CU99EnrutarProveedor cu99;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
 
     @MockitoBean
     private CU100RecibirWebhookPasarela cu100;
