@@ -65,3 +65,6 @@ CU-21 y «anular factura»: ver Pendiente. A confirmar con Pablo.
 
 Hechas M11, M12, M19 y M21; M20 descartada por la decisión del dueño sobre la comisión por QR. Queda M17: el SBOM con el
 escaneo en rojo solo se ve cuando una corrida de CI tenga ese rojo. Esto reemplaza lo que arriba dice de esas filas. Detalle y salidas: [`../2026-12-30-cien-por-ciento/compras/REPORTE.md`](../2026-12-30-cien-por-ciento/compras/REPORTE.md).
+
+## Actualización 2026-12-30 (recorridos2)
+H1.S1.M17: HECHO, ver evidencia/H1.S1.M17-sbom-con-escaneo-rojo.txt. Las secciones de arriba son del cierre anterior.

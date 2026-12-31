@@ -34,12 +34,12 @@ y contratos de alarmas. **Estado:** HECHO
 
 ## H3 — Reporte y salida de plata
 **CA:** El reporte dice lo que pasa sin tope; el recorrido muestra cada paso de la salida de plata. **DoD:** texto y corrida.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Nota sobre la segunda aprobación en el reporte de cierre-erp | — | — | DESCARTADO: quien coordina decidió que no hace falta; se resuelve cargando el tope |
-| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta | salida pegada | BLOQUEADO: DECISION_REQUIRED, quien coordina confirma si en la pila desechable se declara también el dictamen que exige el arranque; contrato simulado en tres niveles (abajo) |
+| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta | salida pegada | HECHO · 2026-12-30: venta, cuenta verificada por otra persona, retiro pagado, freno (409 AP-CU149-06, nada se mueve), liberación por otro oficial y segundo retiro pagado, 28/28 con los asientos → `evidencia/03-salida-de-plata-en-la-pila.txt`. Dictamen sintético solo en la pila; su guardia no actúa en el perfil local |
 | H3.S1.M3 | (agregada) La pantalla de Cumplimiento no arrastra la descarga de otro cargo | sale la línea de «tareas por rol» | `ng test` | HECHO |
 
 ### H3.S1.M2 · contrato simulado mientras se decide
