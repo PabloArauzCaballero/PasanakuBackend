@@ -113,8 +113,12 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 7.4.0
+  version: 7.5.0
   description: >-
+    7.5.0 (2026-12-31, compatible) · `listarPartidasAAclarar` abre tambien con REPARTO_RECARGOS_AUTORIZAR (quien firma
+    segundo tiene que ver el importe) y cada partida dice `propuestaPorMi`. CU-29, apagado con el modelo A.
+
+
     7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
 
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
@@ -869,7 +873,9 @@ paths:
     get:
       operationId: listarPartidasAAclarar       # CU-29
       summary: Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago
-      description: Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja.
+      description: >-
+        Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja. La ven quien
+        propone (REPARTO_RECARGOS_PREPARAR) y quien autoriza (REPARTO_RECARGOS_AUTORIZAR).
       responses:
         '200':
           description: Partidas pendientes
@@ -1284,7 +1290,7 @@ components:
     PartidaAAclarar:
       type: object
       additionalProperties: false
-      required: [partidaId, grupoId, monto, moneda, origen, propuesta, conQuienDevolver]
+      required: [partidaId, grupoId, monto, moneda, origen, propuesta, propuestaPorMi, conQuienDevolver]
       properties:
         partidaId:        { type: string, format: uuid }
         grupoId:          { type: string, format: uuid }
@@ -1292,6 +1298,7 @@ components:
         moneda:           { type: string }
         origen:           { type: string, description: APORTE, REPOSICION o SOBRANTE }
         propuesta:        { type: boolean, description: Ya tiene la primera firma }
+        propuestaPorMi:   { type: boolean, description: La primera firma es de quien consulta; no puede autorizarla }
         conQuienDevolver: { type: boolean, description: Consta quien la pago }
     PartidasAAclarar:
       type: object

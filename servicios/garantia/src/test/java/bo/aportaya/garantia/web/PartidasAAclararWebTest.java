@@ -62,6 +62,20 @@ class PartidasAAclararWebTest {
     }
 
     @Test
+    @DisplayName(
+            "la lista: 401 sin sesion, 403 sin ninguno de los dos permisos, y pasa la guardia con cualquiera de ellos")
+    void listaConCualquieraDeLosDos() throws Exception {
+        mvc.perform(get(LISTA)).andExpect(status().isUnauthorized());
+        mvc.perform(get(LISTA).with(Sesiones.como("BACKOFFICE", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isForbidden());
+        for (String permiso : new String[] {"REPARTO_RECARGOS_PREPARAR", "REPARTO_RECARGOS_AUTORIZAR"}) {
+            // Pasa la guardia y llega a la regla: apagada.
+            mvc.perform(get(LISTA).with(Sesiones.como("BACKOFFICE", permiso)))
+                    .andExpect(status().isUnprocessableEntity());
+        }
+    }
+
+    @Test
     @DisplayName("rechaza por apagada: con el interruptor sin encender, ni con permiso se propone ni se autoriza")
     void apagada() throws Exception {
         mvc.perform(con(PROPUESTA, "REPARTO_RECARGOS_PREPARAR")).andExpect(status().isUnprocessableEntity());

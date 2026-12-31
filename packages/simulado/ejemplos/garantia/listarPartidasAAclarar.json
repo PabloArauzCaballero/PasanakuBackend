@@ -15,6 +15,7 @@
             "moneda": "moneda",
             "origen": "origen",
             "propuesta": true,
+            "propuestaPorMi": true,
             "conQuienDevolver": true
           }
         ]
@@ -37,6 +38,7 @@
             "moneda": "moneda",
             "origen": "origen",
             "propuesta": true,
+            "propuestaPorMi": true,
             "conQuienDevolver": true
           }
         ]

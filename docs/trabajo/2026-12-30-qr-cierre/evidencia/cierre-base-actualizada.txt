@@ -1,0 +1,1 @@
+OK · una base de bc18ff678 se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.

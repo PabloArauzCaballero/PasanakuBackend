@@ -210,7 +210,7 @@ export const ErroresCU21 = {
 
 ## Restricciones aplicables
 
-`R-BIL-61` · `R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
+`R-BIL-61` · `R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-BIL-66` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
 
 ## Evidencia que deja
 
@@ -627,6 +627,78 @@ Entonces se rechaza, y con una clave nueva la orden sale por lo que falta
 Dado el cobro por QR apagado
 Cuando alguien pide el QR de su cuota
 Entonces se rechaza con AP-CU21-21 sin emitir nada
+
+Dado una cuota con su orden viva
+Cuando se intenta insertar una segunda orden viva
+Entonces la base la rechaza
+
+Dado una orden viva
+Cuando la persona paga con saldo
+Entonces la orden queda ANULADA junto con el pago en proceso
+
+Dado una orden viva
+Cuando el pago con saldo se rechaza
+Entonces la orden sigue viva
+
+Dado una orden viva
+Cuando cambia lo que falta o la cuota deja de cobrarse
+Entonces la orden se cierra
+
+Dado una orden viva
+Cuando la cuota pasa a mora sin cambiar lo que falta
+Entonces la orden sigue viva
+
+Dado una orden vencida que nadie marco
+Cuando se emite otra
+Entonces la vieja queda EXPIRADA y hay una sola viva
+
+Dado una cuota pendiente
+Cuando llegan a la vez el pago con saldo y el pedido del QR veinte veces
+Entonces nunca queda un pago en proceso con un QR vivo
+
+Dado una orden vencida de una cuota que se sigue debiendo
+Cuando llega dos veces el aviso firmado
+Entonces se acredita una sola vez
+
+Dado una orden anulada y la cuota todavia debida por ese importe o mas
+Cuando llega el aviso firmado
+Entonces hoy se acredita
+
+Dado una orden anulada por un pago con saldo en proceso
+Cuando llega el aviso firmado
+Entonces queda sin aplicar y no hay un segundo pago
+
+Dado una orden anulada de una cuota ya pagada con saldo
+Cuando llega el aviso firmado
+Entonces queda sin aplicar y no se acredita dos veces
+
+Dado dos QR de la misma cuota, el viejo anulado y el nuevo
+Cuando se pagan los dos
+Entonces uno se acredita y el otro queda sin aplicar
+
+Dado una orden anulada de una cuota anulada
+Cuando llega el aviso firmado
+Entonces queda sin aplicar
+
+Dado el cobro por QR encendido
+Cuando la app lee la cuota
+Entonces se ofrece solo con sesion plena
+
+Dado el cobro por QR apagado
+Cuando la app lee la cuota
+Entonces el servidor no lo ofrece
+
+Dado una orden emitida y un pago con saldo en proceso
+Cuando se repite el pedido
+Entonces AP-CU21-18
+
+Dado una orden emitida y el periodo ya cerrado
+Cuando se repite el pedido
+Entonces AP-CU21-04
+
+Dado una orden emitida y la cuota anulada con el mismo pendiente
+Cuando se repite
+Entonces AP-CU21-01
 ```
 
 ## Ver también

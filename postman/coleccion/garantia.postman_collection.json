@@ -1965,7 +1965,7 @@
           ],
           "variable": []
         },
-        "description": "## Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago\n\nApagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `listarPartidasAAclarar` |\n| **Ruta** | `GET /api/v1/garantia/partidas-a-aclarar` |\n| **Permiso** | `REPARTO_RECARGOS_PREPARAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago\n\nApagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja. La ven quien propone (REPARTO_RECARGOS_PREPARAR) y quien autoriza (REPARTO_RECARGOS_AUTORIZAR).\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `listarPartidasAAclarar` |\n| **Ruta** | `GET /api/v1/garantia/partidas-a-aclarar` |\n| **Permiso** | `REPARTO_RECARGOS_PREPARAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

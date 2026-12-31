@@ -1,0 +1,59 @@
+bash scripts/ci/esquema_sobre_base_existente.sh origin/dev, con ordenes que chocan sembradas antes de actualizar
+· base vieja: el esquema de origin/de con sus datos de desarrollo
+INSERT 0 6
+choques sembrados:
+ ordenes | cuotas 
+---------+--------
+       6 |      2
+(1 row)
+
+  3081 filas en      601 tablas
+· este cambio encima, con despliegue, vez 1
+  esquema: columnas expandidas: 0 · tipos ensanchados: 0
+  esquema: restricciones CHECK actualizadas: 0 · agregadas: 0
+· este cambio encima, con despliegue, vez 2
+  esquema: columnas expandidas: 0 · tipos ensanchados: 0
+  esquema: restricciones CHECK actualizadas: 0 · agregadas: 0
+   cuota   |  orden  |  estado  | count 
+-----------+---------+----------+-------
+ PAGADO    | nueva   | ANULADA  |     1
+ PAGADO    | vencida | EXPIRADA |     1
+ PAGADO    | vieja   | ANULADA  |     1
+ PENDIENTE | nueva   | GENERADA |     1
+ PENDIENTE | vencida | EXPIRADA |     1
+ PENDIENTE | vieja   | ANULADA  |     1
+(6 rows)
+
+      indexname      
+---------------------
+ uq_orden_cobro_viva
+(1 row)
+
+· este cambio encima, con directo, vez 1
+· este cambio encima, con directo, vez 2
+   cuota   |  orden  |  estado  | count 
+-----------+---------+----------+-------
+ PAGADO    | nueva   | ANULADA  |     1
+ PAGADO    | vencida | EXPIRADA |     1
+ PAGADO    | vieja   | ANULADA  |     1
+ PENDIENTE | nueva   | GENERADA |     1
+ PENDIENTE | vencida | EXPIRADA |     1
+ PENDIENTE | vieja   | ANULADA  |     1
+(6 rows)
+
+      indexname      
+---------------------
+ uq_orden_cobro_viva
+(1 row)
+
+· humo sobre ci_vieja
+psql:sql/50_verificacion/prueba_humo.sql:104: ERROR:  R-BIL-01: transacción 33333333-3333-3333-3333-333333333333 descuadrada (D=0.00, C=100.00)
+OK    · R-AUD-01 UPDATE sobre movimiento_billetera → rechazado
+OK    · R-AUD-01 DELETE sobre transaccion_billetera → rechazado
+OK    · R-AUD-01 las 127 tablas append-only están selladas
+· humo sobre ci_nueva
+psql:sql/50_verificacion/prueba_humo.sql:104: ERROR:  R-BIL-01: transacción 33333333-3333-3333-3333-333333333333 descuadrada (D=0.00, C=100.00)
+OK    · R-AUD-01 UPDATE sobre movimiento_billetera → rechazado
+OK    · R-AUD-01 DELETE sobre transaccion_billetera → rechazado
+OK    · R-AUD-01 las 127 tablas append-only están selladas
+OK · una base de origin/de se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.

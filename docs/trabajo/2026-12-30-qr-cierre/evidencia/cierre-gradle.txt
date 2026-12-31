@@ -1,0 +1,9 @@
+BUILD SUCCESSFUL in 11m 19s
+aportes test 131 tests 0 fallos 0 omitidas
+aportes webTest 190 tests 0 fallos 0 omitidas
+aportes integrationTest 639 tests 0 fallos 0 omitidas
+aportes contractTest 8 tests 0 fallos 0 omitidas
+auditoria test 149 tests 0 fallos 0 omitidas
+auditoria webTest 205 tests 0 fallos 0 omitidas
+auditoria integrationTest 267 tests 0 fallos 0 omitidas
+auditoria contractTest 1 tests 0 fallos 0 omitidas

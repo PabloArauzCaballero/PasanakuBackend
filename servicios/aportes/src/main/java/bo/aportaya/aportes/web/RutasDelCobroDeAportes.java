@@ -55,6 +55,12 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     @Autowired
     private ObjectProvider<CU21OfrecerCuotaPorQr> porQr;
 
+    /** Si la persona de esta sesion puede pedir hoy el QR de una cuota: interruptor encendido y sesion plena. */
+    protected boolean ofreceCuotaPorQr() {
+        var emisor = porQr.getIfAvailable();
+        return emisor != null && emisor.encendido() && !sesion.restringida();
+    }
+
     protected RutasDelCobroDeAportes(
             CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, CU21PagarConSaldo conSaldo) {
         this.cu21 = cu21;

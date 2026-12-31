@@ -48,7 +48,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
         return obligacionesDelParticipante
                 .getObject()
                 .una(obligacionId, sesion.actual())
-                .map(o -> ResponseEntity.ok(aObligacion(o)))
+                .map(o -> ResponseEntity.ok(conElQr(aObligacion(o))))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -73,14 +73,19 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
                         sesion.actual())
                 .map(p -> {
                     var pagina = new bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones();
-                    pagina.setItems(p.items().stream()
-                            .map(RutasDeObligacionesDelParticipante::aObligacion)
-                            .toList());
+                    pagina.setItems(
+                            p.items().stream().map(o -> conElQr(aObligacion(o))).toList());
                     p.proximoDespuesDe().ifPresent(pagina::setProximoDespuesDe);
                     p.proximoDespuesDeId().ifPresent(pagina::setProximoDespuesDeId);
                     return ResponseEntity.ok(pagina);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante conElQr(
+            bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante salida) {
+        salida.setCuotaPorQrDisponible(ofreceCuotaPorQr());
+        return salida;
     }
 
     private static bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante aObligacion(ObligacionAPagar o) {

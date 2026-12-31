@@ -82,8 +82,11 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 5.5.0
+  version: 5.6.0
   description: >-
+    5.6.0 (2026-12-30) · ADITIVO (CU-21). `ObligacionDelParticipante` suma `cuotaPorQrDisponible`: el servidor dice si ahora se
+    puede pedir el QR externo de la cuota; ausente o false = la app no lo ofrece.
+
     5.5.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
 
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
@@ -1757,6 +1760,11 @@ components:
           description: >-
             4.16.0 · Opcional. Devolucion aprobada de esta cuota que todavia no llego a la billetera. Ausente si no hay
             ninguna o si ya se acredito.
+        cuotaPorQrDisponible:
+          type: boolean
+          description: >-
+            5.6.0 · Opcional. true solo si el cobro por QR externo esta encendido y esta sesion puede pedirlo (no restringida).
+            No dice que ESTA cuota se pueda pagar: eso lo dicen `estado`, `pendiente` y `pagoEnProceso`.
     PagoAutomaticoDelParticipante:
       description: >-
         H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.

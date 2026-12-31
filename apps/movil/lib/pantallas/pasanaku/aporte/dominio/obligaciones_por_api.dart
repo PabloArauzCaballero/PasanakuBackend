@@ -77,6 +77,7 @@ ObligacionAbierta obligacionDesdeContrato(ObligacionDelParticipante? o) {
     estado: o.estado,
     vence: o.vence,
     pagoEnProceso: o.pagoEnProceso ?? false,
+    cuotaPorQr: o.cuotaPorQrDisponible ?? false,
     devolucionEnCamino: switch (o.devolucionEnCamino) {
       null => null,
       final d when _montoNoNegativo.hasMatch(d.monto) => Importe(
