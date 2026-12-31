@@ -3012,7 +3012,7 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "5.5.0 · Opcional. true solo si el cobro por QR externo esta encendido y esta sesion puede pedirlo (no restringida). No dice que ESTA cuota se pueda pagar: eso lo dicen `estado`, `pendiente` y `pagoEnProceso`."
+          "descripcion": "5.6.0 · Opcional. true solo si el cobro por QR externo esta encendido y esta sesion puede pedirlo (no restringida). No dice que ESTA cuota se pueda pagar: eso lo dicen `estado`, `pendiente` y `pagoEnProceso`."
         }
       ]
     },

@@ -99,12 +99,7 @@ Campo nuevo en el contrato, declaración de la ruta en la lista de salidas de di
 ## Decisiones y ambigüedades
 La regla del aviso tardío no se decidió (preguntas arriba).
 
-## Relevo (WIP 2026-12-31)
-Hecho, sin comprobar todavía: unión con `origin/dev` (#1278), aportes 5.6.0 y tercera pregunta al dueño. PR #1283 abierto.
-
-Falta: terminar de regenerar, correr contrato de `aportes`, `testBarrido`, `verificar_*.py`, `spotlessCheck` y las 14 pruebas de la app, y
-cerrar con un commit sin salto de CI.
-
-Próximo comando (con el candado de la máquina; revisar `git status` y sumar lo regenerado):
-`bash scripts/regenerar.sh && ./gradlew :servicios:aportes:contractTest testBarrido spotlessCheck && for f in scripts/verificar_*.py; do python3 $f; done`,
-y en `apps/movil`: `flutter test test/widget/cuota_por_qr_pagada_en_parte_test.dart test/widget/pantalla_cuota_por_qr_test.dart test/widget/acceso_a_la_cuota_por_qr_test.dart`.
+## Cierre tras la segunda revisión (2026-12-31)
+Unido `origin/dev` hasta #1278, contrato en aportes 5.6.0 (la 5.5.0 es `listarEnviosFallidos` en `dev`) y tercera pregunta al dueño.
+En verde sobre ese estado: contrato de `aportes`, `testBarrido`, `comun-pruebas`, `spotlessCheck`, todos los `verificar_*.py`,
+`flutter analyze` y las 14 pruebas de la app de la cuota por QR. El resto queda para la CI (PR #1283).
