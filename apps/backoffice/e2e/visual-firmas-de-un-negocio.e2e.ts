@@ -13,6 +13,7 @@ const VIEWPORTS = [
 ] as const
 const TEMAS = ['light', 'dark'] as const
 const SOLICITUD = 'eeeeeeee-0000-4000-8000-000000000084'
+const DETALLE = { solicitudId: SOLICITUD, socioId: SOLICITUD, estado: 'SIN_PEDIR', monto: { monto: '250.00', moneda: 'BOB' }, destinos: [{ billeteraId: SOLICITUD, tipo: 'PERSONA', monto: { monto: '250.00', moneda: 'BOB' } }] }
 const PAGINA = {
   items: [{ ordenId: 'aaaaaaaa-0000-4000-8000-000000000001', de: 'NEGOCIO', estado: 'AUTORIZADA', neto: { monto: '12450.00', moneda: 'BOB' }, solicitadoEn: '2026-12-22T09:15:00Z', horasEsperando: 77, noAntesDe: null, liberacion: 'FALTA_PROPONER' }],
   proximoDespuesDe: null,
@@ -37,13 +38,17 @@ const foto = async (page: Page, nombre: string, vp: string, tema: string) => {
 for (const vp of VIEWPORTS) {
   for (const tema of TEMAS) {
     test(`permiso de devolución — ${vp.nombre} × ${tema}`, async ({ page }) => {
-      await page.route('**/permiso-de-devolucion', (r) => r.fulfill({ status: 201, json: { solicitudId: SOLICITUD, socioId: SOLICITUD, estado: 'PEDIDO' } }))
+      await page.route('**/permiso-de-devolucion', (r) =>
+        r.request().method() === 'GET' ? r.fulfill({ status: 200, json: DETALLE }) : r.fulfill({ status: 201, json: { solicitudId: SOLICITUD, socioId: SOLICITUD, estado: 'PEDIDO' } }))
       const errores = await abrir(page, vp, tema, ['CUMPLIMIENTO_CASOS_DECIDIR', 'ver:cumplimiento'], '/cumplimiento/devoluciones')
       await expect(page.getByRole('heading', { level: 1, name: 'Devolución de un negocio en revisión' })).toBeVisible()
-      await page.getByRole('button', { name: 'Pedir el permiso' }).click()
+      await expect(page.getByRole('button', { name: 'Pedir el permiso' })).toHaveCount(0)
+      await page.getByRole('button', { name: 'Ver lo que se va a firmar' }).click()
       await expect(page.getByText(/no tiene la forma de una solicitud/)).toBeVisible()
       await foto(page, 'permiso-errores', vp.nombre, tema)
       await page.getByLabel('Número de la solicitud de reverso').fill(SOLICITUD)
+      await page.getByRole('button', { name: 'Ver lo que se va a firmar' }).click()
+      await expect(page.getByText('Bs 250,00', { exact: true }), 'el importe y a dónde vuelve').toHaveCount(2)
       await page.getByLabel('Por qué tiene que salir esta devolución').fill('Compra sintética no entregada, se devuelve')
       await page.getByRole('button', { name: 'Pedir el permiso' }).click()
       await expect(page.getByText(/Quedó pedido/)).toBeVisible()
