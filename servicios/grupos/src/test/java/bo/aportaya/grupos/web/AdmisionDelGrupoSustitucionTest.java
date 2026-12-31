@@ -4,12 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
+import bo.aportaya.grupos.aplicacion.PedirSustitucion;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
+import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
 import bo.aportaya.grupos.dominio.SustitucionDeAdministrador;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
@@ -30,6 +31,9 @@ class AdmisionDelGrupoSustitucionTest {
     private static final UUID NUEVO = UUID.randomUUID();
     private static final UUID CLAVE = UUID.randomUUID();
 
+    private static final UUID PEDIDO = UUID.randomUUID();
+
+    private PedirSustitucion pedidos;
     private SustituirAdministrador sustitucion;
     private HechosDeOtrosServicios afuera;
     private AdmisionDelGrupo adaptador;
@@ -38,10 +42,12 @@ class AdmisionDelGrupoSustitucionTest {
 
     @BeforeEach
     void armar() {
+        pedidos = mock(PedirSustitucion.class);
         sustitucion = mock(SustituirAdministrador.class);
         afuera = mock(HechosDeOtrosServicios.class);
         adaptador = new AdmisionDelGrupo(
                 mock(CU68AceptarIngreso.class),
+                pedidos,
                 sustitucion,
                 afuera,
                 mock(bo.aportaya.grupos.aplicacion.Consultas.class));
@@ -53,33 +59,61 @@ class AdmisionDelGrupoSustitucionTest {
     }
 
     @Test
-    void entranteConKycSuficienteDelegaYDevuelveElRegistro() {
+    void entranteConKycSuficienteQuedaPedidoYNoSeSustituye() {
         when(afuera.nivelDeKyc(NUEVO)).thenReturn("BASICO");
-        var registro = new SustitucionDeAdministrador(
-                UUID.randomUUID(),
+        var pedido = new PedidoDeSustitucion(
+                PEDIDO,
                 GRUPO,
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 CLAVE,
                 "Habilitación revocada",
                 backoffice.usuarioId(),
-                "participante=x;cupos=1:ASIGNADO",
                 OffsetDateTime.now(),
-                UUID.randomUUID());
-        when(sustitucion.ejecutar(any(), any())).thenReturn(registro);
+                UUID.randomUUID(),
+                java.util.Optional.empty());
+        when(pedidos.dejar(any(), any())).thenReturn(pedido);
 
-        var salida = adaptador.sustituir(GRUPO, CLAVE, cuerpo, backoffice);
+        var salida = adaptador.pedirSustitucion(GRUPO, CLAVE, cuerpo, backoffice);
 
-        assertThat(salida.getId()).isEqualTo(registro.id());
-        assertThat(salida.getObligacionesConservadas()).isEqualTo("participante=x;cupos=1:ASIGNADO");
-        verify(sustitucion).ejecutar(any(), any());
+        assertThat(salida.getId()).isEqualTo(PEDIDO);
+        assertThat(salida.getSolicitadaPor()).isEqualTo(backoffice.usuarioId());
+        verifyNoInteractions(sustitucion);
     }
 
     @Test
-    void entranteSinKycSuficienteSeRechazaSinTocarElGrupo() {
+    void alAprobarSeVuelveAPreguntarPorLaIdentidadYDevuelveElRegistro() {
+        when(pedidos.entranteDelPedido(GRUPO, PEDIDO, backoffice)).thenReturn(NUEVO);
+        when(afuera.nivelDeKyc(NUEVO)).thenReturn("BASICO");
+        var registro = new SustitucionDeAdministrador(
+                UUID.randomUUID(),
+                GRUPO,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                PEDIDO,
+                "Habilitación revocada",
+                backoffice.usuarioId(),
+                "participante=x;cupos=1:ASIGNADO",
+                OffsetDateTime.now(),
+                UUID.randomUUID());
+        when(sustitucion.aprobar(GRUPO, PEDIDO, backoffice)).thenReturn(registro);
+
+        var salida = adaptador.aprobarSustitucion(GRUPO, PEDIDO, backoffice);
+
+        assertThat(salida.getId()).isEqualTo(registro.id());
+        assertThat(salida.getObligacionesConservadas()).isEqualTo("participante=x;cupos=1:ASIGNADO");
+    }
+
+    @Test
+    void entranteSinKycSuficienteSeRechazaAlPedirYAlAprobar() {
+        when(pedidos.entranteDelPedido(GRUPO, PEDIDO, backoffice)).thenReturn(NUEVO);
         when(afuera.nivelDeKyc(NUEVO)).thenReturn("NINGUNO");
 
-        assertThatThrownBy(() -> adaptador.sustituir(GRUPO, CLAVE, cuerpo, backoffice))
+        assertThatThrownBy(() -> adaptador.pedirSustitucion(GRUPO, CLAVE, cuerpo, backoffice))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("identidad verificada");
+        verifyNoInteractions(pedidos);
+        assertThatThrownBy(() -> adaptador.aprobarSustitucion(GRUPO, PEDIDO, backoffice))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("identidad verificada");
         verifyNoInteractions(sustitucion);
@@ -87,10 +121,45 @@ class AdmisionDelGrupoSustitucionTest {
 
     @Test
     void siElServicioDeIdentidadFallaNoSeSustituyeNiSeTragaElError() {
+        when(pedidos.entranteDelPedido(GRUPO, PEDIDO, backoffice)).thenReturn(NUEVO);
         when(afuera.nivelDeKyc(NUEVO)).thenThrow(new IllegalStateException("sin respuesta"));
 
-        assertThatThrownBy(() -> adaptador.sustituir(GRUPO, CLAVE, cuerpo, backoffice))
+        assertThatThrownBy(() -> adaptador.aprobarSustitucion(GRUPO, PEDIDO, backoffice))
                 .isInstanceOf(IllegalStateException.class);
         verifyNoInteractions(sustitucion);
+    }
+
+    @Test
+    void laListaDiceAQuienNoPuedeDecidirPorQue() {
+        UUID entra = UUID.randomUUID();
+        var filas = java.util.List.of(
+                pendiente(backoffice.usuarioId(), entra),
+                pendiente(UUID.randomUUID(), backoffice.usuarioId()),
+                pendiente(UUID.randomUUID(), entra));
+        when(pedidos.pendientes(any(), any(), org.mockito.ArgumentMatchers.eq(4), any()))
+                .thenReturn(filas);
+
+        var pagina = adaptador.sustitucionesPendientes(
+                new bo.aportaya.plataforma.web.CursorDePagina(null, null), 3, backoffice);
+
+        assertThat(pagina.getItems())
+                .extracting(p -> String.valueOf(p.getImpedimento()))
+                .containsExactly("LA_PEDISTE", "TENES_PARTE", "null");
+        assertThat(pagina.getProximoDespuesDeId()).isNull();
+    }
+
+    private static bo.aportaya.grupos.dominio.SustitucionQueEspera pendiente(UUID pidio, UUID entra) {
+        var pedido = new PedidoDeSustitucion(
+                UUID.randomUUID(),
+                GRUPO,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                CLAVE,
+                "No responde",
+                pidio,
+                OffsetDateTime.now(),
+                UUID.randomUUID(),
+                java.util.Optional.empty());
+        return new bo.aportaya.grupos.dominio.SustitucionQueEspera(pedido, "Grupo", UUID.randomUUID(), entra);
     }
 }

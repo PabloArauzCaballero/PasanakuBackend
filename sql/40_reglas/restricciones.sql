@@ -5774,6 +5774,179 @@ BEGIN
   END LOOP;
 END $$;
 
+-- R-GRP-27 · dos personas: quien pide cambiar al administrador no lo aprueba, y ninguna de las dos queda administrando.
+-- La sustitución que hace una persona lleva por clave el id de lo que se pidió. Lo que solo se le exige a un servicio va
+-- en el WHEN: la función corre como su dueño y adentro no se ve quién escribe.
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_distintos;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_motivo;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_grupo;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_saliente;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_entrante;
+ALTER TABLE grupos.solicitud_sustitucion
+  ADD CONSTRAINT ck_solicitud_sustitucion_distintos CHECK (saliente_participante_id <> entrante_participante_id),
+  ADD CONSTRAINT ck_solicitud_sustitucion_motivo CHECK (length(btrim(motivo)) > 0),
+  ADD CONSTRAINT fk_solicitud_sustitucion_grupo FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id),
+  ADD CONSTRAINT fk_solicitud_sustitucion_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
+  ADD CONSTRAINT fk_solicitud_sustitucion_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
+
+CREATE OR REPLACE FUNCTION fn_grp_sustitucion_de_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_pidio UUID;
+  v_queda UUID;
+BEGIN
+  IF fn_seg_es_sistema() THEN
+    RETURN NEW;
+  END IF;
+  SELECT s.solicitada_por INTO v_pidio
+    FROM grupos.solicitud_sustitucion s
+   WHERE s.id = NEW.clave_idempotencia
+     AND s.grupo_id = NEW.grupo_id
+     AND s.saliente_participante_id = NEW.saliente_participante_id
+     AND s.entrante_participante_id = NEW.entrante_participante_id
+     AND s.rechazada_por IS NULL
+     -- Un cambio posterior lo deja sin efecto, aunque después haya vuelto el administrador de antes.
+     AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
+                      WHERE a.grupo_id = s.grupo_id AND a.ocurrida_en >= s.solicitada_en);
+  IF v_pidio IS NULL THEN
+    RAISE EXCEPTION 'R-GRP-27: cambiar al administrador se pide primero, y se aplica lo que se pidió si nada cambió después';
+  END IF;
+  SELECT p.usuario_id INTO v_queda FROM grupos.participante p WHERE p.id = NEW.entrante_participante_id;
+  IF v_queda IS NULL OR NEW.actor_id = v_pidio OR v_queda IN (NEW.actor_id, v_pidio) THEN
+    RAISE EXCEPTION 'R-GRP-27: lo aprueba otra persona que quien lo pidió, y ninguna de las dos queda administrando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sustitucion_administrador_dos_personas ON grupos.sustitucion_administrador;
+CREATE TRIGGER tg_sustitucion_administrador_dos_personas
+  BEFORE INSERT ON grupos.sustitucion_administrador
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
+
+-- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo.
+CREATE OR REPLACE FUNCTION fn_grp_pedido_de_sustitucion_fijo() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.rechazada_por IS NULL AND NEW.rechazada_por IS NOT NULL
+     AND NEW.rechazada_por <> OLD.solicitada_por AND NEW.rechazada_en IS NOT NULL
+     AND length(btrim(coalesce(NEW.motivo_rechazo, ''))) > 0
+     AND to_jsonb(NEW) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
+         = to_jsonb(OLD) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
+     AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a WHERE a.clave_idempotencia = OLD.id) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'R-GRP-27: lo pedido no se cambia ni se borra; lo rechaza otra persona, una vez y con motivo';
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_fija ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_fija
+  BEFORE UPDATE OR DELETE ON grupos.solicitud_sustitucion
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_pedido_de_sustitucion_fijo();
+
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_nace_sin_decidir ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_nace_sin_decidir
+  BEFORE INSERT ON grupos.solicitud_sustitucion
+  FOR EACH ROW WHEN (NEW.rechazada_por IS NOT NULL)
+  EXECUTE FUNCTION fn_grp_pedido_de_sustitucion_fijo();
+
+-- R-GRP-18 · plantel, calendario y reglas congelados al comprometer el sorteo
+ALTER TABLE grupos.snapshot_sorteo DROP CONSTRAINT IF EXISTS ck_snapshot_sorteo_hash;
+ALTER TABLE grupos.snapshot_sorteo DROP CONSTRAINT IF EXISTS ck_snapshot_sorteo_roster;
+ALTER TABLE grupos.snapshot_sorteo DROP CONSTRAINT IF EXISTS fk_snapshot_sorteo_sorteo;
+ALTER TABLE grupos.snapshot_sorteo
+  ADD CONSTRAINT ck_snapshot_sorteo_hash CHECK (length(hash_snapshot) = 64),
+  ADD CONSTRAINT ck_snapshot_sorteo_roster CHECK (length(btrim(roster)) > 0),
+  ADD CONSTRAINT fk_snapshot_sorteo_sorteo FOREIGN KEY (sorteo_id) REFERENCES grupos.sorteo_turnos(id);
+
+-- R-GRP-21 · la foto de la calificación con la que se asignó el orden de cobro (ADR-059)
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_orden;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_historial;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_puntaje;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_factores;
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT ck_calificacion_turno_orden CHECK (orden_asignado >= 1),
+  ADD CONSTRAINT ck_calificacion_turno_historial CHECK (
+        (tiene_historial AND puntaje IS NOT NULL AND modelo_version IS NOT NULL AND calculado_en IS NOT NULL)
+     OR (NOT tiene_historial AND puntaje IS NULL)),
+  ADD CONSTRAINT ck_calificacion_turno_puntaje CHECK (puntaje IS NULL OR puntaje >= 0),
+  ADD CONSTRAINT ck_calificacion_turno_factores CHECK (jsonb_typeof(factores) = 'array');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calificacion_turno_grupo_cupo ON grupos.calificacion_turno (grupo_id, cupo_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calificacion_turno_grupo_orden ON grupos.calificacion_turno (grupo_id, orden_asignado);
+
+-- R-GRP-16 · calendario de días no hábiles sin duplicados ni ámbitos incompletos
+ALTER TABLE dia_no_habil DROP CONSTRAINT IF EXISTS ck_dia_no_habil_ambito;
+ALTER TABLE dia_no_habil
+  ADD CONSTRAINT ck_dia_no_habil_ambito CHECK (
+        (alcance = 'GRUPO' AND grupo_id IS NOT NULL)
+     OR (alcance <> 'GRUPO' AND grupo_id IS NULL));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_dia_no_habil
+  ON dia_no_habil (fecha, alcance, COALESCE(grupo_id, '00000000-0000-0000-0000-000000000000'::uuid));
+
+-- tanda2-l3l5 H1.S1.M8 (F1.L3.M08, regla 91.1.2) · moneda al lado de cada importe de `grupos`. La columna llega a las
+-- bases existentes por 15_infra/columnas_agregadas.sql (NULL solo en las filas de antes). Toda fila NUEVA la lleva: la
+-- completa un disparador desde `grupo.moneda` (la unica fuente) cuando el escritor la omite, y un CHECK NOT VALID
+-- rechaza el INSERT que no la tenga ni se pueda derivar (expandir, regla 97.3.5; se valida despues del backfill).
+-- La funcion es SECURITY DEFINER de alcance minimo porque quien inserta puede no ver el grupo por RLS.
+ALTER TABLE grupos.periodo DROP CONSTRAINT IF EXISTS ck_periodo_moneda;
+ALTER TABLE grupos.periodo
+  ADD CONSTRAINT ck_periodo_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE grupos.turno DROP CONSTRAINT IF EXISTS ck_turno_moneda;
+ALTER TABLE grupos.turno
+  ADD CONSTRAINT ck_turno_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE grupos.solicitud_retiro DROP CONSTRAINT IF EXISTS ck_solicitud_retiro_moneda;
+ALTER TABLE grupos.solicitud_retiro
+  ADD CONSTRAINT ck_solicitud_retiro_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE grupos.traspaso_cupo DROP CONSTRAINT IF EXISTS ck_traspaso_cupo_moneda;
+ALTER TABLE grupos.traspaso_cupo
+  ADD CONSTRAINT ck_traspaso_cupo_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+
+CREATE OR REPLACE FUNCTION fn_grp_moneda_del_grupo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.moneda IS NULL THEN
+    -- Un IF por tabla y no un solo CASE: PL/pgSQL resuelve TODOS los campos de una expresion al planearla y
+    -- `NEW.participante_id` no existe en `periodo`.
+    IF TG_TABLE_NAME IN ('periodo', 'turno') THEN
+      SELECT g.moneda INTO NEW.moneda FROM grupos.grupo g WHERE g.id = NEW.grupo_id;
+    ELSIF TG_TABLE_NAME = 'solicitud_retiro' THEN
+      SELECT g.moneda INTO NEW.moneda FROM grupos.participante p
+        JOIN grupos.grupo g ON g.id = p.grupo_id WHERE p.id = NEW.participante_id;
+    ELSIF TG_TABLE_NAME = 'traspaso_cupo' THEN
+      SELECT g.moneda INTO NEW.moneda FROM grupos.cupo c
+        JOIN grupos.grupo g ON g.id = c.grupo_id WHERE c.id = NEW.cupo_id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_periodo_moneda ON grupos.periodo;
+DROP TRIGGER IF EXISTS tg_periodo_moneda ON grupos.periodo;
+CREATE TRIGGER tg_periodo_moneda BEFORE INSERT ON grupos.periodo
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+DROP TRIGGER IF EXISTS tg_turno_moneda ON grupos.turno;
+DROP TRIGGER IF EXISTS tg_turno_moneda ON grupos.turno;
+CREATE TRIGGER tg_turno_moneda BEFORE INSERT ON grupos.turno
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+DROP TRIGGER IF EXISTS tg_solicitud_retiro_moneda ON grupos.solicitud_retiro;
+DROP TRIGGER IF EXISTS tg_solicitud_retiro_moneda ON grupos.solicitud_retiro;
+CREATE TRIGGER tg_solicitud_retiro_moneda BEFORE INSERT ON grupos.solicitud_retiro
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+DROP TRIGGER IF EXISTS tg_traspaso_cupo_moneda ON grupos.traspaso_cupo;
+DROP TRIGGER IF EXISTS tg_traspaso_cupo_moneda ON grupos.traspaso_cupo;
+CREATE TRIGGER tg_traspaso_cupo_moneda BEFORE INSERT ON grupos.traspaso_cupo
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+
+DO $$
+DECLARE v_tabla TEXT;
+BEGIN
+  FOREACH v_tabla IN ARRAY ARRAY['periodo', 'turno', 'solicitud_retiro', 'traspaso_cupo'] LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_' || v_tabla || '_moneda_obligatoria') THEN
+      EXECUTE format('ALTER TABLE grupos.%I ADD CONSTRAINT %I CHECK (moneda IS NOT NULL) NOT VALID',
+                     v_tabla, 'ck_' || v_tabla || '_moneda_obligatoria');
+    END IF;
+  END LOOP;
+END $$;
+
 
 -- ---------------------------------------------------------------------
 -- R-RIS — Riesgo operativo y continuidad

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.PedirSustitucion;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
 import bo.aportaya.grupos.dominio.DecisionDeIngreso;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
@@ -37,8 +38,8 @@ class EtapaMinimaAdmisionTest {
     private final CU68AceptarIngreso casoDeUso = mock(CU68AceptarIngreso.class);
     private final Consultas consultas = mock(Consultas.class);
     private final HechosDeOtrosServicios afuera = mock(HechosDeOtrosServicios.class);
-    private final AdmisionDelGrupo admision =
-            new AdmisionDelGrupo(casoDeUso, mock(SustituirAdministrador.class), afuera, consultas);
+    private final AdmisionDelGrupo admision = new AdmisionDelGrupo(
+            casoDeUso, mock(PedirSustitucion.class), mock(SustituirAdministrador.class), afuera, consultas);
     private final ContextoSesion ctx = ContextoSesion.de(
             UUID.randomUUID(), "ORGANIZADOR", new Traza(UUID.randomUUID().toString()));
 
