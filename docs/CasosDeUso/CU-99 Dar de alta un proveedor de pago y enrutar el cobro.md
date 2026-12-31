@@ -35,7 +35,7 @@ normas: [ASFI tercerización, BCB pagos, continuidad operativa, ASFI Res. 540/20
    `referencia_credenciales`, `comision_fija`, `comision_porcentual`,
    `soporta_webhook`, `soporta_consulta_estado`, `activo` y `prioridad`.
    **Nace apagado.** Lo activa otra persona que quien lo dio de alta (`R-TAR-34`): hasta
-   entonces no recibe ningún cobro.
+   entonces no recibe ningún cobro. Quien lo dio de alta puede **retirarlo** por la ruta del rechazo; su código queda usado.
 2. Se implementa el adaptador contra la **misma interfaz** que los existentes: crear
    orden, consultar estado, reembolsar, desembolsar. Si el proveedor no soporta una
    operación, el adaptador lo declara y el enrutador no se lo pide.
@@ -201,6 +201,10 @@ Entonces se rechaza con CREDENCIAL_EN_TABLA
 Dado un proveedor recién dado de alta
 Cuando otra persona lo rechaza con su motivo
 Entonces deja de esperar, no recibe cobros y no se puede activar
+
+Dado un proveedor recién dado de alta
+Cuando quien lo dio de alta lo retira
+Entonces deja de esperar y no se puede activar
 ```
 
 ## Ver también

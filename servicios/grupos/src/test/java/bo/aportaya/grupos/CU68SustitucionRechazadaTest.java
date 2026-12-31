@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador.Entrada;
 import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
-import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -94,8 +94,8 @@ class CU68SustitucionRechazadaTest extends BaseDeSustitucion {
     @DisplayName(
             "Dado un pedido de cambiar al administrador · Cuando quien lo pidió lo retira, con un teléfono en los textos · Entonces deja de esperar y el teléfono no queda guardado")
     void retirado() {
-        var pedido = transaccion.execute(tx -> pedidos.dejar(
-                new Entrada(grupo, entranteUsuario, UUID.randomUUID(), "Llamar al 70012345"), quien));
+        var pedido = transaccion.execute(tx ->
+                pedidos.dejar(new Entrada(grupo, entranteUsuario, UUID.randomUUID(), "Llamar al 70012345"), quien));
         assertThat(pedido.motivo()).isEqualTo("Llamar al " + TextoSinDatosPersonales.TAPADO);
 
         rechazar(pedido.id(), quien);

@@ -131,7 +131,8 @@ export const ErroresCU68 = {
 **Cambiar al administrador** lo hacen dos personas del equipo (`R-GRP-27`): una lo pide y otra lo aprueba, y
 ninguna de las dos puede ser quien queda administrando. Hasta que se aprueba, el grupo sigue como estaba. Quien lo
 pidió y quiere aprobarlo recibe `AP-CU68-18`; un pedido que no existe, que ya aprobó otra persona o anterior al
-último cambio de administrador del grupo, aunque haya vuelto el de antes, `AP-CU68-19`.
+último cambio de administrador del grupo, aunque haya vuelto el de antes, `AP-CU68-19`. Mientras nadie decidió, quien
+lo pidió puede **retirarlo** por la misma ruta del rechazo, con su motivo.
 
 ## Descomposición atómica
 
@@ -258,6 +259,10 @@ Entonces AP-CU68-19 y no cambia nada
 Dado un pedido de cambiar al administrador
 Cuando otra persona lo rechaza con su motivo
 Entonces el grupo sigue como estaba y ese pedido ya no se puede aprobar
+
+Dado un pedido de cambiar al administrador
+Cuando quien lo pidió lo retira, con un teléfono en los textos
+Entonces deja de esperar y el teléfono no queda guardado
 ```
 
 ## Ver también

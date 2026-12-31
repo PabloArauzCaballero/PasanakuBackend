@@ -32,12 +32,15 @@ for (const viewport of VIEWPORTS) {
       await lista(page, RUTAS.proveedores, PROVEEDORES)
       await lista(page, RUTAS.corridas, CORRIDAS)
       await lista(page, RUTAS.cambios, CAMBIOS)
+      // Sin esto lo contesta el simulado que esté levantado; uno viejo no tiene la ruta.
+      await page.route('**/sesion/correo', (r) => r.fulfill({ json: { confirmado: true } }))
       await iniciarSesionDePrueba(page, PERMISOS)
       await navegarSinRecargar(page, '/operacion/por-autorizar')
       const captura = (nombre: string) => page.screenshot({ path: `../../.playwright/backoffice/visual/segunda-persona/${nombre}-${viewport.nombre}-${tema}.png`, animations: 'disabled', fullPage: true })
 
       await expect(page.getByRole('heading', { name: 'Pasanaku sintético del barrio' })).toBeVisible()
       await expect(page.getByText('La pediste vos: la firma otra persona.')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Retirar mi pedido' })).toBeVisible()
       await captura('datos')
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 

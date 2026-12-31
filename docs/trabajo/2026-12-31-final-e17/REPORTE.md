@@ -76,6 +76,35 @@ capturas con datos sintéticos (servidor simulado).
 - **Choque probable con la cuota por QR** (`claude/cien-qr-cierre-20261230`): ambos tocan `aportes.yaml` (versión),
   `docs/Restricciones.md` y `restricciones.sql`. No se tocó orden de cobro ni QR.
 
+## Cierre de la revisión (rama `claude/f1-e17-cierre-20261231`)
+
+Parte de `claude/final-e17-20261231` 2ba7a757ae y une `claude/f1-tren-20261231`. Plan:
+[2026-12-31-e17-cierre](../2026-12-31-e17-cierre/PLAN.md).
+
+| Punto | Qué quedó | Visto en rojo | Visto en verde |
+|---|---|---|---|
+| 1 · semilla de `QR_INTEROP` | La base nueva de desarrollo se vuelve a sembrar. Un servicio no puede ponerle autor a un proveedor que no lo tiene | `R-TAR-34` al sembrar una base vacía | base vacía dos veces y base de `dev` actualizada: salida 0 |
+| 3 · firma y administrador | Un servicio firma solo a nombre de su sesión; `es_organizador` cambia solo con la sustitución escrita en la misma transacción, o al crear el grupo | 3 pruebas de aportes, 5 de grupos y 3 de inversiones ([salida](../2026-12-31-e17-cierre/evidencia/firma-en-rojo.txt)) | las suites de los tres servicios |
+| 4 · motivo | Pasa por `TextoSinDatosPersonales` | no se vio en rojo | `CU68SustitucionRechazadaTest` |
+| Retiro | Quien pide retira lo suyo mientras nadie decidió; botón en la bandeja para las tres operaciones | 3 pruebas del portal | 2985 pruebas del portal, 143 de accesibilidad, 12 de navegador |
+
+- `tareas-por-rol.spec.ts`, que abajo figura en rojo, queda **verde** al unir el tren, sin sumar líneas a `tareas-que-no-cierran.txt`.
+- `aportes.yaml` queda en 6.0.0, con las entradas 6.0.0 y 5.6.0 en la descripción.
+
+**Supuestos que confirmar con el dueño**
+- El retiro usa la misma ruta y las mismas columnas del rechazo: se reconoce porque firma quien pidió. Exige motivo.
+- El retiro pide el mismo permiso que rechazar. Si la segunda persona pasa a tener un permiso aparte, quien pide necesita
+  poder retirar sin él.
+- Un proveedor retirado deja su código usado, igual que uno rechazado.
+
+**Lo que las reglas nuevas no cubren**
+- La base confía en la sesión que declara el servicio (`app.usuario_id`, `app.rol`): frena errores y SQL suelto, no a un
+  servicio que mienta sobre quién es. La sustitución automática (apagada) corre como sistema y queda permitida.
+- `despliegue/ensayos/proveedor_qr_test.sh` contra una base sin los usuarios de desarrollo y con `QR_INTEROP` apagado ya no
+  lo enciende: la base lo rechaza. No se corrió contra TEST.
+
+**No probado:** los servicios levantados juntos, Kafka, Docker, humo de Postman, TEST, y la semilla con Docker de la CI.
+
 ## Decisiones y preguntas para el dueño
 1. ¿Basta con «otra persona con el mismo permiso», o quiere un permiso aparte para aprobar? Si es aparte, ¿a qué cargo?
 2. D-1 dice que el administrador general no mueve plata: ¿quién debe poder cambiar administradores además de `ADMIN_PLATAFORMA`?

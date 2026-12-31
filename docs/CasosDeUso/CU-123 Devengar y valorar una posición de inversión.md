@@ -79,7 +79,8 @@ normas: [Trazabilidad del dinero, Prohibido inferir parámetros financieros]
 
 El reloj lo corre solo. Si hace falta adelantarlo o reintentar instrucciones ([[CU-122 Confirmar la posición sin duplicar el saldo]]), una persona lo **pide**
 (`202`, la corrida queda `PEDIDA`) y **otra la aprueba** con `POST /inversiones/corridas/{corridaId}/aprobacion`; recién
-ahí corre (`R-INV-11`). La lista de corridas muestra las que esperan.
+ahí corre (`R-INV-11`). La lista de corridas muestra las que esperan. Quien la pidió puede **retirarla** por la ruta
+del rechazo, con su motivo, mientras nadie la decidió.
 
 **Sincronizar valores de cuota (Operaciones)**
 
@@ -292,6 +293,10 @@ Entonces no hay valoracion: no se mezclan monedas
 Dado un devengo pedido a mano
 Cuando otra persona lo rechaza con su motivo
 Entonces no corre, deja de esperar y no se puede aprobar
+
+Dado un devengo pedido a mano
+Cuando quien lo pidió lo retira con su motivo
+Entonces no corre y deja de esperar
 ```
 
 Además, las pruebas de cuadre (los 180 devengos diarios de un DPF suman exactamente

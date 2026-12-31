@@ -37,12 +37,13 @@ class CU99FirmaTest extends BaseDeAportes {
                 quien.usuarioId());
         var datos = new Datos(dsl);
 
-        assertThatThrownBy(() -> transaccion.execute(t ->
-                        datos.conContexto(otra, d -> d.execute(sql.formatted(id, quien.usuarioId(), tercero)))))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> datos.conContexto(otra, d -> d.execute(sql.formatted(id, quien.usuarioId(), tercero)))))
                 .hasStackTraceContaining("la firma la pone quien tiene la sesión");
 
-        assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.proveedor_pago WHERE codigo LIKE 'firma-%' AND (activo OR rechazado_por IS NOT NULL OR codigo = 'firma-b')"))
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM aportes.proveedor_pago WHERE codigo LIKE 'firma-%' AND (activo OR rechazado_por IS NOT NULL OR codigo = 'firma-b')"))
                 .isZero();
     }
 }

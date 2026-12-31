@@ -13,20 +13,20 @@
 
 ## H1 — Los pedidos de dos personas no se saltean ni se traban
 **CA:** Dado un pedido pendiente, cuando alguien intenta decidirlo a nombre de otro, entonces la base lo rechaza.
-**DoD:** suites de aportes, grupos e inversiones en verde. **Estado:** EN CURSO
+**DoD:** suites de aportes, grupos e inversiones en verde. **Estado:** HECHO
 
 ### H1.S1 — Revisión cerrada
-**CA:** los puntos 1, 3, 4 y el retiro tienen prueba. **DoD:** tabla. **Estado:** EN CURSO
+**CA:** los puntos 1, 3, 4 y el retiro tienen prueba. **DoD:** tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Semilla de QR_INTEROP | base vacía y base de dev quedan sembradas | `e17-db.sh vacia` y `actualizar`, salida 0 | HECHO |
-| H1.S1.M2 | Firma atada a la sesión | un servicio no firma por otro | `*FirmaTest` en rojo sin la regla y en verde con ella | EN CURSO |
-| H1.S1.M3 | Administrador protegido | un UPDATE/INSERT directo se rechaza | `CU68FirmaTest` | EN CURSO |
-| H1.S1.M4 | Motivo sin datos personales | un motivo con un teléfono se rechaza | prueba dirigida de grupos | TODO |
-| H1.S1.M5 | Retirar el pedido (tres operaciones) | quien pidió lo retira y deja de estar pendiente | pruebas dirigidas y web | TODO |
-| H1.S1.M6 | Botón de retirar | se ve en lo propio | pruebas del backoffice | TODO |
-| H1.S1.M7 | Cierre | verificadores, spotless, reporte | salidas pegadas | TODO |
+| H1.S1.M2 | Firma atada a la sesión | un servicio no firma por otro | `*FirmaTest` en rojo sin la regla y en verde con ella | HECHO |
+| H1.S1.M3 | Administrador protegido | un UPDATE/INSERT directo se rechaza | `CU68FirmaTest` | HECHO |
+| H1.S1.M4 | Motivo sin datos personales | un motivo con un teléfono se rechaza | prueba dirigida de grupos | HECHO |
+| H1.S1.M5 | Retirar el pedido (tres operaciones) | quien pidió lo retira y deja de estar pendiente | pruebas dirigidas y web | HECHO |
+| H1.S1.M6 | Botón de retirar | se ve en lo propio | pruebas del backoffice | HECHO |
+| H1.S1.M7 | Cierre | verificadores, spotless, reporte | salidas pegadas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Mitigación |

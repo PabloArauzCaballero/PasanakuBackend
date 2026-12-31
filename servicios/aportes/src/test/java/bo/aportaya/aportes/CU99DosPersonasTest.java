@@ -147,9 +147,8 @@ class CU99DosPersonasTest extends BaseDeAportes {
     void laBaseTampoco(String sql) {
         UUID id = alta("directo");
 
-        assertThatThrownBy(
-                        () -> transaccion.executeWithoutResult(t ->
-                                new Datos(dsl).conContexto(otra, d -> d.execute(sql.formatted(id, otra.usuarioId())))))
+        assertThatThrownBy(() -> transaccion.executeWithoutResult(
+                        t -> new Datos(dsl).conContexto(otra, d -> d.execute(sql.formatted(id, otra.usuarioId())))))
                 .hasStackTraceContaining("R-TAR-34");
 
         assertThat(activo(id)).isFalse();
@@ -242,9 +241,8 @@ class CU99DosPersonasTest extends BaseDeAportes {
     @DisplayName("rechaza por R-TAR-34 un rechazo mal hecho directo en la base, con el rol del servicio")
     void laBaseCuidaElRechazo(String sql) {
         UUID id = alta("directo");
-        assertThatThrownBy(
-                        () -> transaccion.executeWithoutResult(t ->
-                                new Datos(dsl).conContexto(otra, d -> d.execute(sql.formatted(id, otra.usuarioId())))))
+        assertThatThrownBy(() -> transaccion.executeWithoutResult(
+                        t -> new Datos(dsl).conContexto(otra, d -> d.execute(sql.formatted(id, otra.usuarioId())))))
                 .hasStackTraceContaining("R-TAR-34");
         assertThat(pendientes()).containsExactly(id);
     }
