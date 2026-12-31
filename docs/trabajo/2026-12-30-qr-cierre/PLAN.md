@@ -50,11 +50,11 @@
 ### H1.S6 — Unión con `dev` y hallazgos de la revisión (rama `claude/f1-qr-cierre-20261230`)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | Unir con `dev` | quedan R-BIL-65 y R-BIL-66; generados al día | `scripts/regenerar.sh --rapido`, `verificar_boveda.py` | EN CURSO |
-| H1.S6.M2 | Orden PAGADA con resto por pagar | la app libera la clave, dice cuánto falta y deja pedirlo | `flutter test` de la cuota por QR, en rojo antes | TODO |
-| H1.S6.M3 | QR vivo con el período cerrado | queda como pregunta al dueño, sin cambiar código | REPORTE.md | TODO |
-| H1.S6.M4 | Base de `dev` con órdenes repetidas actualizada igual que nueva | 0 diferencias, sin perder filas | `scripts/ci/esquema_sobre_base_existente.sh origin/dev` con choques sembrados | TODO |
-| H1.S6.M5 | Verificaciones de cierre | en verde | salidas en `evidencia/` | TODO |
+| H1.S6.M1 | Unir con `dev` | quedan R-BIL-65 y R-BIL-66; generados al día | `scripts/regenerar.sh --rapido`, `verificar_boveda.py` | HECHO |
+| H1.S6.M2 | Orden PAGADA con resto por pagar | la app libera la clave, dice cuánto falta y deja pedirlo | `flutter test` de la cuota por QR, en rojo antes | HECHO |
+| H1.S6.M3 | QR vivo con el período cerrado | queda como pregunta al dueño, sin cambiar código | REPORTE.md | HECHO |
+| H1.S6.M4 | Base de `dev` con órdenes repetidas actualizada igual que nueva | 0 diferencias, sin perder filas | `scripts/ci/esquema_sobre_base_existente.sh origin/dev` con choques sembrados | HECHO |
+| H1.S6.M5 | Verificaciones de cierre | en verde | salidas en `evidencia/` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |

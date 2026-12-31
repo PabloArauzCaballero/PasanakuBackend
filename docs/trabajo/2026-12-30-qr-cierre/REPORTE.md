@@ -1,4 +1,4 @@
-> **AVANCE: 12/12** — el interruptor sigue **apagado**; para encenderlo falta lo de «Qué falta para encender».
+> **AVANCE: 17/17 — 100 %.** El interruptor sigue **apagado**; para encenderlo falta lo de «Qué falta para encender».
 
 # Reporte — Cuota por QR externo: cierre
 
@@ -58,6 +58,13 @@ ya tiene en pantalla o en el banco sigue vivo hasta que vence, y su aviso se tra
   ahora responde también la lectura de la cuota.
 - Base de `dev` con órdenes repetidas, vencidas y de cuota pagada sembradas: se actualiza dos veces por los dos caminos, sin perder
   filas, y queda igual que una nueva; las 127 tablas append-only siguen selladas (`evidencia/union-base-dev.txt`).
+
+### Comprobado sobre la unión con `dev` hasta #1277
+`aportes` (unitarias, integración, contrato), `testBarrido`, `comun-pruebas`, `spotlessCheck`, todos los `verificar_*.py`, la base
+actualizada contra la nueva, `flutter analyze` y las 14 pruebas de la app de la cuota por QR: en verde (`evidencia/union-final.txt`).
+Sobre la unión con #1275 pasaron además los contratos de `entregas`, `garantia`, `identidad` y `cumplimiento`.
+Las suites se corren módulo por módulo con base fresca: todo junto en una sola base local da rojos por datos que deja un módulo a otro.
+No se corrieron goldens (no se regeneran en la Mac) ni `test/a11y` sobre la unión.
 
 ## Cambios de comportamiento
 - Misma clave con la orden cerrada porque cambió el pendiente: sigue respondiendo `AP-CU21-02`. Si el pendiente es el mismo (p. ej. un pago
