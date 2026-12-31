@@ -40,8 +40,8 @@ DoD: suites de los servicios tocados, contractTest, testBarrido, spotless, `scri
 ## H2: cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M5 | 593a0fb7ae explicado, sin aplicar | dice con que choca | REPORTE con archivo y linea | TODO |
-| H2.S1.M6 | Verificacion completa y fila de E17 actualizada | todo en verde o declarado | salidas en `evidencia/` | TODO |
+| H2.S1.M5 | 593a0fb7ae explicado, sin aplicar | dice con que choca | REPORTE con archivo y linea | HECHO (REPORTE.md, evidencia/busqueda-en-dev.txt) |
+| H2.S1.M6 | Verificacion completa y fila de E17 actualizada | todo en verde o declarado | salidas en `evidencia/` | HECHO (evidencia/verificacion-final.txt; una prueba roja ajena declarada) |
 
 ## Riesgos
 | Riesgo | Mitigacion |
