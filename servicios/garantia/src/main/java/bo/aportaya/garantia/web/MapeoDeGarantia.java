@@ -70,6 +70,7 @@ final class MapeoDeGarantia {
                     una.setMoneda(p.moneda());
                     una.setOrigen(p.origen());
                     una.setPropuesta(p.propuesta());
+                    una.setPropuestaPorMi(p.propuestaPorMi());
                     una.setConQuienDevolver(p.conPagador());
                     return una;
                 })

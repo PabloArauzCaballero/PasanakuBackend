@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
@@ -199,6 +200,7 @@ public class GarantiaController implements GarantiaApi {
 
     @Override
     @Permiso("REPARTO_RECARGOS_PREPARAR")
+    @PermisoAlternativo({"REPARTO_RECARGOS_AUTORIZAR"}) // quien firma segundo ve el importe antes de firmar
     public ResponseEntity<PartidasAAclarar> listarPartidasAAclarar() {
         Traza.marcarCasoDeUso("CU-29", "partidas");
         ResolverPartidasAAclarar caso = resolutor();

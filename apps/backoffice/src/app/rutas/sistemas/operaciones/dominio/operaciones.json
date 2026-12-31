@@ -53915,7 +53915,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago",
-    "explicacionNegocio": "Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja.",
+    "explicacionNegocio": "Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja. La ven quien propone (REPARTO_RECARGOS_PREPARAR) y quien autoriza (REPARTO_RECARGOS_AUTORIZAR).",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarPartidasAAclarar`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
