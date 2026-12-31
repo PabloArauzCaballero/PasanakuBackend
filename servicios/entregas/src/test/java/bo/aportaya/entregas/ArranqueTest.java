@@ -30,7 +30,7 @@ class ArranqueTest {
 
     /** Los prefijos reservados de este servicio (scripts/modelo.py). */
     private static final java.util.List<String> PREFIJOS =
-            java.util.List.of("/entregas", "/desembolsos", "/cuentas-bancarias");
+            java.util.List.of("/envios-fallidos/entregas", "/entregas", "/desembolsos", "/cuentas-bancarias");
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {

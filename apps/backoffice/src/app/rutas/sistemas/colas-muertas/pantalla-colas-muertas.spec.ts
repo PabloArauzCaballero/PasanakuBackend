@@ -39,6 +39,8 @@ describe('PantallaColasMuertas · CU-191', () => {
     http = TestBed.inject(HttpTestingController)
     vista = TestBed.createComponent(PantallaColasMuertas)
     vista.detectChanges()
+    // Los envíos que no salieron se prueban en su propio archivo: aquí cada servicio contesta vacío.
+    for (const p of http.match((r) => r.url.includes('/envios-fallidos/'))) p.flush({ envios: [], hayMas: false })
     await new Promise((r) => setTimeout(r))
   })
   afterEach(() => vista.destroy())

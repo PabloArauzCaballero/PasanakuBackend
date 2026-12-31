@@ -486,7 +486,7 @@
           }
         },
         {
-          "name": "erp · /erp sin token -> 401 de Kong",
+          "name": "erp · /envios-fallidos/erp sin token -> 401 de Kong",
           "event": [
             {
               "listen": "test",
@@ -504,13 +504,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/erp",
+              "raw": "{{base_url}}/api/v1/envios-fallidos/erp",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "envios-fallidos",
                 "erp"
               ]
             }
@@ -610,7 +611,7 @@
           }
         },
         {
-          "name": "inversiones · /inversiones sin token -> 401 de Kong",
+          "name": "inversiones · /envios-fallidos/inversiones sin token -> 401 de Kong",
           "event": [
             {
               "listen": "test",
@@ -628,20 +629,21 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/inversiones",
+              "raw": "{{base_url}}/api/v1/envios-fallidos/inversiones",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
+                "envios-fallidos",
                 "inversiones"
               ]
             }
           }
         },
         {
-          "name": "kyc · /identidad/verificaciones sin token -> 401 de Kong",
+          "name": "kyc · /envios-fallidos/kyc sin token -> 401 de Kong",
           "event": [
             {
               "listen": "test",
@@ -659,15 +661,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/identidad/verificaciones",
+              "raw": "{{base_url}}/api/v1/envios-fallidos/kyc",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "identidad",
-                "verificaciones"
+                "envios-fallidos",
+                "kyc"
               ]
             }
           }
@@ -828,7 +830,7 @@
           }
         },
         {
-          "name": "transparencia · /publico sin token -> 401 de Kong",
+          "name": "transparencia · /envios-fallidos/transparencia sin token -> 401 de Kong",
           "event": [
             {
               "listen": "test",
@@ -846,14 +848,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/publico",
+              "raw": "{{base_url}}/api/v1/envios-fallidos/transparencia",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "publico"
+                "envios-fallidos",
+                "transparencia"
               ]
             }
           }

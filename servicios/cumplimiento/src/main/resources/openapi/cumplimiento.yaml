@@ -129,8 +129,10 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 6.0.0   # 6.0.0 = R-UIF-15, INCOMPATIBLE: preparar y aprobar la respuesta a una autoridad exigen `hashRespuesta` (SHA-256 del archivo). Su unico consumidor es el backoffice, que cambia junto. 5.4.0 = destinatarioDelAvisoDeReclamo (CU-52, CU-53), solo SERVICIO_NOTIFICACIONES, aditivo. 5.3.0 = contarRequerimientosVencidos (CU-45), aditivo. 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 6.1.0   # 6.0.0 = R-UIF-15, INCOMPATIBLE: preparar y aprobar la respuesta a una autoridad exigen `hashRespuesta` (SHA-256 del archivo). Su unico consumidor es el backoffice, que cambia junto. 5.4.0 = destinatarioDelAvisoDeReclamo (CU-52, CU-53), solo SERVICIO_NOTIFICACIONES, aditivo. 5.3.0 = contarRequerimientosVencidos (CU-45), aditivo. 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
+    6.1.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
+
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
@@ -2246,6 +2248,28 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /envios-fallidos/cumplimiento:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [enviosFallidos]
+      summary: Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: CU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2257,6 +2281,26 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EnvioFallido' }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [eventoId, tipo, ocurridoEn, intentos, motivo]
+      properties:
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        ocurridoEn: { type: string, format: date-time }
+        intentos: { type: integer }
+        motivo: { type: string, maxLength: 200 }
     FrenoDeReclamo:
       type: object
       additionalProperties: false

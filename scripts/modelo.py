@@ -415,6 +415,7 @@ def esquema_de(tabla, modulo):
 # negocian: una ruta fuera del prefijo de su servicio es un rechazo automatico,
 # no una discusion de diseno. El barrido 13 comprueba que ninguno tenga dos duenos.
 PREFIJOS = {
+    # CU-191: cada servicio publica SUS envios fallidos en `/envios-fallidos/<servicio>`.
     # `/sesion` y `/sesiones` son los dos de identidad, y los dos estan en la boveda:
     # ADR-030 y el flujo de pantallas usan `/sesion/...` para MFA, dispositivos y
     # validez; CU-04 y el flujo del backoffice usan `POST /sesiones` para abrirla.
@@ -423,32 +424,32 @@ PREFIJOS = {
     # MKT Ola 2 (ADR-065): un prefijo propio por servicio para lo de los socios, asi el generador de OpenAPI
     # arma una interfaz aparte (UsuariosDeSocioApi, BilleterasDeSocioApi, CribadosApi, SociosApi) y los lotes de
     # la Ola 2 no comparten controladores con los de la Ola 1.
-    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/recuperaciones-asistidas", "/cuenta", "/usuarios-de-socio"],
-    "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
-    "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
-    "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
-    "notificaciones":    ["/notificaciones", "/campanas-push", "/bandeja"],
-    "transparencia":     ["/reputacion", "/publico", "/verificar"],
-    "organizador":       ["/organizadores", "/automatizacion"],
-    "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
+    "identidad":         ["/envios-fallidos/identidad", "/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/recuperaciones-asistidas", "/cuenta", "/usuarios-de-socio"],
+    "grupos":            ["/envios-fallidos/grupos", "/grupos", "/turnos", "/acuerdos"],
+    "nucleo_financiero": ["/envios-fallidos/nucleo-financiero", "/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
+    "aportes":           ["/envios-fallidos/aportes", "/aportes", "/pagos", "/qr", "/conciliacion"],
+    "entregas":          ["/envios-fallidos/entregas", "/entregas", "/desembolsos", "/cuentas-bancarias"],
+    "notificaciones":    ["/envios-fallidos/notificaciones", "/notificaciones", "/campanas-push", "/bandeja"],
+    "transparencia":     ["/envios-fallidos/transparencia", "/reputacion", "/publico", "/verificar"],
+    "organizador":       ["/envios-fallidos/organizador", "/organizadores", "/automatizacion"],
+    "garantia":          ["/envios-fallidos/garantia", "/garantia", "/incumplimientos", "/cobranza"],
     # L6 (2026-12-12): /plataforma agrupa despliegues, respaldos e incidentes en su propia interfaz generada.
-    "auditoria":         ["/auditoria", "/reportes", "/indicadores", "/plataforma"],
-    "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
-    "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
-    "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios", "/enlaces", "/paginas-de-enlaces"],
-    "inversiones":       ["/inversiones"],
+    "auditoria":         ["/envios-fallidos/auditoria", "/auditoria", "/reportes", "/indicadores", "/plataforma"],
+    "tarifas":           ["/envios-fallidos/tarifas", "/tarifas", "/comisiones", "/facturas"],
+    "cumplimiento":      ["/envios-fallidos/cumplimiento", "/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
+    "erp":               ["/envios-fallidos/erp", "/erp"],
+    "publicidad":        ["/envios-fallidos/publicidad", "/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios", "/enlaces", "/paginas-de-enlaces"],
+    "inversiones":       ["/envios-fallidos/inversiones", "/inversiones"],
     # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
     # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
     # `/usuarios`; los nombres de parametro son los de kyc.yaml. En Kong gana la mas especifica
     # (generar_gateway.py, PRIORIDAD_ANIDADA). `/kyc` son sus rutas internas (identidad -> kyc durante el alta).
-    "kyc":               ["/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
+    "kyc":               ["/envios-fallidos/kyc", "/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
                           "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
                           "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
     # MKT Ola 3 (ADR-070/071): REST y el WebSocket /conversaciones/tiempo-real.
-    "conversaciones":    ["/conversaciones"],
+    "conversaciones":    ["/envios-fallidos/conversaciones", "/conversaciones"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
