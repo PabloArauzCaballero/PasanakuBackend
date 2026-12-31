@@ -30,7 +30,6 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * El contrato HTTP de {@code /pagos}: devolver dinero, disputarlo y elegir por donde
  * cobrar.
- *
  * <p>Cuatro operaciones y cuatro permisos <b>distintos</b>, y esa es la afirmacion que
  * se prueba: pedir un reembolso, aprobarlo, registrar una disputa y dar de alta un
  * proveedor de pago son actos de cuatro personas diferentes. Que quien pide un
@@ -60,7 +59,6 @@ class PagosControllerWebTest {
     @Autowired
     private MockMvc mvc;
 
-    // Sistemas › Proveedores y Webhooks: comparte controlador.
     @MockitoBean
     private bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos consultarPlataforma;
 
@@ -75,6 +73,9 @@ class PagosControllerWebTest {
 
     @MockitoBean
     private CU99EnrutarProveedor cu99;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
 
     @MockitoBean
     private CU100RecibirWebhookPasarela cu100;

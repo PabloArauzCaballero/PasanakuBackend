@@ -1,0 +1,50 @@
+Busqueda en dev 2781f20521 antes de escribir: ninguna estaba.
+$ git grep -lE 'CU99ActivarProveedor|activarProveedorDePago' 2781f20521 -- servicios sql apps plataforma
+  (archivos: 0)
+$ git grep -lE 'CorridasDeDosPersonas|aprobarCorridaDeInversiones' 2781f20521 -- servicios sql apps plataforma
+  (archivos: 0)
+$ git grep -lE 'PedirSustitucion|solicitud_sustitucion' 2781f20521 -- servicios sql apps plataforma
+  (archivos: 0)
+$ git grep -lE 'listarProveedoresPorActivar|listarCorridasPorAprobar|listarSustitucionesPendientes' 2781f20521 -- servicios sql apps plataforma
+  (archivos: 0)
+$ git grep -lE 'textosDeActos|deSustitucion' 2781f20521 -- servicios sql apps plataforma
+  (archivos: 0)
+$ git grep -lE 'PermisosSinCargoContratoTest|REPUTACION_EVENTO_REGISTRAR' 2781f20521 -- servicios sql apps plataforma
+  (archivos: 0)
+
+593a0fb7ae · con que choca (en la rama):
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:93:    @Permiso("REPUTACION_CALCULAR")
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:113:    @Permiso("REPUTACION_CALCULAR")
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:135:    @Permiso("REPUTACION_CALCULAR")
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:192:    @Permiso("REPUTACION_CALCULAR")
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:252:    @Permiso("RESENA_MODERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDePagosSinAplicar.java:42:    @Permiso("TESORERIA_OPERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDePagosSinAplicar.java:55:    @Permiso("TESORERIA_OPERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDePagosSinAplicar.java:70:    @Permiso("TESORERIA_OPERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDePagosSinAplicar.java:79:    @Permiso("TESORERIA_OPERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDeRecargosPorDevolver.java:40:    @Permiso("TESORERIA_OPERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDeRecargosPorDevolver.java:53:    @Permiso("TESORERIA_OPERAR")
+servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDeReembolsosPorDevolver.java:32:    @Permiso("TESORERIA_OPERAR")
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/web/UifController.java:65:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRecargasSinAcreditar.java:65:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRecargasSinAcreditar.java:82:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRecargasSinAcreditar.java:98:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRecargasSinAcreditar.java:107:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRestituciones.java:54:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRestituciones.java:70:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRestituciones.java:100:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRetirosPendientes.java:73:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRetirosPendientes.java:86:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeRetirosPendientes.java:100:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDelLibroDeAsientos.java:132:    @Permiso("TESORERIA_OPERAR")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDelLibroDeAsientos.java:146:    @Permiso("TESORERIA_OPERAR")
+servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/web/RutasDeKypDelSocio.java:90:    @Permiso("TESORERIA_OPERAR")
+servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/TarifasController.java:274:    @Permiso("TESORERIA_OPERAR")
+servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/TarifasController.java:280:    @Permiso("TESORERIA_OPERAR")
+servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/TarifasController.java:286:    @Permiso("TESORERIA_OPERAR")
+servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/TarifasController.java:293:    @Permiso("TESORERIA_OPERAR")
+c53b0641e8 2026-12-27 feat(roles): permisos propios de las rutas fuera de identidad y del reclamo de entrega [skip ci]
+
+Cargos sembrados: diferencia de esta rama con dev en infra/seeders y sql/60_semillas:
+ sql/60_semillas/24-metadata-comentarios.sql | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)

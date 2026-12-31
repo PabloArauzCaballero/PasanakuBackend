@@ -9,9 +9,9 @@ import { montoComoSeVe } from '../comun/como-se-ve'
 import { DialogoDeMotivo } from './dialogo-de-motivo'
 import { esMia, pendientesDe, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
 import { TarjetaDePendiente } from './tarjeta-de-pendiente'
-import { textosPorAutorizar } from './textos'
+import { textosPorAutorizar, type TextosDeClase } from './textos'
 
-/** Una de las tres clases, con su propia carga: si su servicio no contesta, las otras dos se siguen viendo. */
+/** Una clase, con su propia carga: si su servicio no contesta, las otras se siguen viendo. */
 @Component({
   selector: 'ap-seccion-de-pendientes',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,8 +34,8 @@ import { textosPorAutorizar } from './textos'
       </ul>
       @if (siguiente()) { <ap-boton [cargando]="trayendoMas()" (pulsado)="masFilas()">{{ t.mas }}</ap-boton> }
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
-    <ap-dialogo-de-motivo [titulo]="r().titulo" [boton]="r().boton" [etiqueta]="r().motivo" [explica]="c().alRechazar" [ocupado]="enCurso() !== null" [error]="errorEn()?.mensaje" [(abierto)]="rechazando" (confirmar)="rechazar($event)" />
+    <ap-dialogo-de-confirmacion [titulo]="c().confirmar?.titulo ?? t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
+    <ap-dialogo-de-motivo [titulo]="r().titulo" [boton]="r().boton" [etiqueta]="r().motivo" [explica]="c().alRechazar!" [ocupado]="enCurso() !== null" [error]="errorEn()?.mensaje" [(abierto)]="rechazando" (confirmar)="rechazar($event)" />
   `,
   styles: `
     :host { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
@@ -44,7 +44,8 @@ import { textosPorAutorizar } from './textos'
     header p { color: var(--text-2); }
     .aviso:empty { display: none; }
     ul { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
-    ap-boton { justify-self: start; }
+    /* «Actualizar administradores de grupos» no entra en un renglón en un teléfono: se parte en vez de ensanchar la página. */
+    ap-boton { justify-self: start; max-width: 100%; min-width: 0; --boton-texto-ajuste: normal; }
   `,
 })
 export class SeccionDePendientes implements OnInit {
@@ -52,7 +53,7 @@ export class SeccionDePendientes implements OnInit {
   private readonly inyector = inject(Injector)
   private servicio!: ReturnType<typeof pendientesDe>
   protected readonly t = textosPorAutorizar
-  protected readonly c = computed(() => this.t.clases[this.clase()])
+  protected readonly c = computed((): TextosDeClase => this.t.clases[this.clase()])
   protected readonly items = signal<readonly Pendiente[] | null>(null)
   protected readonly siguiente = signal<Cursor | null>(null)
   protected readonly fallo = signal<ErrorTraducido | null>(null)
@@ -68,7 +69,8 @@ export class SeccionDePendientes implements OnInit {
   protected readonly r = computed(() => (esMia(this.elegido()) ? this.t.retiro : this.t.rechazo))
   protected readonly descripcion = computed(() => {
     const p = this.elegido()
-    return p ? this.t.confirmar.texto(montoComoSeVe(p)) : ''
+    if (!p) return ''
+    return this.c().confirmar?.texto(p.titulo ?? '') ?? this.t.confirmar.texto(montoComoSeVe({ monto: p.monto!, moneda: p.moneda! }))
   })
 
   ngOnInit(): void {
@@ -117,21 +119,21 @@ export class SeccionDePendientes implements OnInit {
   }
 
   protected firmar(): Promise<void> {
-    return this.resolver((id) => this.servicio.firmar(id), this.t.autorizado)
+    return this.resolver((p) => this.servicio.firmar(p), this.t.autorizado)
   }
 
   protected rechazar(motivo: string): Promise<void> {
-    return this.resolver((id) => this.servicio.rechazar(id, motivo), this.r().listo)
+    return this.resolver((p) => this.servicio.rechazar(p, motivo), this.r().listo)
   }
 
   /** Un acto por vez. Si falla, se dice por qué, la tarjeta sigue y lo escrito en el rechazo no se pierde; si sale, se va de la lista. */
-  private async resolver(acto: (id: string) => Promise<unknown>, listo: string): Promise<void> {
+  private async resolver(acto: (p: Pendiente) => Promise<unknown>, listo: string): Promise<void> {
     const p = this.elegido()
     if (!p || this.enCurso()) return
     this.enCurso.set(p.id)
     this.errorEn.set(null)
     try {
-      await acto(p.id)
+      await acto(p)
       this.items.update((i) => (i ?? []).filter((x) => x.id !== p.id))
       this.aviso.set(listo)
       this.cerrar()

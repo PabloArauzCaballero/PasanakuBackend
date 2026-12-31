@@ -9,7 +9,7 @@
     "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
     "autor": "trabajo docs/trabajo/2026-11-27-qr-interop-activo-en-dev"
   },
-  "nota": "El proveedor QR_INTEROP lo siembra infra/seeders/minimos/14-proveedores-externos.json con activo = FALSE (sin contrato de tercero vigente, CU-99 AP-CU99-02); esa semilla NO se toca, asi que produccion sigue inactivo. Esta semilla de dev solo cambia ese bit en DEV y TEST con un UPDATE re-ejecutable: la segunda corrida no cambia ninguna fila. No hay ningun contrato con ese proveedor: en TEST lo atiende el DOBLE de la pasarela (aportaya.aportes.pasarela.modo=simulada). No toca url_base, credenciales, comisiones ni prioridad.",
+  "nota": "El proveedor QR_INTEROP lo siembra infra/seeders/minimos/14-proveedores-externos.json con activo = FALSE (sin contrato de tercero vigente, CU-99 AP-CU99-02); esa semilla NO se toca, asi que produccion sigue inactivo. Esta semilla de dev lo activa en DEV y TEST con dos personas sinteticas distintas como autor y activador (R-TAR-34), con un UPDATE re-ejecutable: la segunda corrida no cambia ninguna fila. No hay ningun contrato con ese proveedor: en TEST lo atiende el DOBLE de la pasarela (aportaya.aportes.pasarela.modo=simulada). No toca url_base, credenciales, comisiones ni prioridad.",
   "advertencia": "SOLO DEV Y TEST. Lo que SIMULA, sin que haya pasado de verdad: que exista un contrato vigente con un proveedor de QR. Que QR_INTEROP quede activo en TEST no significa que haya proveedor ni pasarela reales; el cobro real sigue siendo con saldo y la pasarela del servidor aportes es un doble que no corre fuera de local/test.",
   "reglas_que_permite_probar": [
     "CU-100 — el aviso simulado de pago (POST /qr/simulador/avisos-de-pago) deja de responder AP-CU100-12 por proveedor inactivo"
@@ -17,7 +17,7 @@
   "bloques": [
     {
       "comentario": "SINTETICO · apto_produccion=false. Activa QR_INTEROP solo en dev/test; la semilla minima de produccion lo deja inactivo. UPDATE re-ejecutable: sin filas que cambiar en la segunda corrida.",
-      "sql": "UPDATE proveedor_pago SET activo = TRUE WHERE codigo = 'QR_INTEROP' AND activo = FALSE;"
+      "sql": "UPDATE proveedor_pago SET activo = TRUE, activado_en = now(), creado_en = COALESCE(creado_en, now()), motivo = COALESCE(motivo, 'Semilla de desarrollo: pasarela simulada, sin contrato con un proveedor'), creado_por = COALESCE(creado_por, (SELECT id FROM usuario WHERE codigo_publico = 'USR000008')), activado_por = COALESCE(activado_por, (SELECT id FROM usuario WHERE codigo_publico = 'USR000007')) WHERE codigo = 'QR_INTEROP' AND activo = FALSE AND rechazado_por IS NULL AND (creado_por IS NULL OR activado_por IS NOT NULL);"
     }
   ]
 }

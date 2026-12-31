@@ -1,0 +1,8 @@
+Verificacion final (rama unida con dev 7e5808b443)
+./gradlew spotlessCheck contractTest testBarrido comun-web{test,webTest} aportes/inversiones/grupos/auditoria{test,webTest,integrationTest} -> rc=0 (antes de unir dev)
+aportes test 131 (0 fallos, 0 saltados) · webTest 199 (0 fallos, 0 saltados) · integrationTest 638 (0 fallos, 0 saltados)
+inversiones test 37 (0 fallos, 0 saltados) · webTest 50 (0 fallos, 0 saltados) · integrationTest 189 (0 fallos, 0 saltados)
+grupos test 166 (0 fallos, 0 saltados) · webTest 299 (0 fallos, 0 saltados) · integrationTest 600 (0 fallos, 0 saltados)
+auditoria test 149 (0 fallos, 0 saltados) · webTest 211 (0 fallos, 0 saltados) · integrationTest 274 (0 fallos, 0 saltados)
+Despues de unir dev: scripts/regenerar.sh -> Todo al dia · scripts/verificar_*.py -> todos rc=0 (verificar_rutas_llamadas se corrigio y se repitio)
+  · spotlessCheck contractTest testBarrido -> rc=0 · backoffice typecheck/lint rc=0, specs 2972 de 2973 (la de garantia, igual que en dev), a11y 142/142, playwright 22/22

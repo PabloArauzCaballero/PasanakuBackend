@@ -8,8 +8,11 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.23.0
+  version: 4.0.0
   description: >-
+    4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO
+    y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con
+    GRUPO_ADMINISTRADOR_SUSTITUIR.
     3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
 
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
@@ -298,17 +301,34 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # Al aprobar (reserva cupos, es un ingreso): AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima) · AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO
+  /grupos/administrador/sustituciones-pendientes:
+    get:
+      operationId: listarSustitucionesPendientes
+      summary: Los pedidos de cambiar al administrador de un grupo que esperan a la segunda persona, el más viejo primero
+      description: >-
+        De todos los grupos. Exige GRUPO_ADMINISTRADOR_SUSTITUIR. Cursor (solicitadaEn, id): van los dos o ninguno. Un pedido
+        deja de estar pendiente cuando se aprueba, se rechaza o el grupo ya tiene otro administrador.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los pedidos pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeSustitucionesPendientes' }
+        '403':
+          description: Sin GRUPO_ADMINISTRADOR_SUSTITUIR
   /grupos/{grupoId}/administrador/sustitucion:
     post:
       operationId: sustituirAdministrador
-      summary: Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones
+      summary: Backoffice pide cambiar al administrador del grupo; lo aprueba otra persona
       description: >-
-        Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser
-        participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus
-        cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave.
-        AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente ·
-        11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés ·
-        14 entrante sin KYC suficiente.
+        Deja el pedido y no cambia nada (R-GRP-27). El entrante tiene que ser participante activo del grupo y con KYC
+        suficiente (D25). Idempotente por clave. AP-CU68-08 rol o datos · 09 clave de otro pedido ·
+        10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador ·
+        13 conflicto de interés · 14 entrante sin KYC suficiente.
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -318,11 +338,56 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaSustitucionAdministrador' }
       responses:
+        '202':
+          description: Pedido registrado, o el original si es un reintento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SolicitudSustitucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/{grupoId}/administrador/sustitucion/{pedidoId}/aprobacion:
+    post:
+      operationId: aprobarSustitucionDeAdministrador
+      summary: Otra persona aprueba el cambio de administrador, y recién ahí ocurre
+      description: >-
+        El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro
+        acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no
+        está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
         '200':
-          description: Sustitución registrada o la original si es un reintento
+          description: Sustitución registrada, o la original si es un reintento
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SustitucionAdministrador' }
+        '403':
+          description: Sin GRUPO_ADMINISTRADOR_SUSTITUIR
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo:
+    post:
+      operationId: rechazarSustitucionDeAdministrador
+      summary: Rechazar o retirar el cambio de administrador pedido; el grupo sigue como estaba
+      description: >-
+        Lo rechaza otra persona, o lo retira quien lo pidió. AP-CU68-13 lo rechaza quien quedaría administrando · 19 ese pedido
+        no está pendiente.
+        Repetirlo responde lo mismo y no cambia nada.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '200':
+          description: Pedido rechazado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SolicitudSustitucion' }
+        '403':
+          description: Sin GRUPO_ADMINISTRADOR_SUSTITUIR
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
   /grupos/creadores/{usuarioId}:
     get:
@@ -1696,6 +1761,52 @@ components:
       properties:
         nuevoAdministradorId: { type: string, format: uuid, description: Usuario que pasa a administrar }
         motivo: { type: string, minLength: 1, maxLength: 1000 }
+    SolicitudSustitucion:
+      type: object
+      additionalProperties: false
+      required: [id, grupoId, salienteParticipanteId, entranteParticipanteId, motivo, solicitadaPor, solicitadaEn]
+      properties:
+        id: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        salienteParticipanteId: { type: string, format: uuid }
+        entranteParticipanteId: { type: string, format: uuid }
+        motivo: { type: string }
+        solicitadaPor: { type: string, format: uuid }
+        solicitadaEn: { type: string, format: date-time }
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    PaginaDeSustitucionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/SustitucionPendiente' }
+        proximoDespuesDe: { type: string, format: date-time, description: Falta si no hay más. }
+        proximoDespuesDeId: { type: string, format: uuid }
+    SustitucionPendiente:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, grupoId, grupoNombre, salienteUsuarioId, entranteUsuarioId, solicitadaPor, solicitadaEn, motivo]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        grupoNombre: { type: string }
+        salienteUsuarioId: { type: string, format: uuid }
+        entranteUsuarioId: { type: string, format: uuid }
+        solicitadaPor: { type: string, format: uuid }
+        solicitadaEn: { type: string, format: date-time }
+        motivo: { type: string }
+        impedimento:
+          type: string
+          enum: [LA_PEDISTE, TENES_PARTE]
+          description: Por qué esta sesión no puede decidirlo. Si falta, puede.
     SustitucionAdministrador:
       type: object
       additionalProperties: false

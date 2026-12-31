@@ -48,6 +48,13 @@ public class SustitucionRepositorio {
                 .map(f -> new Participante(f.get("id", UUID.class), f.get("usuario_id", UUID.class)));
     }
 
+    /** Quien es ese participante, en el estado en que este. */
+    public Optional<Participante> participante(DSLContext dsl, UUID participanteId) {
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT id, usuario_id FROM grupos.participante WHERE id=?", participanteId))
+                .map(f -> new Participante(f.get("id", UUID.class), f.get("usuario_id", UUID.class)));
+    }
+
     /** Las obligaciones que el saliente CONSERVA: su participación y sus cupos, en texto para el registro. */
     public String obligacionesDe(DSLContext dsl, UUID participanteId) {
         var p = dsl.fetchOne(
@@ -85,6 +92,15 @@ public class SustitucionRepositorio {
                         f.get("obligaciones_conservadas", String.class),
                         f.get("ocurrida_en", OffsetDateTime.class).withOffsetSameInstant(ZoneOffset.UTC),
                         f.get("correlacion_id", UUID.class)));
+    }
+
+    /** Si el grupo cambio de administrador desde ese momento, aunque despues haya vuelto el de antes. */
+    public boolean huboDesde(DSLContext dsl, UUID grupoId, OffsetDateTime momento) {
+        return !dsl.fetch(
+                        "SELECT 1 FROM grupos.sustitucion_administrador WHERE grupo_id=? AND ocurrida_en >= ?::timestamptz LIMIT 1",
+                        grupoId,
+                        momento)
+                .isEmpty();
     }
 
     public void guardar(DSLContext dsl, SustitucionDeAdministrador s) {

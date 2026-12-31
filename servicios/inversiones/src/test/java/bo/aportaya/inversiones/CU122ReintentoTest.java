@@ -96,7 +96,7 @@ class CU122ReintentoTest extends BaseDeAnalisis {
         assertThat(medidor("inversiones.instrucciones.pendientes")).isEqualTo(1.0);
         assertThat(medidor("inversiones.instrucciones.atascadas")).isEqualTo(1.0);
 
-        var aMano = operaciones.reintentarInstrucciones(100, true, clave(), "API", sistema());
+        var aMano = operaciones.reintentarInstrucciones(100, true, clave(), "PROGRAMADO", sistema());
 
         assertThat(aMano).containsEntry("aplicadas", "1").containsEntry("atascadas", "0");
         assertThat(estadoDeLaInstruccion(orden)).isEqualTo("APLICADA");
@@ -129,12 +129,12 @@ class CU122ReintentoTest extends BaseDeAnalisis {
                 LECTURA);
         String clave = clave();
 
-        var r = sinTiempo.reintentarInstrucciones(100, true, clave, "API", sistema());
+        var r = sinTiempo.reintentarInstrucciones(100, true, clave, "PROGRAMADO", sistema());
 
         assertThat(r).containsEntry("cortada", "true").containsEntry("aplicadas", "0");
         assertThat(estadoDeLaInstruccion(orden)).isEqualTo("PENDIENTE");
         assertThat(deLaCorrida(clave, "estado")).isEqualTo("PARCIAL");
-        assertThat(deLaCorrida(clave, "origen")).isEqualTo("API");
+        assertThat(deLaCorrida(clave, "origen")).isEqualTo("PROGRAMADO");
     }
 
     @Test
@@ -174,8 +174,8 @@ class CU122ReintentoTest extends BaseDeAnalisis {
         libro.fallarEn("retener", false);
         String clave = clave();
 
-        var primera = operaciones.reintentarInstrucciones(100, true, clave, "API", sistema());
-        var segunda = operaciones.reintentarInstrucciones(100, true, clave, "API", sistema());
+        var primera = operaciones.reintentarInstrucciones(100, true, clave, "PROGRAMADO", sistema());
+        var segunda = operaciones.reintentarInstrucciones(100, true, clave, "PROGRAMADO", sistema());
 
         assertThat(primera).containsEntry("aplicadas", "1");
         assertThat(segunda)
@@ -191,9 +191,9 @@ class CU122ReintentoTest extends BaseDeAnalisis {
             "rechaza: la misma clave con otro contenido es AP-CU122-03 y una corrida en curso con la misma clave es AP-CU122-04")
     void claveConOtroContenidoYCorridaEnCurso() {
         String clave = clave();
-        operaciones.reintentarInstrucciones(100, true, clave, "API", sistema());
+        operaciones.reintentarInstrucciones(100, true, clave, "PROGRAMADO", sistema());
 
-        assertThatThrownBy(() -> operaciones.reintentarInstrucciones(50, true, clave, "API", sistema()))
+        assertThatThrownBy(() -> operaciones.reintentarInstrucciones(50, true, clave, "PROGRAMADO", sistema()))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU122-03"));
 
         String enCurso = clave();
@@ -203,11 +203,11 @@ class CU122ReintentoTest extends BaseDeAnalisis {
                 enCurso,
                 hashDe("REINTENTAR_INSTRUCCIONES|100|true"),
                 AHORA.get().toString());
-        assertThatThrownBy(() -> operaciones.reintentarInstrucciones(100, true, enCurso, "API", sistema()))
+        assertThatThrownBy(() -> operaciones.reintentarInstrucciones(100, true, enCurso, "PROGRAMADO", sistema()))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU122-04"));
 
         AHORA.set(AHORA.get().plusSeconds(11 * 60)); // la corrida en curso ya es vieja: se la da por caida y se retoma
-        var retomada = operaciones.reintentarInstrucciones(100, true, enCurso, "API", sistema());
+        var retomada = operaciones.reintentarInstrucciones(100, true, enCurso, "PROGRAMADO", sistema());
         assertThat(retomada).containsKey("aplicadas");
         assertThat(contar(
                         "select count(*)::int from inversiones.corrida_trabajo where clave_idempotencia = ? and estado = 'OK'",
@@ -229,7 +229,7 @@ class CU122ReintentoTest extends BaseDeAnalisis {
                 salida.await();
                 try {
                     return operaciones
-                            .reintentarInstrucciones(100, true, clave, "API", sistema())
+                            .reintentarInstrucciones(100, true, clave, "PROGRAMADO", sistema())
                             .get("aplicadas");
                 } catch (bo.aportaya.plataforma.dominio.ErrorDeNegocio enCurso) {
                     return enCurso.codigo().valor();

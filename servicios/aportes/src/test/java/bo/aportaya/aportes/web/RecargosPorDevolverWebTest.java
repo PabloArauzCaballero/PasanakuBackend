@@ -41,6 +41,9 @@ class RecargosPorDevolverWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activarProveedor;
+
+    @MockitoBean
     private DevolverRecargoPorDescargo recargos;
 
     @MockitoBean

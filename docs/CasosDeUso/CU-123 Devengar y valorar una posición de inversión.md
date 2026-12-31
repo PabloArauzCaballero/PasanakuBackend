@@ -75,6 +75,13 @@ normas: [Trazabilidad del dinero, Prohibido inferir parámetros financieros]
 3. Se inserta (único por posición y fecha, append-only). Si ya estaba, se cuenta como
    «ya devengada». Correr después de varios días sin correr cubre la diferencia.
 
+**Correrlo a mano (dos personas)**
+
+El reloj lo corre solo. Si hace falta adelantarlo o reintentar instrucciones ([[CU-122 Confirmar la posición sin duplicar el saldo]]), una persona lo **pide**
+(`202`, la corrida queda `PEDIDA`) y **otra la aprueba** con `POST /inversiones/corridas/{corridaId}/aprobacion`; recién
+ahí corre (`R-INV-11`). La lista de corridas muestra las que esperan. Quien la pidió puede **retirarla** por la ruta
+del rechazo, con su motivo, mientras nadie la decidió.
+
 **Sincronizar valores de cuota (Operaciones)**
 
 1. Por cada fondo activo se pide al aliado su último valor publicado.
@@ -148,6 +155,8 @@ export const ErroresCU123 = {
   VALOR_CUOTA_NO_DISPONIBLE: 'AP-CU123-02',
   IDEMPOTENCIA_CONTENIDO_DISTINTO: 'AP-CU123-03',
   OPERACION_EN_CURSO: 'AP-CU123-04',
+  MISMA_PERSONA: 'AP-CU123-05',
+  CORRIDA_NO_APROBABLE: 'AP-CU123-06',
 } as const
 ```
 
@@ -157,6 +166,8 @@ export const ErroresCU123 = {
 | `VALOR_CUOTA_NO_DISPONIBLE` | El aliado no respondió al sincronizar valores, o publicó dos valores distintos para la misma fecha |
 | `IDEMPOTENCIA_CONTENIDO_DISTINTO` | La clave del devengo o de la sincronización de valores ya se usó con otro contenido (por ejemplo, otra fecha de devengo) |
 | `OPERACION_EN_CURSO` | Otra corrida con la misma clave sigue en curso y no está vencida |
+| `MISMA_PERSONA` | La quiere aprobar quien la pidió (`R-INV-11`) |
+| `CORRIDA_NO_APROBABLE` | No existe, o la corrió el reloj y no espera a nadie |
 
 ## Descomposición atómica
 
@@ -176,7 +187,7 @@ export const ErroresCU123 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| Ninguno propio | Nada | `BILLETERA_VER` para ver · `ADMIN_PLATAFORMA` para devengar, sincronizar valores y ver las corridas |
+| Ninguno propio | Nada | `BILLETERA_VER` para ver · `INVERSIONES_PROCESAR` para pedir un devengo o un reintento y ver las corridas · `INVERSIONES_PROCESAR` para aprobarlos · `INVERSIONES_SINCRONIZAR` para sincronizar valores |
 
 **Trabajos programados (cableados).** Todos con `@SchedulerLock`, hora de La Paz, clave de idempotencia
 por ventana y apagables con `aportaya.inversiones.trabajos.habilitados=false`:
@@ -204,7 +215,7 @@ siguiente disparo.
 
 ## Restricciones aplicables
 
-`R-INV-08`
+`R-INV-08` · `R-INV-11`
 
 ## Evidencia que deja
 
@@ -257,6 +268,14 @@ Dado un DPF abierto
 Cuando corre el trabajo de devengo diario
 Entonces devenga la fecha de hoy una sola vez y deja su corrida PROGRAMADO visible
 
+Dado un devengo pedido a mano
+Cuando lo quiere aprobar quien lo pidió
+Entonces AP-CU123-05 y no se devenga nada
+
+Dado un devengo pedido a mano
+Cuando lo aprueba otra persona
+Entonces corre una sola vez y queda escrito quién lo pidió y quién lo aprobó
+
 Dado el aliado caido
 Cuando corren las sincronizaciones programadas
 Entonces las corridas quedan FALLIDAS con su codigo y los trabajos no se caen, y al volver el aliado se retoman con la misma clave
@@ -270,6 +289,14 @@ Entonces el valor de cuota lleva la moneda de la posicion, no BOB
 Dada una posicion de fondo en USD y un valor de cuota publicado en BOB
 Cuando se valora
 Entonces no hay valoracion: no se mezclan monedas
+
+Dado un devengo pedido a mano
+Cuando otra persona lo rechaza con su motivo
+Entonces no corre, deja de esperar y no se puede aprobar
+
+Dado un devengo pedido a mano
+Cuando quien lo pidió lo retira con su motivo
+Entonces no corre y deja de esperar
 ```
 
 Además, las pruebas de cuadre (los 180 devengos diarios de un DPF suman exactamente

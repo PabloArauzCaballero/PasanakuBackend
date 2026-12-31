@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/02-grupos-cupos-turnos-y-gobernanza
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
-entidades: 27
+entidades: 28
 ---
 
 # 02 — Grupos, Cupos, Turnos y Gobernanza · entidades
 
-Las **27 tablas** de este módulo. Justificación de negocio en [[02_grupos_turnos]].
+Las **28 tablas** de este módulo. Justificación de negocio en [[02_grupos_turnos]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -23,6 +23,7 @@ Las **27 tablas** de este módulo. Justificación de negocio en [[02_grupos_turn
 | [[participante]] | 13 | 3 | 28 |
 | [[cupo]] | 8 | 2 | 9 |
 | [[traspaso_cupo]] | 10 | 4 | 0 |
+| [[solicitud_sustitucion]] | 12 | 0 | 0 |
 | [[solicitud_retiro]] | 9 | 2 | 0 |
 | [[solicitud_ingreso]] | 14 | 4 | 0 |
 | [[decision_ingreso]] | 16 | 0 | 0 |

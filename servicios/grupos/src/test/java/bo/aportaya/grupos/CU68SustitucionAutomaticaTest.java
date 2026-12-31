@@ -10,6 +10,7 @@ import bo.aportaya.grupos.aplicacion.SustitucionAutomatica;
 import bo.aportaya.grupos.aplicacion.SustitucionAutomatica.Resultado;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.grupos.infraestructura.SolicitudDeSustitucionRepositorio;
 import bo.aportaya.grupos.infraestructura.SustitucionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -67,7 +68,11 @@ class CU68SustitucionAutomaticaTest extends BaseDeCU68 {
     private SustitucionAutomatica reaccion(boolean automatica) {
         var datos = new Datos(dsl);
         var sustituir = new SustituirAdministrador(
-                datos, new SustitucionRepositorio(), new Outbox("grupos"), Reloj.delSistema());
+                datos,
+                new SustitucionRepositorio(),
+                new SolicitudDeSustitucionRepositorio(),
+                new Outbox("grupos"),
+                Reloj.delSistema());
         return new SustitucionAutomatica(
                 datos, transaccion, new SustitucionRepositorio(), sustituir, afuera, new Outbox("grupos"), automatica);
     }
@@ -208,7 +213,11 @@ class CU68SustitucionAutomaticaTest extends BaseDeCU68 {
     // rechaza la sustitucion automatica pedida por una persona sin rol de sistema: solo el proceso la invoca
     void rechazaLaAutomaticaDePersonas() {
         var sustituir = new SustituirAdministrador(
-                new Datos(dsl), new SustitucionRepositorio(), new Outbox("grupos"), Reloj.delSistema());
+                new Datos(dsl),
+                new SustitucionRepositorio(),
+                new SolicitudDeSustitucionRepositorio(),
+                new Outbox("grupos"),
+                Reloj.delSistema());
         var persona = ContextoSesion.de(
                 usuarios.get(1), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
 

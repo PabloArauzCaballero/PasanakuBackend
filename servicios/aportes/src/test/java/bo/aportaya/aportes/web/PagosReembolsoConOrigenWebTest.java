@@ -41,6 +41,9 @@ class PagosReembolsoConOrigenWebTest {
 
     // Sistemas › Proveedores y Webhooks: comparte controlador.
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activarProveedor;
+
+    @MockitoBean
     private bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos consultarPlataforma;
 
     @MockitoBean

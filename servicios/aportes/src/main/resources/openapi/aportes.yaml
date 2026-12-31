@@ -47,6 +47,8 @@
 #   AP-CU99-06  PROVEEDOR_DEGRADADO   · salud bajo el umbral: sale de la cola
 #   AP-CU99-07  DINERO_REAL_DESHABILITADO · D30: interruptor `aportaya.dinero-real.habilitado`=false; todo adaptador real
 #               se niega (422, detalle.operacion). Beta cerrada: solo opera la pasarela simulada.
+#   AP-CU99-08  MISMA_PERSONA             · lo activa o rechaza otra persona que quien lo dio de alta (R-TAR-34)
+#   AP-CU99-09  NO_ESPERA_DECISION        · no existe, no dice quien lo dio de alta o ya se rechazo
 #
 # CU-100 · Recibir el webhook de la pasarela (carril PR4-seguridad, Q-02 DECIDIDA 2026-09-21)
 #   Sin codigos AP-CU100-xx: no lanza ErrorDeNegocio. Responde 401 (firma/ventana
@@ -82,8 +84,11 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 5.6.0
+  version: 6.0.0
   description: >-
+    6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige
+    `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR.
+
     5.6.0 (2026-12-30) · ADITIVO (CU-21). `ObligacionDelParticipante` suma `cuotaPorQrDisponible`: el servidor dice si ahora se
     puede pedir el QR externo de la cuota; ausente o false = la app no lo ofrece.
 
@@ -533,7 +538,8 @@ paths:
       description: >-
         La columna referencia_credenciales guarda una REFERENCIA al almacen de
         secretos, nunca el secreto. Se comprueba antes de tocar la base: una clave que
-        llega a la fila ya se filtro aunque la transaccion se revierta.
+        llega a la fila ya se filtro aunque la transaccion se revierta. Desde 6.0.0 nace apagado (`activo: false`):
+        lo activa otra persona con activarProveedorDePago (R-TAR-34).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -543,10 +549,81 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaProveedor' }
       responses:
         '201':
+          description: Proveedor dado de alta, sin recibir cobros hasta que otra persona lo active
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaProveedor' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/proveedores/{proveedorId}/activacion:
+    post:
+      operationId: activarProveedorDePago       # CU-99 · R-TAR-34
+      summary: Activar un proveedor de pago que dio de alta otra persona
+      description: >-
+        Exige PROVEEDOR_PAGO_REGISTRAR. Quien lo dio de alta recibe AP-CU99-08; uno que no existe o sin autor conocido,
+        AP-CU99-09. Activar uno ya activo responde lo mismo y no cambia nada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: proveedorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
           description: Proveedor activo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaProveedor' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin PROVEEDOR_PAGO_REGISTRAR
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/proveedores/pendientes:
+    get:
+      operationId: listarProveedoresPorActivar  # CU-99 · R-TAR-34
+      summary: Los proveedores de pago que esperan a la segunda persona, el más viejo primero
+      description: >-
+        Exige PROVEEDOR_PAGO_REGISTRAR. Nunca devuelve referencia_credenciales. Cursor (solicitadoEn, id): van los dos o ninguno.
+        No trae a los apagados sin autor conocido: hay que darlos de alta de nuevo.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeProveedoresPorActivar' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin PROVEEDOR_PAGO_REGISTRAR
+
+  /pagos/proveedores/{proveedorId}/rechazo:
+    post:
+      operationId: rechazarProveedorDePago      # CU-99 · R-TAR-34
+      summary: Rechazar o retirar un proveedor de pago que espera
+      description: >-
+        Exige PROVEEDOR_PAGO_REGISTRAR. No se puede deshacer: su código queda usado. Lo rechaza otra persona, o lo retira quien lo dio de alta.
+        AP-CU99-09 no espera decisión. Repetirlo responde lo mismo y no cambia nada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: proveedorId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeProveedor' }
+      responses:
+        '200':
+          description: Proveedor rechazado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaProveedor' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin PROVEEDOR_PAGO_REGISTRAR
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /pagos/recargos-por-devolver:
@@ -2047,7 +2124,7 @@ components:
       type: object
       additionalProperties: false
       required: [codigo, nombre, tipo, urlBase, referenciaCredenciales, comisionFija,
-                 comisionPorcentual, prioridad, tieneContratoVigente, pruebasCompletas]
+                 comisionPorcentual, prioridad, tieneContratoVigente, pruebasCompletas, motivo]
       properties:
         codigo:  { type: string, maxLength: 30 }
         nombre:  { type: string, maxLength: 80 }
@@ -2069,6 +2146,47 @@ components:
         prioridad:           { type: integer, minimum: 1, maximum: 999 }
         tieneContratoVigente: { type: boolean }
         pruebasCompletas:     { type: boolean }
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Lo lee quien lo aprueba. Sin datos personales. }
+    EntradaRechazoDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    PaginaDeProveedoresPorActivar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ProveedorPorActivar' }
+        proximoDespuesDe: { type: string, format: date-time, description: Falta si no hay más. }
+        proximoDespuesDeId: { type: string, format: uuid }
+    ProveedorPorActivar:
+      type: object
+      additionalProperties: false
+      required: [proveedorId, codigo, nombre, tipo, urlBase, comisionFija, comisionPorcentual, soportaWebhook,
+                 soportaConsultaEstado, prioridad, solicitadoPor, solicitadoEn, motivo]
+      properties:
+        proveedorId: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 30 }
+        nombre: { type: string, maxLength: 80 }
+        tipo: { type: string, enum: [BANCO, BILLETERA, PASARELA] }
+        urlBase: { type: string, maxLength: 200 }
+        comisionFija: { type: string }
+        comisionPorcentual: { type: string }
+        soportaWebhook: { type: boolean }
+        soportaConsultaEstado: { type: boolean }
+        prioridad: { type: integer }
+        solicitadoPor: { type: string, format: uuid }
+        solicitadoEn: { type: string, format: date-time }
+        motivo: { type: string }
+        impedimento:
+          type: string
+          enum: [LA_PEDISTE]
+          description: Por qué esta sesión no puede decidirlo. Si falta, puede.
     ProveedorDePagoResumen:
       type: object
       additionalProperties: false
