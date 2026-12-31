@@ -37,6 +37,32 @@ el simulador: ya rechazaba un importe configurable.
   acreditada no se puede rechazar, ni la propia. No hay reversa ni redondeo: no se mueve dinero.
 - Entrega rechazada: orden `RECHAZADA`, entrega `AUTORIZADA`, entregado 0,00, una sola orden. El cambio en `entregas` es solo de lectura.
 
+## Cierre de la revisión (rama `claude/f1-recorridos-cierre-20261231`)
+Cada corrección se vio en rojo antes (`evidencia/cierre-revision.txt`).
+
+1. «Envío rechazado» solo sale con la entrega `AUTORIZADA` y sobre la cuenta rechazada.
+2. El texto ya no promete un reenvío automático: «Después nuestro equipo tiene que volver a enviar tu entrega.»
+3. El rechazo de una recarga solo se da por hecho si la orden quedó `RECHAZADA`; si el pago entra en el medio, `AP-CU10-05`. La bitácora anota
+   `RECHAZO_PEDIDO` antes y `RECHAZADA` después.
+4. `AP-CU110-03` ya no afirma cuál de las tres causas fue.
+5. `simularRechazoDeRecargaAjena` quedó declarada en las salidas de dinero, con pruebas de aviso único, 403, bitácora y del doble.
+
+**Lo que ve operaciones tras un rechazo.** La orden sigue en las excepciones aunque la persona cambie la cuenta: la consulta filtra solo por el estado de
+la orden (`BandejaDeDesembolsosRepositorio.java:34-44`). El envío automático no emite otra: usa la clave fija `desembolso-auto-<periodo>`
+(`DesembolsoAutomatico.java:150`) y recibe la orden anterior (`CU28EmitirDesembolso.java:116-123`). **No encontré en el backoffice ninguna pantalla que
+llame a `emitirOrdenDesembolso`**: hoy el reenvío solo se puede hacer por la API.
+
+**Antes de producción.** Sin el validador de prueba, `apps/movil/lib/pantallas/pasanaku/cobro/guardar_cuenta.dart` deja la cuenta nueva pendiente sin
+designarla principal, y la pantalla volvería a mostrar la rechazada.
+
+Las plantillas del aviso `ENTREGA_NO_ENVIADA` (`infra/seeders/minimos/15-eventos-y-plantillas.json`) todavía dicen «para que se pueda enviar de nuevo»; no se
+tocaron.
+
+Comprobado: integración completa de `nucleo-financiero` en verde (antes del último ajuste de limpieza de la prueba; después, la dirigida), `contractTest`,
+`webTest` y `test` de `nucleo-financiero` y `entregas`, integración de `CU22`, `yarn lint`, backoffice 2991 de 2991, `verificar_*.py`. En rojo: `testBarrido`
+de `inversiones` (archivo de la rama de e17) y 16 comparaciones de imágenes de la app, que en la Mac no coinciden (las referencias son de Linux). No se
+corrió la CI.
+
 ## A medias
 ### H1.S6 — cuatro cargos sin tarea hecha (cierre-roles H1.S1.M11, e13 H4.S1.M5)
 - Qué anda: los cuatro entran y abren su menú.

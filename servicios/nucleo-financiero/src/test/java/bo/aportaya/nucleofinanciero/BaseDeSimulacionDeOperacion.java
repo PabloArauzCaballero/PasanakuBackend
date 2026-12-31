@@ -28,9 +28,10 @@ abstract class BaseDeSimulacionDeOperacion extends BaseConRolReal {
     @BeforeEach
     void soloLoDeEstaPrueba() {
         dslFixtura.execute("DELETE FROM nucleo_financiero.orden_retiro");
-        // Segun el orden de las clases, otra dejo una orden pendiente con su registro de «cobrada sin acreditar».
+        // Segun el orden de las clases, otra deja una orden pendiente «cobrada sin acreditar»: ese registro no se borra
+        // (R-BIL-42), asi que su orden se cierra y sale de la lista; las demas pendientes se borran.
         dslFixtura.execute(
-                "DELETE FROM nucleo_financiero.recarga_sin_acreditar WHERE orden_recarga_id IN (SELECT id FROM nucleo_financiero.orden_recarga WHERE estado = 'PENDIENTE')");
+                "UPDATE nucleo_financiero.orden_recarga SET estado = 'EXPIRADA' WHERE estado = 'PENDIENTE' AND id IN (SELECT orden_recarga_id FROM nucleo_financiero.recarga_sin_acreditar)");
         dslFixtura.execute("DELETE FROM nucleo_financiero.orden_recarga WHERE estado = 'PENDIENTE'");
         fixtura.tipoDeCambioDeHoy();
         fixtura.limite("RECARGA", "ESTANDAR", "MES", new BigDecimal("10000.00"), null);
