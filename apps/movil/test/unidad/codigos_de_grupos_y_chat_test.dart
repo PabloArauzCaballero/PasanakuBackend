@@ -54,6 +54,8 @@ String _textoDe(String servicio, String codigo) {
   return mensajeDeEtapaOInicio(error) ?? mensajeDeFirma(error);
 }
 
+const _cambioDeAdministrador =
+    'aprobar o rechazar un cambio de administrador: el equipo, en el backoffice';
 const _plazos = 'cálculo de plazos y feriados: lo usan operadores y servicios';
 const _delOperador = 'atender un ticket: lo hace un operador en el backoffice';
 const _delNegocio = 'lo hace el negocio en su portal';
@@ -79,6 +81,9 @@ const _noLlegan = <String, String>{
   'AP-CU63-10': 'la app todavía no permite cancelar una votación',
   'AP-CU63-11': 'detener una votación lo hace un operador',
   'AP-CU65-03': 'reservado: el servidor no lo emite',
+  'AP-CU68-13': _cambioDeAdministrador,
+  'AP-CU68-18': _cambioDeAdministrador,
+  'AP-CU68-19': _cambioDeAdministrador,
   'AP-CU69-02':
       'se contesta como enviada, para no revelar un dato del invitado',
   'AP-CU153-01': 'cierra el canal en vivo, que se reconecta solo',
