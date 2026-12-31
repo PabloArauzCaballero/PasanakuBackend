@@ -8,7 +8,8 @@
         "codigo"
       ],
       "actualizar": [
-        "clase_catalogo"
+        "clase_catalogo",
+        "departamento"
       ],
       "filas": [
         {

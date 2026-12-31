@@ -23,6 +23,21 @@ processors:
     limit_mib: 200
     spike_limit_mib: 50
   batch: {}
+  # Lo que Prometheus descarta al leer (`metric_relabel_configs` de prometheus.yml) no llega a guardarse aca: el
+  # exportador retiene en memoria cada serie, y solo el cliente de Kafka es la mayor parte de lo que manda un servicio.
+  # Sin esto el memory_limiter rechazaba envios (503). Los nombres van como llegan por OTLP (con puntos). Si cambia una
+  # lista, cambia la otra: lo vigila scripts/test_generar_compose.py.
+  filter/sin_uso:
+    error_mode: ignore
+    metrics:
+      metric:
+        - 'IsMatch(name, "^spring\\.security\\.")'
+        - 'IsMatch(name, "^kafka\\.consumer\\.(commit|connection|coordinator|failed|incoming|io|network|outgoing|poll|reauth|request|response|select|successful|time)")'
+        - 'IsMatch(name, "^kafka\\.consumer\\.fetch\\.manager\\.(bytes|fetch|records\\.consumed|records\\.lead|records\\.per)")'
+        - 'IsMatch(name, "^kafka\\.app\\.info")'
+        - 'IsMatch(name, "^tomcat\\.")'
+        - 'IsMatch(name, "^jvm\\.(buffer|classes|compilation)\\.")'
+        - 'type == METRIC_DATA_TYPE_HISTOGRAM and IsMatch(name, "\\.active$")'
   attributes/redaccion:
     actions:
       - { key: http.url, action: delete }
@@ -46,5 +61,5 @@ service:
   pipelines:
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, attributes/redaccion, batch]
+      processors: [memory_limiter, filter/sin_uso, attributes/redaccion, batch]
       exporters: [prometheus]

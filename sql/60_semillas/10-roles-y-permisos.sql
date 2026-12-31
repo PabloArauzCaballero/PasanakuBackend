@@ -57,8 +57,8 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
   ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
   ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros, las compras grandes y la anulación de facturas; no paga ni administra personas', NULL)
-ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
-  WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
+ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo, departamento = EXCLUDED.departamento
+  WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo OR rol.departamento IS DISTINCT FROM EXCLUDED.departamento;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
 INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_riesgo, exige_motivo) VALUES
