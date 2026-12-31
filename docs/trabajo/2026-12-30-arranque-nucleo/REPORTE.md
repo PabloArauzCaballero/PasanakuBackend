@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Causa reproducida: el relleno corría en un oyente de `ApplicationReadyEvent`, en el hilo principal | `comun-mensajeria:integrationTest` | rojo antes: `evidencia/rojo-arranque.txt` |
-| H1.S1.M2 | Corre en un hilo propio, con el candado del disparo diario; al apagar no empieza otro periodo | `comun-mensajeria:test` e `integrationTest` | 45/45 y 71/71 |
+| H1.S1.M2 | Corre en un hilo propio, con el candado del disparo diario; al apagar no empieza otro periodo | `comun-mensajeria:test` e `integrationTest` | 45 unitarias y 74 de integración; la dirigida, 6/6 en 5 corridas |
 | H1.S1.M3 | Otras tareas de arranque revisadas | búsqueda en el código | abajo |
 | H1.S1.M4 | Sobrante y CU-29 a mano marcados «leído en el código, sin prueba» | `grep "sin prueba"` | en la guía y el reporte del modelo A |
 
@@ -39,8 +39,11 @@ ninguna
 ninguno
 
 ## Riesgos residuales
-- Si el proceso muere a la fuerza a mitad del relleno, el candado queda tomado hasta 30 minutos: el arranque siguiente no rellena, y
-  un disparo diario que cayera en esa ventana se salta.
+- Al apagar, la espera es de 3 s (Docker mata a los 10 s). Si el periodo en curso no termina, se suelta el candado y ese periodo
+  se corta con el proceso.
+- Si el proceso muere a la fuerza, el candado queda tomado hasta 30 minutos: el arranque siguiente no rellena y lo avisa en el log
+  («relleno de indicadores NO hecho»). El disparo diario no lo cubre: solo repone los últimos 7 días y el mes en curso; el resto
+  del relleno (13 meses y hasta 35 días en TEST) queda para el arranque siguiente. Un disparo diario dentro de esos 30 minutos se salta.
 - El relleno sigue tardando lo mismo; ahora usa una conexión mientras el servicio ya atiende.
 
 ## Decisiones y ambigüedades
