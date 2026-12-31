@@ -50,7 +50,7 @@ const situacionDe = (p: PartidaAAclarar): Situacion => (!p.conQuienDevolver ? 's
       @if (firmando(); as f) { <ap-dialogo-firmar-partida [partida]="f.partida" [acto]="f.acto" (cerrar)="cerrar()" (firmada)="terminar(f.acto)" /> }
     </section>
   `,
-  styles: `.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .nota { color: var(--text-2); font: var(--t-cuerpo-chico); }`,
+  styles: `.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .nota { color: var(--text-2); font: var(--t-cuerpo-chico); } /* En tabla el identificador se parte: si no, en tablet la columna fija tapa la situación. */ @media (min-width: 48rem) { ap-codigo-copiable { max-width: 13rem; white-space: normal; } }`,
 })
 export class PartidasAAclarar {
   protected readonly t = textosPartidas

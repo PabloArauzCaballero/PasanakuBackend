@@ -199,8 +199,9 @@ public class GarantiaController implements GarantiaApi {
     }
 
     @Override
+    // Quien firma segundo ve el importe antes de firmar: por eso la alternativa. Va arriba, no al final de la linea.
     @Permiso("REPARTO_RECARGOS_PREPARAR")
-    @PermisoAlternativo({"REPARTO_RECARGOS_AUTORIZAR"}) // quien firma segundo ve el importe antes de firmar
+    @PermisoAlternativo({"REPARTO_RECARGOS_AUTORIZAR"})
     public ResponseEntity<PartidasAAclarar> listarPartidasAAclarar() {
         Traza.marcarCasoDeUso("CU-29", "partidas");
         ResolverPartidasAAclarar caso = resolutor();

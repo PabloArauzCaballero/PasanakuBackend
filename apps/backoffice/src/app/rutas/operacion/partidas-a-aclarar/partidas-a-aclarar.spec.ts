@@ -72,6 +72,24 @@ describe('PartidasAAclarar · [UI contra HTTP simulado] CU-29', () => {
     expect((f.nativeElement as HTMLElement).querySelector('textarea')!.value).toBe('revisado')
   })
 
+  it('mientras la firma viaja no se cierra con Cancelar ni Escape, y el doble clic manda una sola', async () => {
+    const f = await abrir([AUTORIZA], [partida({ propuesta: true })])
+    await pulsar(f, 'Autorizar devolución')
+    await escribirMotivo(f, 'revisado')
+    boton(f, 'Autorizar y devolver')!.click()
+    boton(f, 'Autorizar y devolver')?.click()
+    await asentar(f)
+    const pedido = http.expectOne(`${LISTA}/${ID}/autorizacion`)
+    boton(f, 'Cancelar')!.click()
+    ;(f.nativeElement as HTMLElement).querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await asentar(f)
+    expect((f.nativeElement as HTMLElement).querySelector('textarea')).not.toBeNull()
+    http.expectNone(LISTA)
+    await responder(f, pedido, { partidaId: ID, yaEstaba: false })
+    await responder(f, http.expectOne(LISTA), { partidas: [] })
+    expect(texto(f)).toContain('Devolución autorizada.')
+  })
+
   it('un 400 queda en el campo del motivo', async () => {
     const f = await abrir([PREPARA], [partida()])
     await pulsar(f, 'Proponer devolución')

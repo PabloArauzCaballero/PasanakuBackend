@@ -14,7 +14,7 @@ import { textosPartidas } from './textos'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, AreaDeTexto, Dialogo, ErrorDeEnvio, Monto],
   template: `
-    <ap-dialogo [titulo]="t.acciones[acto()]" [textoDeConfirmar]="enviando() ? 'Enviando…' : t.confirmar[acto()]" [cargando]="enviando()" [confirmarDeshabilitado]="!puede()" [hayCambiosSinGuardar]="!!motivo().trim() && !enviando()" [abierto]="true" (confirmar)="enviar()" (cancelar)="cerrar.emit()">
+    <ap-dialogo [titulo]="t.acciones[acto()]" [textoDeConfirmar]="enviando() ? 'Enviando…' : t.confirmar[acto()]" [cargando]="enviando()" [puedeDescartar]="sePuedeCerrar" [confirmarDeshabilitado]="!puede()" [hayCambiosSinGuardar]="!!motivo().trim() && !enviando()" [abierto]="true" (confirmar)="enviar()" (cancelar)="cerrar.emit()">
       <dl>
         <dt>Importe</dt><dd><ap-monto [monto]="partida().monto" [moneda]="partida().moneda" /></dd>
         <dt>Destino</dt><dd>{{ t.destino }}</dd>
@@ -39,6 +39,8 @@ export class DialogoFirmarPartida {
   protected readonly enviando = signal(false)
   protected readonly errorDelMotivo = signal<string | undefined>(undefined)
   protected readonly error = signal<ErrorParaVista | null>(null)
+  /** Con la firma en camino no se cierra: la persona no sabría si la plata se movió. */
+  protected readonly sePuedeCerrar = () => !this.enviando()
   protected readonly puede = computed(() => !this.enviando() && this.motivo().trim().length > 0)
 
   protected async enviar(): Promise<void> {
