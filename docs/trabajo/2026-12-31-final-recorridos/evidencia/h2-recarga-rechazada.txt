@@ -1,0 +1,16 @@
+node guiones/recarga_rechazada.cjs (app web 390x844 servida con ../2026-12-27-cierre-recorridos/guiones/espejo.py; flutter build web --profile, API=http://localhost:4400/api/v1, PAGOS_DE_PRUEBA=true; 17 servicios; datos sinteticos).
+--- tema claro
+OK    la orden queda pendiente en la base 
+OK    el operador lee que quedó rechazada y que no se sumó nada La recarga d9966341 quedó rechazada: no se sumó nada (Bs 50,00) al saldo de la persona.
+OK    la persona lee en la app que la recarga no se acreditó y qué hacer 
+OK    la orden queda RECHAZADA sin transaccion RECHAZADA transaccion=ninguna
+OK    el saldo no cambia 600.00 -> 600.00
+OK    no hay asiento nuevo 27 -> 27
+--- tema oscuro (TEMA=dark)
+OK    la orden queda pendiente en la base 
+OK    el operador lee que quedó rechazada y que no se sumó nada La recarga ebff9b39 quedó rechazada: no se sumó nada (Bs 50,00) al saldo de la persona.
+OK    la persona lee en la app que la recarga no se acreditó y qué hacer 
+OK    la orden queda RECHAZADA sin transaccion RECHAZADA transaccion=ninguna
+OK    el saldo no cambia 600.00 -> 600.00
+OK    no hay asiento nuevo 27 -> 27
+La primera corrida dio FALLA en la linea de la app por el guion (buscaba «rechaz»); la app dice «No pudimos acreditar esta recarga».

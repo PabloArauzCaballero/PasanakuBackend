@@ -43,6 +43,12 @@ public class SimulacionDeOperacion {
         recargas.pagar(ordenId, ReglasDeEjecucion.comoOperacion(ctx));
     }
 
+    /** La orden queda rechazada: ni saldo ni asiento. */
+    public void rechazarRecarga(UUID ordenId, String ip, ContextoSesion ctx) {
+        ordenes.tomar(Clase.RECARGA, ordenId, "RECHAZADA", ip, ctx);
+        recargas.rechazar(ordenId, ReglasDeEjecucion.comoOperacion(ctx));
+    }
+
     /** El retiro queda pagado o rechazado; uno que ya termino de otra manera no cambia (AP-CU11-19). */
     public void terminarRetiro(UUID ordenId, boolean pagado, String ip, ContextoSesion ctx) {
         ordenes.negocioDelRetiro(ordenId, ctx)

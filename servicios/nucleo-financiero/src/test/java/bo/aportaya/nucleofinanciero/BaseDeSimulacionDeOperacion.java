@@ -66,6 +66,16 @@ abstract class BaseDeSimulacionDeOperacion extends BaseConRolReal {
         return mandar(quien, post("/pagos-de-prueba/operacion/recargas/{ordenId}/pago", orden), permisos);
     }
 
+    Http rechazarRecarga(UUID quien, UUID orden, String... permisos) {
+        return mandar(quien, post("/pagos-de-prueba/operacion/recargas/{ordenId}/rechazo", orden), permisos);
+    }
+
+    static String estadoDeLaRecarga(UUID orden) {
+        return dslFixtura
+                .fetchOne("SELECT estado FROM nucleo_financiero.orden_recarga WHERE id = ?", orden)
+                .get(0, String.class);
+    }
+
     Http terminar(UUID quien, UUID orden, String resultado, String... permisos) {
         return mandar(
                 quien,

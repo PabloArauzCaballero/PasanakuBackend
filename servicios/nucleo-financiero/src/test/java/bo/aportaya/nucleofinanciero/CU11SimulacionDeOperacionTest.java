@@ -73,6 +73,37 @@ class CU11SimulacionDeOperacionTest extends BaseDeSimulacionDeOperacion {
     }
 
     @Test
+    @DisplayName("rechaza · la recarga que el proveedor de prueba rechaza queda cerrada: ni saldo, ni asiento, ni cobro despues")
+    void recargaRechazada() {
+        UUID orden = recargaPedida("150.00");
+        String antes = saldos(billetera);
+        for (int i = 0; i < 2; i++) {
+            var r = rechazarRecarga(operador, orden, RECARGAS);
+            assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
+            assertThat(r.json().path("estado").asText()).isEqualTo("RECHAZADA");
+        }
+
+        assertThat(estadoDeLaRecarga(orden)).isEqualTo("RECHAZADA");
+        assertThat(acreditar(operador, orden, RECARGAS).estado()).isEqualTo(422);
+        assertThat(saldos(billetera)).isEqualTo(antes);
+        assertThat(transaccionDe("orden_recarga", orden)).isNull();
+        assertThat(ordenes(recargas(RECARGAS))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza · una recarga ya acreditada no se puede rechazar, ni la propia")
+    void acreditadaNoSeRechaza() {
+        UUID acreditada = recargaPedida("150.00");
+        assertThat(acreditar(operador, acreditada, RECARGAS).estado()).isEqualTo(200);
+        assertThat(rechazarRecarga(operador, acreditada, RECARGAS).estado()).isEqualTo(422);
+        assertThat(estadoDeLaRecarga(acreditada)).isEqualTo("ACREDITADA");
+        assertThat(saldos(billetera)).isEqualTo("1150.00/0.00");
+        UUID propia = recargaPedida("20.00");
+        assertThat(rechazarRecarga(persona, propia, RECARGAS).codigo()).isEqualTo("AP-CU10-11");
+        assertThat(estadoDeLaRecarga(propia)).isEqualTo("PENDIENTE");
+    }
+
+    @Test
     @DisplayName("rechaza · nadie simula lo propio como operador, aunque tenga el permiso, y no se mueve nada")
     void loPropio() {
         UUID recarga = recargaPedida("150.00");

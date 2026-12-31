@@ -46,7 +46,7 @@ export const textosPagosSimulados = {
       vacio: 'No hay recargas esperando el pago.',
       explicacionVacio: 'Aparecen cuando alguien pide una recarga en la app y todavía no la pagó. Las vencidas no se pueden simular: pedí una nueva.',
       denegado: 'No tenés acceso a las recargas de prueba.',
-      acciones: [{ final: 'ACREDITADA', texto: 'Acreditar' }],
+      acciones: [{ final: 'ACREDITADA', texto: 'Acreditar' }, { final: 'RECHAZADA', texto: 'Rechazar' }],
     },
     retiros: {
       titulo: 'Retiros esperando respuesta',
@@ -63,6 +63,7 @@ export const textosPagosSimulados = {
     PAGADA: (orden: string, monto: string) => `El retiro ${orden} de ${monto} quedó pagado.`,
     RECHAZADA: (orden: string, monto: string) => `El retiro ${orden} quedó rechazado: ${monto} volvió al saldo de la persona.`,
   },
+  recargaRechazada: (orden: string, monto: string) => `La recarga ${orden} quedó rechazada: no se sumó nada (${monto}) al saldo de la persona.`,
   ordenInexistente: 'Esa orden ya no está para simular. Actualizamos la lista.',
   falloDeOrden: 'No pudimos simular la respuesta. Actualizamos la lista: si la orden sigue ahí, podés reintentar sin duplicar.',
   /** R18-01 · la ruta pegada donde el simulador no existe (producción): neutra, sin rótulo de prueba. */

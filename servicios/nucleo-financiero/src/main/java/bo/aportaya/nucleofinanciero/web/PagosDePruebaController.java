@@ -103,6 +103,17 @@ public class PagosDePruebaController implements PagosDePruebaApi {
     }
 
     @Override
+    @Permiso("RECARGA_ACREDITAR")
+    public ResponseEntity<OrdenSimulada> simularRechazoDeRecargaAjena(UUID ordenId, UUID idempotencyKey) {
+        if (!operacion.getObject().simulaRecargas()) {
+            return noExiste();
+        }
+        Traza.marcarCasoDeUso("CU-10", ordenId.toString());
+        operacion.getObject().rechazarRecarga(ordenId, OrigenDeLaPeticion.ip(), sesion.actual());
+        return simulada(ordenId, OrdenSimulada.EstadoEnum.RECHAZADA);
+    }
+
+    @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<PaginaDeOrdenesPorSimular> listarRetirosPorSimular(
             Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {

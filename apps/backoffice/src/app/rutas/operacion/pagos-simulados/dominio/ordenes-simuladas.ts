@@ -11,7 +11,7 @@ import { cursorDe, pedirJson } from '../../dominio/bandeja-por-cursor'
 
 /**
  * CU-10 y CU-11 · recargas y retiros que un operador puede terminar en un ambiente de PRUEBA (`nucleo-financiero`):
- * - `GET /pagos-de-prueba/operacion/recargas` y `POST …/recargas/{ordenId}/pago` (RECARGA_ACREDITAR)
+ * - `GET /pagos-de-prueba/operacion/recargas` y `POST …/recargas/{ordenId}/pago` o `/rechazo` (RECARGA_ACREDITAR)
  * - `GET /pagos-de-prueba/operacion/retiros` y `POST …/retiros/{ordenId}/desembolso` (ENTREGA_EJECUTAR)
  * Fuera de local/test ninguna existe (404). Ninguna es otro camino para mover saldo: solo cambia lo que contesta el
  * proveedor de prueba. Nadie termina una propia.
@@ -41,7 +41,9 @@ export function crearTerminarOrden(): (clase: ClaseDeOrden, ordenId: string, fin
     const context = contextoIdempotente()
     return firstValueFrom(
       clase === 'recargas'
-        ? http.post<OrdenSimulada>(`${gateway}/pagos-de-prueba/operacion/recargas/${id}/pago`, null, { context })
+        ? final === 'RECHAZADA'
+          ? http.post<OrdenSimulada>(`${gateway}/pagos-de-prueba/operacion/recargas/${id}/rechazo`, null, { context })
+          : http.post<OrdenSimulada>(`${gateway}/pagos-de-prueba/operacion/recargas/${id}/pago`, null, { context })
         : http.post<OrdenSimulada>(`${gateway}/pagos-de-prueba/operacion/retiros/${id}/desembolso`, { resultado: final === 'PAGADA' ? 'PAGADO' : 'RECHAZADO' }, { context }),
     )
   }
