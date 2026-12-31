@@ -35,8 +35,12 @@ Un verificador que las compare lo evitaría; no se agregó en esta rama.
   de que empiece el plazo del pedido: en la Mac, 114 ms hasta que llega el primer pedido; en la segunda vuelta, 2 ms.
 - Además, el primer guardado de un proceso son **dos** pedidos (ubicación del bucket y subida) y cada uno tenía su propio plazo de
   5 s. Con la ubicación lenta y la subida muda, guardar tardaba 8,08 s.
-- Arreglo: `guardar` usa el cliente asíncrono y espera con un plazo que empieza antes de armar el pedido. No cambian el plazo, lo que
-  exigen las pruebas ni hay reintentos.
+- Arreglo (`SubidaConPlazo`): `guardar` usa el cliente asíncrono con un plazo que empieza antes de armar el pedido. No cambian el
+  plazo ni lo que exigen las pruebas, y no hay reintentos.
+- Corrección de la revisión: esperar con plazo y abandonar no alcanzaba, porque el pedido seguía vivo o en cola reteniendo los bytes
+  cuando el lugar en memoria ya estaba libre. Ahora el cliente de guardado no tiene cola (cuántos hay a la vez lo acota quien sube),
+  ningún pedido sale vencido el plazo, al vencer se cancelan los que están en curso y `guardar` no vuelve hasta que la subida termina.
+  El aviso de descartar las partes sí sale, con 500 ms de tope. Verificado contra OkHttp 5.1.0 y MinIO 8.6.0, las versiones resueltas.
 - Con la CPU cargada (10 núcleos, 20 procesos `yes`, carga hasta 41): con el arreglo, 5 de 5 vueltas en verde; con el código
   anterior, la prueba nueva en rojo las 5 (8,07 s).
 
@@ -57,15 +61,19 @@ scripts/verificar_*.py:                        ninguno falla
 - **No reproduje en la Mac los 6,033 s de la CI**: la prueba original pasaba con el código anterior, también con carga. El arreglo
   cubre ese tramo porque el plazo empieza antes; la confirmación es la CI.
 - El resto de los pasos de los dos trabajos de la CI (guarda de producción, cuentas de dev, canales).
-- Las suites de `erp`, `identidad`, `kyc` y `publicidad`, que también usan el adaptador.
+- La suite de `publicidad` (no usa este adaptador para guardar).
 
 ## Desvíos del plan
 ninguno
 
 ## Riesgos residuales
-- Si el plazo vence mientras todavía se pregunta la ubicación del bucket, la subida puede salir después y dejar un objeto sin
-  referencia. El pedido en vuelo se corta solo a los 5 s. Ya era posible que el almacén guardara y la respuesta se perdiera.
-- `CU161RespuestasGuardadasTest` (conversaciones) depende de la zona horaria: en la Mac (-04:00) compara `13:00Z` con
+- Un almacén que guardó y cuya respuesta no llegó a tiempo deja un objeto sin referencia; ya era así.
+- Si el aviso de descartar las partes no llega en 500 ms, las partes quedan incompletas hasta que el almacén las limpie.
+- Con varios primeros guardados a la vez, la pregunta de ubicación (compartida) se cancela recién cuando vencieron todos; el que
+  venció antes puede esperar hasta que ese pedido corte solo.
+- `publicidad` no usa este camino: guarda con su propio `AlmacenDelSocioPorMinio` (cliente síncrono con tope por pedido). No abandona
+  pedidos, pero su plazo es por pedido y no por guardado. No se tocó.
+- Anotado, no tocado: `CU161RespuestasGuardadasTest` (conversaciones) depende de la zona horaria de la máquina: en la Mac (-04:00) compara `13:00Z` con
   `09:00-04:00` y falla; con `TZ=UTC`, como la CI, pasa. No se tocó.
 - Otras cifras del repositorio están viejas y no las usa ningún control: `README.md` habla de 165 comprobaciones de humo (son 203), y
   `scripts/generar_boveda.py` tiene su propia lista de tablas de solo agregar, con 54 de las 126.

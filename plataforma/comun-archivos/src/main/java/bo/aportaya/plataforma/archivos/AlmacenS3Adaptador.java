@@ -8,7 +8,6 @@ import bo.aportaya.plataforma.dominio.PlazosDeSubida;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.MinioAsyncClient;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.StatObjectArgs;
@@ -26,7 +25,6 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 /**
  * El almacen contra un servidor S3 — en desarrollo, MinIO.
@@ -44,8 +42,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     private static final String ESQUEMA = "s3";
 
     private final MinioClient cliente;
-    /** Asincrono para guardar: el plazo es de todo el guardado (ubicacion y subida), no de cada pedido. */
-    private final MinioAsyncClient paraGuardar;
+    private final SubidaConPlazo subida;
 
     private final String bucket;
 
@@ -59,17 +56,12 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         this.cupo = cupo;
         long porPaso = PlazosDeSubida.GUARDADO.toMillis();
         var http = HttpUtils.newDefaultHttpClient(PlazosDeSubida.CONEXION.toMillis(), porPaso, porPaso);
-        var conTope = http.newBuilder().callTimeout(PlazosDeSubida.GUARDADO).build();
         this.cliente = MinioClient.builder()
                 .endpoint(url)
                 .credentials(usuario, clave)
                 .httpClient(http)
                 .build();
-        this.paraGuardar = MinioAsyncClient.builder()
-                .endpoint(url)
-                .credentials(usuario, clave)
-                .httpClient(conTope)
-                .build();
+        this.subida = new SubidaConPlazo(url, usuario, clave, http);
         this.bucket = bucket;
     }
 
@@ -92,13 +84,12 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         // Desde antes de armar el pedido: la primera vez, cargar el cliente tambien gasta del plazo.
         long limite = System.nanoTime() + PlazosDeSubida.GUARDADO.toNanos();
         try (InputStream flujo = new ByteArrayInputStream(datos)) {
-            paraGuardar
-                    .putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
-                                    flujo, datos.length, -1)
-                            .contentType(tipo)
-                            .userMetadata(metadatos(ambito, contenido.nombreOriginal()))
-                            .build())
-                    .get(limite - System.nanoTime(), TimeUnit.NANOSECONDS);
+            var pedido = PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
+                            flujo, datos.length, -1)
+                    .contentType(tipo)
+                    .userMetadata(metadatos(ambito, contenido.nombreOriginal()))
+                    .build();
+            subida.subir(pedido, limite);
         } catch (Exception e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new ErrorDeDominio("No pudimos guardar el archivo. Probá de nuevo.", e);
