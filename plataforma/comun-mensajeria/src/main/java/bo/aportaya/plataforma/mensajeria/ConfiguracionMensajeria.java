@@ -261,4 +261,12 @@ public class ConfiguracionMensajeria {
                 meses,
                 dias);
     }
+
+    /** El relleno del arranque, en su propio hilo para no retener el «listo» del servicio. */
+    @Bean
+    @ConditionalOnBean(PublicacionDeIndicadores.class)
+    public RellenoAlArrancar rellenoAlArrancar(
+            PublicacionDeIndicadores publicacion, net.javacrumbs.shedlock.core.LockProvider candados) {
+        return new RellenoAlArrancar(publicacion, candados);
+    }
 }

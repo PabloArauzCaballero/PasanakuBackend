@@ -8,11 +8,10 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -38,6 +37,9 @@ public class PublicacionDeIndicadores {
      * atras: sale SIN_HISTORIA y ese dia queda como hueco.
      */
     public static final int DIAS_QUE_RECUPERA = 7;
+
+    /** El candado que comparten el disparo diario y el relleno del arranque. */
+    static final String CANDADO = "indicadores-diarios";
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
@@ -66,7 +68,7 @@ public class PublicacionDeIndicadores {
     }
 
     @Scheduled(cron = "${aportaya.indicadores.cron:0 15 2 * * *}", zone = "America/La_Paz")
-    @SchedulerLock(name = "indicadores-diarios", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
+    @SchedulerLock(name = CANDADO, lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void diario() {
         calculadores.stream()
                 .map(CalculadorDeIndicadores::diasDeMaduracion)
@@ -122,11 +124,19 @@ public class PublicacionDeIndicadores {
     }
 
     /** Relleno al arrancar (0 por omision): en dev y TEST, para que el tablero tenga serie con la base sembrada. */
-    @EventListener(ApplicationReadyEvent.class)
     public void rellenar() {
-        if (mesesDeRelleno > 0 || diasDeRelleno > 0) {
-            publicarTodos(PeriodoDeTablero.relleno(reloj.hoy(), mesesDeRelleno, diasDeRelleno), calculadores);
+        rellenar(() -> true);
+    }
+
+    /** {@code seguir} se consulta antes de cada periodo: apagando, no se empieza otro. */
+    void rellenar(BooleanSupplier seguir) {
+        if (hayRelleno()) {
+            publicarTodos(PeriodoDeTablero.relleno(reloj.hoy(), mesesDeRelleno, diasDeRelleno), calculadores, seguir);
         }
+    }
+
+    boolean hayRelleno() {
+        return mesesDeRelleno > 0 || diasDeRelleno > 0;
     }
 
     /** Publica un periodo. Devuelve cuantos indicadores emitio (los que no tienen valor no se emiten). */
@@ -158,8 +168,18 @@ public class PublicacionDeIndicadores {
     }
 
     private void publicarTodos(List<PeriodoDeTablero> periodos, List<CalculadorDeIndicadores> cuales) {
+        publicarTodos(periodos, cuales, () -> true);
+    }
+
+    private void publicarTodos(
+            List<PeriodoDeTablero> periodos, List<CalculadorDeIndicadores> cuales, BooleanSupplier seguir) {
         int total = 0;
+        int hechos = 0;
         for (PeriodoDeTablero p : periodos) {
+            if (!seguir.getAsBoolean()) {
+                break;
+            }
+            hechos++;
             try {
                 total += publicar(p, cuales);
             } catch (RuntimeException fallo) {
@@ -170,6 +190,6 @@ public class PublicacionDeIndicadores {
                         fallo.getClass().getSimpleName());
             }
         }
-        LOG.info("indicadores: {} emitidos en {} periodo(s)", total, periodos.size());
+        LOG.info("indicadores: {} emitidos en {} periodo(s)", total, hechos);
     }
 }

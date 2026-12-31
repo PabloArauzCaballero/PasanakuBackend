@@ -40,7 +40,7 @@ no llegarían a nadie con los servicios levantados.
   revierte, la partida queda marcada `PARTIDA_DEVUELTA_REVERSADA` y ALR-86 la muestra. Con una
   reposición la billetera del fondo queda corta y el cierre se frena por cuadre (`CUCierreTrasReversaTest`). Con un aporte no:
   esa partida solo nace con el fondo ya cerrado, así que no hay cierre que frenar. Con un sobrante la plata sale del pozo y el
-  cuadre del fondo no la ve. En esos dos casos queda solo en ALR-86 (pregunta 2). La marca no se borra sola: la
+  cuadre del fondo no la ve (leído en el código, sin prueba). En esos dos casos queda solo en ALR-86 (pregunta 2). La marca no se borra sola: la
   tabla solo admite altas.
 - Guardia: salieron los tres faltantes `DESCARTADO`; esas tres clases ya no son componentes y `FirmasDelReparto` usa solo CU-29.
   El modelo A sigue sin poder encenderse: faltan el nivel de puntualidad y los destinatarios de los avisos en `grupos`.
@@ -51,7 +51,8 @@ no llegarían a nadie con los servicios levantados.
   rotos de la cadena y halló 3; sola pasa. Depende de lo que dejan otras pruebas en la misma base.
 
 - Guardia: figura también «no hay reparto de recargos cuando quedan deudas vivas», y la guía anota como requisitos antes de
-  encender el sobrante que no frena, la marca sin salida y el CU-29 manual que no compara con el libro.
+  encender el sobrante que no frena, la marca sin salida y el CU-29 manual que no compara con el libro (esto y lo del
+  sobrante: leído en el código, sin prueba).
 
 Preguntas para el dueño (no se decidió ninguna):
 
