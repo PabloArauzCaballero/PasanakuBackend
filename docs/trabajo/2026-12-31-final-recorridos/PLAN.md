@@ -10,10 +10,10 @@
 - Ambigüedades: el catálogo de roles no nombra «la tarea principal»; se toma la acción más propia del cargo según sus permisos y las rutas (`tareas-por-rol.spec.ts`). A confirmar con Operaciones.
 
 ## H1 — Cada cargo termina su tarea desde la pantalla
-**CA:** dado un operador sintético con un solo cargo, cuando hace su tarea en pantalla, entonces queda hecha en la base. **DoD:** salida del guion y consulta de la base. **Estado:** TODO
+**CA:** dado un operador sintético con un solo cargo, cuando hace su tarea en pantalla, entonces queda hecha en la base. **DoD:** salida del guion y consulta de la base. **Estado:** A MEDIAS — 30 de 34 cargos
 
 ### H1.S1 — Accesos y sistemas
-**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@
 | H1.S1.M5 | RESPONSABLE_SEGURIDAD: aprobar el texto de hechos de una medida propuesta por Fraude (decidir pide antes aviso y descargo) | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g2-cumplimiento-y-fraude.txt` |
 
 ### H1.S2 — Cumplimiento y fraude
-**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@
 | H1.S2.M7 | RISK_ANALYST: buscar una persona y abrir su ficha (deja rastro de lectura) | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g2-cumplimiento-y-fraude.txt` |
 
 ### H1.S3 — Contabilidad y finanzas
-**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@
 | H1.S3.M5 | COMERCIAL: proponer el valor de un parámetro financiero | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g3-contabilidad-y-finanzas.txt` |
 
 ### H1.S4 — Publicidad
-**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@
 | H1.S4.M3 | MODERADOR_CONTENIDO: resolver una pieza o denuncia | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g4-publicidad.txt` |
 
 ### H1.S5 — Soporte y operaciones
-**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@
 | H1.S5.M6 | OPERATIONS_MANAGER: resolver una solicitud de ingreso escalada | queda hecha desde la pantalla | guion + fila en la base | HECHO — `evidencia/g5-soporte-y-operaciones.txt` |
 
 ### H1.S6 — Consulta
-**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cada cargo del grupo con resultado observado. **DoD:** salida en `evidencia/`. **Estado:** A MEDIAS — cuatro cargos sin tarea hecha
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -83,17 +83,17 @@
 | H1.S6.M8 | COLLECTIONS_MANAGER: levantar una restricción de cobranza | queda hecha desde la pantalla | guion + fila en la base | A MEDIAS: entra y ve Reclamos; levantar una restricción de cobranza no tiene pantalla (`sin-pantalla` en tareas-que-no-cierran.txt) — `evidencia/g6-consulta.txt` |
 
 ## H2 — Matriz de lo mostrado
-**CA:** se ve la recarga rechazada y la entrega que falla. **DoD:** capturas miradas y base. **Estado:** TODO
+**CA:** se ve la recarga rechazada y la entrega que falla. **DoD:** capturas miradas y base. **Estado:** HECHO
 
 ### H2.S1 — Las dos casillas
-**CA:** ambas vistas en pantalla. **DoD:** capturas. **Estado:** TODO
+**CA:** ambas vistas en pantalla. **DoD:** capturas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Rechazo de recarga en el simulador de pruebas, imposible en producción | prueba roja antes y verde después | pruebas del servicio | HECHO — `evidencia/h2-rechazo-pruebas.txt` |
 | H2.S1.M2 | «Cargar rechazada» vista en pantalla | la persona lee que se rechazó y el saldo no cambia | captura + base | HECHO — `evidencia/h2-recarga-rechazada.txt` y `.png` |
 | H2.S1.M3 | Una entrega que falla, vista en pantalla | el operador ve el motivo y qué hacer | captura + base | HECHO — `evidencia/h2-entrega-rechazada.txt` y `.png`; se corrigio que «Cobrar mi turno» no lo decia |
-| H2.S1.M4 | Matriz y filas actualizadas (t2 H3.S5.M10, cierre-recorridos H1.S2.M10, cierre-roles H1.S1.M11, e13 H4.S1.M5) | dicen solo lo visto | diff | TODO |
+| H2.S1.M4 | Matriz y filas actualizadas (t2 H3.S5.M10, cierre-recorridos H1.S2.M10, cierre-roles H1.S1.M11, e13 H4.S1.M5) | dicen solo lo visto | diff | HECHO — matriz versión 11 y las cuatro filas; `git log` de la rama |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

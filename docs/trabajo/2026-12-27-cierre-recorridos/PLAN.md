@@ -38,7 +38,7 @@
 | H1.S2.M7 | Sello de un grupo de más de un año (t2 H3.S3.M7) | se sella y la cola muerta queda vacía | guion de sello → 0 MAL | HECHO |
 | H1.S2.M8 | App contra el stack (t2 H3.S3.M8) | ingresa y paga | navegador contra el gateway | HECHO |
 | H1.S2.M9 | Fotos y audios del chat (t2 H3.S5.M5) | las dos partes sí, nadie más | recorrido `adj` → todo OK | HECHO |
-| H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | A MEDIAS — espejo de t2 H3.S5.M10. 2026-12-30: matriz versión 10; quedan tres casillas (cargar rechazada, pagar por QR, errores de la entrega) |
+| H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | A MEDIAS — espejo de t2 H3.S5.M10. 2026-12-31: matriz versión 11; queda una casilla, pagar por QR, pendiente de un teléfono real |
 | H1.S2.M11 | La respuesta llega a soporte (e4-app-marketplace H7.S1.M2) | 0 diferencias de contrato y llega | guion de reclamo → 0 MAL | HECHO CONTRA UN DOBLE (regla 65: correcto, límite e inválido, 14 pruebas; la comparación con el contrato publicado y el recorrido real siguen pendientes y la fila de origen abierta) |
 | H1.S2.M12 | Cuenta suspendida (e4-cuenta-suspendida H1.S3.M3) | suspender, responder, pagar y volver | guion de suspensión → 0 MAL | HECHO — primero contra un doble (16 pruebas); el 2026-12-30 con E17 y E1 reales: `../2026-12-25-e4-cuenta-suspendida/evidencia/H1.S3.M3-suspension-real.txt` |
 | H1.S2.M13 | Reclamo con la cuenta real (e4-reclamo-que-frena H1.S2.M2) | sin persona inventada | `h14.py` y su recorrido | HECHO |

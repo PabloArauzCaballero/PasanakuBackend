@@ -30,3 +30,8 @@ OK    la aprueba otra persona -> 200
 OK    el pago queda en la base por el total de la factura 1 pago(s) por 150.00 de 150.00 asiento=0
 OK    sin respuestas 5xx ni errores de consola 
 TAREA HECHA FINANCE_MANAGER
+--- cuenta de proveedor recien cambiada (primera corrida de FINANCE_MANAGER, con la espera de 24 h del compose): la pantalla lo explica y no paga
+--- FINANCE_MANAGER
+FALLA la tarea llega al final locator.waitFor: Timeout 30000ms exceeded.
+No se pudo completar La cuenta de este proveedor cambió hace poco y todavía no se le paga. En su cuenta bancaria dice desde cuándo.
+422 POST /api/v1/erp/facturas-de-proveedor/caaeee9d-fa0f-4fa9-8d89-e3f49dc32619/pagos
