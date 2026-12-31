@@ -20,7 +20,7 @@
 
 ## H1 — El turno devuelto
 **CA:** Dado un turno pagado que el banco devolvió, cuando llega el aviso, entonces el turno vuelve a estar pendiente y el grupo espera.
-**DoD:** pruebas con PostgreSQL y rol real. **Estado:** A MEDIAS
+**DoD:** pruebas con PostgreSQL y rol real. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — El oyente y el esquema
 **CA:** repetido o desordenado, el resultado es el mismo. **DoD:** `*CU65TurnoDevuelto*`. **Estado:** HECHO
@@ -33,11 +33,11 @@
 | H1.S1.M5 | Lectura del aviso contra el pacto, en un oyente propio | Lo incompleto se rechaza | `*ConsumidorDeTurnos*` | HECHO |
 
 ### H1.S2 — Entrega
-**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** A MEDIAS
+**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Regresión de `grupos` y controles | 0 fallos | suites completas | HECHO |
-| H1.S2.M2 | PR | Abierto | URL | A MEDIAS: rama subida, espera el turno de F1 |
+| H1.S2.M2 | PR | Abierto | URL | HECHO (2026-12-30, plata-hecha): PR #1208 fusionado, `01862b914a` en `dev` (ancestro de `origin/dev`, comprobado con git).  |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

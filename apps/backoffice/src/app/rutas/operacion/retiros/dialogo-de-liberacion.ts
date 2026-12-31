@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, output } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { Boton } from '@aportaya/ui/boton/boton'
 import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import type { Firma } from './dominio/cu149-liberar-retiros'
@@ -9,7 +10,7 @@ import { textosRetiros } from './textos'
 @Component({
   selector: 'ap-dialogo-de-liberacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Casilla, Dialogo],
+  imports: [Alerta, Boton, Casilla, Dialogo],
   template: `
     <ap-dialogo [titulo]="textos().titulo" [textoDeConfirmar]="cargando() ? t.firmando : t.firmar" [textoDeCancelar]="t.cancelar" [cargando]="cargando()" [puedeDescartar]="sePuedeCerrar" [confirmarDeshabilitado]="cargando() || !titular() || !declara()" [(abierto)]="abierto" (confirmar)="enviar()" (cancelar)="cancelar.emit()">
       <div class="cuerpo">
@@ -21,6 +22,10 @@ import { textosRetiros } from './textos'
         </dl>
         <p>{{ textos().descripcion }}</p>
         @if (error()) { <ap-alerta tono="error" role="alert">{{ error() }}</ap-alerta> }
+        @if (hecho()) { <ap-alerta tono="ok" role="status">{{ hecho() }}</ap-alerta> }
+        @if (faltaDeclarar()) {
+          <ap-boton variante="fantasma" [cargando]="declarando()" (pulsado)="declarar.emit()">{{ declarando() ? t.sinRelacion.declarando : t.sinRelacion.accion }}</ap-boton>
+        }
         <ap-casilla [(marcada)]="declara" [deshabilitada]="cargando()">{{ t.declaracion }}</ap-casilla>
       </div>
     </ap-dialogo>
@@ -46,6 +51,11 @@ export class DialogoDeLiberacion {
   readonly pedidoEl = input('')
   readonly cargando = input(false)
   readonly error = input('')
+  /** Falta la declaración de no tener relación: se ofrece hacerla acá mismo. */
+  readonly faltaDeclarar = input(false)
+  readonly declarando = input(false)
+  readonly hecho = input('')
+  readonly declarar = output<void>()
   readonly abierto = model(false)
   readonly confirmar = output<void>()
   readonly cancelar = output<void>()

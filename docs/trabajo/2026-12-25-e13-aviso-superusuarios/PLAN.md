@@ -12,10 +12,10 @@
 ## H1 — El aviso sale
 **CA:** Dadas dos alarmas críticas, cuando el evaluador pide avisar, entonces cada superusuario tiene un solo correo con las dos.
 **DoD:** pruebas de los dos servicios con su rol real, y el recorrido con los servicios levantados.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: falta el correo real en TEST (H1.S1.M4)
 
 ### H1.S1 — Servidor
-**CA:** solo la cuenta de alarmas lo puede pedir y ningún texto libre llega al correo. **DoD:** suites en verde. **Estado:** EN CURSO
+**CA:** solo la cuenta de alarmas lo puede pedir y ningún texto libre llega al correo. **DoD:** suites en verde. **Estado:** A MEDIAS: falta H1.S1.M4
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|

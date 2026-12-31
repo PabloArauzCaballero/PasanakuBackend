@@ -1,0 +1,31 @@
+$ despliegue/host/pruebas/probar_espera_despliegue.sh
+== correcto
+PASS todo terminado
+PASS encolado, en curso y despues terminado
+== limite
+PASS uno termina y el otro sigue: no alcanza
+PASS una lectura fallida en el medio no corta la espera
+PASS vencido el tope
+PASS no se encolo nada
+== invalido
+PASS failed
+PASS cancelado
+PASS la cola no se puede leer
+PASS respuesta cortada sin el final
+PASS un id que no es numero se rechaza
+fallos: 0
+
+$ probar_reconstruir.sh (Docker dentro de Docker)
+=== primer despliegue
+=== cuentas de servicio: si falta una, no se construye ni se toca nada
+=== lock de Gradle pasajero: se espera y reintenta sin marcar nada
+=== falla un front: no se toca el esquema ni se construyen servicios
+=== antes de que venza la espera no reintenta
+=== vencida la espera reintenta, y agotado el tope queda avisado
+=== falla un servicio DESPUES del esquema: queda dicho y :test vuelve a lo desplegado
+=== falla el disparo del despliegue: no se da por desplegado
+=== Coolify termina en failed: no se anuncia «listo» ni queda desplegado
+=== retencion: los 2 ultimos y lo que corre
+=== vuelta atras con un comando
+=== el guion del host ignora PAGOS_DE_PRUEBA: despliega igual y lo avisa
+fallos: 0

@@ -321,6 +321,10 @@ jobs:
           python3 -I scripts/test_generar_compose.py
           python3 scripts/generar_compose.py --coolify
           python3 scripts/auditoria/verificar_limites_compose.py
+          python3 scripts/verificar_montajes.py --self-test
+          python3 scripts/verificar_montajes.py
+          despliegue/host/pruebas/probar_espera_despliegue.sh
+          despliegue/host/pruebas/probar_disparar.sh
           # E6: los tableros versionados salen del generador, y el aviso de las alarmas tiene sus pruebas.
           python3 despliegue/observabilidad/grafana/generar_tableros.py --verificar
           (cd despliegue/alertas && python3 -B test_avisos.py)

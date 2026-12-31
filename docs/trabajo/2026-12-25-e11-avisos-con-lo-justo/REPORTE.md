@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 5 — 80,0 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — Los avisos «tu grupo se completó» y «te acreditamos tu turno» llevan lo que hace falta (E11)
 
@@ -14,15 +14,13 @@
 | H1.S1.M5 | `grupos.ciclo_cerrado` trae `usuarioIds`: quienes seguían en el grupo, una vez cada uno; quien está en mora sí, quien se fue no | `*CUCierreDelCiclo*` | PASS |
 
 ## A medias
-### H1.S1.M4 — Regresión y PR
-- Qué anda: `grupos` y `entregas` completos, y las pruebas de quienes leen estos eventos (`aportes`, `tarifas`, `transparencia` y
-  `nucleo-financiero`), 0 fallos.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: abrir el PR cuando F1 dé turno.
-- Dónde quedó: rama subida, compila.
+ninguna
 
 ## Pendiente
 Ninguna.
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H1.S1.M4: regresión en verde y PR #1089 ya en `dev`.
 
 ## Evidencia
 - `evidencia/regresion.txt`. Artifact de capturas: ninguno, sin cambio visual.

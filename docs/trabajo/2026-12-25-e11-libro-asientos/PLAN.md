@@ -35,7 +35,7 @@
 
 ## H1 — Lectura en el servidor
 **CA:** Dado un operador con permiso, cuando consulta el libro, una operación o el control, entonces ve lo que dice el mayor y queda registrado a quién se leyó.
-**DoD:** integración con PostgreSQL y rol real, matriz negativa. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
+**DoD:** integración con PostgreSQL y rol real, matriz negativa. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Contrato y casos de uso
 **CA:** aditivo. **DoD:** compila la interfaz generada y `verificar_boveda.py`. **Estado:** HECHO
@@ -60,7 +60,7 @@
 
 ## H2 — Backoffice
 **CA:** Dada una persona de Contabilidad, cuando entra a Contabilidad, entonces recorre libro, asiento, operación y control sin ayuda.
-**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
+**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H2.S1 — Pantallas
 **CA:** cuatro estados en cada una. **DoD:** `yarn workspace @aportaya/backoffice test`. **Estado:** HECHO
@@ -76,9 +76,9 @@
 | H2.S1.M8 | Capturas en 3 anchos y 2 temas | Miradas, consola limpia | Playwright | HECHO (`evidencia/visual.txt`: 42 pasan, 42 miradas) |
 
 ## H3 — Entrega
-**CA:** nada existente se rompe. **DoD:** gates del CI corridos acá. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
+**CA:** nada existente se rompe. **DoD:** gates del CI corridos acá. **Estado:** HECHO (2026-12-30, plata-hecha)
 ### H3.S1 — Gates
-**CA:** verde. **DoD:** salidas pegadas. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
+**CA:** verde. **DoD:** salidas pegadas. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | HECHO |
@@ -91,7 +91,7 @@
 | H3.S1.M9 | (agregada, revisión de E9) La situación del asiento se ve en tablet sin desplazar y en móvil no se corta ningún importe | Lo exige la prueba visual | `playwright test visual-libro-de-asientos` | HECHO |
 | H3.S1.M10 | (agregada, revisión de E9) Las dos pruebas viejas mandan el segundo factor | Verde sin apagar la exigencia | `*CU13CU15CU16*` y `playwright.real.config.ts` | HECHO |
 | H3.S1.M11 | (agregada, P2 de R5) Una cobertura sana no figura como asiento que no coincide, y la entrega se compara con su movimiento | Cada tipo de operación real y el reverso de una cuota y de una cobertura salen limpios; con otro importe, no | `*CU192OperacionesReales*` | HECHO |
-| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera el turno de F1 |
+| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | HECHO (2026-12-30, plata-hecha): PR #1196 fusionado, `2dbb9fbc11` en `dev` (ancestro de `origin/dev`, comprobado con git).  |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -46,7 +46,7 @@ public class RolesController extends RutasDeExcepciones {
 
     @Override
     @Permiso("ROLES_INTERNOS_LEER")
-    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    @PermisoAlternativo({"ACCESOS_ADMINISTRAR", "LECTURA_GENERAL"})
     public ResponseEntity<List<RolCatalogo>> listarRoles(Boolean asignablesAPersonalInterno) {
         ContextoSesion ctx = sesion.actual();
         List<RolCatalogo> roles = casoDeUso.listarRoles(ctx);
@@ -104,7 +104,7 @@ public class RolesController extends RutasDeExcepciones {
 
     @Override
     @Permiso("ROLES_INTERNOS_LEER")
-    @PermisoAlternativo("ROLES_INTERNOS_GESTIONAR")
+    @PermisoAlternativo({"ROLES_INTERNOS_GESTIONAR", "LECTURA_GENERAL"})
     public ResponseEntity<List<SolicitudDeRol>> listarSolicitudesDeRol() {
         return ResponseEntity.ok(gobierno.solicitudesPendientes(sesion.actual()).stream()
                 .map(RolesController::salida)

@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_notificaciones/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_notificaciones/src/api/default_api.dart';
+export 'package:aportaya_cliente_notificaciones/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_notificaciones/src/model/acuse_de_entrega.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/aviso_interno.dart';
@@ -36,6 +37,7 @@ export 'package:aportaya_cliente_notificaciones/src/model/entrada_rechazo_de_ver
 export 'package:aportaya_cliente_notificaciones/src/model/entrada_respuesta.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/entrada_version_de_plantilla.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/envio_en_lista.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/error.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/estado_de_canal.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/estado_de_la_mensajeria.dart';
@@ -49,6 +51,7 @@ export 'package:aportaya_cliente_notificaciones/src/model/operacion_de_proveedor
 export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_avisos_internos.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_campanas_push.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_envios.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_mis_avisos.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_plantillas.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/plantilla_en_lista.dart';

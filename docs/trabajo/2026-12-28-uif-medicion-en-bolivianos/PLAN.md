@@ -36,17 +36,16 @@
 
 ## H2 — Los cinco bloques de ERP que quedan
 **CA:** Dado el pedido de la octava, cuando se identifica cada bloque, entonces se trae con su prueba.
-**DoD:** la suite dirigida de cada bloque. **Estado:** BLOQUEADO
+**DoD:** la suite dirigida de cada bloque. **Estado:** HECHO
 
-DECISION_REQUIRED: esta rama no tiene ningún plan que diga cuáles son los cinco bloques. La lista de cambios sin unir está en la página
-privada de traspaso, que esta sesión no puede abrir. Quien coordina o el dueño tiene que pasar la lista. No se adivinó el alcance.
+Los cinco bloques se identificaron el 2026-12-30 (lote ERP, `2026-12-30-decima-erp`); en `dev` con #1256.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Bloque ERP 1 (sin identificar) | se define con la lista | pruebas del bloque | BLOQUEADO |
-| H2.S1.M2 | Bloque ERP 2 (sin identificar) | se define con la lista | pruebas del bloque | BLOQUEADO |
-| H2.S1.M3 | Bloque ERP 3 (sin identificar) | se define con la lista | pruebas del bloque | BLOQUEADO |
-| H2.S1.M4 | Bloque ERP 4 (sin identificar) | se define con la lista | pruebas del bloque | BLOQUEADO |
-| H2.S1.M5 | Bloque ERP 5 (sin identificar) | se define con la lista | pruebas del bloque | BLOQUEADO |
+| H2.S1.M1 | Libro de compras y ventas | su prueba en verde | `LibrosDeErpRepositorioTest` (`evidencia/h2-bloques-erp.txt`) | HECHO |
+| H2.S1.M2 | Cruce con el banco | su prueba en verde | `CU106CruceBancarioTest, CruceDeBancoTest` (`evidencia/h2-bloques-erp.txt`) | HECHO |
+| H2.S1.M3 | Flujo de caja | su prueba en verde | `FlujoDeCajaTest, FlujoDeCajaRepositorioTest` (`evidencia/h2-bloques-erp.txt`) | HECHO |
+| H2.S1.M4 | Rendición de gastos | su prueba en verde | `CU103RendicionDeGastosTest` (`evidencia/h2-bloques-erp.txt`) | HECHO |
+| H2.S1.M5 | Contratos con proveedores | su prueba en verde | `CU102ContratosTest` (`evidencia/h2-bloques-erp.txt`) | HECHO |
 
 Contrato simulado (regla 65): el cambio no depende de un tercero; la cotización llega como fila sintética, correcta, límite e inválida.

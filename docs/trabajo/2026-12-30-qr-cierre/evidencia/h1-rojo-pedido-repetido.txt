@@ -1,0 +1,6 @@
+  <testcase name="Dado una orden emitida y la cuota anulada con el mismo pendiente · Cuando se repite · Entonces AP-CU21-01" classname="bo.aportaya.aportes.CU
+    <failure message="org.opentest4j.AssertionFailedError: [{&quot;ordenCobroId&quot;:&quot;616ad7ef-39fa-47bd-9ce8-c14f4fb25931&quot;,&quot;obligacionId&quot;:
+  <testcase name="Dado una orden emitida y el periodo ya cerrado · Cuando se repite el pedido · Entonces AP-CU21-04" classname="bo.aportaya.aportes.CU21CuotaP
+    <failure message="org.opentest4j.AssertionFailedError: [{&quot;ordenCobroId&quot;:&quot;d7fac076-88ab-4f84-af8b-de3cd3d50ba9&quot;,&quot;obligacionId&quot;:
+  <testcase name="Dado una orden emitida y un pago con saldo en proceso · Cuando se repite el pedido · Entonces AP-CU21-18" classname="bo.aportaya.aportes.CU2
+    <failure message="org.opentest4j.AssertionFailedError: [{&quot;ordenCobroId&quot;:&quot;cd25d588-b04a-4b16-8e8c-eede49378fe4&quot;,&quot;obligacionId&quot;:

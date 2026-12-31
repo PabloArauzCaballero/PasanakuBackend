@@ -144,17 +144,17 @@ el arreglo.
 **CA:** Dado que me rechazaron la cuenta por un dato mal cargado, cuando la registro de nuevo corregida y con mi código, entonces es la
 misma cuenta con los datos nuevos y va a revisión.
 **DoD:** pruebas de `entregas` con base real, suite de la app y controles
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H7.S1 — Servidor y app
 **CA:** solo cambia una RECHAZADA; las demás siguen con AP-CU18-19.
 **DoD:** los comandos de la tabla
-**Estado:** A MEDIAS: falta la suite completa de la app sobre este cambio
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | Servidor: volver a registrar una RECHAZADA la corrige y pide revisión | Código nuevo, misma cuenta, enfriamiento intacto, una sola gana a la vez | `integrationTest --tests '*CorregirUnaRechazada*'` → 4, 0 fallos | HECHO |
-| H7.S1.M2 | App: textos que dicen qué se puede hacer | La rechazada se corrige ahí mismo; el aviso no se corta | suite completa de la app → verde | A MEDIAS: la suite se cortó antes de terminar |
+| H7.S1.M2 | App: textos que dicen qué se puede hacer | La rechazada se corrige ahí mismo; el aviso no se corta | suite completa de la app → verde | HECHO — 2026-12-30: suite completa de la app 3462 en verde, 4 saltadas que ya lo estaban, 0 fallas; `verificar_boveda.py` y `verificar_criterios.py` en verde → `evidencia/H7.S1.M2-suite-completa.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

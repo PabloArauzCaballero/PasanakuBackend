@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.dominio.AvisoDeRestitucion;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -26,6 +27,24 @@ public class AvisosDeRestitucionRepositorio {
                         usuarioId,
                         ahora)
                 == 1;
+    }
+
+    /**
+     * Deja anotado que a esa persona se le aviso (o ya se le habia avisado) tambien como representante de ese negocio, tambien
+     * si su reclamo ya se resolvio: es lo unico que la base deja sumar a esa fila (R-BIL-64).
+     */
+    public void representa(DSLContext dsl, UUID reversoId, UUID usuarioId, UUID socioId) {
+        dsl.execute(
+                """
+                UPDATE nucleo_financiero.aviso_de_restitucion
+                   SET socios_representados = array_append(COALESCE(socios_representados, '{}'), ?::uuid)
+                 WHERE reverso_transaccion_id = ? AND usuario_id = ?
+                   AND NOT (?::uuid = ANY (COALESCE(socios_representados, '{}')))
+                """,
+                socioId,
+                reversoId,
+                usuarioId,
+                socioId);
     }
 
     /** Solo la primera confirmacion vale: repetida o de alguien a quien no se le pidio aviso, no cambia nada. */
@@ -52,6 +71,25 @@ public class AvisosDeRestitucionRepositorio {
                         """,
                         reversoId)
                 .map(AvisosDeRestitucionRepositorio::leer);
+    }
+
+    /** Los avisos ya guardados de esa persona, del mas nuevo al mas viejo. */
+    public List<AvisoDeRestitucion> guardadosDe(DSLContext dsl, UUID usuarioId, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT * FROM nucleo_financiero.aviso_de_restitucion
+                         WHERE usuario_id = ? AND guardado_en IS NOT NULL ORDER BY pedido_en DESC, id LIMIT ?
+                        """,
+                        usuarioId,
+                        limite)
+                .map(AvisosDeRestitucionRepositorio::leer);
+    }
+
+    /** El negocio u organizacion duenio de esa billetera, si es de uno: a sus representantes hay que avisarles. */
+    public Optional<UUID> negocioDe(DSLContext dsl, UUID cuentaId) {
+        return dsl.fetchOptional(
+                        "SELECT socio_comercial_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+                .map(f -> f.get(0, UUID.class));
     }
 
     public Optional<AvisoDeRestitucion> ver(DSLContext dsl, UUID avisoId) {
@@ -98,6 +136,9 @@ public class AvisosDeRestitucionRepositorio {
                 Optional.ofNullable(f.get("fecha_limite", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("estado_del_reclamo", String.class)),
                 Optional.ofNullable(f.get("reclamo_motivo", String.class)),
-                Optional.ofNullable(f.get("reclamado_en", OffsetDateTime.class)));
+                Optional.ofNullable(f.get("reclamado_en", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("socios_representados", UUID[].class))
+                        .map(Set::of)
+                        .orElse(Set.of()));
     }
 }

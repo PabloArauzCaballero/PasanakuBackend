@@ -1,0 +1,7 @@
+psql -f docs/operacion/cobros-sin-asiento.sql (base de prueba)
+
+ canal | estado | moneda | mes | cobros | total | comision_del_proveedor 
+-------+--------+--------+-----+--------+-------+------------------------
+(0 rows)
+
+

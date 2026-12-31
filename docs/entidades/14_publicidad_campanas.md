@@ -601,6 +601,14 @@ lo reemplazaba, y con eso alcanzaba para aprobar a un negocio con una coincidenc
 - `liberado_en`: cuándo; vacío mientras frena.
 - `creado_en`: cuándo se hizo el control.
 
+### `declaracion_sin_vinculo`
+
+**Qué es**: lo que declara quien va a firmar por un negocio y no tiene un documento que se pueda comparar: que no tiene relación con él. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que esa persona pueda firmar (condición 190). Vale un año, o hasta que cambie el representante legal (R-PUB-54).
+
+**Por qué debe existir**: sin documento comparable, el sistema no puede afirmar que es ajena; queda constancia de quién lo afirmó y cuándo.
+
 ### `representante_legal_anterior`
 
 **Qué es**: quién fue representante legal de un negocio y ya no lo es. Solo se agrega: no se edita ni se borra.

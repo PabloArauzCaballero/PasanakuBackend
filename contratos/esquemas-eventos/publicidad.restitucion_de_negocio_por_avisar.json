@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.restitucion_de_negocio_por_avisar",
+  "description": "Carga de aportaya.publicidad.restitucion_de_negocio_por_avisar. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/consumo/ConsumidorDeCobrosANegociosKafka.java",
+  "type": "object",
+  "properties": {
+    "destinatariosDelNegocio": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "referenciaId": {
+      "type": "string"
+    },
+    "socioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "destinatariosDelNegocio",
+    "referenciaId",
+    "socioId"
+  ],
+  "additionalProperties": false
+}

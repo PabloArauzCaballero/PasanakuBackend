@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.consumo;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.AsentarRecuperacionDelFondo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
@@ -44,8 +45,14 @@ public class ConsumidorDeAsientosKafka {
     private final AsentarConBilletera conBilletera;
     private final ReversarConBilletera devueltas;
 
+    private final AsentarRecuperacionDelFondo recuperaciones;
+
     public ConsumidorDeAsientosKafka(
-            ConsumoDeAsientos consumo, AsentarConBilletera conBilletera, ReversarConBilletera devueltas) {
+            ConsumoDeAsientos consumo,
+            AsentarConBilletera conBilletera,
+            ReversarConBilletera devueltas,
+            AsentarRecuperacionDelFondo recuperaciones) {
+        this.recuperaciones = recuperaciones;
         this.consumo = consumo;
         this.conBilletera = conBilletera;
         this.devueltas = devueltas;
@@ -66,6 +73,8 @@ public class ConsumidorDeAsientosKafka {
                 // aporte y el recargo van en sus propios eventos; la devolucion NO se repite en fondo_cerrado.
                 "aportaya.garantia.cobertura_aplicada",
                 "aportaya.garantia.deuda_abonada",
+                "aportaya.garantia.cobertura_reintegrada",
+                "aportaya.garantia.partida_devuelta",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
                 "aportaya.garantia.fondo_cerrado",
@@ -77,6 +86,8 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.fondo_devuelto.atrasados",
                 "aportaya.garantia.cobertura_aplicada.atrasados",
                 "aportaya.garantia.deuda_abonada.atrasados",
+                "aportaya.garantia.cobertura_reintegrada.atrasados",
+                "aportaya.garantia.partida_devuelta.atrasados",
                 "aportaya.garantia.recargo_aplicado.atrasados",
                 "aportaya.garantia.recargo_anulado.atrasados",
                 "aportaya.garantia.fondo_cerrado.atrasados",
@@ -143,6 +154,13 @@ public class ConsumidorDeAsientosKafka {
 
     /** La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento. */
     private String aplicar(EventoRecibido evento) {
+        // El pago de una deuda con el fondo tambien mueve billetera. Sin grupo es un aviso viejo: solo se asienta.
+        if ((AsentarRecuperacionDelFondo.EVENTO.equals(evento.tipo())
+                        || AsentarRecuperacionDelFondo.REINTEGRO.equals(evento.tipo())
+                        || AsentarRecuperacionDelFondo.PARTIDA_DEVUELTA.equals(evento.tipo()))
+                && evento.carga().hasNonNull("grupoId")) {
+            return recuperaciones.procesar(evento).name();
+        }
         return HechoConBilletera.delEvento(evento.tipo()).isPresent()
                 ? conBilletera.procesar(evento).resultado().name()
                 : consumo.procesar(evento).resultado().name();

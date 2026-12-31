@@ -312,6 +312,13 @@ class InfraDelHostTest(unittest.TestCase):
         self.assertEqual(len(vi.fallos({})), 1)
         self.assertEqual(len(vi.fallos(None)), 1)
 
+    def test_ningun_servicio_del_stack_en_la_red_compartida_del_servidor(self):
+        """En `coolify` conviven otras aplicaciones con los mismos nombres: el gateway resolvia `erp` a una ajena."""
+        stack = self._leer(RAIZ / "docker-compose.coolify.yml")
+        compartidas = {n for n, v in stack["networks"].items() if (v or {}).get("name") == "coolify"}
+        self.assertEqual(compartidas, set())
+        self.assertEqual(stack["services"]["gateway"]["networks"], ["interna"])
+
     def test_sin_secretos_ni_puertos_publicados(self):
         for nombre, servicio in self._leer(self.INFRA)["services"].items():
             self.assertNotIn("ports", servicio, nombre)
@@ -339,6 +346,72 @@ class InfraDelHostTest(unittest.TestCase):
             kafka = self._leer(RAIZ / r)["services"]["kafka"]
             self.assertIn("mem_limit", kafka, r)
             self.assertIn("KAFKA_HEAP_OPTS", kafka["environment"], r)
+
+
+def sin_esperar_al_esquema(compose):
+    """Servicios que entran a la base y no esperan a que el esquema termine de aplicarse."""
+    marcas = ("PGHOST", "jdbc:postgresql", "psql")
+    return sorted(
+        nombre for nombre, s in compose["services"].items()
+        if nombre != "esquema"
+        and any(m in str([s.get("environment"), s.get("entrypoint"), s.get("command")]) for m in marcas)
+        and ((s.get("depends_on") or {}).get("esquema") or {}).get("condition") != "service_completed_successfully"
+    )
+
+
+class EsperaAlEsquemaTest(unittest.TestCase):
+    """TEST 2026-12-30: `alarmas` leia la base mientras `esquema` la alteraba; deadlock y despliegue fallido."""
+
+    def test_correcto_todo_el_que_entra_a_la_base_espera_al_esquema(self):
+        compose = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))
+        self.assertIn("alarmas", compose["services"])
+        self.assertEqual(sin_esperar_al_esquema(compose), [])
+
+    def test_limite_quien_no_entra_a_la_base_o_es_el_esquema_no_tiene_que_esperar(self):
+        compose = {"services": {"esquema": {"environment": {"PGHOST": "postgres"}}, "gateway": {"environment": None}}}
+        self.assertEqual(sin_esperar_al_esquema(compose), [])
+
+    def test_invalido_sin_dependencia_o_sin_esperar_a_que_termine(self):
+        compose = {"services": {
+            "alarmas": {"environment": {"PGHOST": "postgres"}},
+            "java": {"environment": ["SPRING_DATASOURCE_URL=jdbc:postgresql://p/x"],
+                     "depends_on": {"esquema": {"condition": "service_started"}}},
+            "guion": {"entrypoint": ["x", "--psql", "psql"]},
+        }}
+        self.assertEqual(sin_esperar_al_esquema(compose), ["alarmas", "guion", "java"])
+
+
+
+class TestRecolectorNoGuardaLoQuePrometheusDescarta(unittest.TestCase):
+    """El recolector retiene cada serie en memoria: su filtro y el descarte de Prometheus tienen que acompañarse."""
+
+    def setUp(self):
+        leer = lambda n: yaml.safe_load((RAIZ / "despliegue" / "observabilidad" / n).read_text(encoding="utf-8"))
+        recolector = leer("otel-collector.coolify.yml")
+        self.pasos = recolector["service"]["pipelines"]["metrics"]["processors"]
+        self.patrones = [re.compile(re.search(r'IsMatch\(name, "(.*)"\)', c).group(1).replace("\\\\", "\\"))
+                         for c in recolector["processors"]["filter/sin_uso"]["metrics"]["metric"]]
+        trabajo = leer("prometheus.yml")["scrape_configs"][0]
+        self.descarta = re.compile(trabajo["metric_relabel_configs"][0]["regex"])
+
+    def filtrada(self, nombre):
+        return any(p.search(nombre) for p in self.patrones)
+
+    def test_correcto_el_filtro_esta_en_el_camino_de_las_metricas(self):
+        self.assertEqual(self.pasos.index("filter/sin_uso"), 1)
+
+    def test_limite_todo_lo_que_filtra_prometheus_tambien_lo_descarta(self):
+        for otlp in ["spring.security.filterchains", "kafka.consumer.fetch.manager.records.lead.min",
+                     "kafka.consumer.coordinator.rebalance.total", "kafka.consumer.io.waittime.total",
+                     "kafka.app.info.start.time.ms", "tomcat.sessions.created", "jvm.buffer.count"]:
+            self.assertTrue(self.filtrada(otlp), otlp)
+            self.assertIsNotNone(self.descarta.fullmatch(otlp.replace(".", "_")), otlp)
+        self.assertIsNotNone(self.descarta.fullmatch("http_server_requests_active_milliseconds_bucket"))
+
+    def test_invalido_no_filtra_lo_que_usan_tableros_y_alarmas(self):
+        for otlp in ["http.server.requests", "aportaya.outbox.pendientes", "jvm.memory.used", "jvm.gc.pause",
+                     "kafka.consumer.fetch.manager.records.lag.max", "hikaricp.connections.pending"]:
+            self.assertFalse(self.filtrada(otlp), otlp)
 
 
 if __name__ == "__main__":

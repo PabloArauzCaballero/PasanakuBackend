@@ -1,0 +1,6 @@
+# H2.S1.M4 · 2026-12-30
+Productor nuevo de publicidad.venta_en_local: ConsumidorDeVentasEnElLocalKafka, desde nucleo_financiero.qr_pagado.
+testsuite name="bo.aportaya.publicidad.VentaEnElLocalRepositorioTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.notificaciones.consumo.LecturaDeMovimientosTest" tests="39" skipped="0" failures="0" errors="0"
+publicidad :test :webTest :contractTest :integrationTest y testBarrido: BUILD SUCCESSFUL
+compra-actualizada y cuenta-de-negocio-cambiada ya pasaban contra su pacto definitivo.

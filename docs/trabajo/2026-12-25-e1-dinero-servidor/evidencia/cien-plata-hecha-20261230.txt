@@ -1,0 +1,20 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *PagoANegocioPorQr*: 1 · 5 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:integrationTest CU12PagoANegocioPorQrTest = 5
+## clases *ContraTarifasReal*: 2 · 9 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:integrationTest CU12ContraTarifasRealTest = 5
+   nucleo-financiero:integrationTest CU13ContraTarifasRealTest = 4
+## clases *CotizadorPorHttp*: 1 · 6 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:test CotizadorPorHttpTest = 6
+## clases *RetiroRechazado*: 1 · 10 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:integrationTest CU11RetiroRechazadoTest = 10
+## clases *EnfriamientoDeCuentas*: 1 · 4 pruebas · 0 fallas · 0 salteadas
+   entregas:test EnfriamientoDeCuentasPorRegistroTest = 4
+## clases *EsperaDeCuentaNueva*: 1 · 2 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:test EsperaDeCuentaNuevaTest = 2
+
+EsperaDeCuentaNuevaTest (agregada hoy), :servicios:nucleo-financiero:test -> 2 pruebas, 0 fallas, BUILD SUCCESSFUL
+registrar_esquemas.py extraer --verificar: 312 / 312 / 0 con deriva

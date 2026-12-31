@@ -109,6 +109,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-30 · CU-245: por que negocios se le aviso a esa persona como representante. NULL en las de antes: ninguno.
+    ("aviso_de_restitucion", "socios_representados"),
     # 2026-12-30 · CU-29: la parte de la devolucion que viene de recargos sobrantes. NULL en las de antes: ninguna la tenia.
     ("devolucion_fondo", "monto_por_recargos"),
     # 2026-12-29 · condicion 155: si esa version del impuesto se calcula por su tipo_calculo. NULL en las de antes: la cuenta de siempre.
@@ -132,6 +134,9 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "reclamo_responder_hasta"),
     ("compra_a_aliado", "reclamo_decision"),
     ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-30 · CU-162: lo que contesta quien compro, una sola vez. NULL si no contesto desde su compra.
+    ("compra_a_aliado", "reclamo_respuesta"),
+    ("compra_a_aliado", "reclamo_respondido_en"),
     # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
     ("reclamo_entrega", "propuesta_resolucion"),
     ("reclamo_entrega", "propuesta_motivo"),
@@ -284,6 +289,8 @@ COLUMNAS_AGREGADAS = {
     ("factura_proveedor", "cargada_en"),
     # 2026-12-30 · el dia de apertura, para el libro de ventas. NULL en las de antes: no se guardaba, y no se inventa.
     ("cuenta_por_cobrar", "abierta_en"),
+    # 2026-12-30 · quien emitio el comprobante rendido (R-CTB-65). NULL en los de antes.
+    ("gasto_de_rendicion", "emisor"),
     ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
@@ -352,6 +359,9 @@ COLUMNAS_AGREGADAS = {
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),
     ("requerimiento_autoridad", "preparada_en"),
+    # 2026-12-30 · R-UIF-15: la huella SHA-256 de la respuesta que se preparo. NULL en las preparadas de antes: se vuelven a
+    # preparar antes de aprobarlas.
+    ("requerimiento_autoridad", "hash_respuesta"),
     # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
     # que no es un aporte y en los de antes.
     ("transaccion_billetera", "participante_id"),
@@ -619,6 +629,9 @@ VALORES = {
 
     # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
     ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
+    # R-GAR-34 · la historia de una partida a aclarar y de que cobro salio.
+    ("paso_de_partida", "paso"): ["ANOTADA", "PROPUESTA", "AUTORIZADA"],
+    ("paso_de_partida", "origen"): ["APORTE", "REPOSICION", "SOBRANTE"],
     ("decision_de_anulacion", "decision"): ["CONFIRMADA", "RECHAZADA"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
@@ -1312,6 +1325,7 @@ def generar():
     escribir_correccion_compra_pieza()
     escribir_correccion_semillas_repetidas()
     escribir_correccion_entrega_pagada()
+    escribir_correccion_ordenes_de_cobro_vivas()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -2266,6 +2280,31 @@ BEGIN
 END $correccion_304$;
 """
     (OUT / "15_infra" / "correccion_304_entrega_pagada.sql").write_text(sql, encoding="utf-8")
+
+
+def escribir_correccion_ordenes_de_cobro_vivas():
+    """CU-21: antes de `uq_orden_cobro_viva` (R-BIL-66) una cuota podia quedar con varias ordenes de cobro vivas, o con una
+    viva sobre una cuota que ya no se paga. Se cierran (nunca se borran): vencida → EXPIRADA, el resto → ANULADA; queda viva
+    la mas nueva de cada cuota que todavia se debe. Idempotente: la segunda corrida toca 0 filas. Un aviso de pago sobre
+    una orden cerrada aca sigue el camino de siempre (se acredita o queda sin aplicar): no se pierde plata.
+    """
+    sql = """-- CU-21 · una sola orden de cobro viva por cuota (antes del indice uq_orden_cobro_viva, R-BIL-66).
+-- Generado por scripts/generar_ddl.py — no editar a mano. Idempotente: la segunda corrida toca 0 filas.
+UPDATE aportes.orden_cobro o
+   SET estado = CASE WHEN o.expira_en <= now() THEN 'EXPIRADA' ELSE 'ANULADA' END
+ WHERE o.estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA')
+   AND (o.expira_en <= now()
+        OR EXISTS (SELECT 1 FROM aportes.obligacion_aporte c
+                    WHERE c.id = o.obligacion_id
+                      AND c.estado IN ('PAGADO', 'ANULADO', 'CONDONADO', 'EXONERADO', 'CUBIERTO_POR_GARANTIA'))
+        OR EXISTS (SELECT 1 FROM aportes.pago q
+                    WHERE q.obligacion_id = o.obligacion_id AND q.estado = 'EN_PROCESO'
+                      AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_pago h WHERE h.pago_id = q.id))
+        OR EXISTS (SELECT 1 FROM aportes.orden_cobro n
+                    WHERE n.obligacion_id = o.obligacion_id AND n.estado IN ('GENERADA', 'ENTREGADA', 'ESCANEADA')
+                      AND n.expira_en > now() AND (n.emitida_en, n.id) > (o.emitida_en, o.id)));
+"""
+    (OUT / "15_infra" / "correccion_ordenes_de_cobro_vivas.sql").write_text(sql, encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -3305,6 +3344,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_303_semillas_sin_repetidos.sql"]
     L += ["", "-- 2c\'\') 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada (solo donde falta).",
           "\\ir 15_infra/correccion_304_entrega_pagada.sql"]
+    L += ["", "-- 2c'') R-BIL-66: antes del indice, cada cuota queda con a lo sumo una orden de cobro viva (idempotente).",
+          "\\ir 15_infra/correccion_ordenes_de_cobro_vivas.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

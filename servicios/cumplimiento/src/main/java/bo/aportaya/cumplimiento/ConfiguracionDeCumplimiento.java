@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento;
 
 import bo.aportaya.cumplimiento.dominio.DesvioDePerfil;
+import bo.aportaya.cumplimiento.dominio.FuncionesOperativas;
 import bo.aportaya.cumplimiento.dominio.NivelDeDiligencia;
 import bo.aportaya.cumplimiento.dominio.PeriodicidadDeRevision;
 import bo.aportaya.cumplimiento.dominio.PlazosDelIncidente;
@@ -91,13 +92,14 @@ public class ConfiguracionDeCumplimiento {
     }
 
     /**
-     * Los roles que no puede tener quien es oficial de cumplimiento.
+     * Las funciones que no puede tener quien es oficial de cumplimiento.
      *
-     * <p>Quien controla no ejecuta: si el oficial tambien opera tesoreria, el control
-     * interno lo firma la misma persona que lo tendria que incomodar.
+     * <p>Quien controla no ejecuta: si el oficial tambien mueve fondos o fija precios, el control interno lo firma la
+     * misma persona que lo tendria que incomodar. Se mira lo que la persona PUEDE hacer, no como se llama su cargo: un
+     * cargo nuevo con esas funciones queda alcanzado sin tocar esta lista.
      */
     @Bean
-    public Set<String> rolesIncompatibles() {
-        return Set.of("TESORERIA", "OPERACIONES", "COMERCIAL");
+    public Set<String> funcionesIncompatibles() {
+        return FuncionesOperativas.QUE_NO_EJERCE_EL_OFICIAL;
     }
 }

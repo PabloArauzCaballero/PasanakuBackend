@@ -116,24 +116,28 @@ public class AccionesDeCumplimiento {
 
     /** CU-45 · prepara la respuesta con el plazo y el numero GUARDADOS; la misma persona con la misma respuesta es reintento. */
     @Transactional
-    public Resultado<UUID> prepararRespuesta(UUID requerimientoId, String respuestaUrl, ContextoSesion ctx) {
+    public Resultado<UUID> prepararRespuesta(
+            UUID requerimientoId, String respuestaUrl, String hashRespuesta, ContextoSesion ctx) {
         var oficio = oficio(requerimientoId, ctx);
         if (!oficio.cerrado()
                 && ctx.usuarioId().equals(oficio.preparadaPor())
-                && respuestaUrl.equals(oficio.respuestaUrl())) {
+                && respuestaUrl.equals(oficio.respuestaUrl())
+                && hashRespuesta.equals(oficio.hashRespuesta())) {
             return new Resultado<>(oficio.id(), false);
         }
-        cu45.preparar(respuesta(oficio, respuestaUrl), ctx);
+        cu45.preparar(respuesta(oficio, respuestaUrl, hashRespuesta), ctx);
         return new Resultado<>(oficio.id(), true);
     }
 
     /** CU-45 · la aprueba OTRA persona (R-UIF-15). Los rechazos dicen cual de las tres cosas paso; la base decide igual. */
     @Transactional
-    public Resultado<UUID> aprobarRespuesta(UUID requerimientoId, String respuestaUrl, ContextoSesion ctx) {
+    public Resultado<UUID> aprobarRespuesta(
+            UUID requerimientoId, String respuestaUrl, String hashRespuesta, ContextoSesion ctx) {
         var oficio = oficio(requerimientoId, ctx);
         if ("RESPONDIDO".equals(oficio.estado())
                 && ctx.usuarioId().equals(oficio.respondidoPor())
-                && respuestaUrl.equals(oficio.respuestaUrl())) {
+                && respuestaUrl.equals(oficio.respuestaUrl())
+                && hashRespuesta.equals(oficio.hashRespuesta())) {
             return new Resultado<>(oficio.id(), false);
         }
         if (oficio.cerrado()) {
@@ -146,7 +150,7 @@ public class AccionesDeCumplimiento {
             throw new ErrorDeNegocio(
                     CodigoError.de(45, 6), "Vos preparaste esta respuesta: la tiene que aprobar otra persona.");
         }
-        cu45.aprobar(respuesta(oficio, respuestaUrl), ctx);
+        cu45.aprobar(respuesta(oficio, respuestaUrl, hashRespuesta), ctx);
         return new Resultado<>(oficio.id(), true);
     }
 
@@ -169,6 +173,7 @@ public class AccionesDeCumplimiento {
                 oficio.alcance(),
                 oficio.documentoUrl(),
                 oficio.respuestaUrl(),
+                oficio.hashRespuesta(),
                 oficio.preparadaPor(),
                 oficio.preparadaEn());
     }
@@ -178,8 +183,9 @@ public class AccionesDeCumplimiento {
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento no existe."));
     }
 
-    private static EntradaRespuesta respuesta(OficioGuardado oficio, String respuestaUrl) {
-        return new EntradaRespuesta(oficio.id(), oficio.numeroOficio(), oficio.plazoRespuesta(), respuestaUrl);
+    private static EntradaRespuesta respuesta(OficioGuardado oficio, String respuestaUrl, String hashRespuesta) {
+        return new EntradaRespuesta(
+                oficio.id(), oficio.numeroOficio(), oficio.plazoRespuesta(), respuestaUrl, hashRespuesta);
     }
 
     /** CU-56 · la misma prueba (plan, fecha, tipo, quien la ejecuto) registrada dos veces es una sola. */

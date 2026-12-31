@@ -1,6 +1,6 @@
-# Reporte — Octava: rescate de código sin unir
+> **AVANCE: 14 / 19 — 73,7 %.** A MEDIAS 1 · DESCARTADO 4 (no suman).
 
-> **AVANCE: 10 / 19 — 52,6 %.** A MEDIAS 2 · BLOQUEADO 4 · DESCARTADO 3 (no suman).
+# Reporte — Octava: rescate de código sin unir
 
 - Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-recorridos-20261227` (PR #1220)
 - Peldaño: TESTED (pruebas dirigidas, sin Docker). Sin verificación en runtime ni CI.
@@ -60,3 +60,11 @@ su prueba, y se agregaron a las tablas de CU-26 y CU-27 los códigos 26-08 y 27-
 
 ## Decisiones y ambigüedades
 CU-21 y «anular factura»: ver Pendiente. A confirmar con Pablo.
+
+## Cierre del 2026-12-30
+
+Hechas M11, M12, M19 y M21; M20 descartada por la decisión del dueño sobre la comisión por QR. Queda M17: el SBOM con el
+escaneo en rojo solo se ve cuando una corrida de CI tenga ese rojo. Esto reemplaza lo que arriba dice de esas filas. Detalle y salidas: [`../2026-12-30-cien-por-ciento/compras/REPORTE.md`](../2026-12-30-cien-por-ciento/compras/REPORTE.md).
+
+## Actualización 2026-12-30 (recorridos2)
+H1.S1.M17: HECHO, ver evidencia/H1.S1.M17-sbom-con-escaneo-rojo.txt. Las secciones de arriba son del cierre anterior.

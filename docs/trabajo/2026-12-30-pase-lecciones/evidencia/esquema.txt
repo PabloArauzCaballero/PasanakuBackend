@@ -1,0 +1,5 @@
+$ sin_esperar_al_esquema (scripts/test_generar_compose.py)
+compose de origin/dev, sin esperar al esquema: ['alarmas']
+compose nuevo: []
+$ python3 scripts/test_generar_compose.py -> Ran 29 tests, OK
+$ for f in scripts/verificar_*.py; registrar_esquemas.py extraer --verificar -> fallas=0

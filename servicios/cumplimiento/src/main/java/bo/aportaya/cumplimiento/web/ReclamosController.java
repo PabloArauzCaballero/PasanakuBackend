@@ -7,7 +7,6 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarMisReclamos;
 import bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo;
-import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.ConsultarTitularDelReclamo200Response;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
@@ -50,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
  * reclamos. La negativa es el mismo 403 de siempre, exista o no la persona por la que se pregunta.
  */
 @RestController
-public class ReclamosController implements ReclamosApi {
+public class ReclamosController extends RutasDeAvisoDeReclamo {
 
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;

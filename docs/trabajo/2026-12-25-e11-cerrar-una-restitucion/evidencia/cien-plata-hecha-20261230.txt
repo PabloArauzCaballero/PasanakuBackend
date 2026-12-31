@@ -1,0 +1,99 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *CU245*: 7 · 34 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:integrationTest CU245CerrarRestitucionTest = 10
+   nucleo-financiero:integrationTest CU245EntregaDeLoRecuperadoTest = 2
+   nucleo-financiero:integrationTest CU245PerdidaApagadaTest = 2
+   nucleo-financiero:integrationTest CU245PerdidaWebTest = 3
+   nucleo-financiero:integrationTest CU245RechazosTest = 7
+   nucleo-financiero:integrationTest CU245UnaSolaDevolucionTest = 7
+   nucleo-financiero:webTest CU245PerdidaWebTest = 3
+## clases *Restituciones*: 1 · 5 pruebas · 0 fallas · 0 salteadas
+   nucleo-financiero:webTest RestitucionesWebTest = 5
+## clases *CU14*: 105 · 559 pruebas · 0 fallas · 0 salteadas
+   aportes:integrationTest CU14ReversaConReembolsoSolicitadoTest = 4
+   aportes:integrationTest CU14ReversaDeAporteRechazosTest = 8
+   aportes:integrationTest CU14ReversaDeAporteTest = 9
+   aportes:integrationTest CU14ReversaNoAplicadaTest = 6
+   cumplimiento:integrationTest CU143CribadoDeContraparteTest = 17
+   cumplimiento:integrationTest CU143DecidirCoincidenciaTest = 7
+   cumplimiento:integrationTest CU143MarcaDeListasSimuladasTest = 2
+   cumplimiento:integrationTest CU143PactoDeCribadoTest = 5
+   cumplimiento:integrationTest CU143ResolverCribadoTest = 11
+   identidad:integrationTest CU145AceptacionDeSocioTest = 8
+   identidad:integrationTest CU145InvitarUsuarioDeSocioTest = 8
+   identidad:integrationTest CU145ReenviarInvitacionDeSocioTest = 7
+   identidad:integrationTest CU145RevocacionDeSocioTest = 4
+   nucleo-financiero:integrationTest CU148BilleteraDeSocioTest = 10
+   nucleo-financiero:integrationTest CU148CuadreDelMayorTest = 1
+   nucleo-financiero:integrationTest CU148CuentaParaRetirarTest = 2
+   nucleo-financiero:integrationTest CU148MayorDelSocioRechazosTest = 3
+   nucleo-financiero:integrationTest CU148MayorDelSocioTest = 1
+   nucleo-financiero:integrationTest CU148MutantesDeLaBilleteraTest = 3
+   nucleo-financiero:integrationTest CU148PagoAlSocioTest = 7
+   nucleo-financiero:integrationTest CU148RetencionConSocioTest = 4
+   nucleo-financiero:integrationTest CU149CambioDeCuentaConfirmadoTest = 4
+   nucleo-financiero:integrationTest CU149CerrarClaveTest = 2
+   nucleo-financiero:integrationTest CU149ContratoConElBancoTest = 6
+   nucleo-financiero:integrationTest CU149CuentaDelNegocioTest = 11
+   nucleo-financiero:integrationTest CU149CuentaDelNegocioVerificacionTest = 6
+   nucleo-financiero:integrationTest CU149DespachoDeNegocioTest = 10
+   nucleo-financiero:integrationTest CU149FirmaConVinculoTest = 5
+   nucleo-financiero:integrationTest CU149NegocioFrenadoTest = 10
+   nucleo-financiero:integrationTest CU149RetiroALaVistaTest = 2
+   nucleo-financiero:integrationTest CU149RetiroConfirmadoTest = 8
+   nucleo-financiero:integrationTest CU149RetiroDelSocioTest = 5
+   nucleo-financiero:integrationTest CU149RetiroIgualTest = 2
+   nucleo-financiero:integrationTest CU149RetiroRechazosTest = 10
+   nucleo-financiero:integrationTest CU149RetiroRepetidoTest = 3
+   nucleo-financiero:integrationTest CU149RetirosEnviadosRolRealTest = 1
+   nucleo-financiero:integrationTest CU149RetirosEnviadosTest = 3
+   nucleo-financiero:integrationTest CU149ReversaDeRetiroPagadoTest = 1
+   nucleo-financiero:integrationTest CU149TopeDelRetiroTest = 1
+   nucleo-financiero:integrationTest CU14BeneficiarioNoDecideTest = 5
+## clases *Indicadores*: 38 · 216 pruebas · 0 fallas · 0 salteadas
+   aportes:integrationTest CUIndicadoresComercialesDeAportesTest = 3
+   aportes:integrationTest CUIndicadoresDeMoraPorMonedaTest = 1
+   aportes:integrationTest CUIndicadoresDeMoraTest = 9
+   auditoria:integrationTest ArranqueConPrometheusRealIndicadoresTest = 3
+   auditoria:integrationTest CUIndicadoresEnCursoTest = 7
+   auditoria:integrationTest CUIndicadoresPorKafkaTest = 2
+   auditoria:integrationTest CUIndicadoresRetiradosTest = 4
+   auditoria:integrationTest CUIndicadoresRolRealTest = 2
+   auditoria:integrationTest CUOcultamientoDeIndicadoresTest = 10
+   auditoria:integrationTest CURegistroDeIndicadoresTest = 8
+   auditoria:test ConsumidorDeIndicadoresKafkaTest = 7
+   auditoria:webTest IndicadoresControllerWebTest = 33
+   auditoria:webTest IndicadoresPermisosWebTest = 22
+   comun-mensajeria:integrationTest PublicacionDeIndicadoresRepositorioTest = 6
+   comun-mensajeria:test PublicadorDeIndicadoresTest = 8
+   conversaciones:integrationTest CU161IndicadoresTest = 2
+   cumplimiento:integrationTest CUIndicadoresDeCumplimientoTest = 5
+   cumplimiento:integrationTest CUIndicadoresDeReclamosTest = 2
+   entregas:integrationTest CUIndicadoresDeEntregasTest = 5
+   erp:integrationTest CUIndicadoresDeVencidosTest = 2
+   garantia:integrationTest CUIndicadoresDeGarantiaTest = 7
+   grupos:integrationTest CUIndicadoresComercialesTest = 7
+   grupos:integrationTest CUIndicadoresDeRetencionTest = 2
+   grupos:integrationTest CUIndicadoresDeTurnosTest = 4
+   identidad:integrationTest CUIndicadoresDeIdentidadTest = 6
+   inversiones:integrationTest CUIndicadoresDeInversionTest = 5
+   kyc:integrationTest CUIndicadoresDeKycTest = 3
+   kyc:integrationTest CUIndicadoresDeRevisionTest = 2
+   notificaciones:integrationTest CU184IndicadoresTest = 2
+   notificaciones:integrationTest CUIndicadoresDeAvisosTest = 2
+   nucleo-financiero:integrationTest CU24IndicadoresTest = 2
+   nucleo-financiero:integrationTest CUIndicadoresDeContabilidadTest = 5
+   nucleo-financiero:integrationTest CUIndicadoresDeCustodiaTest = 7
+   nucleo-financiero:integrationTest CUIndicadoresDeLaTiendaTest = 1
+   nucleo-financiero:integrationTest CUIndicadoresDeResultadoTest = 3
+   nucleo-financiero:integrationTest CUIndicadoresDeTesoreriaTest = 5
+   nucleo-financiero:integrationTest CUIndicadoresFinancierosTest = 8
+   publicidad:integrationTest CUIndicadoresDePublicidadTest = 4
+
+`aplicar.sql` + semillas sobre base vacía y otra vez encima: 0 diferencias (664 tablas, 3510 restricciones, 617 políticas, 441 permisos en las dos).
+probar_con_el_rol.py: 86 consultas con rol_alarmas: 0 fallas
+playwright e2e/restituciones.e2e.ts: 33 passed (2.1m)
+yarn test:front: 17/17 tareas; backoffice 388 archivos, 2890 pruebas

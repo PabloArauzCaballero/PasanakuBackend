@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_publicidad/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_publicidad/src/api/default_api.dart';
+export 'package:aportaya_cliente_publicidad/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_publicidad/src/model/acceso_de_usuario.dart';
 export 'package:aportaya_cliente_publicidad/src/model/aliado_del_catalogo.dart';
@@ -38,6 +39,7 @@ export 'package:aportaya_cliente_publicidad/src/model/coincidencia_del_expedient
 export 'package:aportaya_cliente_publicidad/src/model/compra_trabada.dart';
 export 'package:aportaya_cliente_publicidad/src/model/conjunto.dart';
 export 'package:aportaya_cliente_publicidad/src/model/criterio_de_beneficiario.dart';
+export 'package:aportaya_cliente_publicidad/src/model/declaracion_sin_vinculo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/desempeno_de_anuncio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/dinero.dart';
 export 'package:aportaya_cliente_publicidad/src/model/documento_de_socio.dart';
@@ -58,6 +60,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_de_version.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_decision_de_destino.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_decision_de_expediente.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_decision_de_version.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_declaracion_sin_vinculo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_denuncia.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_destino_de_enlace.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_edicion_de_expediente.dart';
@@ -83,6 +86,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_rechazo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_reclamo_de_entrega.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_representante_legal.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_resena.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_respuesta_de_reclamo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_respuesta_resena.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_restauracion.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_revision.dart';
@@ -91,6 +95,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sucursal.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sugerencia.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sugerencias_leidas.dart';
+export 'package:aportaya_cliente_publicidad/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_publicidad/src/model/error.dart';
 export 'package:aportaya_cliente_publicidad/src/model/error_de_celda.dart';
 export 'package:aportaya_cliente_publicidad/src/model/expediente_de_socio.dart';
@@ -131,6 +136,7 @@ export 'package:aportaya_cliente_publicidad/src/model/pagina_de_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_coincidencias.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_compras_trabadas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_enlaces.dart';
+export 'package:aportaya_cliente_publicidad/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes_items_inner.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_facturas.dart';
@@ -160,6 +166,7 @@ export 'package:aportaya_cliente_publicidad/src/model/propuesta_de_destino.dart'
 export 'package:aportaya_cliente_publicidad/src/model/publicacion_del_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/publico_de_anuncio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/punto_de_tendencia.dart';
+export 'package:aportaya_cliente_publicidad/src/model/reclamo_de_compra.dart';
 export 'package:aportaya_cliente_publicidad/src/model/reclamo_de_venta.dart';
 export 'package:aportaya_cliente_publicidad/src/model/representacion.dart';
 export 'package:aportaya_cliente_publicidad/src/model/resena_publica.dart';

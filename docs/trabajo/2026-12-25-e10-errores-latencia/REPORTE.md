@@ -1,4 +1,6 @@
-> **AVANCE: 23 / 31 — 74,2 %.**
+> **AVANCE: 31 / 31 — 100 %.**
+
+Contado sobre las filas del PLAN.md (`plan_status.py`, 2026-12-30). Las secciones de abajo describen el PR original, salvo «A medias» y «Pendiente».
 
 # Reporte — Errores de los clientes, pendientes y latencia (E10)
 
@@ -23,13 +25,10 @@
 | H6.S1.M3 | Siete servicios ya no corren sus trabajos programados durante las pruebas | suites de los siete | PASS · [salida](./evidencia/cu10-consulta-intermitente.txt) |
 
 ## A medias
-ninguna
+ninguna. H4.S1.M1 (envíos fallidos uno por uno) se cerró en [envíos fallidos](../2026-12-30-envios-fallidos/REPORTE.md).
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S2 (app web) | TODO | Que entre el #980 de E2, dueña de ese archivo |
-| H4 y H5 | TODO | Siguen en los próximos PR |
+ninguna según el PLAN.md (las demás filas se cerraron después del PR que describe este reporte).
 
 ## Evidencia
 - Pruebas y su salida: [h1-pruebas.txt](./evidencia/h1-pruebas.txt). Capturas: miradas en local; no se subieron a ningún lado todavía. Las genera `e2e/sistemas-errores.e2e.ts`.

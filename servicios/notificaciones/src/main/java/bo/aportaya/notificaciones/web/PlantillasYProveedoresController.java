@@ -93,6 +93,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<VersionDePlantillaDetalle> verVersionDePlantilla(UUID versionId) {
         Traza.marcarCasoDeUso("CU-80", "ver-version");
         var ctx = sesion.actual();
@@ -119,7 +120,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({"TABLERO_SISTEMAS_VER", "LECTURA_GENERAL"})
     public ResponseEntity<EstadoDeLaMensajeria> consultarEstadoDeLaMensajeria() {
         Traza.marcarCasoDeUso("CU-83", "estado-de-la-mensajeria");
         var e = estado.consultar(sesion.actual());
@@ -148,7 +149,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({"TABLERO_SISTEMAS_VER", "LECTURA_GENERAL"})
     public ResponseEntity<OperacionDeProveedores> consultarOperacionDeProveedores() {
         Traza.marcarCasoDeUso("CU-83", "operacion-de-proveedores");
         return ResponseEntity.ok(MapeoDeProveedores.operacion(operacion.consultar(sesion.actual())));
@@ -156,7 +157,7 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({"TABLERO_SISTEMAS_VER", "LECTURA_GENERAL"})
     public ResponseEntity<List<CambioDeProveedor>> listarCambiosDeProveedor(Integer limite) {
         Traza.marcarCasoDeUso("CU-83", "cambios-de-proveedor");
         var ctx = sesion.actual();

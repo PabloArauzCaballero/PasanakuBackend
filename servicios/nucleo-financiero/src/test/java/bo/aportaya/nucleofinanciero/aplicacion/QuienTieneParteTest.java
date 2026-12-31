@@ -42,7 +42,11 @@ class QuienTieneParteTest {
         var parte = new QuienTieneParte(
                 (negocio, persona) -> {
                     preguntas.incrementAndGet();
-                    LockSupport.parkNanos(Duration.ofMillis(300).toNanos()); // publicidad lenta
+                    // publicidad lenta: parkNanos puede volver antes de tiempo
+                    long fin = System.nanoTime() + Duration.ofMillis(300).toNanos();
+                    while (System.nanoTime() - fin < 0) {
+                        LockSupport.parkNanos(fin - System.nanoTime());
+                    }
                     return Vinculo.AJENA;
                 },
                 Duration.ofMillis(200));
@@ -66,5 +70,16 @@ class QuienTieneParteTest {
                 Duration.ofSeconds(10));
         assertThatThrownBy(() -> calla.en(NEGOCIO, PERSONA)).isInstanceOf(ServicioNoDisponible.class);
         assertThatThrownBy(() -> rompe.en(NEGOCIO, PERSONA)).isInstanceOf(ServicioNoDisponible.class);
+    }
+
+    @Test
+    @DisplayName("invalido · sin la declaracion no firma, y el rechazo dice como seguir (AP-CU11-29)")
+    void faltaDeclarar() {
+        var parte = new QuienTieneParte((negocio, persona) -> Vinculo.FALTA_DECLARACION, Duration.ofSeconds(10));
+        assertThatThrownBy(() -> parte.en(NEGOCIO, PERSONA))
+                .isInstanceOfSatisfying(
+                        bo.aportaya.plataforma.dominio.ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-29"));
+        assertThat(parte.estado(NEGOCIO, PERSONA)).isEqualTo(Vinculo.FALTA_DECLARACION);
     }
 }

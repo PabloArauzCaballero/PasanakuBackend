@@ -150,6 +150,8 @@ ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS formulario
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.formulario IS 'NULL';
 ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS hash_respuesta VARCHAR(64);
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.hash_respuesta IS 'NULL';
 ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS preparada_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_en IS 'NULL';
 ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS preparada_por UUID;
@@ -214,6 +216,8 @@ ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS iva_declarado NUMERIC
 COMMENT ON COLUMN erp.factura_proveedor.iva_declarado IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS registrada_por UUID;
 COMMENT ON COLUMN erp.factura_proveedor.registrada_por IS 'FK, NULL';
+ALTER TABLE erp.gasto_de_rendicion ADD COLUMN IF NOT EXISTS emisor VARCHAR(120);
+COMMENT ON COLUMN erp.gasto_de_rendicion.emisor IS 'NULL';
 ALTER TABLE erp.orden_compra ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN erp.orden_compra.creada_por IS 'FK, NULL';
 ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS cuenta_de_proveedor_id UUID;
@@ -322,6 +326,8 @@ ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS revisada_e
 COMMENT ON COLUMN notificaciones.version_plantilla.revisada_en IS 'NULL';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS revisada_por UUID;
 COMMENT ON COLUMN notificaciones.version_plantilla.revisada_por IS 'NULL';
+ALTER TABLE nucleo_financiero.aviso_de_restitucion ADD COLUMN IF NOT EXISTS socios_representados UUID[];
+COMMENT ON COLUMN nucleo_financiero.aviso_de_restitucion.socios_representados IS 'NULL';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.cierre_diario ADD COLUMN IF NOT EXISTS moneda CHAR(3);
@@ -427,6 +433,10 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_motivo V
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_motivo IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_responder_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_responder_hasta IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_respondido_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respondido_en IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_respuesta VARCHAR(1000);
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_respuesta IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS reclamo_terminado_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_terminado_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;

@@ -1,0 +1,159 @@
+# Recorrido del 2026-12-30 contra la pila desechable (datos sinteticos; tokens enmascarados).
+# Banderas encendidas solo en un override local: retiros, permiso de devolucion, declaracion exigida, reverso de pago con QR
+# y criterios de cribado SINTETICOS. Ningun archivo de configuracion del repositorio los enciende.
+  clave_dev.py rc=0: Dispositivo 9c77ceae… marcado como de confianza.
+  operadores sinteticos listos: SINT-SAL-CAR, SINT-SAL-VER, SINT-SAL-CU1, SINT-SAL-CU2, SINT-SAL-CON, SINT-SAL-RIE
+  ingreso carga POST /sesiones X-Request-Id=828b3ddf-6d7e-44d0-a2cb-042e29c354fb
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "9b0b3fde-99a5-4581-908e-d151343a207e", "expiraEn": "2026-12-31T04:03:33.468752Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso verifica POST /sesiones X-Request-Id=220b54e1-1f88-4bd2-9523-dec40db83760
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "521227f3-845f-4a7f-aa75-62f2e5cc41e4", "expiraEn": "2026-12-31T04:03:33.60427Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso cum1 POST /sesiones X-Request-Id=0d999ddb-73d5-4d41-8178-7ad920548386
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "f966f66e-144a-4422-973d-53d965de95d4", "expiraEn": "2026-12-31T04:03:33.723315Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso cum2 POST /sesiones X-Request-Id=3f84bdbd-0831-4125-bc26-0ba4b690f639
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "131c8d30-84e8-4e64-82f2-c2a92c4d1918", "expiraEn": "2026-12-31T04:03:33.841509Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso conta POST /sesiones X-Request-Id=8dca621b-d873-4393-9155-9152674a6f30
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "54e1ec76-21ac-48ab-9bb8-3bda21a6d6f4", "expiraEn": "2026-12-31T04:03:33.957221Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso riesgos POST /sesiones X-Request-Id=f8e51274-2db3-4d71-af85-c4326bd9f670
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "9b49603c-8f99-449b-aea9-a00c4a8b140c", "expiraEn": "2026-12-31T04:03:34.068506Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso persona POST /sesiones X-Request-Id=ea2ae8e4-3844-4c3f-82eb-a6db54d9cddd
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "1c1cc9be-6680-4464-96fb-ed492a095a4a", "expiraEn": "2026-12-31T04:03:34.841535Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso socio POST /sesiones X-Request-Id=ac65ce25-4ad0-41d7-b0a0-a604bda70731
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "a2ba1f7a-4082-4456-8ba4-ef0b5215b870", "expiraEn": "2026-12-31T04:03:34.967117Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+   POST /cribados/42020aac-cbcb-4e46-ba76-d6ca8bba62ea/liberacion X-Request-Id=e487a523-7175-4506-822f-949aa4ac5be3 Idempotency-Key=73f4a515-48c0-4549-a2df-dbaa76f107c5
+    pedido: {"fundamento": "Resolucion judicial sintetica", "evidencia": "Expediente sintetico 1"}
+    -> 200 {"cribadoId": "42020aac-cbcb-4e46-ba76-d6ca8bba62ea", "referenciaId": "c47a0000-0000-4000-8000-0000000000a1", "resultado": "CONFIRMADA", "coincidencias": 1, "versionesListas": "DOBLE-DECLARADO-A2-11", "listasSimuladas": true, "resueltoEn": "2026-12-30T20:03:00.985531Z", "creadoEn": "2026-12-30T20:03:00.954509Z", "liberadoEn": "2026-12-30T20:03:35.192478Z"}
+==> 0 se libera lo que quedo de antes: PASS — HTTP 200 
+   GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=1a051ba0-d26e-4981-a977-355841e70fa6
+    -> 200 {"cuentaId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "moneda": "BOB", "estado": "ACTIVA"}
+   POST /billetera/cotizaciones X-Request-Id=20c35f5f-d873-4d70-b9eb-c195ecb8ab90 Idempotency-Key=fdd24f4c-fe1e-4258-b8f9-6e15480d78de
+    pedido: {"operacion": "RECARGA", "cuentaBilleteraId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "monto": {"monto": "900.00", "moneda": "BOB"}}
+    -> 200 {"cotizacionId": null, "base": {"monto": "900.00", "moneda": "BOB"}, "comision": {"monto": "0.00", "moneda": "BOB"}, "impuesto": {"monto": "0.00", "moneda": "BOB"}, "costoTotal": {"monto": "0.00", "moneda": "BOB"}, "neto": {"monto": "900.00", "moneda": "BOB"}, "validaHasta": null, "gratuita": true, "salidasDisponibles": true}
+   POST /billetera/recargas X-Request-Id=84540fe5-6aa6-49a2-9cc0-9506d8466f09 Idempotency-Key=fdd24f4c-fe1e-4258-b8f9-6e15480d78de
+    pedido: {"cuentaBilleteraId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "monto": {"monto": "900.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "a5798313-6263-4e77-b454-9f683957d580", "estado": "PENDIENTE", "expiraEn": "2026-12-30T20:33:50.276405Z", "acreditara": {"monto": "900.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+   POST /recargas-de-prueba/a5798313-6263-4e77-b454-9f683957d580/pago X-Request-Id=472ed7ed-2294-402a-b50b-3df38edb44d5 Idempotency-Key=a96aac58-2e5d-459a-a49d-6d03d2459a85
+    -> 200 {"ordenRecargaId": "a5798313-6263-4e77-b454-9f683957d580", "transaccionId": "41e5798d-c1b3-4a12-95a0-44402990d70d", "saldoDespues": {"monto": "5289.50", "moneda": "BOB"}}
+   POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/qr X-Request-Id=6d7fd385-d53f-43a6-8ff7-001a3ae3c79f Idempotency-Key=e0f16977-129d-4460-be96-e39f21bdf964
+    pedido: {"modalidad": "DINAMICO", "monto": {"monto": "300.00", "moneda": "BOB"}, "concepto": "venta sintetica"}
+    -> 201 {"qrId": "b43e690a-433c-468e-b1f6-6a7c95404ba5", "contenido": "<enmascarado>", "modalidad": "DINAMICO", "monto": {"monto": "300.00", "moneda": "BOB"}, "expiraEn": "2026-12-30T20:18:50.470589Z"}
+   POST /billetera/qr/lecturas X-Request-Id=40ce43b8-c9ce-4e93-8181-c6e9c3beece7 Idempotency-Key=0f122511-d77d-4832-9c5c-448bb8f6a4be
+    pedido: {"contenido": "<enmascarado>"}
+    -> 200 {"qrId": "b43e690a-433c-468e-b1f6-6a7c95404ba5", "clase": "INTERNO", "modalidad": "DINAMICO", "monto": {"monto": "300.00", "moneda": "BOB"}, "destinatario": "****41bd", "negocio": {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "nombre": "<enmascarado>"}, "destinoDeConfirmacion": "<enmascarado>", "concepto": "venta sintetica", "expiraEn": "2026-12-30T20:18:50.470589Z"}
+  step-up PAGO_QR POST /sesiones/desafios X-Request-Id=d1fba711-d583-42b7-bae7-48e361ff080d Idempotency-Key=4d40981d-6e4d-43f5-a346-8893d2b562bb
+    pedido: {"proposito": "PAGO_QR", "ligadura": {"cuentaBilleteraId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "instrumentoDestinoId": "<enmascarado>", "monto": "300.00", "moneda": "BOB", "claveIdempotencia": "bd6cf99c-b0f9-4044-92c1-ffd3657ab5e4"}}
+    -> 201 {"desafioId": "3eb8c8e0-27bd-4a45-b99b-6f62b381d751", "expiraEn": "2026-12-30T20:08:50.514899Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/3eb8c8e0-27bd-4a45-b99b-6f62b381d751/verificacion X-Request-Id=dab0d5cf-f75d-4647-ba51-ea5f0a92f609 Idempotency-Key=aaa22a9d-cab1-41c1-ac9c-77275a7dc8ca
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+   POST /billetera/qr/pagos X-Request-Id=7571da64-62cb-444f-9a19-157bd02420e6 Idempotency-Key=bd6cf99c-b0f9-4044-92c1-ffd3657ab5e4
+    pedido: {"contenido": "<enmascarado>", "cuentaOrigenId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "evidenciaMfa": "<token-enmascarado>
+    -> 201 {"transaccionId": "4509f317-d064-4a5f-b340-4989672a66ce", "qrId": "b43e690a-433c-468e-b1f6-6a7c95404ba5", "monto": {"monto": "300.00", "moneda": "BOB"}, "destinatario": "****41bd", "negocio": {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "nombre": "<enmascarado>"}, "concepto": "venta sintetica", "saldoDespues": {"monto": "4989.50", "moneda": "BOB"}, "pagadoEn": "2026-12-30T20:04:00.093293Z"}
+==> 1 venta de 300.00: PASS — HTTP 201 
+   POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/qr X-Request-Id=64175e38-d9c8-4ace-9a97-b080f91975a6 Idempotency-Key=895920ca-ff3d-438a-a9c4-8673e93745fa
+    pedido: {"modalidad": "DINAMICO", "monto": {"monto": "200.00", "moneda": "BOB"}, "concepto": "venta sintetica"}
+    -> 201 {"qrId": "fee4696e-6591-4eb6-8db8-34e5a9fb8574", "contenido": "<enmascarado>", "modalidad": "DINAMICO", "monto": {"monto": "200.00", "moneda": "BOB"}, "expiraEn": "2026-12-30T20:19:00.152268Z"}
+   POST /billetera/qr/lecturas X-Request-Id=c1f219a6-4134-4bca-87d3-6dab15431876 Idempotency-Key=9758d952-8d90-4a1f-8120-599764bf9bc4
+    pedido: {"contenido": "<enmascarado>"}
+    -> 200 {"qrId": "fee4696e-6591-4eb6-8db8-34e5a9fb8574", "clase": "INTERNO", "modalidad": "DINAMICO", "monto": {"monto": "200.00", "moneda": "BOB"}, "destinatario": "****41bd", "negocio": {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "nombre": "<enmascarado>"}, "destinoDeConfirmacion": "<enmascarado>", "concepto": "venta sintetica", "expiraEn": "2026-12-30T20:19:00.152268Z"}
+  step-up PAGO_QR POST /sesiones/desafios X-Request-Id=70c54928-8524-474a-a497-79d1b8022544 Idempotency-Key=353d83e5-fa06-4e36-9dce-97544f9ee70e
+    pedido: {"proposito": "PAGO_QR", "ligadura": {"cuentaBilleteraId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "instrumentoDestinoId": "<enmascarado>", "monto": "200.00", "moneda": "BOB", "claveIdempotencia": "f55b02db-0fff-40d8-a240-3807130db5a4"}}
+    -> 201 {"desafioId": "644ea74d-8067-421c-8d84-0ba66afdc487", "expiraEn": "2026-12-30T20:09:00.200787Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/644ea74d-8067-421c-8d84-0ba66afdc487/verificacion X-Request-Id=f4446864-89cd-466e-8055-608410cf7717 Idempotency-Key=a435e0d3-4071-406a-ac32-500e1c3e51cf
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+   POST /billetera/qr/pagos X-Request-Id=c67f5db3-4f6c-4078-a245-37ecad5c05ee Idempotency-Key=f55b02db-0fff-40d8-a240-3807130db5a4
+    pedido: {"contenido": "<enmascarado>", "cuentaOrigenId": "99dfd93c-af5d-44e9-8e80-47ea659be192", "evidenciaMfa": "<token-enmascarado>
+    -> 201 {"transaccionId": "c90042be-0257-499a-b37e-b33cb1c82fe6", "qrId": "fee4696e-6591-4eb6-8db8-34e5a9fb8574", "monto": {"monto": "200.00", "moneda": "BOB"}, "destinatario": "****41bd", "negocio": {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "nombre": "<enmascarado>"}, "concepto": "venta sintetica", "saldoDespues": {"monto": "4789.50", "moneda": "BOB"}, "pagadoEn": "2026-12-30T20:04:30.27661Z"}
+==> 1 venta de 200.00: PASS — HTTP 201 
+   PUT /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/cuenta-bancaria X-Request-Id=43800ce8-2279-43d5-a7ad-041c152e327d Idempotency-Key=a75780aa-8bc8-4c34-acd8-3339cfefa301
+    pedido: {"entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "<enmascarado>", "titularNombre": "<enmascarado>", "titularDocumento": "<enmascarado>"}
+    -> 200 {"instrumentoId": "65ee49f9-f695-46ed-8eef-da1379257cce", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "PENDIENTE", "bloqueadoHasta": "2026-12-30T20:04:30.453808Z", "verificadoEn": null}
+==> 2 cuenta de cobro: PASS — HTTP 200 
+   POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/cuenta-bancaria/verificacion X-Request-Id=ea4f7e12-496e-4aa9-b42b-5ba58b6b52ec Idempotency-Key=001777f3-d4b4-401b-8930-22620b9a6dfb
+    pedido: {"decision": "VERIFICAR"}
+    -> 200 {"instrumentoId": "65ee49f9-f695-46ed-8eef-da1379257cce", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-30T20:04:30.453808Z", "verificadoEn": "2026-12-30T20:04:30.47288Z"}
+==> 2 la verifica otra persona: PASS — HTTP 200 
+  saldo antes de frenar GET /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1 X-Request-Id=55642bb1-84f9-416e-8580-19ae9da05421
+    -> 200 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "cuentaBilleteraId": "7c34b0a5-cf02-41bd-ad28-0a1ceb9083c0", "moneda": "BOB", "disponible": {"monto": "1500.00", "moneda": "BOB"}, "porLiberar": {"monto": "0.00", "moneda": "BOB"}, "enRetiro": {"monto": "0.00", "moneda": "BOB"}, "retirosHabilitados": true, "cuentaBancaria": {"instrumentoId": "65ee49f9-f695-46ed-8eef-da1379257cce", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-30T20:04:30.453808Z", "verificadoEn": "2026-12-30T20:04:30.47288Z"}, "enRevision": null, "calculadoEn": "2026-12-30T20:04:30.497328Z"}
+   POST /sesiones X-Request-Id=83e318e3-ad17-462a-b46a-59c39fd93425
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "c14a88fb-f4b1-4f16-9cb4-836a205a9cb4", "expiraEn": "2026-12-31T04:04:30.518305Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+   POST /cribados X-Request-Id=6a4235f4-8a55-488d-a4cb-9b2f29fb41ab Idempotency-Key=cb79d126-4a0f-423b-ae16-1a37fd3555e3
+    pedido: {"tipoContraparte": "PERSONA_JURIDICA", "referenciaId": "c47a0000-0000-4000-8000-0000000000a1", "razonSocial": "Comercial Ficticia de Prueba SA", "nit": "900000001"}
+    -> 201 {"cribadoId": "ca5d3843-a09e-4061-962c-d54b548bbd31", "referenciaId": "c47a0000-0000-4000-8000-0000000000a1", "resultado": "COINCIDENCIA_POTENCIAL", "coincidencias": 1, "versionesListas": "DOBLE-DECLARADO-A2-11", "listasSimuladas": true, "resueltoEn": null, "creadoEn": "2026-12-30T20:04:30.670972Z", "liberadoEn": null}
+==> 3 el control encuentra la coincidencia: PASS — HTTP 201 
+   POST /cribados/ca5d3843-a09e-4061-962c-d54b548bbd31/resolucion X-Request-Id=59d96329-76bf-48df-b6df-89a07bd38823 Idempotency-Key=249c3577-f5fe-4d02-813c-e2468691e8ca
+    pedido: {"decision": "CONFIRMADA", "fundamento": "Es la misma, caso sintetico", "evidencia": "Documento sintetico revisado"}
+    -> 200 {"cribadoId": "ca5d3843-a09e-4061-962c-d54b548bbd31", "referenciaId": "c47a0000-0000-4000-8000-0000000000a1", "resultado": "CONFIRMADA", "coincidencias": 1, "versionesListas": "DOBLE-DECLARADO-A2-11", "listasSimuladas": true, "resueltoEn": "2026-12-30T20:04:30.700869Z", "creadoEn": "2026-12-30T20:04:30.670972Z", "liberadoEn": null}
+==> 3 Cumplimiento la confirma: PASS — HTTP 200 
+==> 4 el aviso marco la billetera del negocio: PASS — frenada=t
+  billetera frenada GET /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1 X-Request-Id=cc8cfba5-579c-4e53-b1f7-ce8f9f723048
+    -> 200 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "cuentaBilleteraId": "7c34b0a5-cf02-41bd-ad28-0a1ceb9083c0", "moneda": "BOB", "disponible": {"monto": "0.00", "moneda": "BOB"}, "porLiberar": {"monto": "0.00", "moneda": "BOB"}, "enRetiro": {"monto": "0.00", "moneda": "BOB"}, "retirosHabilitados": true, "cuentaBancaria": {"instrumentoId": "65ee49f9-f695-46ed-8eef-da1379257cce", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-30T20:04:30.453808Z", "verificadoEn": "2026-12-30T20:04:30.47288Z"}, "enRevision": {"monto": "1500.00", "moneda": "BOB"}, "calculadoEn": "2026-12-30T20:04:33.116799Z"}
+==> 4 disponible 0.00 y lo retenido aparte: PASS — disponible 0.00
+  step-up RETIRO POST /sesiones/desafios X-Request-Id=8f72a1ea-f612-4b79-ab85-62812a793756 Idempotency-Key=3c4eba9a-fce3-4f9c-89de-9a5a7f1e93da
+    pedido: {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": "7c34b0a5-cf02-41bd-ad28-0a1ceb9083c0", "instrumentoDestinoId": "<enmascarado>", "monto": "100.00", "moneda": "BOB", "claveIdempotencia": "947b1eb3-ecc4-4e8c-b135-f7533ae4ca05"}}
+    -> 201 {"desafioId": "8f6fc4d8-0161-49c1-87ae-2055782f6bb8", "expiraEn": "2026-12-30T20:09:33.136159Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/8f6fc4d8-0161-49c1-87ae-2055782f6bb8/verificacion X-Request-Id=7b8c2f31-f1a1-4cbc-a9da-4e6cdbd2f10a Idempotency-Key=25b55b33-b8e5-4025-a364-9233c5efdef5
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+  retiro FRENADO POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/retiros X-Request-Id=3a8078c2-60c2-40cc-ac6b-9248f3abbad2 Idempotency-Key=947b1eb3-ecc4-4e8c-b135-f7533ae4ca05
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "evidenciaMfa": "<token-enmascarado>
+    -> 409 {"codigo": "AP-CU149-06", "mensaje": "Tu cuenta esta en revision. Escribinos y te ayudamos.", "trazaId": "3a8078c2-60c2-40cc-ac6b-9248f3abbad2"}
+    ordenes de retiro nuevas: 0
+==> 4 retiro frenado: PASS — HTTP 409 AP-CU149-06, ordenes nuevas 0
+   POST /billetera/reversos X-Request-Id=f83e69da-e8f7-4666-927f-9d1970a4b760 Idempotency-Key=bcca7017-0cff-4ea4-be43-e2aad6711cc4
+    pedido: {"transaccionOriginalId": "4509f317-d064-4a5f-b340-4989672a66ce", "tipo": "ERROR_OPERATIVO", "motivo": "Compra sintetica no entregada al comprador"}
+    -> 201 {"solicitudId": "d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2", "estado": "SOLICITADA"}
+==> 5 contabilidad pide el reverso: PASS — HTTP 201 
+   POST /billetera/reversos X-Request-Id=8522472e-9b07-4ca2-8b35-20c4ddd87c7e Idempotency-Key=4ca536da-a4d5-4941-826d-21a175dcb6d6
+    pedido: {"transaccionOriginalId": "c90042be-0257-499a-b37e-b33cb1c82fe6", "tipo": "ERROR_OPERATIVO", "motivo": "Compra sintetica no entregada al comprador"}
+    -> 201 {"solicitudId": "f9c5f82e-2b34-4802-b251-1acee455957f", "estado": "SOLICITADA"}
+==> 5 contabilidad pide el reverso: PASS — HTTP 201 
+   POST /billetera/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/autorizacion X-Request-Id=248b26f3-b554-4d15-8074-bb3cd22fdaf0 Idempotency-Key=5effd4ff-9b61-4123-b6fd-741d69effdc7
+    -> 422 {"codigo": "AP-CU14-15", "mensaje": "Esta devolucion queda en espera. No se movio nada.", "detalle": {}, "trazaId": "248b26f3-b554-4d15-8074-bb3cd22fdaf0"}
+==> 5 sin permiso, la devolucion espera: PASS — HTTP 422 AP-CU14-15
+==> 5 y no se movio nada: PASS — saldo 1500.00
+   POST /contabilidad/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/permiso-de-devolucion X-Request-Id=e6059c8f-ed00-4774-9850-40a8bd39c239 Idempotency-Key=86309dcf-3b79-488e-b73c-419cd4b527ee
+    pedido: {"motivo": "Compra sintetica no entregada, se devuelve"}
+    -> 422 {"codigo": "AP-CU11-29", "mensaje": "Antes de firmar por ese negocio hay que declarar que no tenes relacion con el, o cargar tu documento.", "detalle": {"socioId": "c47a0000-0000-4000-8000-0000000000a1"}, "trazaId": "e6059c8f-ed00-4774-9850-40a8bd39c239"}
+==> 6 sin documento ni declaracion no firma: PASS — HTTP 422 AP-CU11-29
+   POST /socios/c47a0000-0000-4000-8000-0000000000a1/declaraciones-sin-vinculo X-Request-Id=74ed950e-4424-4803-ac27-fd50fbf886c6 Idempotency-Key=c870ddfc-dec2-42f3-9e10-94e73f4797a2
+    pedido: {"declaroNoTenerRelacion": true}
+    -> 201 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "venceEn": "2027-12-30T20:04:33.935245Z"}
+==> 6 cum1 declara que no tiene relacion: PASS — HTTP 201 
+   POST /socios/c47a0000-0000-4000-8000-0000000000a1/declaraciones-sin-vinculo X-Request-Id=8576e751-900d-4031-b2cf-16b88f179890 Idempotency-Key=8228008e-e8c4-4d30-abf7-d8886029c1e7
+    pedido: {"declaroNoTenerRelacion": true}
+    -> 201 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "venceEn": "2027-12-30T20:04:33.958491Z"}
+==> 6 cum2 declara que no tiene relacion: PASS — HTTP 201 
+   POST /contabilidad/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/permiso-de-devolucion X-Request-Id=0f07a64d-3243-4c00-9e2a-34092057e822 Idempotency-Key=fc4fdd9c-2b4e-4b0d-830a-0436258a8d06
+    pedido: {"motivo": "Compra sintetica no entregada, se devuelve"}
+    -> 201 {"solicitudId": "d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2", "socioId": "c47a0000-0000-4000-8000-0000000000a1", "estado": "PEDIDO"}
+==> 6 la primera firma: PASS — HTTP 201 
+   POST /contabilidad/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/permiso-de-devolucion/aprobacion X-Request-Id=f64c8281-4fdd-4503-91af-01442f95b0f5 Idempotency-Key=9c773087-45ea-48b9-8498-ac044b804b08
+    -> 422 {"codigo": "AP-CU14-17", "mensaje": "La segunda firma tiene que ser de otra persona.", "detalle": {}, "trazaId": "f64c8281-4fdd-4503-91af-01442f95b0f5"}
+==> 6 la misma persona no aprueba: PASS — HTTP 422 AP-CU14-17
+   POST /contabilidad/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/permiso-de-devolucion/aprobacion X-Request-Id=c8316261-7419-4ce4-b7fc-0049b08dfa24 Idempotency-Key=c737e92c-15a4-4ac2-934d-6b1e0a7c4a89
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "c8316261-7419-4ce4-b7fc-0049b08dfa24"}
+==> 6 quien no es de Cumplimiento, 403: PASS — HTTP 403 AP-SEG-01
+   POST /contabilidad/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/permiso-de-devolucion/aprobacion X-Request-Id=56235519-6e18-4de0-8b98-7466abad8912 Idempotency-Key=52c08fcf-7e0f-4df8-b2f6-a6b56b288032
+    -> 200 {"solicitudId": "d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2", "socioId": "c47a0000-0000-4000-8000-0000000000a1", "estado": "APROBADO"}
+==> 6 la segunda firma: PASS — HTTP 200 
+   POST /billetera/reversos/d8ad55be-1679-40d5-a0f2-0c2e4ebfc3c2/autorizacion X-Request-Id=88a149a4-9af3-49fb-8981-010830c64910 Idempotency-Key=15777f01-974a-40ac-a1e6-b42760b2a68e
+    -> 201 {"reversoId": "9024e15a-47e0-4915-a9eb-581587103978", "transaccionReversoId": "c6dc454c-a552-4c56-93fc-b2f533e680a5", "generaObligacionDeRestitucion": false}
+==> 7 ahora sale esa devolucion: PASS — HTTP 201 
+==> 7 salieron 300.00 y nada mas: PASS — 1500.00 -> 1200.00
+==> 7 el negocio sigue frenado: PASS — frenada=t
+   POST /billetera/reversos/f9c5f82e-2b34-4802-b251-1acee455957f/autorizacion X-Request-Id=13a249e2-ec9a-4fae-ba0b-52871a7e174a Idempotency-Key=d97f80ee-3ac0-4652-8dbc-8b158c686d72
+    -> 422 {"codigo": "AP-CU14-15", "mensaje": "Esta devolucion queda en espera. No se movio nada.", "detalle": {}, "trazaId": "13a249e2-ec9a-4fae-ba0b-52871a7e174a"}
+==> 7 la otra devolucion sigue esperando: PASS — HTTP 422 AP-CU14-15
+==> 7 el permiso quedo usado, una vez: PASS — 
+==> 7 el asiento de la devolucion cuadra: PASS — debe = haber
+RESUMEN: 27 PASS, 0 FAIL

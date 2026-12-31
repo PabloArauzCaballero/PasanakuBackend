@@ -72,7 +72,7 @@ class AtrasadosContratoTest {
             assertThat(suyos).allMatch(t -> t.startsWith(esquema));
             permitidos.addAll(suyos);
         }
-        assertThat(permitidos).isEqualTo(leidos).hasSize(12);
+        assertThat(permitidos).isEqualTo(leidos).hasSize(14);
     }
 
     @Test

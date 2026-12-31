@@ -153,6 +153,9 @@ echo "· base vieja: el esquema de ${base:0:9} con sus datos de desarrollo"
 git archive "$base" sql | tar -x -C "$tmp"
 armar ci_vieja "$tmp/sql"
 psql -d ci_vieja -v ON_ERROR_STOP=1 -q -f "$tmp/sql/61_dev/sembrar_dev.sql" > /dev/null
+# En TEST hay cargos sembrados antes de que existiera `rol.departamento`: quedaron sin el, y sin el la sesion de un operador
+# entra sin acceso a los datos de su area (la campana le sale vacia). Aca se arma ese caso y `probar` exige que se complete.
+psql -d ci_vieja -v ON_ERROR_STOP=1 -qc "UPDATE identidad.rol SET departamento = NULL WHERE es_sistema"
 filas ci_vieja > "$tmp/antes"
 echo "  $(awk '{s += $2} END {print s}' "$tmp/antes") filas en $(wc -l < "$tmp/antes") tablas"
 psql -d postgres -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS ci_directa WITH (FORCE)" -c "CREATE DATABASE ci_directa TEMPLATE ci_vieja"
@@ -174,6 +177,12 @@ sobrantes() {
       split(objeto, parte, "."); if (!((parte[1] "." parte[2]) in tabla)) next
     }
     { print }' "$tmp/nueva" "$1"
+}
+
+# Cada cargo del catalogo con lo que decide su acceso: tiene que quedar igual que en una base nueva.
+cargos() {
+  psql -d "$1" -v ON_ERROR_STOP=1 -qtA -F ' ' -c "SELECT codigo, ambito, coalesce(departamento, 'SIN_DEPARTAMENTO'),
+    coalesce(clase_catalogo, '-') FROM identidad.rol WHERE es_sistema ORDER BY codigo COLLATE \"C\""
 }
 
 probar() { # nombre del camino, base
@@ -204,6 +213,12 @@ probar() { # nombre del camino, base
       echo "  base actualizada: ${quedo:0:300}"
     done < <(head -15 <<< "$faltan")
     fallo "una base actualizada queda distinta de una nueva en $(wc -l <<< "$faltan") pieza(s) ($camino)."
+  fi
+  cargos ci_nueva > "$tmp/cargos-nueva"
+  cargos "$bd" > "$tmp/cargos"
+  if ! diff "$tmp/cargos-nueva" "$tmp/cargos" > "$tmp/dif"; then
+    head -10 "$tmp/dif"
+    fallo "hay cargos que en una base actualizada quedan distintos de una nueva, y con otro acceso ($camino)."
   fi
   sobran=$(sobrantes "$tmp/piezas2")
   if [ -n "$sobran" ]; then

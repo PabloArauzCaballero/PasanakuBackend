@@ -1,0 +1,23 @@
+# H1.S3.M3 · 2026-12-30 · pila real (17 servicios + Kong) · identidad (E17), aportes y núcleo (E1) reales; buzón, S3 y pasarela son dobles
+$ python3 guiones/suspension_real.py  → rc=0
+BIEN limite: sin medida: 200 hayMedida=False
+BIEN correcto: proponer: 201 CAUTELAR
+BIEN correcto: la sesion nueva es RESTRINGIDO: alcance=RESTRINGIDO
+BIEN correcto: ve su medida: 200 estado=CAUTELAR campos=['causal', 'descargoPresentado', 'estado', 'expedienteId', 'hayMedida', 'motivo', 'textos', 'vigenteHasta']
+BIEN invalido: cargar queda cerrado: 403 AP-SEG-02
+BIEN invalido: descargo demasiado corto: 400 AP-VAL-01
+BIEN correcto: responde: 200 CAUTELAR
+BIEN correcto: paga: 201 EN_PROCESO
+BIEN limite: un solo pago acreditado aunque se repita: obligacion=PAGADO acreditados=1 pagos=1 dup=200
+BIEN invalido: quien propone no decide: 403 AP-SEG-01
+BIEN invalido: no se decide sin vencer el plazo: 422 AP-CU134-07
+BIEN correcto: se levanta: 200 DESESTIMADA
+BIEN correcto: vuelve: alcance=None billetera=200
+MAL: 0 []
+
+# Por la app web (flutter build web --profile, Chromium 390x844) contra los mismos servicios: guiones/pantalla.cjs
+ingreso restringido -> «Tu cuenta» (claro y oscuro) · «Contar qué pasó» -> «Recibimos lo que nos contaste» · «Pagar Bs 100,00» -> «Aportar Bs 100,00» -> en proceso
+base después del pago desde la app: obligación PAGADO | historial_estado_pago ACREDITADO
+levantar.py -> decision: 200 DESESTIMADA · «Actualizar mi cuenta» -> «Tu billetera» con el movimiento «Cuota de tu pasanaku Bs 100,00»
+consola: el único error es 403 en conversaciones/soporte/tickets (interruptor apagado; la pantalla no ofrece el botón)
+capturas miradas (9); no se versionan

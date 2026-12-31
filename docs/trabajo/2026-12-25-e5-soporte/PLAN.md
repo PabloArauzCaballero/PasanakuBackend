@@ -155,9 +155,9 @@
 | H5.S3.M3 | Gates y PR al día | verdes | scripts del CI | HECHO |
 
 ## H6 — Chat del negocio sin depender de publicidad (PR aparte, después del #983)
-**CA:** Dado un miembro dado de alta o revocado en un socio, cuando `publicidad` lo publica, entonces entra o sale del chat, y revocarlo corta la conexión abierta. **DoD:** Kafka real y rol `svc_conversaciones`. **Estado:** TODO
+**CA:** Dado un miembro dado de alta o revocado en un socio, cuando `publicidad` lo publica, entonces entra o sale del chat, y revocarlo corta la conexión abierta. **DoD:** Kafka real y rol `svc_conversaciones`. **Estado:** HECHO
 ### H6.S1 — Consumidor
-**CA:** idempotente y sin volver atrás. **DoD:** pruebas de integración. **Estado:** TODO
+**CA:** idempotente y sin volver atrás. **DoD:** pruebas de integración. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H6.S1.M9 | La operación adjunta al ticket se confirma con su servicio dueño | si no contesta, se abre igual y el operador ve «sin verificar» | `*OperacionesDeLaPersona*`, `*CU160*`, `ng test` | HECHO |
@@ -166,7 +166,7 @@
 | H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`), con sus pruebas; el contrato es `publicidad.miembro_de_socio_actualizado` {socioId, usuarioId, rol, activo, version} | integración con Kafka y `svc_conversaciones`, cuando entre su PR | HECHO (`bbc5a9872f`; `CU155AccesoQueSeQuitaKafkaTest` 3/3 y `CU155CambioSinAplicarKafkaTest` 6/6, Kafka real, 2026-12-27) |
 | H6.S1.M3 | Revocar corta el chat abierto | no le llega el mensaje siguiente y el socket cierra con 4403; el acceso devuelto recupera lo perdido | `*CU155RevocarMiembroEnVivoTest*` (acceso y réplica reales; la fila la escribe la fixtura en lugar de E7) | HECHO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
-| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | A MEDIAS (hecha en `89a323fefb`, en su rama; **no está** en la base de cierre de roles) |
+| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | HECHO (2026-12-30: ya está en `dev`; `ReclamosController.java:112`, `pantalla_mis_reclamos.dart:22`; `flutter test …/mis_reclamos_test.dart` en verde, `*CU52MisReclamos*` 3/3 y `*ReclamoPropio*` 6/6; `evidencia/cien-mis-reclamos.txt`) |
 | H6.S1.M11 | Lectura adelantada de R3 y T2: rol real en la prueba de avisos, bandeja además del push, tope total al confirmar la operación, rutas de tickets en el inventario de capturas | quien no tiene push se entera igual; cuatro lecturas lentas no se suman | integración de `notificaciones`, `*OperacionesDeLaPersona*`, `inventario_test.dart` | HECHO |
 | H6.S1.M12 | Los avisos de soporte cruzan por Kafka entre los dos servicios | el evento real llega a la bandeja | recorrido con los dos servicios | HECHO |
 
@@ -198,7 +198,7 @@
 | H7.S2.M2 | App: el hilo explica el reclamo, el plazo y que no se puede cancelar | se ve y se puede contestar | `flutter test test/widget/soporte` | HECHO |
 | H7.S2.M3 | Capturas miradas | tres anchos, dos temas | guiones de capturas | HECHO |
 | H7.S2.M4 | Regresión y reporte | todo en verde | suites y gates | HECHO |
-| H7.S2.M5 | Conectar con `publicidad` y el núcleo reales | el caso completo, con el dinero | recorrido con los tres servicios, cuando existan los eventos de E3 y la congelación de E11 | TODO (2026-12-27: no corrió; `dev` 84c61c883 no tiene los eventos de E3 ni la congelación de E11) |
+| H7.S2.M5 | Conectar con `publicidad` y el núcleo reales | el caso completo, con el dinero | recorrido con los tres servicios, cuando existan los eventos de E3 y la congelación de E11 | HECHO (2026-12-30: publicidad, conversaciones y nucleo-financiero reales: devolución y pago, con el asiento 2.1.01 / 2.3.02 por 45,00; `../2026-12-30-cien-por-ciento/compras/evidencia/recorrido_reclamo.txt` 41/41) |
 | H7.S2.M6 | «¿No fuiste vos?» abre un ticket de seguridad con el tema elegido | ruta fija `/soporte/tickets/nuevo/seguridad` | `flutter test test/widget/soporte` | HECHO |
 
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |
@@ -234,7 +234,7 @@
 **CA:** Dado un reclamo abierto, cuando quien atiende propone a quién le corresponde el dinero, entonces no se publica nada hasta
 que otra persona, con un permiso que ya autoriza devoluciones, lo confirma; y nada dice «pagado» antes del pago.
 **DoD:** suites de `conversaciones` y `publicidad`, `ng test`, `flutter test` de soporte, aplicar el esquema dos veces.
-**Decidido por el dueño (lo transmite la orquestadora, 2026-12-27):** va antes de conectar `publicidad`. **Estado:** EN CURSO
+**Decidido por el dueño (lo transmite la orquestadora, 2026-12-27):** va antes de conectar `publicidad`. **Estado:** HECHO (2026-12-30: `conversaciones` 285 de integración, `publicidad` 699, `ng test` soporte 53/53 y el recorrido real; repetido sobre la unión, salida en `evidencia/h9-suites-20261230.txt`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|

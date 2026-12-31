@@ -37,7 +37,7 @@
 | H1.S3.M4 | E9 H4.S1.M4 | Sin la app: web o tienda | sin tienda configurada va a la web | `integrationTest --tests '*CU188*'` | HECHO: `d19d95f23f`, casos `cu188_*` de `CU187Test` |
 | H2.S1.M1 | E10 H1.S2.M1 | App web sin fuentes sobrantes | primer cuadro idéntico | build real y comparación | HECHO: `d9cd01a8b0`, `2026-12-27-cierre-links/evidencia/e10-h1-s2-app-web.txt` |
 | H2.S1.M2 | E10 H1.S2.M2 | Brotli y huella en la app web | segunda visita con un pedido propio | medición | HECHO: `d9cd01a8b0`, misma evidencia (segunda visita: 3 pedidos, los 3 en 304) |
-| H2.S2.M1 | E10 H4.S1.M1 | Lista de colas muertas y fallidos sin cuerpo | cada pendiente con motivo | prueba con Kafka | A MEDIAS: la cola muerta se lista con su motivo (`a27ae66ba5`, `CU191Test`); los envíos fallidos del outbox solo se cuentan por servicio, no se listan uno por uno |
+| H2.S2.M1 | E10 H4.S1.M1 | Lista de colas muertas y fallidos sin cuerpo | cada pendiente con motivo | prueba con Kafka | HECHO. Cada servicio expone sus envíos fallidos (`GET /envios-fallidos/<servicio>`) y la pantalla los junta; probado con un envío que falla contra Kafka ([reporte](../2026-12-30-envios-fallidos/REPORTE.md)) |
 | H2.S2.M2 | E10 H4.S1.M2 | Reproceso con permiso, motivo y rastro | dos pedidos, un efecto | prueba con Kafka | HECHO: `a27ae66ba5`, `CU191Test` |
 | H2.S2.M3 | E10 H4.S1.M3 | Pantalla | cuatro estados y confirmación | pruebas y capturas | HECHO: `08e8c2e1d1`, `pantalla-colas-muertas.spec.ts` (con axe) y capturas |
 | H2.S3.M1 | E10 H5.S1.M1 | Medir primer pedido con `minimum-idle` 0 y 1 | tabla p50/p95 | script | HECHO: `392c8c5108`, `evidencia/e10-h5.txt` |
@@ -55,20 +55,20 @@
 ## H4 — Octava: cerrar los seis puntos de publicidad (retomado 2026-12-29)
 **CA:** dado el commit `6e55b814a4` (escrito sin verificar), cuando se corren sus pruebas sobre la séptima final, entonces cada
 punto tiene una prueba nombrada y un resultado literal. **DoD:** `testClasses`, `spotlessCheck`, `testBarrido`, `contractTest`,
-`test`/`webTest`/`integrationTest` de `publicidad`, `erp`, `auditoria` y mensajería, y `scripts/verificar_*.py`. **Estado:** A MEDIAS
+`test`/`webTest`/`integrationTest` de `publicidad`, `erp`, `auditoria` y mensajería, y `scripts/verificar_*.py`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Unir la séptima final `7831a185d` | sin choques | `git merge` | HECHO: `37118af7c` |
-| H4.S1.M2 | P1 · anular el último cobro reabre la corrección | la factura vuelve a admitirla | `CU104CorreccionDePublicidadTest`, `CU114CondicionesDeCorreccionTest`, `CU114AvisosDeErpKafkaTest` | A MEDIAS: pasan las de base; el caso Kafka no corrió (Docker apagado) |
+| H4.S1.M2 | P1 · anular el último cobro reabre la corrección | la factura vuelve a admitirla | `CU104CorreccionDePublicidadTest`, `CU114CondicionesDeCorreccionTest`, `CU114AvisosDeErpKafkaTest` | HECHO (2026-12-30): incluido el caso con Kafka real (`CU114AvisosDeErpKafkaTest` 3/3); `evidencia/h4-20261230.txt` |
 | H4.S1.M3 | P2 · comprobante fiscal (AP-CU114-19) | se rechaza | `CU114CondicionesDeCorreccionTest` | HECHO |
 | H4.S1.M4 | P3 · ALR-83 contada en el broker | suena hasta que se atiende | `MedidorDeColasMuertasTest`, `ensayo_metricas.py`, `contractTest` | HECHO |
 | H4.S1.M5 | P4 · ALR-84 correcciones sin confirmar | la métrica sale de la base | `CU114CondicionesDeCorreccionTest`, `ensayo_metricas.py` | HECHO |
 | H4.S1.M6 | P5 · nota sobre cuenta ya anulada | atendida sin efecto | `CU104CorreccionDePublicidadTest` | HECHO |
-| H4.S1.M7 | P6 · contrato del aviso nuevo (pacto y esquema) | el consumidor cumple el pacto | `CU114AvisosDeErpKafkaTest`, `contractTest` | A MEDIAS: esquema y pacto escritos; el consumidor contra Kafka no corrió |
+| H4.S1.M7 | P6 · contrato del aviso nuevo (pacto y esquema) | el consumidor cumple el pacto | `CU114AvisosDeErpKafkaTest`, `contractTest` | HECHO (2026-12-30): el consumidor cumple el pacto contra Kafka real; `evidencia/h4-20261230.txt` |
 | H4.S2.M1 | Incidentes: evaluar el parche | aplica limpio o queda escrito qué falta | `git apply --check` | HECHO: no aplica (ver reporte) |
 
-| H4.S2.M2 | Aplicar incidentes resolviendo los conflictos | sus pruebas dirigidas pasan | `cumplimiento` test/webTest/integrationTest, `ng test` de cumplimiento | A MEDIAS: `cumplimiento` y backoffice en verde; las pruebas de repositorio y Kafka de `notificaciones` piden Docker |
+| H4.S2.M2 | Aplicar incidentes resolviendo los conflictos | sus pruebas dirigidas pasan | `cumplimiento` test/webTest/integrationTest, `ng test` de cumplimiento | HECHO (2026-12-30): `cumplimiento`, backoffice y las pruebas de repositorio y Kafka de `notificaciones`; `evidencia/h4-20261230.txt` |
 | H4.S1.M8 | Reintento de compra igual fuera de UTC (CU-139) | el segundo pedido es igual al primero | `CU139ConfirmacionDeCompraTest` | HECHO |
 
 El commit original no enumera «seis»: nombra cinco (P1–P5). P6 es la lectura de esta sesión, a confirmar con quien lo pidió.

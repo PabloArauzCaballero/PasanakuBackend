@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * CU-34: a quienes les va a regir un tarifario nuevo (decision del 2026-12-30): personas con la billetera activa a las que ese
- * precio les va a tocar, no quienes estan en grupos que conservan el anterior. Lo saben los servicios dueños de la billetera y
- * del grupo; aca solo se pregunta, por paginas.
+ * CU-34: a quienes les va a regir un tarifario nuevo (decision del 2026-12-30): las personas con la billetera activa. Quien
+ * ademas esta en un grupo que conserva el precio anterior tambien lo recibe: paga el nuevo en todo lo que no es de ese grupo.
+ * Lo sabe el servicio dueño de la billetera; aca solo se pregunta, por paginas.
  */
 public interface PersonasALasQueLesRige {
 

@@ -1,0 +1,6 @@
+2026-12-30 · lote negocios
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CuentasRestringidas*'   -> 10 pruebas, 0 fallas
+$ ./gradlew :servicios:nucleo-financiero:integrationTest   (incluye SalidasPorOrigenRepositorioTest)  -> 0 fallas
+$ ./gradlew :servicios:cumplimiento:{test,webTest,contractTest,integrationTest}    -> 1005 pruebas, 0 fallas
+No cubierto: la condicion 107 (identidad no la emite) y la prueba de R4 sobre las tres causas.
+Observado: la cuota con saldo la frena el cribado y no la medida de identidad (decision D14), asi que por la cuota se distinguen.

@@ -491,6 +491,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "RECLAMO_PRORROGADO",
+          "descripcion": "Se amplió el plazo para responder un reclamo",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "RECLAMO_INSTANCIA_RESUELTA",
+          "descripcion": "Se resolvió la instancia superior de un reclamo",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
         }
       ]
     },
@@ -1066,6 +1092,32 @@
           "activo": true
         },
         {
+          "tipo": "RESTITUCION_HABILITADA",
+          "descripcion": "Se te va a cobrar plata de un pago anulado y tenés plazo para reclamar",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "RESTITUCION_DE_NEGOCIO_HABILITADA",
+          "descripcion": "Se le va a cobrar a un negocio un pago anulado cuya plata ya se había usado",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "DESCARGO_HABILITADO",
           "descripcion": "Se te imputó un incumplimiento y tenés plazo para presentar descargo",
           "categoria": "REGULATORIA",
@@ -1439,6 +1491,32 @@
           "activo": true
         },
         {
+          "tipo": "RECARGO_ANULADO_POR_SUSPENSION",
+          "descripcion": "Se quitó un recargo por mora sumado con la cuenta suspendida",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RECARGO_REPUESTO",
+          "descripcion": "Vuelve un recargo por mora que se había quitado por una suspensión más corta de lo avisado",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
           "tipo": "RECARGO_POR_DEVOLVER",
           "descripcion": "Hay que devolver un recargo por mora que ya se había pagado",
           "categoria": "TRANSACCIONAL",
@@ -1515,7 +1593,8 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
-        }
+        },
+        {"tipo": "FONDO_DEL_GRUPO_EN_ATENCION", "descripcion": "El fondo de garantía del grupo no alcanza, está bajo el mínimo o su cierre se frenó: se avisa a sus integrantes, sin datos de quien debe", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true}
       ]
     },
     {
@@ -4646,6 +4725,84 @@
           "activa": true
         },
         {
+          "codigo": "RESTITUCION_HABILITADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_HABILITADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso de un cobro por un pago anulado",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_DE_NEGOCIO_HABILITADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_DE_NEGOCIO_HABILITADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Hay un cobro para tu negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_HABILITADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_HABILITADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Podés reclamar un cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_DE_NEGOCIO_HABILITADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_DE_NEGOCIO_HABILITADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Hay un cobro para tu negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_HABILITADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_HABILITADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Podés reclamar un cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTITUCION_DE_NEGOCIO_HABILITADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTITUCION_DE_NEGOCIO_HABILITADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Hay un cobro para tu negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "DESCARGO_HABILITADO_CORREO",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -4984,6 +5141,32 @@
           "activa": true
         },
         {
+          "codigo": "RECARGO_ANULADO_POR_SUSPENSION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_ANULADO_POR_SUSPENSION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Quitamos un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGO_REPUESTO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_REPUESTO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Volvemos a sumar un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "RECARGO_ANULADO_PUSH",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -4997,6 +5180,32 @@
           "activa": true
         },
         {
+          "codigo": "RECARGO_ANULADO_POR_SUSPENSION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_ANULADO_POR_SUSPENSION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Quitamos un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGO_REPUESTO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_REPUESTO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Volvemos a sumar un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "RECARGO_ANULADO_CORREO",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -5004,6 +5213,32 @@
           },
           "canal": "CORREO",
           "descripcion": "Ya no debés el recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGO_ANULADO_POR_SUSPENSION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_ANULADO_POR_SUSPENSION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Quitamos un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGO_REPUESTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_REPUESTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Volvemos a sumar un recargo",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -6009,7 +6244,99 @@
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
           "activa": true
-        }
+        },
+        {
+          "codigo": "RECLAMO_PRORROGADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_PRORROGADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Necesitamos más tiempo para tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_PRORROGADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_PRORROGADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Necesitamos más tiempo para tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_PRORROGADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_PRORROGADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Necesitamos más tiempo para tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_INSTANCIA_RESUELTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_INSTANCIA_RESUELTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se resolvió tu reclamo en la instancia superior",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_INSTANCIA_RESUELTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_INSTANCIA_RESUELTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se resolvió tu reclamo en la instancia superior",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_INSTANCIA_RESUELTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_INSTANCIA_RESUELTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se resolvió tu reclamo en la instancia superior",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_RESUELTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_RESUELTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Respondimos tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {"codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP", "evento_id": {"$ref": "evento_notificable", "tipo": "FONDO_DEL_GRUPO_EN_ATENCION"}, "canal": "IN_APP", "descripcion": "El fondo del grupo necesita atención", "categoria_proveedor": "UTILITY", "estado_aprobacion": "APROBADA", "id_plantilla_proveedor": null, "activa": true}
       ]
     },
     {
@@ -8089,54 +8416,6 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
-            "codigo": "RECLAMO_RESUELTO_IN_APP"
-          },
-          "version": 1,
-          "idioma": "es-BO",
-          "asunto": "Resolvimos tu reclamo",
-          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
-          "variables": {
-            "codigo": "string",
-            "resultado": "string"
-          },
-          "botones": [
-            {
-              "tipo": "APP",
-              "texto": "Ver en la app",
-              "ruta": "/soporte/reclamos"
-            }
-          ],
-          "url_encabezado_media": null,
-          "vigente_desde": "2026-01-01T00:00:00-04:00",
-          "vigente_hasta": null
-        },
-        {
-          "plantilla_id": {
-            "$ref": "plantilla_mensaje",
-            "codigo": "RECLAMO_RESUELTO_PUSH"
-          },
-          "version": 1,
-          "idioma": "es-BO",
-          "asunto": "Resolvimos tu reclamo",
-          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
-          "variables": {
-            "codigo": "string",
-            "resultado": "string"
-          },
-          "botones": [
-            {
-              "tipo": "APP",
-              "texto": "Ver en la app",
-              "ruta": "/soporte/reclamos"
-            }
-          ],
-          "url_encabezado_media": null,
-          "vigente_desde": "2026-01-01T00:00:00-04:00",
-          "vigente_hasta": null
-        },
-        {
-          "plantilla_id": {
-            "$ref": "plantilla_mensaje",
             "codigo": "TARIFARIO_MODIFICADO_IN_APP"
           },
           "version": 1,
@@ -8391,6 +8670,132 @@
             "fecha_limite": "date"
           },
           "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_HABILITADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para reclamar un cobro",
+          "cuerpo": "Te vamos a cobrar {{monto}} por un pago que se anuló y cuya plata ya se había usado. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar en la app. Antes de esa fecha no cobramos nada.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_DE_NEGOCIO_HABILITADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Hay un cobro para tu negocio",
+          "cuerpo": "Vamos a cobrarle a tu negocio {{monto}} por un pago que se anuló y cuya plata ya se había usado. El cobro es del negocio, no tuyo: lo ves porque lo representás. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar por el negocio en la app. Antes de esa fecha no se cobra nada.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_HABILITADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para reclamar un cobro",
+          "cuerpo": "Te vamos a cobrar {{monto}} por un pago que se anuló y cuya plata ya se había usado. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar en la app. Antes de esa fecha no cobramos nada.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/cobros-por-reclamar"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_DE_NEGOCIO_HABILITADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Hay un cobro para tu negocio",
+          "cuerpo": "Vamos a cobrarle a tu negocio {{monto}} por un pago que se anuló y cuya plata ya se había usado. El cobro es del negocio, no tuyo: lo ves porque lo representás. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar por el negocio en la app. Antes de esa fecha no se cobra nada.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/cobros-por-reclamar"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_HABILITADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para reclamar un cobro",
+          "cuerpo": "Te vamos a cobrar {{monto}} por un pago que se anuló y cuya plata ya se había usado. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar en la app. Antes de esa fecha no cobramos nada.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTITUCION_DE_NEGOCIO_HABILITADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Hay un cobro para tu negocio",
+          "cuerpo": "Vamos a cobrarle a tu negocio {{monto}} por un pago que se anuló y cuya plata ya se había usado. El cobro es del negocio, no tuyo: lo ves porque lo representás. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para reclamar por el negocio en la app. Antes de esa fecha no se cobra nada.",
+          "variables": {
+            "monto": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": [],
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null
@@ -12036,6 +12441,42 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_ANULADO_POR_SUSPENSION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Quitamos un recargo",
+          "cuerpo": "{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_REPUESTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Volvemos a sumar un recargo",
+          "cuerpo": "{{fecha}} · El recargo de {{monto}} que te habíamos quitado vuelve a quedar por pagar: se sumó cuando tu cuenta ya estaba activa.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "RECARGO_ANULADO_PUSH"
           },
           "version": 1,
@@ -12054,12 +12495,84 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_ANULADO_POR_SUSPENSION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Quitamos un recargo",
+          "cuerpo": "{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_REPUESTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Volvemos a sumar un recargo",
+          "cuerpo": "{{fecha}} · El recargo de {{monto}} que te habíamos quitado vuelve a quedar por pagar: se sumó cuando tu cuenta ya estaba activa.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "RECARGO_ANULADO_CORREO"
           },
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Ya no debés el recargo",
           "cuerpo": "{{fecha}} · Aceptamos lo que nos contaste y quitamos el recargo de {{monto}} por ese atraso. No tenés que pagarlo.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_ANULADO_POR_SUSPENSION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Quitamos un recargo",
+          "cuerpo": "{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_REPUESTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Volvemos a sumar un recargo",
+          "cuerpo": "{{fecha}} · El recargo de {{monto}} que te habíamos quitado vuelve a quedar por pagar: se sumó cuando tu cuenta ya estaba activa.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "monto": "money"
@@ -13695,7 +14208,245 @@
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_PRORROGADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Necesitamos más tiempo para tu reclamo",
+          "cuerpo": "{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_PRORROGADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Necesitamos más tiempo para tu reclamo",
+          "cuerpo": "{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_PRORROGADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Necesitamos más tiempo para tu reclamo",
+          "cuerpo": "{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_INSTANCIA_RESUELTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió tu reclamo en la instancia superior",
+          "cuerpo": "{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_INSTANCIA_RESUELTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió tu reclamo en la instancia superior",
+          "cuerpo": "{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_INSTANCIA_RESUELTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió tu reclamo en la instancia superior",
+          "cuerpo": "{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu reclamo",
+          "cuerpo": "{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu reclamo",
+          "cuerpo": "{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu reclamo",
+          "cuerpo": "{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
         }
+      ]
+    },
+    {
+      "tabla": "version_plantilla",
+      "conflicto": [
+        "plantilla_id",
+        "idioma",
+        "version"
+      ],
+      "completar": {
+        "columnas": [
+          "vigente_hasta"
+        ],
+        "si_nulo": "vigente_hasta"
+      },
+      "comentario": "RECLAMO_RESUELTO en la app y por push: la versión 1 queda cerrada porque la 2 está publicada. En una base ya sembrada se cierra al volver a sembrar; la fecha del primer cierre no se mueve.",
+      "filas": [
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Resolvimos tu reclamo",
+          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/reclamos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_RESUELTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Resolvimos tu reclamo",
+          "cuerpo": "El reclamo {{codigo}} quedó resuelto: {{resultado}}. Si no estás de acuerdo, podés acudir a la ASFI.",
+          "variables": {
+            "codigo": "string",
+            "resultado": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/reclamos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": {
+            "$sql": "now()"
+          }
+        },
+        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "El fondo de tu grupo necesita atención", "cuerpo": "El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null}
       ]
     }
   ]

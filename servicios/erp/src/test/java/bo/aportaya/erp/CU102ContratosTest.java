@@ -27,8 +27,16 @@ class CU102ContratosTest extends BaseDeErp {
     private static final LocalDate HOY = LocalDate.of(2026, 12, 20);
 
     private ContratosConProveedores contratos() {
+        return contratosHasta(500);
+    }
+
+    private ContratosConProveedores contratosHasta(int maximo) {
         return new ContratosConProveedores(
-                new Datos(dsl), new ContratosRepositorio(), Reloj.fijo(Instant.parse("2026-12-20T12:00:00Z")), 30);
+                new Datos(dsl),
+                new ContratosRepositorio(),
+                Reloj.fijo(Instant.parse("2026-12-20T12:00:00Z")),
+                30,
+                maximo);
     }
 
     private UUID registrar(UUID tercero, String numero, LocalDate fin, UUID reemplaza, ContextoSesion quien) {
@@ -75,5 +83,21 @@ class CU102ContratosTest extends BaseDeErp {
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThatThrownBy(() -> registrar(UUID.randomUUID(), "R-3", HOY, null, quien))
                 .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    @Test
+    @DisplayName("cuadre · pasado el tope, la lista avisa que está cortada")
+    void listaCortada() {
+        var quien = contextoDe(fixtura.usuario());
+        var tercero =
+                fixtura.tercero("PROVEEDOR", "C-" + UUID.randomUUID().toString().substring(0, 8));
+        for (int i = 0; i < 3; i++) {
+            registrar(tercero, "T-" + i, HOY.plusYears(20), null, quien);
+        }
+
+        var lista = transaccion.execute(t -> contratosHasta(2).lista(quien));
+
+        assertThat(lista.truncado()).isTrue();
+        assertThat(lista.items()).hasSize(2);
     }
 }

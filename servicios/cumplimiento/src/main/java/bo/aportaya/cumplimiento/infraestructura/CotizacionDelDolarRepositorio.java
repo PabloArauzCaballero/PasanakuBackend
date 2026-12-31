@@ -14,8 +14,9 @@ import org.springframework.stereotype.Repository;
  * Que cotizacion rige el dia de una operacion (R-UIF-04). Lee {@code catalogo.tipo_cambio}, el catalogo compartido, donde
  * {@code tarifas} guarda cada dia la oficial del BCB (dolar a boliviano) y, si falta, la que cargan dos personas de Tesoreria.
  *
- * <p>Rige la mas nueva hasta ese dia, y el mismo dia la oficial antes que la manual. Pasada la vigencia no rige ninguna: la
- * operacion queda pendiente de medir, nunca se da por no alcanzada. Una corregida deja de regir.
+ * <p>Un dia habil rige solo la suya; en fin de semana o feriado, la ultima publicada ({@code fn_uif_cotizacion_desde}), con la
+ * antiguedad maxima de la configuracion. El mismo dia, la oficial antes que la manual. Sin ninguna, la operacion queda pendiente
+ * de medir, nunca se da por no alcanzada. Una corregida deja de regir.
  */
 @Repository
 public class CotizacionDelDolarRepositorio {
@@ -47,10 +48,11 @@ public class CotizacionDelDolarRepositorio {
                         """
                         SELECT id, tipo_cambio, fecha, fuente FROM catalogo.tipo_cambio
                          WHERE moneda_origen = 'USD' AND moneda_destino = 'BOB' AND fuente IN ('BCB', 'MANUAL')
-                           AND fecha BETWEEN ?::date AND ?::date AND reemplazado_en IS NULL
+                           AND fecha BETWEEN cumplimiento.fn_uif_cotizacion_desde(?::date, ?) AND ?::date AND reemplazado_en IS NULL
                          ORDER BY fecha DESC, (fuente = 'BCB') DESC LIMIT 1
                         """,
-                        dia.minusDays(vigenciaEnDias),
+                        dia,
+                        vigenciaEnDias,
                         dia)
                 .map(f -> new CotizacionDelDolar(
                         f.get("id", UUID.class),

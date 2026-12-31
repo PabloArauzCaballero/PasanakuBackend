@@ -112,6 +112,15 @@ public class ConfiguracionMensajeria {
         return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
     }
 
+    /** CU-191 · los envios fallidos del outbox propio; la base se pide recien al consultar. */
+    @Bean
+    @ConditionalOnMissingBean
+    public EnviosFallidos enviosFallidos(
+            @Value("${aportaya.esquema}") String esquema,
+            org.springframework.beans.factory.ObjectProvider<DSLContext> base) {
+        return new EnviosFallidos(esquema, base);
+    }
+
     /** CU-191 · leer lo que hay en las colas muertas, para la bandeja de operaciones. */
     @Bean
     @ConditionalOnMissingBean
@@ -260,5 +269,13 @@ public class ConfiguracionMensajeria {
                 reloj,
                 meses,
                 dias);
+    }
+
+    /** El relleno del arranque, en su propio hilo para no retener el «listo» del servicio. */
+    @Bean
+    @ConditionalOnBean(PublicacionDeIndicadores.class)
+    public RellenoAlArrancar rellenoAlArrancar(
+            PublicacionDeIndicadores publicacion, net.javacrumbs.shedlock.core.LockProvider candados) {
+        return new RellenoAlArrancar(publicacion, candados);
     }
 }

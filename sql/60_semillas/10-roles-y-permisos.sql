@@ -57,8 +57,8 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
   ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
   ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros, las compras grandes y la anulación de facturas; no paga ni administra personas', NULL)
-ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
-  WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
+ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo, departamento = EXCLUDED.departamento
+  WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo OR rol.departamento IS DISTINCT FROM EXCLUDED.departamento;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
 INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_riesgo, exige_motivo) VALUES
@@ -128,6 +128,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('TABLERO_COMERCIAL_VER', 'Ver el tablero comercial: altas, activos, embudo, llenado de grupos y retencion (tableros por rol). Solo conteos agregados', 'tablero', 'LEER', FALSE, 'BAJO', FALSE),
   ('TABLERO_SISTEMAS_VER', 'Ver el tablero de sistemas: trafico, errores, latencia y endpoints del dia, y los catalogos de datos y de flujos (tableros por rol)', 'tablero', 'LEER', FALSE, 'BAJO', FALSE),
   ('INCIDENTE_GESTIONAR', 'Declarar un incidente operativo y moverlo por sus etapas (CU-159): Detectado, Mitigado, Post mortem y Resuelto, con bitacora de cada paso', 'incidente_operativo', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('LECTURA_GENERAL', 'Abrir las consultas internas que ya salen sin datos personales completos. No permite escribir nada (e13)', 'lectura_general', 'LEER', FALSE, 'ALTO', FALSE),
   ('USUARIOS_INTERNOS_LEER', 'Consultar usuarios internos y sus asignaciones de rol', 'usuario_interno', 'LEER', FALSE, 'MEDIO', FALSE),
   ('USUARIOS_INTERNOS_EXPORTAR', 'Exportar el personal interno en un archivo armado por el servidor; deja rastro de lectura por persona (F1.L6.M09)', 'usuario_interno', 'EXPORTAR', FALSE, 'ALTO', FALSE),
   ('USUARIOS_INTERNOS_GESTIONAR', 'Dar de alta, suspender, desbloquear y gestionar usuarios internos con motivo justificado', 'usuario_interno', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
@@ -333,6 +334,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'LECTURA_GENERAL')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'USUARIOS_INTERNOS_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'USUARIOS_INTERNOS_EXPORTAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'USUARIOS_INTERNOS_GESTIONAR')),
@@ -469,6 +471,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'SYSTEMS_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'LECTURA_GENERAL')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'USUARIOS_INTERNOS_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'USUARIOS_INTERNOS_EXPORTAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'USUARIOS_INTERNOS_GESTIONAR')),

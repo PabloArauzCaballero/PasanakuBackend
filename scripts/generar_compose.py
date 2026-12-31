@@ -227,6 +227,8 @@ DE_DESARROLLO = {
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "false",
     "RESTITUCION_DEVOLVER_HABILITADO": "false",
     "RESTITUCION_AVISO_PREVIO_HABILITADO": "false",
+    # El plazo del descargo de la mora y el del reclamo de un cobro (CU-245): uno solo.
+    "DIAS_HABILES_DE_DESCARGO": "5",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "false",
@@ -248,6 +250,8 @@ DE_DESARROLLO = {
     "SOCIOS_RETIROS_HABILITADOS": "false",
     "SOCIOS_RETIROS_DESPACHO_DESDE": "",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
+    "SOCIOS_DEVOLUCION_UNICA_HABILITADA": "false",
+    "SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
     # El codigo del retiro del negocio dice la cuenta, el destino, el importe y la clave: sin eso, el servidor no lo acepta.
     "SOCIOS_RETIRO_EXIGIR_LIGADO": "true",
@@ -262,6 +266,9 @@ DE_DESARROLLO = {
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     # Hasta que grupos despliegue consultarTitularParaCobro: encendido antes, ofrece un pago automatico que no cobra.
     "PAGO_AUTOMATICO_HABILITADO": "false",
+    # aportes · la cuota por QR externo (CU-21). Apagado; para probarlo con la pasarela simulada hace falta tambien la vigencia.
+    "CUOTA_POR_QR_HABILITADO": "false",
+    "CUOTA_POR_QR_VIGENCIA": "",
     "QR_COMISION_EN_EL_LOCAL": "CERO",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
@@ -433,6 +440,10 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    "MODELO_A_CUENTA_DEL_FONDO_BOB": "",
+    "MODELO_A_CUENTA_DEL_FONDO_USD": "",
+    "GARANTIA_DEUDA_DIAS_PARA_EXIGIR": "",
+    "GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION": "",
     "REPARTO_DE_RECARGOS_HABILITADO": "false",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
@@ -761,6 +772,8 @@ DE_ENTORNO = {
     "RESTITUCION_ASUMIR_PERDIDA_HABILITADO": "${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:-false}",
     "RESTITUCION_DEVOLVER_HABILITADO": "${RESTITUCION_DEVOLVER_HABILITADO:-false}",
     "RESTITUCION_AVISO_PREVIO_HABILITADO": "${RESTITUCION_AVISO_PREVIO_HABILITADO:-false}",
+    # El plazo del descargo de la mora y el del reclamo de un cobro (CU-245): uno solo.
+    "DIAS_HABILES_DE_DESCARGO": "${DIAS_HABILES_DE_DESCARGO:-5}",
     # aportes · reembolsar una cuota que no se pago con la billetera.
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     "TARIFAS_PREAVISO_DESDE_CONSTANCIA": "${TARIFAS_PREAVISO_DESDE_CONSTANCIA:-false}",
@@ -788,6 +801,8 @@ DE_ENTORNO = {
     # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
     # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
     "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    "SOCIOS_DEVOLUCION_UNICA_HABILITADA": "${SOCIOS_DEVOLUCION_UNICA_HABILITADA:-false}",
+    "SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA": "${SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA:-false}",
     # Condicion 133: los pedidos desde esta fecha (con zona) salen solos; los de antes, con dos firmas de Tesoreria. Vacia: todos.
     "SOCIOS_RETIROS_DESPACHO_DESDE": "${SOCIOS_RETIROS_DESPACHO_DESDE:-}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
@@ -801,9 +816,9 @@ DE_ENTORNO = {
     "RETIRO_DESEMBOLSO_MODO": "${RETIRO_DESEMBOLSO_MODO:-proveedor}",
     "RETIROS_CUPO_PONER_AL_DIA": "${RETIROS_CUPO_PONER_AL_DIA:-false}",
     # 3.0.0 · el segundo factor de transferir y comprar es obligatorio y el servicio lo exige por omision. Comprar ya lo EXIGE: la
-    # app y publicidad mandan la evidencia. Transferir sigue apagado para TEST (CONVIVENCIA TRANSITORIA, E2). pagarQr no tiene
+    # app y publicidad mandan la evidencia. Transferir tambien: la app ya manda la confirmacion (E1 H4.S2.M6). pagarQr no tiene
     # interruptor. En produccion van los dos en true: con false el servicio NO arranca (GuardiaDeSimulaciones).
-    "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}",
+    "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-true}",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}",
     # Condicion 250: cada cuanto vuelve solo el saldo apartado que vencio. "-" lo apaga (para empezar de a poco si hay mucho acumulado).
     "APORTAYA_RETENCION_VENCIMIENTO_CRON": "${APORTAYA_RETENCION_VENCIMIENTO_CRON:-40 * * * * *}",
@@ -811,6 +826,8 @@ DE_ENTORNO = {
     # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "PAGO_AUTOMATICO_HABILITADO": "${PAGO_AUTOMATICO_HABILITADO:-false}",
+    "CUOTA_POR_QR_HABILITADO": "${CUOTA_POR_QR_HABILITADO:-false}",
+    "CUOTA_POR_QR_VIGENCIA": "${CUOTA_POR_QR_VIGENCIA:-}",
     # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
     "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
@@ -855,6 +872,10 @@ DE_ENTORNO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    "MODELO_A_CUENTA_DEL_FONDO_BOB": "${MODELO_A_CUENTA_DEL_FONDO_BOB:-}",
+    "MODELO_A_CUENTA_DEL_FONDO_USD": "${MODELO_A_CUENTA_DEL_FONDO_USD:-}",
+    "GARANTIA_DEUDA_DIAS_PARA_EXIGIR": "${GARANTIA_DEUDA_DIAS_PARA_EXIGIR:-}",
+    "GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION": "${GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION:-}",
     "REPARTO_DE_RECARGOS_HABILITADO": "${REPARTO_DE_RECARGOS_HABILITADO:-false}",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
@@ -1086,10 +1107,6 @@ networks:
   interna:
     external: true
     name: aportaya-interna
-  # La red por la que Traefik llega a lo que se publica: el gateway y los dos fronts.
-  publica:
-    external: true
-    name: coolify
   # Solo Prometheus y Grafana (despliegue/coolify/grafana.yml): asi Grafana, que se publica, no entra en `interna`.
   metricas:
     name: aportaya-metricas
@@ -1103,6 +1120,13 @@ volumes:
     name: aportaya-datos-grafana
   datos_alarmas:
     name: aportaya-datos-alarmas
+  # Los archivos de Grafana: los copia `grafana-archivos` desde la imagen en cada despliegue.
+  grafana_fuentes:
+    name: aportaya-grafana-fuentes
+  grafana_proveedores:
+    name: aportaya-grafana-proveedores
+  grafana_tableros:
+    name: aportaya-grafana-tableros
 
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
@@ -1188,7 +1212,9 @@ services:
       timeout: 3s
       retries: 12
       start_period: 30s
-    networks: [interna, publica]
+    # NO en `coolify`, la red que comparten todas las aplicaciones del servidor: ahi otra aplicacion tambien se llama `erp`, y el
+    # gateway le hablaba a ella (2026-12-30). Traefik llega por la red propia de la aplicacion, que Coolify agrega sola.
+    networks: [interna]
 
   # L4 (2026-12-12) · metricas: los servicios empujan por OTLP al Collector y Prometheus lee del Collector por la red
   # interna (ningun servicio abre /actuator/prometheus). Auditoria consulta a Prometheus en PROMETHEUS_URL. Ningun puerto
@@ -1245,9 +1271,43 @@ services:
   # arriba. Entra solo quien tiene usuario: sin acceso anonimo y sin registro. El puerto se publica UNICAMENTE en la propia
   # maquina (tunel SSH); publicarlo con dominio es una decision pendiente (despliegue/TEST.md). Sin una clave de al menos 16
   # caracteres no arranca: con la variable vacia Grafana usaria admin/admin.
+  # Coolify no copia carpetas del repositorio (un montaje relativo llega vacio): los archivos viajan en la imagen del
+  # esquema, que ya se construye en el servidor, y este trabajo los deja en los volumenes de Grafana y termina.
+  grafana-archivos:
+    image: aportaya/esquema:test
+    pull_policy: never
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for d in fuentes proveedores tableros; do
+          rm -f /destino/$$d/*
+          cp /grafana/$$d/* /destino/$$d/
+        done
+    read_only: true
+    network_mode: none
+    volumes:
+      - grafana_fuentes:/destino/fuentes
+      - grafana_proveedores:/destino/proveedores
+      - grafana_tableros:/destino/tableros
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64m
+    cpus: "0.1"
+    mem_limit: 64m
+
   grafana:
     image: grafana/grafana:13.3.1
     restart: unless-stopped
+    depends_on:
+      grafana-archivos:
+        condition: service_completed_successfully
     entrypoint:
       - /bin/sh
       - -c
@@ -1283,9 +1343,9 @@ services:
       GF_LOG_LEVEL: warn
       GOMEMLIMIT: 320MiB
     volumes:
-      - ./despliegue/observabilidad/grafana/desplegado/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
-      - ./despliegue/observabilidad/grafana/aprovisionamiento/dashboards:/etc/grafana/provisioning/dashboards:ro
-      - ./despliegue/observabilidad/grafana/tableros:/etc/grafana/tableros:ro
+      - grafana_fuentes:/etc/grafana/provisioning/datasources:ro
+      - grafana_proveedores:/etc/grafana/provisioning/dashboards:ro
+      - grafana_tableros:/etc/grafana/tableros:ro
       - datos_grafana:/var/lib/grafana
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -1312,12 +1372,15 @@ services:
     image: aportaya/esquema:test
     pull_policy: never
     restart: unless-stopped
+    # Entra a la base: sin esperar al esquema, evaluaba reglas mientras se aplicaba y se trababan (deadlock, TEST 2026-12-30).
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
     entrypoint: ["python3", "-B", "/alertas/evaluar_alarmas.py", "--psql", "psql", "--continuo", "60", "--estado", "/estado"]
     read_only: true
     tmpfs:
       - /tmp
     volumes:
-      - ./despliegue/alertas:/alertas:ro
       - datos_alarmas:/estado
     environment:
       PGHOST: postgres

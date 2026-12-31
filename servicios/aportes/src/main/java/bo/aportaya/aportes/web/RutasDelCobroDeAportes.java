@@ -2,6 +2,7 @@ package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CerrarClave;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
+import bo.aportaya.aportes.aplicacion.CU21OfrecerCuotaPorQr;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarMisCompromisos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
@@ -10,6 +11,7 @@ import bo.aportaya.aportes.web.generado.AportesApi;
 import bo.aportaya.aportes.web.generado.modelo.CierreDeClaveDePago;
 import bo.aportaya.aportes.web.generado.modelo.CompromisoPorMoneda;
 import bo.aportaya.aportes.web.generado.modelo.MisCompromisos;
+import bo.aportaya.aportes.web.generado.modelo.OrdenDeCobroDeCuota;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -50,6 +52,15 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     @Autowired
     private ObjectProvider<CU21CerrarClave> cierres;
 
+    @Autowired
+    private ObjectProvider<CU21OfrecerCuotaPorQr> porQr;
+
+    /** Si la persona de esta sesion puede pedir hoy el QR de una cuota: interruptor encendido y sesion plena. */
+    protected boolean ofreceCuotaPorQr() {
+        var emisor = porQr.getIfAvailable();
+        return emisor != null && emisor.encendido() && !sesion.restringida();
+    }
+
     protected RutasDelCobroDeAportes(
             CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, CU21PagarConSaldo conSaldo) {
         this.cu21 = cu21;
@@ -88,9 +99,7 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
         // El generador traduce el esquema sin campos a Object, y Object acepta cualquier JSON. La lista blanca
         // (regla 96.2.2) se aplica aca: solo un cuerpo ausente o {} pasa; lo demas es el mismo 400 AP-VAL-02
         // que da un campo no declarado en cualquier otro cuerpo estricto.
-        if (cuerpo != null && !(cuerpo instanceof Map<?, ?> campos && campos.isEmpty())) {
-            throw new ConstraintViolationException("El pago con saldo no lleva campos.", Set.of());
-        }
+        sinCampos(cuerpo);
         var ctx = sesion.actual();
         // Primero la clave: repetir un pago propio no depende de que grupos ni nucleo esten de pie (condicion 182).
         var repetido = cu21.yaPagadoPor(idempotencyKey.toString(), obligacionId, ctx);
@@ -106,6 +115,40 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                 admisible.periodoAbierto(),
                 admisible.rotulo(),
                 ctx));
+    }
+
+    /**
+     * La cuota por QR externo. Solo sobre una cuota propia y solo con sesion plena: con la cuenta restringida no se emite.
+     * Nada del cuerpo: el importe es el pendiente que lee el servidor.
+     */
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<OrdenDeCobroDeCuota> emitirOrdenDeCobroDeCuota(
+            UUID idempotencyKey, UUID obligacionId, Object cuerpo) {
+        Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
+        sinCampos(cuerpo);
+        var emisor = porQr.getObject();
+        emisor.exigirEncendido();
+        var admisible = admisible(obligacionId);
+        var ofrecida =
+                emisor.ofrecer(idempotencyKey.toString(), obligacionId, admisible.periodoAbierto(), sesion.actual());
+        var salida = new OrdenDeCobroDeCuota();
+        salida.setOrdenCobroId(ofrecida.ordenCobroId());
+        salida.setObligacionId(obligacionId);
+        salida.setMonto(MapeoDeAportes.dinero(ofrecida.monto()));
+        salida.setEstado(OrdenDeCobroDeCuota.EstadoEnum.fromValue(ofrecida.estado()));
+        salida.setExpiraEn(ofrecida.expiraEn());
+        salida.setReferencia(ofrecida.referencia());
+        ofrecida.contenidoQr().ifPresent(salida::setContenidoQr);
+        salida.setEsDePrueba(ofrecida.esDePrueba());
+        return ResponseEntity.status(ofrecida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(salida);
+    }
+
+    private static void sinCampos(Object cuerpo) {
+        if (cuerpo != null && !(cuerpo instanceof Map<?, ?> campos && campos.isEmpty())) {
+            throw new ConstraintViolationException("El pago de la cuota no lleva campos.", Set.of());
+        }
     }
 
     /** Condicion 194. Como pagar: tambien con la sesion restringida, y solo sobre una cuota propia. */

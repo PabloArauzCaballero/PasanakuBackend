@@ -6,11 +6,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ReclamosDeRestitucion;
+import bo.aportaya.nucleofinanciero.consumo.ConsumidorDeAvisosDeRestitucionKafka;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -87,9 +91,9 @@ class CU245AvisoYReclamoTest extends BaseDeRestituciones {
     void conReclamoAbiertoNoSeCobra() {
         String acto = cobroPedido();
         reclamos.avisoGuardado(reverso, deudor, hace(1), hace(-4), traza());
-        var mio = transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, contextoDe(deudor)));
+        var mio = transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, Set.of(), contextoDe(deudor)));
         assertThat(transaccion
-                        .execute(t -> reclamos.reclamar(reverso, MOTIVO, contextoDe(deudor)))
+                        .execute(t -> reclamos.reclamar(reverso, MOTIVO, Set.of(), contextoDe(deudor)))
                         .id())
                 .isEqualTo(mio.id());
         assertThat(estadoAlAutorizar(acto)).isEqualTo(422);
@@ -154,7 +158,8 @@ class CU245AvisoYReclamoTest extends BaseDeRestituciones {
                 .isTrue();
         assertThat(reclamos.avisoGuardado(reverso, deudor, hace(1), hace(-4), traza()))
                 .isFalse();
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, contextoDe(deudor))))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> reclamos.reclamar(reverso, MOTIVO, Set.of(), contextoDe(deudor))))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 
@@ -172,5 +177,42 @@ class CU245AvisoYReclamoTest extends BaseDeRestituciones {
                 .hasStackTraceContaining("R-BIL-64");
         assertThatThrownBy(() -> dslFixtura.execute("DELETE FROM nucleo_financiero.aviso_de_restitucion"))
                 .hasStackTraceContaining("R-BIL-64");
+    }
+
+    @Autowired
+    private ConsumidorDeAvisosDeRestitucionKafka oyente;
+
+    private static ConsumerRecord<String, String> mensaje(String cuerpo) {
+        var registro = new ConsumerRecord<>("t", 0, 0, "k", cuerpo);
+        registro.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        return registro;
+    }
+
+    @Test
+    @DisplayName("rechaza una constancia de reclamo sin fecha límite o sin cabecera")
+    void rechazaConstanciaMalFormada() {
+        assertThatThrownBy(() -> oyente.alGuardarse(mensaje(
+                        "{\"tipo\":\"RESTITUCION_HABILITADA\",\"referenciaId\":\"%s\",\"usuarioId\":\"%s\",\"guardadoEn\":\"%s\"}"
+                                .formatted(reverso, deudor, hace(1)))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> oyente.alSaberQuienes(new ConsumerRecord<>("t", 0, 0, "k", "{}")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("rechaza mostrar cobros ajenos, sin sesión o sin permiso")
+    void cadaQuienVeLoSuyo() throws Exception {
+        cobroPedido();
+        String ruta = "/billetera/restituciones/por-reclamar";
+        reclamos.avisoGuardado(reverso, deudor, hace(1), hace(-4), traza());
+
+        var mio = pedirComo(deudor, "CLIENTE", get(ruta), "BILLETERA_VER");
+        assertThat(mio.estado()).as(mio.crudo()).isEqualTo(200);
+        assertThat(mio.crudo()).contains(reverso.toString(), "100.00");
+        var ajeno = pedirComo(fixtura.usuario(), "CLIENTE", get(ruta), "BILLETERA_VER");
+        assertThat(ajeno.crudo()).doesNotContain(reverso.toString());
+        assertThat(mvc.perform(get(ruta)).andReturn().getResponse().getStatus()).isEqualTo(401);
+        assertThat(pedirComo(deudor, "CLIENTE", get(ruta), "GRUPO_VER").estado())
+                .isEqualTo(403);
     }
 }

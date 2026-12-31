@@ -1,0 +1,8 @@
+2026-12-30 · rama claude/cien-roles-20261230.
+
+H1.S2.M5  playwright e2e/visual-segregacion.e2e.ts  12 pasados (390, 834, 1440; claro y oscuro), servidor simulado. Comprueba que
+          «Asignar rol» queda deshabilitado con el conflicto a la vista. Capturas miradas: conflicto-movil-light,
+          pedido-tablet-light, bandeja-escritorio-dark. ng test del backoffice: 388 archivos, 2893 pruebas (antes del SHA-256).
+H1.S3.M3  RutasPorRolContratoTest 5/5 y testBarrido de todos los modulos: BUILD SUCCESSFUL.
+          rutas-por-rol.txt: 0 rutas; quedan 18 menciones «a-mano» (destinatarios de avisos, particiones de una cola con el
+          nombre COMERCIAL, lectores de nivel KYC), ninguna es la puerta de una ruta.

@@ -70,7 +70,19 @@ public class AvisosDeMovimientos {
             MEDIDA_ABIERTA,
             List.of("MEDIDA_DE_CUENTA_CONFIRMADA", "MEDIDA_DE_CUENTA_SIN_EFECTO", "MEDIDA_DE_CUENTA_FIRME"),
             "MORA_APLICADA",
-            List.of("RECARGO_ANULADO", "RECARGO_POR_DEVOLVER"));
+            List.of(
+                    "RECARGO_ANULADO",
+                    "RECARGO_ANULADO_POR_SUSPENSION",
+                    "RECARGO_ANULADO_OTRA_VEZ",
+                    "RECARGO_POR_DEVOLVER"),
+            // Son dos temas: un «lo quitamos» que llega despues del «vuelve a quedar por pagar» diria lo contrario de
+            // lo que pasa.
+            "RECARGO_ANULADO",
+            List.of("RECARGO_REPUESTO", "RECARGO_ANULADO_OTRA_VEZ"),
+            "RECARGO_ANULADO_POR_SUSPENSION",
+            List.of("RECARGO_REPUESTO", "RECARGO_ANULADO_OTRA_VEZ"),
+            "RECARGO_REPUESTO",
+            List.of("RECARGO_ANULADO_OTRA_VEZ"));
 
     private final Datos datos;
     private final Consumidos consumidos;
@@ -158,7 +170,7 @@ public class AvisosDeMovimientos {
         }
         return SUPERADOS_POR.entrySet().stream()
                 .anyMatch(e ->
-                        movimiento.avisos().stream().allMatch(a -> e.getKey().equals(a.tipo()))
+                        movimiento.avisos().stream().allMatch(a -> e.getKey().equals(a.clave()))
                                 && previos.hayAlguno(dsl, movimiento.agregadoId(), e.getValue()));
     }
 
@@ -189,9 +201,14 @@ public class AvisosDeMovimientos {
     }
 
     /** Un aviso para una persona: el tipo del catalogo y las variables de sus plantillas. */
-    public record Aviso(String tipo, UUID usuarioId, Map<String, String> variables) {
+    public record Aviso(String tipo, UUID usuarioId, Map<String, String> variables, String clave) {
         public Aviso {
             variables = Map.copyOf(variables);
+        }
+
+        /** Casi siempre el hecho se identifica con su tipo. */
+        public Aviso(String tipo, UUID usuarioId, Map<String, String> variables) {
+            this(tipo, usuarioId, variables, tipo);
         }
     }
 }

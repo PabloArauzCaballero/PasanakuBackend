@@ -30,6 +30,9 @@ import org.springframework.stereotype.Component;
  * mismo telefono o correo: si no, probar con uno y preguntar con el otro diria que son de la misma cuenta. Los codigos malos
  * tienen su propio tope por persona y por dia, sumando todos los lugares.
  *
+ * <p>Un mismo origen que prueba una clave en muchas cuentas no suma en ninguna: por eso cada red tiene ademas su tope, sumando
+ * todas las cuentas. Pasado, desde un telefono no conocido no se mira la clave hasta que sus fallos salen de la ventana.
+ *
  * <p>Ninguna respuesta dice si la cuenta existe ni si esta en espera; quien no tiene cuenta recorre el mismo camino.
  */
 @Component
@@ -49,6 +52,8 @@ public class FrenoDeIngreso {
     private final int techo;
     private final Duration ventana;
     private final int codigosMalos;
+    private final int topePorRed;
+    private final Duration ventanaDeRed;
 
     @Autowired
     public FrenoDeIngreso(
@@ -60,7 +65,13 @@ public class FrenoDeIngreso {
             @Value("${aportaya.acceso.ingreso.espera-maxima:PT1H}") Duration maxima,
             @Value("${aportaya.acceso.ingreso.techo-de-ajenos:20}") int techo,
             @Value("${aportaya.acceso.ingreso.ventana:PT24H}") Duration ventana,
-            @Value("${aportaya.acceso.ingreso.codigos-malos:10}") int codigosMalos) {
+            @Value("${aportaya.acceso.ingreso.codigos-malos:10}") int codigosMalos,
+            @Value("${aportaya.acceso.ingreso.tope-por-red:100}") int topePorRed,
+            @Value("${aportaya.acceso.ingreso.ventana-de-red:PT1H}") Duration ventanaDeRed) {
+        if (topePorRed < fallosSinEspera || ventanaDeRed.isNegative() || ventanaDeRed.isZero()) {
+            throw new IllegalStateException(
+                    "aportaya.acceso.ingreso.tope-por-red no puede ser menor que el tope de intentos, y su ventana es positiva");
+        }
         if (codigosMalos < 3) {
             throw new IllegalStateException("aportaya.acceso.ingreso.codigos-malos no puede ser menor que 3");
         }
@@ -74,6 +85,8 @@ public class FrenoDeIngreso {
         this.techo = techo;
         this.ventana = ventana;
         this.codigosMalos = codigosMalos;
+        this.topePorRed = topePorRed;
+        this.ventanaDeRed = ventanaDeRed;
     }
 
     static FrenoDeIngreso porOmision(AccesoRepositorio accesos, Outbox outbox) {
@@ -86,7 +99,9 @@ public class FrenoDeIngreso {
                 Duration.ofHours(1),
                 20,
                 Duration.ofHours(24),
-                10);
+                10,
+                100,
+                Duration.ofHours(1));
     }
 
     /**
@@ -109,9 +124,11 @@ public class FrenoDeIngreso {
         // candado).
         boolean enEspera = !plazo.isZero()
                 && f.ultimo().map(u -> ahora.isBefore(u.plus(plazo))).orElse(false);
+        boolean redAgotada =
+                !f.conocido() && intentos.fallosDeLaRed(dsl, entrada.ip(), ahora.minus(ventanaDeRed)) >= topePorRed;
         return new Estado(
                 f,
-                enEspera,
+                enEspera || redAgotada,
                 !f.conocido() && f.ajenos() >= techo,
                 !f.conocido() && f.conEsteDato() >= techo,
                 !f.conocido() && f.codigosMalos() >= codigosMalos);

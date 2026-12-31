@@ -172,7 +172,6 @@ public class FondoRepositorio {
                 == 1;
     }
 
-    /** Lo que cada participante aporto al fondo: la base del reparto al cerrarlo. */
     /**
      * F3.S3.M6 · cierra el fondo: la caja baja por lo devuelto, lo castigado queda registrado y el estado es CERRADO. Con
      * la version leida: nadie lo movio en el medio.
@@ -222,9 +221,10 @@ public class FondoRepositorio {
     public List<Aportante> aportantes(DSLContext dsl, UUID fondoId, Moneda moneda) {
         return dsl.fetch(
                         """
-                        SELECT m.referencia_id AS participante_id, SUM(m.monto) AS aportado
+                        SELECT m.referencia_id AS participante_id,
+                               SUM(CASE WHEN m.tipo = 'AJUSTE_CONTABLE' THEN -m.monto ELSE m.monto END) AS aportado
                           FROM garantia.movimiento_fondo m
-                         WHERE m.fondo_id = ? AND m.tipo IN ('APORTE_PERIODICO', 'CONSTITUCION')
+                         WHERE m.fondo_id = ? AND (m.tipo IN ('APORTE_PERIODICO', 'CONSTITUCION') OR m.referencia_tipo = 'APORTE_REVERSADO')
                          GROUP BY m.referencia_id
                          ORDER BY m.referencia_id
                         """,

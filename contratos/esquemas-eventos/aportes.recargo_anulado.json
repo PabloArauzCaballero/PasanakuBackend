@@ -4,6 +4,9 @@
   "description": "Carga de aportaya.aportes.recargo_anulado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AnularRecargosDeLaSuspension.java, servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/QuitarRecargoPorDescargo.java",
   "type": "object",
   "properties": {
+    "despuesDeReponer": {
+      "type": "string"
+    },
     "moneda": {
       "type": "string"
     },
@@ -11,14 +14,19 @@
     "obligacionId": {
       "type": "string"
     },
+    "porSuspension": {
+      "type": "string"
+    },
     "usuarioId": {
       "type": "string"
     }
   },
   "required": [
+    "despuesDeReponer",
     "moneda",
     "monto",
     "obligacionId",
+    "porSuspension",
     "usuarioId"
   ],
   "additionalProperties": false

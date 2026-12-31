@@ -10,8 +10,8 @@ DECLARE
   v_base     TEXT    := current_setting('cambio.base_legal');
   v_desde    DATE    := current_setting('cambio.desde');
   v_rige     catalogo.impuesto%ROWTYPE;
-  v_cobro    RECORD;
-  v_cuantos  INTEGER := 0;
+  v_cuantos  INTEGER;
+  v_lista    TEXT;
 BEGIN
   IF v_por_tipo NOT IN ('si', 'no') THEN
     RAISE EXCEPTION 'cambio.por_tipo es «si» (manda tipo_calculo) o «no» (la cuenta de siempre)';
@@ -44,22 +44,32 @@ BEGIN
   -- Cambia el metodo (no solo la alicuota): lo cobrado y sin facturar quedaria en el libro con una cuenta y en la factura con otra.
   IF COALESCE(v_rige.segun_tipo_calculo, false) <> (v_por_tipo = 'si')
      OR (v_por_tipo = 'si' AND v_rige.tipo_calculo <> v_tipo) THEN
-    FOR v_cobro IN
-      SELECT d.id, (d.fecha_devengo AT TIME ZONE 'America/La_Paz')::date AS dia, d.estado
-        FROM tarifas.devengo_comision d
-        JOIN tarifas.concepto_tarifa c ON c.id = d.concepto_tarifa_id
-       WHERE d.estado IN ('DEVENGADO', 'COBRADO', 'COBRADO_PARCIAL') AND d.monto_total > 0
-         AND (c.gravado_iva OR c.gravado_it)
-         AND (d.fecha_devengo AT TIME ZONE 'America/La_Paz')::date < v_desde
-         AND NOT EXISTS (SELECT 1 FROM tarifas.factura_electronica f
-                          WHERE f.devengo_id = d.id AND f.estado_fiscal <> 'ANULADA')
-       ORDER BY d.fecha_devengo, d.id
-    LOOP
-      v_cuantos := v_cuantos + 1;
-      RAISE NOTICE 'Sin facturar: cobro % del % (%)', v_cobro.id, v_cobro.dia, v_cobro.estado;
-    END LOOP;
+    -- El estado guardado es el de cuando nacio (append-only): lo cobrado sale de los cargos. Lo devuelto entero no se factura mas.
+    SELECT count(*), string_agg(format('cobro %s del %s: %s', p.id, p.dia, p.que_hacer), E'\n' ORDER BY p.dia, p.id)
+      INTO v_cuantos, v_lista
+      FROM (
+        SELECT d.id, (d.fecha_devengo AT TIME ZONE 'America/La_Paz')::date AS dia,
+               CASE
+                 WHEN d.estado NOT IN ('COBRADO', 'COBRADO_PARCIAL')
+                      AND NOT EXISTS (SELECT 1 FROM tarifas.cargo_comision k WHERE k.devengo_id = d.id AND k.estado = 'COBRADO')
+                   THEN 'todavia no se cobro: se cobra y se factura; si ya es incobrable, lo resuelve Contabilidad'
+                 WHEN NOT EXISTS (SELECT 1 FROM tarifas.datos_facturacion x WHERE x.usuario_id = d.usuario_obligado_id)
+                   THEN 'cobrado, faltan los datos de facturacion de la persona: que los cargue y se emite la factura'
+                 ELSE 'cobrado y con datos: se emite la factura (POST /facturas)'
+               END AS que_hacer
+          FROM tarifas.devengo_comision d
+          JOIN tarifas.concepto_tarifa c ON c.id = d.concepto_tarifa_id
+         WHERE d.estado IN ('DEVENGADO', 'COBRADO', 'COBRADO_PARCIAL') AND d.monto_total > 0
+           AND (c.gravado_iva OR c.gravado_it)
+           AND (d.fecha_devengo AT TIME ZONE 'America/La_Paz')::date < v_desde
+           AND NOT EXISTS (SELECT 1 FROM tarifas.factura_electronica f
+                            WHERE f.devengo_id = d.id AND f.estado_fiscal <> 'ANULADA')
+           AND (SELECT COALESCE(sum(v.monto_devuelto), 0) FROM tarifas.devolucion_comision v
+                 WHERE v.devengo_id = d.id AND v.estado = 'EJECUTADA') < d.monto_total
+      ) p;
     IF v_cuantos > 0 THEN
-      RAISE EXCEPTION 'No se cambia el metodo: hay % cobro(s) sin facturar anteriores al %. No se cambio nada', v_cuantos, v_desde;
+      RAISE EXCEPTION 'No se cambia el metodo: hay % cobro(s) sin facturar anteriores al %. No se cambio nada', v_cuantos, v_desde
+        USING DETAIL = v_lista;
     END IF;
   END IF;
   UPDATE catalogo.impuesto SET vigente_hasta = v_desde - 1 WHERE id = v_rige.id;

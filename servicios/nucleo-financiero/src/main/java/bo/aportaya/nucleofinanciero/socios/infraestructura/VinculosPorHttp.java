@@ -62,6 +62,9 @@ public class VinculosPorHttp implements VinculosDelNegocio {
                 || cuerpo.vinculado() == null) {
             throw new IllegalStateException("publicidad respondio un vinculo que no corresponde al pedido");
         }
+        if (Boolean.TRUE.equals(cuerpo.faltaDeclaracion())) {
+            return Vinculo.FALTA_DECLARACION;
+        }
         return cuerpo.vinculado() ? Vinculo.PARTE : Vinculo.AJENA;
     }
 
@@ -75,5 +78,5 @@ public class VinculosPorHttp implements VinculosDelNegocio {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Cuerpo(UUID socioId, UUID usuarioId, Boolean vinculado) {}
+    record Cuerpo(UUID socioId, UUID usuarioId, Boolean vinculado, Boolean faltaDeclaracion) {}
 }

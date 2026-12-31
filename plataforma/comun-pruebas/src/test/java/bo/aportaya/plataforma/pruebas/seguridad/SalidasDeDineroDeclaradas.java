@@ -80,11 +80,17 @@ final class SalidasDeDineroDeclaradas {
                     "nucleo-financiero/autorizarReverso",
                     "Del equipo, con dos personas: contra-asiento de un movimiento ya hecho."),
             Map.entry(
+                    "nucleo-financiero/aprobarPermisoDeDevolucion",
+                    "Del equipo, con dos personas: habilita una sola devolucion; la mueve autorizar el reverso, otro acto."),
+            Map.entry(
                     "nucleo-financiero/autorizarActoDeRestitucion",
                     "Del equipo, con dos personas: cierra la plata de un reverso que no se pudo hacer."),
             Map.entry(
                     "tarifas/autorizarDevolucionDeComision",
                     "Del equipo, con dos personas: devuelve una comision a quien la pago."),
+            Map.entry(
+                    "garantia/autorizarDevolucionDePartida",
+                    "Del equipo, con dos personas: devuelve a quien la pago una partida a aclarar. Apagada."),
             Map.entry(
                     "erp/pagarFacturaDeProveedor",
                     "Del equipo: plata de la empresa; quien aprobo la factura no la paga."),
@@ -105,7 +111,7 @@ final class SalidasDeDineroDeclaradas {
                     cobroDeCuotaRetirado solicitarReembolso rechazarReembolso registrarDisputa darDeAltaProveedor
                     pedirDevolucionDeRecargo proponerResolucionDePago rechazarResolucionDePago enrutarCobro
                     recibirWebhookPasarela generarObligacionesDelPeriodo emitirAvisoDePagoSimulado simularAvisoDeMiPago
-                    emitirAvisosSimuladosDelGrupo cerrarClaveDePagoDeCuota
+                    emitirAvisosSimuladosDelGrupo cerrarClaveDePagoDeCuota emitirOrdenDeCobroDeCuota
                     """),
             Map.entry(
                     "entregas",
@@ -131,7 +137,7 @@ final class SalidasDeDineroDeclaradas {
                     """
                     declararIncumplimiento presentarDescargo avisarDeNuevo resolverDescargo apelarDescargo
                     resolverApelacion ejecutarAval restringirDeudor levantarRestriccion devolverFondo proponerReemplazo
-                    prepararRepartoDeRecargos autorizarRepartoDeRecargos
+                    prepararRepartoDeRecargos autorizarRepartoDeRecargos proponerDevolucionDePartida
                     aprobarReemplazo cancelarReemplazo iniciarDisolucion cancelarDisolucion proponerAnulacion
                     rechazarAnulacion
                     """),
@@ -162,7 +168,7 @@ final class SalidasDeDineroDeclaradas {
                     recibirAvisoDeRecarga explicarCasoContable devolverCasoContable cerrarCasoContable
                     proponerLiberacionDeRetiros cerrarClaveDeBilletera cerrarClaveDeRetiroDeSocio
                     congelarRetencionDeCompra pedirActoDeRestitucion rechazarActoDeRestitucion
-                    presentarReclamoDeRestitucion resolverReclamoDeRestitucion
+                    presentarReclamoDeRestitucion resolverReclamoDeRestitucion pedirPermisoDeDevolucion
                     """),
             Map.entry(
                     "publicidad",
@@ -185,6 +191,7 @@ final class SalidasDeDineroDeclaradas {
                     proponerDestinoDeEnlace decidirDestinoDeEnlace cambiarEstadoDeEnlace crearPaginaDeEnlaces
                     guardarBorradorDePagina publicarPaginaDeEnlaces decidirVersionDePagina restaurarVersionDePagina
                     reclamarEntregaDeVenta
+                    responderReclamoDeEntrega declararSinVinculo
                     """),
             Map.entry(
                     "tarifas",

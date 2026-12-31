@@ -34,6 +34,7 @@
 #   AP-CU103-18  RENDICION_NO_ADMITIDA        · falta un dato o un importe no es valido
 #   AP-CU103-19  QUIEN_RINDE_NO_APRUEBA       · R-CTB-63
 #   AP-CU103-20  RENDICION_YA_RESUELTA        · no existe o ya se resolvio
+#   AP-CU103-21  COMPROBANTE_YA_RENDIDO       · R-CTB-65
 #   AP-CU102-17  CONTRATO_NO_ADMITIDO         · fechas, monto o proveedor no validos
 #   AP-CU102-18  CONTRATO_REPETIDO            · R-CTB-64: numero repetido o ya reemplazado
 #
@@ -154,8 +155,10 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 2.1.0   # 2.1.0 (2026-12-30) = libros del mes, cruce con el banco, flujo de caja, rendiciones y contratos. Solo agrega.
+  version: 2.2.0   # 2.1.0 (2026-12-30) = libros del mes, cruce con el banco, flujo de caja, rendiciones y contratos. Solo agrega.
   description: >-
+    2.2.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
+
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
@@ -1459,7 +1462,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRendicion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU103-18 RENDICION_NO_ADMITIDA
+          # AP-CU103-18 RENDICION_NO_ADMITIDA · AP-CU103-21 COMPROBANTE_YA_RENDIDO
         '400': { description: Mal formado }
         '401': { description: Sin sesion }
         '403': { description: Sin permiso }
@@ -1522,6 +1525,28 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin permiso }
 
+  /envios-fallidos/erp:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [enviosFallidos]
+      summary: Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: CU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1569,6 +1594,26 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EnvioFallido' }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [eventoId, tipo, ocurridoEn, intentos, motivo]
+      properties:
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        ocurridoEn: { type: string, format: date-time }
+        intentos: { type: integer }
+        motivo: { type: string, maxLength: 200 }
     EntradaAnulacion:
       type: object
       additionalProperties: false
@@ -2469,10 +2514,11 @@ components:
     LibroDelMes:
       type: object
       additionalProperties: false
-      required: [renglones, truncado]
+      required: [renglones, truncado, ventasSinFecha]
       properties:
         renglones: { type: array, maxItems: 5000, items: { $ref: '#/components/schemas/RenglonDelLibro' } }
         truncado: { type: boolean }
+        ventasSinFecha: { type: integer, description: Cuentas por cobrar sin fecha de apertura, fuera de todo mes (0 en compras) }
     EntradaExtractoDeEmpresa:
       type: object
       additionalProperties: false
@@ -2580,6 +2626,7 @@ components:
         fecha: { type: string, format: date }
         descripcion: { type: string, minLength: 1, maxLength: 160 }
         numeroComprobante: { type: string, minLength: 1, maxLength: 40 }
+        emisor: { type: string, maxLength: 120, description: Quien emitio el comprobante. Obligatorio al rendir }
         monto: { $ref: '#/components/schemas/Monto' }
     EntradaRendicion:
       type: object
@@ -2658,8 +2705,9 @@ components:
     ContratosConProveedor:
       type: object
       additionalProperties: false
-      required: [diasDeAviso, items]
+      required: [diasDeAviso, items, truncado]
       properties:
+        truncado: { type: boolean }
         diasDeAviso: { type: integer }
         items: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/ContratoConProveedor' } }
   responses:

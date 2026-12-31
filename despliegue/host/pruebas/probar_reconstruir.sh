@@ -61,9 +61,15 @@ chmod +x "$H/bin/"*.sh
 # Contesta CORS siempre; las cuentas, con lo que haya en /cuentas (sin el archivo: Coolify no responde).
 cat >"$T/coolify/php" <<'PHP'
 #!/bin/sh
-case "$*" in *_SERVICIO_*) cat /cuentas ;; *) echo "VALOR=https://sitio.invalid" ;; esac
+# La cola de despliegues contesta `finished`, salvo que exista /cola (entonces, lo que diga ese archivo).
+case "$*" in
+  *ULTIMO=*) echo "ULTIMO=5" ;;
+  *DeploymentQueue*) if [ -e /cola ]; then cat /cola; else printf 'D 6 13 finished uuidapi\nLEIDO\n'; fi ;;
+  *_SERVICIO_*) cat /cuentas ;;
+  *) echo "VALOR=https://sitio.invalid" ;;
+esac
 PHP
-if docker inspect coolify >/dev/null 2>&1; then docker start coolify >/dev/null; else docker run -d --name coolify alpine:3.20 sleep 1000000 >/dev/null; fi
+if docker inspect coolify >/dev/null 2>&1; then docker start coolify >/dev/null; else docker run -d --name coolify --label coolify.applicationUuid=uuidapi --label coolify.managed=true --label coolify.type=application alpine:3.20 sleep 1000000 >/dev/null; fi
 chmod +x "$T/coolify/php"
 docker cp "$T/coolify/php" coolify:/usr/bin/php
 docker network inspect aportaya-interna >/dev/null 2>&1 || docker network create aportaya-interna >/dev/null
@@ -197,6 +203,16 @@ mv "$T/flags/disparo-roto" "$T/flags/disparo-arreglado"
 adelantar_reloj; correr; CINCO=$(g rev-parse HEAD)
 exigir "el reintento despliega" igual "$(cat "$H/ultimo-construido")" "$CINCO"
 exigir "se limpia la marca de esquema adelantado" igual "$(wc -c <"$H/esquema-adelantado")" 0
+
+caso "Coolify termina en failed: no se anuncia «listo» ni queda desplegado"
+printf 'D 6 13 failed uuidapi\nLEIDO\n' >"$T/coolify/cola"
+docker cp "$T/coolify/cola" coolify:/cola >/dev/null
+commit servicios/aportes/version aportes-fallido
+correr
+exigir "dice FALLA con el motivo" en_log "FALLA el despliegue de ${SHA:0:7}: Coolify termino mal"
+exigir "no dice listo" bash -c "! grep -q 'listo en' '$REG'"
+exigir "no queda como desplegado" distinto "$(cat "$H/ultimo-construido")" "$SHA"
+docker exec coolify rm /cola
 
 caso "retencion: los 2 ultimos y lo que corre"
 commit servicios/aportes/version aportes-6; correr; SEIS=$SHA

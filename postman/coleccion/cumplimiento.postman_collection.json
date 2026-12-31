@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · cumplimiento",
-    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**66 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**68 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -4342,7 +4342,7 @@
         "description": "## Preparar la respuesta a un requerimiento de autoridad\n\nDeja la respuesta lista y no la entrega: la aprueba otra persona (R-UIF-15). Prepararla de nuevo reemplaza la anterior. El plazo y el numero de oficio son los registrados. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `prepararRespuestaDeRequerimiento` |\n| **Ruta** | `POST /api/v1/uif/requerimientos/{requerimientoId}/respuesta` |\n| **Permiso** | `REQUERIMIENTO_AUTORIDAD_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -4432,10 +4432,10 @@
             }
           ]
         },
-        "description": "## Aprobar la respuesta que preparo otra persona\n\nLa respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `aprobarRespuestaDeRequerimiento` |\n| **Ruta** | `POST /api/v1/uif/requerimientos/{requerimientoId}/respuesta/aprobacion` |\n| **Permiso** | `REQUERIMIENTO_AUTORIDAD_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar la respuesta que preparo otra persona\n\nLa respuesta sale recien aca (R-UIF-15). El cuerpo lleva el enlace que vio quien aprueba y la huella del archivo que reviso: si el enlace o el archivo cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `aprobarRespuestaDeRequerimiento` |\n| **Ruta** | `POST /api/v1/uif/requerimientos/{requerimientoId}/respuesta/aprobacion` |\n| **Permiso** | `REQUERIMIENTO_AUTORIDAD_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\"\n}",
+          "raw": "{\n  \"respuestaUrl\": \"respuestaUrl-de-prueba\",\n  \"hashRespuesta\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -5154,6 +5154,87 @@
       ]
     },
     {
+      "name": "destinatarioDelAvisoDeReclamo · A quien avisar de una novedad de un reclamo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/reclamos/para-avisar/:agregadoId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "reclamos",
+            "para-avisar",
+            ":agregadoId"
+          ],
+          "variable": [
+            {
+              "key": "agregadoId",
+              "value": "{{agregadoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "RECLAMO",
+              "description": "",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "## A quien avisar de una novedad de un reclamo\n\nLa lee `notificaciones` para avisar `reclamo_respondido`, `reclamo_prorrogado` e `instancia_resuelta`, que no dicen de quien son. `tipo` dice que es `agregadoId`. Devuelve solo la persona y el codigo del reclamo, deja rastro de la lectura y exige la identidad de SERVICIO `SERVICIO_NOTIFICACIONES`; ningun rol de persona abre esta ruta.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `destinatarioDelAvisoDeReclamo` |\n| **Ruta** | `GET /api/v1/reclamos/para-avisar/{agregadoId}` |\n| **Permiso** | `SERVICIO_NOTIFICACIONES` |\n| **Respuestas** | `200`, `400`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "consultarTitularDelReclamo · Si ese caso es de esa persona",
       "request": {
         "method": "GET",
@@ -5635,6 +5716,86 @@
           }
         }
       ]
+    },
+    {
+      "name": "listarEnviosFallidos · Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/envios-fallidos/cumplimiento",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "envios-fallidos",
+            "cumplimiento"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "despuesDe",
+              "value": "{{despuesDe}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido\n\nCU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `listarEnviosFallidos` |\n| **Ruta** | `GET /api/v1/envios-fallidos/cumplimiento` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `400`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
     }
   ],
   "event": [
@@ -5667,6 +5828,10 @@
     },
     {
       "key": "activoInformacionId",
+      "value": ""
+    },
+    {
+      "key": "agregadoId",
       "value": ""
     },
     {

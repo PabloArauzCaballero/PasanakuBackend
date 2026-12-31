@@ -129,8 +129,10 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 5.3.0   # 5.3.0 = contarRequerimientosVencidos (CU-45), aditivo. 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 6.1.0   # 6.0.0 = R-UIF-15, INCOMPATIBLE: preparar y aprobar la respuesta a una autoridad exigen `hashRespuesta` (SHA-256 del archivo). Su unico consumidor es el backoffice, que cambia junto. 5.4.0 = destinatarioDelAvisoDeReclamo (CU-52, CU-53), solo SERVICIO_NOTIFICACIONES, aditivo. 5.3.0 = contarRequerimientosVencidos (CU-45), aditivo. 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
+    6.1.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
+
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
@@ -1760,7 +1762,7 @@ paths:
       operationId: aprobarRespuestaDeRequerimiento   # CU-45
       summary: Aprobar la respuesta que preparo otra persona
       description: >-
-        La respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
+        La respuesta sale recien aca (R-UIF-15). El cuerpo lleva el enlace que vio quien aprueba y la huella del archivo que reviso: si el enlace o el archivo cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
         Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -2079,6 +2081,37 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reclamos/para-avisar/{agregadoId}:
+    get:
+      operationId: destinatarioDelAvisoDeReclamo    # CU-52 y CU-53, entre servicios
+      summary: A quien avisar de una novedad de un reclamo
+      description: >-
+        La lee `notificaciones` para avisar `reclamo_respondido`, `reclamo_prorrogado` e `instancia_resuelta`, que no dicen
+        de quien son. `tipo` dice que es `agregadoId`. Devuelve solo la persona y el codigo del reclamo, deja rastro de la
+        lectura y exige la identidad de SERVICIO `SERVICIO_NOTIFICACIONES`; ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: agregadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: tipo, in: query, required: true, schema: { type: string, enum: [RECLAMO, INSTANCIA] } }
+      responses:
+        '200':
+          description: La persona y el codigo del reclamo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [usuarioId, codigo]
+                properties:
+                  usuarioId: { type: string, format: uuid }
+                  codigo: { type: string }
+        '400':
+          description: Falta tipo, o no es uno de los dos
+        '401':
+          description: Sin token valido
+        '403':
+          description: Sin identidad de servicio
+        '404':
+          description: No hay reclamo ni instancia con ese identificador
+
   /reclamos/{reclamoId}/titular/{usuarioId}:
     get:
       operationId: consultarTitularDelReclamo    # R-BIL-58, entre servicios
@@ -2215,6 +2248,28 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /envios-fallidos/cumplimiento:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [enviosFallidos]
+      summary: Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: CU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2226,6 +2281,26 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EnvioFallido' }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [eventoId, tipo, ocurridoEn, intentos, motivo]
+      properties:
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        ocurridoEn: { type: string, format: date-time }
+        intentos: { type: integer }
+        motivo: { type: string, maxLength: 200 }
     FrenoDeReclamo:
       type: object
       additionalProperties: false
@@ -3094,6 +3169,7 @@ components:
         alcance: { type: string }
         documentoUrl: { type: string }
         respuestaUrl: { type: string }
+        hashRespuesta: { type: string, description: Huella SHA-256 de la respuesta preparada. Falta en las preparadas de antes, que se vuelven a preparar. }
         preparadaPor: { type: string, format: uuid }
         preparadaEn: { type: string, format: date-time }
         laPreparoQuienConsulta: { type: boolean, description: Si es true, no la puede aprobar }
@@ -3468,9 +3544,10 @@ components:
     EntradaRespuestaRequerimiento:
       type: object
       additionalProperties: false
-      required: [respuestaUrl]
+      required: [respuestaUrl, hashRespuesta]
       properties:
         respuestaUrl: { type: string, minLength: 1, maxLength: 255 }
+        hashRespuesta: { type: string, minLength: 64, maxLength: 64, pattern: '^[0-9a-f]{64}$', description: Huella SHA-256 del archivo de la respuesta. }
     SalidaRequerimientoDeAutoridad:
       type: object
       additionalProperties: false

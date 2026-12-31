@@ -1,5 +1,6 @@
 {
  "informativos": {
+  "nucleo_financiero.devolucion_permitida": "Rastro de cada firma del permiso de una sola devolución; el permiso vive en nucleo y no lo consume nadie más.",
   "aportes.reembolso_solicitado": "Espera una aprobación por API; la plata sale con aportes.reembolso_ejecutado, que nucleo escucha.",
   "conversaciones.mensaje_denunciado": "La denuncia se atiende en la bandeja de moderación del propio servicio (CU-158).",
   "cumplimiento.reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
@@ -21,10 +22,6 @@
   "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
-  "nucleo_financiero.restitucion_por_avisar": {
-   "duena": "notificaciones (CU-245)",
-   "que_falta": "Guardar el aviso y contestar notificaciones.aviso_guardado con la fecha limite, y el oyente del nucleo. Con RESTITUCION_AVISO_PREVIO_HABILITADO apagado no se emite; no se enciende sin esto."
-  },
   "identidad.borrado_ejecutado": {
    "duena": "auditoria (CU-07, condicion 248)",
    "que_falta": "Recibir la constancia y ordenar el borrado. Con BORRADO_DE_DATOS_HABILITADO apagado y sin quien llame a identidad no se emite; no se enciende sin este oyente."
@@ -66,10 +63,6 @@
    "duena": "E7 · CU-67",
    "que_falta": "DINERO. Lo que se devuelve y se cobra al disolver un grupo; no es del modelo A. Lo lleva E7."
   },
-  "garantia.cobertura_sin_saldo": {
-   "duena": "E6 · garantia",
-   "que_falta": "DINERO. La entrega que espera esa cuota no se entera. Mismo resguardo del modelo A (#1044)."
-  },
   "tarifas.comision_incobrable": {
    "duena": "E15 · tarifas y erp",
    "que_falta": "DINERO. Tiene que llegar al mayor; falta que Contabilidad decida el asiento (D7)."
@@ -93,10 +86,6 @@
   "identidad.baja_solicitada": {
    "duena": "E17 · identidad",
    "que_falta": "El pedido de baja se guarda y nadie lo lee: no hay oyente ni bandeja, y la cuenta nunca pasa a BAJA_VOLUNTARIA. La orquestadora define quién lo construye."
-  },
-  "garantia.fondo_en_alerta": {
-   "duena": "E6 · garantia",
-   "que_falta": "La alerta de solvencia del fondo no la recibe nadie. Mismo resguardo del modelo A (#1044)."
   },
   "erp.cuenta_por_cobrar_abierta": {
    "duena": "E15 · tarifas y erp",

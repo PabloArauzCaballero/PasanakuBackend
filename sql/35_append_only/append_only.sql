@@ -183,6 +183,11 @@ CREATE TRIGGER tg_decision_ingreso_append_only
   BEFORE UPDATE OR DELETE ON grupos.decision_ingreso
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_declaracion_sin_vinculo_append_only ON publicidad.declaracion_sin_vinculo;
+CREATE TRIGGER tg_declaracion_sin_vinculo_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.declaracion_sin_vinculo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_depreciacion_activo_append_only ON erp.depreciacion_activo;
 CREATE TRIGGER tg_depreciacion_activo_append_only
   BEFORE UPDATE OR DELETE ON erp.depreciacion_activo
@@ -473,6 +478,11 @@ CREATE TRIGGER tg_paso_caso_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.paso_caso_contable
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_paso_de_partida_append_only ON garantia.paso_de_partida;
+CREATE TRIGGER tg_paso_de_partida_append_only
+  BEFORE UPDATE OR DELETE ON garantia.paso_de_partida
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
 CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
@@ -566,6 +576,11 @@ CREATE TRIGGER tg_resultado_control_contable_append_only
 DROP TRIGGER IF EXISTS tg_reverso_sin_recargo_append_only ON garantia.reverso_sin_recargo;
 CREATE TRIGGER tg_reverso_sin_recargo_append_only
   BEFORE UPDATE OR DELETE ON garantia.reverso_sin_recargo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_revision_de_acceso_append_only ON identidad.revision_de_acceso;
+CREATE TRIGGER tg_revision_de_acceso_append_only
+  BEFORE UPDATE OR DELETE ON identidad.revision_de_acceso
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;

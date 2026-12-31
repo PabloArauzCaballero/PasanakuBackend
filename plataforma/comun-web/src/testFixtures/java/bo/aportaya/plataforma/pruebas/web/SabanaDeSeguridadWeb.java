@@ -141,6 +141,30 @@ public abstract class SabanaDeSeguridadWeb {
     }
 
     @Test
+    @DisplayName("seguridad: LECTURA_GENERAL abre solo las consultas que la declaran y ninguna escritura")
+    void laLecturaGeneralNoEscribe() throws Exception {
+        for (Endpoint endpoint : Endpoint.conPermiso(rutas)) {
+            boolean declarada = endpoint.alternativas().contains("LECTURA_GENERAL");
+            var sesion = Sesiones.de(Sesiones.USUARIO, Sesiones.ROL_SIN_NADA, "LECTURA_GENERAL");
+
+            int estado = pedir(endpoint, sesion).getStatus();
+
+            if (declarada) {
+                assertThat(endpoint.metodo())
+                        .as("%s no es una consulta", endpoint)
+                        .isEqualTo("GET");
+                assertThat(estado)
+                        .as("%s declara LECTURA_GENERAL y la niega", endpoint)
+                        .isNotIn(401, 403);
+            } else {
+                assertThat(estado)
+                        .as("%s se abrio con LECTURA_GENERAL", endpoint)
+                        .isEqualTo(403);
+            }
+        }
+    }
+
+    @Test
     @DisplayName("seguridad: sin Idempotency-Key, ninguna operacion con efecto se ejecuta")
     void sinClaveNoHayEfecto() throws Exception {
         // Reintentar tiene que ser seguro, y lo que lo hace seguro es la clave. Un

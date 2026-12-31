@@ -1,0 +1,11 @@
+$ gradlew :plataforma:comun-mensajeria:integrationTest --tests "*CausaDelFalloKafkaRepositorioTest"   # ANTES del arreglo
+CausaDelFalloKafkaRepositorioTest > un envio que vence la espera deja anotado el tipo de la falla, sin el contenido del aviso FAILED
+    expected: "java.util.concurrent.TimeoutException"
+     but was: "null"
+BUILD FAILED in 19s
+
+$ gradlew :plataforma:comun-mensajeria:test :integrationTest --rerun :testBarrido --continue   # DESPUES
+bo.aportaya.plataforma.mensajeria.CausaDelFalloKafkaRepositorioTest 1 pruebas, fallos 0
+bo.aportaya.plataforma.mensajeria.BarridoTest 2 pruebas, fallos 0
+comun-mensajeria, test + integrationTest + testBarrido: 115 pruebas, 0 fallos, 0 errores, 0 salteadas
+BUILD SUCCESSFUL in 2m 40s

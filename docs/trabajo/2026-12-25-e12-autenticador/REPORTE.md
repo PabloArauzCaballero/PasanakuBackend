@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 31 — 96,8 %.**
+> **AVANCE: 30 / 31 — 96,8 %.** Al 2026-12-30; ver «Cierre del 2026-12-30».
 
 # Reporte — Autenticador del backoffice y usuarios por correo (E12)
 
@@ -11,6 +11,15 @@ nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué
 [`docs/operacion/ingreso-al-backoffice.md`](../../operacion/ingreso-al-backoffice.md).
 
 **Ojo:** los avisos de seguridad al dueño se emiten, pero hoy **no llegan por correo** (ver Pendiente).
+
+## Cierre del 2026-12-30
+
+### A medias
+| ID | Qué anda | Qué no anda y qué falta | Dónde quedó |
+|---|---|---|---|
+| H6.S1.M7 | El canal de correo se registra y el aviso obligatorio de seguridad llega a un doble local de Gmail | No hay correo real recibido: falta el envío con la cuenta real y mirar la casilla | `../2026-12-25-e13-roles-segregacion/evidencia/h3-h4-correo-recorrido.txt` |
+
+Con esto, la fila H6.S1.M7 de «Pendiente» (BLOQUEADO) quedó vieja: el canal ya se registra.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |

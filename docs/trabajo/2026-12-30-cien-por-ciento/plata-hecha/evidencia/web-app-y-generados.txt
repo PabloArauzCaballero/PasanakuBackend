@@ -1,0 +1,60 @@
+737e740c3f, 2026-12-30
+== lint
+ Tasks:    12 successful, 12 total
+== tc
+ Tasks:    17 successful, 17 total
+== tf
+@aportaya/dominio-cliente:test:front:  Test Files  6 passed (6)
+@aportaya/dominio-cliente:test:front:       Tests  82 passed (82)
+@aportaya/simulado:test:front:  Test Files  7 passed (7)
+@aportaya/simulado:test:front:       Tests  990 passed (990)
+@aportaya/ui:test:front:  Test Files  43 passed (43)
+@aportaya/ui:test:front:       Tests  283 passed (283)
+@aportaya/diseno-flutter:test:front: 00:50 +506: All tests passed!
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/movil:test:front: 05:41 +2862: All tests passed!
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/chat-socios:test:front:  Test Files  10 passed (10)
+@aportaya/chat-socios:test:front:       Tests  87 passed (87)
+@aportaya/portal-socios:test:front:  Test Files  27 passed (27)
+@aportaya/portal-socios:test:front:       Tests  194 passed (194)
+@aportaya/backoffice:test:front:  Test Files  388 passed (388)
+@aportaya/backoffice:test:front:       Tests  2890 passed (2890)
+@aportaya/web:test:front:  Test Files  25 passed (25)
+@aportaya/web:test:front:       Tests  149 passed (149)
+ Tasks:    17 successful, 17 total
+== a11y
+@aportaya/diseno-flutter:test:a11y: 00:01 +16: All tests passed!
+@aportaya/ui:test:a11y:  Test Files  3 passed (3)
+@aportaya/ui:test:a11y:       Tests  11 passed (11)
+@aportaya/movil:test:a11y: 00:06 +36: All tests passed!
+@aportaya/chat-socios:test:a11y:  Test Files  1 passed (1)
+@aportaya/chat-socios:test:a11y:       Tests  20 passed (20)
+@aportaya/web:test:a11y:  Test Files  6 passed (6)
+@aportaya/web:test:a11y:       Tests  13 passed (13)
+@aportaya/backoffice:test:a11y:  Test Files  59 passed (59)
+@aportaya/backoffice:test:a11y:       Tests  142 passed (142)
+@aportaya/portal-socios:test:a11y:  Test Files  3 passed (3)
+@aportaya/portal-socios:test:a11y:       Tests  4 passed (4)
+ Tasks:    17 successful, 17 total
+== build
+ Tasks:    9 successful, 9 total
+== flutter analyze: No issues found!
+== flutter test --exclude-tags capturas: +3456 ~4 -1 (inventario de capturas; corregido y en verde)
+== playwright backoffice restituciones: 33 passed
+== playwright portal-socios: 71 passed
+· esquema (sql/)
+· semillas (sql/)
+· catalogo de datos
+· catalogo de servicios
+· Kong
+· compose de Coolify
+· esquemas de eventos
+· coleccion de Postman
+· catalogo de operaciones
+· clientes Angular y Dart (unos minutos)
+· dependencias de Node
+· ejemplos del simulado
+Todo al dia: no cambio ningun archivo generado.

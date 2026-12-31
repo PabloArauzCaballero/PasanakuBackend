@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 12 — 66,7 %.**
+> **AVANCE: 11 / 12 — 91,7 %.** Actualizado el 2026-12-30: ver «Cierre del 2026-12-30», que reemplaza lo que abajo figura pendiente.
 
 # Reporte — Cierre de vínculos con un negocio, proveedores y cribado
 
@@ -8,6 +8,16 @@
 - **En rojo:** una prueba del backoffice, `tareas-por-rol.spec.ts`. Ningún cargo puede dar la segunda aprobación de una compra ni fijar su tope: el permiso está sin asignar
   a propósito y **el dueño decide qué cargo lo recibe**. Es del ERP, no de los vínculos. Todo lo demás está en verde.
 - Lo revisa otra persona.
+
+## Cierre del 2026-12-30
+| ID | Estado | Detalle |
+|---|---|---|
+| H1.S2.M3 (vínculos M6) | HECHO | Declaración de un año o hasta que cambie el representante. Nace apagada. La regla y el texto los confirma Cumplimiento |
+| H2.S1.M1 (proveedores M13) | HECHO | Ya estaba en `dev` |
+| H2.S1.M2 (proveedores M14) | HECHO | Permiso de una sola devolución con dos personas. Nace apagado |
+| H2.S1.M3 (cribado M15) | A MEDIAS | Anda con CU-134 y el cribado. No anda con la diligencia vencida (condición 107): `identidad` no la emite. Falta que se defina y se emita, y repetir la prueba con las tres. Quedó en `claude/cien-negocios-20261230`, compila y en verde |
+
+Evidencia: [cierre-2026-12-30.txt](evidencia/cierre-2026-12-30.txt).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |

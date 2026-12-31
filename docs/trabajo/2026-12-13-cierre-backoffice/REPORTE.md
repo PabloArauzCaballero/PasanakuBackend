@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 9 — 44,4 %.** Actualizado por S1 el 2026-12-25: H1.S1.M3 y H1.S1.M4 HECHO (#960 verde y mergeado; tareas.json alineado); H2.S1.M1 movida a S2, H2.S1.M2–M3 a S3; H3.S1.M1 BLOQUEADA hasta la promoción a TEST. Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+> **AVANCE: 8 / 9 — 88,9 %.** 2026-12-30: H2 (triple factor, visuales y pendientes) comprobado en `dev` ([salida](evidencia/H2-cierre-20261230.txt)) y H3.S1.M2 cerrada. Queda H3.S1.M1: el recorrido en TEST, que hace una persona con acceso. Lo de abajo es del corte anterior.
 
 # Reporte de continuación — AportaYa
 

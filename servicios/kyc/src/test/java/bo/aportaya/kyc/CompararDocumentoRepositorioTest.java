@@ -202,4 +202,11 @@ class CompararDocumentoRepositorioTest {
                         persona)
                 .map(f -> f.get(0, String.class));
     }
+
+    @Test
+    @DisplayName("un declarado sin letras ni numeros no coincide con nada: dice solo si hay un documento comparable")
+    void soloSiHayDocumentoComparable() {
+        assertThat(comparar(cargar(numero(), "LP"), "-")).isEqualTo(DISTINTO);
+        assertThat(comparar(ExpedientesDePrueba.persona(), "-")).isEqualTo(SIN_COMPARAR);
+    }
 }

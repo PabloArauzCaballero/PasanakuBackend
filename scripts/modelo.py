@@ -415,6 +415,7 @@ def esquema_de(tabla, modulo):
 # negocian: una ruta fuera del prefijo de su servicio es un rechazo automatico,
 # no una discusion de diseno. El barrido 13 comprueba que ninguno tenga dos duenos.
 PREFIJOS = {
+    # CU-191: cada servicio publica SUS envios fallidos en `/envios-fallidos/<servicio>`.
     # `/sesion` y `/sesiones` son los dos de identidad, y los dos estan en la boveda:
     # ADR-030 y el flujo de pantallas usan `/sesion/...` para MFA, dispositivos y
     # validez; CU-04 y el flujo del backoffice usan `POST /sesiones` para abrirla.
@@ -423,32 +424,32 @@ PREFIJOS = {
     # MKT Ola 2 (ADR-065): un prefijo propio por servicio para lo de los socios, asi el generador de OpenAPI
     # arma una interfaz aparte (UsuariosDeSocioApi, BilleterasDeSocioApi, CribadosApi, SociosApi) y los lotes de
     # la Ola 2 no comparten controladores con los de la Ola 1.
-    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/recuperaciones-asistidas", "/cuenta", "/usuarios-de-socio"],
-    "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
-    "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
-    "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
-    "notificaciones":    ["/notificaciones", "/campanas-push", "/bandeja"],
-    "transparencia":     ["/reputacion", "/publico", "/verificar"],
-    "organizador":       ["/organizadores", "/automatizacion"],
-    "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
+    "identidad":         ["/envios-fallidos/identidad", "/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/recuperaciones-asistidas", "/cuenta", "/usuarios-de-socio"],
+    "grupos":            ["/envios-fallidos/grupos", "/grupos", "/turnos", "/acuerdos"],
+    "nucleo_financiero": ["/envios-fallidos/nucleo-financiero", "/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
+    "aportes":           ["/envios-fallidos/aportes", "/aportes", "/pagos", "/qr", "/conciliacion"],
+    "entregas":          ["/envios-fallidos/entregas", "/entregas", "/desembolsos", "/cuentas-bancarias"],
+    "notificaciones":    ["/envios-fallidos/notificaciones", "/notificaciones", "/campanas-push", "/bandeja"],
+    "transparencia":     ["/envios-fallidos/transparencia", "/reputacion", "/publico", "/verificar"],
+    "organizador":       ["/envios-fallidos/organizador", "/organizadores", "/automatizacion"],
+    "garantia":          ["/envios-fallidos/garantia", "/garantia", "/incumplimientos", "/cobranza"],
     # L6 (2026-12-12): /plataforma agrupa despliegues, respaldos e incidentes en su propia interfaz generada.
-    "auditoria":         ["/auditoria", "/reportes", "/indicadores", "/plataforma"],
-    "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
-    "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
-    "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios", "/enlaces", "/paginas-de-enlaces"],
-    "inversiones":       ["/inversiones"],
+    "auditoria":         ["/envios-fallidos/auditoria", "/auditoria", "/reportes", "/indicadores", "/plataforma"],
+    "tarifas":           ["/envios-fallidos/tarifas", "/tarifas", "/comisiones", "/facturas"],
+    "cumplimiento":      ["/envios-fallidos/cumplimiento", "/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
+    "erp":               ["/envios-fallidos/erp", "/erp"],
+    "publicidad":        ["/envios-fallidos/publicidad", "/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios", "/enlaces", "/paginas-de-enlaces"],
+    "inversiones":       ["/envios-fallidos/inversiones", "/inversiones"],
     # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
     # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
     # `/usuarios`; los nombres de parametro son los de kyc.yaml. En Kong gana la mas especifica
     # (generar_gateway.py, PRIORIDAD_ANIDADA). `/kyc` son sus rutas internas (identidad -> kyc durante el alta).
-    "kyc":               ["/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
+    "kyc":               ["/envios-fallidos/kyc", "/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
                           "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
                           "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
     # MKT Ola 3 (ADR-070/071): REST y el WebSocket /conversaciones/tiempo-real.
-    "conversaciones":    ["/conversaciones"],
+    "conversaciones":    ["/envios-fallidos/conversaciones", "/conversaciones"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
@@ -569,11 +570,15 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # E13 · la constancia de que alguien revisó los accesos: lo revisado no se reescribe.
+    "revision_de_acceso",
     # ADR-086 · la politica de avisos comerciales se cambia con una fila nueva: la anterior explica los envios de su momento.
     "politica_marketing",
     # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
     "actuacion_expediente_kyb",
     "representante_legal_anterior",
+    # Condicion 190 · quien declaro no tener relacion con un negocio: es la constancia de por que se le dejo firmar.
+    "declaracion_sin_vinculo",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -615,6 +620,8 @@ APPEND_ONLY = {
     "acceso_para_recargo",
     # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.
     "devolucion_sin_saldo",
+    # R-GAR-34 · de quien era una partida y las dos firmas para devolverla: se agrega, no se edita.
+    "paso_de_partida",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     # R-CTB-23 · lo que el ERP aviso, como llego: su estado se deduce del libro, no se escribe.
@@ -959,6 +966,7 @@ POR_MODULO = {
     # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
     ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
     ("17", "persona_id"): "usuario", ("17", "operador_id"): "usuario", ("17", "actor_id"): "usuario",
+    ("08", "actor_id"): "usuario",
     ("17", "asignado_a"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria", ("05", "cambio_id"): "cambio_proveedor",
@@ -986,6 +994,7 @@ POR_MODULO = {
     # MKT Ola 2 (CU-143): el representante legal del socio es un usuario con KYC (M1).
     ("14", "representante_legal_id"): "usuario",
     ("14", "representante_id"): "usuario",
+    ("14", "declarante_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(

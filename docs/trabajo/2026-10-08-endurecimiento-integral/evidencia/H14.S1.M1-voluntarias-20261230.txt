@@ -1,0 +1,13 @@
+# H14.S1.M1 · operaciones voluntarias · 2026-12-30 · pila real (17 servicios + Kong); dobles: buzón, S3, pasarela QR, banco
+$ PYTHONPATH=scripts python3 scripts/ciclo_voluntarias_recorrido.py <salida>  → rc=0
+BIEN limite: sin aviso de la pasarela no hay saldo: saldo=0.00
+BIEN correcto: acreditada una sola vez: saldo=500.00 con el aviso dos veces
+BIEN invalido: sin segundo factor no sale: 422 AP-CU12-15
+BIEN correcto: transfiere una vez: 201 None repetida=201 origen=450.00 destino=50.00
+BIEN precondicion: cuenta de destino verificada: CU-18 con segundo factor
+BIEN correcto: una sola orden y el saldo sale de disponible: 201 AUTORIZADA repetido=201 ordenes=1 disponible=350.00 enfriamiento=False
+BIEN invalido: mas de lo que hay: 422 AP-CU11-01
+  productos: 200  cantidad=0
+BIEN invalido: ordenar apagado no retiene saldo: 422 AP-CU121-01
+BIEN el libro cuadra: asientos descuadrados=0
+MAL: 0 []

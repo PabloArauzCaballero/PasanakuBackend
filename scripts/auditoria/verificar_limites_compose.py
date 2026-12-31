@@ -66,7 +66,7 @@ def main() -> int:
         # Un contenedor por cada servicio con descriptor, más el job de esquema, el gateway y los cuatro procesos de observabilidad: el número no se hornea,
         # porque un servicio nuevo (inversiones) lo desfasaba sin que nadie se enterara de qué se esperaba.
         java = {p.parent.name for p in (ROOT / "servicios").glob("*/descriptor.yml")}
-        esperados = java | {"esquema", "gateway", "otel-collector", "prometheus", "grafana", "alarmas"}
+        esperados = java | {"esquema", "gateway", "otel-collector", "prometheus", "grafana", "grafana-archivos", "alarmas"}
         exigir(set(servicios) == esperados,
                f"{archivo}: faltantes={sorted(esperados - set(servicios))}, inesperados={sorted(set(servicios) - esperados)}")
         for nombre, config in servicios.items():

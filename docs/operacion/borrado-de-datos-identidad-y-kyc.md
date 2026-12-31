@@ -36,6 +36,8 @@ Ningún asiento, movimiento ni bitácora se edita ni se borra (regla 91). Los pl
 | `identidad.asignacion_rol` | SE CONSERVA | Quién dio qué acceso a quién |
 | `identidad.decision_de_acceso` | SE CONSERVA | Decisiones de acceso, por identificador |
 | `identidad.excepcion_segregacion` | SE CONSERVA | Control interno, por identificador |
+| `identidad.revision_de_acceso` | SE CONSERVA | Quién revisó los accesos y cuándo; control interno, por identificador. Solo se agrega |
+| `identidad.solicitud_de_ficha` | SE CONSERVA | Control interno del personal, por identificador |
 | `identidad.solicitud_cambio_rol` | SE CONSERVA | Control interno, por identificador |
 | `identidad.desafio_step_up` | SE CONSERVA | Prueba del segundo factor de un acto |
 | `identidad.evidencia_step_up_consumida` | SE CONSERVA | Solo se agrega |

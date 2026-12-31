@@ -113,8 +113,14 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 7.2.0
+  version: 7.5.0
   description: >-
+    7.5.0 (2026-12-31, compatible) · `listarPartidasAAclarar` abre tambien con REPARTO_RECARGOS_AUTORIZAR (quien firma
+    segundo tiene que ver el importe) y cada partida dice `propuestaPorMi`. CU-29, apagado con el modelo A.
+
+
+    7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.
+
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
@@ -863,6 +869,68 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU29-08
 
+  /garantia/partidas-a-aclarar:
+    get:
+      operationId: listarPartidasAAclarar       # CU-29
+      summary: Plata del fondo que entro y no tiene donde imputarse, pendiente de devolver a quien la pago
+      description: >-
+        Apagado con el modelo A (MODELO_A_HABILITADO), responde 422 AP-CU29-08. Hasta 200, de la mas vieja. La ven quien
+        propone (REPARTO_RECARGOS_PREPARAR) y quien autoriza (REPARTO_RECARGOS_AUTORIZAR).
+      responses:
+        '200':
+          description: Partidas pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartidasAAclarar' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
+  /garantia/partidas-a-aclarar/{partidaId}/propuesta:
+    post:
+      operationId: proponerDevolucionDePartida  # CU-29
+      summary: Primera firma, propone devolver la partida a quien la pago
+      parameters:
+        - name: partidaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirmaDePartida' }
+      responses:
+        '200':
+          description: La propuesta queda anotada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartidaFirmada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
+  /garantia/partidas-a-aclarar/{partidaId}/autorizacion:
+    post:
+      operationId: autorizarDevolucionDePartida # CU-29
+      summary: Segunda firma, de otra persona, devuelve la partida
+      parameters:
+        - name: partidaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirmaDePartida' }
+      responses:
+        '200':
+          description: La devolucion queda ordenada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartidaFirmada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU29-08
+
   /incumplimientos/{expedienteId}/reemplazo:
     post:
       operationId: proponerReemplazo            # CU-66
@@ -1159,6 +1227,28 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
 
 
+  /envios-fallidos/garantia:
+    get:
+      operationId: listarEnviosFallidos           # CU-191
+      tags: [enviosFallidos]
+      summary: Los avisos que este servicio no pudo enviar, uno por uno, con su motivo en palabras y sin el contenido
+      description: CU-191. Los mas viejos primero. Para la pagina siguiente, mandar en despuesDe el eventoId del ultimo recibido. Solo lee el outbox propio.
+      parameters:
+        - { name: despuesDe, in: query, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnviosFallidos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1170,6 +1260,26 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEnviosFallidos:
+      type: object
+      additionalProperties: false
+      required: [envios, hayMas]
+      properties:
+        envios:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EnvioFallido' }
+        hayMas: { type: boolean }
+    EnvioFallido:
+      type: object
+      additionalProperties: false
+      required: [eventoId, tipo, ocurridoEn, intentos, motivo]
+      properties:
+        eventoId: { type: string, format: uuid }
+        tipo: { type: string, maxLength: 60 }
+        ocurridoEn: { type: string, format: date-time }
+        intentos: { type: integer }
+        motivo: { type: string, maxLength: 200 }
     RepartoDeRecargos:
       type: object
       additionalProperties: false
@@ -1177,6 +1287,41 @@ components:
       properties:
         grupoId: { type: string, format: uuid }
         monto: { type: string, description: Importe en decimal }
+    PartidaAAclarar:
+      type: object
+      additionalProperties: false
+      required: [partidaId, grupoId, monto, moneda, origen, propuesta, propuestaPorMi, conQuienDevolver]
+      properties:
+        partidaId:        { type: string, format: uuid }
+        grupoId:          { type: string, format: uuid }
+        monto:            { type: string, description: Importe en decimal }
+        moneda:           { type: string }
+        origen:           { type: string, description: APORTE, REPOSICION o SOBRANTE }
+        propuesta:        { type: boolean, description: Ya tiene la primera firma }
+        propuestaPorMi:   { type: boolean, description: La primera firma es de quien consulta; no puede autorizarla }
+        conQuienDevolver: { type: boolean, description: Consta quien la pago }
+    PartidasAAclarar:
+      type: object
+      additionalProperties: false
+      required: [partidas]
+      properties:
+        partidas:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/PartidaAAclarar' }
+    FirmaDePartida:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 200 }
+    PartidaFirmada:
+      type: object
+      additionalProperties: false
+      required: [partidaId, yaEstaba]
+      properties:
+        partidaId: { type: string, format: uuid }
+        yaEstaba:  { type: boolean, description: La misma persona ya habia dado esta firma }
     RestriccionVigente:
       type: object
       additionalProperties: false

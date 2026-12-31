@@ -1,14 +1,20 @@
 package bo.aportaya.garantia.web;
 
+import bo.aportaya.garantia.aplicacion.ResolverPartidasAAclarar;
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
 import bo.aportaya.garantia.dominio.DevolucionDelFondo;
 import bo.aportaya.garantia.web.generado.modelo.DevolucionDeParticipante;
 import bo.aportaya.garantia.web.generado.modelo.Dinero;
 import bo.aportaya.garantia.web.generado.modelo.DineroEntrada;
 import bo.aportaya.garantia.web.generado.modelo.LiquidacionDeParticipante;
+import bo.aportaya.garantia.web.generado.modelo.PartidaAAclarar;
+import bo.aportaya.garantia.web.generado.modelo.PartidaFirmada;
+import bo.aportaya.garantia.web.generado.modelo.PartidasAAclarar;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
+import java.util.UUID;
 
 /** El puente entre los modelos del contrato y los del dominio de la garantia. */
 final class MapeoDeGarantia {
@@ -50,6 +56,32 @@ final class MapeoDeGarantia {
         salida.setRecibido(dinero(l.recibido()));
         salida.setaDevolver(dinero(l.aDevolver()));
         salida.setaCobrarle(dinero(l.aCobrarle()));
+        return salida;
+    }
+
+    static PartidasAAclarar partidas(List<ResolverPartidasAAclarar.Pendiente> pendientes) {
+        var salida = new PartidasAAclarar();
+        salida.setPartidas(pendientes.stream()
+                .map(p -> {
+                    var una = new PartidaAAclarar();
+                    una.setPartidaId(p.id());
+                    una.setGrupoId(p.grupoId());
+                    una.setMonto(p.monto());
+                    una.setMoneda(p.moneda());
+                    una.setOrigen(p.origen());
+                    una.setPropuesta(p.propuesta());
+                    una.setPropuestaPorMi(p.propuestaPorMi());
+                    una.setConQuienDevolver(p.conPagador());
+                    return una;
+                })
+                .toList());
+        return salida;
+    }
+
+    static PartidaFirmada firmada(UUID partidaId, ResolverPartidasAAclarar.Resultado resultado) {
+        var salida = new PartidaFirmada();
+        salida.setPartidaId(partidaId);
+        salida.setYaEstaba(resultado == ResolverPartidasAAclarar.Resultado.YA_ESTABA);
         return salida;
     }
 }

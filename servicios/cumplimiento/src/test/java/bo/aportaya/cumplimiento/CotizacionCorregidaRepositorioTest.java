@@ -155,7 +155,11 @@ class CotizacionCorregidaRepositorioTest extends EscenarioDeCorreccion {
             return (int) ((estado[0] >> 8) % tope);
         };
         String mal = List.of("0.70", "70.00", "7.90", "6.00").get(azar.applyAsInt(4));
-        cotizacion("2026-11-10", "7.00");
+        // Cada dia habil con la suya (dia 0 a 11: del 10 al 21); el viernes 13, la mal cargada, que sirve tambien al
+        // fin de semana.
+        for (String habil : List.of("10", "11", "12", "16", "17", "18", "19", "20")) {
+            cotizacion("2026-11-" + habil, "7.00");
+        }
         cotizacion("2026-11-13", mal);
         for (int i = 0; i < 30; i++) {
             boolean bob = azar.applyAsInt(3) > 0;
@@ -168,6 +172,8 @@ class CotizacionCorregidaRepositorioTest extends EscenarioDeCorreccion {
                     bob ? "BOB" : "USD",
                     mediodia(azar.applyAsInt(12)).plusMinutes(i)));
         }
+        // Al menos una medida con la mal cargada, salga lo que salga en la serie.
+        avisar(confirmar("RECARGA", "700.00", "BOB", mediodia(3)));
         assertThat(faltantes()).isZero();
         corregir("2026-11-13", "7.00");
         var salida = puestaAlDia().ejecutar();

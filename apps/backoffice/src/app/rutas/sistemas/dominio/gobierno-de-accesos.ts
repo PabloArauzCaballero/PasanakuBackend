@@ -51,8 +51,8 @@ export type SalidaRevocacionDeRol = { asignacionId: string; usuarioId: string; r
 export type EntradaBajaUsuarioInterno = { motivo: string; evidenciaMfa: string }
 export type SalidaBajaUsuarioInterno = { usuarioId: string; estado: string; asignacionesRevocadas: number; sesionesCerradas: number; yaEstabaDeBaja: boolean }
 
-export type SeccionDeAccesos = 'VIVOS' | 'POR_VENCER' | 'SIN_TOTP'
-export const SECCIONES_DE_ACCESOS: readonly SeccionDeAccesos[] = ['VIVOS', 'POR_VENCER', 'SIN_TOTP']
+export type SeccionDeAccesos = 'VIVOS' | 'POR_VENCER' | 'SIN_TOTP' | 'SIN_USO'
+export const SECCIONES_DE_ACCESOS: readonly SeccionDeAccesos[] = ['VIVOS', 'POR_VENCER', 'SIN_TOTP', 'SIN_USO']
 /** `FilaDeAcceso`: el nombre del operador, nunca su correo ni su teléfono. */
 export type FilaDeAcceso = {
   asignacionId: string
@@ -66,6 +66,7 @@ export type FilaDeAcceso = {
   otorgadaEn: string
   vigenteHasta?: string | null
   totpConfirmado: boolean
+  ultimoAccesoEn?: string | null
 }
 export type PaginaDeAccesos = { seccion: SeccionDeAccesos; generadoEn: string; items: FilaDeAcceso[]; pagina: number; limite: number; total: number; totalPaginas: number }
 

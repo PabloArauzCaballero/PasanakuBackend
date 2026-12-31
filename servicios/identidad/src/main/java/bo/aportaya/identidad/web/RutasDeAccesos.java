@@ -120,7 +120,7 @@ abstract class RutasDeAccesos implements UsuariosInternosApi {
 
     @Override
     @Permiso("ACCESOS_ADMINISTRAR")
-    @PermisoAlternativo("USUARIOS_INTERNOS_LEER")
+    @PermisoAlternativo({"USUARIOS_INTERNOS_LEER", "LECTURA_GENERAL"})
     public ResponseEntity<PaginaDeAccesos> informeDeAccesos(String seccion, Integer pagina, Integer limite) {
         CU08InformeDeAccesos.Pagina p = informe.ejecutar(
                 MapeoDelInforme.seccion(seccion),

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.cobertura_sobrante",
+  "description": "Carga de aportaya.aportes.cobertura_sobrante. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AplicarLaCoberturaDelFondo.java",
+  "type": "object",
+  "properties": {
+    "coberturaId": {
+      "type": "string"
+    },
+    "deudaId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {},
+    "obligacionId": {
+      "type": "string"
+    },
+    "participanteId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "coberturaId",
+    "deudaId",
+    "grupoId",
+    "moneda",
+    "monto",
+    "obligacionId",
+    "participanteId"
+  ],
+  "additionalProperties": false
+}

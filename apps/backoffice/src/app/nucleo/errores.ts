@@ -6,7 +6,7 @@ import { ERRORES_DE_LOS_ENLACES } from './errores-de-los-enlaces'
  * Traducción de `AP-CU<NN>-<nn>` a lenguaje humano. Un `403` responde «no tenés acceso»
  * y nada más: detallarlo confirma que el recurso existe.
  */
-export type ErrorTraducido = { mensaje: string; /** `detalle.razon` del contrato: un código estable (nunca texto del servidor) con el que la pantalla elige su frase. */ razon?: string; /** `detalle.posicion`: cuál de una lista se rechazó. */ posicion?: number; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
+export type ErrorTraducido = { mensaje: string; /** `detalle.razon` del contrato: un código estable (nunca texto del servidor) con el que la pantalla elige su frase. */ razon?: string; /** `detalle.socioId`: el negocio por el que falta declarar. */ socioId?: string; /** `detalle.posicion`: cuál de una lista se rechazó. */ posicion?: number; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
 
 const CATALOGO: Readonly<Record<string, string>> = {
   ...ERRORES_DE_LA_EMPRESA,

@@ -82,7 +82,7 @@ class ConsumidorDeAsientosKafkaTest {
         when(conBilletera.procesar(any())).thenReturn(hecho);
         when(soloAsiento.procesar(any()))
                 .thenReturn(new ConsumoDeAsientos.Salida(ConsumoDeAsientos.Resultado.REGISTRADO, Optional.empty()));
-        var consumidor = new ConsumidorDeAsientosKafka(soloAsiento, conBilletera, devueltas);
+        var consumidor = new ConsumidorDeAsientosKafka(soloAsiento, conBilletera, devueltas, null);
 
         consumidor.alDevolver(deTipo("entregas.entrega_reversada"));
         verify(devueltas).procesar(any());
@@ -124,6 +124,8 @@ class ConsumidorDeAsientosKafkaTest {
                         "aportaya.garantia.fondo_devuelto",
                         "aportaya.garantia.cobertura_aplicada",
                         "aportaya.garantia.deuda_abonada",
+                        "aportaya.garantia.cobertura_reintegrada",
+                        "aportaya.garantia.partida_devuelta",
                         "aportaya.garantia.recargo_aplicado",
                         "aportaya.garantia.recargo_anulado",
                         "aportaya.garantia.fondo_cerrado",

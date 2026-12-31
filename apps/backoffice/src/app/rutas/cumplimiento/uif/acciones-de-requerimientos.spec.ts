@@ -5,6 +5,7 @@ import { AprobarRespuesta } from './aprobar-respuesta'
 import { PrepararRespuesta } from './preparar-respuesta'
 
 const HASH = 'a'.repeat(64)
+const HUELLA = 'b'.repeat(64)
 const REQ = { requerimientoId: '6b0c1d00-0000-4000-8000-000000000001', numeroOficio: 'OF-2026-114', estado: 'RECIBIDO' }
 
 function registrar() {
@@ -95,10 +96,11 @@ describe('PrepararRespuesta · CU-45 prepararRespuestaDeRequerimiento', () => {
   it('correcto: cuerpo exacto (solo el enlace: plazo y oficio son los registrados), Idempotency-Key, botón bloqueado', async () => {
     const { fixture, http, c, emitido } = responder()
     c['respuestaUrl'].set(' minio://respuestas/of-114.pdf ')
+    c['huella'].set(HUELLA)
     void c.enviar()
     fixture.detectChanges()
     const pedido = http.expectOne(URL)
-    expect(pedido.request.body).toEqual({ respuestaUrl: 'minio://respuestas/of-114.pdf' })
+    expect(pedido.request.body).toEqual({ respuestaUrl: 'minio://respuestas/of-114.pdf', hashRespuesta: HUELLA })
     expect(pedido.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
     expect(botonConfirmar(fixture).disabled).toBe(true)
     pedido.flush({ requerimientoId: REQ.requerimientoId }, { status: 201, statusText: 'Created' })
@@ -111,6 +113,11 @@ describe('PrepararRespuesta · CU-45 prepararRespuestaDeRequerimiento', () => {
     await c.enviar()
     http.expectNone(URL)
     c['respuestaUrl'].set('minio://r.pdf')
+    await c.enviar()
+    http.expectNone(URL)
+    fixture.detectChanges()
+    expect(textoDe(fixture)).toContain('Elegí el archivo que vas a entregar.')
+    c['huella'].set(HUELLA)
     void c.enviar()
     rechazar(http.expectOne(URL), 422, 'AP-CU45-01')
     await asentar(fixture)
@@ -121,7 +128,7 @@ describe('PrepararRespuesta · CU-45 prepararRespuestaDeRequerimiento', () => {
 
 describe('AprobarRespuesta · CU-45 aprobarRespuestaDeRequerimiento', () => {
   const URL = `${GW}/uif/requerimientos/${REQ.requerimientoId}/respuesta`
-  const PREPARADA = { requerimientoId: REQ.requerimientoId, autoridad: 'FISCALIA', numeroOficio: REQ.numeroOficio, plazoRespuesta: '2099-01-01T00:00:00Z', alcance: 'Movimientos de septiembre', documentoUrl: 'minio://oficios/of-114.pdf', respuestaUrl: 'https://respuestas.example/114', preparadaPor: 'usr-9', preparadaEn: '2026-12-25T10:00:00Z', laPreparoQuienConsulta: false }
+  const PREPARADA = { requerimientoId: REQ.requerimientoId, autoridad: 'FISCALIA', numeroOficio: REQ.numeroOficio, plazoRespuesta: '2099-01-01T00:00:00Z', alcance: 'Movimientos de septiembre', documentoUrl: 'minio://oficios/of-114.pdf', respuestaUrl: 'https://respuestas.example/114', hashRespuesta: 'b'.repeat(64), preparadaPor: 'usr-9', preparadaEn: '2026-12-25T10:00:00Z', laPreparoQuienConsulta: false }
 
   async function abrir(preparada: object) {
     const m = montar(AprobarRespuesta, [], 'OFICIAL_CUMPLIMIENTO', { requerimiento: REQ })
@@ -139,10 +146,13 @@ describe('AprobarRespuesta · CU-45 aprobarRespuestaDeRequerimiento', () => {
     const { fixture, http, c, emitido } = await abrir(PREPARADA)
     expect(textoDe(fixture)).toContain('Movimientos de septiembre')
     expect(fixture.nativeElement.querySelector('a')!.getAttribute('href')).toBe(PREPARADA.respuestaUrl)
+    expect(botonConfirmar(fixture).disabled).toBe(true)
+    c['huella'].set(HUELLA)
+    fixture.detectChanges()
     void c.enviar()
     fixture.detectChanges()
     const pedido = http.expectOne(`${URL}/aprobacion`)
-    expect(pedido.request.body).toEqual({ respuestaUrl: PREPARADA.respuestaUrl })
+    expect(pedido.request.body).toEqual({ respuestaUrl: PREPARADA.respuestaUrl, hashRespuesta: HUELLA })
     expect(pedido.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
     pedido.flush({ requerimientoId: REQ.requerimientoId }, { status: 201, statusText: 'Created' })
     await asentar(fixture)
@@ -157,8 +167,26 @@ describe('AprobarRespuesta · CU-45 aprobarRespuestaDeRequerimiento', () => {
     http.expectNone(`${URL}/aprobacion`)
   })
 
+  it('inválido: con otro archivo, o sin huella preparada, no se puede aprobar', async () => {
+    const otro = await abrir(PREPARADA)
+    otro.c['huella'].set('c'.repeat(64))
+    otro.fixture.detectChanges()
+    expect(textoDe(otro.fixture)).toContain('Este no es el archivo que se preparó.')
+    expect(botonConfirmar(otro.fixture).disabled).toBe(true)
+    await otro.c.enviar()
+    otro.http.expectNone(`${URL}/aprobacion`)
+  })
+
+  it('límite: una respuesta preparada sin huella se vuelve a preparar', async () => {
+    const { fixture, http, c } = await abrir({ ...PREPARADA, hashRespuesta: undefined })
+    expect(textoDe(fixture)).toContain('hay que prepararla de nuevo')
+    await c.enviar()
+    http.expectNone(`${URL}/aprobacion`)
+  })
+
   it('inválido: si la cambiaron mientras tanto lo dice y no hay éxito', async () => {
     const { fixture, http, c, emitido } = await abrir(PREPARADA)
+    c['huella'].set(HUELLA)
     void c.enviar()
     rechazar(http.expectOne(`${URL}/aprobacion`), 422, 'AP-CU45-08')
     await asentar(fixture)

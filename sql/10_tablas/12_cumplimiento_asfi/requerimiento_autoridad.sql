@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.requerimiento_autoridad (
   hash_documento                     VARCHAR(64) NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   respuesta_url                      VARCHAR(255),
+  hash_respuesta                     VARCHAR(64),
   preparada_en                       TIMESTAMPTZ,
   respondido_en                      TIMESTAMPTZ,
   CONSTRAINT pk_requerimiento_autoridad PRIMARY KEY (id),

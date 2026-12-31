@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 11 — 90,9 %.**
+> **AVANCE: 11 / 11 — 100 %.** 2026-12-30: H1.S3.M3 cerrada con E17 y E1 reales ([salida](evidencia/H1.S3.M3-suspension-real.txt)). Lo de abajo es del corte del doble.
 
 # Reporte — La pantalla de una cuenta suspendida (E4, condición 70)
 

@@ -74,8 +74,9 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
 | 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
-| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`) y nunca mientras la cuenta está suspendida (`R-GRP-26`), y, superado el umbral, [[registro_incumplimiento]] |
+| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`) y nunca mientras la cuenta está suspendida (`R-GRP-26`; si los avisos llegaron tarde, lo anulado de más se vuelve a sumar una sola vez y con `aportes.recargo_repuesto`, salvo que la cuota ya no lo sostenga o el atraso se haya desestimado), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
+| 2e | Pide el QR externo de su cuota (`emitirOrdenDeCobroDeCuota`) | Orden por el pendiente, sin comisión, con vencimiento. Una sola vigente por cuota: repetir devuelve la misma. La cuota se acredita solo con el aviso firmado de la pasarela; importe o moneda distintos quedan sin aplicar (CU-173) |
 | 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61). La app dice «No sabemos si tu pago salió» y ofrece «Comprobar el pago»: el primer minuto repite ese mismo pago; después, pregunta. Si no salió lo dice, y pagar de nuevo es otro pago |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
@@ -136,6 +137,7 @@ export const ErroresCU21 = {
   PAGO_EN_PROCESO: 'AP-CU21-18',
   SALDO_COMPROMETIDO: 'AP-CU21-19',
   OBLIGACION_INEXISTENTE: 'AP-CU21-20',
+  COBRO_POR_QR_NO_DISPONIBLE: 'AP-CU21-21',
 } as const
 ```
 
@@ -161,6 +163,7 @@ export const ErroresCU21 = {
 | `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
 | `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
 | `OBLIGACION_INEXISTENTE` | (404, `AP-CU21-20`) Otro servicio pregunta por una obligación que no está. Solo ese código quiere decir «no existe»: un 404 sin él es «no contestó» y no da por saldada ninguna cuota |
+| `COBRO_POR_QR_NO_DISPONIBLE` | (`AP-CU21-21`) La cuota por QR externo está apagada (`CUOTA_POR_QR_HABILITADO=false`, el valor por omisión) |
 
 ## Descomposición atómica
 
@@ -207,7 +210,7 @@ export const ErroresCU21 = {
 
 ## Restricciones aplicables
 
-`R-BIL-61` · `R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
+`R-BIL-61` · `R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-BIL-66` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
 
 ## Evidencia que deja
 
@@ -557,9 +560,145 @@ Dadas dos suspensiones
 Cuando llega tarde el aviso de la primera, ya cerrada, y después el de la segunda
 Entonces solo la segunda anula el recargo de su tramo
 
+Dados la suspensión y la vuelta que llegan atrasadas, en ese orden
+Cuando se anota la vuelta
+Entonces el recargo sumado después de volver se repone
+
+Dado un recargo anulado que se repone
+Cuando la vuelta llega atrasada y se repite
+Entonces sale un solo aviso de reposición
+
+Dado un recargo repuesto
+Cuando otra suspensión lo vuelve a quitar
+Entonces sale otro aviso, marcado como posterior a la reposición
+
+Dado un recargo quitado por una suspensión
+Cuando se acepta su descargo
+Entonces no se cuenta una segunda anulación
+
+Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó
+Cuando llega la vuelta atrasada
+Entonces no se repone
+
+Dado un recargo anulado antes de que existiera la reposición
+Cuando llega la vuelta atrasada
+Entonces queda como estaba
+
 Dado un recargo ya sumado
 Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite
 Entonces el recargo sin pagar se anula una sola vez y no vuelve mientras siga suspendida
+
+Dado una cuota propia pendiente de Bs 100 con el cobro por QR encendido
+Cuando su dueño pide el QR
+Entonces recibe una orden por Bs 100 sin comisión y con vencimiento, y la cuota sigue pendiente
+
+Dado una cuota con su orden vigente
+Cuando se pide otra vez con la misma clave o con otra
+Entonces se devuelve la misma orden con el mismo QR
+
+Dado una cuota pendiente sin orden
+Cuando llegan ocho pedidos a la vez con claves distintas
+Entonces queda una sola orden
+
+Dado una orden que ya venció
+Cuando se vuelve a pedir
+Entonces la misma clave la muestra EXPIRADA sin QR y otra clave emite una nueva
+
+Dado una orden de cobro emitida por la cuota
+Cuando la pasarela entrega dos veces el mismo aviso firmado
+Entonces la cuota se acredita una sola vez
+
+Dado una orden de cobro de Bs 100
+Cuando llega un aviso firmado por Bs 99,99
+Entonces no se acredita, queda sin aplicar y la orden sigue abierta
+
+Dado quien no tiene sesión, permiso o sesión plena, o manda campos
+Cuando pide el QR de una cuota
+Entonces se rechaza y no se emite ninguna orden
+
+Dado una cuota ajena, inexistente o que no se puede verificar
+Cuando se pide su QR
+Entonces se rechaza y no se emite ninguna orden
+
+Dado un período cerrado o un pendiente que cambió
+Cuando se pide el QR
+Entonces se rechaza, y con una clave nueva la orden sale por lo que falta
+
+Dado el cobro por QR apagado
+Cuando alguien pide el QR de su cuota
+Entonces se rechaza con AP-CU21-21 sin emitir nada
+
+Dado una cuota con su orden viva
+Cuando se intenta insertar una segunda orden viva
+Entonces la base la rechaza
+
+Dado una orden viva
+Cuando la persona paga con saldo
+Entonces la orden queda ANULADA junto con el pago en proceso
+
+Dado una orden viva
+Cuando el pago con saldo se rechaza
+Entonces la orden sigue viva
+
+Dado una orden viva
+Cuando cambia lo que falta o la cuota deja de cobrarse
+Entonces la orden se cierra
+
+Dado una orden viva
+Cuando la cuota pasa a mora sin cambiar lo que falta
+Entonces la orden sigue viva
+
+Dado una orden vencida que nadie marco
+Cuando se emite otra
+Entonces la vieja queda EXPIRADA y hay una sola viva
+
+Dado una cuota pendiente
+Cuando llegan a la vez el pago con saldo y el pedido del QR veinte veces
+Entonces nunca queda un pago en proceso con un QR vivo
+
+Dado una orden vencida de una cuota que se sigue debiendo
+Cuando llega dos veces el aviso firmado
+Entonces se acredita una sola vez
+
+Dado una orden anulada y la cuota todavia debida por ese importe o mas
+Cuando llega el aviso firmado
+Entonces hoy se acredita
+
+Dado una orden anulada por un pago con saldo en proceso
+Cuando llega el aviso firmado
+Entonces queda sin aplicar y no hay un segundo pago
+
+Dado una orden anulada de una cuota ya pagada con saldo
+Cuando llega el aviso firmado
+Entonces queda sin aplicar y no se acredita dos veces
+
+Dado dos QR de la misma cuota, el viejo anulado y el nuevo
+Cuando se pagan los dos
+Entonces uno se acredita y el otro queda sin aplicar
+
+Dado una orden anulada de una cuota anulada
+Cuando llega el aviso firmado
+Entonces queda sin aplicar
+
+Dado el cobro por QR encendido
+Cuando la app lee la cuota
+Entonces se ofrece solo con sesion plena
+
+Dado el cobro por QR apagado
+Cuando la app lee la cuota
+Entonces el servidor no lo ofrece
+
+Dado una orden emitida y un pago con saldo en proceso
+Cuando se repite el pedido
+Entonces AP-CU21-18
+
+Dado una orden emitida y el periodo ya cerrado
+Cuando se repite el pedido
+Entonces AP-CU21-04
+
+Dado una orden emitida y la cuota anulada con el mismo pendiente
+Cuando se repite
+Entonces AP-CU21-01
 ```
 
 ## Ver también

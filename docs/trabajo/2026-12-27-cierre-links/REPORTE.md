@@ -1,6 +1,6 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 29 / 33 — 87,9 %.** Ver «Cierre para la unión (2026-12-29)».
+> **AVANCE: 33 / 33 — 100 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -23,13 +23,7 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 | H3.S1.M1 | Corregir una factura de publicidad no cobrada, con nota de crédito entre dos personas | `CU114CorreccionDeFacturaTest` | PASS |
 
 ## A medias
-
-### H2.S2.M1 — Lista de colas muertas y fallidos (E10 H4.S1.M1)
-- Qué anda: cada mensaje en cola muerta se lista con su motivo en palabras y sin su contenido.
-- Qué no anda: los envíos fallidos del outbox no se listan uno por uno; solo se cuentan por servicio.
-- Qué falta exactamente: que cada servicio exponga sus fallidos (o los publique) y `auditoria` los junte. `auditoria` no puede leer
-  la base de otro servicio (regla 98.1), así que es un contrato nuevo en cada servicio con outbox.
-- Dónde quedó: `CU191AtenderColasMuertas`; compila y sus pruebas pasan.
+ninguna. H2.S2.M1 se cerró en [envíos fallidos](../2026-12-30-envios-fallidos/REPORTE.md).
 
 ## Pendiente
 
@@ -39,6 +33,9 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 
 También esperan al dueño, sin bloquear ninguna fila: dominio de enlaces, Team ID, huella de la firma de Android y fichas de las tiendas.
 Todo es configuración; sin ella los archivos de asociación responden 404 y el enlace va a la web.
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H4: los casos con Kafka que faltaban corrieron. `H2.S2.M1` se cerró después.
 
 ## Evidencia
 

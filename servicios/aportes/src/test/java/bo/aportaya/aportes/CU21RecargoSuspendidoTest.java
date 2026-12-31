@@ -151,10 +151,8 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
             anotar(alReves ? suspendida : volvio);
             anotar(alReves ? volvio : suspendida);
 
-            // En orden, la suspension sola todavia no sabe que volvio: se anula y la corrida lo repone.
-            recargosDe(obligacion);
             assertThat(vivos(obligacion)).as("al reves=" + alReves).isEqualTo(1);
-            assertThat(anulados(obligacion)).as("al reves=" + alReves).isEqualTo(alReves ? 0 : 1);
+            assertThat(anulados(obligacion)).as("al reves=" + alReves).isZero();
         }
     }
 
@@ -175,19 +173,127 @@ class CU21RecargoSuspendidoTest extends BaseDeAportes {
         assertThat(vivos(obligacion)).isZero();
     }
 
-    private int vivos(UUID obligacion) {
+    @Test
+    @DisplayName(
+            "Dados la suspensión y la vuelta que llegan atrasadas, en ese orden · Cuando se anota la vuelta · Entonces el recargo sumado después de volver se repone")
+    void atrasadosEnOrdenReponenLoLegitimo() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        assertThat(recargosDe(obligacion)).isEqualTo(1);
+
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        assertThat(vivos(obligacion)).isZero();
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+
+        assertThat(vivos(obligacion)).isEqualTo(1);
+        assertThat(anulados(obligacion)).isZero();
+        anotar(cambio(usuario, Acceso.NINGUNO, 2));
+        assertThat(anulados(obligacion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un recargo anulado que se repone · Cuando la vuelta llega atrasada y se repite · Entonces sale un solo aviso de reposición")
+    void reponerAvisaUnaSolaVez() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        recargosDe(obligacion);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        var volvio = cambio(usuario, Acceso.COMPLETO, 20);
+
+        anotar(volvio);
+        anotar(volvio);
+        anotar(cambio(usuario, Acceso.COMPLETO, 19));
+
+        assertThat(repuestos(obligacion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó · Cuando llega la vuelta atrasada · Entonces no se repone")
+    void sinSostenNoSeRepone() {
+        String anulada = "UPDATE aportes.obligacion_aporte SET estado = 'ANULADO' WHERE id = ?";
+        String desestimada =
+                """
+                INSERT INTO aportes.evento_consumido (id_evento, consumidor)
+                VALUES (?, 'aportes.recargo-improcedente')""";
+        for (String cambioEnLaCuota : new String[] {anulada, desestimada}) {
+            UUID usuario = fixtura.usuario();
+            UUID obligacion = cuotaVencida(usuario);
+            recargosDe(obligacion);
+            anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+            dslFixtura.execute(cambioEnLaCuota, obligacion);
+
+            anotar(cambio(usuario, Acceso.COMPLETO, 20));
+
+            assertThat(vivos(obligacion)).as(cambioEnLaCuota).isZero();
+            assertThat(repuestos(obligacion)).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un recargo anulado antes de que existiera la reposición · Cuando llega la vuelta atrasada · Entonces queda como estaba")
+    void losAnuladosDeAntesNoSeTocan() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        recargosDe(obligacion);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        dslFixtura.execute(
+                "DELETE FROM aportes.evento_consumido WHERE consumidor = 'aportes.recargo-suspension.reponible'");
+
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+
+        assertThat(anulados(obligacion)).isEqualTo(1);
+        assertThat(repuestos(obligacion)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un recargo repuesto · Cuando otra suspensión lo vuelve a quitar · Entonces sale otro aviso, marcado como posterior a la reposición")
+    void anularReponerAnular() {
+        UUID usuario = fixtura.usuario();
+        UUID obligacion = cuotaVencida(usuario);
+        recargosDe(obligacion);
+        anotar(cambio(usuario, Acceso.RESTRINGIDO, 30));
+        anotar(cambio(usuario, Acceso.COMPLETO, 20));
+        var otra = cambio(usuario, Acceso.NINGUNO, 2);
+        anotar(otra);
+        anotar(otra);
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                                SELECT (e.payload->>'porSuspension') || '/' || (e.payload->>'despuesDeReponer')
+                                  FROM aportes.evento_dominio e
+                                  JOIN aportes.obligacion_aporte r ON r.id = e.agregado_id
+                                 WHERE r.obligacion_origen_id = ? AND e.tipo = 'aportes.recargo_anulado'
+                                 ORDER BY 1""",
+                                obligacion)
+                        .getValues(0, String.class))
+                .containsExactly("true/false", "true/true");
+    }
+
+    private int repuestos(UUID obligacion) {
         return contar(
                 """
-                SELECT count(*)::int FROM aportes.obligacion_aporte
-                 WHERE obligacion_origen_id = ? AND estado <> 'ANULADO'""",
+                SELECT count(*)::int FROM aportes.evento_dominio e
+                  JOIN aportes.obligacion_aporte r ON r.id = e.agregado_id
+                 WHERE r.obligacion_origen_id = ? AND e.tipo = 'aportes.recargo_repuesto'""",
                 obligacion);
     }
 
+    private int vivos(UUID obligacion) {
+        return recargosEn(obligacion, false);
+    }
+
     private int anulados(UUID obligacion) {
+        return recargosEn(obligacion, true);
+    }
+
+    private int recargosEn(UUID obligacion, boolean anulados) {
         return contar(
-                """
-                SELECT count(*)::int FROM aportes.obligacion_aporte
-                 WHERE obligacion_origen_id = ? AND estado = 'ANULADO'""",
-                obligacion);
+                "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ? AND (estado = 'ANULADO') = ?",
+                obligacion,
+                anulados);
     }
 }

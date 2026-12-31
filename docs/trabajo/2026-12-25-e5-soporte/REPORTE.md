@@ -1,4 +1,4 @@
-> **AVANCE: 45 / 51 — 88,2 %.** Lo de este PR está cerrado; faltan las 6 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 82 / 82 — 100 %.**
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
@@ -144,3 +144,9 @@ para abrir el reclamo ni recorrido en navegador de la confirmación. No se imple
 ticket con reclamo y nada más. Probado en navegador (escritorio y móvil, backend e identidad simulados); la prueba encontró
 que la guardia de la bandeja redirigía la ficha a quien no atiende, y quedó corregido. La fila ya está sembrada (`c53b0641e8`).
 Queda en rojo `tareas-por-rol` por tres rutas de excepciones de segregación de `identidad`, sin pantalla.
+
+## Cierre del 2026-12-30
+
+«Mis reclamos» ya está en `dev` y sus pruebas pasan; el reclamo de entrega se recorrió con publicidad, conversaciones y
+nucleo-financiero reales. Esto reemplaza lo que arriba figura como pendiente de esas dos filas y «no se implementó
+`publicidad.reclamo_de_entrega_respondido`». Sigue sin existir la pantalla del portal para que el negocio abra el reclamo. Detalle y salidas: [`../2026-12-30-cien-por-ciento/compras/REPORTE.md`](../2026-12-30-cien-por-ciento/compras/REPORTE.md).

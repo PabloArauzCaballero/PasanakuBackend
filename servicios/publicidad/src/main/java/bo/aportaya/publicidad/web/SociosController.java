@@ -96,12 +96,11 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     public ResponseEntity<VinculoConElNegocio> consultarVinculoConElNegocio(
             UUID socioId, UUID usuarioId, Integer meses) {
         Traza.marcarCasoDeUso("CU-145", "vinculo");
-        return ResponseEntity.ok(new VinculoConElNegocio(
-                socioId,
-                usuarioId,
-                vinculos.getObject()
-                        .vinculado(
-                                socioId, usuarioId, meses, RutasDelExpedienteDeSocio.ipDeOrigen(), sesion.actual())));
+        var r = vinculos.getObject()
+                .consultar(socioId, usuarioId, meses, RutasDelExpedienteDeSocio.ipDeOrigen(), sesion.actual());
+        var cuerpo = new VinculoConElNegocio(socioId, usuarioId, r.vinculado());
+        cuerpo.setFaltaDeclaracion(r.faltaDeclaracion() ? Boolean.TRUE : null);
+        return ResponseEntity.ok(cuerpo);
     }
 
     @Override

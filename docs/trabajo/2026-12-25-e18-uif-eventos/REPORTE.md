@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 30 — 96,7 %.**
+> **AVANCE: 30 / 30 — 100 %.**
 
 # Reporte — Detección de umbral UIF y eventos sin datos sensibles (E18)
 
@@ -43,17 +43,18 @@ recupera. Cumplimiento lo ve en una pantalla propia y una alarma avisa si falta 
 | H3.S1.M4 | Barridos y generados antes de subir | `./gradlew :plataforma:comun-pruebas:testBarrido` → verde | PASS, `evidencia/H1-H3-segunda-entrega.txt` |
 
 ## A medias
-### H2.S2.M2 — Prueba visual
-- Qué anda: 30 capturas tomadas y miradas (cinco estados, tres anchos, dos temas), sin errores de consola.
-- Qué no anda: todavía no están publicadas donde otra persona las pueda ver.
-- Qué falta exactamente: adjuntar el artifact de CI al abrir el PR y poner su enlace en «Evidencia».
-- Dónde quedó: `apps/backoffice/e2e/visual-operaciones-uif.e2e.ts`, compila.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | Formulario neutro de origen y destino en la app | Etapa posterior, fuera de este plan | Que Cumplimiento valide el texto |
 | Oyente de operación inusual (CU-44) | Etapa posterior, fuera de este plan | Sigue después de esta entrega |
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H2.S2.M2: `playwright test e2e/visual-operaciones-uif.e2e.ts` → 36 pasan (backend simulado, datos sintéticos), sobre la unión;
+salida en `evidencia/capturas-uif-20261230.txt`. Las imágenes no se versionan. Visto al mirarlas: en tablet la última columna de
+la tabla se alcanza con desplazamiento.
 
 ## Evidencia
 Salidas completas en `evidencia/H1-H3-segunda-entrega.txt`.

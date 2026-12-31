@@ -6,13 +6,16 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
+import bo.aportaya.publicidad.aplicacion.CU162ResponderReclamo;
 import bo.aportaya.publicidad.aplicacion.ConsultarComprasTrabadas;
 import bo.aportaya.publicidad.socios.web.MapeoDeSucursales;
 import bo.aportaya.publicidad.web.generado.modelo.CodigoDeEntrega;
 import bo.aportaya.publicidad.web.generado.modelo.CompraTrabada;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaConfirmacionDeEntrega;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaRespuestaDeReclamo;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeComprasTrabadas;
 import bo.aportaya.publicidad.web.generado.modelo.PrecioDelCatalogo;
+import bo.aportaya.publicidad.web.generado.modelo.ReclamoDeCompra;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCompra;
 import jakarta.validation.ConstraintViolationException;
 import java.math.BigDecimal;
@@ -41,6 +44,7 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
     private SesionDeLaPeticion sesionDeCompras;
     private ObjectProvider<CU139ComprarAAliado> cu139;
     private ObjectProvider<ConsultarComprasTrabadas> trabadas;
+    private ObjectProvider<CU162ResponderReclamo> respuestas;
 
     /**
      * Por setter: el constructor de {@link PublicidadController} no cambia. Por {@link ObjectProvider} para que los
@@ -50,6 +54,11 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
     void conCompras(SesionDeLaPeticion sesion, ObjectProvider<CU139ComprarAAliado> cu139) {
         this.sesionDeCompras = sesion;
         this.cu139 = cu139;
+    }
+
+    @Autowired
+    void conRespuestaDeReclamos(ObjectProvider<CU162ResponderReclamo> respuestas) {
+        this.respuestas = respuestas;
     }
 
     @Autowired
@@ -136,6 +145,15 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
         Traza.marcarCasoDeUso("CU-139", compraId.toString());
         return ResponseEntity.ok(
                 salida(cu139.getObject().cancelar(compraId, idempotencyKey.toString(), sesionDeCompras.actual())));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<ReclamoDeCompra> responderReclamoDeEntrega(
+            UUID compraId, UUID idempotencyKey, EntradaRespuestaDeReclamo cuerpo) {
+        Traza.marcarCasoDeUso("CU-162", compraId.toString());
+        var reclamo = respuestas.getObject().responder(compraId, cuerpo.getMotivo(), sesionDeCompras.actual());
+        return ResponseEntity.ok(MapeoDelReclamoDeCompra.reclamo(reclamo));
     }
 
     static SalidaCompra salida(Vista v) {

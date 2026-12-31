@@ -61,6 +61,7 @@ abstract class ContratosController extends RendicionesController {
         var lista = contratos.getObject().lista(sesion.actual());
         return ResponseEntity.ok(new ContratosConProveedor()
                 .diasDeAviso(lista.diasDeAviso())
+                .truncado(lista.truncado())
                 .items(lista.items().stream()
                         .map(c -> {
                             var d = c.contrato().datos();

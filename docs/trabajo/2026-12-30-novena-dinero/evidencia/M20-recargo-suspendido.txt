@@ -1,0 +1,25 @@
+./gradlew ... integrationTest (base en la Mac, sin Kafka). Extraído de build/test-results:
+
+<testsuite name="bo.aportaya.aportes.CU21RecargoSuspendidoTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:34:39.855Z">
+  <testcase name="Dada una cuenta que volvió hace unos días · Cuando corre el recargo dos veces · Entonces suma solo el atraso posterior, una sola vez" time="0.259"/>
+  <testcase name="Dado un recargo anulado antes de que existiera la reposición · Cuando llega la vuelta atrasada · Entonces queda como estaba" time="0.269"/>
+  <testcase name="Dadas dos suspensiones · Cuando llega tarde el aviso de la primera, ya cerrada, y después el de la segunda · Entonces solo la segunda anula el recargo de su tramo" time="0.245"/>
+  <testcase name="Dado un recargo anulado que se repone · Cuando la vuelta llega atrasada y se repite · Entonces sale un solo aviso de reposición" time="0.27"/>
+  <testcase name="Dado un recargo sumado después de volver · Cuando los avisos de la suspensión y de la vuelta llegan en orden o al revés · Entonces el recargo legítimo se conserva" time="0.402"/>
+  <testcase name="Dado un recargo ya sumado · Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite · Entonces el recargo sin pagar se anula una sola vez y no vuelve mientras siga suspendida" time="0.261"/>
+  <testcase name="Dados la suspensión y la vuelta que llegan atrasadas, en ese orden · Cuando se anota la vuelta · Entonces el recargo sumado después de volver se repone" time="0.434"/>
+  <testcase name="Dado un recargo anulado cuya cuota ya no lo sostiene o cuyo atraso se desestimó · Cuando llega la vuelta atrasada · Entonces no se repone" time="0.522"/>
+  <testcase name="Dada una cuenta suspendida o bloqueada · Cuando corre el recargo · Entonces la cuota vence sin recargo" time="0.383"/>
+  <testcase name="Dado un aviso de acceso ya anotado · Cuando llega repetido o llega tarde uno más viejo · Entonces se anota una vez y no pisa al más nuevo" time="0.293"/>
+  <testcase name="Dada una cuenta suspendida antes del vencimiento y devuelta hoy · Cuando corre el recargo · Entonces ningún día de atraso cuenta todavía" time="0.313"/>
+<testsuite name="bo.aportaya.aportes.CU21RecargoPorDescargoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:34:34.123Z">
+  <testcase name="cuadre: pagado en parte, el resto deja de deberse y por devolver queda exactamente lo que pago" time="1.04"/>
+  <testcase name="compensa: el recargo ya pagado no se toca, queda en la lista de Tesoreria y la persona recibe el otro aviso" time="0.448"/>
+  <testcase name="compensa: el recargo impago queda ANULADO, deja de contar como vencido, avisa una vez y no se vuelve a crear" time="0.474"/>
+  <testcase name="fuera de orden: si el aviso llega antes de que exista el recargo, la corrida diaria no lo crea" time="0.241"/>
+  <testcase name="concurrencia: pagar y anular a la vez, gana uno solo; lo pagado nunca queda sin su recargo ni fuera de la lista" time="1.409"/>
+  <testcase name="concurrencia: con un pago esperando el debito no se toca; rechazado se anula, confirmado queda por devolver" time="0.547"/>
+  <testcase name="compensa: si el expediente era sobre el recargo mismo, tambien se anula y no se vuelve a crear" time="0.237"/>
+
+BUILD SUCCESSFUL in 1m 12s
+169 actionable tasks: 22 executed, 2 from cache, 145 up-to-date

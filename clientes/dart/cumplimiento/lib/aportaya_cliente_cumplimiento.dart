@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_cumplimiento/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_cumplimiento/src/api/default_api.dart';
+export 'package:aportaya_cliente_cumplimiento/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_cumplimiento/src/model/acta_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/afectado_en_lista.dart';
@@ -32,6 +33,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/control_de_personas_vist
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado_de_persona_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dato_pedido.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/destinatario_del_aviso_de_reclamo200_response.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/detalle_de_cribado_de_persona.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dia_sin_cotizar.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dinero.dart';
@@ -61,6 +63,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_reclam
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_requerimiento.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_riesgo_operativo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_sesion_de_comite.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/error.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/estimacion_de_afectados.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_lista.dart';
@@ -85,6 +88,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_afectados.dart
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_alertas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_casos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_cribados_de_personas.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_eventos_de_riesgo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_formularios_de_operacion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_incidentes.dart';

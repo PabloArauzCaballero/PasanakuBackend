@@ -182,8 +182,18 @@ sed -i '/^  nucleo-financiero:$/{n;a\      CONSUMO_DE_ASIENTOS_HABILITADO: "true
 sed -i '/^  nucleo-financiero:$/{n;a\      APORTAYA_REPARTO_DEL_CIERRE_CRON: "50 * * * * *"
 }' "$OVR"
 umask 022
-log "arrancando 17 servicios + gateway (Kong)"
-docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
+# En olas: diecisiete JVM arrancando a la vez saturan la maquina y los healthchecks fallan por lentitud, no por el producto.
+# `OLA=17` recupera el arranque de una sola vez.
+OLA="${OLA:-4}"
+log "arrancando 17 servicios en olas de $OLA + gateway (Kong)"
+: >"$TMP/up.log"
+for (( desde = 0; desde < ${#SERVICIOS[@]}; desde += OLA )); do
+  ola=("${SERVICIOS[@]:desde:OLA}")
+  docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${ola[@]}" >>"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
+  for s in "${ola[@]}"; do esperar_sano "$s" || { log "ERROR: $s no quedo sano"; docker logs --tail 40 "aportaya-$s"; exit 10; }; done
+  log "ola sana: ${ola[*]}"
+done
+docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps gateway >>"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
 TOTAL=$(( ${#SERVICIOS[@]} + 1 ))   # los servicios + el gateway
 for i in $(seq 1 90); do
   sanos=0; malos=""

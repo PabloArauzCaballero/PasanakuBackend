@@ -78,14 +78,14 @@
 
 ## H4 — Proveedores: pantalla
 **CA:** Dado alguien que no es de sistemas, cuando abre Proveedores, entonces entiende cómo está cada uno y qué puede hacer.
-**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** A MEDIAS (H4.S1.M5: ver REPORTE.md)
+**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Salud, prioridad, adaptador, latencia, error, consumo y costo | Sin dato se lee «Sin medición» | Vitest | HECHO |
 | H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | HECHO |
 | H4.S1.M3 | Enlace a los tableros | Sin dirección configurada se explica cómo entrar | Vitest | HECHO |
-| H4.S1.M5 | El acto en `identidad` y encender los cambios | Dos personas aplican un cambio con evidencia firmada por `identidad` | prueba de contrato + ciclo HTTP sin doble | A MEDIAS |
+| H4.S1.M5 | El acto en `identidad` y encender los cambios | Dos personas aplican un cambio con evidencia firmada por `identidad` | prueba de contrato + ciclo HTTP sin doble | HECHO (2026-12-30): dos operadores aplican un cambio con evidencia firmada por `identidad` real, sin dobles; `evidencia/ciclo-real-20261230.txt` |
 | H4.S1.M4 | Capturas miradas y corregidas | 3 anchos × 2 temas | Playwright | HECHO |
 
 H4.S1.M5: el acto entró el 2026-12-27 y falta el ciclo HTTP sin doble; ver `docs/trabajo/2026-12-27-g4-avisos/REPORTE.md`.
@@ -144,7 +144,7 @@ pasa una vuelta del evaluador, entonces avisa a quien corresponde; y si no hay m
 | H8.S1.M5 | ALR-16 y ALR-17, avisos de seguridad y sin superusuario | Suenan sin depender del correo | base inyectada y `ensayo_metricas.py` | HECHO |
 | H8.S1.M6 | Sin medida no es resuelta (R3) | Con `publicidad` caída 3 horas, ALR-09 queda como estaba | `ensayo_metricas.py`, `test_avisos.py` | HECHO |
 | H8.S1.M7 | Las críticas, también por correo a los superusuarios | Una vez, y otra cuando se resuelve | `test_avisos.py` contra un doble | HECHO |
-| H8.S1.M8 | El correo, contra la operación real de `identidad` | Le llega al superusuario | recorrido real | BLOQUEADO |
+| H8.S1.M8 | El correo, contra la operación real de `identidad` | Le llega al superusuario | recorrido real | HECHO (2026-12-30): `identidad` acepta el pedido y `notificaciones` envía el correo al superusuario (proveedor simulado); `evidencia/ciclo-real-20261230.txt` |
 | H8.S1.M9 | ALR-18, compras a medio pedir (hueco hallado por T2) | Cuenta por antigüedad las que no tienen intentos | función sobre base inyectada | HECHO |
 | H8.S1.M10 | ALR-11 por par evento y consumidor (R3) | Suena si falla uno solo de los dos consumidores, y la prueba falla si núcleo suma uno sin vigilar | `AlarmasDeDineroContratoTest` y base inyectada | HECHO |
 

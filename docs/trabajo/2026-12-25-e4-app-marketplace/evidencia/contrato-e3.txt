@@ -116,3 +116,30 @@ OK    AP-CU167-01
 OK    AP-CU167-05
 OK    AP-CU169-01
 fallas: 0
+
+== 2026-12-30: el reclamo de quien compro (H7.S1.M2), contra publicidad 5.14.0, sobre claude/f1-union-nube-20261230 ==
+publicidad.yaml, version 5.14.0
+OK    POST /publicidad/compras/{compraId}/reclamo/respuesta
+OK    la app llama esa ruta, por POST
+OK    clave de idempotencia
+OK    entrada: la app manda motivo y nada de mas
+OK    MiCompra.reclamo
+OK    ReclamoDeCompra.estado
+OK    ReclamoDeCompra.venceEn
+OK    ReclamoDeCompra.resultado
+OK    ReclamoDeCompra.miRespuestaEn
+OK    la app lee solo campos publicados: venceEn
+OK    la app lee solo campos publicados: estado
+OK    la app lee solo campos publicados: resultado
+OK    la app lee solo campos publicados: miRespuestaEn
+     publicados que la app no lee: ['abiertoEn', 'reclamoId']
+OK    estado ABIERTO
+OK    estado EN_REVISION
+OK    estado RESUELTO
+OK    resultado A_FAVOR_DEL_NEGOCIO
+OK    resultado A_FAVOR_DEL_CLIENTE
+OK    resultado ENTREGADA_CON_CODIGO
+     error 409 publicado AP-CU162-11 -> nombrado en errores_de_la_tienda.dart
+     error 409 publicado AP-CU162-12 -> nombrado en errores_de_la_tienda.dart
+     error 409 publicado AP-CU162-13 -> nombrado en errores_de_la_tienda.dart
+diferencias: 0
