@@ -31,6 +31,43 @@ Decisiones provisorias, a confirmar por el dueño:
 No cubierto: no hay pantalla; `grupos` no expone `destinatarios-de-avisos`, así que los avisos del fondo están probados con un doble y
 no llegarían a nadie con los servicios levantados.
 
+### Vuelta de la revisión (2026-12-30, después de `25faa060ce`)
+
+- Unida `origin/dev` (#1269, #1270, #1271); lo generado se regeneró con sus guiones.
+- Rojo antes, verde después: en las 12 filas `HECHO` que solo tenían verde se quitó el arreglo de a uno, la prueba falló y se
+  volvió a poner (`evidencia/rojo-por-fila-20261231.txt`). Lo mismo con la reversa de abajo.
+- Reversa de un cobro cuya partida ya se devolvió: antes se deshacía entera y quedaba en la cola muerta. Ahora el abono se
+  revierte, la partida queda marcada `PARTIDA_DEVUELTA_REVERSADA` y ALR-86 la muestra. La billetera del fondo queda corta en ese
+  importe, así que el cierre de ese grupo se frena por cuadre hasta que se decida (pregunta 2). La marca no se borra sola: la
+  tabla solo admite altas.
+- Guardia: salieron los tres faltantes `DESCARTADO`; esas tres clases ya no son componentes y `FirmasDelReparto` usa solo CU-29.
+  El modelo A sigue sin poder encenderse: faltan el nivel de puntualidad y los destinatarios de los avisos en `grupos`.
+- `garantia.partida_devuelta` llega a núcleo por su oyente en los dos casos (reposición y sobrante), con el pacto
+  `contratos/pactos/garantia-nucleo-partida-devuelta.json`, que `garantia` cumple al emitir. El mensaje Kafka se construye en la
+  prueba: no hay broker.
+- La segunda falla de la corrida de 1612 pruebas de núcleo fue `CU10RechazosTest` «rechaza por R-AUD-10»: esperaba 0 eslabones
+  rotos de la cadena y halló 3; sola pasa. Depende de lo que dejan otras pruebas en la misma base.
+
+Preguntas para el dueño (no se decidió ninguna):
+
+1. Si al cerrar hay recargos por mora y todavía hay deudas vivas, ¿cómo se reparten esos recargos? Recomendado: el cierre nuevo
+   los incluye con su firma, en proporción a lo que cada persona cumplida pagó.
+2. Si se revierte un cobro cuya partida ya se devolvió, ¿quién pone ese importe? Recomendado: registrarlo como deuda de esa
+   persona con ese mismo fondo, con aviso y plazo de descargo.
+
+Corridas sobre la unión (PostgreSQL 16 local, cada integración sola en su base):
+
+| Servicio | unitarias | contrato | integración |
+|---|---|---|---|
+| `nucleo-financiero` | 327/327 | 51/51 | 1628/1628 (en esta corrida `CU10RechazosTest` pasó) |
+| `garantia` | 194/194 | 15/15 | 430/430 |
+| `aportes` | 131/131 | 8/8 | 621/621 |
+| `entregas` | — | — | 467/467 |
+| `auditoria` | — | — | 266/267 |
+
+La que falta en `auditoria` es `CU159AntesDeArrancarKafkaTest`: usa Testcontainers y en esta máquina no hay Docker (entorno; la
+prueba la CI). Juntar varias suites de `garantia` o `aportes` en una sola base da choques de claves de las fixturas; solas pasan.
+
 ## Cierre (2026-12-29, con `dev` `cbc1d724d` unido)
 - `testClasses`, `spotlessCheck`, `testBarrido`, `test`/`webTest` de `auditoria`, `garantia` y `nucleo-financiero`, y `test` de `comun-pruebas`: `BUILD SUCCESSFUL`. Backoffice `typecheck` y `lint`: salida 0. `verificar_*.py`: 0 fallas.
 - `notificaciones` sin Docker: 27/27 (anulación 6, expediente 14, medidas 7). `CU80AvisosDelExpedienteKafkaTest` exige Kafka: no se corrió.
