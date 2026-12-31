@@ -3,7 +3,7 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { CodigoCopiable } from '@aportaya/ui/codigo-copiable/codigo-copiable'
+import { BotonCopiar } from '@aportaya/ui/boton-copiar/boton-copiar'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { crearListado } from '@aportaya/ui/listado/crear-listado'
 import { ListadoDeDatos, type CargaDeListado } from '@aportaya/ui/listado/listado'
@@ -23,7 +23,7 @@ const situacionDe = (p: PartidaAAclarar): Situacion => (!p.conQuienDevolver ? 's
 @Component({
   selector: 'ap-partidas-a-aclarar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoFirmarPartida, EstadoVacio, ListadoDeDatos, Monto],
+  imports: [Alerta, Boton, BotonCopiar, CabeceraDePagina, ChipEstado, DialogoFirmarPartida, EstadoVacio, ListadoDeDatos, Monto],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Tesorería" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -35,9 +35,13 @@ const situacionDe = (p: PartidaAAclarar): Situacion => (!p.conQuienDevolver ? 's
         <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="identidad" nombreDeRegistros="partidas" ayudaDeBusqueda="Busca por grupo u origen" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionDelVacio" (reintentar)="cargar()">
           <ng-template #celda let-p let-c="columna">
             @switch (c.clave) {
-              @case ('grupoId') { <ap-codigo-copiable [valor]="p.grupoId" nombre="el grupo" /> }
+              @case ('grupoId') {
+                <span class="grupo">
+                  <span><code [title]="p.grupoId">{{ abreviado(p.grupoId) }}</code><ap-boton-copiar [valor]="p.grupoId" etiqueta="Copiar el grupo" /></span>
+                  <span class="nota">{{ t.origenes[p.origen] ?? p.origen }}</span>
+                </span>
+              }
               @case ('monto') { <ap-monto [monto]="p.monto" [moneda]="p.moneda" /> }
-              @case ('origen') { {{ t.origenes[p.origen] ?? p.origen }} }
               @default { <ap-chip-estado [tono]="p.conQuienDevolver ? 'neutro' : 'aviso'">{{ t.situaciones[situacion(p)] }}</ap-chip-estado> }
             }
           </ng-template>
@@ -50,7 +54,7 @@ const situacionDe = (p: PartidaAAclarar): Situacion => (!p.conQuienDevolver ? 's
       @if (firmando(); as f) { <ap-dialogo-firmar-partida [partida]="f.partida" [acto]="f.acto" (cerrar)="cerrar()" (firmada)="terminar(f.acto)" /> }
     </section>
   `,
-  styles: `.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .nota { color: var(--text-2); font: var(--t-cuerpo-chico); } /* En tabla el identificador se parte: si no, en tablet la columna fija tapa la situación. */ @media (min-width: 48rem) { ap-codigo-copiable { max-width: 13rem; white-space: normal; } }`,
+  styles: `.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .nota { color: var(--text-2); font: var(--t-cuerpo-chico); } .grupo { display: inline-grid; justify-items: start; } code { font-family: var(--mono); }`,
 })
 export class PartidasAAclarar {
   protected readonly t = textosPartidas
@@ -64,10 +68,11 @@ export class PartidasAAclarar {
   private readonly prepara = computed(() => this.sesion.puede('REPARTO_RECARGOS_PREPARAR'))
   private readonly autoriza = computed(() => this.sesion.puede('REPARTO_RECARGOS_AUTORIZAR'))
   protected readonly situacion = situacionDe
+  protected readonly abreviado = (id: string) => `${id.slice(0, 8)}…${id.slice(-4)}`
   protected readonly identidad = (p: PartidaAAclarar) => p.partidaId
   protected readonly columnas: Columna<PartidaAAclarar>[] = [
-    { clave: 'grupoId', titulo: 'Grupo' },
-    { clave: 'origen', titulo: 'Origen' },
+    // El origen va bajo el grupo: con una columna propia, la fija «Acciones» tapa la situación en pantallas angostas.
+    { clave: 'grupoId', titulo: 'Grupo y origen' },
     { clave: 'monto', titulo: 'Importe' },
     { clave: 'propuesta', titulo: 'Situación' },
   ]

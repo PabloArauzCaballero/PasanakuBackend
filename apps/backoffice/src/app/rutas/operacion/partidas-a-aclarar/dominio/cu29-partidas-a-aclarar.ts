@@ -16,7 +16,7 @@ export function partidasAAclararDe() {
   return {
     listar: () => firstValueFrom(http.get<PartidasAAclarar>(base)).then((r) => r.partidas),
     // Cada ruta escrita entera: verificar_rutas_frontend las cruza contra el contrato.
-    proponer: (id: string, motivo: string) => firstValueFrom(http.post<PartidaFirmada>(`${base}/${id}/propuesta`, { motivo })),
-    autorizar: (id: string, motivo: string) => firstValueFrom(http.post<PartidaFirmada>(`${base}/${id}/autorizacion`, { motivo })),
+    proponer: (id: string, motivo: string) => firstValueFrom(http.post<PartidaFirmada>(`${base}/${encodeURIComponent(id)}/propuesta`, { motivo })),
+    autorizar: (id: string, motivo: string) => firstValueFrom(http.post<PartidaFirmada>(`${base}/${encodeURIComponent(id)}/autorizacion`, { motivo })),
   }
 }

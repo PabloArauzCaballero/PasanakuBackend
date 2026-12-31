@@ -9,6 +9,7 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
  */
 const VIEWPORTS = [
   { nombre: 'movil', width: 360, height: 780 },
+  { nombre: 'angosto', width: 700, height: 900 },
   { nombre: 'tablet', width: 834, height: 1194 },
   { nombre: 'escritorio', width: 1440, height: 900 },
 ] as const
@@ -37,6 +38,21 @@ async function abrir(page: Page, cargo: string, status: number, cuerpo: unknown)
   await expect(page.getByRole('heading', { level: 1, name: 'Partidas a aclarar' })).toBeVisible()
 }
 
+/** En tabla, la columna fija «Acciones» no tapa ninguna situación y el identificador no invade la columna de al lado. */
+async function nadaTapado(page: Page): Promise<void> {
+  const problemas = await page.evaluate(() =>
+    [...document.querySelectorAll('tbody tr')].flatMap((fila, n) => {
+      const [grupo, monto, situacion, acciones] = [...fila.querySelectorAll('td')]
+      const chip = situacion!.querySelector('ap-chip-estado')!.getBoundingClientRect()
+      const codigo = grupo!.querySelector('code')!
+      const caja = codigo.getBoundingClientRect()
+      const datos = `fila ${n} chip ${Math.round(chip.right)}/${Math.round(acciones!.getBoundingClientRect().left)} codigo ${Math.round(caja.right)}/${Math.round(monto!.getBoundingClientRect().left)} ancho ${Math.round(caja.width)}`
+      return chip.right > acciones!.getBoundingClientRect().left + 1 || caja.right > monto!.getBoundingClientRect().left + 1 ? [datos] : []
+    }),
+  )
+  expect(problemas, 'nada tapado en la tabla').toEqual([])
+}
+
 const sinDesborde = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sin desborde').toBeLessThanOrEqual(0)
 
 for (const viewport of VIEWPORTS) {
@@ -56,6 +72,7 @@ for (const viewport of VIEWPORTS) {
         await abrir(page, 'TESORERIA', vista.status, vista.cuerpo)
         await expect(page.getByText(vista.espera).locator('visible=true').first()).toBeVisible()
         await expect(page.getByText('crudo')).toHaveCount(0)
+        if (vista.nombre === 'datos' && viewport.width > 640) await nadaTapado(page)
         await sinDesborde(page)
         await page.screenshot(foto(`${vista.nombre}.${viewport.nombre}.${tema}`))
         expect(errores, 'consola sin errores inesperados').toEqual([])
