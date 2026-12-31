@@ -140,3 +140,6 @@ Kafka real y servicios levantados. Envío real del correo. Backoffice contra el 
 | La meta la propone quien ve el área (`TABLERO_COMPARTIR`), la aprueba otra persona y aprobada no cambia | Dueño |
 | El aviso de umbral es un correo transaccional sin cifras, sobre el valor mensual visible | Dueño |
 | Operaciones no ve `ENTREGAS_PENDIENTES` ni el tiempo de turno | Dirección |
+
+## Actualización 2026-12-30 (recorridos2)
+H1.S1.M12: HECHO, ver evidencia/H1.S1.M12-sin-reservados.txt. Las secciones de arriba son del cierre anterior.

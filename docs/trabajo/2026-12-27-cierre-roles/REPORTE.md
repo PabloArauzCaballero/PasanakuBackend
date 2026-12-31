@@ -189,3 +189,6 @@ El lote E (H1.S1.M5) no entró antes del corte. Se sumaron H1.S1.M8 y M9 por ped
 - Dueño: en esta rama (no en `dev`) cualquier agente de soporte, incluida la jefatura, puede resolver un reclamo de entrega que libera o paga dinero retenido.
 - Dueño: `RESPONSABLE_SEGURIDAD` recibió `TABLERO_SISTEMAS_VER` para no perder pantallas que ya usaba.
 - Legal: el plazo de 2 días hábiles de la tarea de reclamo es valor de prueba; el umbral de ALR-77 (24 h) es provisorio.
+
+## Actualización 2026-12-30 (recorridos2)
+H1.S1.M12: HECHO, ver evidencia/H1.S1.M12-reclamo-de-entrega.txt. Las secciones de arriba son del cierre anterior.
