@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_grupos/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_grupos/src/api/default_api.dart';
+export 'package:aportaya_cliente_grupos/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_grupos/src/model/actividad_en_grupos.dart';
 export 'package:aportaya_cliente_grupos/src/model/acuerdo_del_grupo.dart';
@@ -47,6 +48,7 @@ export 'package:aportaya_cliente_grupos/src/model/entrada_solicitud_por_enlace.d
 export 'package:aportaya_cliente_grupos/src/model/entrada_sustitucion_administrador.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_traspaso.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_voto.dart';
+export 'package:aportaya_cliente_grupos/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_grupos/src/model/error.dart';
 export 'package:aportaya_cliente_grupos/src/model/etapa_del_integrante.dart';
 export 'package:aportaya_cliente_grupos/src/model/factor_de_mi_calificacion.dart';
@@ -60,6 +62,7 @@ export 'package:aportaya_cliente_grupos/src/model/mi_calificacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/mi_retiro_de_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/mis_limites.dart';
 export 'package:aportaya_cliente_grupos/src/model/orden_de_cobro.dart';
+export 'package:aportaya_cliente_grupos/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_grupos/src/model/pagina_de_mis_retiros_de_grupos.dart';
 export 'package:aportaya_cliente_grupos/src/model/paquete_del_sorteo.dart';
 export 'package:aportaya_cliente_grupos/src/model/participacion.dart';

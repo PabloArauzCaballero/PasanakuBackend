@@ -61,7 +61,9 @@ class ArranqueTest {
                         !ruta.startsWith("/actuator") && !ruta.startsWith("/.well-known") && !ruta.equals("/error"))
                 .toList();
 
-        assertThat(deNegocio).isNotEmpty().allMatch(ruta -> ruta.startsWith("/conversaciones"));
+        assertThat(deNegocio)
+                .isNotEmpty()
+                .allMatch(ruta -> ruta.startsWith("/conversaciones") || ruta.equals("/envios-fallidos/conversaciones"));
     }
 
     @Test

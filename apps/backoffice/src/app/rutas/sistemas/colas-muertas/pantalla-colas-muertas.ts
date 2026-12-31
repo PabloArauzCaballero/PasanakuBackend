@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -13,16 +13,17 @@ import { CifrasDeSistemas, contar, type Cifra } from '../compartido/cifras'
 import { filaDeMensaje, recursoColasMuertas, type FilaDeMensaje } from '../dominio/colas-muertas'
 import { textosSistemas } from '../textos'
 import { DialogoReprocesar } from './dialogo-reprocesar'
+import { EnviosFallidos } from './envios-fallidos'
 
 /** Sistemas › Mensajes sin procesar (CU-191): la bandeja de las colas muertas y su reproceso. */
 @Component({
   selector: 'ap-pantalla-colas-muertas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CifrasDeSistemas, DialogoReprocesar, ListadoDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CifrasDeSistemas, DialogoReprocesar, EnviosFallidos, ListadoDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Sistemas" [titulo]="t.titulo" [descripcion]="t.proposito">
-        <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="bandeja.isLoading()" (pulsado)="bandeja.reload()">Volver a consultar</ap-boton>
+        <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="bandeja.isLoading()" (pulsado)="consultarDeNuevo()">Volver a consultar</ap-boton>
       </ap-cabecera-de-pagina>
       @if (recortada(); as cuantos) { <ap-alerta tono="aviso" titulo="Puede haber más mensajes">No se revisó toda la cola: se miran los últimos {{ cuantos }} registros de cada partición, atendidos o no, y la consulta se corta a los 10 segundos. Las cifras cuentan solo lo revisado.</ap-alerta> }
       @if (aviso(); as texto) { <p class="nota" role="status">{{ texto }}</p> }
@@ -38,6 +39,7 @@ import { DialogoReprocesar } from './dialogo-reprocesar'
           }
         </ng-template>
       </ap-listado>
+      <ap-envios-fallidos />
       @if (eligiendo(); as topico) { <ap-dialogo-reprocesar [topico]="topico" (hecho)="listo($event)" (desactualizada)="bandeja.reload()" (cerrado)="eligiendo.set(null)" /> }
     </section>
   `,
@@ -51,6 +53,12 @@ export class PantallaColasMuertas {
   protected readonly t = textosSistemas.colasMuertas
   protected readonly bandeja = recursoColasMuertas()
   protected readonly eligiendo = signal<string | null>(null)
+  private readonly envios = viewChild.required(EnviosFallidos)
+
+  protected consultarDeNuevo(): void {
+    this.bandeja.reload()
+    this.envios().recargar()
+  }
   protected readonly aviso = signal<string | null>(null)
   private readonly salida = computed(() => (this.bandeja.hasValue() ? this.bandeja.value() : undefined))
   protected readonly recortada = computed(() => (this.salida()?.recortada ? this.salida()!.ultimosPorParticion : null))

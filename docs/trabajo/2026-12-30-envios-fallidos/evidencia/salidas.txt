@@ -1,0 +1,53 @@
+Salidas de la corrida del 2026-12-30 (PostgreSQL local desechable; Kafka en contenedor). Datos sintéticos.
+
+$ gradlew spotlessApply test webTest testBarrido contractTest --continue
+BUILD SUCCESSFUL in 9m 11s
+321 actionable tasks: 157 executed, 2 from cache, 162 up-to-date
+  (después de esta corrida se sumaron las pruebas por servicio; las de abajo las cubren. `contractTest` no se repitió: el contrato no cambió.)
+
+$ gradlew spotlessApply <testBarrido de plataforma> webTest testBarrido :servicios:*:integrationTest --tests *EnviosFallidosRepositorioTest
+BUILD SUCCESSFUL in 4m 45s
+304 actionable tasks: 111 executed, 193 up-to-date
+
+$ gradlew :plataforma:comun-mensajeria:integrationTest :plataforma:comun-mensajeria:test   (base y Kafka reales)
+BUILD SUCCESSFUL in 2m 40s
+22 actionable tasks: 4 executed, 1 from cache, 17 up-to-date
+
+$ gradlew spotlessCheck :servicios:conversaciones|kyc:integrationTest --tests *ArranqueTest
+BUILD SUCCESSFUL in 21s
+190 actionable tasks: 14 executed, 1 from cache, 175 up-to-date
+  (la primera corrida de ArranqueTest dio rojo en conversaciones y kyc: su lista de rutas no incluía la nueva; se agregó.)
+
+$ gradlew spotlessCheck :plataforma:comun-mensajeria:integrationTest testBarrido   (tras el último cambio de la prueba)
+BUILD SUCCESSFUL in 2m 30s
+309 actionable tasks: 51 executed, 4 from cache, 254 up-to-date
+
+Resultados JUnit: EnviosFallidos* 106 pruebas, 0 fallas, 0 saltadas. ArranqueTest: 0 fallas.
+
+$ yarn workspace @aportaya/backoffice test:front
+ Test Files  402 passed (402)
+      Tests  2952 passed (2952)
+$ yarn workspace @aportaya/backoffice typecheck   → sin errores
+$ yarn lint (backoffice)                            → TODO OK
+$ playwright test sistemas-mensajes-sin-procesar    → 1 passed
+
+$ python3 scripts/verificar_*.py                    → todos en 0 (verificar_seguridad en 0 tras quitar un SQL armado en la prueba)
+$ python3 scripts/generar_gateway.py --verificar    → sin deriva
+$ python3 scripts/test_generar_gateway.py           → Ran 43 tests, OK
+$ python3 scripts/test_generar_compose.py           → Ran 29 tests, OK
+$ python3 scripts/registrar_esquemas.py extraer --verificar → 326 en el código, 326 en disco, 0 con deriva
+$ bash scripts/regenerar.sh --rapido                → Todo al dia
+
+--- Tras la revisión (unido origin/dev) ---
+$ bash scripts/regenerar.sh                          → Todo al dia: no cambio ningun archivo generado.
+$ gradlew spotlessApply spotlessCheck test webTest testBarrido :servicios:*:integrationTest (EnviosFallidos* y ArranqueTest) contractTest
+BUILD SUCCESSFUL in 8m 50s
+$ gradlew :plataforma:comun-mensajeria:integrationTest   → BUILD SUCCESSFUL in 2m 26s
+$ backoffice test:front → 402 archivos, 2953 pruebas en verde · typecheck y lint sin errores · e2e de la pantalla 1 passed
+$ verificar_*.py en 0 · test_generar_gateway 44 OK · test_generar_compose OK · esquemas 0 con deriva
+
+--- Segunda union de origin/dev (#1274, #1275) ---
+El contrato de garantia pasa a 7.4.0 (dev ya usaba 7.3.0). Los tres generados en conflicto se rehicieron con scripts/regenerar.sh.
+$ gradlew spotlessApply spotlessCheck testBarrido contractTest        → BUILD SUCCESSFUL in 3m 44s
+$ gradlew :plataforma:comun-mensajeria:integrationTest                → BUILD SUCCESSFUL in 2m 11s
+$ verificar_*.py en 0 · test_generar_gateway 44 OK · test_generar_compose 30 OK · esquemas 327/327 sin deriva

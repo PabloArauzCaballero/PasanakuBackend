@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_transparencia/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_transparencia/src/api/default_api.dart';
+export 'package:aportaya_cliente_transparencia/src/api/envios_fallidos_api.dart';
 
 export 'package:aportaya_cliente_transparencia/src/model/alerta_de_riesgo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/bloque_publicado.dart';
@@ -32,6 +33,7 @@ export 'package:aportaya_cliente_transparencia/src/model/entrada_revocacion_insi
 export 'package:aportaya_cliente_transparencia/src/model/entrada_sellado.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_sellado_del_mayor.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_snapshot.dart';
+export 'package:aportaya_cliente_transparencia/src/model/envio_fallido.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_de_persona.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_del_catalogo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_del_puntaje.dart';
@@ -44,6 +46,7 @@ export 'package:aportaya_cliente_transparencia/src/model/indicadores.dart';
 export 'package:aportaya_cliente_transparencia/src/model/insignia_vigente.dart';
 export 'package:aportaya_cliente_transparencia/src/model/medicion.dart';
 export 'package:aportaya_cliente_transparencia/src/model/metrica_de_riesgo.dart';
+export 'package:aportaya_cliente_transparencia/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_transparencia/src/model/perfil_de_reputacion_en_grupo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/problema.dart';
 export 'package:aportaya_cliente_transparencia/src/model/puntaje_del_usuario.dart';

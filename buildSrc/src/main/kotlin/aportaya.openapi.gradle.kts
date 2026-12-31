@@ -49,6 +49,13 @@ val generarServidor = tasks.register<GenerateTask>("generarServidorOpenApi") {
     templateDir.set(rootProject.layout.projectDirectory.dir("buildSrc/plantillas-openapi/spring").asFile.absolutePath)
     apiPackage.set("bo.aportaya.$paquete.web.generado")
     modelPackage.set("bo.aportaya.$paquete.web.generado.modelo")
+    // CU-191: la pagina de envios fallidos es UNA clase de plataforma para todos los servicios, no una copia por contrato.
+    schemaMappings.set(
+        mapOf(
+            "PaginaDeEnviosFallidos" to "bo.aportaya.plataforma.mensajeria.PaginaDeEnviosFallidos",
+            "EnvioFallido" to "bo.aportaya.plataforma.mensajeria.EnvioFallido",
+        ),
+    )
     configOptions.set(
         mapOf(
             "interfaceOnly" to "true",
