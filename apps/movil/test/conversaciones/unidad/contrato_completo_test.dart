@@ -64,6 +64,9 @@ const _deOtroLote = {
   'resolverDenunciaDeMensaje',
 };
 
+/// Operación de plataforma (CU-191): la mira Sistemas en el backoffice; la app no.
+const _deSistemas = {'listarEnviosFallidos'};
+
 /// Lecturas entre servicios: las abre solo una identidad de servicio, ninguna app.
 const _entreServicios = {'consultarTitularDelTicket'};
 
@@ -118,12 +121,13 @@ void main() {
   final todos = _ejemplos();
 
   test(
-    'el contrato y la app se reparten las 28 operaciones, sin huérfanas',
+    'el contrato y la app se reparten las 30 operaciones, sin huérfanas',
     () {
       expect(todos.keys.toSet(), {
         ..._usadas.keys,
         ..._deOtroLote,
         ..._entreServicios,
+        ..._deSistemas,
       });
     },
   );
