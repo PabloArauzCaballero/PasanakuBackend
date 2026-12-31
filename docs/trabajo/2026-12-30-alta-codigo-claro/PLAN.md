@@ -6,7 +6,7 @@
 
 ## Alcance
 - IN: `PasoCorreo`, sus textos, el texto de «sin conexión» del pedido del código y sus pruebas.
-- OUT: contrato y servidor (la pantalla es igual exista o no la cuenta), envío de correo en TEST, goldens.
+- OUT: contrato y servidor (la pantalla es igual exista o no la cuenta), envío de correo en TEST, otros goldens.
 
 ## H1 — Paso del código claro
 **CA:** dado el paso del código, cuando la persona lo abre, entonces ve el correo enmascarado, el aviso de spam y «Ya tengo una cuenta» sin desplazar.
@@ -16,4 +16,6 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Título, destino, spam y bloque de cuenta | visibles en claro, oscuro y texto al 200 % | prueba dirigida | HECHO |
 | H1.S1.M2 | Errores del pedido del código | cada caso se ve y se reintenta | 14 casos en verde | HECHO |
-| H1.S1.M3 | Goldens del paso regenerados en Linux | coinciden en CI | job de goldens | TODO |
+| H1.S1.M3 | Goldens del paso regenerados en Linux | 6 imágenes nuevas, ninguna otra cambia | imagen Linux 3.44.8 y comparación | HECHO |
+| H1.S1.M4 | Bloque de cuenta compacto y casillas visibles con teclado | 360 dp, texto 130 %, teclado abierto | prueba dirigida | HECHO |
+| H1.S1.M5 | Suite completa de la app en Linux sin fallas | todo en verde | `flutter test` | A MEDIAS |

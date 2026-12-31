@@ -1,6 +1,5 @@
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_tamano.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
@@ -86,7 +85,6 @@ class PasoCorreo extends ConsumerWidget {
                       ),
                       Boton(
                         texto: TextosIdentidad.yaTengoCuenta,
-                        tamano: BotonTamano.sm,
                         onPressed: () => context.go('/ingreso'),
                       ),
                     ],
