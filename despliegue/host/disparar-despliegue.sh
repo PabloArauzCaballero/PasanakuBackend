@@ -20,12 +20,12 @@ PHP='foreach(\App\Models\Application::where("name","like","aportaya%")->orderBy(
 }
 echo "FIN\n";'
 
-SALIDA=$(timeout "${APORTAYA_TOPE_DOCKER:-60}" docker exec coolify php artisan tinker --execute="${PHP//__SHA__/$SHA}" 2>&1)
+SALIDA=$(timeout -k 10 "${APORTAYA_TOPE_DOCKER:-60}" docker exec coolify php artisan tinker --execute="${PHP//__SHA__/$SHA}" 2>&1)
 RC=$?
 grep -E '^(encolado|NO) ' <<<"$SALIDA"
 ESPERADAS=$(grep -c '^ESPERADA ' <<<"$SALIDA")
 ENCOLADAS=$(grep -cE "^encolado .+ en $SHA\$" <<<"$SALIDA")
-if [ "$RC" = 124 ]; then
+if [ "$RC" = 124 ] || [ "$RC" = 137 ]; then
   echo "FALLA Coolify no contesto en ${APORTAYA_TOPE_DOCKER:-60} s: revisar la cola antes de repetir"
 elif [ "$RC" != 0 ] || ! grep -qx FIN <<<"$SALIDA"; then
   echo "FALLA la respuesta de Coolify llego incompleta (salida $RC)"

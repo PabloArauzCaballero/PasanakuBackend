@@ -13,7 +13,7 @@
 | H1.S1.M3 | `scripts/verificar_montajes.py` en CI | `--self-test` | falla con los 4 montajes de antes; pasa ahora |
 | H1.S1.M4 | El guion espera el estado final de lo encolado (tope 1800 s) antes de «listo en»; el pase lee esa línea para su SEGUIR | dobles | [espera.txt](evidencia/espera.txt) |
 | H1.S1.M5 | `alarmas` espera a que `esquema` termine (deadlock en TEST entre su consulta y `columnas_agregadas.sql`, según el registro de la base que leyó quien coordina). Una prueba lo exige a todo servicio que entra a la base | `test_generar_compose.py` | falla con el compose anterior (`alarmas`); 29 pruebas OK ([esquema.txt](evidencia/esquema.txt)) |
-| H1.S1.M6 | `timeout 60` en cada `docker` de la espera; vencido es FALLA, sin reintento | dobles | [ajustes-espera.txt](evidencia/ajustes-espera.txt) |
+| H1.S1.M6 | `timeout -k 10 60` (137 cuenta como 124) en cada `docker` de la espera y en las lecturas del CORS y de las cuentas de servicio; vencido es FALLA, sin reintento | dobles | [ajustes-espera.txt](evidencia/ajustes-espera.txt) |
 | H1.S1.M7 | `disparar-despliegue.sh` versionado: falla si las encoladas no son todas las `aportaya%`. Tras `finished`, los contenedores tienen que quedar sanos dentro del mismo tope | dobles; `probar_reconstruir.sh` | 0 fallos |
 
 ## A medias
@@ -29,7 +29,7 @@ ninguna dentro del alcance. **Paso manual de quien opera:** instalar en el host 
 
 ## No cubierto
 - Un despliegue real de Coolify: la cola, `service_completed_successfully` y los nombres de volumen se probaron con dobles o en Docker local.
-- `disparar-despliegue.sh` se escribió sin leer el del host. La firma de `queue_application_deployment` y la etiqueta `coolify.applicationId` se miraron en Coolify rama `v4.x`, no en la versión del servidor.
+- `disparar-despliegue.sh` se escribió sin leer el del host. La etiqueta (`coolify.applicationUuid`, no `applicationId`) y la firma de `queue_application_deployment` las comprobó quien coordina en el servidor (Coolify 4.7.13); `e2fc0096f8` usaba la etiqueta equivocada.
 - El versionado muestra todas las líneas, no solo las dos últimas.
 - `volver-a.sh` sigue pidiendo verificar en Coolify.
 

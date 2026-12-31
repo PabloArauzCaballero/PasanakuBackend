@@ -40,39 +40,49 @@ validar_cors() {
 # marcha (ese tiene el valor del despliegue anterior, y un arreglo cargado en Coolify nunca
 # destrabaria). Misma via que el diagnostico de despliegue/TEST.md (tinker, aplicacion 13 =
 # aportaya-api). Si no se puede leer, no se despliega: fail-closed.
+# Cada llamada a docker de abajo tiene su propio limite: colgada, ningun tope corria y el candado quedaba tomado. Si
+# ignora el TERM, a los 10 s va el KILL (137), que cuenta igual que el vencido (124). Vencido es FALLA, sin reintentar.
+TOPE_DOCKER=${APORTAYA_TOPE_DOCKER:-60}
+con_tope() {
+  timeout -k 10 "$TOPE_DOCKER" "$@"
+  local rc=$?
+  [ "$rc" != 137 ] || rc=124
+  return "$rc"
+}
 leer_cors_de_coolify() {
-  docker exec coolify php artisan tinker --execute='$v=\App\Models\Application::find(13)?->environment_variables()->where("key","APORTAYA_CORS_ORIGENES")->first(); echo $v===null ? "AUSENTE" : "VALOR=".$v->value;' 2>/dev/null
+  local salida
+  # Cortada a medias no vale: sin salida completa no se despliega.
+  salida=$(con_tope docker exec coolify php artisan tinker --execute='$v=\App\Models\Application::find(13)?->environment_variables()->where("key","APORTAYA_CORS_ORIGENES")->first(); echo $v===null ? "AUSENTE" : "VALOR=".$v->value;' 2>/dev/null) || return
+  printf '%s\n' "$salida"
 }
 # Disparar solo ENCOLA: «listo» recien cuando Coolify termino. El 2026-12-30 el guion dijo «listo» (y el pase, SEGUIR)
 # con despliegues que despues fallaron. Se mira la cola de Coolify (la misma que mira vigia.sh): lo encolado despues del
 # disparo y lo que siga en curso. `failed`, cancelado, vencido el tope, nada encolado o cola ilegible: FALLA.
 TOPE_DESPLIEGUE=${APORTAYA_TOPE_DESPLIEGUE:-1800}
 SONDEO_DESPLIEGUE=${APORTAYA_SONDEO_DESPLIEGUE:-15}
-# Cada llamada a docker de la espera tiene su propio limite: colgada, el tope de arriba no corria y el candado quedaba
-# tomado. Vencido es FALLA, sin volver a intentar.
-TOPE_DOCKER=${APORTAYA_TOPE_DOCKER:-60}
 COOLIFY_APP=${COOLIFY_APP:-13}
 # shellcheck disable=SC2016  # es PHP: los `$` no son de bash
 APPS_DE_APORTAYA='\App\Models\Application::where("name","like","aportaya%")->pluck("id")->push('"$COOLIFY_APP"')->map(fn($i)=>(string)$i)'
 ultimo_despliegue() { # ID del ultimo de la cola (0 si no hay ninguno); vacio si no se pudo leer
-  timeout "$TOPE_DOCKER" docker exec coolify php artisan tinker --execute='echo "ULTIMO=".(int)\App\Models\ApplicationDeploymentQueue::max("id")."\n";' 2>/dev/null |
+  con_tope docker exec coolify php artisan tinker --execute='echo "ULTIMO=".(int)\App\Models\ApplicationDeploymentQueue::max("id")."\n";' 2>/dev/null |
     sed -n 's/^ULTIMO=\([0-9][0-9]*\)$/\1/p'
 }
 # shellcheck disable=SC2016  # es PHP: los `$` no son de bash
-despliegues_desde() { # id -> «D <id> <app> <estado>» por cada uno y una linea LEIDO al final
-  timeout "$TOPE_DOCKER" docker exec coolify php artisan tinker --execute='foreach(\App\Models\ApplicationDeploymentQueue::whereIn("application_id",'"$APPS_DE_APORTAYA"')->where(fn($q)=>$q->where("id",">",'"$1"')->orWhereIn("status",["queued","in_progress"]))->orderBy("id")->get() as $d) echo "D ".$d->id." ".$d->application_id." ".$d->status."\n"; echo "LEIDO\n";' 2>/dev/null
+despliegues_desde() { # id -> «D <id> <app> <estado> <uuid de la app>» por cada uno y una linea LEIDO al final
+  con_tope docker exec coolify php artisan tinker --execute='foreach(\App\Models\ApplicationDeploymentQueue::whereIn("application_id",'"$APPS_DE_APORTAYA"')->where(fn($q)=>$q->where("id",">",'"$1"')->orWhereIn("status",["queued","in_progress"]))->orderBy("id")->get() as $d) echo "D ".$d->id." ".$d->application_id." ".$d->status." ".(\App\Models\Application::find($d->application_id)?->uuid ?: "-")."\n"; echo "LEIDO\n";' 2>/dev/null
 }
-# Una linea «nombre estado salud codigo politica» por contenedor de la aplicacion (etiqueta que pone Coolify).
-contenedores_de() { # id_de_aplicacion
+# Una linea «nombre estado salud codigo politica» por contenedor de la aplicacion. La etiqueta es la que pone Coolify
+# 4.7.13 (comprobado en el servidor el 2026-12-30): el uuid de la aplicacion, no su id.
+contenedores_de() { # uuid_de_aplicacion
   local ids
-  ids=$(timeout "$TOPE_DOCKER" docker ps -aq --filter "label=coolify.applicationId=$1" 2>/dev/null) || return
+  ids=$(con_tope docker ps -aq --filter "label=coolify.applicationUuid=$1" 2>/dev/null) || return
   [ -n "$ids" ] || return 0
   # shellcheck disable=SC2086  # un id por palabra
-  timeout "$TOPE_DOCKER" docker inspect -f '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}ninguna{{end}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}' $ids 2>/dev/null
+  con_tope docker inspect -f '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}ninguna{{end}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}' $ids 2>/dev/null
 }
 # Sano: corriendo (y healthy si tiene healthcheck), o un trabajo de una vez (restart "no") que termino en 0.
 # Deja en ENFERMOS lo que falta; sale 2 si un trabajo termino mal (no se arregla esperando), 124 si docker no contesto.
-revisar_salud() { # ids de aplicacion
+revisar_salud() { # uuids de aplicacion
   local app filas rc
   ENFERMOS=""
   for app in "$@"; do
@@ -80,7 +90,7 @@ revisar_salud() { # ids de aplicacion
     rc=$?
     [ "$rc" != 124 ] || return 124
     if [ "$rc" != 0 ] || [ -z "$filas" ]; then
-      ENFERMOS="${ENFERMOS}app $app: sin contenedores a la vista;"
+      ENFERMOS="${ENFERMOS}app $app: sin contenedores con su etiqueta coolify.applicationUuid;"
       continue
     fi
     ENFERMOS+=$(awk '!($2=="running" && ($3=="healthy" || $3=="ninguna")) && !($2=="exited" && $4==0 && $5=="no") {printf "%s: %s %s %s;", substr($1,2), $2, $3, $4}' <<<"$filas")
@@ -103,8 +113,8 @@ esperar_despliegues() { # ultimo_id_previo
       pendientes=$(awk '$1=="D" && ($4=="queued" || $4=="in_progress") {print "app " $3 ": " $4}' <<<"$salida" | paste -sd';' -)
       [ -z "$malos" ] || { echo "Coolify termino mal ($malos)"; return 1; }
       if [ "$n" -gt 0 ] && [ -z "$pendientes" ]; then
-        # shellcheck disable=SC2046  # ids numericos
-        revisar_salud $(awk '$1=="D" {print $3}' <<<"$salida" | sort -un)
+        # shellcheck disable=SC2046  # uuids sin espacios
+        revisar_salud $(awk '$1=="D" {print $5}' <<<"$salida" | sort -u)
         rc=$?
         case $rc in
           0) return 0 ;;
@@ -147,8 +157,8 @@ fi
 # Sin su cuenta de servicio, un servicio no arranca (EXIGIR_CUENTA_DE_SERVICIO) y frena a los que lo esperan: se comprueba
 # ANTES de construir, de tocar la base y de bajar nada. La lista sale del compose del commit que se va a desplegar, para que
 # un servicio nuevo no se quede afuera. De Coolify salen NOMBRES de variables con valor, nunca un valor.
-leer_cuentas_de_coolify() {
-  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ $x=trim((string)$v->value); if($x!=="" && (str_contains($v->key,"_SERVICIO_") || str_contains($v->key,"_ARCHIVOS_"))) echo "CON_VALOR=".$v->key."\n"; if($v->key==="EXIGIR_CUENTA_DE_SERVICIO" && strtolower($x)==="false") echo "EXIGENCIA_APAGADA\n"; if($v->key==="PERFIL_SPRING" && in_array($x,["local","test"],true)) echo "PERFIL_DE_PRUEBA\n"; } echo "CUENTAS_LEIDAS\n";' 2>/dev/null
+leer_cuentas_de_coolify() { # sin su linea final (CUENTAS_LEIDAS), vencida o no, no se despliega
+  con_tope docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ $x=trim((string)$v->value); if($x!=="" && (str_contains($v->key,"_SERVICIO_") || str_contains($v->key,"_ARCHIVOS_"))) echo "CON_VALOR=".$v->key."\n"; if($v->key==="EXIGIR_CUENTA_DE_SERVICIO" && strtolower($x)==="false") echo "EXIGENCIA_APAGADA\n"; if($v->key==="PERFIL_SPRING" && in_array($x,["local","test"],true)) echo "PERFIL_DE_PRUEBA\n"; } echo "CUENTAS_LEIDAS\n";' 2>/dev/null
 }
 # Dice que falta y sale 1; callado y 0 si se puede desplegar. Si no se puede leer Coolify, no se despliega.
 revisar_cuentas() { # compose

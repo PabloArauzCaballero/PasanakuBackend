@@ -14,13 +14,16 @@ SHA=$(git -C "$T/repo" rev-parse HEAD)
 cat >"$T/bin/docker" <<'FALSO'
 #!/usr/bin/env bash
 echo "$*" >"$DOBLE/pedido"
+[ ! -e "$DOBLE/sordo" ] || { trap '' TERM; exec sleep 30; }
 [ ! -e "$DOBLE/colgado" ] || exec sleep 30
 cat "$DOBLE/respuesta"
 exit "$(cat "$DOBLE/rc" 2>/dev/null || echo 0)"
 FALSO
 command -v timeout >/dev/null || cat >"$T/bin/timeout" <<'FALSO'
 #!/usr/bin/env bash
-exec perl -e '$s=shift; $p=fork; if(!$p){exec @ARGV} $SIG{ALRM}=sub{kill "TERM",$p; waitpid $p,0; exit 124}; alarm $s; waitpid $p,0; exit($?>>8)' "$@"
+exec perl -e '$k=0; if($ARGV[0] eq "-k"){shift; $k=shift} $s=shift; $p=fork; if(!$p){exec @ARGV}
+$SIG{ALRM}=sub{die "t\n"}; eval{alarm $s; waitpid $p,0; $rc=$?>>8; alarm 0}; exit $rc unless $@;
+kill "TERM",$p; eval{alarm $k; waitpid $p,0; alarm 0}; exit 124 unless $@; kill "KILL",$p; waitpid $p,0; exit 137' -- "$@"
 FALSO
 chmod +x "$T"/bin/*
 FALLOS=0
@@ -60,6 +63,9 @@ rm "$T/rc"
 : >"$T/colgado"
 TOPE=1 caso "Coolify no contesta" 1 "Coolify no contesto en 1 s" ''
 rm "$T/colgado"
+: >"$T/sordo"
+TOPE=1 caso "Coolify ignora el TERM (137)" 1 "Coolify no contesto en 1 s" ''
+rm "$T/sordo"
 REPO=$T/no-existe caso "sin clon no se encola nada" 1 "no se pudo leer el commit" "${uno}FIN\n"
 
 echo "fallos: $FALLOS"
