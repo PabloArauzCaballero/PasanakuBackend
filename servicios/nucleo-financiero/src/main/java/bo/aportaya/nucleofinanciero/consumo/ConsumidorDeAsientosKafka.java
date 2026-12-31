@@ -74,6 +74,7 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.cobertura_aplicada",
                 "aportaya.garantia.deuda_abonada",
                 "aportaya.garantia.cobertura_reintegrada",
+                "aportaya.garantia.partida_devuelta",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
                 "aportaya.garantia.fondo_cerrado",
@@ -86,6 +87,7 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.cobertura_aplicada.atrasados",
                 "aportaya.garantia.deuda_abonada.atrasados",
                 "aportaya.garantia.cobertura_reintegrada.atrasados",
+                "aportaya.garantia.partida_devuelta.atrasados",
                 "aportaya.garantia.recargo_aplicado.atrasados",
                 "aportaya.garantia.recargo_anulado.atrasados",
                 "aportaya.garantia.fondo_cerrado.atrasados",
@@ -154,7 +156,8 @@ public class ConsumidorDeAsientosKafka {
     private String aplicar(EventoRecibido evento) {
         // El pago de una deuda con el fondo tambien mueve billetera. Sin grupo es un aviso viejo: solo se asienta.
         if ((AsentarRecuperacionDelFondo.EVENTO.equals(evento.tipo())
-                        || AsentarRecuperacionDelFondo.REINTEGRO.equals(evento.tipo()))
+                        || AsentarRecuperacionDelFondo.REINTEGRO.equals(evento.tipo())
+                        || AsentarRecuperacionDelFondo.PARTIDA_DEVUELTA.equals(evento.tipo()))
                 && evento.carga().hasNonNull("grupoId")) {
             return recuperaciones.procesar(evento).name();
         }

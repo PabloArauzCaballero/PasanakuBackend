@@ -251,9 +251,9 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "7.3.0",
-        "descripcion": "7.3.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 33
+        "version": "7.4.0",
+        "descripcion": "7.4.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "rutas": 36
       },
       "fuentes": {
         "contrato": "openapi info",

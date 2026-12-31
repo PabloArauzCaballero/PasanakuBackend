@@ -1,0 +1,16 @@
+== 1 · a quien llega el nombre `erp` desde el gateway de TEST (direcciones internas de Docker)
+antes:   erp -> 10.0.1.33 (red `coolify`: un servicio de otra aplicacion del servidor) · sin respuesta en /actuator/health/readiness
+pedidos de ERP que pasaron por la puerta desde su arranque: 0
+despues: erp -> 172.28.0.17 (red `aportaya-interna`: el nuestro) · HTTP/1.1 200
+comprobar, paso «Que el gateway encuentre a todos»: SEGUIR
+
+== 2 · python3 scripts/test_generar_compose.py
+Ran 30 tests in 0.425s
+OK
+
+== 3 · vitest pruebas/orden-de-rutas.spec.ts
+Tests  3 passed (3)
+
+== 4 · playwright (servidor simulado declarado, sin reintentos)
+visual-revocar-acceso + contrato-real-personal-y-accesos: 8 pasan (en una corrida de 14 passed, 6 failed: las 6 eran de devoluciones)
+visual-firmas-de-un-negocio, corregida: 12 passed (55.3s)

@@ -1,0 +1,98 @@
+Rojo por fila: se quito el arreglo de a uno, se corrio su prueba en PostgreSQL 16 local y se volvio a poner.
+Fallas literales del XML de JUnit (recortadas). Datos sinteticos.
+
+## H2.S2.M1 · RepartoDelCierreA5Test
+  quitado: el moroso tambien paga su parte de lo incobrable (RepartoDelCierreA5.java)
+    tests=3 failures=3 errors=0 timestamp=2026-12-31T00:16:44.713Z
+    FAILED cuadre: lo devuelto es lo aportado menos las deudas
+      org.opentest4j.AssertionFailedError: Expecting actual: ["-15.00", "85.00"] to contain exactly (and in same order): ["0.00", "70.00"] but some elements were not found: ["0.00", "70.00"] and others were not expected: ["-15.00", "85.00"]
+    FAILED rechaza: lo incobrable mayor que lo que pusieron los cumplidores no se cierra solo
+      java.lang.AssertionError: Expecting code to raise a throwable.
+    FAILED limite: nadie paga mas de lo que puso; lo que no alcanza se reparte entre los demas
+      org.opentest4j.AssertionFailedError: Expecting actual: ["-50.00", "0.00", "150.00"] to contain exactly (and in same order): ["0.00", "0.00", "100.00"] but some elements were not found: ["0.00", "100.00"] and others were not expected: ["-50.00", "150.00"]
+
+## H2.S2.M2 · CUCierreDelModeloATest
+  quitado: la devolucion no descuenta lo que el fondo cubrio (RepartoDelCierreA5.java)
+    tests=11 failures=8 errors=0 timestamp=2026-12-31T00:17:05.590Z
+    FAILED el cierre frenado se anota una vez, se reintenta y cierra cuando el libro cuadra
+      org.opentest4j.AssertionFailedError: expected: 1 but was: 0
+    FAILED cuadre: lo cubierto sale de lo que se le iba a devolver al moroso; los demas reciben lo suyo entero
+      bo.aportaya.plataforma.dominio.ErrorDeNegocio: El fondo no cuadra: libro 250.00, billetera 250.00, a devolver 300.00.
+    FAILED idempotencia: el mismo aviso dos veces cierra y devuelve una sola vez
+      bo.aportaya.plataforma.dominio.ErrorDeNegocio: El fondo no cuadra: libro 250.00, billetera 250.00, a devolver 300.00.
+
+## H2.S2.M3 · CU24RecuperacionEnBilleteraTest
+  quitado: se asienta sin mover la billetera (AsentarRecuperacionDelFondo.java)
+    tests=7 failures=4 errors=0 timestamp=2026-12-31T00:17:27.096Z
+    FAILED cuadre: una partida devuelta sale del fondo a la billetera de quien pago, con su asiento, una vez
+      org.opentest4j.AssertionFailedError: expected: 20.00 but was: 30.00
+    FAILED cuadre: el pago de la deuda asienta y mueve la billetera del fondo una sola vez, aunque llegue dos
+      org.opentest4j.AssertionFailedError: expected: DUPLICADO but was: REGISTRADO
+    FAILED concurrencia: el mismo pago por cuatro hilos deja un asiento y un movimiento
+      org.opentest4j.AssertionFailedError: expected: 50.00 but was: 30.00
+
+## H2.S2.M4 · CUCierreDelModeloATest
+  quitado: el cierre no mira si CU-29 ya devolvio (CierreDelFondoDelModeloA.java)
+    tests=11 failures=1 errors=0 timestamp=2026-12-31T00:17:48.118Z
+    FAILED concurrencia: si la devolucion llego primero, el cierre no vuelve a devolver
+      bo.aportaya.plataforma.dominio.ErrorDeNegocio: El fondo no cuadra: libro 0.00, billetera 0.00, a devolver 300.00.
+
+## H2.S3.M1 · SaldoDelFondoPorHttpTest
+  quitado: el adaptador no lee el saldo (SaldoDelFondoPorHttp.java)
+    tests=2 failures=1 errors=0 timestamp=2026-12-31T00:18:09.079Z
+    FAILED correcto y limite: el importe del grupo pedido, tambien cero
+      java.lang.AssertionError: Expecting Optional to contain: 250.00 but was empty.
+
+## H2.S3.M2 · CriterioDeResiduoPorIdentificadorTest
+  quitado: sin orden estable (CriterioDeResiduoPorIdentificador.java)
+    tests=1 failures=1 errors=0 timestamp=2026-12-31T00:18:31.834Z
+    FAILED correcto y limite: orden estable por identificador; sin participantes no hay orden que dar
+      org.opentest4j.AssertionFailedError: Expecting actual: [00000000-0000-0000-0000-000000000002, 00000000-0000-0000-0000-000000000001] to contain exactly (and in same order): [00000000-0000-0000-0000-000000000001, 00000000-0000-0000-0000-000000000002] but there w
+
+## H2.S3.M3 · CUFondoDelGrupoTest
+  quitado: no se crea el fondo (CrearFondoDelGrupo.java)
+    tests=2 failures=1 errors=0 timestamp=2026-12-31T00:18:54.935Z
+    FAILED idempotencia: el grupo que inicia tiene UN fondo, vacio, aunque el aviso se repita
+      org.opentest4j.AssertionFailedError: Expecting value to be true but was false
+
+## H2.S3.M4 · CUPedirElAporteAlFondoTest
+  quitado: no se llama al calculo del aporte (PedirElAporteAlFondo.java)
+    tests=1 failures=1 errors=0 timestamp=2026-12-31T00:19:13.184Z
+    FAILED correcto: cada cupo recibe un pedido por el porcentaje de su nivel, y repetir el aviso no pide de nuevo
+      org.opentest4j.AssertionFailedError: expected: 1 but was: 0
+
+## H2.S3.M5 · CUCoberturaDeLasVencidasTest
+  quitado: no se llama a la cobertura (CoberturaDeLasVencidas.java)
+    tests=2 failures=1 errors=0 timestamp=2026-12-31T00:19:30.943Z
+    FAILED idempotencia: la vencida se cubre una vez con el fondo de SU grupo, aunque el recorrido se repita
+      org.opentest4j.AssertionFailedError: expected: 150.00 but was: 200.00
+
+## H2.S3.M8 · TrabajosDelModeloATest
+  quitado: la tarea no llama a la solvencia (TrabajosDelModeloA.java)
+    tests=1 failures=1 errors=0 timestamp=2026-12-31T00:19:48.200Z
+    FAILED correcto: las tres tareas llaman a la cobertura, al cierre frenado y a la solvencia
+      org.mockito.exceptions.verification.WantedButNotInvoked: Wanted but not invoked: solvenciaPeriodicaDeLosFondos.evaluarTodos( <any> ); -> at bo.aportaya.garantia.aplicacion.SolvenciaPeriodicaDeLosFondos.evaluarTodos(SolvenciaPeriodicaDeLosFondos.java:64) Actual
+
+## H2.S3.M11 · ConsumidorDeAvisosDelFondoKafkaTest
+  quitado: el oyente de cobertura_sin_saldo no avisa (ConsumidorDeAvisosDelFondoKafka.java)
+    tests=1 failures=1 errors=0 timestamp=2026-12-31T00:20:07.524Z
+    FAILED cobertura sin saldo y fondo en alerta llegan al aviso del grupo
+      org.mockito.exceptions.verification.WantedButNotInvoked: Wanted but not invoked: avisoDelFondoDelGrupo.avisar( e9b57a62-f52c-4f5f-b79d-d4edbf3a5ac6, 8c27187a-b2a7-4009-be07-e84c49320b6a, 000227c4-494d-49be-bff1-2ebfdf75e378 ); -> at bo.aportaya.notificaciones.
+
+## H2.S3.M12 · ConsumidorDeAvisosDelFondoKafkaTest
+  quitado: el oyente de fondo_en_alerta no avisa (ConsumidorDeAvisosDelFondoKafka.java)
+    tests=1 failures=1 errors=0 timestamp=2026-12-31T00:20:26.148Z
+    FAILED cobertura sin saldo y fondo en alerta llegan al aviso del grupo
+      org.mockito.exceptions.verification.WantedButNotInvoked: Wanted but not invoked: avisoDelFondoDelGrupo.avisar( 931a20c9-e531-4ad3-8f2c-b3543a866aef, 41ff73af-5c3d-4a87-8c16-e61ea99b98ef, 04d7717d-88ff-4a5f-8017-c70212f43d55 ); -> at bo.aportaya.notificaciones.
+
+## MEDIA reversa · CU29PartidaAAclararTest
+  quitado: como estaba: la reversa entera se deshace (PartidasAAclarar.java)
+    tests=7 failures=1 errors=0 timestamp=2026-12-31T00:20:46.163Z
+    FAILED cuadre: la reversa de un cobro con la partida ya devuelta deshace el abono y deja la partida a la vista
+      java.lang.IllegalStateException: ya se devolvio
+
+## Guardia: reparto de recargos con deudas vivas · GuardiaDelModeloATest
+  prueba escrita antes de agregar el faltante
+    tests=6 failures=1 timestamp=2026-12-31T01:51:51.135Z
+    FAILED el reparto de recargos con deudas vivas figura entre lo que falta: sin el hay grupos que no cierran 
+      java.lang.AssertionError: Expecting throwable message: "El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: NivelDelParticipante. Reglas que nadie llama: . Eventos sin oyente: . En otros servicios: grupos no expone los destinatarios de los avisos del fondo. To

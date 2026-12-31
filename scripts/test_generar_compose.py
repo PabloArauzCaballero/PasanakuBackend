@@ -312,6 +312,13 @@ class InfraDelHostTest(unittest.TestCase):
         self.assertEqual(len(vi.fallos({})), 1)
         self.assertEqual(len(vi.fallos(None)), 1)
 
+    def test_ningun_servicio_del_stack_en_la_red_compartida_del_servidor(self):
+        """En `coolify` conviven otras aplicaciones con los mismos nombres: el gateway resolvia `erp` a una ajena."""
+        stack = self._leer(RAIZ / "docker-compose.coolify.yml")
+        compartidas = {n for n, v in stack["networks"].items() if (v or {}).get("name") == "coolify"}
+        self.assertEqual(compartidas, set())
+        self.assertEqual(stack["services"]["gateway"]["networks"], ["interna"])
+
     def test_sin_secretos_ni_puertos_publicados(self):
         for nombre, servicio in self._leer(self.INFRA)["services"].items():
             self.assertNotIn("ports", servicio, nombre)

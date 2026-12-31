@@ -27,6 +27,9 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_fondo_fecha
 CREATE INDEX IF NOT EXISTS ix_devolucion_sin_saldo_fondo_id
   ON garantia.devolucion_sin_saldo (fondo_id);
 
+CREATE INDEX IF NOT EXISTS ix_paso_de_partida_movimiento_fondo_id
+  ON garantia.paso_de_partida (movimiento_fondo_id);
+
 CREATE INDEX IF NOT EXISTS ix_devolucion_fondo_fondo_id
   ON garantia.devolucion_fondo (fondo_id);
 

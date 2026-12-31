@@ -45,3 +45,9 @@ BUILD SUCCESSFUL in 8m 50s
 $ gradlew :plataforma:comun-mensajeria:integrationTest   → BUILD SUCCESSFUL in 2m 26s
 $ backoffice test:front → 402 archivos, 2953 pruebas en verde · typecheck y lint sin errores · e2e de la pantalla 1 passed
 $ verificar_*.py en 0 · test_generar_gateway 44 OK · test_generar_compose OK · esquemas 0 con deriva
+
+--- Segunda union de origin/dev (#1274, #1275) ---
+El contrato de garantia pasa a 7.4.0 (dev ya usaba 7.3.0). Los tres generados en conflicto se rehicieron con scripts/regenerar.sh.
+$ gradlew spotlessApply spotlessCheck testBarrido contractTest        → BUILD SUCCESSFUL in 3m 44s
+$ gradlew :plataforma:comun-mensajeria:integrationTest                → BUILD SUCCESSFUL in 2m 11s
+$ verificar_*.py en 0 · test_generar_gateway 44 OK · test_generar_compose 30 OK · esquemas 327/327 sin deriva

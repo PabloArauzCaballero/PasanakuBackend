@@ -620,6 +620,8 @@ APPEND_ONLY = {
     "acceso_para_recargo",
     # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.
     "devolucion_sin_saldo",
+    # R-GAR-34 · de quien era una partida y las dos firmas para devolverla: se agrega, no se edita.
+    "paso_de_partida",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     # R-CTB-23 · lo que el ERP aviso, como llego: su estado se deduce del libro, no se escribe.
@@ -964,6 +966,7 @@ POR_MODULO = {
     # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
     ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
     ("17", "persona_id"): "usuario", ("17", "operador_id"): "usuario", ("17", "actor_id"): "usuario",
+    ("08", "actor_id"): "usuario",
     ("17", "asignado_a"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria", ("05", "cambio_id"): "cambio_proveedor",

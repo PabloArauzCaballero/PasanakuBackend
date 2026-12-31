@@ -1107,10 +1107,6 @@ networks:
   interna:
     external: true
     name: aportaya-interna
-  # La red por la que Traefik llega a lo que se publica: el gateway y los dos fronts.
-  publica:
-    external: true
-    name: coolify
   # Solo Prometheus y Grafana (despliegue/coolify/grafana.yml): asi Grafana, que se publica, no entra en `interna`.
   metricas:
     name: aportaya-metricas
@@ -1216,7 +1212,9 @@ services:
       timeout: 3s
       retries: 12
       start_period: 30s
-    networks: [interna, publica]
+    # NO en `coolify`, la red que comparten todas las aplicaciones del servidor: ahi otra aplicacion tambien se llama `erp`, y el
+    # gateway le hablaba a ella (2026-12-30). Traefik llega por la red propia de la aplicacion, que Coolify agrega sola.
+    networks: [interna]
 
   # L4 (2026-12-12) · metricas: los servicios empujan por OTLP al Collector y Prometheus lee del Collector por la red
   # interna (ningun servicio abre /actuator/prometheus). Auditoria consulta a Prometheus en PROMETHEUS_URL. Ningun puerto

@@ -23,8 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -37,9 +35,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * verifica el CUADRE con el fondo bloqueado: el saldo del mayor, la caja del fondo y el total a devolver mas el
  * incobrable tienen que coincidir. Si no cuadra, no se cierra y no se escribe nada. Un mayor que no responde tampoco
  * habilita el cierre: no se asume.
+ *
+ * <p><b>Reemplazada</b> por CierreDelFondoDelModeloA. No es un bean: nadie la puede llamar en marcha. Se borra cuando el dueno lo confirme.
  */
-@Service
-@ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
 public class CierreDelCicloDelFondo {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000f4");

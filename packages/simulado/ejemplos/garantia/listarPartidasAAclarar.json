@@ -1,0 +1,55 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarPartidasAAclarar",
+  "metodo": "get",
+  "ruta": "/garantia/partidas-a-aclarar",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "partidas": [
+          {
+            "partidaId": "f870ce1b-f808-484b-8078-2650f079b666",
+            "grupoId": "e05ad155-286e-4789-8834-76dc08c978de",
+            "monto": "monto",
+            "moneda": "moneda",
+            "origen": "origen",
+            "propuesta": true,
+            "conQuienDevolver": true
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "partidas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "partidas": [
+          {
+            "partidaId": "f870ce1b-f808-484b-8078-2650f079b666",
+            "grupoId": "e05ad155-286e-4789-8834-76dc08c978de",
+            "monto": "monto",
+            "moneda": "moneda",
+            "origen": "origen",
+            "propuesta": true,
+            "conQuienDevolver": true
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU29-08",
+        "mensaje": "La operación fue rechazada por la regla AP-CU29-08.",
+        "detalle": {},
+        "trazaId": "traza-listarPartidasAAclarar-rechazo"
+      }
+    }
+  }
+}

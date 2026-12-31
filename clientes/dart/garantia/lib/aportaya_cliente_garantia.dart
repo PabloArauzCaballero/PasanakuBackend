@@ -35,6 +35,7 @@ export 'package:aportaya_cliente_garantia/src/model/error.dart';
 export 'package:aportaya_cliente_garantia/src/model/estado_de_anulacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/evidencia_de_mi_expediente.dart';
 export 'package:aportaya_cliente_garantia/src/model/expediente_sin_aviso.dart';
+export 'package:aportaya_cliente_garantia/src/model/firma_de_partida.dart';
 export 'package:aportaya_cliente_garantia/src/model/gestion_iniciada.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion_request.dart';
@@ -46,6 +47,9 @@ export 'package:aportaya_cliente_garantia/src/model/pagina_de_descargos_pendient
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_envios_fallidos.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_expedientes_sin_aviso.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_mis_expedientes.dart';
+export 'package:aportaya_cliente_garantia/src/model/partida_a_aclarar.dart';
+export 'package:aportaya_cliente_garantia/src/model/partida_firmada.dart';
+export 'package:aportaya_cliente_garantia/src/model/partidas_a_aclarar.dart';
 export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/propuesta_de_anulacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/reemplazo_y_disolucion.dart';

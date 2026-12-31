@@ -1,22 +1,18 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
-import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.garantia.infraestructura.RepartosPorFirmarRepositorio;
 import bo.aportaya.garantia.infraestructura.RepartosPorFirmarRepositorio.Reparto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,17 +30,8 @@ public class FirmasDelReparto {
     private final RepartoDeRecargosSobrantes recargos;
     private final Reloj reloj;
     private final RepartosPorFirmarRepositorio repartos = new RepartosPorFirmarRepositorio();
-    private final FondoRepositorio fondos = new FondoRepositorio();
 
-    private final ObjectProvider<CierreDelCicloDelFondo> cierre;
-
-    public FirmasDelReparto(
-            Datos datos,
-            CU29DevolverFondo devolver,
-            RepartoDeRecargosSobrantes recargos,
-            Reloj reloj,
-            ObjectProvider<CierreDelCicloDelFondo> cierre) {
-        this.cierre = cierre;
+    public FirmasDelReparto(Datos datos, CU29DevolverFondo devolver, RepartoDeRecargosSobrantes recargos, Reloj reloj) {
         this.datos = datos;
         this.devolver = devolver;
         this.recargos = recargos;
@@ -82,19 +69,7 @@ public class FirmasDelReparto {
             return Datos.comoSistema(dsl, () -> new DeudaRepositorio().contarVivasDelGrupo(dsl, grupoId));
         });
         var sistema = ContextoSesion.deSistema(PROCESO, ctx.traza());
-        var delCiclo = cierre.getIfAvailable();
-        if (delCiclo == null) {
-            return devolver.devolver(new CU29DevolverFondo.EntradaDevolucion(grupoId, true, deudasVivas), sistema);
-        }
-        // Con el cierre del ciclo presente, el reparto es parte del cierre (castigo incluido), no la devolucion suelta.
-        var fondo =
-                datos.conContexto(sistema, dsl -> fondos.delGrupo(dsl, grupoId).orElseThrow());
-        var salida = delCiclo.cerrar(
-                grupoId, fondo.moneda(), true, UUID.fromString(ctx.traza().id()));
-        boolean espera = salida.resultado() == CierreDelCicloDelFondo.Resultado.ESPERA_FIRMAS;
-        var cero = Dinero.cero(fondo.moneda());
-        return new CU29DevolverFondo.SalidaDevolucion(
-                fondo.id(), fondo.totalAportado(), espera ? cero : fondo.saldoDisponible(), cero, List.of(), espera);
+        return devolver.devolver(new CU29DevolverFondo.EntradaDevolucion(grupoId, true, deudasVivas), sistema);
     }
 
     private Reparto pendiente(DSLContext dsl, UUID grupoId) {

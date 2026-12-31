@@ -897,7 +897,7 @@ legend top right
   <<CK>> CHECK    <<NULL>> admite nulos
   registro_incumplimiento, movimiento_fondo, abono_recuperacion,
   reverso_sin_recargo, constancia_aviso_expediente, devolucion_sin_saldo
-  propuesta_de_anulacion, decision_de_anulacion
+  propuesta_de_anulacion, decision_de_anulacion, paso_de_partida
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
@@ -954,6 +954,18 @@ entity "devolucion_sin_saldo" as devsinsaldo {
   saldo_del_fondo : DECIMAL(16,2)
   correlation_id : UUID
   detectado_en : TIMESTAMPTZ
+}
+
+entity "paso_de_partida" as pasopart {
+  * id : UUID <<PK>>
+  --
+  # movimiento_fondo_id : UUID <<FK, IDX>>
+  paso : VARCHAR(12) <<CK>>
+  origen : VARCHAR(12) <<CK, NULL>>
+  # participante_id : UUID <<FK, NULL>>
+  # actor_id : UUID <<FK, NULL>>
+  motivo : VARCHAR(200) <<NULL>>
+  registrado_en : TIMESTAMPTZ
 }
 
 entity "devolucion_fondo" as devfondo {

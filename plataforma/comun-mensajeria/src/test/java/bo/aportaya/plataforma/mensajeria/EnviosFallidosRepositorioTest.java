@@ -103,6 +103,11 @@ class EnviosFallidosRepositorioTest extends BaseDePruebaMensajeria {
                 .toList();
 
         assertThat(declarados).isNotEmpty();
+        assertThat(declarados)
+                .noneMatch(t -> t.startsWith("cumplimiento.")
+                        || t.startsWith("publicidad.")
+                        || t.startsWith("kyc.")
+                        || t.startsWith("identidad."));
         for (var tipo : declarados) {
             assertThat(raiz.resolve("contratos/esquemas-eventos/" + tipo + ".json"))
                     .exists();

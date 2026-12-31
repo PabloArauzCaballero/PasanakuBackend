@@ -339,6 +339,21 @@ ALTER TABLE garantia.movimiento_fondo
   ADD CONSTRAINT fk_movimiento_fondo_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE garantia.paso_de_partida DROP CONSTRAINT IF EXISTS fk_paso_de_partida_actor_id;
+ALTER TABLE garantia.paso_de_partida
+  ADD CONSTRAINT fk_paso_de_partida_actor_id
+  FOREIGN KEY (actor_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE garantia.paso_de_partida DROP CONSTRAINT IF EXISTS fk_paso_de_partida_movimiento_fondo_id;
+ALTER TABLE garantia.paso_de_partida
+  ADD CONSTRAINT fk_paso_de_partida_movimiento_fondo_id
+  FOREIGN KEY (movimiento_fondo_id) REFERENCES garantia.movimiento_fondo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.paso_de_partida DROP CONSTRAINT IF EXISTS fk_paso_de_partida_participante_id;
+ALTER TABLE garantia.paso_de_partida
+  ADD CONSTRAINT fk_paso_de_partida_participante_id
+  FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.politica_sancion DROP CONSTRAINT IF EXISTS fk_politica_sancion_grupo_id;
 ALTER TABLE garantia.politica_sancion
   ADD CONSTRAINT fk_politica_sancion_grupo_id
