@@ -3,10 +3,10 @@
 Se copia **todo** el bloque, se pega en el servidor y se manda lo que muestra a la orquestadora. No detiene, no arranca y no escribe en la base: solo descarga el código de `test`. No muestra claves ni datos de personas. Termina en `CAMINO 1`, `2` o `3`.
 
 ```bash
-cd /opt/aportaya && PASE=eec2132979ea03591695adecd855eea285661872 SOLO_MIRAR=1 bash <<'FIN_MIRAR'
+cd /opt/aportaya && PASE=a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 SOLO_MIRAR=1 bash <<'FIN_MIRAR'
 # Paso 0: como esta TEST antes de tocar nada. SOLO LEE: no detiene, no arranca y no escribe en la base; fuera de pase/ no escribe nada.
 # Lo corre «bash pase/pase.sh mirar», tambien con la base caida. No muestra claves ni datos de personas.
-ANTES=2cb096d08bfc0a4e9b85321112a229a27b2d70a3
+ANTES=eec2132979ea03591695adecd855eea285661872
 PG=aportaya-postgres
 titulo() { printf '\n== %s\n' "$*"; }
 corto() { cut -c1-200; }
@@ -52,7 +52,7 @@ q "select 'trabajo de esquema corriendo ahora' from pg_stat_activity where datna
 
 if [ "$hay" = 0 ]; then camino="CAMINO 1 · la base esta sana con el esquema de antes: seguir con la hoja corta"
 else
-  camino="CAMINO 2 · el esquema nuevo ya esta aplicado, entero o en parte ($hay de $total): se sigue con la hoja corta y el pase lo vuelve a aplicar. Volver a 2cb096d08 con el respaldo de hoy NO sirve (ver «Si algo sale mal» de la hoja): avisar a la orquestadora"
+  camino="CAMINO 2 · el esquema nuevo ya esta aplicado, entero o en parte ($hay de $total): se sigue con la hoja corta y el pase lo vuelve a aplicar. Volver a ${ANTES:0:9} con el respaldo de hoy NO sirve (ver «Si algo sale mal» de la hoja): avisar a la orquestadora"
 fi
 if [ -z "${SOLO_MIRAR:-}" ]; then
 # Solo se anota antes de empezar el pase: despues, lo que hay es obra del propio pase.
