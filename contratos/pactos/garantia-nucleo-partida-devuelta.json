@@ -1,0 +1,58 @@
+{
+  "productor": "garantia",
+  "consumidor": "nucleo-financiero",
+  "evento": "garantia.partida_devuelta",
+  "nota": "GRUPO, PARTIDA y USUARIO son marcadores: cada prueba pone los suyos. Datos sinteticos.",
+  "reposicion": {
+    "grupoId": "GRUPO",
+    "partidaId": "PARTIDA",
+    "usuarioId": "USUARIO",
+    "bolsillo": "FONDO",
+    "monto": "30.00",
+    "moneda": "BOB",
+    "asiento": {
+      "origenTipo": "AJUSTE",
+      "origenId": "PARTIDA",
+      "partidas": [
+        {
+          "cuenta": "CUENTA_POR_COBRAR_AL_MOROSO",
+          "debe": "30.00",
+          "haber": "0.00",
+          "moneda": "BOB"
+        },
+        {
+          "cuenta": "SALDO_USUARIOS",
+          "debe": "0.00",
+          "haber": "30.00",
+          "moneda": "BOB"
+        }
+      ]
+    }
+  },
+  "sobrante": {
+    "grupoId": "GRUPO",
+    "partidaId": "PARTIDA",
+    "usuarioId": "USUARIO",
+    "bolsillo": "POZO",
+    "monto": "30.00",
+    "moneda": "BOB",
+    "asiento": {
+      "origenTipo": "AJUSTE",
+      "origenId": "PARTIDA",
+      "partidas": [
+        {
+          "cuenta": "POZO_DEL_GRUPO",
+          "debe": "30.00",
+          "haber": "0.00",
+          "moneda": "BOB"
+        },
+        {
+          "cuenta": "SALDO_USUARIOS",
+          "debe": "0.00",
+          "haber": "30.00",
+          "moneda": "BOB"
+        }
+      ]
+    }
+  }
+}

@@ -192,19 +192,81 @@ class CU29PartidaAAclararTest extends BaseDeCobertura {
     }
 
     @Test
-    @DisplayName("reintento: la reversa antes de autorizar la cierra; despues de autorizar no se deshace sola")
-    void reversa() {
+    @DisplayName("reintento: la reversa antes de autorizar la cierra")
+    void reversaAntes() {
         var antes = conExcedente();
         resolutor().proponer(antes.id(), "pago de mas", tesoreria);
-        transaccion.execute(t -> reintegros().reversar(UUID.randomUUID(), UUID.randomUUID(), antes.transaccionId()));
+        reversar(antes);
         assertThatThrownBy(() -> resolutor().autorizar(antes.id(), "revisado", contabilidad))
                 .hasMessageContaining("no esta pendiente");
+    }
 
-        var despues = conExcedente();
-        resolutor().proponer(despues.id(), "pago de mas", tesoreria);
-        resolutor().autorizar(despues.id(), "revisado", contabilidad);
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> reintegros().reversar(UUID.randomUUID(), UUID.randomUUID(), despues.transaccionId())))
-                .hasMessageContaining("ya se devolvio");
+    @Test
+    @DisplayName(
+            "cuadre: la reversa de un cobro con la partida ya devuelta deshace el abono y deja la partida a la vista")
+    void reversaDespues() {
+        var p = conExcedente();
+        resolutor().proponer(p.id(), "pago de mas", tesoreria);
+        resolutor().autorizar(p.id(), "revisado", contabilidad);
+        assertThat(saldo(p.caso())).isEqualByComparingTo("200.00");
+
+        assertThat(reversar(p)).isEqualTo(ReintegrarAlFondo.Resultado.REVERTIDO);
+
+        assertThat(saldo(p.caso())).isEqualByComparingTo("150.00");
+        assertThat(saldoDeLaDeuda(p)).isEqualByComparingTo("50.00");
+        assertThat(marcasDeDevueltaYReversada(p)).isEqualTo(1);
+        assertThat(alarmaDePartidas("PARTIDA_DEVUELTA_REVERSADA")).isPositive();
+    }
+
+    @Test
+    @DisplayName("concurrencia: la reversa y la autorizacion a la vez no pierden ni duplican el movimiento")
+    void reversaYAutorizacionALaVez() {
+        for (int vuelta = 0; vuelta < 4; vuelta++) {
+            var p = conExcedente();
+            resolutor().proponer(p.id(), "pago de mas", tesoreria);
+            var autoriza = CompletableFuture.supplyAsync(
+                    () -> catchThrowable(() -> resolutor().autorizar(p.id(), "revisado", contabilidad)));
+            var reversa = CompletableFuture.supplyAsync(() -> catchThrowable(() -> reversar(p)));
+
+            assertThat(reversa.join()).isNull();
+            Throwable rechazo = autoriza.join();
+            // Gana una de las dos: o se devolvio y queda anotado, o se anulo y la autorizacion se rechaza.
+            if (rechazo == null) {
+                assertThat(eventos(p.id())).isEqualTo(1);
+                assertThat(marcasDeDevueltaYReversada(p)).isEqualTo(1);
+            } else {
+                assertThat(rechazo).hasMessageContaining("no esta pendiente");
+                assertThat(eventos(p.id())).isZero();
+                assertThat(marcasDeDevueltaYReversada(p)).isZero();
+            }
+            assertThat(saldoDeLaDeuda(p)).isEqualByComparingTo("50.00");
+            assertThat(enElFondo(p.caso())).isEqualTo("0.00");
+        }
+    }
+
+    private ReintegrarAlFondo.Resultado reversar(Partida p) {
+        return transaccion.execute(t -> reintegros().reversar(UUID.randomUUID(), UUID.randomUUID(), p.transaccionId()));
+    }
+
+    private java.math.BigDecimal saldoDeLaDeuda(Partida p) {
+        return dslFixtura
+                .fetchOne(
+                        "SELECT saldo_actual FROM garantia.deuda_participante WHERE participante_id = ?",
+                        p.caso().participante())
+                .get(0, java.math.BigDecimal.class);
+    }
+
+    private int marcasDeDevueltaYReversada(Partida p) {
+        return contar(
+                "SELECT count(*) FROM garantia.movimiento_fondo WHERE clave_idempotencia = ?",
+                "REVERSADA_DEVUELTA|" + p.transaccionId());
+    }
+
+    private long alarmaDePartidas(String tipo) {
+        return dslFixtura
+                .fetchOne(
+                        "SELECT count(*) FROM fn_ops_fondos_de_grupo_con_problema() AS a WHERE a::text LIKE ?",
+                        "(" + tipo + ",%")
+                .get(0, Long.class);
     }
 }

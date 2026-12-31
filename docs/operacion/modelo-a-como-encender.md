@@ -24,13 +24,10 @@ con el código.
 | Qué falta | Por qué importa |
 |---|---|
 | Adaptador de `NivelDelParticipante` | El porcentaje del aporte al fondo depende del nivel de puntualidad y `transparencia` no expone esa consulta. Sin él no se calcula ningún aporte |
-| Quien llame a `RecargoPorMoraAutomatico` | `aportes` ya cobra un recargo por mora que entra al fondo (D34); llamar además a esta regla cobraría dos. Se borra cuando el dueño lo confirme |
-| Quien llame a `RecuperacionDeLaDeudaConElFondo` | La reposición ya se cobra por `ReintegrarAlFondo` (deuda de esa cuota, nunca de otro grupo); esta regla quedó reemplazada y se borra al confirmarlo |
-| Que `FirmasDelReparto` deje de llamar a `CierreDelCicloDelFondo` y borrar este y su `garantia.devolucion_calculada` | Lo reemplaza `CierreDelFondoDelModeloA`; el viejo reparte mal y no cuadra |
 | Grupos ya iniciados al encender | No reciben fondo: solo nace para grupos cuyo primer periodo no venció |
-| Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-86; el reparto sigue pidiendo sus dos firmas |
+| Recargos por repartir en el fondo | El cierre se frena, se reintenta cada hora y lo muestra ALR-86. El reparto pide sus dos firmas y sale por CU-29, que no reparte si queda deuda viva: **decisión del dueño** sobre quién reparte en ese caso (recomendado: que el cierre nuevo incluya los recargos ya firmados, según lo pagado) |
 | Pantalla para devolver partidas a aclarar | La operación existe (`/garantia/partidas-a-aclarar`, dos personas); el backoffice no tiene pantalla. Una partida sin quién la pagó (hecho anterior al campo `participanteId`) no se puede devolver desde ahí |
-| Reversa de una cobertura, de una recuperación, de un cierre y de una partida ya devuelta | Solo existe la anulación del recargo. La reversa de un cobro ya devuelto termina en la cola muerta, a propósito |
+| Reversa de una cobertura, de una recuperación, de un cierre y de una partida ya devuelta | Solo existe la anulación del recargo. La reversa de un cobro cuya partida ya se devolvió deshace el resto y la anota en ALR-86; **decisión del dueño** sobre quién cubre lo que salió dos veces (recomendado: registrarlo como deuda de esa persona con ese fondo, con descargo) |
 | `GET /grupos/{grupoId}/destinatarios-de-avisos` | **grupos no expone los destinatarios de los avisos del fondo:** `notificaciones` ya escucha, pero no tiene a quién preguntarle |
 
 ## 3. Configuración que el servicio exige encendido

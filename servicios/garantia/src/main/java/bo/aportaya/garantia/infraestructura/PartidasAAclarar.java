@@ -63,7 +63,10 @@ public class PartidasAAclarar {
                         ahora));
     }
 
-    /** La reversa del cobro deshace la partida con otro movimiento. {@code false}: no habia ninguna. */
+    /**
+     * La reversa del cobro deshace la partida con otro movimiento. {@code false}: no habia ninguna. Si la partida ya se
+     * habia devuelto no hay nada que anular: queda anotado para Tesoreria (ALR-86) y la reversa del resto sigue.
+     */
     public boolean anular(DSLContext dsl, UUID referenciaId, OffsetDateTime ahora) {
         var partida = dsl.fetchOptional(
                         "SELECT fondo_id, monto, referencia_tipo FROM garantia.movimiento_fondo WHERE clave_idempotencia = ?",
@@ -73,26 +76,26 @@ public class PartidasAAclarar {
             return false;
         }
         var fondo = fondos.bloquear(dsl, partida.get("fondo_id", UUID.class)).orElseThrow();
-        if (dsl.fetchOptional(
+        boolean devuelta = dsl.fetchOptional(
                         "SELECT 1 FROM garantia.movimiento_fondo WHERE fondo_id = ? AND clave_idempotencia = ?",
                         fondo.id(),
                         "RESOLVER|" + referenciaId)
-                .isPresent()) {
-            // Ya se devolvio: no se deshace solo. Se reintenta y termina en la cola muerta, donde lo mira una persona.
-            throw new IllegalStateException(
-                    "La partida " + referenciaId + " ya se devolvio: la reversa la ve Tesoreria.");
-        }
+                .isPresent();
         fondos.registrarMovimiento(
                 dsl,
                 fondo.id(),
                 "AJUSTE_CONTABLE",
                 Dinero.de(partida.get("monto", BigDecimal.class), fondo.moneda()),
                 fondo.saldoDisponible(),
-                partida.get("referencia_tipo", String.class).replace("PARTIDA_", "ANULA_"),
+                devuelta
+                        ? "PARTIDA_DEVUELTA_REVERSADA"
+                        : partida.get("referencia_tipo", String.class).replace("PARTIDA_", "ANULA_"),
                 referenciaId,
-                "Partida anulada por la reversa del cobro",
+                devuelta
+                        ? "Se reverso el cobro de una partida ya devuelta: la ve Tesoreria"
+                        : "Partida anulada por la reversa del cobro",
                 null,
-                "ANULA_ACLARAR|" + referenciaId,
+                (devuelta ? "REVERSADA_DEVUELTA|" : "ANULA_ACLARAR|") + referenciaId,
                 ahora);
         return true;
     }

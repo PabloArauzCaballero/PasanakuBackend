@@ -28,18 +28,17 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
     static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("NivelDelParticipante");
 
     /** Casos de uso que ningun consumidor, tarea ni operacion llama. */
-    static final List<String> REGLAS_QUE_NADIE_LLAMA =
-            List.of("RecargoPorMoraAutomatico", "RecuperacionDeLaDeudaConElFondo");
+    static final List<String> REGLAS_QUE_NADIE_LLAMA = List.of();
 
     /** Lo que esas reglas publican y ningun servicio consume. */
-    static final List<String> EVENTOS_SIN_OYENTE = List.of("garantia.devolucion_calculada");
+    static final List<String> EVENTOS_SIN_OYENTE = List.of();
 
     /** Lo que falta en otros servicios y no se ve leyendo {@code garantia}: sin esto la plata se cobraria mal. */
     static final List<String> PIEZAS_EN_OTROS_SERVICIOS =
             List.of("grupos no expone los destinatarios de los avisos del fondo");
 
     /** Con el interruptor prendido, autorizar el reparto correria el cierre viejo, que reparte mal y no cuadra. */
-    static final List<String> LLAMAN_AL_CIERRE_VIEJO = List.of("FirmasDelReparto");
+    static final List<String> LLAMAN_AL_CIERRE_VIEJO = List.of();
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {

@@ -9908,6 +9908,12 @@ RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                       WHERE a.fondo_id = m.fondo_id
                         AND a.clave_idempotencia IN ('ANULA_ACLARAR|' || m.referencia_id, 'RESOLVER|' || m.referencia_id))
   HAVING count(*) > 0
+  UNION ALL
+  -- El cobro se reverso despues de devolver su partida: esa plata salio dos veces y la mira Tesoreria.
+  SELECT 'PARTIDA_DEVUELTA_REVERSADA', count(*), min(m.fecha)
+    FROM garantia.movimiento_fondo m
+   WHERE m.referencia_tipo = 'PARTIDA_DEVUELTA_REVERSADA'
+  HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-55 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
