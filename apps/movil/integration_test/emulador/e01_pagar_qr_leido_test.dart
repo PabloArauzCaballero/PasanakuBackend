@@ -5,6 +5,7 @@
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_movil/pantallas/billetera/textos_de_pago.dart';
+import 'package:aportaya_movil/pantallas/billetera/textos_del_segundo_factor_de_retiro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,6 +49,9 @@ void main() {
     f.paso('codigo-equivocado', detalle: textosVisibles().join(' / '));
     await f.captura(t, '3-codigo-equivocado');
 
+    // Cada desafío admite un solo intento: la pantalla obliga a pedir otro.
+    await tocar(t, find.text(TextosSegundoFactorDeRetiro.pedirOtroCodigo));
+    await esperar(t, celdas);
     await t.enterText(celdas.first, await codigoNuevo(t));
     await esperar(t, find.text(TextosDePago.pagado), segundos: 60);
     await dejarPintar(t);
