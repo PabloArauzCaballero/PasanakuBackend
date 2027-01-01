@@ -23,6 +23,9 @@ trap 'kill $concede $puente 2>/dev/null' EXIT
 
 probar() { # nombre de la prueba, sin extensión
   local log="$evid/$1.log"
+  # Cada prueba con la app recién instalada: si la anterior no llegó a desinstalarla, quedaba su sesión y la
+  # siguiente arrancaba en la pantalla de bloqueo (corrida 53141622664).
+  adb -s $serie uninstall $app >/dev/null 2>&1 || true
   # flutter drive a veces no sale aunque la prueba ya terminó (corrida 53081065207): el tope deja leer el resultado.
   # Sin pausar al arrancar: al reanudar un aislado pausado el conector se cae a veces («Sentinel kind: Collected
   # from resume()», corridas 53086882825 y 53136337299) y la prueba no llega a empezar.
