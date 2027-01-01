@@ -18,10 +18,13 @@ void main() {
   ) async {
     final f = filas.first;
     final pagar = find.byKey(const ValueKey('pagar-qr'));
-    final campoDelCodigo = find.descendant(
-      of: find.byType(CampoOTP),
-      matching: find.byType(EditableText),
-    );
+    // Son seis celdas: escribir los seis números en la primera los reparte, como al pegar.
+    final campoDelCodigo = find
+        .descendant(
+          of: find.byType(CampoOTP),
+          matching: find.byType(EditableText),
+        )
+        .first;
     await entrar(t);
     irA(t, '/billetera/pagar');
     await f.captura(t, '1-visor');
@@ -45,7 +48,6 @@ void main() {
     f.paso('codigo-equivocado', detalle: textosVisibles().join(' / '));
     await f.captura(t, '3-codigo-equivocado');
 
-    await t.enterText(campoDelCodigo, '');
     await t.enterText(campoDelCodigo, await codigoNuevo(t));
     await esperar(t, find.text(TextosDePago.pagado), segundos: 60);
     await dejarPintar(t);

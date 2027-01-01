@@ -85,6 +85,11 @@ jobs:
       - name: pila local reducida (servicios reales; banco y correo son dobles)
         if: matrix.modo != 'camara'
         run: bash despliegue/ensayos/ciclo_central_stack.sh
+      # Sin licencia ni entorno de prueba no se crean grupos (AP-CU20-04): el sandbox sintético que ya existe, sobre
+      # la base desechable del runner (no hay contenedores con perfil que comprobar).
+      - name: sandbox sintético de grupos
+        if: matrix.modo == 'grupo'
+        run: PG_CONTENEDOR=aportaya-postgres OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/sandbox_licencia_test.sh
       # Con la pila arriba y ANTES de emitir el QR (que vence) y de arrancar el emulador.
       - name: compilar los APK de prueba
         run: bash scripts/emulador/compilar.sh ${{ matrix.modo }} "$RUNNER_TEMP/apk"
