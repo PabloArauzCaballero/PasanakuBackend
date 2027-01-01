@@ -1,0 +1,24 @@
+./gradlew :plataforma:comun-pruebas:contractTest --tests '*RutasPorRolContratoTest' (Mac, 2027-01-01). Cada mutacion se revierte despues.
+== registro como queda
+exit 0
+tests="7" skipped="0" failures="0" errors="0"
+== linea nueva con motivo, sin codigo
+exit 1
+tests="7" skipped="0" failures="2" errors="0"
+  FALLA: rechaza: una ruta nueva que pide el codigo de un rol interno, o una de la lista que ya no lo pide 
+     java.lang.AssertionError: [pedi un permiso del catalogo en vez del rol; si ya lo cambiaste, borra la linea de rutas-por-rol.txt] Expecting actual: ["conversaciones ArmadoDeTickets a-mano SOPORTE", "identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA", "iden
+  FALLA: rechaza: una linea nueva en el registro, aunque traiga motivo: la lista solo se achica 
+     java.lang.AssertionError: [el registro no admite menciones nuevas; al sacar una, sacala tambien de MencionesDeCargo.TECHO] Expecting actual: ["conversaciones ArmadoDeTickets a-mano SOPORTE", "identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA", "identidad 
+== una linea sin su motivo
+exit 1
+tests="7" skipped="0" failures="1" errors="0"
+  FALLA: rechaza: una mencion del registro sin su motivo 
+     java.lang.AssertionError: [escribi «| motivo» al final de la linea] Expecting empty but was: ["conversaciones ArmadoDeTickets a-mano SOPORTE"]
+== mencion nueva de un cargo en el codigo
+exit 1
+tests="7" skipped="0" failures="1" errors="0"
+  FALLA: rechaza: una ruta nueva que pide el codigo de un rol interno, o una de la lista que ya no lo pide 
+     java.lang.AssertionError: [pedi un permiso del catalogo en vez del rol; si ya lo cambiaste, borra la linea de rutas-por-rol.txt] Expecting actual: ["conversaciones ArmadoDeTickets a-mano SOPORTE", "conversaciones ArmadoDeTickets a-mano TESORERIA", "identidad A
+== restaurado
+exit 0
+tests="7" skipped="0" failures="0" errors="0"

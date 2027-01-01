@@ -69,16 +69,31 @@ class RutasPorRolContratoTest {
     @Test
     @DisplayName("rechaza: una ruta nueva que pide el codigo de un rol interno, o una de la lista que ya no lo pide")
     void ningunaRutaNuevaPideUnRol() {
-        List<String> declaradas = texto(
-                        raiz.resolve("plataforma/comun-pruebas/src/test/resources/seguridad/rutas-por-rol.txt"))
-                .lines()
-                .filter(l -> !l.isBlank() && !l.startsWith("#"))
-                .toList();
-
         assertThat(encontradas)
                 .as(
                         "pedi un permiso del catalogo en vez del rol; si ya lo cambiaste, borra la linea de rutas-por-rol.txt")
-                .containsExactlyInAnyOrderElementsOf(declaradas);
+                .containsExactlyInAnyOrderElementsOf(registro().declaradas());
+    }
+
+    @Test
+    @DisplayName("rechaza: una mencion del registro sin su motivo")
+    void cadaMencionTieneSuMotivo() {
+        assertThat(registro().sinMotivo())
+                .as("escribi «| motivo» al final de la linea")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza: una linea nueva en el registro, aunque traiga motivo: la lista solo se achica")
+    void laListaSoloSeAchica() {
+        assertThat(registro().declaradas())
+                .as("el registro no admite menciones nuevas; al sacar una, sacala tambien de MencionesDeCargo.TECHO")
+                .containsExactlyInAnyOrderElementsOf(MencionesDeCargo.TECHO);
+    }
+
+    private static MencionesDeCargo registro() {
+        return new MencionesDeCargo(
+                texto(raiz.resolve("plataforma/comun-pruebas/src/test/resources/seguridad/rutas-por-rol.txt")));
     }
 
     /** Los pares incompatibles son de permisos: una ruta que pide el cargo queda fuera de ellos. Donde hay plata no se admite. */

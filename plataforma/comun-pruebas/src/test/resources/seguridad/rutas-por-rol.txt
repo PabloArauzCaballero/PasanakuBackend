@@ -1,30 +1,22 @@
-# Donde el codigo todavia decide por el codigo de un rol interno en vez de un permiso (ADR-095).
-#   servicio Clase.metodo ROL        la ruta lo pide en @Permiso o @PermisoAlternativo
-#   servicio Clase a-mano ROL        la clase nombra el rol fuera de esas anotaciones
-# La lista solo puede achicarse: RutasPorRolContratoTest falla si aparece una linea nueva.
-# Lo convierte el lote de conversaciones.
-conversaciones ArmadoDeTickets a-mano SOPORTE
-# Espera un permiso nuevo en la siembra (docs/trabajo/2026-12-27-cierre-roles/filas-de-semilla-lote-a.md).
-# Lo convierte el lote de identidad.
-identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA
-identidad AvisarASuperusuarios a-mano SUPER_ADMIN
-identidad AvisarASuperusuarios a-mano SYSTEMS_ADMIN
-identidad AvisoDeAcceso a-mano ADMIN_PLATAFORMA
-identidad AvisoDeAcceso a-mano OFICIAL_CUMPLIMIENTO
-identidad AvisoDeAcceso a-mano RESPONSABLE_SEGURIDAD
-identidad AvisoDeAcceso a-mano SUPER_ADMIN
-identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN
-identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA
-identidad PerfilDeAcceso a-mano SOPORTE
-identidad UsuarioRepositorio a-mano SUPER_ADMIN
-# Acompana a emitirAvisoInterno: cambia junto con ella.
-# Espera un permiso nuevo en la siembra (filas-de-semilla-lote-a.md).
-# No es un cargo: COMERCIAL es el nombre de una particion de la cola de envios.
-notificaciones DespachoDeLaCola a-mano COMERCIAL
-# No es un cargo: COMERCIAL es el nombre de una particion de la cola de envios.
-notificaciones ParticionDeEnvio a-mano COMERCIAL
-# Espera permisos nuevos en la siembra (filas-de-semilla-lote-a.md).
-# No abre ninguna ruta: son los destinatarios del aviso de alarma.
-notificaciones VigilarAlarmas a-mano ADMIN_PLATAFORMA
-notificaciones VigilarAlarmas a-mano SYSTEMS_ADMIN
-# Espera un permiso nuevo en la siembra (filas-de-semilla-lote-a.md).
+# Donde el codigo todavia nombra el codigo de un rol interno en vez de un permiso (ADR-095).
+#   servicio Clase.metodo ROL | motivo      la ruta lo pide en @Permiso o @PermisoAlternativo
+#   servicio Clase a-mano ROL | motivo      la clase nombra el rol fuera de esas anotaciones
+# Decision del dueno (2027-01-01): «Dejarlas con su motivo». Nadie gana ni pierde accesos.
+# La lista solo puede achicarse: RutasPorRolContratoTest falla con una mencion nueva, con una linea sin motivo o con
+# una linea que no estaba el dia de la decision (el techo esta en MencionesDeCargo).
+conversaciones ArmadoDeTickets a-mano SOPORTE | no es un cargo: es el tipo de autor de un mensaje de ticket, para contar los no leidos
+identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA | destinatarios de una alarma del sistema; no abre nada
+identidad AvisarASuperusuarios a-mano SUPER_ADMIN | destinatarios de una alarma del sistema; no abre nada
+identidad AvisarASuperusuarios a-mano SYSTEMS_ADMIN | destinatarios de una alarma del sistema; no abre nada
+identidad AvisoDeAcceso a-mano ADMIN_PLATAFORMA | quienes se enteran de un hecho de acceso; no abre nada
+identidad AvisoDeAcceso a-mano OFICIAL_CUMPLIMIENTO | quienes se enteran de un hecho de acceso; no abre nada
+identidad AvisoDeAcceso a-mano RESPONSABLE_SEGURIDAD | quienes se enteran de un hecho de acceso; no abre nada
+identidad AvisoDeAcceso a-mano SUPER_ADMIN | quienes se enteran de un hecho de acceso; no abre nada
+identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN | quienes se enteran de un hecho de acceso; no abre nada
+identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA | lista de quienes leen el nivel de verificacion de otra persona, por el cargo de la sesion; ninguna anotacion cambia
+identidad PerfilDeAcceso a-mano SOPORTE | no es un cargo: es el nombre de un departamento con acceso a datos
+identidad UsuarioRepositorio a-mano SUPER_ADMIN | quien tiene ese cargo entra con tres factores: sacarlo relajaria el ingreso
+notificaciones DespachoDeLaCola a-mano COMERCIAL | no es un cargo: es una particion de la cola de envios
+notificaciones ParticionDeEnvio a-mano COMERCIAL | no es un cargo: es una particion de la cola de envios
+notificaciones VigilarAlarmas a-mano ADMIN_PLATAFORMA | destinatarios del aviso de alarma; no abre ninguna ruta
+notificaciones VigilarAlarmas a-mano SYSTEMS_ADMIN | destinatarios del aviso de alarma; no abre ninguna ruta
