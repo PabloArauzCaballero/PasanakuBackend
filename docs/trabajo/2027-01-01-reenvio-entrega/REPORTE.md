@@ -1,4 +1,4 @@
-> **AVANCE: 17 / 18 — 94,4 %.**
+> **AVANCE: 18 / 18 — 100 %.**
 
 # Reporte — Volver a enviar una entrega cuya orden rechazó el banco
 
@@ -27,13 +27,10 @@
 | H3.S1.M1 | La devolución frena aunque su incidencia se cierre | `integrationTest --tests '*Reenvio*'` | PASS; roja sin el cambio · `evidencia/ajustes.txt` |
 | H3.S1.M2 | Cambiar la constancia anula el pedido; el número lo pone la base | `CU28ReenvioFirmasTest` | PASS; roja sin cada disparador |
 | H3.S1.M3 | Rastro de lectura de la cuenta, también apagado | `CU28ReenvioCuentaTest` | PASS; roja sin el registro |
+| H3.S1.M4 | PR #1299 en borrador y CI en verde | `gh pr checks 1299` | 22 pass, 6 skipped en `3582cb1d89` (corridas 53206130683 y 53206130283) |
 
 ## A medias
-### H3.S1.M4 — CI de los ajustes
-- Qué anda: pruebas dirigidas y gates en la Mac (`evidencia/ajustes.txt`).
-- Qué no anda: nada visto.
-- Qué falta exactamente: la corrida de GitHub Actions.
-- Dónde quedó: rama `claude/f1-reenvio-ajustes-20270101`, compila.
+Ninguna.
 
 ## Pendiente
 Ninguna.

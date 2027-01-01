@@ -68,17 +68,17 @@ sale ninguna orden. **DoD:** cada control con una prueba que falla sin él; CI d
 ## H3 — Ajustes antes de encender el interruptor (segunda revisión; rama `claude/f1-reenvio-ajustes-20270101`)
 **CA:** Dado una devolución con su incidencia cerrada, o una constancia cambiada después de pedir, cuando se intenta
 aprobar, entonces no sale ninguna orden; y toda vista de la cuenta deja rastro. **DoD:** pruebas rojas sin cada cambio y CI
-en verde. **Estado:** A MEDIAS
+en verde. **Estado:** HECHO
 
 ### H3.S1 — Correcciones
-**CA:** ídem H3. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem H3. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (verificación) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | La devolución frena aunque su incidencia esté cerrada | Parcial y total en RESUELTA: no se pide ni se aprueba | `CU28ReenvioAvisosDelBancoTest` | HECHO |
 | H3.S1.M2 | Cambiar la constancia exige un pedido nuevo | Aprobar con el pedido anterior: AP-CU28-34, aun reponiéndolo por SQL | `CU28ReenvioFirmasTest`; `aplicar.sql` dos veces | HECHO |
 | H3.S1.M3 | Rastro de lectura al mostrar la cuenta | Fila en `registro_acceso_datos`, también apagado | `CU28ReenvioCuentaTest` | HECHO |
-| H3.S1.M4 | PR en borrador y CI en verde | Corridas verdes | `gh pr checks` | EN CURSO: falta la corrida |
+| H3.S1.M4 | PR en borrador y CI en verde | Corridas verdes | `gh pr checks` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
