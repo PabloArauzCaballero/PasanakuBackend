@@ -279,18 +279,6 @@ Entonces resolucion de backoffice: el evento dice a quien avisar
 Dado una solicitud resuelta sin expediente, con la admisión humana apagada
 Cuando se publica el resultado
 Entonces camino directo: aceptar y rechazar dicen a quien avisar
-
-Dada una solicitud rechazada
-Cuando el resultado llega dos veces
-Entonces la persona recibe un solo aviso neutro
-
-Dada una solicitud aceptada
-Cuando llega el resultado, por backoffice o por el camino directo
-Entonces la persona recibe el aviso de que la aceptaron
-
-Dado un rechazo por el camino directo
-Cuando el evento trae el motivo, o es anterior y no dice a quién avisar
-Entonces el motivo no sale y sin persona no hay aviso
 ```
 
 ## Ver también
