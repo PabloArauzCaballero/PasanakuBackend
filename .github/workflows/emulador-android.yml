@@ -35,7 +35,7 @@ jobs:
           - modo: pago
             servicios: identidad nucleo-financiero
           - modo: grupo
-            servicios: identidad nucleo-financiero grupos transparencia tarifas
+            servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento
     env:
       SOLO_SERVICIOS: ${{ matrix.servicios }}
     steps:

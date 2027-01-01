@@ -35,8 +35,10 @@ void main() {
     await f.captura(t, '2-confirmar');
 
     // Límite: dos toques seguidos abren un solo pago.
-    await t.tap(pagar);
-    await t.tap(pagar, warnIfMissed: false);
+    // Los dos van al mismo punto: el primero puede cambiar la pantalla antes del segundo.
+    final boton = t.getCenter(pagar);
+    await t.tapAt(boton);
+    await t.tapAt(boton);
     await esperar(t, campoDelCodigo);
 
     // Error: un código equivocado no paga y lo dice.
