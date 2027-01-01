@@ -1783,9 +1783,21 @@ for n in range(i + 1, len(l)):
     if m: l.insert(n + 1, m[1] + "init: true"); open(f, "w").write("\n".join(l)); break
 Q
 )
+# La base ya protegida se compara con lo anotado al protegerla. El volumen no puede cambiar nunca, aunque lo anotado sea de un pase
+# anterior. Las cantidades solo valen para este codigo y si TEST no se volvio a abrir desde entonces (la entrada conserva la hora en
+# que se detuvo), y solo frena que falten: las tareas pueden sumar.
+cerrado_desde() { docker ps -aq --filter name='^gateway-' | head -1 | xargs -r docker inspect -f '{{.State.FinishedAt}}'; }
+como_antes() {
+  local a c; [ -s respaldos/pg-antes.txt ] || return 0
+  a=$(ver_pg)
+  [ "$(grep ' ' <<< "$a")" = "$(grep ' ' respaldos/pg-antes.txt)" ] || { echo "PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar"; return 1; }
+  c=$(cerrado_desde); [ -n "$c" ] && [ "$(cat respaldos/pg-antes.clave 2> /dev/null)" = "$PASE $c" ] || return 0
+  awk -F'|' 'NR == FNR {for (i = 1; i <= NF; i++) A[i] = $i; n = NF; next} {if (NF != n) exit 1; for (i = 1; i <= n; i++) if ($i == "" || $i + 0 < A[i] + 0) exit 1}' \
+    <(grep -v ' ' respaldos/pg-antes.txt | paste -sd'|' -) <(grep -v ' ' <<< "$a" | paste -sd'|' -) || { echo "PARAR: la base tiene menos datos que al protegerla, con TEST cerrado desde entonces. No seguir y avisar"; return 1; }
+}
 proteger_pg() {
   local etiqueta='{{index .Config.Labels "com.docker.compose.'
-  [ "$(docker inspect -f '{{.HostConfig.Init}}' $PG)" = true ] && { echo "ya estaba protegida: SEGUIR"; return; }
+  [ "$(docker inspect -f '{{.HostConfig.Init}}' $PG)" = true ] && { como_antes && echo "ya estaba protegida: SEGUIR"; return; }
   F=$(docker inspect -f "${etiqueta}project.config_files\"}}" $PG); SV=$(docker inspect -f "${etiqueta}service\"}}" $PG); PR=$(docker inspect -f "${etiqueta}project\"}}" $PG)
   echo "archivo=$F servicio=$SV proyecto=$PR"
   { [ -f "$F" ] && [ -n "$SV" ] && [ -n "$PR" ]; } || { echo "AVISAR: no se encuentra un solo archivo; la base queda como estaba. SEGUIR"; return; }
@@ -1793,7 +1805,7 @@ proteger_pg() {
   coincide() { [ "$(cd "$(dirname "$F")" && docker compose -p "$PR" -f "$1" config --hash "$SV" 2>/dev/null | awk '{print $2}')" = "$(docker inspect -f "${etiqueta}config-hash\"}}" $PG)" ]; }
   coincide "$F" || { [ -f "$F.antes-del-pase" ] && coincide "$F.antes-del-pase" && cp -a "$F.antes-del-pase" "$F"; } \
     || { echo "AVISAR: el archivo no es el que esta corriendo; no se toca la base. SEGUIR"; return; }
-  ver_pg > respaldos/pg-antes.txt; cp -a "$F" "$F.antes-del-pase"
+  ver_pg > respaldos/pg-antes.txt; echo "$PASE $(cerrado_desde)" > respaldos/pg-antes.clave; cp -a "$F" "$F.antes-del-pase"
   poner_init && ( cd "$(dirname "$F")" && docker compose -p "$PR" -f "$F" config -q ) && levantar_pg
   if [ "$(docker inspect -f '{{.HostConfig.Init}}' $PG)" = true ] && ver_pg | diff respaldos/pg-antes.txt - ; then echo "MISMA BASE: SEGUIR"; return; fi
   cp -a "$F.antes-del-pase" "$F"; levantar_pg
@@ -1802,7 +1814,12 @@ proteger_pg() {
 proteger_pg
 ```
 
-Tiene que decir `MISMA BASE` o `ya estaba protegida`. Con `AVISAR`, el pase sigue y se avisa: queda el riesgo de que PostgreSQL se reinicie solo si la base se bloquea unos segundos. **Con `PARAR`, no seguir**: los datos están en su volumen y en el respaldo recién probado.
+Tiene que decir `MISMA BASE` o `ya estaba protegida`.
+
+**En este tercer pase lo esperado es `ya estaba protegida`:** el 2027-01-01 la base de TEST ya decía `init=true` (consulta de solo
+lectura). En el servidor sigue `respaldos/pg-antes.txt` del segundo pase (30/12), con cantidades viejas. Antes de decir `SEGUIR`, el comando
+compara el volumen con el anotado en ese archivo (si difiere, `PARAR`). Las cantidades de un archivo de otro pase no se miran; las de un
+intento cortado de este mismo pase, solo mientras TEST no se haya vuelto a abrir, y solo frena que falten. Con `AVISAR`, el pase sigue y se avisa: queda el riesgo de que PostgreSQL se reinicie solo si la base se bloquea unos segundos. **Con `PARAR`, no seguir**: los datos están en su volumen y en el respaldo recién probado.
 
 ## Paso 4-C · Instalar los guiones del pase, antes de fusionar
 

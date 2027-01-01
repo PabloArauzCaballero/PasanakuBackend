@@ -12,6 +12,11 @@ wait 2> /dev/null; bien=$(cat pase/estado/"$E" 2> /dev/null | cut -d' ' -f1)
 for i in $(seq 24); do R=$(echo "$W" | bash pase/pase.sh "$E" 2>&1); grep -q "por detras" <<< "$R" || break; /usr/bin/sleep 5; done
 # bien: repetir la etapa termina en SEGUIR. Un «volver» que ya habia terminado puede contestar que no queda pase en curso.
 fin=$(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1); m=MAL; [[ $fin != SEGUIR* ]] || m=bien; [[ "$E $q $fin" != "volver YA HABIA TERMINADO PARAR: no hay un pase en curso"* ]] || m=bien
+# despues de un «cerrar» repetido, la base tiene que quedar protegida de verdad: un «no se pudo proteger» no cuenta como bien
+if [ "$E" = cerrar ]; then
+  [ "$(docker inspect -f '{{.HostConfig.Init}}' aportaya-postgres 2> /dev/null)" = true ] || { m=MAL; fin="$fin · la base quedo sin init"; }
+  ! grep -qs 'no se pudo proteger' "$F"/cerrar-[0-9]*.txt || { m=MAL; fin="$fin · AVISAR: no se pudo proteger"; }
+fi
 [ "$q" != cortado ] || echo "$E $N" >> sim/cortados
 echo "$m $E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $fin"
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200

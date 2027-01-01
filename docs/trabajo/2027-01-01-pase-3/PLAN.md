@@ -1,6 +1,6 @@
 # Plan — guía del tercer pase a TEST
 
-> AVANCE: 8/11.
+> AVANCE: 12/12.
 
 - Fecha: 2027-01-01 · Repo: PasanakuBackend · Rama: `claude/f1-pase-test-3-20270101` (de `claude/f1-pase-test-2-20261231`) · Predecesor: segundo pase (`a2d579fdc6` instalado).
 - Resultado observable: quien opera el servidor tiene una guía y guiones que llevan TEST de `a2d579fdc6` a `origin/dev`, con sus frenos.
@@ -37,18 +37,22 @@
 
 ## H2 — El ensayo con servidor simulado queda limpio
 **CA:** Dado el tercer pase fijado, cuando corre la batería en GitHub Actions, entonces no hay `MAL` y los `PARAR` de `preparar` son solo los del simulador.
-**DoD:** la corrida, con sus salidas. **Estado:** EN CURSO
+**DoD:** la corrida, con sus salidas. **Estado:** HECHO
 
 ### H2.S1 — Causas
 **CA:** cada falla tiene dueño (simulador, flujo de Actions o guía). **DoD:** comparación con el segundo pase.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Variables, almacén y Prometheus del simulador | Reflejan TEST de hoy | corrida | EN CURSO |
-| H2.S1.M2 | La serie de cortes corta y dice `bien` o `MAL` | Con cortes reales | `cortes.txt` | TODO |
-| H2.S1.M3 | El paso de Actions no muere por un `PARAR` de `preparar` | `revision.sh` corre | `revision.txt` | TODO |
+| H2.S1.M1 | Variables, almacén y Prometheus del simulador | Reflejan TEST de hoy | corrida | HECHO |
+| H2.S1.M2 | La serie de cortes corta y dice `bien` o `MAL` | Con cortes reales | `cortes.txt` | HECHO |
+| H2.S1.M3 | El paso de Actions no muere por un `PARAR` de `preparar` | `revision.sh` corre | `revision.txt` | HECHO |
+
+| ID | Microtarea (aparecida en el camino) | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M4 | Repetir el paso 4-B después de un corte | La base vuelve a su nombre y queda protegida | corte repetido en 5 corridas | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| El ensayo con servidor simulado necesita Docker, que está apagado | Los guiones no corren de punta a punta | Declararlo y dejar el comando |
+| El ensayo necesita Docker, apagado en la Mac | No corre en local | Corre en GitHub Actions (H2) |
