@@ -2,9 +2,10 @@
 
 Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJA-CORTA.md](./HOJA-CORTA.md):** dice qué comando correr y a qué hora. Esta guía explica cada paso, y qué hacer cuando algo dice `PARAR`.
 
-> **TERCER PASE.** Lleva `dev` a TEST: las tres operaciones de dos personas (#1288), los arreglos de los recorridos y avisos (#1289) y una prueba (#1291). El #1290 es solo app, emulador y documentos: si entra, no cambia nada de lo que se hace en el servidor. **El día que fije la orquestadora, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
+> **TERCER PASE.** Lleva `dev` (`1917a0e26d`) a TEST: las tres operaciones de dos personas (#1288), los arreglos de los recorridos y avisos (#1289), volver a enviar una entrega rechazada (#1293 y #1299, **apagado**), la pantalla de cobranza (#1292), la guarda D-1 (#1297) y el arreglo de las particiones del año nuevo (#1295). El #1290, #1294, #1296 y #1298 son app, pruebas y documentos: no cambian lo que se hace en el servidor. **Se instala el 2027-01-02, hora de Bolivia: se prepara desde las 07:00** (TEST sigue andando) **y `cerrar` tiene que empezar antes de las 12:00** (conviene a las 09:00). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
 
-- **De dónde a dónde:** de `a2d579fdc6` (el segundo pase, instalado; `origin/test` = `5d3446ed0a`, mismo contenido) al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. **Todavía no está puesto el del tercer pase:** la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; recién entonces se empieza.
+- **El código anterior, `d6810d712`, no sirve desde el 1/1:** su esquema no aplica sobre TEST, porque el primer mes nuevo de tres tablas (`_202801`) se solapa con el último viejo (`_202712`). Lo arregla #1295.
+- **De dónde a dónde:** de `a2d579fdc6` (el segundo pase, instalado; `origin/test` = `5d3446ed0a`, mismo contenido) al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código.
 - Se ensayó en Docker, con datos sintéticos, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes, con día y hora**: durante el pase nadie puede usar TEST. Si hubiera que volver atrás, se pierde lo que carguen después del respaldo.
@@ -13,7 +14,7 @@ Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJ
 
 ## Qué cambia con este pase, y qué no permite volver atrás
 
-Sale de comparar `a2d579fdc6` con `dev` (`d6810d7127`). Si el código final trae más, la orquestadora repite la comparación.
+Sale de comparar `a2d579fdc6` con `dev` (`1917a0e26d`). Si el código final trae más, la orquestadora repite la comparación.
 
 | Qué | Cambio | Dónde está |
 |---|---|---|
@@ -22,12 +23,18 @@ Sale de comparar `a2d579fdc6` con `dev` (`d6810d7127`). Si el código final trae
 | Restricciones | Claves a `identidad.usuario`; `corrida_trabajo` admite además `PEDIDA` y `RECHAZADA`. **Las filas que ya existen siguen valiendo** | `sql/20_claves/`, `sql/40_reglas/restricciones.sql` |
 | Reglas nuevas en la base (disparadores) | Dos personas para activar un proveedor de pago (R-TAR-34), para devengar o reintentar a mano (R-INV-11) y para cambiar al administrador de un grupo (R-GRP-27) | `sql/40_reglas/restricciones.sql` |
 | Permisos y cargos | Ninguno nuevo. Se usan `PROVEEDOR_PAGO_REGISTRAR`, `INVERSIONES_PROCESAR` y `GRUPO_ADMINISTRADOR_SUSTITUIR`, ahora en **dos personas distintas** | contratos `openapi` |
+| Volver a enviar una entrega que el banco rechazó (#1293, #1299) | 10 columnas opcionales en `entregas.orden_desembolso`, 2 restricciones y 8 disparadores (R-DES-11 y R-DES-12). Rutas nuevas en `entregas` (contrato 7.6.0). **Apagado:** `ENTREGAS_REENVIO_HABILITADO` no se carga | `sql/10_tablas/04_entregas_fondo/`, `sql/15_infra/`, `sql/40_reglas/restricciones.sql` |
+| Cobranza (#1292) | Pantalla del backoffice y ruta `GET /cobranza/restricciones` (`garantia`, contrato 7.7.0). Kong ya la cubre. Sin tablas nuevas | `servicios/garantia/` |
+| Guarda D-1 (#1297) | Para aplicar el reparto de tareas D-1 hacen falta 2 personas en Seguridad con el cargo **sin vencimiento**. Si faltan, avisa y no cambia nada; si D-1 ya está aplicada, no cambia | `sql/60_semillas/10-roles-y-permisos.sql` |
+| Particiones mensuales (#1295) | Cada mes nuevo empieza donde termina el anterior. Crea `202801` a `202812` en `webhook_pasarela`, `bitacora_evento` y `registro_acceso_datos` | `sql/10_tablas/` |
 | Datos iniciales | El aviso `ENTREGA_NO_ENVIADA` sale como versión 2 en sus tres canales y se cierra la 1 | `sql/60_semillas/15-eventos-y-plantillas.sql` |
-| Variables de Coolify | **Ninguna nueva.** `docker-compose.coolify.yml` no cambió | — |
+| Variables de Coolify | **Ninguna que cargar.** El compose trae `ENTREGAS_REENVIO_HABILITADO`, que vale `false` si no se carga, **y no se carga** | `docker-compose.coolify.yml` |
 | Canales de Kafka | Dos nuevos: `aportaya.aportes.proveedor_dado_de_alta` y `aportaya.aportes.proveedor_rechazado`. Nadie los consume | `CU99EnrutarProveedor.java`, `CU99ActivarProveedor.java` |
 | Contratos | Rutas nuevas en `aportes`, `grupos`, `inversiones` y `nucleo-financiero` (rechazar una recarga de prueba). `POST` de devengo y de reintento piden `motivo` y quedan **pedidos**, no corren. El cambio de administrador queda pedido. Kong ya cubre las rutas | `servicios/*/src/main/resources/openapi/` |
 | Tareas programadas | Ninguna nueva | — |
 | App y backoffice | «Cobrar mi turno» dice que el banco rechazó el envío; la bandeja de segunda persona suma las tres operaciones. Hace falta la app nueva | `apps/movil/`, `apps/backoffice/` |
+
+**El esquema se aplica siempre entero, con el despliegue (`aplicar.sql`). Nunca se corre `sql/40_reglas/restricciones.sql` solo:** los disparadores nuevos usan columnas que crea un paso anterior.
 
 **No permite volver atrás:**
 
@@ -38,6 +45,21 @@ Sale de comparar `a2d579fdc6` con `dev` (`d6810d7127`). Si el código final trae
 - Los proveedores de pago **apagados** de antes no se pueden activar: se dan de alta otra vez.
 
 Otros dos cambios de comportamiento para avisar al personal: lo que antes hacía una persona sola ahora espera en la bandeja a otra, y quien queda como administrador no puede aprobar su propio cambio.
+
+## Estado de TEST el 2027-01-01, y qué no es una falla nueva
+
+Contado por la orquestadora; no se comprobó desde acá. A las 10:52 se intentó redesplegar el código instalado y el trabajo de esquema terminó en 3 sin tocar la base (el solape de particiones de arriba). Los 21 servicios se prendieron a mano y quedaron sanos.
+
+| Lo que puede mostrar el servidor | Qué es | Qué hacer |
+|---|---|---|
+| Un contenedor `esquema-…` en `Exited (3)` (`mirar` lo lista) | El intento de ese día | Nada. No se borra: el despliegue toma de él las variables, y no cuenta como servicio detenido |
+| En `logs/autodespliegue.log`, líneas del 01/01 con `SIN DESPLEGAR`, `esquema` o `would overlap partition`; o un archivo `ultimo-fallido` | Rastros del mismo intento, si pasó por el guion | `preparar` dice `AVISAR: el ultimo despliegue tuvo un fallo anotado`: se sigue. `desplegar` borra `ultimo-fallido` antes de construir |
+| La misma falla **con fecha del pase**, o un `PARAR` en 3-B o en `desplegar` que nombre un solape | **Es nueva** | Parar y avisar |
+| `prometheus.yml ya es el del repositorio` | Ya quedó igual | Nada |
+
+**Antes de `abrir` del segundo pase, avisar a la orquestadora.** `abrir` prende el despliegue automático, y si `ultimo-construido` no es exactamente el commit de `origin/test`, reconstruye todo y vuelve a aplicar el esquema de antes, que desde el 1/1 falla (es lo de las 10:52). Se mira con `cat /opt/aportaya/ultimo-construido; git -C /opt/aportaya/repo ls-remote origin refs/heads/test`. Si son distintos, ella decide antes de seguir. No se comprobó en el servidor: sale de leer `reconstruir-si-cambio.sh`.
+
+Las cuentas de operadores que se dan de baja se dan de baja **antes** de `confirmar` del segundo pase. Después, y antes del tercero, se mira la cuenta de administradores (paso 3, «Administradores sin ficha»): el tercer pase acepta que ninguno esté sin ficha o exactamente `6|4`; **cualquier otra cosa es `PARAR`**.
 
 ## Antes del tercer pase · cerrar el segundo
 
@@ -97,7 +119,7 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 | `bash pase/pase.sh abrir` | Paso 8 | Prende lo automático |
 | `bash pase/pase.sh reabrir` | Abre TEST como estaba, si se cerró y todavía no se cambió la base | Sí |
 | `bash pase/pase.sh volver` | «Si algo sale mal»: vuelve la base y la versión de antes | **Borra lo cargado después del respaldo** |
-| `bash pase/pase.sh abandonar` | Si el pase no se hace: vuelve a prender el despliegue automático, solo si `test` tiene lo desplegado | Sí |
+| `bash pase/pase.sh abandonar` | Si el pase no se hace: vuelve a prender el despliegue automático, solo si `test` tiene lo desplegado más el arreglo de particiones (ver «volver») | Sí |
 | `bash pase/pase.sh ver` | Muestra por dónde va, desde otra terminal | No |
 
 - Cada comando de la guía da `SEGUIR`, `AVISAR` (se sigue, y se cuenta), `ANOTADO` o `PARAR`. Las etapas que cambian TEST se detienen en el primer `PARAR`; las que solo miran llegan hasta el final y dicen todo lo que falta.
@@ -375,6 +397,10 @@ piezas() {
   mira "devengo y reintento, dos personas (#1288)" servicios/inversiones/src/main/resources/openapi/inversiones.yaml aprobarCorridaDeInversiones
   mira "bandeja de las tres en el backoffice (#1288)" apps/backoffice/src/app/rutas/operacion/por-autorizar/dominio/actos-de-produccion.ts .
   mira "aviso de envio rechazado, version 2 (#1289)" sql/60_semillas/15-eventos-y-plantillas.sql 'Nuestro equipo debe volver a enviar'
+  mira "volver a enviar una entrega, apagado (#1293)" servicios/entregas/src/main/resources/application.yml 'ENTREGAS_REENVIO_HABILITADO:false'
+  mira "pantalla de cobranza (#1292)" servicios/garantia/src/main/resources/openapi/garantia.yaml listarRestriccionesDeCobranza
+  mira "particiones del anio nuevo (#1295)" sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql 'coalesce\(desde'
+  mira "guarda D-1 cuenta cargos sin vencimiento (#1297)" sql/60_semillas/10-roles-y-permisos.sql 'fn_seg_personas_de_seguridad\(NULL, NULL\) < 2'
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
 piezas repo "$PASE"
@@ -665,7 +691,7 @@ cargadas() {
   for v in URL_BACKOFFICE CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ERP_ARCHIVOS_USUARIO ERP_ARCHIVOS_CLAVE DOCUMENTO_HUELLA_CLAVE CRIBADO_HUELLA_CLAVE ERP_LLAVE_CIFRADO_CUENTAS ARCHIVOS_USUARIO ARCHIVOS_CLAVE GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
     grep -qE "^$v=.+" "$f" && ! grep -qxF "$v=(vacia)" "$f" || { echo "cargar $v"; mal=1; }
   done
-  for par in MODELO_A_HABILITADO=true CUOTA_POR_QR_HABILITADO=true SOCIOS_DEVOLUCION_UNICA_HABILITADA=true SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false PAGO_AUTOMATICO_HABILITADO=true SOCIOS_RETIROS_HABILITADOS=true COMPLETAR_BILLETERAS_HABILITADO=true ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true KYC_NIVEL_COMPLETO_HABILITADO=true BORRADO_DE_DATOS_HABILITADO=true CRIBADO_PERSONAS_HABILITADO=true PUBLICIDAD_APROBAR_CORRECCIONES=true PUBLICIDAD_RECLAMOS_HABILITADOS=true ERP_FACTURAS_PUBLICIDAD_HABILITADO=true REPARTO_DE_RECARGOS_HABILITADO=true RESTITUCION_ASUMIR_PERDIDA_HABILITADO=true RESTITUCION_AVISO_PREVIO_HABILITADO=true RESTITUCION_DEVOLVER_HABILITADO=true TARIFAS_ANULACION_DE_FACTURAS_HABILITADA=true TARIFAS_PREAVISO_DESDE_CONSTANCIA=true NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true REEMBOLSO_DE_OTROS_CANALES_HABILITADO=true REVERSO_DE_CUOTA_CON_QR_HABILITADO=true IDENTIDAD_MEDIDAS_CORREO_ALCANZA=true; do
+  for par in MODELO_A_HABILITADO=true CUOTA_POR_QR_HABILITADO=true SOCIOS_DEVOLUCION_UNICA_HABILITADA=true SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false PAGO_AUTOMATICO_HABILITADO=true SOCIOS_RETIROS_HABILITADOS=true COMPLETAR_BILLETERAS_HABILITADO=true ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true KYC_NIVEL_COMPLETO_HABILITADO=true BORRADO_DE_DATOS_HABILITADO=true CRIBADO_PERSONAS_HABILITADO=true PUBLICIDAD_APROBAR_CORRECCIONES=true PUBLICIDAD_RECLAMOS_HABILITADOS=true ERP_FACTURAS_PUBLICIDAD_HABILITADO=true REPARTO_DE_RECARGOS_HABILITADO=true RESTITUCION_ASUMIR_PERDIDA_HABILITADO=true RESTITUCION_AVISO_PREVIO_HABILITADO=true RESTITUCION_DEVOLVER_HABILITADO=true TARIFAS_ANULACION_DE_FACTURAS_HABILITADA=true TARIFAS_PREAVISO_DESDE_CONSTANCIA=true NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true REEMBOLSO_DE_OTROS_CANALES_HABILITADO=true REVERSO_DE_CUOTA_CON_QR_HABILITADO=true IDENTIDAD_MEDIDAS_CORREO_ALCANZA=true ENTREGAS_REENVIO_HABILITADO=true; do
     grep -qixF "$par" "$f" && { echo "corregir $par"; mal=1; }
   done
   for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO APORTAYA_RETENCION_VENCIMIENTO_CRON RECARGA_AVISOS_PROVEEDOR RECARGA_AVISOS_SECRETO SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE; do
@@ -693,7 +719,7 @@ cargadas
 ```bash
 apagados() {
   local mal=0 par s v c x
-  for par in inversiones:INVERSIONES_ORDENES_HABILITADAS:false inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false nucleo-financiero:COMPLETAR_BILLETERAS_HABILITADO:false aportes:PAGO_AUTOMATICO_HABILITADO:false aportes:CUOTA_POR_QR_HABILITADO:false nucleo-financiero:SOCIOS_DEVOLUCION_UNICA_HABILITADA:false publicidad:SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA:false entregas:ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false; do
+  for par in inversiones:INVERSIONES_ORDENES_HABILITADAS:false inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false entregas:ENTREGAS_REENVIO_HABILITADO:false nucleo-financiero:COMPLETAR_BILLETERAS_HABILITADO:false aportes:PAGO_AUTOMATICO_HABILITADO:false aportes:CUOTA_POR_QR_HABILITADO:false nucleo-financiero:SOCIOS_DEVOLUCION_UNICA_HABILITADA:false publicidad:SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA:false entregas:ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false; do
     IFS=: read -r s v x <<<"$par"; c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)
     if [ -z "$c" ] && [ -e pase/estado/caido ] && [ -s respaldos/valores-de-test.txt ]; then # TEST caido: lo cargado en Coolify; sin cargar es apagado
       val=$(sed -n "s/^$v=//p" respaldos/valores-de-test.txt); [ "$val" != "(vacia)" ] || val=
@@ -1587,6 +1613,15 @@ sql -tAc "SELECT CASE WHEN count(DISTINCT u.id) >= 2 THEN '' ELSE 'AVISAR: ' END
 sql -tAc "SELECT coalesce((SELECT CASE WHEN p.activo THEN 'QR_INTEROP activo' WHEN (SELECT count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000007', 'USR000008')) = 2 THEN 'QR_INTEROP apagado; estan las dos cuentas para activarlo' ELSE 'AVISAR: QR_INTEROP apagado y sin las dos cuentas: no se podra activar' END FROM aportes.proveedor_pago p WHERE p.codigo = 'QR_INTEROP'), 'AVISAR: no hay un proveedor QR_INTEROP')"
 ```
 
+**La guarda D-1** (#1297), antes de tocar la base. Solo lee y da cantidades: si ya está aplicada (1), y cuántas personas hay en Seguridad con el cargo sin vencimiento y en Tesorería:
+
+<!-- pase: preparar | info -->
+```bash
+sql -tAc "SELECT 'D-1 aplicada: ' || (SELECT count(*) FROM identidad.decision_de_acceso WHERE codigo = 'D-1') || ' · Seguridad sin vencimiento: ' || count(DISTINCT a.usuario_id) FILTER (WHERE r.codigo = 'RESPONSABLE_SEGURIDAD' AND a.vigente_hasta IS NULL) || ' · Tesoreria: ' || count(DISTINCT a.usuario_id) FILTER (WHERE r.codigo = 'TESORERIA' AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id JOIN identidad.usuario u ON u.id = a.usuario_id WHERE a.revocada_en IS NULL AND u.estado = 'ACTIVO'"
+```
+
+Con `D-1 aplicada: 0`, el pase la aplica solo si hay 2 o más en Seguridad y 1 o más en Tesorería, y entonces los administradores generales pierden las tareas de mover plata y restablecer claves. Avisar a la orquestadora cuál de los dos casos es. Aplicada no se deshace sola.
+
 ## Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando)
 
 Prueba con los datos reales todas las restricciones que trae el pase, sin tocar la base. De paso muestra que el respaldo restaura y cuánto va a tardar el cambio.
@@ -2162,6 +2197,32 @@ docker logs "$(docker ps --format '{{.Names}}' | grep '^grupos-' | head -1)" 2>&
 
 Tiene que decir `listo en el intento`. Si dice `sin completar`, no frena, pero o la credencial de `grupos` o `transparencia` no están respondiendo: mirar el freno 2.
 
+### Lo que agrega este pase en la base
+
+Solo lee. Las columnas, restricciones y disparadores del reenvío; que nadie haya usado el reenvío, que está apagado; y que los meses de 2028 existan y empiecen donde termina 2027:
+
+<!-- pase: comprobar | seguir -->
+```bash
+lo_nuevo() {
+  sql -tA <<'Q'
+WITH t(x) AS (VALUES ('aportes.webhook_pasarela'), ('comun.bitacora_evento'), ('comun.registro_acceso_datos')),
+r AS (SELECT
+  (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'entregas' AND table_name = 'orden_desembolso' AND column_name ~ '^(constancia_|reenvio_)') AS columnas,
+  (SELECT count(*) FROM pg_constraint WHERE conrelid = 'entregas.orden_desembolso'::regclass AND conname IN ('ck_orden_desembolso_constancia', 'ck_orden_desembolso_reenvio')) AS restricciones,
+  (SELECT count(*) FROM pg_trigger WHERE tgrelid = 'entregas.orden_desembolso'::regclass AND tgname ~ '^tg_orden_desembolso_(firma_(alta|constancia|pide|aprueba)|reenvio_aprobado|pedido_alta|pedido_nuevo|anula_pedido)$') AS disparadores,
+  (SELECT count(*) FROM entregas.orden_desembolso o WHERE to_jsonb(o) ->> 'constancia_referencia' IS NOT NULL OR to_jsonb(o) ->> 'reenvio_pedido' IS NOT NULL) AS usados,
+  (SELECT count(*) FROM t, generate_series(1, 12) m WHERE to_regclass(x || '_2028' || lpad(m::text, 2, '0')) IS NOT NULL) AS meses,
+  (SELECT count(*) FROM t WHERE substring(pg_get_expr((SELECT relpartbound FROM pg_class WHERE oid = to_regclass(x || '_202712')), to_regclass(x || '_202712')) FROM 'TO \(''([^'']+)') =
+       substring(pg_get_expr((SELECT relpartbound FROM pg_class WHERE oid = to_regclass(x || '_202801')), to_regclass(x || '_202801')) FROM 'FROM \(''([^'']+)')) AS sin_hueco)
+SELECT format('columnas %s/10 · restricciones %s/2 · disparadores %s/8 · reenvios %s · meses de 2028 %s/36 · sin hueco %s/3', columnas, restricciones, disparadores, usados, meses, sin_hueco)
+    || CASE WHEN (columnas, restricciones, disparadores, usados, meses, sin_hueco) = (10, 2, 8, 0, 36, 3) THEN E'\nSEGUIR' ELSE E'\nPARAR' END FROM r;
+Q
+}
+lo_nuevo
+```
+
+Con `PARAR`, no abrir: avisar a la orquestadora con la línea de cantidades.
+
 ### Que el gateway encuentre a todos
 
 Un servicio sano no alcanza: el gateway tarda uno o dos minutos en encontrar a uno recreado (130 segundos en el ensayo de T1), y mientras tanto contesta `503` (`AP-BOR-02`). Un pase bueno parecería malo. **Antes de los frenos:**
@@ -2392,11 +2453,11 @@ Avisar además a estas áreas, si el pase trae esos cambios de E13. Rige con la 
 <!-- pase: confirmar | juez=interruptores -->
 ```bash
 for c in $(docker ps --format '{{.Names}}'); do docker logs "$c" 2>&1 | grep -oE 'interruptor aportaya[^ ]+|interruptor cumplimiento[^ ]+' | tail -n 40 | sort -u | sed "s/^/$c /"; done | tee respaldos/interruptores-despues-del-pase.txt
-grep -E 'segundo-factor|consumo-de-|modelo-a|dinero-real|retiros.habilitados|doble-local' respaldos/interruptores-despues-del-pase.txt
+grep -E 'segundo-factor|consumo-de-|modelo-a|dinero-real|retiros.habilitados|doble-local|entrega-reenvio' respaldos/interruptores-despues-del-pase.txt
 ```
 
-Tiene que decir `true` en los `exigir-segundo-factor` y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados` y
-`doble-local`. Si un servicio no arranca y su registro dice `Interruptores con un valor que no es exactamente true o false`, corregir en Coolify la variable que
+Tiene que decir `true` en los `exigir-segundo-factor` y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados`,
+`doble-local` y `entrega-reenvio`. Si un servicio no arranca y su registro dice `Interruptores con un valor que no es exactamente true o false`, corregir en Coolify la variable que
 nombra: sin espacios, mayúsculas ni comillas.
 
 **Que todo esté en verde no alcanza.** Con las cuentas de prueba `SINT-E2E-*`, desde la app y el backoffice:
@@ -2966,11 +3027,19 @@ Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Si dice que el re
 Una restauración no trae los permisos de la base misma. Los repone el esquema al volver a aplicarse, en el paso que sigue: **no reabrir antes**. Vale para toda base restaurada o copiada, también en otro servidor.
 Si la versión a la que se vuelve ya trae la condición 131, comprobarlo con «Permisos de la base», del paso 7. Con una versión anterior esa comprobación dice `PARAR` siempre, porque todavía no los tenía.
 
-Después, avisar a la orquestadora: ella deshace la fusión en `test`, **con un commit nuevo que la revierte** (`git revert -m 1`), nunca forzando la rama ni borrando historia. El guion espera hasta una hora a que `test` vuelva a ser el de antes:
+Después, avisar a la orquestadora: ella deshace la fusión en `test`, **con un commit nuevo que la revierte**, nunca forzando la rama ni borrando historia. **Desde el 1/1 el código de antes, tal cual, ya no aplica su esquema** (el solape de particiones): la reversión tiene que **conservar los tres archivos del arreglo** (#1295), que no cambian nada más. Lo mismo antes de `abandonar`:
+
+```text
+git revert -m 1 --no-commit <el commit de la fusion>
+git checkout <el codigo de guiones/PASE> -- sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql
+git commit
+```
+
+El guion espera hasta una hora a que `test` sea el de antes con esos tres archivos:
 
 <!-- pase: volver2 | seguir | esperar=60 -->
 ```bash
-read -r D VIEJO < respaldos/pase-en-curso.txt; git -C repo fetch -q origin test && git -C repo diff --quiet "$VIEJO" FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test todavia tiene el pase"
+read -r D VIEJO < respaldos/pase-en-curso.txt; git -C repo fetch -q origin test && git -C repo diff --quiet "$VIEJO" FETCH_HEAD -- . ':!docs' ':!sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql' ':!sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql' ':!sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql' && git -C repo diff --quiet "$PASE" FETCH_HEAD -- sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql && echo SEGUIR || echo "PARAR: test no es la version de antes con las particiones arregladas (todavia tiene el pase, o se revirtio sin conservar los tres archivos)"
 ```
 
 Los guiones del servidor quedan los nuevos: también construyen la versión de antes. Con esa confirmación:
