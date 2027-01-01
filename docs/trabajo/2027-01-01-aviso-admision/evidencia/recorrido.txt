@@ -1,0 +1,29 @@
+Corrida 53209891792, trabajo «recorrido»: pila real (10 servicios y Kong) con la admisión humana encendida; datos sintéticos; correo y almacén son dobles.
+Antes del cambio, la corrida 53193355628 midió: avisos nuevos aceptada=0 rechazada=0, y motivos de zona y grupos compartidos.
+BIEN F03 retirado: 410 AP-CU90-08: 410 AP-CU90-08
+BIEN F03 reemplazo: el creador con KYC queda administrador: es_organizador=[['t']] sin_organizador=t
+BIEN correcto: la invitacion trae un token: 201
+BIEN invalido: otra persona no canjea la invitacion: 422 AP-CU69-05
+BIEN invalido: token equivocado: 422 AP-CU69-05
+BIEN correcto: queda pendiente de backoffice: 200 PENDIENTE_BACKOFFICE
+BIEN limite: repetir el canje devuelve la misma solicitud: 200
+BIEN limite: el token no sirve dos veces: 422 AP-CU69-05 solicitudes=1
+BIEN invalido: quien no administra no propone: 422 AP-CU68-06
+BIEN invalido: nadie propone su propia admision: 422 AP-CU68-06
+BIEN invalido: la decision directa del administrador esta cerrada: 422 AP-CU68-15
+BIEN correcto: propuesta registrada sin activar la membresia: 200 PROPUESTA miembro=0
+BIEN limite: repetir la propuesta no crea otra: 200
+BIEN invalido: el administrador no resuelve: 403 AP-SEG-01
+BIEN invalido: resolver con una revision vieja: 422 AP-CU68-06
+BIEN explicacion: trae motivos: ['SIN_DATOS_REPUTACION: sin historial verificable; requiere valoración humana del backoffice.', 'SIN_DATOS_CONCENTRACION: no se pudo medir la mora del grupo; requiere valoración humana del backoffice.']
+BIEN version del motor: 3369c1ea-f3f5-4abb-a2b9-671a647113d6
+BIEN sin historial dice SIN_DATOS y pide revision humana: REVISION_HUMANA
+BIEN decide una persona y queda anotado que se aparto: 200 RESOLUCION apartamiento=True
+BIEN aceptar reserva la participacion una sola vez: participante=1
+BIEN la persona aceptada ve su participacion: 200
+BIEN rechazo: queda rechazada y sin participacion: 200 estado=RECHAZADA participante=0
+MEDIDO eventos admision_resuelta publicados=2; avisos nuevos: aceptada=1 rechazada=1
+BIEN aviso: la aceptada y la rechazada reciben uno cada una: aceptada=1 rechazada=1
+MOTIVOS anotados: ["SIN_DATOS_REPUTACION: sin historial verificable; requiere valoración humana del backoffice.", "SIN_DATOS_CONCENTRACION: no se pudo medir la mora del grupo; requiere valoración humana del backoffice."]
+BIEN motivos: nada de zona, grupos compartidos, monto ni riesgo parecido: ["SIN_DATOS_REPUTACION: sin historial verificable; requiere valoración humana del backoffice.", "SIN_DATOS_CONCENTRACION: no se pudo medir la mora del grupo; requiere valoración humana del backoffice.
+MAL: 0 []
