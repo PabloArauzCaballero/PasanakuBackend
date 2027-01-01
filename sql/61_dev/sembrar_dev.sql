@@ -59,5 +59,6 @@ END $$;
 \ir 21-catalogo-aliados-demo.sql
 \ir 22-socio-e2e-sintetico.sql
 \ir 28-socios-demo.sql
+\ir 29-tercer-participante-e2e.sql
 
 COMMIT;
