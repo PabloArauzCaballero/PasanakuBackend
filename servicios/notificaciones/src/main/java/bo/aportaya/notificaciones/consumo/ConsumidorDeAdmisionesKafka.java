@@ -51,14 +51,15 @@ public class ConsumidorDeAdmisionesKafka {
     }
 
     private void avisar(ConsumerRecord<String, String> registro, JsonNode cuerpo, boolean aceptada) {
-        // Los eventos publicados antes de llevar usuarioId no dicen a quien avisar: se dejan pasar.
-        if (!cuerpo.hasNonNull("usuarioId")) {
-            BITACORA.warn("{} sin usuarioId: no se avisa", registro.topic());
+        // Los eventos publicados antes de llevar la persona y el nombre del grupo no alcanzan para avisar: se dejan
+        // pasar.
+        if (!cuerpo.hasNonNull("usuarioId") || !cuerpo.hasNonNull("grupoNombre")) {
+            BITACORA.warn("{} sin usuarioId o grupoNombre: no se avisa", registro.topic());
             return;
         }
         aviso.avisar(
                 UUID.fromString(cabecera(registro, "event_id")),
-                UUID.fromString(cuerpo.path("grupoId").asText()),
+                cuerpo.path("grupoNombre").asText(),
                 UUID.fromString(cuerpo.path("usuarioId").asText()),
                 aceptada,
                 UUID.fromString(cabecera(registro, "correlation_id")));

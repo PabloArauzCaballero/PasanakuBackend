@@ -203,6 +203,8 @@ public class CU68AceptarIngreso {
                                     decision.id().toString(),
                                     "grupoId",
                                     solicitud.grupoId().toString(),
+                                    "grupoNombre",
+                                    AdmisionRepositorio.nombreDelGrupo(dsl, solicitud.grupoId()),
                                     "usuarioId",
                                     solicitud.usuarioId().toString(),
                                     "resultado",

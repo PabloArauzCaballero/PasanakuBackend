@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.notificaciones.aplicacion.AvisoDeAdmisionResuelta;
 import bo.aportaya.notificaciones.consumo.ConsumidorDeAdmisionesKafka;
-import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,22 +13,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-68 · el resultado de la admision llega a la bandeja, desde el ejemplo de cada pacto. grupos es un doble. */
+/** CU-68 · el resultado de la admision llega a la bandeja, desde el ejemplo de cada pacto. */
 class CU68AvisoDeAdmisionTest extends BaseDeAvisosDelCiclo {
-
-    private static final GruposParaAvisos GRUPOS =
-            (id, correlacion) -> Optional.of(new GruposParaAvisos.Grupo(id, "Los Pinos", 2, null, List.of()));
 
     private static ConsumidorDeAdmisionesKafka consumidor() {
         return new ConsumidorDeAdmisionesKafka(
-                new AvisoDeAdmisionResuelta(new Datos(dsl), new NotificacionRepositorio(), despachoCU, GRUPOS));
+                new AvisoDeAdmisionResuelta(new Datos(dsl), new NotificacionRepositorio(), despachoCU));
     }
 
     private static ObjectNode ejemplo(String pacto, UUID persona) throws IOException {
@@ -55,7 +50,7 @@ class CU68AvisoDeAdmisionTest extends BaseDeAvisosDelCiclo {
     private List<String> bandeja(UUID persona) {
         return dslFixtura
                 .fetch(
-                        "SELECT titulo || ' | ' || cuerpo FROM notificaciones.bandeja_entrada WHERE usuario_id = ?",
+                        "SELECT titulo || ' | ' || resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?",
                         persona)
                 .getValues(0, String.class);
     }

@@ -1,7 +1,6 @@
 package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDespacho;
-import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -28,25 +27,18 @@ public class AvisoDeAdmisionResuelta {
     private final Datos datos;
     private final NotificacionRepositorio notificaciones;
     private final CU80DespacharNotificacion despacho;
-    private final GruposParaAvisos grupos;
     private final Consumidos consumidos = new Consumidos("notificaciones");
 
     public AvisoDeAdmisionResuelta(
-            Datos datos,
-            NotificacionRepositorio notificaciones,
-            CU80DespacharNotificacion despacho,
-            GruposParaAvisos grupos) {
+            Datos datos, NotificacionRepositorio notificaciones, CU80DespacharNotificacion despacho) {
         this.datos = datos;
         this.notificaciones = notificaciones;
         this.despacho = despacho;
-        this.grupos = grupos;
     }
 
-    /** Verdadero si nacio el aviso; falso si el evento se repite o el grupo no existe. */
+    /** Verdadero si nacio el aviso; falso si el evento se repite. El nombre del grupo viene en el evento. */
     @Transactional
-    public boolean avisar(UUID eventoId, UUID grupoId, UUID persona, boolean aceptada, UUID correlacion) {
-        // La pregunta va antes de escribir: si grupos no contesta, el mensaje se reintenta.
-        var grupo = grupos.grupo(grupoId, correlacion);
+    public boolean avisar(UUID eventoId, String grupo, UUID persona, boolean aceptada, UUID correlacion) {
         var ctx = ContextoSesion.deSistema(PROCESO, new Traza(correlacion.toString()));
         String tipo = aceptada ? "ADMISION_ACEPTADA" : "ADMISION_NO_ACEPTADA";
         UUID evento = datos.conContexto(ctx, dsl -> {
@@ -58,12 +50,18 @@ public class AvisoDeAdmisionResuelta {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(80, 1), "El evento " + tipo + " no esta en el catalogo."));
         });
-        if (evento == null || grupo.isEmpty()) {
+        if (evento == null) {
             return false;
         }
-        var texto = Map.of("grupo", grupo.get().nombre());
         despacho.ejecutar(
-                new EntradaDespacho(evento, persona, "IN_APP", tipo + "_IN_APP", texto, true, eventoId + ":" + persona),
+                new EntradaDespacho(
+                        evento,
+                        persona,
+                        "IN_APP",
+                        tipo + "_IN_APP",
+                        Map.of("grupo", grupo),
+                        true,
+                        eventoId + ":" + persona),
                 ctx);
         return true;
     }

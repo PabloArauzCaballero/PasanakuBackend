@@ -15,10 +15,11 @@
     "decisionId": "uuid de la decision",
     "grupoId": "uuid del grupo",
     "usuarioId": "uuid de quien pidio entrar",
-    "resultado": "ACEPTAR o RECHAZAR"
+    "resultado": "ACEPTAR o RECHAZAR",
+    "grupoNombre": "nombre del grupo"
   },
   "consumidorExige": [
-    "grupoId",
+    "grupoNombre",
     "usuarioId",
     "resultado"
   ],
@@ -26,7 +27,8 @@
     "decisionId": "ea000000-0000-4000-8000-0000000000a3",
     "grupoId": "ea000000-0000-4000-8000-0000000000a1",
     "usuarioId": "ea000000-0000-4000-8000-0000000000a2",
-    "resultado": "RECHAZAR"
+    "resultado": "RECHAZAR",
+    "grupoNombre": "Los Pinos"
   },
   "garantias": [
     "un aviso por persona: el mismo evento dos veces no avisa dos veces",

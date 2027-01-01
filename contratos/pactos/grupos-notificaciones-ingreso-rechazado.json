@@ -16,10 +16,11 @@
     "grupoId": "uuid del grupo",
     "usuarioId": "uuid de quien pidio entrar",
     "decision": "RECHAZADA",
-    "motivo": "texto de quien decidio; notificaciones no lo lee"
+    "motivo": "texto de quien decidio; notificaciones no lo lee",
+    "grupoNombre": "nombre del grupo"
   },
   "consumidorExige": [
-    "grupoId",
+    "grupoNombre",
     "usuarioId"
   ],
   "ejemplo": {
@@ -27,7 +28,8 @@
     "grupoId": "ea000000-0000-4000-8000-0000000000a1",
     "usuarioId": "ea000000-0000-4000-8000-0000000000a2",
     "decision": "RECHAZADA",
-    "motivo": "texto interno sintetico"
+    "motivo": "texto interno sintetico",
+    "grupoNombre": "Los Pinos"
   },
   "garantias": [
     "un aviso por persona: el mismo evento dos veces no avisa dos veces",
