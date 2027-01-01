@@ -24,7 +24,8 @@ class ConsejosParaLaFoto extends StatelessWidget {
     final t = Tokens.of(context);
     final consejos = cara.esDocumento ? _consejosCarnet : _consejosRostro;
     return Material(
-      color: t.surface.withValues(alpha: 0.92),
+      // El mismo fondo que pinta el acordeón: con otro, el título queda pegado al borde de un recuadro interior.
+      color: t.surface2,
       borderRadius: BorderRadius.circular(Radios.md),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Espacio.s3),
