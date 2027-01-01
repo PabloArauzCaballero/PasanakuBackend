@@ -201,7 +201,7 @@ public class DesembolsosController implements DesembolsosApi {
     public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.EstadoDelReenvio> consultarReenvioDeEntrega(
             UUID ordenId) {
         Traza.marcarCasoDeUso("CU-28", ordenId.toString());
-        return ResponseEntity.ok(MapeoDelReenvio.aSalida(reenvio.consultar(ordenId, sesion.actual())));
+        return ResponseEntity.ok(MapeoDelReenvio.aSalida(reenvio.consultar(ordenId, ip(), sesion.actual())));
     }
 
     @Override
@@ -213,7 +213,7 @@ public class DesembolsosController implements DesembolsosApi {
                 .map(c -> new bo.aportaya.entregas.dominio.ReenvioDeEntrega.ConstanciaPedida(
                         c.getOrdenId(), c.getReferencia(), c.getFecha()))
                 .toList();
-        return ResponseEntity.ok(MapeoDelReenvio.aSalida(reenvio.pedir(ordenId, constancias, sesion.actual())));
+        return ResponseEntity.ok(MapeoDelReenvio.aSalida(reenvio.pedir(ordenId, constancias, ip(), sesion.actual())));
     }
 
     @Override
@@ -230,5 +230,13 @@ public class DesembolsosController implements DesembolsosApi {
         respuesta.setEsNueva(salida.esNueva());
         return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(respuesta);
+    }
+
+    /** Desde donde se lee: va al rastro de lectura (regla 90.2.7), nunca al log. */
+    private static String ip() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
     }
 }

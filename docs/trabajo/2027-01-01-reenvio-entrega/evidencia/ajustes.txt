@@ -1,0 +1,24 @@
+== Ajustes antes de encender (base origin/dev con #1293). Base propia en 127.0.0.1:5433.
+
+== Con los cambios: integrationTest *Reenvio*
+BUILD SUCCESSFUL in 1m 20s
+
+== Sin cada cambio
+-- A: sin la devolución de incidencias cerradas y sin el rastro de lectura
+CU28ReenvioAvisosDelBancoTest > Dada una devolución cuya incidencia ya se resolvió · Cuando se quiere pedir o aprobar · Entonces sigue frenado FAILED
+CU28ReenvioCuentaTest > Dada la consulta de un reenvío · Cuando muestra la cuenta, también con el interruptor apagado · Entonces queda quién la leyó, de quién y desde dónde FAILED
+26 tests completed, 2 failed
+BUILD FAILED in 32s
+-- B: sin tg_orden_desembolso_anula_pedido
+CU28ReenvioFirmasTest > Dado un pedido de reenvío · Cuando se cambia la constancia en la base antes de aprobar · Entonces ese pedido ya no se puede aprobar ni reponer FAILED
+4 tests completed, 1 failed
+BUILD FAILED in 13s
+-- C: sin tg_orden_desembolso_pedido_nuevo
+CU28ReenvioFirmasTest > Dado un pedido de reenvío · Cuando se cambia la constancia en la base antes de aprobar · Entonces ese pedido ya no se puede aprobar ni reponer FAILED
+4 tests completed, 1 failed
+BUILD FAILED in 13s
+
+== spotlessCheck testBarrido entregas:test entregas:webTest
+BUILD SUCCESSFUL in 3m 28s
+== verificar_criterios, boveda, seguridad, frontend: exit 0 · regenerar --rapido exit 0, sin cambios
+== backoffice: typecheck exit 0; ng test: 405 archivos, 3000 pruebas en verde

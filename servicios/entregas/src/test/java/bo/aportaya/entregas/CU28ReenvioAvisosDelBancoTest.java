@@ -38,7 +38,7 @@ class CU28ReenvioAvisosDelBancoTest extends BaseDeReenvio {
 
     private void frenado(Caso c, SalidaOrden vieja) {
         assertThat(abiertas(c)).isEqualTo(1);
-        assertThat(encendido().consultar(vieja.ordenId(), pide).impedimento())
+        assertThat(encendido().consultar(vieja.ordenId(), IP, pide).impedimento())
                 .isEqualTo(Impedimento.AVISO_SIN_CONCILIAR);
         assertThat(ordenes(c.entregaId())).isEqualTo(1);
         assertThat(asientos(c.entregaId())).isEmpty();
@@ -55,7 +55,7 @@ class CU28ReenvioAvisosDelBancoTest extends BaseDeReenvio {
             devuelve(vieja.ordenId(), monto);
 
             frenado(c, vieja);
-            assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), pide)))
+            assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), IP, pide)))
                     .isEqualTo("AP-CU28-32");
             fixtura.limpiar();
         }
@@ -75,6 +75,33 @@ class CU28ReenvioAvisosDelBancoTest extends BaseDeReenvio {
             assertThat(codigoDe(() -> aprobar(vieja.ordenId(), pedido, aprueba)))
                     .isEqualTo("AP-CU28-32");
             frenado(c, vieja);
+            fixtura.limpiar();
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una devolución cuya incidencia ya se resolvió · Cuando se quiere pedir o aprobar · Entonces sigue frenado")
+    void devolucionConIncidenciaResuelta() {
+        for (String monto : new String[] {"1000.00", "6000.00"}) {
+            Caso c = caso(true, true);
+            SalidaOrden vieja = rechazada(c);
+            UUID pedido = pedido(vieja.ordenId());
+            devuelve(vieja.ordenId(), monto);
+
+            dslFixtura.execute(
+                    """
+                    UPDATE entregas.incidencia_entrega
+                       SET estado = 'RESUELTA', resolucion = 'Conciliada (prueba)'
+                     WHERE entrega_id = ?""",
+                    c.entregaId());
+
+            assertThat(abiertas(c)).isZero();
+            assertThat(encendido().consultar(vieja.ordenId(), IP, pide).impedimento())
+                    .isEqualTo(Impedimento.AVISO_SIN_CONCILIAR);
+            assertThat(codigoDe(() -> aprobar(vieja.ordenId(), pedido, aprueba)))
+                    .isEqualTo("AP-CU28-32");
+            assertThat(ordenes(c.entregaId())).isEqualTo(1);
             fixtura.limpiar();
         }
     }

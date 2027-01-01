@@ -124,7 +124,7 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
                 List.of(new ConstanciaPedida(id, REFERENCIA, hoy().minusDays(1))),
                 List.of(new ConstanciaPedida(UUID.randomUUID(), REFERENCIA, hoy())),
                 List.of(constancia(id).get(0), constancia(id).get(0)))) {
-            assertThat(codigoDe(() -> encendido().pedir(id, mala, pide))).isEqualTo("AP-CU28-31");
+            assertThat(codigoDe(() -> encendido().pedir(id, mala, IP, pide))).isEqualTo("AP-CU28-31");
         }
         assertThat(contar(
                         """
@@ -142,8 +142,8 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         SalidaOrden vieja = rechazada(c);
         var apagado = reenvio(desembolsoCU, false);
 
-        assertThat(apagado.consultar(vieja.ordenId(), pide).impedimento()).isEqualTo(Impedimento.REENVIO_APAGADO);
-        assertThat(codigoDe(() -> apagado.pedir(vieja.ordenId(), constancia(vieja.ordenId()), pide)))
+        assertThat(apagado.consultar(vieja.ordenId(), IP, pide).impedimento()).isEqualTo(Impedimento.REENVIO_APAGADO);
+        assertThat(codigoDe(() -> apagado.pedir(vieja.ordenId(), constancia(vieja.ordenId()), IP, pide)))
                 .isEqualTo("AP-CU28-30");
         UUID pedido = pedido(vieja.ordenId());
         assertThat(codigoDe(() -> apagado.aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba)))
@@ -160,7 +160,7 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         UUID primero = pedido(vieja.ordenId());
         ContextoSesion participante = c.ctx();
 
-        assertThat(codigoDe(() -> encendido().consultar(vieja.ordenId(), participante)))
+        assertThat(codigoDe(() -> encendido().consultar(vieja.ordenId(), IP, participante)))
                 .isEqualTo("AP-CU28-14");
         assertThat(codigoDe(() ->
                         encendido().aprobar(vieja.ordenId(), primero, destino(vieja.ordenId()), FIRMA, participante)))
@@ -174,7 +174,8 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
 
         // Repetir el mismo pedido no lo cambia; uno corregido lo reemplaza y el viejo ya no se aprueba.
         assertThat(pedido(vieja.ordenId())).isEqualTo(primero);
-        encendido().pedir(vieja.ordenId(), List.of(new ConstanciaPedida(vieja.ordenId(), "OTRA-REF-2", hoy())), pide);
+        encendido()
+                .pedir(vieja.ordenId(), List.of(new ConstanciaPedida(vieja.ordenId(), "OTRA-REF-2", hoy())), IP, pide);
         assertThat(codigoDe(
                         () -> encendido().aprobar(vieja.ordenId(), primero, destino(vieja.ordenId()), FIRMA, aprueba)))
                 .isEqualTo("AP-CU28-34");
@@ -198,8 +199,9 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         assertThat(codigoDe(() ->
                         encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, deOperador())))
                 .isEqualTo("AP-CU28-34");
-        assertThat(encendido().consultar(vieja.ordenId(), pide).impedimento()).isEqualTo(Impedimento.YA_ENVIADA);
-        assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), pide)))
+        assertThat(encendido().consultar(vieja.ordenId(), IP, pide).impedimento())
+                .isEqualTo(Impedimento.YA_ENVIADA);
+        assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), IP, pide)))
                 .isEqualTo("AP-CU28-32");
     }
 
@@ -214,7 +216,7 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         contesta(segunda.ordenId(), "CUENTA_CERRADA");
         otraCuenta(c, "6011223344");
 
-        var estado = encendido().consultar(segunda.ordenId(), pide);
+        var estado = encendido().consultar(segunda.ordenId(), IP, pide);
         assertThat(estado.impedimento()).isNull();
         assertThat(estado.porDocumentar()).extracting(o -> o.id()).containsExactly(segunda.ordenId());
         var tercera = encendido()

@@ -68,6 +68,33 @@ class CU28ReenvioFirmasTest extends BaseDeReenvio {
 
     @Test
     @DisplayName(
+            "Dado un pedido de reenvío · Cuando se cambia la constancia en la base antes de aprobar · Entonces ese pedido ya no se puede aprobar ni reponer")
+    void cambiarLaConstanciaExigePedirDeNuevo() {
+        Caso c = caso(true, true);
+        SalidaOrden vieja = rechazada(c);
+        UUID pedido = pedido(vieja.ordenId());
+
+        comoElServicio(
+                pide,
+                "UPDATE entregas.orden_desembolso SET constancia_referencia = 'OTRA-REFERENCIA-3' WHERE id = ?",
+                vieja.ordenId());
+
+        assertThat(codigoDe(() -> aprobar(vieja.ordenId(), pedido, aprueba))).isEqualTo("AP-CU28-34");
+        // Quien lo pidio intenta reponer el mismo numero: la base le pone otro.
+        comoElServicio(
+                pide,
+                """
+                UPDATE entregas.orden_desembolso SET reenvio_pedido = ?::uuid, reenvio_pedido_por = ?::uuid,
+                       reenvio_pedido_en = now() WHERE id = ?""",
+                pedido,
+                pide.usuarioId(),
+                vieja.ordenId());
+        assertThat(codigoDe(() -> aprobar(vieja.ordenId(), pedido, aprueba))).isEqualTo("AP-CU28-34");
+        assertThat(ordenes(c.entregaId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
             "Dado un pedido sin aprobar · Cuando otra persona lo vuelve a pedir · Entonces queda entero a su nombre y la primera lo puede aprobar")
     void sinAprobarSeReemplazaEntero() {
         Caso c = caso(true, true);
@@ -76,7 +103,7 @@ class CU28ReenvioFirmasTest extends BaseDeReenvio {
         ContextoSesion segunda = deOperador();
 
         UUID nuevo = encendido()
-                .pedir(vieja.ordenId(), constancia(vieja.ordenId()), segunda)
+                .pedir(vieja.ordenId(), constancia(vieja.ordenId()), IP, segunda)
                 .pedido()
                 .id();
 

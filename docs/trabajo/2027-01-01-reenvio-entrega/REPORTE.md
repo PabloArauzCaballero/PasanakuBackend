@@ -1,10 +1,10 @@
-> **AVANCE: 14 / 14 — 100 %.**
+> **AVANCE: 17 / 18 — 94,4 %.**
 
 # Reporte — Volver a enviar una entrega cuya orden rechazó el banco
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-reenvio-entrega-20270101` · PR #1293 (borrador, sin fusionar)
 - Peldaño: `TESTED` en servidor y backoffice. No hay `VERIFIED`: no se ejercitó contra el sistema levantado.
-- La CI estaba en verde en `b7e2abe15e`, pero la revisión independiente encontró que **una devolución del banco sobre la orden rechazada no frenaba el reenvío** (bolsa 6000, devolución de 1000, salía una segunda orden). Corregido, con la CI en verde sobre `d7d2573ad0`. Falta que el revisor lo vuelva a mirar.
+- La CI estaba en verde en `b7e2abe15e`, pero la revisión independiente encontró que **una devolución del banco sobre la orden rechazada no frenaba el reenvío** (bolsa 6000, devolución de 1000, salía una segunda orden). Corregido, con la CI en verde sobre `d7d2573ad0`. El #1293 se aprobó en la segunda revisión; los tres ajustes previos a encender el interruptor van en otra rama (`claude/f1-reenvio-ajustes-20270101`).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -24,8 +24,16 @@
 | H2.S1.M6 | PLAN y REPORTE con la devolución | — | archivos |
 | H2.S1.M7 | CI de las correcciones en verde | `gh pr checks 1293` | PASS en `d7d2573ad0` (corridas 53170876791 y 53170876126) · `evidencia/ci.txt` |
 
+| H3.S1.M1 | La devolución frena aunque su incidencia se cierre | `integrationTest --tests '*Reenvio*'` | PASS; roja sin el cambio · `evidencia/ajustes.txt` |
+| H3.S1.M2 | Cambiar la constancia anula el pedido; el número lo pone la base | `CU28ReenvioFirmasTest` | PASS; roja sin cada disparador |
+| H3.S1.M3 | Rastro de lectura de la cuenta, también apagado | `CU28ReenvioCuentaTest` | PASS; roja sin el registro |
+
 ## A medias
-Ninguna.
+### H3.S1.M4 — CI de los ajustes
+- Qué anda: pruebas dirigidas y gates en la Mac (`evidencia/ajustes.txt`).
+- Qué no anda: nada visto.
+- Qué falta exactamente: la corrida de GitHub Actions.
+- Dónde quedó: rama `claude/f1-reenvio-ajustes-20270101`, compila.
 
 ## Pendiente
 Ninguna.
@@ -54,7 +62,7 @@ Ninguna.
 Riesgo residual: el patrón de la referencia admite dígitos, así que nada impide que alguien escriba ahí un número de cuenta; la pantalla lo advierte.
 
 ## Evidencia
-`evidencia/revision.txt` (segunda vuelta), `evidencia/esquema.txt`, `pruebas-servidor.txt`, `backoffice.txt`, `gates.txt`, `ci.txt`.
+`evidencia/ajustes.txt` (ajustes), `evidencia/revision.txt` (segunda vuelta), `evidencia/esquema.txt`, `pruebas-servidor.txt`, `backoffice.txt`, `gates.txt`, `ci.txt`.
 
 ## No cubierto
 - Capturas del diálogo (viewports y temas): no se tomaron. El cambio visual está verificado solo por pruebas de componente y axe sin contraste.
@@ -68,7 +76,8 @@ La primera corrida de CI falló: `SeguridadWebTest` no doblaba el caso de uso nu
 ## Riesgos residuales
 - Si el banco informa el pago de la orden vieja después de enviada la nueva, la nueva no se puede retirar: queda incidencia CRITICA.
 - Una entrega con un pago informado sobre una rechazada queda sin reenvío aunque la incidencia se cierre.
-- Una entrega con **cualquier** devolución anotada en alguna orden (también una total, bien asentada) queda sin reenvío: es la regla pedida, al pie de la letra.
+- Una entrega con **cualquier** devolución avisada por el banco en alguna orden (anotada en la orden o en una incidencia, abierta o cerrada, parcial o total ya conciliada) queda sin reenvío. Es conservador a propósito y queda así; destrabarla hoy no tiene camino en el sistema.
+- Las incidencias abiertas que no son devoluciones (diferencias de un pago) frenan mientras sigan abiertas.
 - Una devolución que llegue después de aprobada la nueva orden no la retira: queda incidencia CRITICA.
 - `logServerErrorDetail` cubre lo que recibe la aplicación `entregas`; el registro del propio servidor PostgreSQL sigue guardando el `DETAIL`. No se tocó ningún servidor.
 - Los disparadores de firma confían en `app.usuario_id`, como las demás firmas de la base: quien ejecute SQL suelto con el rol del servicio puede fijarlo.
@@ -77,6 +86,5 @@ La primera corrida de CI falló: `SeguridadWebTest` no doblaba el caso de uso nu
 - Decidido sin confirmar: pide `ENTREGA_EJECUTAR`, aprueba `ENTREGA_AUTORIZAR` (permisos y cargos existentes); acto `EMITIR_DESEMBOLSO`; se usa el proveedor de la orden rechazada y la cuenta apta vigente; un pedido no aprobado se puede reemplazar.
 - La pantalla, con un pedido vigente, no ofrece corregirlo; el servidor sí lo permite.
 - Hoy una orden solo queda `RECHAZADA` por motivos de la cuenta (`ReintentoDeDesembolso.NO_EJECUTADA`), así que en la práctica **siempre hace falta otra cuenta**, y marcada como principal (la emisión prefiere la principal). Se usó la lista que ya impide repetir cuenta en una devolución, que incluye inactiva y moneda distinta. A confirmar con el dueño.
-- Para el dueño: si una devolución total ya conciliada debe dejar de frenar.
 - Para Contabilidad: qué asiento lleva un pago informado sobre una orden rechazada, y cómo se destraba después esa entrega.
 - Para el dueño: si la constancia necesita un archivo adjunto además de la referencia y la fecha.

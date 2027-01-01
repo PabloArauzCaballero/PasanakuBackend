@@ -44,8 +44,9 @@ public class ReenvioRepositorio {
     }
 
     /**
-     * El banco aviso algo de una orden de esta entrega: una devolucion anotada, o una incidencia abierta que la nombra. No
-     * todos esos avisos dejan {@code referencia_proveedor} (una devolucion sobre una orden rechazada no la escribe). Se
+     * El banco aviso algo de una orden de esta entrega: una devolucion (anotada en la orden o en una incidencia, este como
+     * este: cerrarla no deshace que la plata se movio), o una incidencia abierta que nombra la orden. No todos esos avisos
+     * dejan {@code referencia_proveedor} (una devolucion sobre una orden rechazada no la escribe). Se
      * llama en una sentencia aparte, DESPUES de {@link #bloquear}: con el candado tomado, ve lo que confirmo quien lo tenia
      * antes.
      */
@@ -58,12 +59,19 @@ public class ReenvioRepositorio {
                                     AND (o.devolucion_ref IS NOT NULL OR o.devuelta_en IS NOT NULL))
                             OR EXISTS (
                                  SELECT 1
+                                   FROM entregas.incidencia_entrega i, jsonb_array_elements(i.evidencias) AS e(dato)
+                                  WHERE i.entrega_id = ?
+                                    AND e.dato->>'hecho' IN ('DEVOLUCION', 'DEVOLUCION_DE_OTRO_IMPORTE',
+                                                             'DEVOLUCION_SIN_REFERENCIA_VALIDA'))
+                            OR EXISTS (
+                                 SELECT 1
                                    FROM entregas.orden_desembolso o
                                    JOIN entregas.incidencia_entrega i
                                      ON i.evidencias @> jsonb_build_array(jsonb_build_object('ordenId', o.id::text))
                                   WHERE o.entrega_id = ? AND i.entrega_id = o.entrega_id
                                     AND i.estado IN ('ABIERTA', 'EN_GESTION', 'ESCALADA'))
                         """,
+                        entregaId,
                         entregaId,
                         entregaId)
                 .get(0, Boolean.class);
