@@ -58,9 +58,9 @@ echo "grafana-abcdefghijklmnopqrstuvwx-111111111111 no" >> sim/contenedores; T "
 cp respaldos/reinicios-antes.txt sim/an; echo "id-grafana-abcdefghijklmnopqrstuvwx-111111111111|/grafana-abcdefghijklmnopqrstuvwx-111111111111|0|exited|137" >> respaldos/reinicios-antes.txt; T "ya estaba detenido antes del pase" '^SEGUIR$'; cp sim/an respaldos/reinicios-antes.txt
 echo "grafana-abcdefghijklmnopqrstuvwx-222222222222 si" >> sim/contenedores; T "detenido, con otro igual andando" '^SEGUIR$'; sed -i /^grafana/d sim/contenedores
 # el que copia los archivos de Grafana termina solo: con salida 0 no frena, con otra salida si
-R() { . pase/juicios.sh; printf 'id-x|/%s-abcdefghijklmnopqrstuvwx-111111111111|0|exited|%s\n' "$1" "$2" > sim/rn; reinicios_nuevos /dev/null sim/rn; }
+R() { . pase/juicios.sh; printf 'id-x|/%s-abcdefghijklmnopqrstuvwx-111111111111|0|%s|%s\n' "$1" "${3:-exited}" "$2" > sim/rn; reinicios_nuevos /dev/null sim/rn; }
 [ -z "$(R grafana-archivos 0)" ] && echo "bien grafana-archivos termino con salida 0" || echo "MAL  grafana-archivos con salida 0 frena"
-for x in "grafana-archivos 1" "grafana 0"; do R $x | grep -q '^PARAR: esta detenido grafana' && echo "bien frena: $x" || echo "MAL  no frena: $x"; done
+for x in "grafana-archivos 1" "grafana-archivos 0 created" "grafana 0"; do R $x | grep -q '^PARAR: esta detenido grafana' && echo "bien frena: $x" || echo "MAL  no frena: $x"; done
 sed -i 's/otroproyecto 5/otroproyecto 6/' sim/reinicios; T "se reinicia otro proyecto de la maquina: avisa y sigue" 'AVISAR.*otroproyecto'; grep -q '^SEGUIR$' sim/v.log || echo "MAL  no siguio"
 sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-999999999999 si/' sim/contenedores; T "despues del Redeploy, contenedores nuevos" '^SEGUIR$'
 sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-888888888888 si/' sim/contenedores; echo "$(c identidad) 1" >> sim/reinicios; T "despues del Redeploy, identidad se reinicio" 'PARAR: identidad-.* se reinicio 1 veces'
