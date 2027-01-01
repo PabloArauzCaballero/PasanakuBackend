@@ -41,6 +41,7 @@ const COLUMNAS: Columna<RestriccionDeCobranza>[] = [
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .resultado:empty { display: none; }
     .resultado:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); border-radius: var(--r-md); }
+    .persona { display: inline-block; max-inline-size: 14ch; overflow-wrap: anywhere; }
     .deuda { display: flex; flex-wrap: wrap; gap: var(--s2); }
     .cuerpo { display: grid; gap: var(--s3); }
     p { margin: 0; overflow-wrap: anywhere; }
@@ -55,6 +56,7 @@ const COLUMNAS: Columna<RestriccionDeCobranza>[] = [
       <ap-listado-de-bandeja [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" nombreDeRegistros="restricciones" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [ayudaDeBusqueda]="t.ayudaDeBusqueda">
         <ng-template #celda let-x let-columna="columna">
           @switch (columna.clave) {
+            @case ('usuarioId') { <span class="persona">{{ x.usuarioId }}</span> }
             @case ('nivel') { <ap-chip-estado tono="aviso">{{ nombreDelNivel(x.nivel) }}</ap-chip-estado> }
             @case ('deudaViva') {
               <span class="deuda">@for (d of x.deudaViva; track d.moneda) { <ap-monto [monto]="d.monto" [moneda]="d.moneda" /> } @empty { {{ t.sinDeuda }} }</span>
