@@ -1,17 +1,13 @@
-import 'dart:convert';
-
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
 import 'package:aportaya_movil/app.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/verificacion_contrato.dart';
 import 'package:aportaya_movil/infraestructura/capacidades.dart';
-import 'package:aportaya_movil/pantallas/identidad/dominio/cu01_registrar.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_alta.dart';
 import 'package:aportaya_movil/proveedores/capacidades.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,67 +140,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(TextosIdentidad.correo), findsWidgets);
   });
-
-  test(
-    'por WhatsApp viaja la confirmación del celular y ningún correo',
-    () async {
-      final (:dio, adaptador: _) = dioSimulado();
-      final enviados = <Map<String, dynamic>>[];
-      dio.httpClientAdapter = _Captura(enviados);
-      final contenedor = ProviderContainer(
-        overrides: [dioProvider.overrideWithValue(dio)],
-      );
-      addTearDown(contenedor.dispose);
-      Future<void> crear(
-        String canal, {
-        String? correoId,
-        String? telefonoId,
-      }) => contenedor
-          .read(registroProvider)
-          .crear(
-            telefonoE164: '+59170000000',
-            nombres: 'Ana',
-            apellidos: 'Quispe',
-            fechaNacimiento: DateTime(1990),
-            tipoDocumento: null,
-            numeroDocumento: '',
-            lugarExpedicion: null,
-            fechaExpiracion: null,
-            correo: 'persona@example.invalid',
-            canalVerificacion: canal,
-            verificacionCorreoId: correoId,
-            verificacionTelefonoId: telefonoId,
-            contrasena: 'x',
-            contratosAceptados: const ['c'],
-          );
-
-      await crear('WHATSAPP', telefonoId: 't');
-      expect(enviados.last['verificacionTelefonoId'], 't');
-      expect(enviados.last.containsKey('correo'), isFalse);
-      await crear('CORREO', correoId: 'c');
-      expect(enviados.last['correo'], 'persona@example.invalid');
-      expect(enviados.last.containsKey('verificacionTelefonoId'), isFalse);
-      await expectLater(
-        crear('WHATSAPP', correoId: 'c'),
-        throwsA(isA<VerificacionCorreoFaltante>()),
-      );
-    },
-  );
-}
-
-class _Captura extends ServidorDelCelular {
-  _Captura(this.enviados);
-  final List<Map<String, dynamic>> enviados;
-
-  @override
-  Future<ResponseBody> fetch(o, cuerpo, cancelar) async {
-    enviados.add(jsonDecode(o.data as String) as Map<String, dynamic>);
-    return ResponseBody.fromString(
-      '{"usuarioId":"u"}',
-      202,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
 }

@@ -63500,6 +63500,237 @@
     }
   },
   {
+    "id": "identidad-canalesDeVerificacion",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/usuarios/verificaciones/canales",
+    "operationId": "canalesDeVerificacion",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Por donde se puede confirmar el alta hoy",
+    "explicacionNegocio": "La app lo pregunta para saber si ofrece el celular (WhatsApp). `CORREO` esta siempre; `WHATSAPP` solo con `IDENTIDAD_WHATSAPP_HABILITADO`. Ruta publica: ocurre antes de que exista la cuenta.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `canalesDeVerificacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "CanalesDeVerificacion",
+      "campos": [
+        {
+          "nombre": "canales",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "CORREO y, con el interruptor encendido, WHATSAPP"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "canales": [
+        "Ejemplo de texto"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Canales disponibles",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-solicitarVerificacionTelefono",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/verificaciones/telefono",
+    "operationId": "solicitarVerificacionTelefono",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Enviar por WhatsApp el codigo que confirma el celular del alta",
+    "explicacionNegocio": "El codigo lo genera y lo comprueba la pasarela (ADR-100); identidad no lo guarda. La respuesta es la misma tenga o no cuenta ese numero: no se mira. Topes por numero, por red y en total en la base de identidad. Errores 422: AP-CU01-23 WhatsApp no disponible (queda el correo) · AP-CU01-24 el numero no tiene WhatsApp · AP-CU01-25 hay que esperar, con `detalle.segundos`.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `solicitarVerificacionTelefono`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `solicitarVerificacionTelefono`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "SolicitudVerificacionTelefono",
+      "campos": [
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\+591\\d{8}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "telefonoE164": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Codigo enviado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarVerificacionTelefono",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/verificaciones/telefono/{verificacionId}/confirmacion",
+    "operationId": "confirmarVerificacionTelefono",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Confirmar el codigo recibido por WhatsApp",
+    "explicacionNegocio": "Errores 422: AP-CU01-26 codigo incorrecto · AP-CU01-27 el codigo ya no sirve (vencido, usado, de otro numero, demasiados intentos o perdido en un reinicio) · AP-CU01-23 WhatsApp no disponible (el intento no se gasta).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarVerificacionTelefono`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `confirmarVerificacionTelefono`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConfirmacionVerificacionTelefono",
+      "campos": [
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\+591\\d{8}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{6}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VerificacionTelefonoConfirmada",
+      "campos": [
+        {
+          "nombre": "verificada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificada de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "telefonoE164": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "verificada": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Celular confirmado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-registrarUsuario",
     "servicio": "identidad",
     "metodo": "POST",
@@ -63574,23 +63805,30 @@
         {
           "nombre": "correo",
           "tipo": "string (email)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 150",
-          "descripcion": "Correo que se confirma antes del alta y que luego recibe extractos y comprobantes de la billetera."
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Correo que se confirma antes del alta y que luego recibe extractos y comprobantes de la billetera. Obligatorio con `canalVerificacion` CORREO; con WHATSAPP no se manda."
         },
         {
           "nombre": "verificacionCorreoId",
           "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Verificacion de correo ya confirmada. Debe corresponder al mismo correo y se vincula al usuario dentro de la transaccion del alta."
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Verificacion de correo ya confirmada. Debe corresponder al mismo correo y se vincula al usuario dentro de la transaccion del alta. Obligatoria con CORREO."
+        },
+        {
+          "nombre": "verificacionTelefonoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Verificacion del celular ya confirmada (ADR-100). Obligatoria con WHATSAPP; se vincula al usuario y deja su telefono confirmado."
         },
         {
           "nombre": "canalVerificacion",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: CORREO",
-          "descripcion": "El alta confirma el correo mediante un codigo de uso unico."
+          "validacion": "Valores: CORREO, WHATSAPP",
+          "descripcion": "Que contacto confirma el alta con un codigo de uso unico: el correo (por omision) o el celular por WhatsApp."
         },
         {
           "nombre": "documento",
@@ -63617,6 +63855,7 @@
       "contrasena": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
       "verificacionCorreoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "verificacionTelefonoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "canalVerificacion": "CORREO",
       "documento": {
         "tipo": {},
