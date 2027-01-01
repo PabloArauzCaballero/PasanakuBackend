@@ -781,11 +781,9 @@ BEGIN
     END IF;
     RETURN;
   END IF;
-  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
-        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
-       WHERE r.codigo IN ('RESPONSABLE_SEGURIDAD') AND a.revocada_en IS NULL
-         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN
-    v_falta := array_append(v_falta, 'Responsable de seguridad de la información (RESPONSABLE_SEGURIDAD), que restablece accesos y nadie decide el suyo: 2 o más');
+  -- Seguridad se cuenta como R-SEG-33: solo cargos sin vencimiento, porque uno temporal se termina solo y quedaria sin relevo.
+  IF identidad.fn_seg_personas_de_seguridad(NULL, NULL) < 2 THEN
+    v_falta := array_append(v_falta, 'Responsable de seguridad de la información (RESPONSABLE_SEGURIDAD), que restablece accesos y nadie decide el suyo: 2 o más con el cargo sin vencimiento');
   END IF;
   IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
         JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id

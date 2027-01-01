@@ -49,6 +49,31 @@ class CU08GuardaDeAdministradoresTest extends BaseDeGuardas {
         });
     }
 
+    @Test
+    @DisplayName(
+            "Dado una persona fija y otra con vencimiento en Seguridad · Cuando se siembra · Entonces D-1 no se aplica y todo queda como estaba")
+    void unaPersonaConVencimientoNoCuentaComoRelevo() {
+        enTransaccionQueSeDeshace(() -> {
+            comoHoy(Set.of("SEGURIDAD_ACCESO_RESTABLECER", "FONDO_ADMINISTRAR"));
+            persona("RESPONSABLE_SEGURIDAD");
+            persona("RESPONSABLE_SEGURIDAD");
+            persona("TESORERIA");
+            semilla.execute(
+                    """
+                    UPDATE asignacion_rol SET vigente_hasta = now() + interval '30 days'
+                     WHERE id = (SELECT a.id FROM asignacion_rol a JOIN rol r ON r.id = a.rol_id
+                                  WHERE r.codigo = 'RESPONSABLE_SEGURIDAD' AND a.revocada_en IS NULL LIMIT 1)
+                    """);
+            var antes = concesiones();
+
+            semilla.execute(bloque("D-1"));
+
+            assertThat(concesiones()).isEqualTo(antes);
+            assertThat(columna("SELECT count(*)::int FROM identidad.decision_de_acceso WHERE codigo = 'D-1'"))
+                    .isEqualTo(0);
+        });
+    }
+
     private static void aplicarD1() {
         comoHoy(Set.of("SEGURIDAD_ACCESO_RESTABLECER", "FONDO_ADMINISTRAR"));
         persona("RESPONSABLE_SEGURIDAD");
