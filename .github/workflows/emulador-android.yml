@@ -29,8 +29,8 @@ jobs:
           - modo: pago
             servicios: identidad nucleo-financiero tarifas
           - modo: grupo
-            # invitar pregunta antes a notificaciones si el número pidió no recibir (AP-CU69-20).
-            servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento notificaciones
+            # invitar consulta a notificaciones (AP-CU69-20) y pedir unirse, a garantia (AP-CU68-21).
+            servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento notificaciones garantia
           - modo: tienda
             servicios: identidad nucleo-financiero publicidad
     env:

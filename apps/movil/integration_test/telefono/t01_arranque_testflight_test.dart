@@ -2,6 +2,7 @@
 // y la primera llamada al backend TEST no da error de red. Release: el script la corre con --release.
 import 'package:aportaya_movil/pantallas/billetera/cuerpo_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/billetera/textos.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '_telefono.dart';
@@ -27,6 +28,8 @@ void main() {
         }
         await f.captura(t, 'pantalla-inicial');
       }
+      // Se desmonta la app de la comprobación anterior: montada, ignora la ruta inicial con la que `entrar` la arma.
+      await t.pumpWidget(const SizedBox.shrink());
       await entrar(t);
       // El botón de cargar de Inicio: solo se dibuja con la cuenta y el saldo traídos.
       final billetera = find.descendant(
