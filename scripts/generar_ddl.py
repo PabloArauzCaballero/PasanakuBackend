@@ -1167,16 +1167,23 @@ def generar():
                 sql += [
                     f"CREATE TABLE IF NOT EXISTS {q(tabla)}_desborde",
                     f"  PARTITION OF {q(tabla)} DEFAULT;", ""]
+                # Cada mes empieza donde termina el anterior si ya existe: las bases viejas cortan a la
+                # medianoche de La Paz y no en UTC, y el primer mes nuevo se solaparia con el ultimo viejo.
                 sql += [
                     "DO $$",
-                    "DECLARE d DATE := date_trunc('year', current_date)::date;",
+                    "DECLARE",
+                    "  d DATE := date_trunc('year', current_date)::date;",
+                    "  desde TIMESTAMPTZ;",
                     "BEGIN",
                     "  FOR i IN 0..23 LOOP",
+                    "    SELECT (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \\(''([^'']+)''\\)'))[1]::timestamptz",
+                    "      INTO desde FROM pg_class c",
+                    f"     WHERE c.oid = to_regclass('{q(tabla)}_' || to_char(d + ((i - 1) || ' month')::interval, 'YYYYMM'));",
                     "    EXECUTE format(",
                     f"      'CREATE TABLE IF NOT EXISTS {q(tabla)}_%s PARTITION OF {q(tabla)} "
                     "FOR VALUES FROM (%L) TO (%L)',",
                     "      to_char(d + (i || ' month')::interval, 'YYYYMM'),",
-                    "      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',",
+                    "      coalesce(desde, (d + (i || ' month')::interval) AT TIME ZONE 'UTC'),",
                     "      (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');",
                     "  END LOOP;",
                     "END $$;", ""]

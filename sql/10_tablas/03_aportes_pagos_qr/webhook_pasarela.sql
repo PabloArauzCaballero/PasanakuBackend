@@ -54,13 +54,18 @@ CREATE TABLE IF NOT EXISTS aportes.webhook_pasarela_desborde
   PARTITION OF aportes.webhook_pasarela DEFAULT;
 
 DO $$
-DECLARE d DATE := date_trunc('year', current_date)::date;
+DECLARE
+  d DATE := date_trunc('year', current_date)::date;
+  desde TIMESTAMPTZ;
 BEGIN
   FOR i IN 0..23 LOOP
+    SELECT (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \(''([^'']+)''\)'))[1]::timestamptz
+      INTO desde FROM pg_class c
+     WHERE c.oid = to_regclass('aportes.webhook_pasarela_' || to_char(d + ((i - 1) || ' month')::interval, 'YYYYMM'));
     EXECUTE format(
       'CREATE TABLE IF NOT EXISTS aportes.webhook_pasarela_%s PARTITION OF aportes.webhook_pasarela FOR VALUES FROM (%L) TO (%L)',
       to_char(d + (i || ' month')::interval, 'YYYYMM'),
-      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',
+      coalesce(desde, (d + (i || ' month')::interval) AT TIME ZONE 'UTC'),
       (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');
   END LOOP;
 END $$;
