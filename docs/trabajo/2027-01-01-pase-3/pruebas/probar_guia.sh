@@ -99,4 +99,32 @@ guardia ffffffffffffffffffffffffffffffffffffffff si ""; es "limite: reinstalar e
 guardia $V si ""; es "invalido: base tocada y sin «abrir»" 'grep -q "^PARAR.*no esta terminado" "$M/salida" && ! grep -q SIGUE "$M/salida"'
 guardia $V si "SEGUIR 1111111111111111111111111111111111111111"; es "invalido: «abrir» es de otro codigo" 'grep -q "^PARAR" "$M/salida"'
 
+echo "Paso 4-B: la base ya protegida contra lo anotado"
+base() { # volumen_hoy personas_hoy cerrado_hoy codigo_anotado cerrado_anotado
+  M=$T/m$((N += 1)); mkdir -p "$M/raiz/respaldos"; export M
+  printf 'vol /v\n36\n25|100.00\n' >"$M/raiz/respaldos/pg-antes.txt"; [ -z "$4" ] || echo "$4 $5" >"$M/raiz/respaldos/pg-antes.clave"
+  { sed -n '/^cerrado_desde() {/,/^proteger_pg() {/p' "$T/bloques/funciones.sh" | sed '$d'
+    printf 'ver_pg() { printf "%%s\\n" "%s" %s "25|100.00"; }\ncerrado_desde() { echo %s; }\n' "$1" "$2" "$3"; } >"$T/f.sh"
+  correr 'como_antes && echo SIGUE'
+}
+base "vol /v" 36 h1 $V h1; es "correcto: igual que antes" 'grep -qx SIGUE "$M/salida"'
+base "otro /o" 36 h1 $V h1; es "invalido: otro volumen, mismos datos" 'grep -q "^PARAR.*volumen" "$M/salida"'
+base "vol /v" 35 h1 $V h1; es "invalido: faltan datos con TEST cerrado" 'grep -q "^PARAR.*menos datos" "$M/salida"'
+base "vol /v" 37 h1 $V h1; es "limite: hay mas datos con TEST cerrado" 'grep -qx SIGUE "$M/salida"'
+base "vol /v" 35 h2 $V h1; es "limite: TEST se abrio desde entonces" 'grep -qx SIGUE "$M/salida"'
+base "vol /v" 1 h1 "" ""; es "limite: archivo de un pase anterior, sin codigo" 'grep -qx SIGUE "$M/salida"'
+base "vol /v" 1 h1 ffff h1; es "limite: archivo de otro pase, con codigo" 'grep -qx SIGUE "$M/salida"'
+base "otro /o" 36 h1 "" ""; es "invalido: archivo de un pase anterior y otro volumen" 'grep -q "^PARAR.*volumen" "$M/salida"'
+
+echo "Veredicto de un corte de «cerrar»"
+veredicto() { # init · hay_aviso
+  M=$T/m$((N += 1)); mkdir -p "$M/raiz/respaldos/pase"; export M
+  [ "$2" = no ] && echo 'MISMA BASE: SEGUIR' >"$M/raiz/respaldos/pase/cerrar-100.txt" || echo 'AVISAR: no se pudo proteger; SEGUIR' >"$M/raiz/respaldos/pase/cerrar-100.txt"
+  { echo "docker() { echo '$1'; }; E=cerrar; F=respaldos/pase; m=bien; fin=SEGUIR"; sed -n '/^# despues de un «cerrar» repetido/,/^fi$/p' "$D1/ensayo/servidor-simulado/cortar.sh"; echo 'echo "$m"'; } >"$T/f.sh"
+  correr :
+}
+veredicto true no; es "correcto: protegida" 'grep -qx bien "$M/salida"'
+veredicto "<nil>" no; es "invalido: sin init" 'grep -qx MAL "$M/salida"'
+veredicto true si; es "invalido: aviso de no proteger" 'grep -qx MAL "$M/salida"'
+
 if [ $MAL = 0 ]; then echo "TODO BIEN"; else echo "FALLAS: $MAL"; exit 1; fi

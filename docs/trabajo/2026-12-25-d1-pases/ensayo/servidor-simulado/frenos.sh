@@ -31,6 +31,7 @@ cp pase/pase.sh sim/p; sed -i "s/docker ps --filter ancestor=aportaya.esquema:te
 listo desplegar; ver "sin el arreglo de alarmas: comprobar" comprobar; listo comprobar; ver "sin el arreglo de alarmas: confirmar" confirmar; listo confirmar; ver "sin el arreglo de alarmas: abrir" abrir; ver "sin el arreglo de alarmas: volver" volver no
 cp sim/p pase/pase.sh; huella; listo comprobar; echo "   con el arreglo, confirmar corre $(bash pase/pase.sh confirmar 2>&1 < /dev/null | tee sim/confirmar.log | grep -c '^\[') comandos; dice «por detras» $(grep -c 'por detras' sim/confirmar.log) veces"
 touch sim/esquema-corriendo; listo desplegar; ver "el cambio de base sigue por detras" comprobar; rm sim/esquema-corriendo
+bash "$(dirname "$0")/volumen.sh" # la base y su volumen (paso 4-B)
 # de «abrir» se deja solo su comando: los otros miran cargos y parametros que la demostracion no tiene
 cp pase/bloques/indice.tsv sim/indice; grep -P '\tabrir\t' sim/indice > pase/bloques/indice.tsv; (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella)
 listo confirmar; touch pase/estado/base-tocada; ver "abrir" abrir; ls respaldos | grep -c pase-en-curso; ver "volver despues de abrir" volver "BORRAR LO NUEVO"

@@ -28,4 +28,17 @@ instalar.sh: no cambiar de codigo con un pase a medias
   bien  limite: reinstalar el mismo pase a medias
   bien  invalido: base tocada y sin «abrir»
   bien  invalido: «abrir» es de otro codigo
+Paso 4-B: la base ya protegida contra lo anotado
+  bien  correcto: igual que antes
+  bien  invalido: otro volumen, mismos datos
+  bien  invalido: faltan datos con TEST cerrado
+  bien  limite: hay mas datos con TEST cerrado
+  bien  limite: TEST se abrio desde entonces
+  bien  limite: archivo de un pase anterior, sin codigo
+  bien  limite: archivo de otro pase, con codigo
+  bien  invalido: archivo de un pase anterior y otro volumen
+Veredicto de un corte de «cerrar»
+  bien  correcto: protegida
+  bien  invalido: sin init
+  bien  invalido: aviso de no proteger
 TODO BIEN

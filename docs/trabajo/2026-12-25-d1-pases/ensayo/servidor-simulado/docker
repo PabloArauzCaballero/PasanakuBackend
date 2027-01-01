@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Doble de docker para ensayar los guiones del pase. La base es de verdad; el resto contesta como un servidor sano.
 Contenedores: $SIM/contenedores, una linea «nombre estado». Coolify: $SIM/coolify.env. Canales: $SIM/topicos."""
-import os, re, sys
+import os, re, sys, time
 a = sys.argv[1:]; todo = ' '.join(a)
 F = os.environ['SIM']; REAL = os.environ['DOCKER_REAL']
 def real(): os.execv(REAL, ['docker'] + a)
@@ -16,13 +16,15 @@ if a[0] == 'inspect' and ('NanoCpus' in todo or '{{.ID}}|' in todo): # sim/reini
         print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{137 if quieto else 0}" if '{{.ID}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
     sys.exit()
 # Prometheus: monta un archivo de la carpeta de la aplicacion, valida, contesta «listo» y se reinicia
-if a[0] == 'inspect' and '.Mounts' in todo: print(os.path.dirname(F) + '/app/prometheus.yml'); sys.exit()
+if a[0] == 'inspect' and '.Mounts' in todo and any(x.startswith('prometheus-') for x in a): print(os.path.dirname(F) + '/app/prometheus.yml'); sys.exit()
 if a[0] == 'exec' and any(x.startswith('prometheus-') for x in a):
     if 'promtool' in todo: sys.exit(0 if 'scrape_configs' in sys.stdin.read() else 'promtool: no valido')
     sys.exit()
 if a[0] == 'restart':
     if a[1] not in [n for n, _ in leer()]: sys.exit('No such container: ' + a[1])
     print(a[1]); sys.exit()
+if a[0] == 'inspect' and 'FinishedAt' in todo: # la hora en que se detuvo: solo cambia si estaba andando
+    m = F + '/detenido-' + a[-1]; print(open(m).read() if os.path.exists(m) else '0001-01-01T00:00:00Z'); sys.exit()
 if a[0] == 'exec' and 'kafka-' in todo and os.path.exists(F + '/kafka-caido'): sys.exit('Error response from daemon: container aportaya-kafka is not running')
 if a[0] == 'exec' and 'prestada-identidad' in a: real() # el contenedor prestado es de verdad
 if a[0] == 'inspect' and 'NetworkSettings' in todo: print('127.0.0.1 '); sys.exit()
@@ -46,6 +48,9 @@ elif a[0] in ('stop', 'start'):
     if a[0] == 'stop' and any(x.startswith('alarmas-') for x in a): # al detenerla se cae su conexion directa a la base
         os.system(REAL + " exec aportaya-postgres psql -U pasanaku -d postgres -qtAc \"select pg_terminate_backend(pid) from pg_stat_activity where application_name='alarmas'\" > /dev/null")
     c = leer(); hay = {n for n, _ in c} | {'aportaya-pgbouncer', 'coolify'}
+    if a[0] == 'stop':
+        for x, e in c:
+            if x in a[1:] and e == 'si': open(F + '/detenido-' + x, 'w').write(str(time.time_ns()))
     for x in a[1:]: print(x) if x in hay else print('No such container: ' + x, file=sys.stderr)
     guardar([(n, ('no' if a[0] == 'stop' else 'si') if n in a[1:] else e) for n, e in c])
     sys.exit(any(x not in hay for x in a[1:]) or len(a) < 2)
