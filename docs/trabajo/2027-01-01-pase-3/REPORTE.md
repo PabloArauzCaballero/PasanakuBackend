@@ -25,7 +25,6 @@ Ninguna.
 ## Pendiente
 | Qué | Quién |
 |---|---|
-| Fijar el código final: `fijar.sh <commit de 40>` y subir. Regenera `MIRAR.md`, que todavía es el del segundo pase | Orquestadora |
 | Instalar el guion del reinicio (Paso 9) | Con el sí de la orquestadora |
 
 ## Evidencia
@@ -52,11 +51,11 @@ Referencia: la batería del segundo pase (corrida 53108383515) ya daba las de «
 
 ## El paso 4-B en este pase
 Según una consulta de solo lectura de la orquestadora (2027-01-01; no la hice yo), la base de TEST ya tiene `init=true` y sigue
-`respaldos/pg-antes.txt` del segundo pase (30/12 15:55), con cantidades viejas. Se espera `ya estaba protegida: SEGUIR`: de ese archivo
+`respaldos/pg-antes.txt` del primer pase (30/12 15:55), con cantidades viejas. Se espera `ya estaba protegida: SEGUIR`: de ese archivo
 solo se compara el volumen. Ensayado con la base protegida desde el comienzo y el archivo viejo, con menos y con más datos.
 
 ## No cubierto
-- No leí el `pg-antes.txt` del servidor. Se supone el formato que escribe la guía del segundo pase (mismo `ver_pg`). Si sus líneas de volumen no coinciden con las de hoy, dirá `PARAR`.
+- El `pg-antes.txt` del servidor (primer pase) se comparó el 1/1/2027 en solo lectura con los montajes de hoy de la base: `IGUAL`. No cubre un cambio posterior a esa hora.
 - La hora de detención de la entrada (`State.FinishedAt`) es un doble en el ensayo.
 - En el ensayo, Docker, Coolify, Kafka, systemd, GitHub y el despliegue son dobles: no se construyen imágenes ni se levantan servicios. `confirmar` no corre entero.
 - `caido.sh`, `borrado.sh` y `paralelo.sh` no se corrieron.
