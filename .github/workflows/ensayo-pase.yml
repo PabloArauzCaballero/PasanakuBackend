@@ -44,7 +44,7 @@ jobs:
           echo '== preparar'; grep -E '^(PARAR|AVISAR)' preparar.txt | cut -c1-300; tail -5 preparar.txt | cut -c1-300
           # en rojo si alguna salida tiene MAL, o si una serie no llego a probar nada
           R=0; for f in cortes.txt fallas.txt frenos.txt revision.txt; do grep -q '^bien' $f || { echo "sin resultados: $f"; R=1; }; done
-          ! grep -H '^MAL' *.txt | cut -c1-300 || R=1; exit $R
+          ! grep -q '^MAL' *.txt || R=1; exit $R
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: salidas, path: '${{ runner.temp }}/salidas', retention-days: 7}
