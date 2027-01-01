@@ -46,6 +46,9 @@ otro=${ocupan[0]}
 nombre=$(docker inspect -f '{{.Name}}' "$otro" 2>/dev/null); nombre=${nombre#/}
 [ "$nombre" != "$BASE" ] || { dice "PARAR: el que ocupa la IP es la propia base"; exit 1; }
 
+# uno creado con --rm se borra al detenerlo y no habria como devolverlo
+[ "$(docker inspect -f '{{.HostConfig.AutoRemove}}' "$otro" 2>/dev/null)" = false ] || { dice "PARAR: $nombre se borraria al detenerlo; no se toca nada"; exit 1; }
+
 # pase lo que pase, lo que se detuvo vuelve a arrancar
 devolver() {
   [ -n "$otro" ] || return 0
