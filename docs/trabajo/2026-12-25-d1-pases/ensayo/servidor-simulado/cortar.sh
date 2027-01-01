@@ -21,4 +21,5 @@ fi
 echo "$m $E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $fin"
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200
 # con MAL, lo que dijo el ultimo comando y como quedo la base: sin eso no se sabe de quien es la falla
-[ $m = bien ] || { ls -t "$F/$E"-[0-9]*.txt | head -1 | xargs tail -25 | sed 's/^/    | /' | cut -c1-200; docker ps -a --format '{{.Names}} {{.Status}}' | grep postgres | sed 's/^/    | /'; }
+[ $m = bien ] || { grep -hE '^(psql:|ERROR|FATAL|fatal:|Error response|OCI runtime|Traceback)|No such (container|file)|command not found|Permission denied' "$F/$E"-[0-9]*.txt | head -8 | sed 's/^/    ! /' | cut -c1-200
+  ls -t "$F/$E"-[0-9]*.txt | head -1 | xargs tail -25 | sed 's/^/    | /' | cut -c1-200; docker ps -a --format '{{.Names}} {{.Status}}' | grep postgres | sed 's/^/    | /'; }
