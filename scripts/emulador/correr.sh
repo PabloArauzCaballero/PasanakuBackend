@@ -53,6 +53,7 @@ case "$modo" in
       sed 's/|SALDO|/|SALDO-TRAS-RECARGA|/' >> "$evid/resumen.txt" || fallo=1
     # Una sola acreditación de los Bs 50 de t10 sobre los Bs 590.
     grep -q 'PREPARAR|SALDO-TRAS-RECARGA|.*"disponible": {"monto": "640.00"' "$evid/resumen.txt" || { echo "saldo: la recarga no sumó exactamente Bs 50" >> "$evid/resumen.txt"; fallo=1; }
+    probar e06_cobros_por_reclamar_test
     ;;
   grupo) probar e03_grupo_leido_y_lleno_test ;;
   tienda)
