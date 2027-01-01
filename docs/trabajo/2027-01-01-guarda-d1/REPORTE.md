@@ -1,9 +1,9 @@
 # Reporte — La guarda D-1 cuenta a Seguridad igual que R-SEG-33
 
-> **AVANCE: 3 / 4 — 75 %.**
+> **AVANCE: 4 / 4 — 100 %.**
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: claude/f1-guarda-d1-20270101
-- Peldaño: TESTED en la base (casos en SQL); la prueba Java queda pendiente de la CI.
+- Peldaño: TESTED (casos en SQL contra base propia y CI en verde).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -11,13 +11,10 @@
 | H1.S1.M1 | La guarda usa `identidad.fn_seg_personas_de_seguridad(NULL, NULL)`; el aviso dice «sin vencimiento» | `python3 scripts/generar_semillas.py`; `git diff --stat` | Cambian solo el JSON y el SQL generado |
 | H1.S1.M2 | Fija + temporal: antes aplicaba, ahora avisa y no cambia nada. Dos fijas: aplica. Ya aplicada: no se devuelve | `bash docs/trabajo/2027-01-01-guarda-d1/evidencia/casos.sh` | `evidencia/casos.txt` |
 | H1.S1.M4 | La siembra completa dos veces deja las mismas 454 concesiones | el mismo guion | `siembra dos veces: IGUAL` |
+| H1.S1.M3 | Prueba Java del caso fija + temporal | CI, corrida 53177625106 sobre 16154f6142 | `:servicios:identidad:test` dentro de «Corredores (parte 3 de 4)»: BUILD SUCCESSFUL |
 
 ## A medias
-### H1.S1.M3 — Prueba Java del caso fija + temporal
-- Qué anda: escrita, con su criterio en CU-08; `verificar_criterios.py` y `spotlessCheck` de identidad sin fallas.
-- Qué no anda: nada visto; no se ejecutó (pide Docker, que acá no se usa).
-- Qué falta exactamente: el trabajo Backend de la PR en verde.
-- Dónde quedó: `CU08GuardaDeAdministradoresTest.unaPersonaConVencimientoNoCuentaComoRelevo`.
+ninguna
 
 ## Pendiente
 ninguna

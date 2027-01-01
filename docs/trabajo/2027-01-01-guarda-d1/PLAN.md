@@ -1,6 +1,6 @@
 # Plan — La guarda D-1 cuenta a Seguridad igual que R-SEG-33
 
-> **AVANCE: 3 / 4.**
+> **AVANCE: 4 / 4.**
 
 - Fecha: 2027-01-01 · Rama: claude/f1-guarda-d1-20270101 · Predecesor: revisión de #1213 en 2027-01-01-tareas-sueltas
 - Resultado observable: con una persona fija y otra temporal en Seguridad, la siembra avisa y no cambia nada.
@@ -13,7 +13,7 @@
 
 ## H1 — La guarda no aplica D-1 con menos de dos personas fijas en Seguridad
 **CA:** Dado una persona fija y otra temporal · cuando se siembra · entonces avisa y no cambia nada.
-**DoD:** cuatro casos contra una base propia + CI en verde. **Estado:** EN CURSO
+**DoD:** cuatro casos contra una base propia + CI en verde. **Estado:** HECHO
 
 ### H1.S1 — Arreglo y prueba
 **CA:** igual que el hito. **DoD:** igual que el hito.
@@ -22,7 +22,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Corregir la condición en el JSON y regenerar | El SQL usa `fn_seg_personas_de_seguridad(NULL, NULL)` | `python3 scripts/generar_semillas.py` y `git diff --stat` | HECHO |
 | H1.S1.M2 | Cuatro casos en una base propia, antes y después | Fija+temporal falla antes y pasa después | guion `evidencia/casos.sh` | HECHO |
-| H1.S1.M3 | Prueba Java del caso fija+temporal | Verde en CI | trabajo Backend de la PR | TODO |
+| H1.S1.M3 | Prueba Java del caso fija+temporal | Verde en CI | trabajo Backend de la PR | HECHO |
 | H1.S1.M4 | Siembra completa dos veces | La segunda no cambia concesiones | guion `evidencia/casos.sh` | HECHO |
 
 ## Riesgos
