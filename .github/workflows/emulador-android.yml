@@ -4,13 +4,6 @@ name: Emulador Android (cámara virtual)
 
 on:
   workflow_dispatch: {}
-  push:
-    branches: [claude/f1-emulador-nube-20261231]
-    paths:
-      - .github/workflows/emulador-android.yml
-      - scripts/emulador/**
-      - apps/movil/integration_test/emulador/**
-      - despliegue/ensayos/ciclo_central_stack.sh
 
 concurrency:
   group: emulador-android-${{ github.ref }}

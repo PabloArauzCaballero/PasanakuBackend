@@ -24,7 +24,7 @@
 | H1.S1.M1 | Demostrar la causa | la prueba sin el arreglo falla con el mensaje de CI | `flutter test …/semantica_de_los_recorridos_test.dart` sin la llamada → rojo | HECHO |
 | H1.S1.M2 | Ignorar el aviso del sistema desde la declaración | con el arreglo pasa y una manija de la prueba se sigue contando | el mismo comando → 3 en verde | HECHO |
 | H1.S1.M3 | Los siete recorridos usan `recorrido()` | ninguno llama a `patrolTest` directo | la tercera prueba del mismo archivo → verde | HECHO |
-| H1.S1.M4 | Verlo en el simulador real | el job de iOS termina en verde | job «Los cinco corredores» / navegación en simulador iOS de CI | A MEDIAS |
+| H1.S1.M4 | Verlo en el simulador real | el job de iOS termina en verde | job «Los cinco corredores» / navegación en simulador iOS de CI | HECHO — 2026-12-31: el job «App — navegación en simulador iOS» terminó en verde en dev (c4375022b2, corrida 52971111186, intento 2; 1/1 prueba) ([salida](../2026-12-31-emulador-nube/evidencia/semantica-ios-job.txt)) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

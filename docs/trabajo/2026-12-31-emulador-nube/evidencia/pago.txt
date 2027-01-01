@@ -1,0 +1,23 @@
+Corrida 53093718473 (b1e4cc9e40), job pago: éxito. Emulador Android 34 en GitHub Actions, cámara virtual con el QR en la escena; identidad, nucleo-financiero y Kong reales con PostgreSQL y Kafka del runner; banco y correo son dobles. Datos sintéticos de la semilla de dev.
+PREPARAR|OK|ingreso de cuenta sintética: HTTP 200
+PREPARAR|OK|enrolar autenticador: HTTP 201
+PREPARAR|OK|confirmar autenticador: HTTP 200
+PREPARAR|OK|billetera propia: HTTP 200
+PREPARAR|OK|saldo de quien paga: HTTP 200
+PREPARAR|SALDO-ANTES|{"cuentaId": "35f6d807-c828-4ed5-8a37-683ecc3f2838", "disponible": {"monto": "600.00", "moneda": "BOB"}, "retenido": {"monto": "0.00", "moneda": "BOB"}, "alCorteDe": "2027-01-01T05:43:13.505646Z", "titularId": "2d7cc9b2-54ea-472b-bf9f-1822c8067175", "comprometidoEnPozos": null, "gastable": null}
+PREPARAR|OK|ingreso de cuenta sintética: HTTP 200
+PREPARAR|OK|billetera propia: HTTP 200
+PREPARAR|OK|QR de cobro dinámico de Bs 10: HTTP 201
+
+CAPTURA|emulador/pagar-por-qr|1-visor
+FILA|emulador/pagar-por-qr|PASO|leido-por-camara 27049 ms Pagar / Vas a pagar a / Cobro sin nombre / Cuenta ****0003 Compra de prueba / Bs 10,00 / Vencimiento: / 12:38 / Confirmá a quién le pagás / El QR no trae el nombre. Preguntale a quien cobra si su cuenta es ****0003. / Tu saldo / Bs 600,00 / Después de pagar te queda Bs 590,00 / Te pedimos un código y se paga al instante. No se puede deshacer desde la app. / Pagar Bs 10,00 / Inicio / Grupos / Tienda / Perfil
+CAPTURA|emulador/pagar-por-qr|2-confirmar
+FILA|emulador/pagar-por-qr|PASO|codigo-equivocado 35319 ms Pagar / Sin nombre: confirmá que la cuenta sea ****0003 / Bs 10,00 / Confirmá este pago / Ese código no es el correcto / Cada código sirve para un solo intento. Pedí uno nuevo y revisá que sea el de tu segundo factor. / Pedir otro código / Volver sin pagar / Inicio / Grupos / Tienda / Perfil
+CAPTURA|emulador/pagar-por-qr|3-codigo-equivocado
+FILA|emulador/pagar-por-qr|PASO|pagado 57345 ms Pagar / Pago hecho / Le pagaste a cuenta ****0003 / Bs 10,00 / Fecha / Concepto / Tu saldo ahora / Número de operación / Volver a mi billetera / Inicio / Grupos / Tienda / Perfil
+CAPTURA|emulador/pagar-por-qr|4-comprobante
+FILA|emulador/pagar-por-qr|PASO|qr-usado 70480 ms Pagar / No pudimos leer este QR / Ese QR ya se usó. Cada QR se paga una sola vez. / Referencia: ce874595-1b0e-2df5-a38d-1f76b9214e64 / Volver a intentar / Escanear otro QR / Inicio / Grupos / Tienda / Perfil
+CAPTURA|emulador/pagar-por-qr|5-qr-ya-usado
+FILA|emulador/pagar-por-qr|PASS|sin fallos
+e01_pagar_qr_leido_test: flutter drive salió con 0
+PREPARAR|SALDO|{"cuentaId": "35f6d807-c828-4ed5-8a37-683ecc3f2838", "disponible": {"monto": "590.00", "moneda": "BOB"}, "retenido": {"monto": "0.00", "moneda": "BOB"}, "alCorteDe": "2027-01-01T05:46:23.307561Z", "titularId": "2d7cc9b2-54ea-472b-bf9f-1822c8067175", "comprometidoEnPozos": null, "gastable": null}

@@ -27,33 +27,32 @@ Widget _sobre(Widget pantalla) => ProviderScope(
 );
 
 void main() {
-  recorrido(
-    'guías y marcos sobre la cámara',
-    ['emulador/camara-del-alta'],
-    (t, filas) async {
-      final f = filas.first;
-      final pantallas = <String, Widget>{
-        'documento-anverso': const PantallaDeCamara(cara: CaraDelCarril.anverso),
-        'documento-reverso': const PantallaDeCamara(cara: CaraDelCarril.reverso),
-        'selfie': const PantallaDeCamara(cara: CaraDelCarril.selfie),
-        'prueba-de-vida': const PantallaDePruebaDeVida(poses: PoseDeVida.values),
-        'visor-qr': const PantallaEscanear(),
-      };
-      for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {
-        await t.pumpWidget(_sobre(pantalla));
-        final vista = nombre == 'visor-qr'
-            ? find.byType(MobileScanner)
-            : find.byType(CameraPreview);
-        await esperar(t, vista, segundos: 60);
-        await dejarPintar(t, segundos: 6);
-        if (nombre.startsWith('documento') || nombre == 'selfie') {
-          expect(find.text(TextosDeCaptura.tomarFoto), findsOneWidget);
-        }
-        f.paso(nombre, detalle: textosVisibles().join(' / '));
-        await f.captura(t, nombre);
-        await t.pumpWidget(const SizedBox.shrink());
-        await dejarPintar(t, segundos: 2);
+  recorrido('guías y marcos sobre la cámara', ['emulador/camara-del-alta'], (
+    t,
+    filas,
+  ) async {
+    final f = filas.first;
+    final pantallas = <String, Widget>{
+      'documento-anverso': const PantallaDeCamara(cara: CaraDelCarril.anverso),
+      'documento-reverso': const PantallaDeCamara(cara: CaraDelCarril.reverso),
+      'selfie': const PantallaDeCamara(cara: CaraDelCarril.selfie),
+      'prueba-de-vida': const PantallaDePruebaDeVida(poses: PoseDeVida.values),
+      'visor-qr': const PantallaEscanear(),
+    };
+    for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {
+      await t.pumpWidget(_sobre(pantalla));
+      final vista = nombre == 'visor-qr'
+          ? find.byType(MobileScanner)
+          : find.byType(CameraPreview);
+      await esperar(t, vista, segundos: 60);
+      await dejarPintar(t, segundos: 6);
+      if (nombre.startsWith('documento') || nombre == 'selfie') {
+        expect(find.text(TextosDeCaptura.tomarFoto), findsOneWidget);
       }
-    },
-  );
+      f.paso(nombre, detalle: textosVisibles().join(' / '));
+      await f.captura(t, nombre);
+      await t.pumpWidget(const SizedBox.shrink());
+      await dejarPintar(t, segundos: 2);
+    }
+  });
 }

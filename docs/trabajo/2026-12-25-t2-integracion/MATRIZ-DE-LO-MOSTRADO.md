@@ -39,10 +39,13 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 
 En la entrega rechazada **no se probó** corregir la cuenta y que el envío salga de nuevo. En la bandeja del operador la fila muestra el código del banco y no ofrece ninguna acción.
 
-**Sigue en «sin probar» (dinero o identidad), con lo que falta:**
-| Qué | Falta |
-|---|---|
-| Pagar por QR (pantalla) | Lee con la cámara: **pendiente de un teléfono real** |
+**Versión 12** (2027-01-01): pagar por QR, por pantalla, en un **emulador Android en la nube** con cámara virtual
+(no es un teléfono físico) → `../2026-12-31-emulador-nube/evidencia/pago.txt`, [corrida](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53093718473).
+| Qué | Ideal | Límite | Errores |
+|---|---|---|---|
+| Pagar por QR (pantalla) | EMULADOR: la cámara lee el QR, confirma y paga Bs 10 PASA | dos toques seguidos y el mismo QR dos veces: un solo débito (600 → 590) PASA | código equivocado no paga; QR ya usado lo dice PASA |
+
+**Sigue en «sin probar» (dinero o identidad):** nada. La lectura con la lente de un teléfono físico (foco, luz, ángulo) no está medida.
 
 ## Novedades de la versión 8
 **N** = `50c9180b7`, 17 servicios, por HTTP salvo donde dice pantalla. Estas filas reemplazan lo que digan abajo.
@@ -69,7 +72,7 @@ En la entrega rechazada **no se probó** corregir la cuenta y que el envío salg
 | Cargar con QR: rechazada (ver versión 11) | REAL U: saldo igual, puede pedir otra. Pantalla: PASA (versión 11) | REAL U: respuesta del banco perdida, una sola orden | Pantalla: rechazo PASA (versión 11) |
 | Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. P (E8, `a73a719e6`): vence, el banco confirma después, se acredita una vez y al volver a entrar lo dice PASA; si la persona se queda en la pantalla no cambia sola | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión. Pantalla de la recarga en revisión: SIN PROBAR | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. El aviso se crea; que llegue por correo o teléfono y el envío de la alarma: SIN PROBAR. P: **una recarga sin QR NO PASA** (recuadro gris) |
 | Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
-| Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: SIN PROBAR |
+| Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: ver versión 12 (emulador) |
 | Transferir | REAL U `transferir-feliz`. P: PASA | REAL U `transferir-limite`; a una misma persona se rechaza. P: **pasarse del máximo NO PASA** (dice que no sabe si salió, y no movió nada) | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. P: respuesta perdida y app cerrada PASA; **nombre inexistente NO PASA** (mensaje que no corresponde) |
 | Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro. P: **NO PASA** para hoy y días sin cierre diario (mensaje genérico) | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIN PROBAR núcleo apagado |
 | Cuota | REAL E. P: el dinero bien; **la pantalla NO PASA** (queda «en proceso» aunque se pagó en 1,2 s) | REAL E: seis toques, cuota y otro gasto a la vez | REAL E. P: respuesta perdida y app cerrada PASA |
