@@ -1,0 +1,16 @@
+$ git log -1 --format="%h parents=%p" claude/promocion-dev-a-main-20261225
+dceb31b48 parents=38e5fe977 a1839f59f
+$ git diff --quiet origin/dev HEAD; echo $?
+0
+$ git merge-base --is-ancestor origin/main HEAD; echo $?
+0
+$ conflictos del merge (resueltos tomando dev)
+CONFLICT (content): Merge conflict in .github/workflows/ci.yml
+CONFLICT (content): Merge conflict in apps/movil/pubspec.lock
+CONFLICT (content): Merge conflict in apps/movil/pubspec.yaml
+CONFLICT (content): Merge conflict in gradle/libs.versions.toml
+CONFLICT (content): Merge conflict in yarn.lock
+$ git log --no-merges --format="%an" origin/dev..origin/main | sort | uniq -c
+     20 dependabot[bot]
+$ gh api pulls/972
+#972 open base=main head=dceb31b480f6c3fa66e0d983db0e3ec914a4abb8 files=16176
