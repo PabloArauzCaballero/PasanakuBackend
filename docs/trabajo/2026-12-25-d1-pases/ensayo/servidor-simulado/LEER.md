@@ -13,4 +13,13 @@ Monta en `/opt/aportaya` una máquina con PostgreSQL real, los datos sintéticos
 | `frenos.sh` | Una falla por vez, y que la etapa diga `PARAR` |
 | `revision.sh` | Lo que pidió la revisión del 27/12: Kafka caído, un cargo cambiado, la hora, reabrir con `comprobar`, reinicios y listas simuladas. Con los guiones `7cbbb9e93` da `MAL` donde estaba la falla |
 
-Sin red, `preparar` suma un `PARAR`: el ensayo sobre una copia (3-B) no puede construir su imagen. Para ese, usar `todo.sh`. En `preparar` hay cuatro `PARAR` propios del simulador: la corrida del CI, los tokens de las cuentas y dos de los datos de demostración.
+Sin red, `preparar` suma un `PARAR`: el ensayo sobre una copia (3-B) no puede construir su imagen. Para ese, usar `todo.sh`. En `preparar` hay cuatro `PARAR` propios del simulador, y ninguno es del guion:
+
+| Bloque | Por qué para acá y no en TEST |
+|---|---|
+| Corrida completa del CI | El código del ensayo no tiene una corrida que se pueda leer desde el simulador |
+| Un token por cada cuenta | No hay servicio de identidad: el doble no entrega tokens |
+| Administradores sin ficha de personal | Los datos de demostración traen dos administradores sin ficha; TEST tiene además los dos nuevos con ficha (`6\|4`) |
+| Fondos de garantía | Los datos de demostración traen un fondo; en TEST no hay ninguno |
+
+`Coolify` simulado tiene las variables que hay hoy en TEST (sin `APORTAYA_RETENCION_VENCIMIENTO_CRON`). El `prometheus.yml` de la carpeta de la aplicación arranca atrasado a propósito, para que `desplegar` tenga que copiarlo. `caido.sh`, `borrado.sh` y `paralelo.sh` no los corre `todo.sh`.
