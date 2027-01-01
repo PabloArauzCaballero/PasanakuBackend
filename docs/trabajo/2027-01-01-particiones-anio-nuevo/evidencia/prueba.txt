@@ -1,0 +1,25 @@
+bien  aportes.webhook_pasarela, año viejo en America/La_Paz, corrida 1
+bien  aportes.webhook_pasarela, año viejo en America/La_Paz, corrida 2
+bien  aportes.webhook_pasarela, America/La_Paz: 36 meses y el desborde
+bien  aportes.webhook_pasarela, America/La_Paz: sin hueco entre 2027 y 2028
+bien  aportes.webhook_pasarela, año viejo en UTC, corrida 1
+bien  aportes.webhook_pasarela, año viejo en UTC, corrida 2
+bien  aportes.webhook_pasarela, UTC: 36 meses y el desborde
+bien  aportes.webhook_pasarela, UTC: sin hueco entre 2027 y 2028
+bien  comun.bitacora_evento, año viejo en America/La_Paz, corrida 1
+bien  comun.bitacora_evento, año viejo en America/La_Paz, corrida 2
+bien  comun.bitacora_evento, America/La_Paz: 36 meses y el desborde
+bien  comun.bitacora_evento, America/La_Paz: sin hueco entre 2027 y 2028
+bien  comun.bitacora_evento, año viejo en UTC, corrida 1
+bien  comun.bitacora_evento, año viejo en UTC, corrida 2
+bien  comun.bitacora_evento, UTC: 36 meses y el desborde
+bien  comun.bitacora_evento, UTC: sin hueco entre 2027 y 2028
+bien  comun.registro_acceso_datos, año viejo en America/La_Paz, corrida 1
+bien  comun.registro_acceso_datos, año viejo en America/La_Paz, corrida 2
+bien  comun.registro_acceso_datos, America/La_Paz: 36 meses y el desborde
+bien  comun.registro_acceso_datos, America/La_Paz: sin hueco entre 2027 y 2028
+bien  comun.registro_acceso_datos, año viejo en UTC, corrida 1
+bien  comun.registro_acceso_datos, año viejo en UTC, corrida 2
+bien  comun.registro_acceso_datos, UTC: 36 meses y el desborde
+bien  comun.registro_acceso_datos, UTC: sin hueco entre 2027 y 2028
+TODO BIEN

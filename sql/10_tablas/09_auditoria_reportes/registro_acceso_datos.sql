@@ -25,13 +25,18 @@ CREATE TABLE IF NOT EXISTS comun.registro_acceso_datos_desborde
   PARTITION OF comun.registro_acceso_datos DEFAULT;
 
 DO $$
-DECLARE d DATE := date_trunc('year', current_date)::date;
+DECLARE
+  d DATE := date_trunc('year', current_date)::date;
+  desde TIMESTAMPTZ;
 BEGIN
   FOR i IN 0..23 LOOP
+    SELECT (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \(''([^'']+)''\)'))[1]::timestamptz
+      INTO desde FROM pg_class c
+     WHERE c.oid = to_regclass('comun.registro_acceso_datos_' || to_char(d + ((i - 1) || ' month')::interval, 'YYYYMM'));
     EXECUTE format(
       'CREATE TABLE IF NOT EXISTS comun.registro_acceso_datos_%s PARTITION OF comun.registro_acceso_datos FOR VALUES FROM (%L) TO (%L)',
       to_char(d + (i || ' month')::interval, 'YYYYMM'),
-      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',
+      coalesce(desde, (d + (i || ' month')::interval) AT TIME ZONE 'UTC'),
       (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');
   END LOOP;
 END $$;

@@ -116,6 +116,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           bash scripts/ci/test_esquema_comparar.sh
+          bash scripts/ci/test_particiones_de_anio_nuevo.sh
           git fetch --quiet --depth=1 origin test
           de_test=$(git rev-parse FETCH_HEAD)
           if [ -z "${BASE_SHA//0/}" ] || ! git fetch --quiet --depth=1 origin "$BASE_SHA"; then
