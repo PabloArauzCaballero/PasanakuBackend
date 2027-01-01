@@ -11,6 +11,7 @@ Monta en `/opt/aportaya` una máquina con PostgreSQL real, los datos sintéticos
 | `fallas.sh` | Correo, Coolify, Kafka, consultas y respaldos rotos |
 | `serie-de-cortes.sh` | `kill -9` en cada comando que cambia algo, y repetir la etapa |
 | `frenos.sh` | Una falla por vez, y que la etapa diga `PARAR` |
+| `volumen.sh` | El paso 4-B: la base con otro volumen, protegida o no, y el archivo de un pase anterior. Lo llama `frenos.sh` |
 | `revision.sh` | Lo que pidió la revisión del 27/12: Kafka caído, un cargo cambiado, la hora, reabrir con `comprobar`, reinicios y listas simuladas. Con los guiones `7cbbb9e93` da `MAL` donde estaba la falla |
 
 Sin red, `preparar` suma un `PARAR`: el ensayo sobre una copia (3-B) no puede construir su imagen. Para ese, usar `todo.sh`. En `preparar` hay cuatro `PARAR` propios del simulador, y ninguno es del guion:

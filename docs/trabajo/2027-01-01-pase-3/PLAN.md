@@ -1,6 +1,6 @@
 # Plan — guía del tercer pase a TEST
 
-> AVANCE: 12/12.
+> AVANCE: 17/17.
 
 - Fecha: 2027-01-01 · Repo: PasanakuBackend · Rama: `claude/f1-pase-test-3-20270101` (de `claude/f1-pase-test-2-20261231`) · Predecesor: segundo pase (`a2d579fdc6` instalado).
 - Resultado observable: quien opera el servidor tiene una guía y guiones que llevan TEST de `a2d579fdc6` a `origin/dev`, con sus frenos.
@@ -51,6 +51,24 @@
 | ID | Microtarea (aparecida en el camino) | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M4 | Repetir el paso 4-B después de un corte | La base vuelve a su nombre y queda protegida | corte repetido en 5 corridas | HECHO |
+
+## H3 — Cambios pedidos por la revisión (sobre f491997a50)
+**CA:** Dada la base con otro volumen, cuando se corre el paso 4-B, entonces dice `PARAR`, protegida o no; y el ensayo queda en rojo con cualquier `MAL`.
+**DoD:** corrida del ensayo. **Estado:** HECHO
+
+### H3.S1 — Los puntos de la revisión
+**CA:** cada punto queda ensayado. **DoD:** `probar_guia.sh` y la corrida.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | El doble solo tapa los montajes de Prometheus | Otro volumen con los mismos datos da `PARAR` | `volumen.sh` con el doble de antes y el nuevo | HECHO |
+| H3.S1.M2 | 4-B con la base ya protegida compara con `pg-antes.txt` | Archivo viejo sin falso `PARAR`; otro volumen, `PARAR` | `probar_guia.sh`, `volumen.sh` | HECHO |
+| H3.S1.M3 | Un corte de `cerrar` sin `init` o con «no se pudo proteger» es `MAL` | Veredicto `MAL` | `probar_guia.sh`, cortes | HECHO |
+| H3.S1.M4 | El flujo de Actions termina en rojo con cualquier `MAL` | Rojo y verde según las salidas | el paso corrido contra dos juegos de salidas | HECHO |
+
+| ID | Microtarea (aparecida en el camino) | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M5 | El corte de `volver` no depende de un reloj | `bien` en la corrida | `cortes.txt` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
