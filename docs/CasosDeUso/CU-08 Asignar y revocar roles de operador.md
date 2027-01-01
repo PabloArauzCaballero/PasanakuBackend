@@ -654,6 +654,10 @@ Dado personas en los cargos que reciben
 Cuando se aplica D-1
 Entonces el administrador general no mueve plata ni restablece claves y sus tareas pasan a Tesoreria
 
+Dado una persona fija y otra con vencimiento en Seguridad
+Cuando se siembra
+Entonces D-1 no se aplica y todo queda como estaba
+
 Dado D-1 aplicada
 Cuando se va quien recibio la tarea y se siembra otra vez
 Entonces el administrador sigue sin ella
