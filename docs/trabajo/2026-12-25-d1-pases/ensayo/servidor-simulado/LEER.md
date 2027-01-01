@@ -17,7 +17,7 @@ Sin red, `preparar` suma un `PARAR`: el ensayo sobre una copia (3-B) no puede co
 
 | Bloque | Por qué para acá y no en TEST |
 |---|---|
-| Corrida completa del CI | El código del ensayo no tiene una corrida que se pueda leer desde el simulador |
+| Corrida completa del CI | El simulador contesta siempre que no hay ninguna, para no depender de lo que haya en GitHub ese día |
 | Un token por cada cuenta | No hay servicio de identidad: el doble no entrega tokens |
 | Administradores sin ficha de personal | Los datos de demostración traen dos administradores sin ficha; TEST tiene además los dos nuevos con ficha (`6\|4`) |
 | Fondos de garantía | Los datos de demostración traen un fondo; en TEST no hay ninguno |
