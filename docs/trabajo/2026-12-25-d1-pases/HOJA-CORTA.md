@@ -35,11 +35,11 @@
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
 ```bash
-I=51360591bbfe324aed40c4f333fb2d1d5131109f; cd /opt/aportaya
+I=568cda9a60486cd0bec8554ac6c2dd41ef696833; cd /opt/aportaya
 git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
-El paso 1 termina con: `codigo del pase: a2d579fdc · guia: c60a525b0ffd3022898e640f56649719b8f72e04` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
+El paso 1 termina con: `codigo del pase: a2d579fdc · guia: 9418e914887648cf76a2fb11ad4f6b86a485a572` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
 ## MAÑANA · desde las 08:00
 
