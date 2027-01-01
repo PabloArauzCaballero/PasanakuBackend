@@ -35,7 +35,7 @@
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
 ```bash
-I=6d35be47e24c2a14bdf10404c47b1c5c7144d46d; cd /opt/aportaya
+I=d192b54e4bf019a148ef741e130e28ead1aaf20c; cd /opt/aportaya
 git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
