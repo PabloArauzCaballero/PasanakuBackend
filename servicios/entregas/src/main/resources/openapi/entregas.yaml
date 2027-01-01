@@ -27,6 +27,11 @@
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #   AP-CU18-17  SEGUNDO_FACTOR_REQUERIDO · registrar la cuenta donde se cobra, o elegir la principal, sin evidenciaMfa (6.0.0)
+#   AP-CU28-30  REENVIO_APAGADO        · volver a enviar esta apagado en este entorno (409, 7.6.0)
+#   AP-CU28-31  CONSTANCIA_INVALIDA    · falta la constancia del banco de alguna orden rechazada, o no es valida (422)
+#   AP-CU28-32  NO_REENVIABLE          · la orden no se puede volver a enviar (409; `detalle.impedimento` dice por que)
+#   AP-CU28-33  QUIEN_PIDE_NO_APRUEBA  · quien pidio o cargo la constancia no aprueba (403)
+#   AP-CU28-34  PEDIDO_CAMBIADO        · no hay pedido, cambio desde que se miro o ya lo aprobo otra persona (409)
 #   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)
 #   AP-CU18-20  CUENTA_CAMBIADA       · la cuenta cambio desde que el operador la miro: 409, no se decidio nada (7.0.0)
 #   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
@@ -105,8 +110,12 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 7.5.0
+  version: 7.6.0
   description: >-
+    7.6.0 (2027-01-01, compatible) · se AGREGA volver a enviar una orden que el banco rechazo (CU-28, R-DES-11):
+    consultarReenvioDeEntrega, pedirReenvioDeEntrega y aprobarReenvioDeEntrega, y `DesembolsoEnLista.reenvio`.
+    `emitirOrdenDesembolso` sigue retirada (410).
+
     7.5.0 (2026-12-31, compatible) · `MiCobro.entrega` suma `envioRechazado` (CU-22): la persona ve en su cobro que el
     banco no acepto el envio.
 
@@ -1228,6 +1237,113 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /desembolsos/{ordenId}/reenvio:
+    parameters:
+      - name: ordenId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: consultarReenvioDeEntrega     # CU-28 (7.6.0)
+      tags: [reenvios]
+      summary: Si una orden rechazada se puede volver a enviar, y que se pidio
+      description: >-
+        Dice por que no se puede (`impedimento`; REENVIO_APAGADO con el interruptor apagado), que ordenes rechazadas de
+        la entrega necesitan constancia y el pedido pendiente. ENTREGA_EJECUTAR, ENTREGA_AUTORIZAR o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: El estado del reenvio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDelReenvio' }
+        '401': { description: Sin token valido }
+        '403': { description: 'Sin permiso, o AP-CU28-14 SOLO_OPERADOR' }
+        '404':
+          description: AP-CU28-05 la orden no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: pedirReenvioDeEntrega         # CU-28 (7.6.0)
+      tags: [reenvios]
+      summary: Pedir volver a enviar, con la constancia del banco de que no se pago
+      description: >-
+        ENTREGA_EJECUTAR, operador. Lleva una constancia por cada orden de `ordenesPorDocumentar`. No mueve dinero: otra
+        persona lo aprueba. Repetir el mismo pedido devuelve el mismo `pedidoId`; un pedido distinto lo reemplaza
+        mientras nadie lo haya aprobado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoDeReenvio' }
+      responses:
+        '200':
+          description: El pedido quedo cargado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDelReenvio' }
+        '401': { description: Sin token valido }
+        '403': { description: 'Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR' }
+        '404':
+          description: AP-CU28-05 la orden no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU28-30 apagado · AP-CU28-32 no se puede volver a enviar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU28-31 falta una constancia o no es valida
+
+  /desembolsos/{ordenId}/reenvio/aprobacion:
+    post:
+      operationId: aprobarReenvioDeEntrega       # CU-28 (7.6.0)
+      tags: [reenvios]
+      summary: Aprobar el reenvio; emite una sola orden nueva
+      description: >-
+        ENTREGA_AUTORIZAR, operador, distinto de quien pidio y de quien autorizo la entrega, con segundo factor (acto
+        EMITIR_DESEMBOLSO, recurso = la entrega, monto = su neto), sin convivencia. Emite la orden nueva con las mismas
+        precondiciones de dinero que la automatica. Idempotente: repetirlo devuelve la orden ya emitida (200).
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAprobacionDeReenvio' }
+      responses:
+        '200':
+          description: Ya estaba aprobado por vos; la misma orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAprobacionDeReenvio' }
+        '201':
+          description: Salio la orden nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAprobacionDeReenvio' }
+        '401': { description: Sin token valido }
+        '403': { description: 'Sin ENTREGA_AUTORIZAR, AP-CU28-14 SOLO_OPERADOR o AP-CU28-33 quien pidio no aprueba' }
+        '404':
+          description: AP-CU28-05 la orden no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU28-30, AP-CU28-32, AP-CU28-34, AP-CU28-22 pago sin conciliar o AP-CU28-09 ya hay orden viva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU28-10/11 segundo factor · las demas precondiciones de la emision (AP-CU28-02, 04, 08, 23, 24, 26, 27)
+
   /desembolsos/{ordenId}/anulacion:
     post:
       operationId: anularOrdenDesembolso        # CU-28 (2.6.0, R10-18)
@@ -2084,6 +2200,107 @@ components:
         entregaId: { type: string, format: uuid }
         estado: { type: string, enum: [CANCELADA, ANULACION_PENDIENTE] }
         esNueva: { type: boolean }
+    ConstanciaDeNoPago:
+      type: object
+      additionalProperties: false
+      required: [ordenId, referencia, fecha]
+      properties:
+        ordenId: { type: string, format: uuid }
+        referencia:
+          type: string
+          minLength: 4
+          maxLength: 60
+          pattern: '^[A-Za-z0-9][A-Za-z0-9 ./_-]*$'
+          description: La referencia con que el banco dice que esa orden no se pago. Sin numeros de cuenta ni documentos.
+        fecha: { type: string, format: date, description: Fecha de la constancia del banco }
+    EntradaPedidoDeReenvio:
+      type: object
+      additionalProperties: false
+      required: [constancias]
+      properties:
+        constancias:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/ConstanciaDeNoPago' }
+    EntradaAprobacionDeReenvio:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, cuentaDestinoId]
+      properties:
+        pedidoId: { type: string, format: uuid, description: El pedido que se miro }
+        cuentaDestinoId:
+          type: string
+          format: uuid
+          description: La cuenta que vio quien aprueba; si ya no es la que corresponde, AP-CU28-34
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: JWT step-up v2 de quien aprueba. Obligatorio (sin el, AP-CU28-10).
+    SalidaAprobacionDeReenvio:
+      type: object
+      additionalProperties: false
+      required: [ordenId, entregaId, estado, esNueva]
+      properties:
+        ordenId: { type: string, format: uuid, description: La orden nueva }
+        entregaId: { type: string, format: uuid }
+        estado: { type: string }
+        esNueva: { type: boolean }
+    OrdenPorDocumentar:
+      type: object
+      additionalProperties: false
+      required: [ordenId, creadaEn]
+      properties:
+        ordenId: { type: string, format: uuid }
+        creadaEn: { type: string, format: date-time }
+        referencia: { type: string }
+        fecha: { type: string, format: date }
+        cargadaPor: { type: string, format: uuid }
+        cargadaEn: { type: string, format: date-time }
+    PedidoDeReenvio:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, pedidoPor, pedidoEn]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        pedidoPor: { type: string, format: uuid }
+        pedidoEn: { type: string, format: date-time }
+    CuentaDestinoDelReenvio:
+      type: object
+      additionalProperties: false
+      description: La cuenta a la que saldria la plata. Ausente si quien cobra no tiene hoy una cuenta verificada.
+      required: [cuentaId, banco, numeroEnmascarado, yaRechazoUnEnvio]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        banco: { type: string }
+        numeroEnmascarado: { type: string, description: Nunca el numero completo }
+        yaRechazoUnEnvio: { type: boolean, description: El banco ya rechazo un envio de esta entrega a esa cuenta }
+    EstadoDelReenvio:
+      type: object
+      additionalProperties: false
+      required: [ordenId, entregaId, monto, ordenesPorDocumentar]
+      properties:
+        ordenId: { type: string, format: uuid }
+        entregaId: { type: string, format: uuid }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        impedimento:
+          type: string
+          enum:
+            - REENVIO_APAGADO
+            - YA_ENVIADA
+            - NO_RECHAZADA
+            - HAY_OTRA_ORDEN
+            - PAGO_INFORMADO
+            - AVISO_SIN_CONCILIAR
+            - ENTREGA_NO_AUTORIZADA
+            - CUENTA_RECHAZADA
+          description: Por que hoy no se puede pedir ni aprobar; ausente si se puede
+        ordenesPorDocumentar:
+          type: array
+          items: { $ref: '#/components/schemas/OrdenPorDocumentar' }
+        pedido: { $ref: '#/components/schemas/PedidoDeReenvio' }
+        ordenNuevaId: { type: string, format: uuid }
+        cuentaDestino: { $ref: '#/components/schemas/CuentaDestinoDelReenvio' }
     SalidaAvisoDeDesembolso:
       type: object
       additionalProperties: false
@@ -2135,6 +2352,10 @@ components:
         reintentableEn: { type: string, format: date-time }
         creadaEn: { type: string, format: date-time }
         acreditadaEn: { type: string, format: date-time }
+        reenvio:
+          type: string
+          enum: [PEDIDO, ENVIADO]
+          description: 7.6.0 · pedido sin aprobar, o ya se envio otra orden en su lugar; ausente si nadie lo pidio
     Dinero:
       type: object
       additionalProperties: false

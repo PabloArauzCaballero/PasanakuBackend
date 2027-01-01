@@ -56,6 +56,9 @@ class DesembolsosControllerWebTest {
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio;
+
     private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
         return mvc.perform(post("/desembolsos")
                 .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))

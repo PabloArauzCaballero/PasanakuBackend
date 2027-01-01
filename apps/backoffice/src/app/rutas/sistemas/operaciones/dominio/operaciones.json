@@ -39210,6 +39210,494 @@
     }
   },
   {
+    "id": "entregas-consultarReenvioDeEntrega",
+    "servicio": "entregas",
+    "metodo": "GET",
+    "ruta": "/desembolsos/{ordenId}/reenvio",
+    "operationId": "consultarReenvioDeEntrega",
+    "modulo": "reenvios",
+    "cu": null,
+    "proposito": "Si una orden rechazada se puede volver a enviar, y que se pidio",
+    "explicacionNegocio": "Dice por que no se puede (`impedimento`; REENVIO_APAGADO con el interruptor apagado), que ordenes rechazadas de la entrega necesitan constancia y el pedido pendiente. ENTREGA_EJECUTAR, ENTREGA_AUTORIZAR o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `consultarReenvioDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `entrega_fondo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "EstadoDelReenvio",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: REENVIO_APAGADO, YA_ENVIADA, NO_RECHAZADA, HAY_OTRA_ORDEN",
+          "descripcion": "Por que hoy no se puede pedir ni aprobar; ausente si se puede"
+        },
+        {
+          "nombre": "ordenesPorDocumentar",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenesPorDocumentar de la operación"
+        },
+        {
+          "nombre": "pedido",
+          "tipo": "PedidoDeReenvio",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedido de la operación"
+        },
+        {
+          "nombre": "ordenNuevaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ordenNuevaId de la operación"
+        },
+        {
+          "nombre": "cuentaDestino",
+          "tipo": "CuentaDestinoDelReenvio",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta a la que saldria la plata. Ausente si quien cobra no tiene hoy una cuenta verificada."
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "impedimento": "REENVIO_APAGADO",
+      "ordenesPorDocumentar": [
+        {}
+      ],
+      "pedido": {
+        "pedidoId": {},
+        "pedidoPor": {},
+        "pedidoEn": {}
+      },
+      "ordenNuevaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaDestino": {
+        "cuentaId": {},
+        "banco": {},
+        "numeroEnmascarado": {},
+        "yaRechazoUnEnvio": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El estado del reenvio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso, o AP-CU28-14 SOLO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU28-05 la orden no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-pedirReenvioDeEntrega",
+    "servicio": "entregas",
+    "metodo": "POST",
+    "ruta": "/desembolsos/{ordenId}/reenvio",
+    "operationId": "pedirReenvioDeEntrega",
+    "modulo": "reenvios",
+    "cu": null,
+    "proposito": "Pedir volver a enviar, con la constancia del banco de que no se pago",
+    "explicacionNegocio": "ENTREGA_EJECUTAR, operador. Lleva una constancia por cada orden de `ordenesPorDocumentar`. No mueve dinero: otra persona lo aprueba. Repetir el mismo pedido devuelve el mismo `pedidoId`; un pedido distinto lo reemplaza mientras nadie lo haya aprobado.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `pedirReenvioDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `entrega_fondo` al invocar `pedirReenvioDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "entregas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoDeReenvio",
+      "campos": [
+        {
+          "nombre": "constancias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo constancias de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDelReenvio",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: REENVIO_APAGADO, YA_ENVIADA, NO_RECHAZADA, HAY_OTRA_ORDEN",
+          "descripcion": "Por que hoy no se puede pedir ni aprobar; ausente si se puede"
+        },
+        {
+          "nombre": "ordenesPorDocumentar",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenesPorDocumentar de la operación"
+        },
+        {
+          "nombre": "pedido",
+          "tipo": "PedidoDeReenvio",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedido de la operación"
+        },
+        {
+          "nombre": "ordenNuevaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ordenNuevaId de la operación"
+        },
+        {
+          "nombre": "cuentaDestino",
+          "tipo": "CuentaDestinoDelReenvio",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta a la que saldria la plata. Ausente si quien cobra no tiene hoy una cuenta verificada."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "constancias": [
+        {}
+      ]
+    },
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "impedimento": "REENVIO_APAGADO",
+      "ordenesPorDocumentar": [
+        {}
+      ],
+      "pedido": {
+        "pedidoId": {},
+        "pedidoPor": {},
+        "pedidoEn": {}
+      },
+      "ordenNuevaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaDestino": {
+        "cuentaId": {},
+        "banco": {},
+        "numeroEnmascarado": {},
+        "yaRechazoUnEnvio": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El pedido quedo cargado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU28-05 la orden no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU28-30 apagado · AP-CU28-32 no se puede volver a enviar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-aprobarReenvioDeEntrega",
+    "servicio": "entregas",
+    "metodo": "POST",
+    "ruta": "/desembolsos/{ordenId}/reenvio/aprobacion",
+    "operationId": "aprobarReenvioDeEntrega",
+    "modulo": "reenvios",
+    "cu": null,
+    "proposito": "Aprobar el reenvio; emite una sola orden nueva",
+    "explicacionNegocio": "ENTREGA_AUTORIZAR, operador, distinto de quien pidio y de quien autorizo la entrega, con segundo factor (acto EMITIR_DESEMBOLSO, recurso = la entrega, monto = su neto), sin convivencia. Emite la orden nueva con las mismas precondiciones de dinero que la automatica. Idempotente: repetirlo devuelve la orden ya emitida (200).",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `aprobarReenvioDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `entrega_fondo` al invocar `aprobarReenvioDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "entregas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAprobacionDeReenvio",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El pedido que se miro"
+        },
+        {
+          "nombre": "cuentaDestinoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La cuenta que vio quien aprueba; si ya no es la que corresponde, AP-CU28-34"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT step-up v2 de quien aprueba. Obligatorio (sin el, AP-CU28-10)."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAprobacionDeReenvio",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La orden nueva"
+        },
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "esNueva",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNueva de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "esNueva": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Ya estaba aprobado por vos; la misma orden",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Salio la orden nueva",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ENTREGA_AUTORIZAR, AP-CU28-14 SOLO_OPERADOR o AP-CU28-33 quien pidio no aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU28-05 la orden no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU28-30, AP-CU28-32, AP-CU28-34, AP-CU28-22 pago sin conciliar o AP-CU28-09 ya hay orden viva",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "entregas-anularOrdenDesembolso",
     "servicio": "entregas",
     "metodo": "POST",

@@ -67,7 +67,8 @@ public class ConsultarDesembolsos {
                         Optional.ofNullable(f.ultimoCodigoError()),
                         Optional.ofNullable(f.reintentableEn()),
                         f.creadaEn(),
-                        Optional.ofNullable(f.acreditadaEn())))
+                        Optional.ofNullable(f.acreditadaEn()),
+                        Optional.ofNullable(f.reenvio())))
                 .toList();
         // Pagina llena => puede haber mas: el cursor es la ultima fila. Pagina corta => se termino.
         Optional<Desembolso> ultima =
@@ -89,5 +90,6 @@ public class ConsultarDesembolsos {
             Optional<String> ultimoCodigoError,
             Optional<OffsetDateTime> reintentableEn,
             OffsetDateTime creadaEn,
-            Optional<OffsetDateTime> acreditadaEn) {}
+            Optional<OffsetDateTime> acreditadaEn,
+            Optional<String> reenvio) {}
 }

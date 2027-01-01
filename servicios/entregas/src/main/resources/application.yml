@@ -14,6 +14,7 @@ spring:
       maximum-pool-size: 5     # la SUMA de los catorce no supera max_connections
       data-source-properties:
         prepareThreshold: 0         # PgBouncer en modo transaccion
+        logServerErrorDetail: false # el DETAIL de PostgreSQL repite la fila rechazada (constancia del banco, cuenta)
   kafka:
     bootstrap-servers: ${KAFKA_URL}
     consumer:
@@ -117,6 +118,10 @@ aportaya:
     # SINTETICO (ambiguedad del carril C): plazo para resolver un faltante extraordinario de caja.
     # Lo fija operaciones; este valor solo permite arrancar y probar.
     sla: PT24H
+  # R-DES-11 · volver a enviar una orden que el banco rechazo, entre dos personas y con la constancia. APAGADO por omision:
+  # apagado, la pantalla dice por que no se puede y no se escribe nada.
+  entrega-reenvio:
+    habilitado: ${ENTREGAS_REENVIO_HABILITADO:false}
   entregas:
     # Avisa a grupos de las entregas anteriores a `entregas.turno_entregado`. APAGADO: encenderlo termina grupos ya
     # entregados y dispara lo que escucha su cierre. Ver CompletadoDeTurnosEntregados.

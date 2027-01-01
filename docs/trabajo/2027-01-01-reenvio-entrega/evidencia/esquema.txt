@@ -1,0 +1,20 @@
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (dos veces, base propia vacía, PostgreSQL 16 local)
+pasada 1: exit 0
+pasada 2: exit 0
+ck_orden_desembolso_acreditada
+ck_orden_desembolso_anulada
+ck_orden_desembolso_constancia
+ck_orden_desembolso_devuelta
+ck_orden_desembolso_estado
+ck_orden_desembolso_monto
+ck_orden_desembolso_reenvio
+constancia_cargada_en timestamp with time zone YES
+constancia_cargada_por uuid YES
+constancia_fecha date YES
+constancia_referencia character varying YES
+reenvio_aprobado_en timestamp with time zone YES
+reenvio_aprobado_por uuid YES
+reenvio_orden uuid YES
+reenvio_pedido uuid YES
+reenvio_pedido_en timestamp with time zone YES
+reenvio_pedido_por uuid YES

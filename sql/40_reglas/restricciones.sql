@@ -3821,6 +3821,41 @@ CREATE TRIGGER tg_proveedor_pago_firma_rechaza
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.rechazado_por IS NOT NULL AND NEW.rechazado_por IS DISTINCT FROM OLD.rechazado_por
                      AND NEW.rechazado_por IS DISTINCT FROM fn_seg_usuario_actual())
   EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-TAR-34');
+-- R-DES-12 · en un reenvio, quien escribe la constancia, el pedido o la aprobacion es quien tiene la sesion: si cambia un
+-- dato, su firma pasa a ser la de la sesion (un pedido sin aprobar se reemplaza entero, no se reescribe a nombre de otro).
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_alta ON entregas.orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_alta ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_alta
+  BEFORE INSERT ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+       NEW.constancia_cargada_por IS NOT NULL AND NEW.constancia_cargada_por IS DISTINCT FROM fn_seg_usuario_actual()
+    OR NEW.reenvio_pedido_por IS NOT NULL AND NEW.reenvio_pedido_por IS DISTINCT FROM fn_seg_usuario_actual()
+    OR NEW.reenvio_aprobado_por IS NOT NULL AND NEW.reenvio_aprobado_por IS DISTINCT FROM fn_seg_usuario_actual()))
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_constancia ON entregas.orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_constancia ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_constancia
+  BEFORE UPDATE ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (NEW.constancia_referencia, NEW.constancia_fecha, NEW.constancia_cargada_por, NEW.constancia_cargada_en)
+     IS DISTINCT FROM (OLD.constancia_referencia, OLD.constancia_fecha, OLD.constancia_cargada_por, OLD.constancia_cargada_en)
+     AND NEW.constancia_cargada_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_pide ON entregas.orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_pide ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_pide
+  BEFORE UPDATE ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (NEW.reenvio_pedido, NEW.reenvio_pedido_por, NEW.reenvio_pedido_en)
+     IS DISTINCT FROM (OLD.reenvio_pedido, OLD.reenvio_pedido_por, OLD.reenvio_pedido_en)
+     AND NEW.reenvio_pedido_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_aprueba ON entregas.orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_aprueba ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_aprueba
+  BEFORE UPDATE ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (NEW.reenvio_aprobado_por, NEW.reenvio_aprobado_en, NEW.reenvio_orden)
+     IS DISTINCT FROM (OLD.reenvio_aprobado_por, OLD.reenvio_aprobado_en, OLD.reenvio_orden)
+     AND NEW.reenvio_aprobado_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
 DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_firma_pide ON grupos.solicitud_sustitucion;
 DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_firma_pide ON grupos.solicitud_sustitucion;
 CREATE TRIGGER tg_solicitud_sustitucion_firma_pide
@@ -7897,6 +7932,48 @@ ALTER TABLE orden_desembolso
          AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL)
      OR (estado NOT IN ('CANCELADA', 'ANULACION_PENDIENTE')
          AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
+
+-- R-DES-11 · volver a enviar una orden que el banco rechazo: la constancia del banco va entera; el pedido solo sobre una
+-- RECHAZADA con su constancia; y aprueba alguien distinto de quien pidio y de quien cargo la constancia.
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_constancia;
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_reenvio;
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_constancia CHECK (
+        (constancia_referencia IS NULL AND constancia_fecha IS NULL
+         AND constancia_cargada_por IS NULL AND constancia_cargada_en IS NULL)
+     OR (constancia_referencia IS NOT NULL AND constancia_fecha IS NOT NULL
+         AND constancia_cargada_por IS NOT NULL AND constancia_cargada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_orden_desembolso_reenvio CHECK (
+        (reenvio_pedido IS NULL AND reenvio_pedido_por IS NULL AND reenvio_pedido_en IS NULL
+         AND reenvio_aprobado_por IS NULL AND reenvio_aprobado_en IS NULL AND reenvio_orden IS NULL)
+     OR (reenvio_pedido IS NOT NULL AND reenvio_pedido_por IS NOT NULL AND reenvio_pedido_en IS NOT NULL
+         AND estado = 'RECHAZADA' AND constancia_referencia IS NOT NULL
+         AND ((reenvio_aprobado_por IS NULL AND reenvio_aprobado_en IS NULL AND reenvio_orden IS NULL)
+           OR (reenvio_aprobado_por IS NOT NULL AND reenvio_aprobado_en IS NOT NULL AND reenvio_orden IS NOT NULL
+               AND reenvio_aprobado_por <> reenvio_pedido_por
+               AND reenvio_aprobado_por <> constancia_cargada_por))));
+
+-- R-DES-12 · lo aprobado de un reenvio no cambia ni se borra, tampoco para el dueño de la base: la constancia, el pedido
+-- y la aprobacion quedan como se aprobaron. El mensaje no repite la referencia del banco. Quien puede firmar cada dato
+-- antes de aprobar esta junto a las demas firmas de la sesion (tg_orden_desembolso_firma_*).
+CREATE OR REPLACE FUNCTION fn_orden_desembolso_reenvio_aprobado() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-DES-12: el reenvio de la orden % ya esta aprobado; no cambia mas', NEW.id;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_desembolso_reenvio_aprobado ON orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_reenvio_aprobado ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_reenvio_aprobado
+  BEFORE UPDATE ON orden_desembolso
+  FOR EACH ROW WHEN (OLD.reenvio_aprobado_por IS NOT NULL AND
+       (NEW.constancia_referencia, NEW.constancia_fecha, NEW.constancia_cargada_por, NEW.constancia_cargada_en,
+        NEW.reenvio_pedido, NEW.reenvio_pedido_por, NEW.reenvio_pedido_en,
+        NEW.reenvio_aprobado_por, NEW.reenvio_aprobado_en, NEW.reenvio_orden)
+       IS DISTINCT FROM
+       (OLD.constancia_referencia, OLD.constancia_fecha, OLD.constancia_cargada_por, OLD.constancia_cargada_en,
+        OLD.reenvio_pedido, OLD.reenvio_pedido_por, OLD.reenvio_pedido_en,
+        OLD.reenvio_aprobado_por, OLD.reenvio_aprobado_en, OLD.reenvio_orden))
+  EXECUTE FUNCTION fn_orden_desembolso_reenvio_aprobado();
 
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS uq_intento_desembolso_numero;
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS ck_intento_desembolso_fallo;

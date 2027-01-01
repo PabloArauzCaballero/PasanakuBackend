@@ -1,0 +1,62 @@
+{
+  "servicio": "entregas",
+  "operacion": "aprobarReenvioDeEntrega",
+  "metodo": "post",
+  "ruta": "/desembolsos/{ordenId}/reenvio/aprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "f753f816-1986-4d04-8ed5-051210daf51a",
+        "entregaId": "fa18f296-e563-4376-8f7b-f1e0df7bf60c",
+        "estado": "estado",
+        "esNueva": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "f753f816-1986-4d04-8ed5-051210daf51a",
+        "entregaId": "fa18f296-e563-4376-8f7b-f1e0df7bf60c",
+        "estado": "estado",
+        "esNueva": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "f753f816-1986-4d04-8ed5-051210daf51a",
+        "entregaId": "fa18f296-e563-4376-8f7b-f1e0df7bf60c",
+        "estado": "estado",
+        "esNueva": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenId": "f753f816-1986-4d04-8ed5-051210daf51a",
+        "entregaId": "fa18f296-e563-4376-8f7b-f1e0df7bf60c",
+        "estado": "estado",
+        "esNueva": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU28-14",
+        "mensaje": "Solo operador",
+        "detalle": {},
+        "trazaId": "traza-aprobarReenvioDeEntrega-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+siembra 1: a3f929283f75e1737008f6f1bdadc49c filas=454
+siembra 2: a3f929283f75e1737008f6f1bdadc49c filas=454
+siembra dos veces: IGUAL
+D-1 anotada tras sembrar: 0
+== guarda antes
+-- dos-fijas
+aplicada=0 admin_conserva=4 dan_accesos=2
+aplicada=1 admin_conserva=0 dan_accesos=2
+-- fija-y-temporal
+aplicada=0 admin_conserva=4 dan_accesos=2
+aplicada=1 admin_conserva=0 dan_accesos=2
+-- D-1 ya aplicada, con una fija y una temporal
+aplicada=1 admin_conserva=0 dan_accesos=2
+aplicada=1 admin_conserva=0 dan_accesos=2
+== guarda despues
+-- dos-fijas
+aplicada=0 admin_conserva=4 dan_accesos=2
+aplicada=1 admin_conserva=0 dan_accesos=2
+-- fija-y-temporal
+aplicada=0 admin_conserva=4 dan_accesos=2
+WARNING:  D-1 NO se aplica y todo queda como estaba. Faltan personas activas en: Responsable de seguridad de la información (RESPONSABLE_SEGURIDAD), que restablece accesos y nadie decide el suyo: 2 o más con el cargo sin vencimiento. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql
+aplicada=0 admin_conserva=4 dan_accesos=2
+-- D-1 ya aplicada, con una fija y una temporal
+aplicada=1 admin_conserva=0 dan_accesos=2
+aplicada=1 admin_conserva=0 dan_accesos=2

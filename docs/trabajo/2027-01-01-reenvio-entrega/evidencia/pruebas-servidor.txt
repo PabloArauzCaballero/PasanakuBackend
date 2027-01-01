@@ -1,0 +1,15 @@
+$ gradlew :servicios:entregas:{integrationTest,webTest,test} --tests *Reenvio* + testBarrido
+integrationTest entregas.CU28ReenvioCarrerasTest" tests="4" skipped="0" failures="0" errors="0" 
+integrationTest entregas.CU28ReenvioDeEntregaTest" tests="7" skipped="0" failures="0" errors="0" 
+integrationTest entregas.CU28ReenvioStepUpTest" tests="1" skipped="0" failures="0" errors="0" 
+webTest entregas.web.ReenvioDeEntregaWebTest" tests="5" skipped="0" failures="0" errors="0" 
+test entregas.ArquitecturaTest" tests="6" skipped="0" failures="0" errors="0" 
+test entregas.dominio.ReenvioDeEntregaTest" tests="5" skipped="0" failures="0" errors="0" 
+testBarrido entregas.BarridoTest" tests="2" skipped="0" failures="0" errors="0" 
+
+Salida literal del caso «pedir y aprobar» (impresa una vez; la traza no se versiona):
+ASIENTO [DESEMBOLSO_CONFIRMADO debe=0.00 haber=6000.00, POZO_GRUPO debe=6000.00 haber=0.00] CUADRE debe=6000.00 haber=6000.00 neto=6000.00
+
+$ integrationTest completo de entregas: 484 pruebas, 16 fallas, todas por falta de Docker (Kafka/contexto):
+CU22AntesDeArrancarKafkaTest 9 · IdempotenciaPersistidaTest 4 · ArranqueTest 1 · ArranqueConEventosPreviosTest 1 · ArranqueYRecorridoDelContratoTest 1
+$ contractTest: 17, 1 falla (ArranqueYRecorridoDelContratoTest, sin Docker) · comun-pruebas:test: 84, 0 fallas
