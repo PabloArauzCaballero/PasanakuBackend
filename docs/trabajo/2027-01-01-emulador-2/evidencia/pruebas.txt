@@ -1,0 +1,17 @@
+$ flutter test test/widget/dinero_con_limite_o_servicio_caido_test.dart test/cobros_por_reclamar_test.dart --reporter expanded
+00:00 +0: loading test/widget/dinero_con_limite_o_servicio_caido_test.dart
+00:00 +0: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:00 +1: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:00 +2: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:01 +3: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:01 +4: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:01 +5: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:01 +6: test/cobros_por_reclamar_test.dart: el cobro de un negocio dice que no es de la persona
+00:01 +7: test/widget/dinero_con_limite_o_servicio_caido_test.dart: retirar · 429: no lo da por pedido
+00:02 +8: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 503: lo dice, sin QR, y reintenta igual
+00:02 +9: test/widget/dinero_con_limite_o_servicio_caido_test.dart: retirar · 503: no lo da por pedido
+00:02 +10: All tests passed!
+
+$ dart analyze integration_test
+Analyzing integration_test...
+No issues found!
