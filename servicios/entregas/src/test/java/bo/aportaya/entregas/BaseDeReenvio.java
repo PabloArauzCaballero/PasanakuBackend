@@ -28,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 abstract class BaseDeReenvio extends EscenarioDePagoTardio {
 
     protected static final String FIRMA = "firma-ya-confirmada";
+    protected static final String IP = "127.0.0.1";
     protected static final String REFERENCIA = "CONSTANCIA-PRUEBA-0001";
 
     protected ContextoSesion pide;
@@ -97,7 +98,7 @@ abstract class BaseDeReenvio extends EscenarioDePagoTardio {
 
     /** La cuenta que hoy ve quien aprueba. */
     protected UUID destino(UUID ordenId) {
-        var destino = encendido().consultar(ordenId, aprueba).destino();
+        var destino = encendido().consultar(ordenId, IP, aprueba).destino();
         return destino == null ? UUID.randomUUID() : destino.cuentaId();
     }
 
@@ -136,7 +137,10 @@ abstract class BaseDeReenvio extends EscenarioDePagoTardio {
     }
 
     protected UUID pedido(UUID ordenId) {
-        return encendido().pedir(ordenId, constancia(ordenId), pide).pedido().id();
+        return encendido()
+                .pedir(ordenId, constancia(ordenId), IP, pide)
+                .pedido()
+                .id();
     }
 
     protected int ordenes(UUID entregaId) {

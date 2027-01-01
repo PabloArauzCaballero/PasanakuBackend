@@ -7685,7 +7685,7 @@ CREATE TRIGGER tg_aviso_de_restitucion
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 | R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden. Se libera solo cuando cada pago hecho o posible tiene su devolución | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-11 | Volver a enviar una orden rechazada exige la constancia del banco y dos personas: no aprueba quien pidió ni quien cargó la constancia | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
-| R-DES-12 | La constancia, el pedido y la aprobación de un reenvío los firma quien los escribe, y aprobados no se cambian ni se borran | Antifraude · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
+| R-DES-12 | La constancia, el pedido y la aprobación de un reenvío los firma quien los escribe; cambiar la constancia anula el pedido sin aprobar y cada pedido tiene número nuevo; aprobados no se cambian ni se borran | Antifraude · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
 ```sql
@@ -7772,6 +7772,41 @@ CREATE TRIGGER tg_orden_desembolso_reenvio_aprobado
         OLD.reenvio_pedido, OLD.reenvio_pedido_por, OLD.reenvio_pedido_en,
         OLD.reenvio_aprobado_por, OLD.reenvio_aprobado_en, OLD.reenvio_orden))
   EXECUTE FUNCTION fn_orden_desembolso_reenvio_aprobado();
+
+-- R-DES-12 · se aprueba lo que se vio. El numero del pedido lo pone la base (no se puede volver a poner uno anterior), y
+-- cambiar cualquier constancia anula los pedidos sin aprobar de esa entrega: hay que pedir de nuevo.
+CREATE OR REPLACE FUNCTION fn_orden_desembolso_pedido_nuevo() RETURNS trigger AS $$
+BEGIN
+  NEW.reenvio_pedido := gen_random_uuid();
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_desembolso_pedido_alta ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_pedido_alta
+  BEFORE INSERT ON orden_desembolso
+  FOR EACH ROW WHEN (NEW.reenvio_pedido IS NOT NULL)
+  EXECUTE FUNCTION fn_orden_desembolso_pedido_nuevo();
+DROP TRIGGER IF EXISTS tg_orden_desembolso_pedido_nuevo ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_pedido_nuevo
+  BEFORE UPDATE ON orden_desembolso
+  FOR EACH ROW WHEN (NEW.reenvio_pedido IS NOT NULL AND NEW.reenvio_pedido IS DISTINCT FROM OLD.reenvio_pedido)
+  EXECUTE FUNCTION fn_orden_desembolso_pedido_nuevo();
+
+CREATE OR REPLACE FUNCTION fn_orden_desembolso_anula_pedido() RETURNS trigger AS $$
+BEGIN
+  UPDATE entregas.orden_desembolso
+     SET reenvio_pedido = NULL, reenvio_pedido_por = NULL, reenvio_pedido_en = NULL
+   WHERE entrega_id = NEW.entrega_id AND reenvio_pedido IS NOT NULL AND reenvio_aprobado_por IS NULL;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_desembolso_anula_pedido ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_anula_pedido
+  AFTER UPDATE ON orden_desembolso
+  FOR EACH ROW WHEN ((NEW.constancia_referencia, NEW.constancia_fecha, NEW.constancia_cargada_por, NEW.constancia_cargada_en)
+       IS DISTINCT FROM
+       (OLD.constancia_referencia, OLD.constancia_fecha, OLD.constancia_cargada_por, OLD.constancia_cargada_en))
+  EXECUTE FUNCTION fn_orden_desembolso_anula_pedido();
 
 ALTER TABLE intento_desembolso
   ADD CONSTRAINT uq_intento_desembolso_numero UNIQUE (orden_desembolso_id, numero_intento),

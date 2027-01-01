@@ -118,6 +118,12 @@ public class LecturaDelBeneficiarioRepositorio {
         lecturaDeCuenta(dsl, operadorId, titularId, "Verificacion de la cuenta destino (P-25)", ip, ahora);
     }
 
+    /** CU-28 · que operador vio la cuenta de quien al mirar o pedir un reenvio. */
+    public void registrarRevisionParaReenvio(
+            DSLContext dsl, UUID operadorId, UUID titularId, String ip, OffsetDateTime ahora) {
+        lecturaDeCuenta(dsl, operadorId, titularId, "Cuenta destino del reenvio de una entrega (CU-28)", ip, ahora);
+    }
+
     private static void lecturaDeCuenta(
             DSLContext dsl, UUID consultorId, UUID afectadoId, String motivo, String ip, OffsetDateTime ahora) {
         dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))

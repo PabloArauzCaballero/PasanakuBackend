@@ -7,6 +7,7 @@ import bo.aportaya.entregas.dominio.ReenvioDeEntrega.Impedimento;
 import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.LecturaDelBeneficiarioRepositorio;
 import bo.aportaya.entregas.infraestructura.ReenvioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -45,6 +46,7 @@ public class ReenviarEntregaRechazada {
     private final ReenvioRepositorio reenvios;
     private final EntregaRepositorio entregas;
     private final LecturaDelReenvio lectura;
+    private final LecturaDelBeneficiarioRepositorio rastro = new LecturaDelBeneficiarioRepositorio();
     private final MedidaDeCuenta medidas;
     private final CU28EmitirDesembolso emision;
     private final Reloj reloj;
@@ -87,12 +89,12 @@ public class ReenviarEntregaRechazada {
 
     public record Aprobado(UUID ordenId, UUID entregaId, String estado, boolean esNueva) {}
 
-    public Estado consultar(UUID ordenId, ContextoSesion ctx) {
+    public Estado consultar(UUID ordenId, String ip, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, SOLO_OPERADOR);
-        return enTransaccion(ctx, dsl -> estado(mirar(dsl, ordenId), ordenId));
+        return enTransaccion(ctx, dsl -> mostrar(dsl, ordenId, ip, ctx));
     }
 
-    public Estado pedir(UUID ordenId, List<ConstanciaPedida> constancias, ContextoSesion ctx) {
+    public Estado pedir(UUID ordenId, List<ConstanciaPedida> constancias, String ip, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, SOLO_OPERADOR);
         exigirEncendido();
         var porOrden = ExigenciasDelReenvio.porOrden(constancias);
@@ -106,7 +108,7 @@ public class ReenviarEntregaRechazada {
                 throw new ReenvioRechazado.ConstanciaInvalida();
             }
             if (reenvio.yaPedidoAsi(ordenId, porOrden, ctx.usuarioId())) {
-                return estado(mirar(dsl, ordenId), ordenId);
+                return mostrar(dsl, ordenId, ip, ctx);
             }
             var ahora = ahora();
             for (var o : reenvio.porDocumentar()) {
@@ -117,7 +119,7 @@ public class ReenviarEntregaRechazada {
             ExigenciasDelReenvio.exigirEscrita(reenvios.pedir(dsl, ordenId, UUID.randomUUID(), ctx.usuarioId(), ahora));
             anotar(dsl, ordenId, "ACTUALIZACION", "Pide volver a enviar con la constancia del banco", ctx);
             BITACORA.info("reenvio de la orden {}: pedido por {}", ordenId, ctx.usuarioId());
-            return estado(mirar(dsl, ordenId), ordenId);
+            return mostrar(dsl, ordenId, ip, ctx);
         });
     }
 
@@ -210,6 +212,14 @@ public class ReenviarEntregaRechazada {
 
     private Mirada mirar(DSLContext dsl, UUID ordenId) {
         return lectura.mirar(dsl, ordenId, ahora());
+    }
+
+    /** El estado trae la cuenta de quien cobra: queda quien la miro, tambien con el interruptor apagado (regla 90.2.7). */
+    private Estado mostrar(DSLContext dsl, UUID ordenId, String ip, ContextoSesion ctx) {
+        var mirada = mirar(dsl, ordenId);
+        mirada.destino()
+                .ifPresent(c -> rastro.registrarRevisionParaReenvio(dsl, ctx.usuarioId(), c.usuarioId(), ip, ahora()));
+        return estado(mirada, ordenId);
     }
 
     private Estado estado(Mirada m, UUID ordenId) {
