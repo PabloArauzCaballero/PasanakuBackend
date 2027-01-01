@@ -1,0 +1,11 @@
+Corrida 53119508997 (rama de ensayo, commit 3e35f539dd) · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53119508997
+cortes: bien 15, MAL 0
+fallas: bien 34, MAL 0
+frenos: bien 29, MAL 0
+revision: bien 60, MAL 0
+cortes de cerrar repetidos x4: bien 32, MAL 0
+preparar, los PARAR:
+PARAR · Antes de empezar · Corrida completa del CI · guia, linea 207
+PARAR · Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify · guia, linea 537
+PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 1004
+PARAR · Paso 3 · Fondos de garantía · guia, linea 1420
