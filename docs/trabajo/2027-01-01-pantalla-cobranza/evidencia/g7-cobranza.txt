@@ -1,0 +1,18 @@
+--- COLLECTIONS_AGENT
+OK    la pantalla lista las restricciones vigentes botones 2 · base 2
+OK    la que no tiene expediente no aparece 
+OK    la lectura deja rastro 0 -> 2
+OK    sin motivo no se puede confirmar 
+OK    queda levantada a nombre de quien la levanto 
+OK    queda una vigente menos 2 -> 1
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COLLECTIONS_AGENT
+--- COLLECTIONS_MANAGER
+OK    la pantalla lista las restricciones vigentes botones 1 · base 1
+OK    la que no tiene expediente no aparece 
+OK    la lectura deja rastro 1 -> 2
+OK    sin motivo no se puede confirmar 
+OK    queda levantada a nombre de quien la levanto 
+OK    queda una vigente menos 1 -> 0
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COLLECTIONS_MANAGER

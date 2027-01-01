@@ -1,4 +1,4 @@
-> **AVANCE: 59 / 65 — 90,8 %.** Al 2026-12-30; ver «Cierre del 2026-12-30».
+> **AVANCE: 63 / 65 — 96,9 %.** Al 2027-01-01; quedan H1.S3.M3 y H3.S1.M3.
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -255,3 +255,6 @@ Las filas cerradas, lo que queda y las preguntas están en [el reporte del lote]
 
 ## Actualización 2026-12-30 (recorridos2)
 H4.S1.M5 A MEDIAS, ver evidencia/h4s1m5-*.md. Las secciones de arriba son del cierre anterior.
+
+## Actualización 2027-01-01
+H4.S1.M5 HECHO: ver [el reporte](../2027-01-01-pantalla-cobranza/REPORTE.md). H1.S3.M3 y H3.S1.M3 siguen A MEDIAS.

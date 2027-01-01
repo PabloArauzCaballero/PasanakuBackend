@@ -11,46 +11,46 @@
 - Decisiones técnicas: «de cobranza» es la restricción nacida de un expediente por atraso o falta de pago; cualquier otra responde igual que una inexistente (`levantada: false`). Nadie levanta ni lista su propia restricción (R-SEG-04). La persona se muestra por identificador y código de expediente, sin nombre ni documento.
 
 ## H1 — Levantar una restricción de cobranza desde la pantalla
-**CA:** dado un operador de Cobranza, cuando levanta una restricción vigente con motivo, entonces queda levantada a su nombre y deja de listarse. **DoD:** recorrido de los dos cargos + consulta a la base. **Estado:** TODO
+**CA:** dado un operador de Cobranza, cuando levanta una restricción vigente con motivo, entonces queda levantada a su nombre y deja de listarse. **DoD:** recorrido de los dos cargos + consulta a la base. **Estado:** HECHO
 
 ### H1.S1 — Servidor
-**CA:** listado paginado y levantamiento acotado. **DoD:** pruebas de `garantia` en Actions. **Estado:** TODO
+**CA:** listado paginado y levantamiento acotado. **DoD:** pruebas de `garantia` en Actions. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato y `GET /cobranza/restricciones` | paginado, con `COBRANZA_GESTIONAR`, rastro de lectura | prueba web y con base | TODO |
-| H1.S1.M2 | El levantamiento alcanza solo a las de cobranza y no a la propia | la ajena al alcance responde igual que una inexistente | prueba con base | TODO |
-| H1.S1.M3 | Autorización negativa | otro cargo 403, sin sesión 401 | prueba web | TODO |
-| H1.S1.M4 | Generados y gates del contrato | sin deriva | CI | TODO |
+| H1.S1.M1 | Contrato y `GET /cobranza/restricciones` | paginado, con `COBRANZA_GESTIONAR`, rastro de lectura | prueba web y con base | HECHO |
+| H1.S1.M2 | El levantamiento alcanza solo a las de cobranza y no a la propia | la ajena al alcance responde igual que una inexistente | prueba con base | HECHO |
+| H1.S1.M3 | Autorización negativa | otro cargo 403, sin sesión 401 | prueba web | HECHO |
+| H1.S1.M4 | Generados y gates del contrato | sin deriva | CI | HECHO |
 
 ### H1.S2 — Backoffice
-**CA:** pantalla con los cuatro estados y sin permiso. **DoD:** pruebas del backoffice. **Estado:** TODO
+**CA:** pantalla con los cuatro estados y sin permiso. **DoD:** pruebas del backoffice. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pantalla, ruta y menú | lista y levanta con confirmación, motivo obligatorio, sin doble envío | specs | TODO |
-| H1.S2.M2 | Accesibilidad | sin violaciones | spec a11y | TODO |
+| H1.S2.M1 | Pantalla, ruta y menú | lista y levanta con confirmación, motivo obligatorio, sin doble envío | specs | HECHO |
+| H1.S2.M2 | Accesibilidad | sin violaciones | spec a11y | HECHO |
 
 ### H1.S3 — Recorrido
-**CA:** los dos cargos hacen la tarea. **DoD:** salida del guion en Actions. **Estado:** TODO
+**CA:** los dos cargos hacen la tarea. **DoD:** salida del guion en Actions. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Recorrido de COLLECTIONS_AGENT y COLLECTIONS_MANAGER | fila con `retirado_por` del operador | guion + consulta | TODO |
-| H1.S3.M2 | Capturas miradas | se ven la lista y el resultado | capturas | TODO |
+| H1.S3.M1 | Recorrido de COLLECTIONS_AGENT y COLLECTIONS_MANAGER | fila con `retirado_por` del operador | guion + consulta | HECHO |
+| H1.S3.M2 | Capturas miradas | se ven la lista y el resultado | capturas | HECHO |
 
 ## H2 — Cierre de filas con evidencia
-**CA:** cada fila cierra solo si la evidencia cumple lo que pide. **DoD:** cita de la salida. **Estado:** TODO
+**CA:** cada fila cierra solo si la evidencia cumple lo que pide. **DoD:** cita de la salida. **Estado:** HECHO
 
 ### H2.S1 — Filas
-**CA:** estado actualizado. **DoD:** diff. **Estado:** TODO
+**CA:** estado actualizado. **DoD:** diff. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | final-recorridos H1.S6.M6 | evaluada contra su criterio | evidencia citada | TODO |
-| H2.S1.M2 | final-recorridos H1.S6.M5: tablero de sistemas con cifras | cifras vistas | recorrido con OpenTelemetry en Actions | TODO |
-| H2.S1.M3 | Suite de la app en Linux (dos filas) | salida literal del job | `gh run view` | TODO |
-| H2.S1.M4 | Filas que repiten el recorrido de los cargos | cierran solo con los 37 | matriz de cargos | TODO |
+| H2.S1.M1 | final-recorridos H1.S6.M6 | evaluada contra su criterio | evidencia citada | HECHO |
+| H2.S1.M2 | final-recorridos H1.S6.M5: tablero de sistemas con cifras | cifras vistas | recorrido con OpenTelemetry en Actions | HECHO |
+| H2.S1.M3 | Suite de la app en Linux (dos filas) | salida literal del job | `gh run view` | HECHO |
+| H2.S1.M4 | Filas que repiten el recorrido de los cargos | cierran solo con los 37 | matriz de cargos | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Mitigación |

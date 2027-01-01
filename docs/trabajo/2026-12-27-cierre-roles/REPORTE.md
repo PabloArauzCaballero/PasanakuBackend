@@ -1,6 +1,6 @@
 # Reporte — Cierre de roles, acceso de personas y soporte
 
-> **AVANCE: 14 / 19 — 73,7 %.** (microtareas del plan. Filas viejas del área: 22 / 44.)
+> **AVANCE: 19 / 19 — 100 %.** (microtareas del plan, al 2027-01-01; las secciones de abajo son de cierres anteriores.)
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-roles-20261227`
 - Peldaño de evidencia: TESTED (suites y backoffice). Sin Kafka, correo, Kong, teléfono ni servidor reales salvo lo que cada fila dice.
@@ -192,3 +192,6 @@ El lote E (H1.S1.M5) no entró antes del corte. Se sumaron H1.S1.M8 y M9 por ped
 
 ## Actualización 2026-12-30 (recorridos2)
 H1.S1.M12: HECHO, ver evidencia/H1.S1.M12-reclamo-de-entrega.txt. Las secciones de arriba son del cierre anterior.
+
+## Actualización 2027-01-01
+H1.S1.M11 HECHO: ver [el reporte](../2027-01-01-pantalla-cobranza/REPORTE.md).

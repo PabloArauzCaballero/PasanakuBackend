@@ -41,7 +41,7 @@ const COLUMNAS: Columna<RestriccionDeCobranza>[] = [
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .resultado:empty { display: none; }
     .resultado:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); border-radius: var(--r-md); }
-    .persona { display: inline-block; max-inline-size: 14ch; overflow-wrap: anywhere; }
+    .persona { display: inline-block; max-inline-size: 14ch; white-space: normal; overflow-wrap: anywhere; }
     .deuda { display: flex; flex-wrap: wrap; gap: var(--s2); }
     .cuerpo { display: grid; gap: var(--s3); }
     p { margin: 0; overflow-wrap: anywhere; }
