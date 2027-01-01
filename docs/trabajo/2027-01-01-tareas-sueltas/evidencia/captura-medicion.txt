@@ -1,0 +1,14 @@
+2027-01-01 · Página de invitación real (build SSR de apps/web), Chromium 153.0.8010.12, ubuntu-latest.
+Guion: ../guiones/medir_invitacion.cjs. A = cambia el tamaño y captura · B = igual, esperando dos cuadros ·
+C = la ventana nace chica y no cambia. Cada terna: [capturas, fallas, salen al pedirlas enseguida]. Tres procesos por corredor.
+
+Corrida 53166886656: sin resultado (faltaba generar los clientes; no compiló).
+Corrida 53167953605 (6 corredores, 25 min cada uno):
+sin carga 1: {A:[1037,0,0],B:[1036,0,0],C:[1036,0,0]} {A:[1037,0,0],B:[1036,0,0],C:[1036,0,0]} {A:[1037,0,0],B:[1037,0,0],C:[1036,0,0]}
+sin carga 2: {A:[1226,0,0],B:[1226,0,0],C:[1226,0,0]} {A:[1230,0,0],B:[1229,0,0],C:[1229,0,0]} {A:[1230,0,0],B:[1230,0,0],C:[1229,0,0]}
+sin carga 3: {A:[935,1,0],B:[935,0,0],C:[935,0,0]} {A:[934,0,0],B:[934,0,0],C:[934,0,0]} {A:[936,0,0],B:[935,0,0],C:[935,0,0]}
+con carga 1: {A:[520,0,0],B:[520,0,0],C:[519,0,0]} {A:[519,0,0],B:[519,0,0],C:[519,0,0]} {A:[520,0,0],B:[519,0,0],C:[519,0,0]}
+con carga 2: {A:[549,0,0],B:[548,0,0],C:[548,0,0]} {A:[554,0,0],B:[553,0,0],C:[553,0,0]} {A:[551,0,0],B:[551,0,0],C:[551,0,0]}
+con carga 3: {A:[477,0,0],B:[477,0,0],C:[476,0,0]} {A:[480,0,0],B:[480,0,0],C:[479,0,0]} {A:[479,0,0],B:[479,0,0],C:[479,0,0]}
+
+SUMA: A 1 falla(s) en 14251 · B 0 falla(s) en 14244 · C 0 falla(s) en 14239
