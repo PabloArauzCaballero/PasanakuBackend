@@ -44,9 +44,10 @@ ninguna.
 
 ## No cubierto
 - Teléfono físico, iPhone, rendimiento y rostro.
-- `t01` y `t10` corrieron contra la pila local y no contra TEST; la confirmación «a mano» la contestó `correr.sh` y las capturas se miraron después. Las filas de TestFlight que nombran no cambian.
+- `t01` y `t10` corrieron contra la pila local y no contra TEST; la confirmación «a mano» la contestó `correr.sh` y las capturas se miraron después. En la de la billetera se ve un icono de error bajo «Tus pasanakus»: ese modo no levanta `grupos`. El `PASS` de `t01` no prueba entonces una portada sin errores. Las filas de TestFlight que nombran no cambian.
+- «Cobros por reclamar» con datos, error y reclamo se montó con un doble en un `MaterialApp` suelto, fuera del armazón de la app; el reclamo, solo en oscuro, y su envío lo prueba el doble, no la captura.
 - La animación del marco no se ve en una captura fija.
-- El «antes» se comparó con dos capturas de la galería (escanear y unirse, 412 claro).
+- El «antes» se comparó con dos capturas de la galería (escanear y unirse, 412 claro) que no están versionadas; en unirse la diferencia es de aspecto, no de estructura.
 
 ## Desvíos del plan
 - «Publicar el grupo» no existe como operación: se espera a que pase solo a `ABIERTO_A_INSCRIPCION`.

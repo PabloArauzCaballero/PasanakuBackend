@@ -1,6 +1,8 @@
 Emulador Android (pixel_6, API 34, camara virtual) en GitHub Actions; pila local del repositorio; datos sinteticos. No es un telefono fisico.
 Corrida 53146971424 en baf37a3db5: camara y pago en el intento 1; grupo y tienda en el intento 2 (gh run rerun --failed).
 Intento 1: grupo: flutter drive no engancho (DriverError: Sentinel kind: Collected en GetHealth; la prueba no llego a escribir ninguna FILA); tienda: las dos pruebas en PASS y flutter drive no salio (124) en e05. Clase ENVIRONMENT.
+En t01, «sesion-contra-TEST» y los nombres testflight/ son los del guion: corrio contra la pila local. La confirmacion a mano la contesto correr.sh, y la captura
+de la billetera muestra un icono de error bajo «Tus pasanakus» porque ese modo no levanta grupos.
 
 == camara
 FILA|emulador/camara-del-alta|PASS|sin fallos

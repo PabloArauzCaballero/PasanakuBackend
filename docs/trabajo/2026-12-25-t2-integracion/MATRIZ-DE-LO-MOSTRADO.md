@@ -1,4 +1,4 @@
-# Matriz de lo mostrado · versión 11 (2026-12-31) sobre la 10, la 9 y la 8 (2026-12-26, 04:25 UTC)
+# Matriz de lo mostrado · versión 13 (2027-01-01) sobre la 12, la 11, la 10, la 9 y la 8 (2026-12-26, 04:25 UTC)
 
 > **Cerradas en los tres escenarios, tocando la pantalla contra servicios: ventas, sucursales y billetera con retiro del portal.** Con fallas o huecos
 > declarados: todo lo demás. App (E8): 35 de 47 casos pasan. Portal y backoffice (E9): las fallas que quedan están abajo.
