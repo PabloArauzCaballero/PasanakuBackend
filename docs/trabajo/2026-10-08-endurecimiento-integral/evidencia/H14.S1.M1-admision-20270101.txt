@@ -1,0 +1,184 @@
+Corrida 53193355628 (Actions, 2027-01-01), SHA d0982ecf61: pila local con 10 servicios reales y Kong; correo y almacen son dobles; datos sinteticos.
+Recortada: veredictos de P1 y P2 y desde F03 hasta el final, lineas a 600 caracteres, sin las subidas de fotos.
+==> P1: PASS — [real; buzon y S3 contra doble] alta 58e446e7… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo 65597359… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+## F03 · pedir ser administrador: retirado por D25; administra quien crea el grupo
+  F03 postular (retirado) POST /organizadores/postulaciones X-Request-Id=0e4ef81f-0583-4f79-a608-044acc6a2c5d Idempotency-Key=883c4b1e-7528-4a27-bb3e-d1fcf9d751d1
+    pedido: {}
+    -> 410 {"codigo": "AP-CU90-08", "mensaje": "Esta operacion se retiro (D25): la postulacion y la habilitacion de organizador ya no existe. Quien crea el grupo con KYC aprobado lo administra sin pedir habilitacion.", "trazaId": "0e4ef81f-0583-4f79-a608-044acc6a2c5d"}
+BIEN F03 retirado: 410 AP-CU90-08: 410 AP-CU90-08
+BIEN F03 reemplazo: el creador con KYC queda administrador: es_organizador=[['t']] sin_organizador=t
+
+## F06 · invitacion de un solo uso
+  CU-01 pedir OTP (aspirante A) POST /usuarios/verificaciones/correo X-Request-Id=266046a1-3d40-4b0b-86f3-ffe4f8316f3d Idempotency-Key=91230fea-185b-4bb1-b15f-a92661134778
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "a0975556-95ab-4abd-aaea-f8877ee4a0a2", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2027-01-01T20:36:54.758516Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/a0975556-95ab-4abd-aaea-f8877ee4a0a2/confirmacion X-Request-Id=e81eecf0-195c-4153-8bd9-967541dfd058
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (aspirante A) POST /usuarios X-Request-Id=de039e77-1242-4cef-8726-5ad334f4cc6a Idempotency-Key=0a5e6bb2-d716-45ed-935b-bda979ff5abe
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-31"}, "aceptaContratos": ["9a379c2d-e072-4d17-99d8-84ecd54afea3"]}
+    -> 202 {"usuarioId": "efd57ed7-a05c-4b53-a449-c507e5392ecc", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/efd57ed7-a05c-4b53-a449-c507e5392ecc/verificacion X-Request-Id=f58b3a3d-527d-4c2d-b0e4-86c4f4b0f6e9
+    -> 200 {"verificacionId": "a1dc1798-8f81-491a-b9a3-5f5a0888999d", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  foto ANVERSO POST /usuarios/efd57ed7-a05c-4b53-a449-c507e5392ecc/documentos X-Request-Id=2795d403-e337-4458-8b59-ad5f321e75bd Idempotency-Key=f45e7402-fb3b-496f-b810-e3a17fc52c4c
+    pedido: "<multipart>"
+  foto REVERSO POST /usuarios/efd57ed7-a05c-4b53-a449-c507e5392ecc/documentos X-Request-Id=decd0df8-7f03-4361-b7ed-c573bef53285 Idempotency-Key=19b88878-ae77-4292-aaea-e3d07f20c90c
+    pedido: "<multipart>"
+  foto SELFIE POST /usuarios/efd57ed7-a05c-4b53-a449-c507e5392ecc/documentos X-Request-Id=31424b29-a871-4d71-aa8c-8b93bc7e408e Idempotency-Key=bfeb07e1-bb48-4853-b6f5-8e45a83d1912
+    pedido: "<multipart>"
+  foto PERFIL_IZQUIERDO POST /usuarios/efd57ed7-a05c-4b53-a449-c507e5392ecc/documentos X-Request-Id=418332f6-9e1f-419e-aa37-4e4da6a84f93 Idempotency-Key=b718adc4-bd7b-42a6-9906-1b66f7f5f0ad
+    pedido: "<multipart>"
+  foto PERFIL_DERECHO POST /usuarios/efd57ed7-a05c-4b53-a449-c507e5392ecc/documentos X-Request-Id=4dcf37b6-7a63-4f76-b39f-75fbade0d735 Idempotency-Key=f733e60d-73cf-4d85-9c19-fb3702656366
+    pedido: "<multipart>"
+  CU-02 aprobar POST /identidad/verificaciones/a1dc1798-8f81-491a-b9a3-5f5a0888999d/decision X-Request-Id=3c84bbd8-db7b-4b7d-aefe-3e007c581446 Idempotency-Key=fccb885f-6838-4d8d-9b5d-099df10e2281
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "a1dc1798-8f81-491a-b9a3-5f5a0888999d", "usuarioId": "efd57ed7-a05c-4b53-a449-c507e5392ecc", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "fechaNacimiento": "1994-05-20", "edad": 32, "documento": "<enmascarado>", "nivelSolicitado": "BASICO", "estado": "APROBADA", "iniciadaEn": "2027-01-01T20:26:56.141717Z", "resueltaEn": "2027-01-01T20:26:56.956605Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECH
+  sesion aspirante A POST /sesiones X-Request-Id=13e47d7d-ba84-4fea-a45e-0d4f498922fc
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "2359e722-9f63-45c6-8f67-b9c366bff074", "expiraEn": "2027-01-02T04:26:58.235958Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  CU-01 pedir OTP (persona ajena) POST /usuarios/verificaciones/correo X-Request-Id=3157b2f3-3084-48a2-a8bc-2182abacc6e8 Idempotency-Key=f4f26a13-e34f-4dc9-b183-16f76879f2bd
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "977d586a-8058-4a25-966e-2d7345f43bf6", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2027-01-01T20:36:58.343334Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/977d586a-8058-4a25-966e-2d7345f43bf6/confirmacion X-Request-Id=b691a390-f6cb-42a1-923e-1257e1386158
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (persona ajena) POST /usuarios X-Request-Id=fdc3dd4d-a917-45fd-a8e0-ad26a01488ba Idempotency-Key=21e45edf-0915-447b-8ab6-2922c0e78674
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-31"}, "aceptaContratos": ["6132bb6f-de09-4e77-9760-d331d9fcf611"]}
+    -> 202 {"usuarioId": "71cc3abe-d650-4f76-a704-3ae7b9bd3d83", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/71cc3abe-d650-4f76-a704-3ae7b9bd3d83/verificacion X-Request-Id=862bba48-bca8-4286-9c9c-1e3622d90637
+    -> 200 {"verificacionId": "6a523c8e-d227-40ba-a7a0-a2f3c4636cf5", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  foto ANVERSO POST /usuarios/71cc3abe-d650-4f76-a704-3ae7b9bd3d83/documentos X-Request-Id=a3b12fd8-d2dc-4578-8c83-b5fbd0d72e52 Idempotency-Key=1fcee8da-294b-4b74-88e8-b9944440c4a0
+    pedido: "<multipart>"
+  foto REVERSO POST /usuarios/71cc3abe-d650-4f76-a704-3ae7b9bd3d83/documentos X-Request-Id=ac04fa99-3aba-468b-81cf-351e5eaa7031 Idempotency-Key=1ffa4794-38cb-4e39-962d-8ade14d9e02c
+    pedido: "<multipart>"
+  foto SELFIE POST /usuarios/71cc3abe-d650-4f76-a704-3ae7b9bd3d83/documentos X-Request-Id=6937553d-e144-4619-8e0b-2402c5d8af28 Idempotency-Key=b2a6e42a-fd9a-4a7e-b3c5-5c552fd75631
+    pedido: "<multipart>"
+  foto PERFIL_IZQUIERDO POST /usuarios/71cc3abe-d650-4f76-a704-3ae7b9bd3d83/documentos X-Request-Id=98edf01b-5198-46d8-b92b-f0a1a8b1ef2e Idempotency-Key=54663164-330a-4a54-a47e-3d000a72637f
+    pedido: "<multipart>"
+  foto PERFIL_DERECHO POST /usuarios/71cc3abe-d650-4f76-a704-3ae7b9bd3d83/documentos X-Request-Id=10dcd66e-1c5e-4d90-8206-7728a187c027 Idempotency-Key=85722c33-bd2d-42a6-acf1-d92bb479e6a5
+    pedido: "<multipart>"
+  CU-02 aprobar POST /identidad/verificaciones/6a523c8e-d227-40ba-a7a0-a2f3c4636cf5/decision X-Request-Id=c731423b-8adf-4e8a-a237-f0ba083a813b Idempotency-Key=00ca607b-58ab-4f96-ae88-8167d218b7a4
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "6a523c8e-d227-40ba-a7a0-a2f3c4636cf5", "usuarioId": "71cc3abe-d650-4f76-a704-3ae7b9bd3d83", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "fechaNacimiento": "1994-05-20", "edad": 32, "documento": "<enmascarado>", "nivelSolicitado": "BASICO", "estado": "APROBADA", "iniciadaEn": "2027-01-01T20:27:00.193687Z", "resueltaEn": "2027-01-01T20:27:00.957671Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECH
+  sesion persona ajena POST /sesiones X-Request-Id=d3dc4c23-3d97-4ba3-8a33-518ead261e38
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "4a4cd082-a08d-4e38-922c-781a2347ef6b", "expiraEn": "2027-01-02T04:27:02.107602Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  F06 invitar POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones X-Request-Id=9c75bc83-4253-4efe-8822-29cbb5b4bbdf Idempotency-Key=12691aae-d5b6-480d-bf0a-c9411e8d8251
+    pedido: {"telefonoInvitado": "<enmascarado>", "canal": "ENLACE"}
+    -> 201 {"invitacionId": "5912c646-4c9c-4830-9e89-d1e034e59db5", "mensaje": "Invitacion disponible para compartir.", "enlace": "aportaya://unirse/790b373b-69c6-40eb-bdef-454c2aeebbd7.4a7bc4e63630285c48fb8a6ec8495d63236e560b32b4d933903705abd9da5b7b", "token": "<enmascarado>", "expiraEn": "2027-01-08T20:27:02.405282Z"}
+BIEN correcto: la invitacion trae un token: 201
+  F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/5912c646-4c9c-4830-9e89-d1e034e59db5/canje X-Request-Id=567744ae-440a-4aba-a9fa-98d4816c9e77 Idempotency-Key=449f9918-1e25-4581-81a5-33c797b2041d
+    pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
+    -> 422 {"codigo": "AP-CU69-05", "mensaje": "Esa invitacion ya no es valida.", "detalle": {}, "trazaId": "567744ae-440a-4aba-a9fa-98d4816c9e77"}
+BIEN invalido: otra persona no canjea la invitacion: 422 AP-CU69-05
+  F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/5912c646-4c9c-4830-9e89-d1e034e59db5/canje X-Request-Id=ff5b3764-2a18-4add-8648-a3972188e101 Idempotency-Key=9307d0d0-e450-4458-a5cd-7c20cddb4875
+    pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
+    -> 422 {"codigo": "AP-CU69-05", "mensaje": "Esa invitacion ya no es valida.", "detalle": {}, "trazaId": "ff5b3764-2a18-4add-8648-a3972188e101"}
+BIEN invalido: token equivocado: 422 AP-CU69-05
+  F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/5912c646-4c9c-4830-9e89-d1e034e59db5/canje X-Request-Id=c15e6d27-29a3-4f27-9dec-ef05e0fe7371 Idempotency-Key=eb3deb3e-ace9-4795-852d-a0254f5c3bf7
+    pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
+    -> 200 {"solicitudId": "75e4c2ba-0318-4fd1-97e6-91293be9d79b", "estado": "PENDIENTE_BACKOFFICE"}
+  F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/5912c646-4c9c-4830-9e89-d1e034e59db5/canje X-Request-Id=3a6b3bea-984f-483b-ab10-9d963fcea4bb Idempotency-Key=eb3deb3e-ace9-4795-852d-a0254f5c3bf7
+    pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
+    -> 200 {"solicitudId": "75e4c2ba-0318-4fd1-97e6-91293be9d79b", "estado": "PENDIENTE_BACKOFFICE"}
+BIEN correcto: queda pendiente de backoffice: 200 PENDIENTE_BACKOFFICE
+BIEN limite: repetir el canje devuelve la misma solicitud: 200
+  F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/5912c646-4c9c-4830-9e89-d1e034e59db5/canje X-Request-Id=8247648b-c2c0-4d9d-8881-acd8dcce75b0 Idempotency-Key=0382bac6-6acd-4aec-9297-7d12cc3e44c3
+    pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
+    -> 422 {"codigo": "AP-CU69-05", "mensaje": "Esa invitacion ya no es valida.", "detalle": {}, "trazaId": "8247648b-c2c0-4d9d-8881-acd8dcce75b0"}
+BIEN limite: el token no sirve dos veces: 422 AP-CU69-05 solicitudes=1
+
+## F07 · el administrador propone, backoffice decide
+  propuestas ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/propuestas X-Request-Id=7e28f49b-3130-4bbf-8bd3-83119442f63e Idempotency-Key=82060fcf-bea0-466b-9fa4-dbe519a7ac57
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 0}
+    -> 422 {"codigo": "AP-CU68-06", "mensaje": "La solicitud no existe.", "detalle": {}, "trazaId": "7e28f49b-3130-4bbf-8bd3-83119442f63e"}
+BIEN invalido: quien no administra no propone: 422 AP-CU68-06
+  propuestas ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/propuestas X-Request-Id=ee86de7b-1d17-4768-9b12-3c4120ce539b Idempotency-Key=80045d01-6ea7-4806-a9a0-12332d26a6b3
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 0}
+    -> 422 {"codigo": "AP-CU68-06", "mensaje": "Solo el administrador de este grupo puede proponer la admisión.", "detalle": {}, "trazaId": "ee86de7b-1d17-4768-9b12-3c4120ce539b"}
+BIEN invalido: nadie propone su propia admision: 422 AP-CU68-06
+  decision directa POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/decision X-Request-Id=6731cb60-3f24-4d1d-a5ab-8f297ebde85d Idempotency-Key=c18efab8-e7dd-4f7a-908c-5708cad69723
+    pedido: {"decision": "ACEPTAR"}
+    -> 422 {"codigo": "AP-CU68-15", "mensaje": "Este grupo exige admision humana: tu decision es una propuesta (proponerAdmision) y la resuelve backoffice.", "detalle": {}, "trazaId": "6731cb60-3f24-4d1d-a5ab-8f297ebde85d"}
+BIEN invalido: la decision directa del administrador esta cerrada: 422 AP-CU68-15
+  propuestas ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/propuestas X-Request-Id=850103e0-ad3b-4851-8f8c-602d66b91a07 Idempotency-Key=197f58a6-1aaf-4180-a1e1-f1f1bce170aa
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 0}
+    -> 200 {"id": "7fc41a7b-aab8-42f5-b2ab-97d8e775cd8c", "solicitudId": "75e4c2ba-0318-4fd1-97e6-91293be9d79b", "fase": "PROPUESTA", "decision": "ACEPTAR", "actorId": "58e446e7-8b86-4ad6-bfb1-fe708ded70df", "motivo": "ensayo sintetico", "propuestaId": null, "participanteId": null, "revision": 1, "evidenciaAlgoritmo": "<enmascarado>", "versionMotor": "c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e", "recomendacionAlgoritmo": "REVISION_HUMANA", "apartamiento": true, "ocurridaEn": "2027-01-01T20:27:03.198763Z", "correlacionId": "850103e0-ad3b-4851-8f8c-602d66b91a07"}
+  propuestas ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/propuestas X-Request-Id=d6e07cb9-e0e0-4212-8c9d-51946bcb5085 Idempotency-Key=197f58a6-1aaf-4180-a1e1-f1f1bce170aa
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 0}
+    -> 200 {"id": "7fc41a7b-aab8-42f5-b2ab-97d8e775cd8c", "solicitudId": "75e4c2ba-0318-4fd1-97e6-91293be9d79b", "fase": "PROPUESTA", "decision": "ACEPTAR", "actorId": "58e446e7-8b86-4ad6-bfb1-fe708ded70df", "motivo": "ensayo sintetico", "propuestaId": null, "participanteId": null, "revision": 1, "evidenciaAlgoritmo": "<enmascarado>", "versionMotor": "c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e", "recomendacionAlgoritmo": "REVISION_HUMANA", "apartamiento": true, "ocurridaEn": "2027-01-01T20:27:03.198763Z", "correlacionId": "850103e0-ad3b-4851-8f8c-602d66b91a07"}
+BIEN correcto: propuesta registrada sin activar la membresia: 200 PROPUESTA miembro=0
+BIEN limite: repetir la propuesta no crea otra: 200
+  resoluciones ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/resoluciones X-Request-Id=08c09c1c-9ea0-4013-9c58-761f2b4ed52d Idempotency-Key=4dd79b80-2399-4e40-8155-453af50c1b02
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 1, "propuestaId": "7fc41a7b-aab8-42f5-b2ab-97d8e775cd8c"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "08c09c1c-9ea0-4013-9c58-761f2b4ed52d"}
+BIEN invalido: el administrador no resuelve: 403 AP-SEG-01
+  resoluciones ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/resoluciones X-Request-Id=3381ac9c-25b5-41b3-a2b3-0af03d6312fd Idempotency-Key=e2013500-b958-4103-87a8-45e36c7b8309
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 0, "propuestaId": "7fc41a7b-aab8-42f5-b2ab-97d8e775cd8c"}
+    -> 422 {"codigo": "AP-CU68-06", "mensaje": "La solicitud cambió o ya fue resuelta; actualiza el expediente.", "detalle": {}, "trazaId": "3381ac9c-25b5-41b3-a2b3-0af03d6312fd"}
+BIEN invalido: resolver con una revision vieja: 422 AP-CU68-06
+
+## F08 · recomendacion explicada, con version, sin dato y decision humana
+  evidencia: {"grupoId": "65597359-dc32-4e41-b44d-9d292a9c2906", "motivos": ["el monto del aporte encaja con lo que buscas", "hay gente de tu zona", "el riesgo del grupo se parece al tuyo", "ya compartiste grupo con alguien de ahi", "SIN_DATOS_REPUTACION: sin historial verificable; requiere valoración humana del backoffice.", "SIN_DATOS_CONCENTRACION: no se pudo medir la mora del grupo; requiere valoración humana del backoffice."], "puntaje": "0.5000", "criterio": "CriterioDeEmparejamiento[id=c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e, pesoReputacion=0.400, pesoMonto=0.250, pesoGeografia=0.150, peso
+BIEN explicacion: trae motivos: ['el monto del aporte encaja con lo que buscas', 'hay gente de tu zona', 'el riesgo del grupo se parece al tuyo', 'ya compartiste grupo con alguien de ahi', 'SIN_DATOS_REPUTACION: sin historial verificable; requiere valoración humana del backoffice.', 'SIN_DATOS_CONCENTRACION: no se pudo medir la mora del grupo; requiere valoración humana del backoffice.']
+BIEN version del motor: c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e
+BIEN sin historial dice SIN_DATOS y pide revision humana: REVISION_HUMANA
+  resoluciones ACEPTAR POST /grupos/solicitudes/75e4c2ba-0318-4fd1-97e6-91293be9d79b/resoluciones X-Request-Id=218382cf-c478-4026-b1e9-fa129f536ed3 Idempotency-Key=52015d6d-335f-4a71-9487-fadadb529c9f
+    pedido: {"decision": "ACEPTAR", "motivo": "ensayo sintetico", "revisionEsperada": 1, "propuestaId": "7fc41a7b-aab8-42f5-b2ab-97d8e775cd8c"}
+    -> 200 {"id": "c3216bd2-7bcc-4efd-8335-cf045c8f980d", "solicitudId": "75e4c2ba-0318-4fd1-97e6-91293be9d79b", "fase": "RESOLUCION", "decision": "ACEPTAR", "actorId": "00cd14bc-0db6-4c07-b060-63f7fb04312b", "motivo": "ensayo sintetico", "propuestaId": "7fc41a7b-aab8-42f5-b2ab-97d8e775cd8c", "participanteId": "7a4ff278-3611-4e8b-a29f-b233f9e62950", "revision": 2, "evidenciaAlgoritmo": "<enmascarado>", "versionMotor": "c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e", "recomendacionAlgoritmo": "REVISION_HUMANA", "apartamiento": true, "ocurridaEn": "2027-01-01T20:27:03.600523Z", "correlacionId": "218382cf
+BIEN decide una persona y queda anotado que se aparto: 200 RESOLUCION apartamiento=True
+BIEN aceptar reserva la participacion una sola vez: participante=1
+  F06 el aspirante ve el resultado GET /grupos/participaciones X-Request-Id=8a284198-bb7a-495e-bb83-b11f07e695fd
+    -> 200 [{"grupoId": "65597359-dc32-4e41-b44d-9d292a9c2906", "participanteId": "7a4ff278-3611-4e8b-a29f-b233f9e62950", "estado": "ACEPTADO_PENDIENTE_FIRMA", "nombreDelGrupo": "<enmascarado>", "montoAporte": "100.00", "moneda": "BOB", "esOrganizador": false}]
+BIEN la persona aceptada ve su participacion: 200
+
+## F06 · rechazo
+  CU-01 pedir OTP (aspirante B) POST /usuarios/verificaciones/correo X-Request-Id=df9ffa20-20dd-4fad-9d31-efdd4a0b5d5d Idempotency-Key=60e979ca-5564-42e9-9582-77f52357feb8
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "193b7b7b-0116-4e1a-952b-cd800e0b1236", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2027-01-01T20:37:03.740483Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/193b7b7b-0116-4e1a-952b-cd800e0b1236/confirmacion X-Request-Id=5cdc4c7e-f388-4c02-9cc9-e0efb246a30f
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (aspirante B) POST /usuarios X-Request-Id=5af25d7c-1846-492c-a826-0b3eeac072a8 Idempotency-Key=1b61ae0d-480d-4641-be98-b43acde66726
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-31"}, "aceptaContratos": ["1cfb6692-c7e6-428d-b1c7-dc2e9342faac"]}
+    -> 202 {"usuarioId": "e9151431-95f5-42a7-8576-57e970f408f9", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/e9151431-95f5-42a7-8576-57e970f408f9/verificacion X-Request-Id=e80d6101-1197-4c5b-a051-b67cd826c899
+    -> 200 {"verificacionId": "c28e873e-b59e-4d3c-969c-8006f6e1c154", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  foto ANVERSO POST /usuarios/e9151431-95f5-42a7-8576-57e970f408f9/documentos X-Request-Id=984858df-ab72-4a75-ac95-1123d3e1668a Idempotency-Key=ba49cf35-79ec-4755-87a2-0a240117f268
+    pedido: "<multipart>"
+  foto REVERSO POST /usuarios/e9151431-95f5-42a7-8576-57e970f408f9/documentos X-Request-Id=de7d7922-0528-456c-8983-021f020e40e3 Idempotency-Key=2187f68a-4a9e-4722-8a76-117d76e0e933
+    pedido: "<multipart>"
+  foto SELFIE POST /usuarios/e9151431-95f5-42a7-8576-57e970f408f9/documentos X-Request-Id=3214dcd9-e51f-457c-944b-463b4b410533 Idempotency-Key=f0a89676-3110-438b-859f-e9604b39a20a
+    pedido: "<multipart>"
+  foto PERFIL_IZQUIERDO POST /usuarios/e9151431-95f5-42a7-8576-57e970f408f9/documentos X-Request-Id=8bf5e98d-6c2d-4168-9b23-067a2e78fb6b Idempotency-Key=5f20d277-e892-442b-b253-ea91180c00d9
+    pedido: "<multipart>"
+  foto PERFIL_DERECHO POST /usuarios/e9151431-95f5-42a7-8576-57e970f408f9/documentos X-Request-Id=6fbf60e2-342d-49dc-8e94-6c465bfcc3bf Idempotency-Key=9073e51c-06ad-4ac7-b887-955bc8461feb
+    pedido: "<multipart>"
+  CU-02 aprobar POST /identidad/verificaciones/c28e873e-b59e-4d3c-969c-8006f6e1c154/decision X-Request-Id=1bf1c5b2-c6b0-412b-af90-c31276caf03b Idempotency-Key=33c48290-da9f-4be5-b319-447eef49fa04
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "c28e873e-b59e-4d3c-969c-8006f6e1c154", "usuarioId": "e9151431-95f5-42a7-8576-57e970f408f9", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "fechaNacimiento": "1994-05-20", "edad": 32, "documento": "<enmascarado>", "nivelSolicitado": "BASICO", "estado": "APROBADA", "iniciadaEn": "2027-01-01T20:27:05.748371Z", "resueltaEn": "2027-01-01T20:27:06.545102Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECH
+  sesion aspirante B POST /sesiones X-Request-Id=37e50307-559d-48b8-b3f0-003b87f039a7
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "0f1c1634-054b-42e6-a202-1a338a2884c3", "expiraEn": "2027-01-02T04:27:07.697147Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  F06 invitar POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones X-Request-Id=3a5b61a6-bedb-4732-bbc1-db97f6c02556 Idempotency-Key=41088c45-884d-4fcb-8c6e-3821325da94d
+    pedido: {"telefonoInvitado": "<enmascarado>", "canal": "ENLACE"}
+    -> 201 {"invitacionId": "4ff22208-a5f9-4b60-9d7f-bdb4bf8dae36", "mensaje": "Invitacion disponible para compartir.", "enlace": "aportaya://unirse/ed6d0f61-9951-4a19-aa2b-e09b98816efc.9f696537dc12ea01b56f9248553665dcc29dc27bfe83089583f026c9acd89579", "token": "<enmascarado>", "expiraEn": "2027-01-08T20:27:07.841971Z"}
+  F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/4ff22208-a5f9-4b60-9d7f-bdb4bf8dae36/canje X-Request-Id=8968ab84-a32a-4653-a134-8639d0cb91a6 Idempotency-Key=64c89f84-eaf2-4333-9c47-f134a33f4c6c
+    pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
+    -> 200 {"solicitudId": "a30c0bcf-0621-4cc0-9b1c-387a1b12a869", "estado": "PENDIENTE_BACKOFFICE"}
+  propuestas RECHAZAR POST /grupos/solicitudes/a30c0bcf-0621-4cc0-9b1c-387a1b12a869/propuestas X-Request-Id=229eea73-5a31-4c4a-a7fa-ef9f8c9ebd4b Idempotency-Key=bcb749aa-1b40-47eb-ac64-14e99c832f3a
+    pedido: {"decision": "RECHAZAR", "motivo": "ensayo sintetico", "revisionEsperada": 0}
+    -> 200 {"id": "896067b3-a0e8-4eaa-a6ef-ccb2a6cdc643", "solicitudId": "a30c0bcf-0621-4cc0-9b1c-387a1b12a869", "fase": "PROPUESTA", "decision": "RECHAZAR", "actorId": "58e446e7-8b86-4ad6-bfb1-fe708ded70df", "motivo": "ensayo sintetico", "propuestaId": null, "participanteId": null, "revision": 1, "evidenciaAlgoritmo": "<enmascarado>", "versionMotor": "c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e", "recomendacionAlgoritmo": "REVISION_HUMANA", "apartamiento": false, "ocurridaEn": "2027-01-01T20:27:07.96773Z", "correlacionId": "229eea73-5a31-4c4a-a7fa-ef9f8c9ebd4b"}
+  resoluciones RECHAZAR POST /grupos/solicitudes/a30c0bcf-0621-4cc0-9b1c-387a1b12a869/resoluciones X-Request-Id=2a02748e-77af-4d48-9835-b57b4a353959 Idempotency-Key=ad3f5ab0-ec8c-4364-b608-ea1784e2ddca
+    pedido: {"decision": "RECHAZAR", "motivo": "ensayo sintetico", "revisionEsperada": 1, "propuestaId": "896067b3-a0e8-4eaa-a6ef-ccb2a6cdc643"}
+    -> 200 {"id": "041531d0-b049-4833-b869-3a982d5c72e5", "solicitudId": "a30c0bcf-0621-4cc0-9b1c-387a1b12a869", "fase": "RESOLUCION", "decision": "RECHAZAR", "actorId": "00cd14bc-0db6-4c07-b060-63f7fb04312b", "motivo": "ensayo sintetico", "propuestaId": "896067b3-a0e8-4eaa-a6ef-ccb2a6cdc643", "participanteId": null, "revision": 2, "evidenciaAlgoritmo": "<enmascarado>", "versionMotor": "c1dc3aa3-2d49-473f-a16d-5a85a1ff4f2e", "recomendacionAlgoritmo": "REVISION_HUMANA", "apartamiento": false, "ocurridaEn": "2027-01-01T20:27:08.043057Z", "correlacionId": "2a02748e-77af-4d48-9835-b57b4a353959"}
+BIEN rechazo: queda rechazada y sin participacion: 200 estado=RECHAZADA participante=0
+
+## aviso del resultado
+MEDIDO eventos admision_resuelta publicados=2; avisos nuevos: aceptada=0 rechazada=0
+
+MAL: 0 []
