@@ -9,7 +9,6 @@ case $S in cuando:*) for _ in $(seq 900); do eval "${S#cuando:}" > /dev/null 2>&
 # lo que quedara dentro de la base, tambien se corta: es un reinicio
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qtAc "select count(pg_terminate_backend(pid)) from pg_stat_activity where pid<>pg_backend_pid() and datname is not null" > /dev/null 2>&1
 wait 2> /dev/null; bien=$(cat pase/estado/"$E" 2> /dev/null | cut -d' ' -f1)
-echo "    ~ antes de repetir: $(docker ps -a --format '{{.Names}}={{.Status}}' | grep postgres | paste -sd' ') · init en archivo: $(grep -c 'init: true' pg/docker-compose.yml)"
 for i in $(seq 24); do R=$(echo "$W" | bash pase/pase.sh "$E" 2>&1); grep -q "por detras" <<< "$R" || break; /usr/bin/sleep 5; done
 # bien: repetir la etapa termina en SEGUIR. Un «volver» que ya habia terminado puede contestar que no queda pase en curso.
 fin=$(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1); m=MAL; [[ $fin != SEGUIR* ]] || m=bien; [[ "$E $q $fin" != "volver YA HABIA TERMINADO PARAR: no hay un pase en curso"* ]] || m=bien
@@ -18,4 +17,3 @@ echo "$m $E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al r
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200
 # con MAL, lo que dijo el ultimo comando y como quedo la base: sin eso no se sabe de quien es la falla
 [ $m = bien ] || { ls -t "$F/$E"-[0-9]*.txt | head -1 | xargs tail -25 | sed 's/^/    | /' | cut -c1-200; docker ps -a --format '{{.Names}} {{.Status}}' | grep postgres | sed 's/^/    | /'; }
-[ $m = bien ] || { echo "    ~ despues: $($DOCKER_REAL ps -a --format '{{.Names}}={{.Status}}' | grep postgres | paste -sd' ')"; ls -t "$F/$E"-[0-9]*.txt | head -1 | xargs grep -vn 'No such container' | sed 's/^/    ~ /'; }
