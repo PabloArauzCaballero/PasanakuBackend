@@ -25,6 +25,7 @@ final class PoliticaDeAcceso {
 
     /** Una ruta publica de lectura no necesita control compensatorio: no cambia nada. */
     static final Map<String, String> PUBLICAS_DE_LECTURA = Map.ofEntries(
+            Map.entry("canalesDeVerificacion", "solo dice si el alta ofrece correo o tambien WhatsApp (ADR-100)"),
             Map.entry("listarContratosVigentes", "contenido ya publicado en el sitio; ningun dato de nadie (CU-05)"),
             Map.entry(
                     "consultarPaqueteDelSorteo",
@@ -114,15 +115,27 @@ final class PoliticaDeAcceso {
                     Map.entry(
                             "registrarUsuario",
                             new ControlCompensatorio(
-                                    "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AperturaDelAlta.java",
+                                    "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ContactoConfirmadoDelAlta.java",
                                     "vincularAlAlta",
-                                    "el alta ocurre antes de que exista la sesion; exige el correo verificado")),
+                                    "el alta ocurre antes de que exista la sesion; exige el correo o el celular confirmado")),
                     Map.entry(
                             "solicitarVerificacionCorreo",
                             new ControlCompensatorio(
                                     "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java",
                                     "max_reenvios_por_hora",
                                     "se pide el codigo antes de existir como usuario; tope de reenvios por hora")),
+                    Map.entry(
+                            "solicitarVerificacionTelefono",
+                            new ControlCompensatorio(
+                                    "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LimitesDelCodigoDeCelular.java",
+                                    "max_reenvios_por_hora",
+                                    "ADR-100: se pide antes de existir como usuario; topes por numero, por red y total")),
+                    Map.entry(
+                            "confirmarVerificacionTelefono",
+                            new ControlCompensatorio(
+                                    "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCelularRepositorio.java",
+                                    "intentos_fallidos < max_intentos",
+                                    "ADR-100: se confirma antes de existir como usuario; intentos contados en la base")),
                     Map.entry(
                             "confirmarVerificacionCorreo",
                             new ControlCompensatorio(

@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 13 — 69,2 %.**
+> **AVANCE: 12 / 13 — 92,3 %.**
 
 # Plan — Código de verificación del celular por WhatsApp (OpenWA-OTP)
 
@@ -58,10 +58,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Dockerfile + parche + arranque que exige secretos | sin contraseña no arranca | job de la imagen | A MEDIAS: escrito, lo ejecuta el workflow en GitHub (ver REPORTE) |
+| H3.S1.M1 | Dockerfile + parche + arranque que exige secretos | sin contraseña no arranca | job de la imagen | HECHO |
 | H3.S1.M2 | Servicio en el generador de compose con red propia | generador y sus pruebas en verde | salida | HECHO |
-| H3.S1.M3 | Dependencias: vulnerabilidades, licencias, scripts de instalación | informe pegado | job | A MEDIAS: escrito, lo ejecuta el workflow en GitHub (ver REPORTE) |
-| H3.S1.M4 | Contrato contra la pasarela real (`DEV_MODE=true`) | correcto, límite e inválido | job | A MEDIAS: escrito, lo ejecuta el workflow en GitHub (ver REPORTE) |
+| H3.S1.M3 | Dependencias: vulnerabilidades, licencias, scripts de instalación | informe pegado | job | HECHO |
+| H3.S1.M4 | Contrato contra la pasarela real (`DEV_MODE=true`) | correcto, límite e inválido | job | HECHO |
 
 ## H4 — Queda escrito
 **CA:** el dueño puede vincular su número siguiendo la guía. **DoD:** verificadores de bóveda y CI en verde.

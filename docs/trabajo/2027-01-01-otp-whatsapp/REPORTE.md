@@ -1,10 +1,10 @@
-> **AVANCE: 9 / 13 — 69,2 %.**
+> **AVANCE: 12 / 13 — 92,3 %.**
 
 # Reporte — Código del celular por WhatsApp (OpenWA-OTP)
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-otp-whatsapp-20270101`
-- Peldaño: identidad y app `TESTED` contra dobles declarados; pasarela, imagen y despliegue `WRITTEN`. **Nada se verificó con un mensaje real.**
-- Lo que falta de la CI se ve en el PR; este archivo se escribió antes de que corriera.
+- Peldaño: identidad, app e imagen `TESTED` (dobles declarados; la pasarela real solo en `DEV_MODE`); el despliegue `WRITTEN`. **Nada se verificó con un mensaje real.**
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1301 (borrador).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -16,6 +16,9 @@
 | H2.S1.M1 | Sin respuesta o apagado: solo correo | `flutter test …/alta_por_whatsapp_test.dart registro_por_whatsapp_test.dart` | 6, 0 fallas |
 | H2.S1.M2 | Espera, reenvío, error, caída y «usar correo» | ídem | ídem |
 | H3.S1.M2 | Compose con red propia | `test_generar_compose.py`, `verificar_limites_compose.py` | 33, 0 fallas; límites OK |
+| H3.S1.M1 | Imagen desde el commit fijado; sin contraseña no arranca; no root | workflow «Pasarela WhatsApp» (corrida de f5e51e9a47) | en verde |
+| H3.S1.M3 | Dependencias | ídem: `pnpm audit --prod`, licencias, scripts | «No known vulnerabilities»; licencias 0BSD/Apache/BlueOak/BSD/ISC/MIT; un solo script (`protobufjs` postinstall), no se ejecuta |
+| H3.S1.M4 | Contrato contra la pasarela real | ídem: `contrato.py` | «contrato: en verde» (salud, 401, envío, 429, incorrecto, otro teléfono, tope de intentos) |
 | H4.S1.M1 | ADR-100 y notas | `verificar_boveda.py`, `verificar_criterios.py` | sin fallas |
 | H4.S1.M2 | Guía `docs/operacion/whatsapp-otp.md` | lectura | sin secretos ni números |
 
@@ -24,16 +27,12 @@ por red, el rechazo de correo y el interruptor, fallaron 8 de las 11 pruebas de 
 manual; no se mutó cada control por separado).
 
 ## A medias
-### H3.S1.M1, M3 y M4 — Imagen, dependencias y contrato
-- Qué anda: Dockerfile, parche, `entrada.mjs`, `contrato.py` y el workflow están escritos.
-- Qué no anda: nunca se ejecutaron (en la Mac no se instala ni se corre la pasarela).
-- Qué falta exactamente: la corrida en verde de «Pasarela WhatsApp» en el PR, con su informe de dependencias.
-- Dónde quedó: `despliegue/openwa/`, `.github/workflows/pasarela-whatsapp.yml`.
-
 ### H4.S1.M3 — PR con la CI en verde
-- Qué anda: las comprobaciones locales de arriba.
-- Qué no anda: la CI de GitHub todavía no corrió al escribir esto.
-- Qué falta exactamente: abrir el PR en borrador y esperar sus trabajos.
+- Qué anda: PR abierto. Primera corrida (f5e51e9a47): en verde frontend, goldens, E2E, contratos, esquema, imagen.
+- Qué no anda: esa corrida dio rojo en tres pruebas de la matriz de autorización (rutas públicas sin declarar y el
+  control del alta mudado de archivo), en la matriz negativa y la de rol real, en `identidad:integrationTest` por
+  «too many clients» (el contexto nuevo abría 20 conexiones) y en una prueba de `nucleo-financiero` que este cambio no toca.
+- Qué falta exactamente: ver en verde la corrida posterior a las correcciones.
 - Dónde quedó: la rama de arriba.
 
 ## Pendiente
@@ -54,6 +53,7 @@ verificar_seguridad.py                                                          
 ## No cubierto
 - Envío real y confirmación de un código real (necesita el número del dueño).
 - El contrato no puede probar la confirmación correcta: la pasarela no entrega el código ni en `DEV_MODE`.
+- `CU40CuantoQuedaTest` (nucleo-financiero) falló una vez en la CI; no se investigó su causa.
 - `integrationTest` con Testcontainers: en la Mac se corrió contra un Postgres temporal, cambiando la base de prueba sin commitear.
 - Capturas de la pantalla nueva (tres anchos, dos temas) y goldens.
 - Que Coolify cree la red `aportaya-whatsapp` y resuelva `whatsapp` entre las dos aplicaciones.

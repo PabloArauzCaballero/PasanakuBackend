@@ -11,9 +11,17 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.convention.TestBean;
 
-/** El armado del codigo del celular: el mismo contexto real que el del correo, con la pasarela doblada. */
+/**
+ * El armado del codigo del celular: el mismo contexto real que el del correo, con la pasarela doblada. Es un contexto
+ * aparte: pool chico y se cierra al terminar, para no agotar las conexiones del Postgres de las demas pruebas.
+ */
+@TestPropertySource(
+        properties = {"spring.datasource.hikari.maximum-pool-size=5", "spring.datasource.hikari.minimum-idle=0"})
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
 
     @TestBean
