@@ -170,7 +170,8 @@ class FixturaDeAuditoria {
                         "definicion de prueba",
                         "fixtura",
                         minimoCasos,
-                        OffsetDateTime.now().minusYears(1))
+                        // Fija, como la semilla: «hace un año» deja afuera los periodos de 2026 desde enero de 2027.
+                        OffsetDateTime.parse("2025-01-01T00:00:00-04:00"))
                 .execute();
         return id;
     }
