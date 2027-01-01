@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -32,12 +33,19 @@ public class ConsultarRestriccion {
     private final Datos datos;
     private final GestionRepositorio gestion;
     private final DeudaDeLaPersona deudas;
+    private final RestriccionesDeCobranza cobranza;
     private final Reloj reloj;
 
-    public ConsultarRestriccion(Datos datos, GestionRepositorio gestion, DeudaDeLaPersona deudas, Reloj reloj) {
+    public ConsultarRestriccion(
+            Datos datos,
+            GestionRepositorio gestion,
+            DeudaDeLaPersona deudas,
+            RestriccionesDeCobranza cobranza,
+            Reloj reloj) {
         this.datos = datos;
         this.gestion = gestion;
         this.deudas = deudas;
+        this.cobranza = cobranza;
         this.reloj = reloj;
     }
 
@@ -57,9 +65,15 @@ public class ConsultarRestriccion {
             var restriccion = Datos.comoSistema(dsl, () -> gestion.restriccionVigente(dsl, usuarioId, ahora)
                     .map(r -> {
                         var deuda = deudas.de(dsl, usuarioId, r.id());
-                        return new Restriccion(true, r.nivel(), deuda.viva(), deuda.castigada(), deuda.sinConfirmar());
+                        return new Restriccion(
+                                true,
+                                r.nivel(),
+                                deuda.viva(),
+                                deuda.castigada(),
+                                deuda.sinConfirmar(),
+                                deuda.sePuedePagar() && cobranza.esDeCobranza(dsl, r.id()));
                     })
-                    .orElseGet(() -> new Restriccion(false, null, List.of(), List.of(), false)));
+                    .orElseGet(() -> new Restriccion(false, null, List.of(), List.of(), false, false)));
             Datos.comoSistema(dsl, () -> {
                 RastroDeLectura.registrar(
                         dsl,
@@ -89,7 +103,8 @@ public class ConsultarRestriccion {
             String nivel,
             List<Dinero> porMoneda,
             List<Dinero> deudaCastigada,
-            boolean deudaSinConfirmar) {
+            boolean deudaSinConfirmar,
+            boolean pagarLaLevanta) {
 
         public Restriccion {
             porMoneda = List.copyOf(porMoneda);

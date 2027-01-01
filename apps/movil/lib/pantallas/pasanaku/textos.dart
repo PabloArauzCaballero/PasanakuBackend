@@ -143,6 +143,12 @@ class TextosPasanaku {
       'Se levanta pagando $monto.';
   static const restriccionSinMonto =
       'No figura un monto pendiente para levantarla.';
+  static String debes(String monto) => 'Debés $monto.';
+  static String deudaDadaPorPerdida(String monto) =>
+      'Todavía debés $monto de una deuda que se dio por perdida.';
+  static const deudaPorConfirmar =
+      'Puede haber un monto que todavía no podemos confirmar.';
+  static const comoLevantarla = 'Para saber cómo levantarla, hacé un reclamo.';
   static const tituloMiPuntaje = 'Tu puntaje de reputación';
   static const tituloSinHistorial = 'Recién empezás';
   static const etiquetaPuntaje = 'Tu puntaje';

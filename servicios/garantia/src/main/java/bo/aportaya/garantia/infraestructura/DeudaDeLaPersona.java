@@ -18,8 +18,9 @@ import org.springframework.stereotype.Component;
  * Cuanto debe la persona de una restriccion. «Sin deuda» se afirma solo cuando hay filas que lo demuestran.
  *
  * <p>Deuda viva es la de {@link DeudaRepositorio#VIVAS}; la CASTIGADA con saldo se informa aparte, como dada por
- * perdida. Un expediente sin fila de deuda (no hubo cobertura del fondo) se mide como lo hace CU-27 al restringir: por
- * su monto involucrado; si ese expediente ya esta cerrado, el importe queda sin confirmar.
+ * perdida. El expediente que origino la restriccion, si no tiene fila de deuda (no hubo cobertura del fondo), se mide
+ * como lo hace CU-27 al restringir: por su monto involucrado; si ya esta cerrado, el importe queda sin confirmar.
+ * Cualquier OTRO expediente abierto y sin fila deja el total sin confirmar: no se suma lo que todavia no esta firme.
  */
 @Component
 public class DeudaDeLaPersona {
@@ -41,8 +42,9 @@ public class DeudaDeLaPersona {
      * @param viva lo que debe hoy, una suma por moneda
      * @param castigada lo dado por perdido que sigue con saldo, una suma por moneda
      * @param sinConfirmar hay (o puede haber) deuda cuyo importe no consta: no es «sin deuda»
+     * @param sePuedePagar todo lo que debe consta y admite pago: hay deuda viva, sin castigada ni judicializada
      */
-    public record Resumen(List<Dinero> viva, List<Dinero> castigada, boolean sinConfirmar) {
+    public record Resumen(List<Dinero> viva, List<Dinero> castigada, boolean sinConfirmar, boolean sePuedePagar) {
         public Resumen {
             viva = List.copyOf(viva);
             castigada = List.copyOf(castigada);
@@ -88,7 +90,27 @@ public class DeudaDeLaPersona {
                 vivas.merge(monto.moneda(), monto, Dinero::mas);
             }
         }
-        return new Resumen(List.copyOf(vivas.values()), castigadas, sinConfirmar);
+        sinConfirmar = sinConfirmar || hayOtroAbiertoSinFila(dsl, usuarioId, origen);
+        boolean enJuicio = dsl.fetchExists(tabla, USUARIO.eq(usuarioId).and(ESTADO.eq("JUDICIALIZADA")));
+        boolean sePuedePagar = !vivas.isEmpty() && castigadas.isEmpty() && !sinConfirmar && !enJuicio;
+        return new Resumen(List.copyOf(vivas.values()), castigadas, sinConfirmar, sePuedePagar);
+    }
+
+    private boolean hayOtroAbiertoSinFila(DSLContext dsl, UUID usuarioId, UUID origen) {
+        var id = DSL.field(DSL.name("registro_incumplimiento", "id"), UUID.class);
+        var deuda = DSL.table(DSL.name("garantia", "deuda_participante"));
+        var sinFila = dsl.select(id)
+                .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
+                .where(DSL.field(DSL.name("registro_incumplimiento", "usuario_id"), UUID.class)
+                        .eq(usuarioId)
+                        .andNotExists(DSL.selectOne()
+                                .from(deuda)
+                                .where(DSL.field(DSL.name("deuda_participante", "registro_id"), UUID.class)
+                                        .eq(id))))
+                .fetch(id);
+        return sinFila.stream()
+                .filter(otro -> !otro.equals(origen))
+                .anyMatch(otro -> !EstadoDelExpediente.esTerminal(expedientes.estadoCorriente(dsl, otro)));
     }
 
     private static UUID origenDe(DSLContext dsl, UUID restriccionId) {

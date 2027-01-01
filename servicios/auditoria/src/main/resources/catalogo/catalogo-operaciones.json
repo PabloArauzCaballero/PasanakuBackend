@@ -56301,6 +56301,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Hay, o puede haber, deuda cuyo importe no consta."
+        },
+        {
+          "nombre": "pagarLaLevanta",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo cuando es verdadero se le puede decir a la persona que la restriccion se levanta pagando `porMoneda`. Falso o ausente: no prometerlo."
         }
       ]
     },
@@ -56318,7 +56325,8 @@
       "deudaCastigada": [
         {}
       ],
-      "deudaSinConfirmar": true
+      "deudaSinConfirmar": true,
+      "pagarLaLevanta": true
     },
     "decisiones": [
       {

@@ -67,7 +67,7 @@ class CobranzaControllerWebTest {
     void restriccionVigenteDiceComoSalir() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
-                        true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB)), List.of(), false));
+                        true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB)), List.of(), false, false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -83,7 +83,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · sin restricción vigente, el monto es cero y no nulo")
     void sinRestriccion() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of(), List.of(), false));
+                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of(), List.of(), false, false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -103,7 +103,7 @@ class CobranzaControllerWebTest {
     void unaSolaMonedaBob() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
-                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB)), List.of(), false));
+                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB)), List.of(), false, false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -120,7 +120,7 @@ class CobranzaControllerWebTest {
     void unaSolaMonedaUsd() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
-                        true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD)), List.of(), false));
+                        true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD)), List.of(), false, false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -142,6 +142,7 @@ class CobranzaControllerWebTest {
                         "LIMITADO",
                         List.of(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD)),
                         List.of(),
+                        false,
                         false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
@@ -263,7 +264,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · un participante consulta SU propia restricción sin administrar grupos")
     void participanteConsultaLoSuyo() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of(), List.of(), false));
+                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of(), List.of(), false, false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))

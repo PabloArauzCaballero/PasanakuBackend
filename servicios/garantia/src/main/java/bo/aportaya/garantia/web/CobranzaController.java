@@ -83,6 +83,7 @@ public class CobranzaController implements CobranzaApi {
                 .map(MapeoDeGarantia::dinero)
                 .toList());
         respuesta.setDeudaSinConfirmar(restriccion.deudaSinConfirmar());
+        respuesta.setPagarLaLevanta(restriccion.pagarLaLevanta());
         return ResponseEntity.ok(respuesta);
     }
 

@@ -9,6 +9,7 @@ import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
 import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.garantia.web.CobranzaController;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -53,7 +54,11 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
 
     protected final GestionRepositorio gestion = new GestionRepositorio();
     protected final ConsultarRestriccion consulta = new ConsultarRestriccion(
-            new Datos(dsl), gestion, new DeudaDeLaPersona(new ExpedienteRepositorio()), Reloj.delSistema());
+            new Datos(dsl),
+            gestion,
+            new DeudaDeLaPersona(new ExpedienteRepositorio()),
+            new RestriccionesDeCobranza(),
+            Reloj.delSistema());
 
     @BeforeAll
     @SuppressWarnings("unchecked")

@@ -1,6 +1,6 @@
 # Reporte — pantalla para levantar una restricción de cobranza y cierre de filas
 
-> **AVANCE: 15 / 15 — 100 %.**
+> **AVANCE: 17 / 17 — 100 %.**
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-pantalla-cobranza-20270101` · PR 1292 (borrador)
 - Peldaño: `VERIFIED` en la pila de GitHub Actions (servicios reales y base desechable; banco, correo y almacén son dobles). No es TEST.
@@ -12,7 +12,9 @@
 | H1.S1.M1–M3 | Listado paginado y levantamiento acotado (garantia 7.7.0); otro cargo 403, sin sesión 401; rastro de lectura | `webTest`, `integrationTest` (`CU27CobranzaTest`), `curl` sin sesión | en verde; `listado=401 levantamiento=401` |
 | H1.S1.M4 | Generados y gates del contrato | `scripts/regenerar.sh`, `scripts/verificar_*.py`, corrida 53172073262 | trabajos de servidor y contratos en verde |
 | H1.S2.M1–M2 | Pantalla con motivo obligatorio, confirmación, sin doble envío, sus estados y vuelta a la página anterior si queda vacía | `restricciones-de-cobranza.spec.ts` | 13 en verde, con axe |
-| H1.S2.M3 | Una sola definición de deuda viva (`DeudaRepositorio.VIVAS`) en la lista y en la consulta propia; castigada y sin confirmar se dicen como tales | `CU27CobranzaTest` | `evidencia/deuda-rojo-verde.txt` |
+| H1.S2.M3 | Una sola definición de deuda viva (`DeudaRepositorio.VIVAS`) en la lista y en la consulta propia; castigada y sin confirmar se dicen como tales | `CU27DeudaDeLaRestriccionTest` | `evidencia/deuda-rojo-verde.txt` |
+| H1.S2.M6 | Otro expediente abierto sin fila de deuda deja el total sin confirmar: nunca «sin deuda» | `CU27DeudaDeLaRestriccionTest` | rojo 2 sin el cambio; `*CU27*` 47 en verde |
+| H1.S2.M7 | El aviso de la app dice lo dado por perdido y lo sin confirmar; promete «pagando» y ofrece pagar solo con `pagarLaLevanta` | `pantalla_mi_estado_montos_test.dart`, `restriccion_con_accion_test.dart` | en verde |
 | H1.S2.M4 | Una restricción vencida no se levanta ni emite evento | `CU27CobranzaTest` | mismo archivo |
 | H1.S2.M5 | Móvil, tablet y escritorio en claro y oscuro, sin desborde de la página; capturas miradas | `guiones/g7_cobranza.cjs`, corrida 53177486989 | `evidencia/g7-cobranza.txt` |
 | H1.S3.M1–M2 | COLLECTIONS_AGENT y COLLECTIONS_MANAGER levantan, cada uno, la restricción de una persona distinta con deuda viva: importe en la lista y aviso en el diálogo | igual | `TAREA HECHA` los dos |
@@ -38,6 +40,8 @@ Las capturas quedan en el artefacto `recorrido-cargos` de la corrida 53177486989
 
 ## No cubierto
 - TEST, teléfono real, lector de pantalla.
+- El aviso nuevo de la app no tiene captura ni golden propio: se probó con pruebas de pantalla.
+- En la Mac, cuatro pruebas de `mi_cuenta_de_cobro_test.dart` fallan también sin los cambios de esta rama en la app; no se investigó la causa.
 - En el recorrido no hubo deuda dada por perdida ni sin confirmar: se probaron contra la base y en el spec.
 - En la Mac no corren las pruebas que piden Docker (Kafka, arranque); corren en la CI.
 - El singular «1 restricción» se corrigió mirando las capturas; se probó en specs, no en un recorrido nuevo.

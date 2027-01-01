@@ -265,6 +265,18 @@ Entonces consta que no debe
 Dada una restricción ya vencida
 Cuando Cobranza pide levantarla
 Entonces no la levanta ni avisa un levantamiento
+
+Dado un restringido con su deuda pagada y otro expediente abierto
+Cuando se consulta
+Entonces no consta que no debe
+
+Dado un restringido con deuda viva y otro expediente abierto
+Cuando se consulta
+Entonces el otro no se omite
+
+Dado un restringido que pagar no levanta
+Cuando consulta
+Entonces ve su deuda sin la promesa de que pagando se levanta
 ```
 
 ## Ver también

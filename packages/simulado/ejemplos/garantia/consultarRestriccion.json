@@ -18,7 +18,8 @@
           }
         ],
         "deudaCastigada": [],
-        "deudaSinConfirmar": false
+        "deudaSinConfirmar": false,
+        "pagarLaLevanta": false
       }
     },
     "vacio": {
@@ -30,7 +31,8 @@
         "moneda": null,
         "porMoneda": [],
         "deudaCastigada": [],
-        "deudaSinConfirmar": false
+        "deudaSinConfirmar": false,
+        "pagarLaLevanta": false
       }
     },
     "adverso": {
@@ -47,7 +49,8 @@
           }
         ],
         "deudaCastigada": [],
-        "deudaSinConfirmar": false
+        "deudaSinConfirmar": false,
+        "pagarLaLevanta": false
       }
     }
   }

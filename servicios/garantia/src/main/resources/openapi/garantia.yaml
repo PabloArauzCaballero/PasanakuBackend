@@ -1357,7 +1357,7 @@ components:
       type: object
       additionalProperties: false
       required: [vigente, montoQueLaLevanta, moneda, porMoneda]
-      # deudaCastigada y deudaSinConfirmar (7.7.0) viajan siempre; no son `required` para no romper a quien valida la respuesta anterior.
+      # deudaCastigada, deudaSinConfirmar y pagarLaLevanta (7.7.0) viajan siempre; no son `required` para no romper a quien valida la respuesta anterior.
       properties:
         vigente:           { type: boolean }
         nivel:             { type: [string, 'null'] }
@@ -1392,6 +1392,11 @@ components:
         deudaSinConfirmar:
           type: boolean
           description: 'Hay, o puede haber, deuda cuyo importe no consta.'
+        pagarLaLevanta:
+          type: boolean
+          description: >-
+            Solo cuando es verdadero se le puede decir a la persona que la restriccion se levanta pagando
+            `porMoneda`. Falso o ausente: no prometerlo.
     EntradaDeclaracion:
       type: object
       additionalProperties: false

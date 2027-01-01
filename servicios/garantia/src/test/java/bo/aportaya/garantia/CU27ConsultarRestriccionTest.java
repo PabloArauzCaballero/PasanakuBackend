@@ -7,6 +7,7 @@ import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
 import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -31,7 +32,11 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
 
     private final GestionRepositorio gestion = new GestionRepositorio();
     private final ConsultarRestriccion consulta = new ConsultarRestriccion(
-            new Datos(dsl), gestion, new DeudaDeLaPersona(new ExpedienteRepositorio()), Reloj.delSistema());
+            new Datos(dsl),
+            gestion,
+            new DeudaDeLaPersona(new ExpedienteRepositorio()),
+            new RestriccionesDeCobranza(),
+            Reloj.delSistema());
 
     @AfterEach
     void limpiar() {

@@ -67,6 +67,11 @@ public class RestriccionesDeCobranza {
                         f.get(HASTA)));
     }
 
+    /** Si la restriccion es de las que Cobranza lleva. */
+    public boolean esDeCobranza(DSLContext dsl, UUID restriccionId) {
+        return dsl.fetchExists(LISTA, ID.eq(restriccionId).and(deExpedienteDeCobranza()));
+    }
+
     public long contar(DSLContext dsl, UUID quien, OffsetDateTime ahora) {
         return dsl.fetchCount(LISTA, vigentesDeOtros(quien, ahora));
     }
@@ -87,12 +92,15 @@ public class RestriccionesDeCobranza {
     }
 
     private static Condition deCobranzaDeOtro(UUID quien) {
-        return USUARIO.ne(quien)
-                .and(DSL.exists(DSL.selectOne()
-                        .from(EXPEDIENTE)
-                        .where(EXPEDIENTE_ID
-                                .eq(ORIGEN)
-                                .and(DSL.field(DSL.name("tipo"), String.class).in(TIPOS_DE_COBRANZA)))));
+        return USUARIO.ne(quien).and(deExpedienteDeCobranza());
+    }
+
+    private static Condition deExpedienteDeCobranza() {
+        return DSL.exists(DSL.selectOne()
+                .from(EXPEDIENTE)
+                .where(EXPEDIENTE_ID
+                        .eq(ORIGEN)
+                        .and(DSL.field(DSL.name("tipo"), String.class).in(TIPOS_DE_COBRANZA))));
     }
 
     public record Fila(

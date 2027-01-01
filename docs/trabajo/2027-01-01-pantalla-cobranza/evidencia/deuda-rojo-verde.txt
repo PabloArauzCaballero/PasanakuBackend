@@ -11,3 +11,16 @@ CU27CobranzaTest > Dado un restringido con la deuda castigada · Cuando se consu
 BUILD FAILED in 16s
 
 # Con el cambio, misma base local (PostgreSQL), *CU27*: 44 pruebas, 0 fallas
+
+# Segunda revisión: otro expediente abierto sin fila de deuda
+Sin el cambio (quitada la línea de hayOtroAbiertoSinFila), CU27CobranzaTest (antes de separar las clases):
+CU27CobranzaTest > Dado un restringido con deuda viva y otro expediente abierto · Cuando se consulta · Entonces el otro no se omite FAILED
+CU27CobranzaTest > Dado un restringido con su deuda pagada y otro expediente abierto · Cuando se consulta · Entonces no consta que no debe FAILED
+15 tests completed, 2 failed
+> Task :servicios:garantia:integrationTest FAILED
+BUILD FAILED in 24s
+Con el cambio: integrationTest --tests '*CU27*' -> 47 tests, 0 skip, 0 fallos.
+
+App (Mac): flutter test test/pasanaku -> +487 -6. Las 6: dos goldens (se comparan solo en Linux) y cuatro de
+mi_cuenta_de_cobro_test.dart, que fallan igual sin los cambios de apps/movil de esta ronda.
+Las pruebas del aviso de restricción pasan.

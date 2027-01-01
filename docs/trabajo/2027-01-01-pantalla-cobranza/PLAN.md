@@ -32,6 +32,8 @@
 | H1.S2.M3 | Una sola definición de deuda viva; castigada y sin fila nunca se muestran como «sin deuda» | lista y consulta propia dicen la verdad | `CU27CobranzaTest` + recorrido | HECHO: `evidencia/deuda-rojo-verde.txt`, `evidencia/g7-cobranza.txt` |
 | H1.S2.M4 | Levantar no alcanza a una ya vencida ni avisa | sin escritura ni evento | `CU27CobranzaTest` | HECHO |
 | H1.S2.M5 | Tres anchos y dos temas, capturas miradas | sin desborde de la página | recorrido | HECHO: `evidencia/g7-cobranza.txt`, corrida 53177486989 |
+| H1.S2.M6 | Un expediente abierto sin fila de deuda, distinto del de origen, no deja decir «sin deuda» | el total queda sin confirmar | `CU27DeudaDeLaRestriccionTest`, rojo sin el cambio | HECHO |
+| H1.S2.M7 | El aviso de la app dice la deuda dada por perdida y la sin confirmar, y solo promete que pagando se levanta cuando el servidor lo afirma | pruebas de pantalla | pruebas del aviso con `flutter test` | HECHO |
 | H1.S2.M2 | Accesibilidad | sin violaciones | spec a11y | HECHO |
 
 ### H1.S3 — Recorrido

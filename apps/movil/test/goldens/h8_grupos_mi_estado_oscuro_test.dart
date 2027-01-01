@@ -61,6 +61,7 @@ void main() {
           restriccionVigenteProvider(_usuario).overrideWith(
             (ref) async => garantia.RestriccionVigente(
               vigente: true,
+              pagarLaLevanta: true,
               montoQueLaLevanta: '1240.50',
               moneda: garantia.RestriccionVigenteMonedaEnum.BOB,
               porMoneda: [
@@ -173,6 +174,7 @@ void main() {
           restriccionVigenteProvider(_usuario).overrideWith(
             (ref) async => garantia.RestriccionVigente(
               vigente: false,
+              pagarLaLevanta: true,
               montoQueLaLevanta: '0.00',
               moneda: null,
               porMoneda: const [],
@@ -307,6 +309,7 @@ void main() {
             restriccionVigenteProvider(_usuario).overrideWith(
               (ref) async => garantia.RestriccionVigente(
                 vigente: false,
+                pagarLaLevanta: true,
                 montoQueLaLevanta: '0.00',
                 moneda: null,
                 porMoneda: const [],
