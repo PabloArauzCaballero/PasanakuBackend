@@ -27,7 +27,7 @@
 | H1.S1.M7 | ERP `70cf7ca9e9` (sumado después) | Adentro | el mismo → 0 | HECHO |
 
 ### H1.S2 — Comprobar y entregar
-**CA:** la unión la revisa otra persona y la CI da verde. **DoD:** los comandos de abajo. **Estado:** A MEDIAS
+**CA:** la unión la revisa otra persona y la CI da verde. **DoD:** los comandos de abajo. **Estado:** HECHO (2027-01-01): M1–M3 hechas y M4 descartada por el dueño; el visto previo que pide el CA no quedó anotado
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|

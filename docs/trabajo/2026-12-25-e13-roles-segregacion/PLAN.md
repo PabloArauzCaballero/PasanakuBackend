@@ -29,7 +29,7 @@ superadministradores sin el sí del usuario.
 
 ## H1 — Nadie junta funciones incompatibles
 **CA:** Dado un operador, cuando se le quiere dar un rol que completa un par, entonces el servidor y la base lo rechazan, salvo excepción vigente aprobada por otra persona.
-**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** A MEDIAS
+**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** HECHO (2027-01-01): sus microtareas están hechas y la CI pasa
 
 ### H1.S1 — Catálogo
 **CA:** ningún rol de personal junta un par. **DoD:** prueba sobre la semilla. **Estado:** HECHO
@@ -59,13 +59,13 @@ superadministradores sin el sí del usuario.
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | HECHO (2026-12-30: el diálogo muestra el choque y no deja enviar; pedido y bandeja de excepciones; `aviso-de-conflicto.ts`, `visual-segregacion.e2e.ts` 12/12 y capturas miradas; [evidencia](evidencia/h1s2m5-h1s3m3.txt)) |
 
 ### H1.S3 — Puertas por permiso
-**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** A MEDIAS
+**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** HECHO (2027-01-01): ninguna ruta interna pide un código de rol
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
-| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | HECHO (2027-01-01), con el criterio cambiado por decisión del dueño («Dejarlas con su motivo», ver la nota bajo la tabla): las 16 menciones están en `rutas-por-rol.txt`, cada una con su motivo; una mención nueva, una línea sin motivo o una línea agregada al registro hacen fallar `contractTest`. Nadie gana ni pierde accesos. [prueba de que falla](../2027-01-01-cierre-decisiones/evidencia/rutas-por-rol-mutaciones.txt) |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | HECHO (2027-01-01), con el criterio cambiado por decisión del dueño («Dejarlas con su motivo», ver la nota bajo la tabla): las 16 menciones están en `rutas-por-rol.txt`, cada una con su motivo; una mención nueva (también otra aparición de un cargo ya listado en la clase), una línea sin motivo o una línea agregada al registro hacen fallar `contractTest`. Subir el techo en el mismo cambio no lo frena la prueba, lo frena la revisión del diff. Nadie gana ni pierde accesos. [prueba de que falla](../2027-01-01-cierre-decisiones/evidencia/rutas-por-rol-mutaciones.txt) |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
@@ -131,10 +131,10 @@ superadministradores sin el sí del usuario.
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.
-**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** A MEDIAS
+**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** HECHO (2027-01-01): [recorrido con el correo caído y repuesto](evidencia/h3-h4-correo-recorrido.txt) y H3.S1.M3
 
 ### H3.S1 — Correo obligatorio
-**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** A MEDIAS
+**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** HECHO (2027-01-01): sus microtareas están hechas y la CI pasa
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|

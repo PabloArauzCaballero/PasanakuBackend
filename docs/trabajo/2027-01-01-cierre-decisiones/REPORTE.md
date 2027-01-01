@@ -8,7 +8,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | 16 menciones con motivo; el registro solo se achica | `contractTest --tests '*RutasPorRolContratoTest'` | 7/7; tres mutaciones fallan (`evidencia/rutas-por-rol-mutaciones.txt`) |
+| H1.S1.M1 | 16 menciones con motivo; el registro solo se achica | `contractTest --tests '*RutasPorRolContratoTest'` | 7/7; cuatro mutaciones fallan (`evidencia/rutas-por-rol-mutaciones.txt`) |
 | H1.S1.M2 | Fila descartada por el dueño, fuera de las hechas | `plan_status.py` | HECHO=10, DESCARTADO=1 |
 | H1.S1.M3 | F03, F06, F07 y F08 recorridos; F10–F13, F16/F17, F20/F21 y dos hallazgos en filas abiertas | corrida 53193355628 | `MAL: 0` |
 | H1.S1.M4 | Fuera el archivo versionado por error (restos de una salida de CI) | `git grep` | nadie lo lee |
@@ -34,8 +34,11 @@ evidencia/rutas-por-rol-mutaciones.txt
 Ninguno.
 
 ## Riesgos residuales
+- La prueba de cargos no impide subir el techo en el mismo cambio que agrega la mención, ni cuenta un uso nuevo de una constante o lista que ya tiene el cargo: lo frena la revisión del diff.
+- El hito H2 de e13 sigue A MEDIAS (falta el recorrido real del administrador general).
+- Dos enlaces de invitación sintéticos de la pila temporal quedaron sin enmascarar en el commit anterior; ya vencen solos y esa pila no existe.
 - Tres menciones de cargo deciden accesos fuera de las rutas anotadas (`ConsultarNivelKyc`, `UsuarioRepositorio`, `PerfilDeAcceso`).
 - La persona cuya solicitud se rechaza no recibe aviso (H14.S1.M9).
 
 ## Decisiones y ambigüedades
-Las tres son del dueño (2027-01-01). F03 se da por reemplazado porque ADR-072 retira CU-90 con el organizador profesional.
+Las tres son del dueño (2027-01-01). F03 se da por reemplazado por la decisión D25 del dueño, citada por el ADR-072, que sigue «propuesta».

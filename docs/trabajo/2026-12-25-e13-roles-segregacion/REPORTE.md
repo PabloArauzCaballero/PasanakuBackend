@@ -266,7 +266,7 @@ Reemplaza lo dicho arriba sobre esas dos filas, que queda como historia.
 ### Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S3.M3 | Las 16 menciones quedan con su motivo y el registro solo se achica | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*RutasPorRolContratoTest'` | 7 pruebas, 0 fallas; las tres mutaciones fallan ([salida](../2027-01-01-cierre-decisiones/evidencia/rutas-por-rol-mutaciones.txt)) |
+| H1.S3.M3 | Las 16 menciones quedan con su motivo y el registro solo se achica | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*RutasPorRolContratoTest'` | 7 pruebas, 0 fallas; las cuatro mutaciones fallan ([salida](../2027-01-01-cierre-decisiones/evidencia/rutas-por-rol-mutaciones.txt)) |
 | H3.S1.M3 | El aviso de envío agotado se ve en el backoffice | corrida 53172303161 | PASS ([salida](../2027-01-01-tareas-sueltas/evidencia/aviso-agotado.txt)) |
 
 ### A medias
@@ -275,5 +275,8 @@ ninguna
 ### Pendiente
 ninguna
 
+El hito H2 sigue A MEDIAS: las 65 microtareas están hechas, pero su DoD pide el recorrido real del administrador general pantalla por pantalla y ese no está hecho.
+
 ### Riesgos residuales
+- La prueba no impide subir el techo en el mismo cambio que agrega una mención; usar de nuevo una constante o una lista que ya tiene el cargo tampoco suma. Las dos cosas quedan a la revisión del diff.
 - Tres de las menciones que quedan sí deciden algo, sin ser rutas anotadas: `ConsultarNivelKyc` (quién lee el nivel de verificación de otra persona), `UsuarioRepositorio` (quién entra con tres factores) y `PerfilDeAcceso` (departamentos con acceso a datos). Los pares incompatibles de R-SEG-21 no las ven.

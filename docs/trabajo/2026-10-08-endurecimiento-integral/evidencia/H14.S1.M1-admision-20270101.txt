@@ -68,7 +68,7 @@ BIEN F03 reemplazo: el creador con KYC queda administrador: es_organizador=[['t'
     -> 200 {"sesionId": "4a4cd082-a08d-4e38-922c-781a2347ef6b", "expiraEn": "2027-01-02T04:27:02.107602Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
   F06 invitar POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones X-Request-Id=9c75bc83-4253-4efe-8822-29cbb5b4bbdf Idempotency-Key=12691aae-d5b6-480d-bf0a-c9411e8d8251
     pedido: {"telefonoInvitado": "<enmascarado>", "canal": "ENLACE"}
-    -> 201 {"invitacionId": "5912c646-4c9c-4830-9e89-d1e034e59db5", "mensaje": "Invitacion disponible para compartir.", "enlace": "aportaya://unirse/790b373b-69c6-40eb-bdef-454c2aeebbd7.4a7bc4e63630285c48fb8a6ec8495d63236e560b32b4d933903705abd9da5b7b", "token": "<enmascarado>", "expiraEn": "2027-01-08T20:27:02.405282Z"}
+    -> 201 {"invitacionId": "5912c646-4c9c-4830-9e89-d1e034e59db5", "mensaje": "Invitacion disponible para compartir.", "enlace": "aportaya://unirse/<enmascarado>", "token": "<enmascarado>", "expiraEn": "2027-01-08T20:27:02.405282Z"}
 BIEN correcto: la invitacion trae un token: 201
   F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/5912c646-4c9c-4830-9e89-d1e034e59db5/canje X-Request-Id=567744ae-440a-4aba-a9fa-98d4816c9e77 Idempotency-Key=449f9918-1e25-4581-81a5-33c797b2041d
     pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
@@ -166,7 +166,7 @@ BIEN la persona aceptada ve su participacion: 200
     -> 200 {"sesionId": "0f1c1634-054b-42e6-a202-1a338a2884c3", "expiraEn": "2027-01-02T04:27:07.697147Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
   F06 invitar POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones X-Request-Id=3a5b61a6-bedb-4732-bbc1-db97f6c02556 Idempotency-Key=41088c45-884d-4fcb-8c6e-3821325da94d
     pedido: {"telefonoInvitado": "<enmascarado>", "canal": "ENLACE"}
-    -> 201 {"invitacionId": "4ff22208-a5f9-4b60-9d7f-bdb4bf8dae36", "mensaje": "Invitacion disponible para compartir.", "enlace": "aportaya://unirse/ed6d0f61-9951-4a19-aa2b-e09b98816efc.9f696537dc12ea01b56f9248553665dcc29dc27bfe83089583f026c9acd89579", "token": "<enmascarado>", "expiraEn": "2027-01-08T20:27:07.841971Z"}
+    -> 201 {"invitacionId": "4ff22208-a5f9-4b60-9d7f-bdb4bf8dae36", "mensaje": "Invitacion disponible para compartir.", "enlace": "aportaya://unirse/<enmascarado>", "token": "<enmascarado>", "expiraEn": "2027-01-08T20:27:07.841971Z"}
   F06 canjear POST /grupos/65597359-dc32-4e41-b44d-9d292a9c2906/invitaciones/4ff22208-a5f9-4b60-9d7f-bdb4bf8dae36/canje X-Request-Id=8968ab84-a32a-4653-a134-8639d0cb91a6 Idempotency-Key=64c89f84-eaf2-4333-9c47-f134a33f4c6c
     pedido: {"token": "<enmascarado>", "cuposSolicitados": 1}
     -> 200 {"solicitudId": "a30c0bcf-0621-4cc0-9b1c-387a1b12a869", "estado": "PENDIENTE_BACKOFFICE"}

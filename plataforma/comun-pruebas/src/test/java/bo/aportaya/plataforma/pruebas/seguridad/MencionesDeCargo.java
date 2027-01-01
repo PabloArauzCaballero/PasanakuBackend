@@ -6,27 +6,28 @@ import java.util.Set;
 /**
  * El registro {@code rutas-por-rol.txt}, una mencion por linea con su motivo, y su techo: las menciones que habia cuando
  * el dueno decidio dejarlas (2027-01-01). El techo tiene que ser igual al registro y solo se achica: al sacar una
- * mencion, sacarla de los dos, y asi no puede volver.
+ * mencion, sacarla de los dos. La prueba no impide subir el techo en el mismo cambio que agrega la mencion:
+ * eso lo frena la revision del diff.
  */
 final class MencionesDeCargo {
 
     static final Set<String> TECHO = Set.of(
-            "conversaciones ArmadoDeTickets a-mano SOPORTE",
-            "identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA",
-            "identidad AvisarASuperusuarios a-mano SUPER_ADMIN",
-            "identidad AvisarASuperusuarios a-mano SYSTEMS_ADMIN",
-            "identidad AvisoDeAcceso a-mano ADMIN_PLATAFORMA",
-            "identidad AvisoDeAcceso a-mano OFICIAL_CUMPLIMIENTO",
-            "identidad AvisoDeAcceso a-mano RESPONSABLE_SEGURIDAD",
-            "identidad AvisoDeAcceso a-mano SUPER_ADMIN",
-            "identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN",
-            "identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA",
-            "identidad PerfilDeAcceso a-mano SOPORTE",
-            "identidad UsuarioRepositorio a-mano SUPER_ADMIN",
-            "notificaciones DespachoDeLaCola a-mano COMERCIAL",
-            "notificaciones ParticionDeEnvio a-mano COMERCIAL",
-            "notificaciones VigilarAlarmas a-mano ADMIN_PLATAFORMA",
-            "notificaciones VigilarAlarmas a-mano SYSTEMS_ADMIN");
+            "conversaciones ArmadoDeTickets a-mano SOPORTE 1",
+            "identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA 1",
+            "identidad AvisarASuperusuarios a-mano SUPER_ADMIN 1",
+            "identidad AvisarASuperusuarios a-mano SYSTEMS_ADMIN 1",
+            "identidad AvisoDeAcceso a-mano ADMIN_PLATAFORMA 2",
+            "identidad AvisoDeAcceso a-mano OFICIAL_CUMPLIMIENTO 1",
+            "identidad AvisoDeAcceso a-mano RESPONSABLE_SEGURIDAD 2",
+            "identidad AvisoDeAcceso a-mano SUPER_ADMIN 2",
+            "identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN 2",
+            "identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA 1",
+            "identidad PerfilDeAcceso a-mano SOPORTE 1",
+            "identidad UsuarioRepositorio a-mano SUPER_ADMIN 2",
+            "notificaciones DespachoDeLaCola a-mano COMERCIAL 1",
+            "notificaciones ParticionDeEnvio a-mano COMERCIAL 1",
+            "notificaciones VigilarAlarmas a-mano ADMIN_PLATAFORMA 1",
+            "notificaciones VigilarAlarmas a-mano SYSTEMS_ADMIN 1");
 
     private static final String SEPARADOR = " | ";
 

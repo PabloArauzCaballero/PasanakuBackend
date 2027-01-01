@@ -1,6 +1,7 @@
 package bo.aportaya.plataforma.pruebas.seguridad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -143,7 +145,9 @@ class RutasPorRolContratoTest {
                 .containsExactly("cinco SOPORTE", "dos TESORERIA", "tres SOPORTE", "uno TESORERIA");
 
         assertThat(rolesAMano("class Z { boolean si(Set<String> a) { return a.contains(\"TESORERIA\"); } }"))
-                .containsExactly("TESORERIA");
+                .containsExactly(entry("TESORERIA", 1));
+        assertThat(rolesAMano("class Z { Set<String> A = Set.of(\"SOPORTE\"); boolean b = \"SOPORTE\".equals(rol); }"))
+                .containsExactly(entry("SOPORTE", 2));
         assertThat(rolesAMano("class Z { @Permiso(\"TESORERIA\") public Object uno() { return \"AUDITORIA_LEER\"; } }"))
                 .isEmpty();
 
@@ -170,7 +174,8 @@ class RutasPorRolContratoTest {
         List<String> ilegibles = new ArrayList<>();
         String clase = archivo.getFileName().toString().replace(".java", "");
         rolesPedidos(fuente, constantes, ilegibles).forEach(r -> encontradas.add(servicio + " " + clase + "." + r));
-        rolesAMano(fuente).forEach(rol -> encontradas.add(servicio + " " + clase + " a-mano " + rol));
+        rolesAMano(fuente)
+                .forEach((rol, veces) -> encontradas.add(servicio + " " + clase + " a-mano " + rol + " " + veces));
         ilegibles.forEach(i -> ILEGIBLES.add(raiz.relativize(archivo) + " " + i));
         if (OTRA_FORMA_DE_PEDIR_ROL.matcher(sinComentarios(fuente)).find()) {
             POR_OTRO_MEDIO.add(raiz.relativize(archivo).toString());
@@ -211,14 +216,17 @@ class RutasPorRolContratoTest {
         return pedidos;
     }
 
-    /** Los codigos de rol interno escritos en el codigo fuera de {@code @Permiso}: comparaciones a mano y listas. */
-    private static Set<String> rolesAMano(String fuente) {
-        Set<String> roles = new TreeSet<>();
+    /**
+     * Los codigos de rol interno escritos fuera de {@code @Permiso} y cuantas veces aparece cada uno en la clase. Cuenta
+     * el texto literal: usar de nuevo una constante o una lista que ya lo tiene no suma.
+     */
+    private static Map<String, Integer> rolesAMano(String fuente) {
+        Map<String, Integer> roles = new TreeMap<>();
         Matcher cadena =
                 CADENA.matcher(ANOTACION.matcher(sinComentarios(fuente)).replaceAll(" "));
         while (cadena.find()) {
             if (rolesInternos.contains(cadena.group(1))) {
-                roles.add(cadena.group(1));
+                roles.merge(cadena.group(1), 1, Integer::sum);
             }
         }
         return roles;
