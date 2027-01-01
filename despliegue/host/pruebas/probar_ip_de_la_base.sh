@@ -22,6 +22,7 @@ case $1 in
       *IPAMConfig*) [ "$fija" = - ] || echo "$fija" ;;
       *IPAddress*) [ "$corre" != true ] || [ "$ip" = - ] || echo "$ip" ;;
       '{{.Name}}') echo "/$nombre" ;;
+      *AutoRemove*) [ -e "$M/se-borra-$nombre" ] && echo true || echo false ;;
       *Health*) case $salud in
           tarda) n=$(cat "$M/vueltas" 2>/dev/null || echo 0); echo $((n + 1)) >"$M/vueltas"; [ "$n" -ge 2 ] && echo healthy || echo starting ;;
           *) echo "$salud" ;;
@@ -81,6 +82,8 @@ mundo; cont aportaya-postgres aportaya-postgres false - - healthy; cont x1 const
 es "base sin IP fija: PARAR y no toca nada" '[ $RC != 0 ] && [ -z "$(toco)" ]'
 mundo; cont aportaya-postgres aportaya-postgres false - $IP healthy; cont x1 a true $IP - healthy; cont x2 b true $IP - healthy; correr
 es "dos con la misma IP: PARAR y no toca nada" '[ $RC != 0 ] && [ -z "$(toco)" ]'
+mundo; cont aportaya-postgres aportaya-postgres false - $IP healthy; cont x1 constructor true $IP - healthy; touch "$M/se-borra-constructor"; correr
+es "uno que se borraria al detenerlo: PARAR y no toca nada" '[ $RC != 0 ] && [ -z "$(toco)" ]'
 mundo; cont aportaya-postgres aportaya-postgres false - $IP healthy; cont x1 constructor true $IP - healthy; touch "$M/no-para"; correr
 es "no se puede detener: PARAR sin arrancar la base" '[ $RC != 0 ] && ! grep -q "^start aportaya-postgres" "$M/llamadas" && [ "$(corre x1)" = true ]'
 mundo; cont aportaya-postgres aportaya-postgres false - $IP healthy; cont x1 constructor true $IP - healthy; touch "$M/no-arranca-aportaya-postgres"; correr

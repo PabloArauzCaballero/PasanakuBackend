@@ -2854,11 +2854,14 @@ Se instala a mano, después de `abrir` (o en otro momento, con el sí de la orqu
 
 ```bash
 cd /opt/aportaya; GUIA=$(cat pase/version-de-la-guia)
-git -C repo show $GUIA:despliegue/host/liberar-ip-de-la-base.sh > /tmp/liberar-ip-de-la-base.sh && bash -n /tmp/liberar-ip-de-la-base.sh \
-  && install -m 755 /tmp/liberar-ip-de-la-base.sh bin/liberar-ip-de-la-base.sh
-git -C repo show $GUIA:despliegue/host/aportaya-ip-de-la-base.service > /etc/systemd/system/aportaya-ip-de-la-base.service
-systemctl daemon-reload && systemctl enable aportaya-ip-de-la-base.service
-systemctl start aportaya-ip-de-la-base.service; journalctl -u aportaya-ip-de-la-base.service -n 5 --no-pager
+git -C repo show $GUIA:despliegue/host/liberar-ip-de-la-base.sh > /tmp/liberar-ip-de-la-base.sh \
+  && git -C repo show $GUIA:despliegue/host/aportaya-ip-de-la-base.service > /tmp/aportaya-ip-de-la-base.service \
+  && bash -n /tmp/liberar-ip-de-la-base.sh \
+  && install -m 755 /tmp/liberar-ip-de-la-base.sh bin/liberar-ip-de-la-base.sh \
+  && install -m 644 /tmp/aportaya-ip-de-la-base.service /etc/systemd/system/aportaya-ip-de-la-base.service \
+  && systemctl daemon-reload && systemctl enable aportaya-ip-de-la-base.service \
+  && systemctl start aportaya-ip-de-la-base.service && journalctl -u aportaya-ip-de-la-base.service -n 5 --no-pager \
+  || echo "PARAR: no quedo instalado entero"
 ```
 
 Con la base andando tiene que decir `la base esta corriendo: no se hace nada`. **No reiniciar el servidor para probarlo** sin que lo decida el dueño. Para sacarlo: `systemctl disable aportaya-ip-de-la-base.service`.
