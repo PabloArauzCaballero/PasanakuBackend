@@ -33,3 +33,85 @@ jobs:
           pids=()
           for v in 1 2 3; do node docs/trabajo/2027-01-01-tareas-sueltas/guiones/medir_invitacion.cjs 1500 & pids+=($!); done
           estado=0; for p in "${pids[@]}"; do wait "$p" || estado=1; done; exit $estado
+  alarma:
+    if: inputs.que == 'alarma'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CICLO_SECRETOS: /tmp/ciclo_central/secretos
+      CAPTURAS: ${{ github.workspace }}/evidencia-alarma
+      G: docs/trabajo/2027-01-01-tareas-sueltas/guiones
+      SOLO_SERVICIOS: identidad notificaciones auditoria
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: clientes, tokens y navegador
+        run: |
+          mkdir -p "$CAPTURAS"
+          ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q
+          corepack enable
+          yarn install --immutable
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/simulado build
+          node_modules/.bin/playwright install --with-deps chromium
+          python3 -m pip install -q argon2-cffi==25.1.0 cryptography==51.0.1 pyyaml
+      - name: pila local (servicios reales)
+        run: bash despliegue/ensayos/ciclo_central_stack.sh
+      - name: backoffice
+        run: |
+          nohup yarn workspace @aportaya/backoffice start:stack --host 127.0.0.1 --port 4300 > "$RUNNER_TEMP/backoffice.log" 2>&1 &
+          timeout 300 bash -c 'until curl -fsS -o /dev/null http://127.0.0.1:4300/ingreso; do sleep 3; done' || { tail -40 "$RUNNER_TEMP/backoffice.log"; exit 1; }
+      - name: operadores y canales de correo
+        run: python3 $G/preparar_aviso.py | tee "$CAPTURAS/preparar.txt"
+      - name: antes de la falla
+        run: set -o pipefail; node $G/aviso_agotado.cjs antes | tee "$CAPTURAS/antes.txt"
+      - name: notificaciones con el correo caído (nada escucha en esa dirección)
+        run: |
+          cat > "$RUNNER_TEMP/correo-caido.yml" <<'YML'
+          services:
+            notificaciones:
+              environment:
+                NOTIFICACIONES_CORREO_PROVEEDOR: gmail_api
+                GMAIL_CLIENT_ID: doble
+                GMAIL_CLIENT_SECRET: doble
+                GMAIL_REFRESH_TOKEN: doble
+                GMAIL_FROM_EMAIL: avisos@ejemplo.invalid
+                APORTAYA_NOTIFICACIONES_CORREO_GMAIL_URL_API: http://127.0.0.1:9
+                APORTAYA_NOTIFICACIONES_CORREO_GMAIL_URL_OAUTH: http://127.0.0.1:9/token
+                NOTIFICACIONES_DESPACHO_HABILITADO: "true"
+                APORTAYA_ENVIOS_TECHO_DE_ESPERA: PT1S
+          YML
+          docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml -f /tmp/ciclo_central/secretos/override.yml \
+            -f "$RUNNER_TEMP/correo-caido.yml" --profile todo --profile base up -d --no-build --no-deps --wait notificaciones
+      - name: un alta desde la pantalla dispara el aviso de acceso
+        run: set -o pipefail; node $G/aviso_agotado.cjs alta | tee "$CAPTURAS/alta.txt"
+      - name: los envíos agotan los reintentos
+        run: |
+          q() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "$1"; }
+          estado="SELECT estado||' '||coalesce(codigo_error,'-')||' intentos='||intentos||' n='||count(*) FROM notificaciones.envio_notificacion WHERE canal='CORREO' GROUP BY estado,codigo_error,intentos"
+          for i in $(seq 1 60); do
+            [ "$(q "SELECT count(*) FROM notificaciones.envio_notificacion WHERE canal='CORREO' AND estado='FALLIDO'")" -ge 2 ] && break; sleep 5
+          done
+          { q "$estado"; echo "cola_muerta=$(q 'SELECT count(*) FROM notificaciones.cola_muerta')"; } | tee "$CAPTURAS/envios.txt"
+          grep -q '^FALLIDO' "$CAPTURAS/envios.txt"
+      - name: evaluador de alarmas con su cuenta de servicio
+        run: |
+          set -a; . "$CICLO_SECRETOS/alarmas-cuenta-servicio-test.env"; set +a
+          export PGPASSWORD=pasanaku IDENTIDAD_URL=http://127.0.0.1/api/v1 NOTIFICACIONES_URL=http://127.0.0.1/api/v1
+          mkdir -p "$RUNNER_TEMP/estado"
+          timeout 90 python3 despliegue/alertas/evaluar_alarmas.py --psql "docker exec -i aportaya-postgres psql -U pasanaku -d pasanaku" \
+            --prometheus http://127.0.0.1:9 --continuo 10 --estado "$RUNNER_TEMP/estado" > "$CAPTURAS/evaluador.txt" 2>&1 || true
+          grep -E 'ALR-16|^alarmas' "$CAPTURAS/evaluador.txt"
+      - name: la campana de Sistemas
+        run: set -o pipefail; node $G/aviso_agotado.cjs despues | tee "$CAPTURAS/despues.txt"
+      - name: registros si algo falló
+        if: failure()
+        run: |
+          for s in gateway identidad notificaciones; do docker logs --tail 120 "aportaya-$s" > "$CAPTURAS/servicio-$s.log" 2>&1 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: alarma, path: evidencia-alarma/, retention-days: 30 }
