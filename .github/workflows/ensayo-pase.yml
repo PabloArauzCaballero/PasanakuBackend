@@ -16,20 +16,24 @@ jobs:
         run: |
           printf 'FROM mirror.gcr.io/bitnamilegacy/minio:latest\nUSER root\n' | docker build -q -t d1-minio:local -
           sudo git config --global --add safe.directory '*'
+          trap 'sudo timedatectl set-ntp true; sleep 30' EXIT
+          sudo timedatectl set-ntp false; sudo date -s '2027-01-02 08:00:00 -0400'; TZ=America/La_Paz date '+fecha del ensayo: %F %H:%M %Z'
           Y=$PWD/docs/trabajo/2026-12-25-d1-pases/ensayo/servidor-simulado
           mkdir -p $RUNNER_TEMP/salidas
-          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/todo.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 d6810d712707027fb6ecd7dba69a93f25dd2deac 37f15fb6724e67728ba5ab3a3abc09c574bd4430 $RUNNER_TEMP/salidas
+          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/todo.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d e8aee38ac4f1a3055d5471a184050a716d3ef601 $RUNNER_TEMP/salidas
           sudo bash $Y/desarmar.sh
-          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 d6810d712707027fb6ecd7dba69a93f25dd2deac 37f15fb6724e67728ba5ab3a3abc09c574bd4430 | tail -3
+          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d e8aee38ac4f1a3055d5471a184050a716d3ef601 | tail -3
           sudo bash -c '( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env; bash pase/pase.sh preparar < /dev/null ) > /dev/null 2>&1' || true # «preparar» sale con error cuando algun bloque dice PARAR
           sudo bash $Y/revision.sh > $RUNNER_TEMP/salidas/revision.txt 2>&1 || true
       # La revision: con el doble de antes (tapaba los montajes de la base) el caso de «otro volumen» tiene que dar MAL.
       - name: el doble de antes no veia el volumen
         if: always()
         run: |
+          trap 'sudo timedatectl set-ntp true; sleep 30' EXIT
+          sudo timedatectl set-ntp false; sudo date -s '2027-01-02 08:00:00 -0400'; TZ=America/La_Paz date '+fecha del ensayo: %F %H:%M %Z'
           Y=$PWD/docs/trabajo/2026-12-25-d1-pases/ensayo/servidor-simulado
           sudo bash $Y/desarmar.sh > /dev/null 2>&1 || true
-          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 d6810d712707027fb6ecd7dba69a93f25dd2deac 37f15fb6724e67728ba5ab3a3abc09c574bd4430 | tail -3
+          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d e8aee38ac4f1a3055d5471a184050a716d3ef601 | tail -3
           sudo env TZ=America/La_Paz bash -c '( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env ) > /dev/null 2>&1'
           sudo sed -i "s/ and any(x.startswith('prometheus-') for x in a): print(os.path/: print(os.path/" /opt/aportaya/fake/docker
           sudo grep -q "'.Mounts' in todo: print(os.path" /opt/aportaya/fake/docker
@@ -60,8 +64,30 @@ jobs:
         run: |
           printf 'FROM mirror.gcr.io/bitnamilegacy/minio:latest\nUSER root\n' | docker build -q -t d1-minio:local -
           sudo git config --global --add safe.directory '*'
+          trap 'sudo timedatectl set-ntp true; sleep 30' EXIT
+          sudo timedatectl set-ntp false; sudo date -s '2027-01-02 08:00:00 -0400'; TZ=America/La_Paz date '+fecha del ensayo: %F %H:%M %Z'
           Y=$PWD/docs/trabajo/2026-12-25-d1-pases/ensayo/servidor-simulado
-          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 d6810d712707027fb6ecd7dba69a93f25dd2deac 37f15fb6724e67728ba5ab3a3abc09c574bd4430 | tail -3
+          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d e8aee38ac4f1a3055d5471a184050a716d3ef601 | tail -3
           sudo env TZ=America/La_Paz bash -c '( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env ) > /dev/null 2>&1'
           sudo env TZ=America/La_Paz bash $Y/serie-de-cortes.sh cerrar 2>&1 | tee $RUNNER_TEMP/cortes.txt
           grep -q '^bien' $RUNNER_TEMP/cortes.txt && ! grep -q '^MAL' $RUNNER_TEMP/cortes.txt
+  # El caso real: base con los meses cortados a la medianoche de La Paz, el 02/01/2027. Y el pase de corrido, con reloj.
+  caso-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: caso real y recorrido
+        run: |
+          printf 'FROM mirror.gcr.io/bitnamilegacy/minio:latest\nUSER root\n' | docker build -q -t d1-minio:local -
+          sudo git config --global --add safe.directory '*'
+          trap 'sudo timedatectl set-ntp true; sleep 30' EXIT
+          sudo timedatectl set-ntp false; sudo date -s '2027-01-02 08:00:00 -0400'; TZ=America/La_Paz date '+fecha del ensayo: %F %H:%M %Z'
+          Y=$PWD/docs/trabajo/2026-12-25-d1-pases/ensayo/servidor-simulado
+          S=$(date +%s)
+          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d e8aee38ac4f1a3055d5471a184050a716d3ef601 | tail -3
+          echo "armar: $(($(date +%s) - S)) s"
+          sudo env TZ=America/La_Paz bash $Y/caso-real.sh d6810d712707027fb6ecd7dba69a93f25dd2deac 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d 2>&1 | tee $RUNNER_TEMP/caso.txt
+          sudo env TZ=America/La_Paz bash $Y/recorrido.sh 2>&1 | tee $RUNNER_TEMP/recorrido.txt
+          [ "$(grep -c '^bien' $RUNNER_TEMP/caso.txt)" = 3 ] && ! grep -q '^MAL' $RUNNER_TEMP/caso.txt
