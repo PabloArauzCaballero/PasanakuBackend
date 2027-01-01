@@ -1,0 +1,47 @@
+$ flutter test test/widget/pantalla_camara_{encuadre,de_respaldo,ciclo_de_vida}_test.dart test/widget/dinero_con_limite_o_servicio_caido_test.dart test/widget/pantalla_extracto_test.dart   (Mac)
+00:00 +0: test/widget/pantalla_camara_encuadre_test.dart: (setUpAll)
+00:00 +0: test/widget/pantalla_camara_encuadre_test.dart: pixel_6 · dark · anverso
+00:01 +1: test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:01 +2: test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:01 +3: test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:01 +4: test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:01 +5: test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+00:01 +6: test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+00:01 +7: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:01 +8: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:01 +9: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +10: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +11: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +12: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +13: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +14: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +15: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +16: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +17: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +18: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +19: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 429: lo dice, sin QR, y reintenta igual
+00:02 +20: test/widget/pantalla_camara_de_respaldo_test.dart: el flujo de captura envuelve la foto aceptada en el mapa del alta
+00:03 +20: test/widget/dinero_con_limite_o_servicio_caido_test.dart: retirar · 429: no lo da por pedido
+00:03 +21: test/widget/dinero_con_limite_o_servicio_caido_test.dart: retirar · 429: no lo da por pedido
+00:03 +22: test/widget/pantalla_camara_de_respaldo_test.dart: Cancelar cierra la cámara sin devolver una captura
+00:03 +23: test/widget/dinero_con_limite_o_servicio_caido_test.dart: cargar · 503: lo dice, sin QR, y reintenta igual
+00:03 +24: test/widget/dinero_con_limite_o_servicio_caido_test.dart: retirar · 503: no lo da por pedido
+00:03 +25: All tests passed!
+
+Goldens que cambian (comparados en la Mac; se regeneran solo en Linux): h10-camara-concedida-{claro,oscuro}-{360,412,600}-130.png
+
+Corrida 53101887458, job pago (con entrar() esperando CuerpoDeSaldo): success
+PREPARAR|OK|ingreso de cuenta sintética: HTTP 200
+PREPARAR|OK|enrolar autenticador: HTTP 201
+PREPARAR|OK|confirmar autenticador: HTTP 200
+PREPARAR|OK|billetera propia: HTTP 200
+PREPARAR|OK|saldo de quien paga: HTTP 200
+PREPARAR|OK|QR de cobro dinámico de Bs 10: HTTP 201
+FILA|emulador/pagar-por-qr|PASO|leido-por-camara 29704 ms Pagar / Vas a pagar a / Cobro sin nombre / Cuenta ****0003 Compra de prueba / Bs 10,00 / Vencimiento: / 12:21 / C
+FILA|emulador/pagar-por-qr|PASO|codigo-equivocado 39443 ms Pagar / Sin nombre: confirmá que la cuenta sea ****0003 / Bs 10,00 / Confirmá este pago / Ese código no es el co
+FILA|emulador/pagar-por-qr|PASO|pagado 64884 ms Pagar / Pago hecho / Le pagaste a cuenta ****0003 / Bs 10,00 / Fecha / Concepto / Tu saldo ahora / Número de operación / Vo
+FILA|emulador/pagar-por-qr|PASO|qr-usado 79718 ms Pagar / No pudimos leer este QR / Ese QR ya se usó. Cada QR se paga una sola vez. / Referencia: e526ee1d-9d6f-d558-d36c-6
+FILA|emulador/pagar-por-qr|PASS|sin fallos
+e01_pagar_qr_leido_test: flutter drive salió con 0
+"disponible": {"monto": "600.00"
+"disponible": {"monto": "590.00"

@@ -1,21 +1,18 @@
 # Reporte — Una prueba de auditoría vencía con el año
 
-> **AVANCE: 1 / 2 — 50,0 %.**
+> **AVANCE: 2 / 2 — 100 %.**
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-prueba-anio-nuevo-20270101`
-- Peldaño de evidencia alcanzado: WRITTEN
+- Peldaño de evidencia alcanzado: TESTED
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | La causa: `OffsetDateTime.now().minusYears(1)` en la fixtura deja de cubrir el inicio de 2026 | registro de «Corredores (parte 3 de 4)» | `274 tests completed, 1 failed` |
+| H1.S1.M2 | Vigencia desde el 2025-01-01; commit `faa6223440` | «Corredores (parte 1 a 4 de 4)» y «Los cinco corredores», [corrida 53100528070](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53100528070) | success |
 
 ## A medias
-### H1.S1.M2 — Vigencia fija
-- Qué anda: el cambio está escrito.
-- Qué no anda: nada observado.
-- Qué falta exactamente: la corrida de la suite de `auditoria` en la CI.
-- Dónde quedó: `FixturaDeAuditoria.definicion`.
+Ninguno.
 
 ## Pendiente
 Ninguna.

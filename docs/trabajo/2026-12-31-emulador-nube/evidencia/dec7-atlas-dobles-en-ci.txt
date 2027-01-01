@@ -8,3 +8,5 @@ test/unidad/control_de_bloqueo_test.dart ✅=9 ❌=0
 test/unidad/juez_de_pose_test.dart ✅=9 ❌=0
 test/unidad/textos_de_captura_test.dart ✅=3 ❌=0
 🎉 2919 tests passed.
+
+Aclaración: son 53 pruebas; 61 es el contador del reporter, no la cantidad de pruebas.
