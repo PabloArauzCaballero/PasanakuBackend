@@ -92,7 +92,12 @@ void main() {
       final consejosSuperpuestos = tester.getRect(
         find.byType(ConsejosParaLaFoto),
       );
-      expect(marcoSuperpuesto.size, visor.size);
+      // La guía ocupa el hueco entre cabecera y pie, no toda la pantalla.
+      expect(
+        marcoSuperpuesto.top,
+        greaterThanOrEqualTo(consejosSuperpuestos.bottom),
+      );
+      expect(marcoSuperpuesto.height, lessThan(visor.height));
       expect(consejosSuperpuestos.overlaps(visor), isTrue);
       expect(find.text('Tomar foto'), findsOneWidget);
       expect(find.text('Cancelar'), findsOneWidget);

@@ -26,6 +26,8 @@ BASE=despliegue/compose/base.yml
 SERV=despliegue/compose/servicios.yml
 SERVICIOS=(aportes auditoria conversaciones cumplimiento entregas erp garantia grupos identidad inversiones kyc notificaciones nucleo-financiero organizador publicidad tarifas transparencia)
 INFRA=(postgres pgbouncer redis kafka)
+# Subconjunto para ensayos que no necesitan los diecisiete (p. ej. el emulador Android de CI): SOLO_SERVICIOS="identidad grupos".
+[ -n "${SOLO_SERVICIOS:-}" ] && read -r -a SERVICIOS <<<"$SOLO_SERVICIOS"
 TMP="${TMPDIR:-/tmp}/ciclo_central"
 mkdir -p "$TMP"
 log() { echo "[ciclo $(date +%H:%M:%S)] $*"; }
@@ -96,7 +98,7 @@ log "tablas: $(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "
 # --- 4. Jars e imagenes ----------------------------------------------------------------------------
 if [ $SIN_BUILD = 0 ]; then
   TAREAS=(); for s in "${SERVICIOS[@]}"; do TAREAS+=(":servicios:$s:bootJar"); done
-  log "gradle bootJar (17 servicios; el gateway es Kong, ADR-060, sin Gradle)"
+  log "gradle bootJar (${#SERVICIOS[@]} servicios; el gateway es Kong, ADR-060, sin Gradle)"
   ./gradlew --no-daemon -q "${TAREAS[@]}" >"$TMP/gradle.log" 2>&1 || { tail -30 "$TMP/gradle.log"; exit 7; }
 fi
 cat >"$TMP/wget" <<'SH'
@@ -185,7 +187,7 @@ umask 022
 # En olas: diecisiete JVM arrancando a la vez saturan la maquina y los healthchecks fallan por lentitud, no por el producto.
 # `OLA=17` recupera el arranque de una sola vez.
 OLA="${OLA:-4}"
-log "arrancando 17 servicios en olas de $OLA + gateway (Kong)"
+log "arrancando ${#SERVICIOS[@]} servicios en olas de $OLA + gateway (Kong)"
 : >"$TMP/up.log"
 for (( desde = 0; desde < ${#SERVICIOS[@]}; desde += OLA )); do
   ola=("${SERVICIOS[@]:desde:OLA}")

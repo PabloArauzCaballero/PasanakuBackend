@@ -39,10 +39,17 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 
 En la entrega rechazada **no se probó** corregir la cuenta y que el envío salga de nuevo. En la bandeja del operador la fila muestra el código del banco y no ofrece ninguna acción.
 
-**Sigue en «sin probar» (dinero o identidad), con lo que falta:**
-| Qué | Falta |
-|---|---|
-| Pagar por QR (pantalla) | Lee con la cámara: **pendiente de un teléfono real** |
+**Versión 12** (2027-01-01): pagar por QR, por pantalla, en un **emulador Android en la nube** con cámara virtual
+(no es un teléfono físico) → `../2026-12-31-emulador-nube/evidencia/pago.txt`, [corrida](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53093718473).
+| Qué | Ideal | Límite | Errores |
+|---|---|---|---|
+| Pagar por QR (pantalla) | EMULADOR: la cámara lee el QR, confirma y paga Bs 10 PASA | dos toques seguidos y el mismo QR dos veces: un solo débito (600 → 590) PASA | código equivocado no paga; QR ya usado lo dice PASA |
+
+**Sigue habiendo casillas «sin probar» de dinero o identidad.** Entre ellas: la pantalla de la recarga en revisión y
+el envío del aviso y de la alarma (Dinero, vencida o pagada tarde); el traspaso con un grupo en curso y reglamento
+firmado; en la versión 10, revocar una sola vez, el pago a proveedor con la cuenta recién cambiada y el reverso de
+compra entregada y de cuota por QR. Las tablas de la versión 8 y las de Dinero y Backoffice conservan además casillas
+que versiones posteriores vieron solo en parte. La lectura con la lente de un teléfono físico (foco, luz, ángulo) no está medida.
 
 ## Novedades de la versión 8
 **N** = `50c9180b7`, 17 servicios, por HTTP salvo donde dice pantalla. Estas filas reemplazan lo que digan abajo.
@@ -65,13 +72,13 @@ En la entrega rechazada **no se probó** corregir la cuenta y que el envío salg
 ## Dinero
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
-| Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIN PROBAR 429 y servicio apagado |
+| Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIMULADO 429 y servicio apagado (503): `apps/movil/test/widget/dinero_con_limite_o_servicio_caido_test.dart` |
 | Cargar con QR: rechazada (ver versión 11) | REAL U: saldo igual, puede pedir otra. Pantalla: PASA (versión 11) | REAL U: respuesta del banco perdida, una sola orden | Pantalla: rechazo PASA (versión 11) |
-| Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. P (E8, `a73a719e6`): vence, el banco confirma después, se acredita una vez y al volver a entrar lo dice PASA; si la persona se queda en la pantalla no cambia sola | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión. Pantalla de la recarga en revisión: SIN PROBAR | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. El aviso se crea; que llegue por correo o teléfono y el envío de la alarma: SIN PROBAR. P: **una recarga sin QR NO PASA** (recuadro gris) |
-| Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
-| Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: SIN PROBAR |
+| Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. P (E8, `a73a719e6`): vence, el banco confirma después, se acredita una vez y al volver a entrar lo dice PASA; si la persona se queda en la pantalla no cambia sola | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión. Pantalla de la recarga en revisión: SIN PROBAR (la app no tiene un estado «en revisión»: la orden sigue PENDIENTE y la diferencia queda para operación) | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. El aviso se crea; que llegue por correo o teléfono y el envío de la alarma: SIN PROBAR. P: **una recarga sin QR NO PASA** (recuadro gris) |
+| Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIMULADO 429 y servicio apagado (503): `apps/movil/test/widget/dinero_con_limite_o_servicio_caido_test.dart` |
+| Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: ver versión 12 (emulador) |
 | Transferir | REAL U `transferir-feliz`. P: PASA | REAL U `transferir-limite`; a una misma persona se rechaza. P: **pasarse del máximo NO PASA** (dice que no sabe si salió, y no movió nada) | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. P: respuesta perdida y app cerrada PASA; **nombre inexistente NO PASA** (mensaje que no corresponde) |
-| Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro. P: **NO PASA** para hoy y días sin cierre diario (mensaje genérico) | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIN PROBAR núcleo apagado |
+| Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro. P: **NO PASA** para hoy y días sin cierre diario (mensaje genérico) | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIMULADO la lectura que falla y se reintenta: `apps/movil/test/widget/pantalla_extracto_test.dart` |
 | Cuota | REAL E. P: el dinero bien; **la pantalla NO PASA** (queda «en proceso» aunque se pagó en 1,2 s) | REAL E: seis toques, cuota y otro gasto a la vez | REAL E. P: respuesta perdida y app cerrada PASA |
 | Cobro del turno | REAL E. P: PASA, de Programada a Entregada | SIN PROBAR en pantalla | SIN PROBAR en pantalla |
 | Traspasar mi cupo (apagado en TEST) | REAL en `4452dfc2a` por HTTP. P (E8, app y `grupos` sobre dev `f1bf21630`, lo demás en `e49283b03`): la tarjeta dice «Todavía no está disponible», tocarla no pide nada y no figura como botón PASA. Disolver y reemplazar no aparecen en la lista ni en el detalle de grupos | P (E8, `a73a719e6`): quien organiza ve lo mismo y ningún botón de disolver ni reemplazar PASA. SIN PROBAR: grupo en curso con reglamento firmado | REAL en `4452dfc2a`: el servidor lo rechaza aunque se pida por fuera de la app. SIN PROBAR un acuerdo aprobado por Kafka con todo apagado |
@@ -99,7 +106,7 @@ En la entrega rechazada **no se probó** corregir la cuenta y que el envío salg
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
 | Alta de negocio | W: los siete pasos con dos operadoras PASA | W: NIT repetido, más de 100 % y dos toques PASA; **dos guardados a 50 ms NO PASA**, arreglo de E7 en camino | W: archivo disfrazado, sin conexión, respuesta perdida, quien carga no aprueba, Cumplimiento apagado PASA |
-| Autenticador | W: QR, activar, entrar PASA | W: respaldo usado dos veces PASA | W: código malo PASA. SIN PROBAR cambiar de autenticador y sesión vencida |
+| Autenticador | W: QR, activar, entrar PASA | W: respaldo usado dos veces PASA | W: código malo PASA. SIMULADO cambiar de autenticador (`apps/backoffice/src/app/rutas/perfil/pantalla-de-autenticador.spec.ts`) y el refresco de una sesión vencida, sin pantalla (`apps/backoffice/src/app/nucleo/sesion.interceptor.spec.ts`) |
 | Roles | W: asignar y revocar PASA | W: dos toques, repetido, incompatibles, quitarse el propio, y dos administradores que se quitan el rol a la vez (queda uno) PASA; **aprobar un rol incompatible NO PASA** (el servidor lo frena y la pantalla no dice nada) | W: código malo, respuesta perdida, sin permiso PASA |
 | Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. W: las pantallas abren con siete roles, sin errores; no se operó cada una. Los tickets de soporte llegan con la unión 8+9 | SIN PROBAR | W: con el núcleo apagado, aviso y reintento PASA |
 | Proveedores y ERP | (versión 10: el pago a proveedor por pantalla PASA) REAL: compra, pago, cobro y anulación con Kafka, un asiento cada uno (unión con `7f590752d`). W: aprobar una orden PASA; pagar NO PASABA hasta la versión 10 | REAL: evento repetido, otro importe, mes cerrado. W, con el acceso agregado a mano: dos toques y pagar de más PASA; importe cero NO PASABA hasta la versión 10 | REAL: núcleo apagado. W: respuesta perdida PASA. Falta la alarma de lo que queda en espera (condición 217) |

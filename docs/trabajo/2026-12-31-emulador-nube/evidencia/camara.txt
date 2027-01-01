@@ -1,0 +1,20 @@
+Corrida 53101887458 (commit 4c9364c929, lanzada con workflow_dispatch), emulador Android 34, cámara virtual, imagen sintética. Job camara, segundo intento: success.
+Primer intento: flutter drive cayó al conectar («Sentinel kind: Collected … from resume()») y la prueba no llegó a empezar (ENVIRONMENT); se relanzó ese job.
+FILA|emulador/camara-del-alta|PASO|documento-anverso 15869 ms Anverso del carnet / Apoyá el carnet en una mesa lisa y oscura, con los cuatro bordes a la vista. / Consejos para la foto / Tomar foto / Cancelar
+CAPTURA|emulador/camara-del-alta|documento-anverso
+FILA|emulador/camara-del-alta|PASO|documento-reverso 30615 ms Reverso del carnet / Dale vuelta al carnet y repetí: los cuatro bordes a la vista, sin reflejos. / Consejos para la foto / Tomar foto / Cancelar
+CAPTURA|emulador/camara-del-alta|documento-reverso
+FILA|emulador/camara-del-alta|PASO|selfie 43297 ms Foto de frente / Mirá de frente a la cámara, con el rostro centrado. / Consejos para la foto / Tomar foto / Cancelar
+CAPTURA|emulador/camara-del-alta|selfie
+FILA|emulador/camara-del-alta|PASO|prueba-de-vida 58224 ms FOTO 1 DE 3 / Mirá de frente / Poné tu cara dentro del óvalo. / Lista / Pendiente / Pendiente / ¡Foto tomada! / Seguí la siguiente indicación. / Cancelar
+CAPTURA|emulador/camara-del-alta|prueba-de-vida
+FILA|emulador/camara-del-alta|PASO|visor-qr 75978 ms Escanear QR / Escanear QR / Apuntá al QR de un negocio para pagarle, o al de una invitación para entrar a un grupo. / Centrá el QR dentro del marco / ¿No podés escanear? / Enlace o código del QR / Continuar
+CAPTURA|emulador/camara-del-alta|visor-qr
+FILA|emulador/camara-del-alta|PASS|sin fallos
+e02_camara_del_alta_test: flutter drive salió con 0
+
+== doble del costo por cuadro (arnés, sin GPU; NO es un perfil de dispositivo)
+✅ correcto: la entrada de Inicio no tiene cuadros patológicos
+✅ límite: desplazar Inicio con 40 movimientos
+✅ inválido: el medidor SÍ detecta un cuadro lento (no es decorativo)
+🎉 3 tests passed.

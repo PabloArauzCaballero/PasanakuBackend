@@ -1,0 +1,12 @@
+CI run https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/52971111186 (dev, c4375022b2) · job 164202761103 «Frontend — lint, pruebas, builds y catálogo» · conclusion success
+Archivos de la evidencia 61/61 de dec7-atlas, buscados en el registro de ese job (líneas ✅ y ❌ por archivo):
+test/identidad/componentes_de_fase_test.dart ✅=4 ❌=0
+test/unidad/calidad_de_captura_test.dart ✅=9 ❌=0
+test/unidad/captura_desde_archivo_test.dart ✅=6 ❌=0
+test/unidad/ciclo_de_pose_test.dart ✅=13 ❌=0
+test/unidad/control_de_bloqueo_test.dart ✅=9 ❌=0
+test/unidad/juez_de_pose_test.dart ✅=9 ❌=0
+test/unidad/textos_de_captura_test.dart ✅=3 ❌=0
+🎉 2919 tests passed.
+
+Aclaración: son 53 pruebas; 61 es el contador del reporter, no la cantidad de pruebas.
