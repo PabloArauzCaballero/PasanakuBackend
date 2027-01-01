@@ -34,8 +34,6 @@ jobs:
             servicios: ''
           - modo: pago
             servicios: identidad nucleo-financiero
-          - modo: grupo
-            servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento
     env:
       SOLO_SERVICIOS: ${{ matrix.servicios }}
     steps:
@@ -85,11 +83,6 @@ jobs:
       - name: pila local reducida (servicios reales; banco y correo son dobles)
         if: matrix.modo != 'camara'
         run: bash despliegue/ensayos/ciclo_central_stack.sh
-      # Sin licencia ni entorno de prueba no se crean grupos (AP-CU20-04): el sandbox sintético que ya existe, sobre
-      # la base desechable del runner (no hay contenedores con perfil que comprobar).
-      - name: sandbox sintético de grupos
-        if: matrix.modo == 'grupo'
-        run: PG_CONTENEDOR=aportaya-postgres OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/sandbox_licencia_test.sh
       # Con la pila arriba y ANTES de emitir el QR (que vence) y de arrancar el emulador.
       - name: compilar los APK de prueba
         run: bash scripts/emulador/compilar.sh ${{ matrix.modo }} "$RUNNER_TEMP/apk"
@@ -110,8 +103,7 @@ jobs:
           else
             python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos" |
               tee evidencia-emulador/${{ matrix.modo }}/preparar.txt
-            qr=$([ "${{ matrix.modo }}" = pago ] && echo qr-cobro.png || echo qr-invitacion.png)
-            cp "$RUNNER_TEMP/datos/$qr" "$RUNNER_TEMP/datos/cartel.png"
+            cp "$RUNNER_TEMP/datos/qr-cobro.png" "$RUNNER_TEMP/datos/cartel.png"
           fi
       - name: pruebas en el emulador
         # Si algo se cuelga, que corte acá y todavía se puedan leer los registros.

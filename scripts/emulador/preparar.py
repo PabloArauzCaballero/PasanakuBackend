@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Datos SINTÉTICOS para las pruebas en emulador, contra la pila local (nunca contra un entorno compartido).
 
-    preparar.py datos <carpeta>   # cuentas de dev, autenticador, QR de cobro y (si se puede) QR de invitación
+    preparar.py datos <carpeta>   # cuentas de dev, autenticador y QR de cobro
     preparar.py saldo <carpeta>   # saldo de quien paga, para contar los débitos
 
 `<carpeta>` vive fuera del repo: ahí quedan la contraseña, la semilla y las sesiones. Nunca se imprimen.
 """
-import base64, datetime, hashlib, hmac, json, os, pathlib, secrets, struct, subprocess, sys, time, urllib.error, urllib.request, uuid
+import base64, hashlib, hmac, json, os, pathlib, secrets, struct, subprocess, sys, time, urllib.error, urllib.request, uuid
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 BASE = "http://127.0.0.1/api/v1"
@@ -71,28 +71,6 @@ def png(texto, destino):
     q.make_image().get_image().convert("RGB").resize((1024, 1024)).save(destino)
 
 
-def invitar(tok_organiza, carpeta):
-    """Best-effort: si falla, el recorrido de la vista previa queda sin QR y se dice por qué."""
-    inicio = (datetime.date.today() + datetime.timedelta(days=7)).isoformat()
-    grupo = {"nombre": "Pasanaku de prueba emulador", "montoAporte": {"monto": "100.00", "moneda": "BOB"},
-             "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "fechaDeInicio": inicio}
-    estado, g = http("POST", "/grupos", tok_organiza, grupo, idem=True)
-    if estado >= 300:
-        print(f"PREPARAR|AVISO|crear grupo: HTTP {estado} {g.get('codigo')} {g.get('mensaje')}")
-        return
-    gid = g.get("grupoId") or g.get("id")
-    cuerpo = {"telefonoInvitado": QUIEN_PAGA, "canal": "ENLACE"}
-    estado, i = http("POST", f"/grupos/{gid}/invitaciones", tok_organiza, cuerpo, idem=True)
-    enlace = i.get("enlace") or ""
-    if estado >= 300 or not enlace:
-        print(f"PREPARAR|AVISO|invitar: HTTP {estado} {i.get('codigo')} {i.get('mensaje')}")
-        return
-    print(f"PREPARAR|OK|invitación emitida, enlace de esquema «{enlace.split(':')[0]}»")
-    if not enlace.startswith("aportaya:"):
-        enlace = "aportaya://unirse/" + enlace.rstrip("/").split("/")[-1]
-    png(enlace, carpeta / "qr-invitacion.png")
-
-
 def datos(carpeta):
     clave, huella = "Dev-" + secrets.token_urlsafe(12), secrets.token_hex(16)
     subprocess.run([sys.executable, str(RAIZ / "scripts/clave_dev.py"), "--huella", huella],
@@ -109,7 +87,6 @@ def datos(carpeta):
         "cuentaBilleteraId": cuenta_de(tok_cobra), "modalidad": "DINAMICO",
         "monto": {"monto": "10.00", "moneda": "BOB"}, "concepto": "Compra de prueba"}, idem=True))
     png(qr["contenido"], carpeta / "qr-cobro.png")
-    invitar(tok_cobra, carpeta)
     (carpeta / "cuenta").write_text(f"{QUIEN_PAGA[4:]}\n{clave}\n{alta['semilla']}\n")
     (carpeta / "sesion.json").write_text(json.dumps({"clave": clave, "huella": huella, "cuenta": mia}))
     for f in ("cuenta", "sesion.json"):

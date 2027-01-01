@@ -19,12 +19,10 @@ void main() {
     final f = filas.first;
     final pagar = find.byKey(const ValueKey('pagar-qr'));
     // Son seis celdas: escribir los seis números en la primera los reparte, como al pegar.
-    final campoDelCodigo = find
-        .descendant(
-          of: find.byType(CampoOTP),
-          matching: find.byType(EditableText),
-        )
-        .first;
+    final celdas = find.descendant(
+      of: find.byType(CampoOTP),
+      matching: find.byType(EditableText),
+    );
     await entrar(t);
     irA(t, '/billetera/pagar');
     await f.captura(t, '1-visor');
@@ -39,18 +37,18 @@ void main() {
     final boton = t.getCenter(pagar);
     await t.tapAt(boton);
     await t.tapAt(boton);
-    await esperar(t, campoDelCodigo);
+    await esperar(t, celdas);
 
     // Error: un código equivocado no paga y lo dice.
     final bueno = await codigoDelAutenticador();
-    await t.enterText(campoDelCodigo, bueno == '000000' ? '111111' : '000000');
+    await t.enterText(celdas.first, bueno == '000000' ? '111111' : '000000');
     await esperar(t, find.byType(Alerta));
     await dejarPintar(t);
     expect(find.text(TextosDePago.pagado), findsNothing);
     f.paso('codigo-equivocado', detalle: textosVisibles().join(' / '));
     await f.captura(t, '3-codigo-equivocado');
 
-    await t.enterText(campoDelCodigo, await codigoNuevo(t));
+    await t.enterText(celdas.first, await codigoNuevo(t));
     await esperar(t, find.text(TextosDePago.pagado), segundos: 60);
     await dejarPintar(t);
     f.paso('pagado', detalle: textosVisibles().join(' / '));

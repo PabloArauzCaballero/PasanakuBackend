@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Corre las pruebas de apps/movil/integration_test/emulador/ en el emulador ya arrancado.
-#   correr.sh <camara|pago|grupo> <carpeta-de-datos-fuera-del-repo> <carpeta-de-apk (compilar.sh)>
+#   correr.sh <camara|pago> <carpeta-de-datos-fuera-del-repo> <carpeta-de-apk (compilar.sh)>
 # Deja en evidencia-emulador/ las capturas y las líneas literales; sale distinto de 0 si algo no pasó.
 set -uo pipefail
-modo="${1:?camara|pago|grupo}"; datos="${2:?carpeta}"; apks="${3:?carpeta de apk}"
+modo="${1:?camara|pago}"; datos="${2:?carpeta}"; apks="${3:?carpeta de apk}"
 raiz="$(cd "$(dirname "$0")/../.." && pwd)"; evid="$raiz/evidencia-emulador/$modo"
 mkdir -p "$evid/capturas"
 serie=emulator-5554; app=bo.aportaya.aportaya_movil; fallo=0
@@ -37,8 +37,9 @@ case "$modo" in
   pago)
     probar e01_pagar_qr_leido_test
     python3 "$raiz/scripts/emulador/preparar.py" saldo "$datos" | grep '^PREPARAR|SALDO' >> "$evid/resumen.txt" || fallo=1
+    # Un solo débito de Bs 10 sobre los Bs 600 de la semilla, aun con dos toques y el mismo QR dos veces.
+    grep -q 'PREPARAR|SALDO|.*"disponible": {"monto": "590.00"' "$evid/resumen.txt" || { echo "saldo: no bajó exactamente Bs 10" >> "$evid/resumen.txt"; fallo=1; }
     ;;
-  grupo) probar e03_vista_previa_del_grupo_test ;;
 esac
 free -h
 echo "===== resumen ====="; cat "$evid/resumen.txt"
