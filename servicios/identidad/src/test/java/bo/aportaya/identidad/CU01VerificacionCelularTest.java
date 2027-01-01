@@ -1,6 +1,9 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -9,9 +12,27 @@ import java.util.concurrent.Future;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 /** CU-01 · el codigo del celular por WhatsApp contra PostgreSQL real (ADR-100). La pasarela es un doble declarado. */
 class CU01VerificacionCelularTest extends BaseDeCelular {
+
+    @Autowired
+    private WebApplicationContext aplicacion;
+
+    @Test
+    @DisplayName(
+            "Dado el interruptor encendido · Cuando la app pregunta los canales · Entonces ofrece correo y WhatsApp")
+    void losCanalesSePidenAlServicio() throws Exception {
+        MockMvcBuilders.webAppContextSetup(aplicacion)
+                .build()
+                .perform(get("/usuarios/verificaciones/canales"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.canales[0]").value("CORREO"))
+                .andExpect(jsonPath("$.canales[1]").value("WHATSAPP"));
+    }
 
     @Test
     @DisplayName(

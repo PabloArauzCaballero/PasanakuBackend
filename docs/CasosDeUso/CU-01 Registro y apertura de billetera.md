@@ -402,6 +402,10 @@ Entonces la pasarela recibe como mucho cinco
 Dado el interruptor apagado
 Cuando se pide, confirma o crea por WhatsApp
 Entonces se rechaza
+
+Dado el interruptor encendido
+Cuando la app pregunta los canales
+Entonces ofrece correo y WhatsApp
 ```
 
 ## Ver también
