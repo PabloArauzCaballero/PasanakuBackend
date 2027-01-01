@@ -13,6 +13,8 @@ if [ $# -gt 0 ]; then
   echo "$1" > guiones/PASE
 fi
 PASE=$(cat guiones/PASE)
+ANTES=$(sed -n 's/^ANTES=//p' guiones/mirar.sh)
+[ "$PASE" != "$ANTES" ] || no "guiones/PASE es lo que ya esta instalado (${ANTES:0:9}): hay que dar el commit del pase nuevo"
 mirar_suelto() { # el paso 0 como un solo bloque para pegar, antes de instalar nada: sale de mirar.sh
   printf '%s\n' '# Mirar cómo está TEST (solo lee)' '' 'Se copia **todo** el bloque, se pega en el servidor y se manda lo que muestra a la orquestadora. No detiene, no arranca y no escribe en la base: solo descarga el código de `test`. No muestra claves ni datos de personas. Termina en `CAMINO 1`, `2` o `3`.' '' '```bash' "cd /opt/aportaya && PASE=$1 SOLO_MIRAR=1 bash <<'FIN_MIRAR'"
   cat guiones/mirar.sh; printf '%s\n' 'FIN_MIRAR' '```'
@@ -21,7 +23,8 @@ guardar() { git diff --quiet HEAD -- "$1" || git commit -q -m "docs(pase): $2 [s
 guardar guiones/PASE "codigo del pase ${PASE:0:9}"
 mirar_suelto "$PASE" > MIRAR.md; git add MIRAR.md; guardar MIRAR.md "el paso 0 como un solo bloque"
 # Si despues de lo fijado solo cambiaron instalar.sh, la hoja o los reportes, lo que se instala es lo mismo y no se mueve.
-INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/mirar.sh guiones/restaurar.sh guiones/extraer.py consultas ensayo/probar-correo.py)
+INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/mirar.sh guiones/restaurar.sh guiones/extraer.py consultas ensayo/probar-correo.py
+  ../../../despliegue/host/liberar-ip-de-la-base.sh ../../../despliegue/host/aportaya-ip-de-la-base.service)
 G=$(git log -1 --format=%H -- "${INSTALA[@]}")
 sed -i "s/^FIJADO=.*/FIJADO=$G/" guiones/instalar.sh
 grep -qx "FIJADO=$G" guiones/instalar.sh || no "instalar.sh no quedo con el commit de los guiones"

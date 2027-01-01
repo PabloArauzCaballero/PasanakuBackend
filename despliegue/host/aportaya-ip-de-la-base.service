@@ -1,0 +1,14 @@
+[Unit]
+Description=Libera la IP fija de la base de AportaYa si otro contenedor la tomo al arrancar
+Documentation=file:///opt/aportaya/repo/despliegue/host/README.md
+After=docker.service
+Requires=docker.service
+Before=aportaya-vigia.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/aportaya/bin/liberar-ip-de-la-base.sh
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=multi-user.target

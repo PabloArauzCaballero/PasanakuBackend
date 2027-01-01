@@ -1,6 +1,6 @@
 # Paso 0: como esta TEST antes de tocar nada. SOLO LEE: no detiene, no arranca y no escribe en la base; fuera de pase/ no escribe nada.
 # Lo corre «bash pase/pase.sh mirar», tambien con la base caida. No muestra claves ni datos de personas.
-ANTES=eec2132979ea03591695adecd855eea285661872
+ANTES=a2d579fdc6e2585cb0e08f421d2a30d436cdfb26
 PG=aportaya-postgres
 titulo() { printf '\n== %s\n' "$*"; }
 corto() { cut -c1-200; }

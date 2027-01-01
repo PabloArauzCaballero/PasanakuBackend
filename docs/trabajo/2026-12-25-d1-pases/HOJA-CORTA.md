@@ -1,7 +1,8 @@
 # Pase a TEST: qué hacer el día del pase
 
-**SEGUNDO PASE.** TEST está andando con el primer pase (`eec2132979`). Antes de las 08:00 no hace falta nada. Se prepara desde las 08:00 con TEST andando, y se cierra y despliega de 10:00 a 16:00. Hora de Bolivia.
+**TERCER PASE.** TEST está con el segundo pase (`a2d579fdc6`). **Primero el segundo tiene que estar terminado** (`confirmar` y `abrir` en `SEGUIR`, con los guiones que hoy están instalados). Se prepara desde las 08:00 con TEST andando, y se cierra y despliega de 10:00 a 16:00. Hora de Bolivia. Nadie tiene que cargar variables nuevas.
 
+> **Todavía sin código final: no correr nada de esta hoja.** Los números en cero los completa la orquestadora con `fijar.sh`.
 
 ## Cómo se trabaja
 
@@ -26,20 +27,20 @@
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| A | El dueño resuelve el SUPER_ADMIN invitado que no activó su cuenta (que la active, o quitarle el cargo). Sin eso `confirmar` va a decir `PARAR` | Hecho |
+| A | `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan | `SEGUIR` los dos |
 | B | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
-| C | El bloque «cerrar el anterior» de la [guía](./GUIA-DEL-PASE.md#antes-del-segundo-pase--cerrar-el-anterior), entero | `SEGUIR` |
-| D | En Coolify, `aportaya-api`: cargar `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-` y guardar. **No redesplegar.** No se carga nada más. Mirar que «Auto Deploy» siga **apagado** en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil` | Quedó cargada |
+| C | El bloque «cerrar el segundo» de la [guía](./GUIA-DEL-PASE.md#antes-del-tercer-pase--cerrar-el-segundo), entero | `SEGUIR` |
+| D | En Coolify: mirar que «Auto Deploy» siga **apagado** en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`. No se carga ninguna variable | Apagado en los cuatro |
 | E | **Recién con B, C y D hechos**, avisar a la orquestadora: ella fusiona en `test`, con un mensaje **sin `[skip ci]`**. Nada se despliega todavía | Contesta que `test` tiene el código y que la app se construyó |
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
 ```bash
-I=568cda9a60486cd0bec8554ac6c2dd41ef696833; cd /opt/aportaya
+I=0000000000000000000000000000000000000000; cd /opt/aportaya
 git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
-El paso 1 termina con: `codigo del pase: a2d579fdc · guia: 9418e914887648cf76a2fb11ad4f6b86a485a572` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
+El paso 1 termina con: `codigo del pase: 000000000 · guia: 0000000000000000000000000000000000000000` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
 ## MAÑANA · desde las 08:00
 
@@ -56,6 +57,8 @@ El paso 1 termina con: `codigo del pase: a2d579fdc · guia: 9418e914887648cf76a2
 
 No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 
+**Nunca correr `proveedor_qr_test.sh --retirar`:** ya no se puede deshacer desde el sistema.
+
 ## De 10:00 a 16:00 · El pase
 
 | Hora | Copiar o hacer | Si sale bien |
@@ -64,10 +67,10 @@ No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 | 10:30 | Nada que hacer: la fusión en `test` ya se hizo en el paso E; si hiciera falta otra, la hace la orquestadora, nadie más | — |
 | 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
 | 13:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
-| 13:20 | En Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y **ahora sí** apretar «Redeploy». Anotar la hora en que termina | En Coolify, `aportaya-api`, pestaña «Deployments»: el de más arriba dice **Success**. Si dice Failed o Cancelled, o a los 20 minutos sigue In progress, es `PARAR` |
-| 13:30 | Las personas de abajo prueban con la app nueva. En el backoffice, **Plataforma → Configuración → Parámetros financieros**: una busca `ENFRIAMIENTO_DE_CUENTA_DESTINO`, aprieta «Proponer cambio» y carga `1`; otra, con su sesión, lo aprueba en «Pendientes de mi aprobación» | Todas dicen que anduvo |
-| 14:00 | Sistemas **cierra sesión en el backoffice y vuelve a entrar**. Con 15 minutos o más desde el «Redeploy»: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
-| 14:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md). Terminó |
+| 13:20 | Las personas de abajo prueban con la app nueva. En el backoffice, las tres operaciones de dos personas: una pide y **otra distinta** aprueba, con datos inventados | Todas dicen que anduvo |
+| 14:00 | Sistemas **cierra sesión en el backoffice y vuelve a entrar**. Con 15 minutos o más desde que terminó `desplegar`: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
+| 14:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md) |
+| Después | Instalar el guion del reinicio: «Paso 9» de la [guía](./GUIA-DEL-PASE.md#paso-9--que-la-base-arranque-sola-después-de-un-reinicio-una-sola-vez), una sola vez | Dice `la base esta corriendo: no se hace nada`. Terminó |
 
 **Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra. Cuando la orquestadora diga que está resuelto, copiar otra vez el mismo comando de las 13:10: abre la entrada solo y vuelve a revisar.
 
@@ -96,7 +99,7 @@ No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 | Administradores, con su autenticador | 2 distintos | De 13:10 a 14:40 |
 | Cumplimiento | 2 distintas | De 13:10 a 14:40 |
 | Publicidad: una carga un negocio y otra lo aprueba | 2 distintas | De 13:10 a 14:40 |
-| Quien propone y quien aprueba parámetros financieros | 2 distintas | De 13:10 a 14:40 |
+| Accesos, Tesorería o Finanzas: proveedor de pago, trabajos de inversiones y cambio de administrador (una pide y otra aprueba) | 2 distintas por operación | De 13:10 a 14:40 |
 | Sistemas, para ver la alarma de prueba: quien tiene el cargo «Administrador técnico de servicios». Si no hay nadie, un administrador de plataforma | 1 | De 14:00 a 14:40 |
 | Contabilidad y Tesorería | 1 y 1 | Avisadas antes de las 10:00; desde las 13:10 |
 

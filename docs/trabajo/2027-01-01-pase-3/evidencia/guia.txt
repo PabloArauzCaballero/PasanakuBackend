@@ -1,0 +1,31 @@
+Cerrar el segundo pase
+  bien  correcto: mueve las marcas
+  bien  limite: repetirlo dice SEGUIR
+  bien  limite: desplegado el commit de test con el mismo contenido
+  bien  invalido: sin «abrir» no se mueve nada
+  bien  invalido: «abrir» en PARAR
+  bien  invalido: despliegue automatico prendido
+  bien  invalido: desplegado otro codigo
+  bien  invalido: hay un pase en curso
+  bien  invalido: el tercer pase ya empezo
+Copiar prometheus.yml
+  bien  correcto: guarda, copia y reinicia
+  bien  limite: igual al del repo, no toca
+  bien  invalido: el del repo no pasa promtool
+  bien  invalido: no queda listo, repone el de antes
+  bien  invalido: el del repo vacio
+  bien  invalido: lo montado es una carpeta
+  bien  invalido: no hay prometheus
+De que version parte (juez)
+  bien  correcto: a2d579fdc con la base de antes
+  bien  invalido: otro contenido
+  bien  invalido: la base ya tiene el tercer pase
+  bien  invalido: el punto de partida viejo ya no vale
+instalar.sh: no cambiar de codigo con un pase a medias
+  bien  correcto: el pase anterior termino
+  bien  limite: primera instalacion
+  bien  limite: preparado pero sin tocar la base
+  bien  limite: reinstalar el mismo pase a medias
+  bien  invalido: base tocada y sin «abrir»
+  bien  invalido: «abrir» es de otro codigo
+TODO BIEN

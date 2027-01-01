@@ -26,7 +26,7 @@ docker exec -i $PG pg_restore -U "$U" -d pasanaku_restaurada --exit-on-error < "
 docker exec -i $PG pg_restore --create -s -f - < "$f" | grep -E '^(ALTER DATABASE|GRANT [A-Z, ]+ ON DATABASE|REVOKE [A-Z, ]+ ON DATABASE|ALTER ROLE .* IN DATABASE)' \
   | sed -E 's/DATABASE "?pasanaku"?( |;)/DATABASE pasanaku_restaurada\1/' | p || { echo "PARAR: no se pudieron poner los permisos de la base. No se cambio nada"; exit 1; }
 # con el codigo nuevo ya desplegado, un respaldo del esquema de antes dejaria servicios que no coinciden con la base, y «desplegar» no lo volveria a aplicar
-nueva=$(docker exec -i $PG psql -U "$U" -d pasanaku_restaurada -tAc "select to_regclass('garantia.paso_de_partida') is not null" < /dev/null)
+nueva=$(docker exec -i $PG psql -U "$U" -d pasanaku_restaurada -tAc "select to_regclass('grupos.solicitud_sustitucion') is not null" < /dev/null)
 if [ "$nueva" != t ] && git -C repo diff --quiet "$PASE" "$(cat ultimo-construido 2> /dev/null)" -- . ':!docs' 2> /dev/null; then
   p -c 'drop database pasanaku_restaurada' < /dev/null; echo "PARAR: lo desplegado es el codigo nuevo y ese respaldo es del esquema de antes. No se cambio nada. Avisar a la orquestadora"; exit 1; fi
 

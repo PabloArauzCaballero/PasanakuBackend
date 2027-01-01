@@ -93,3 +93,9 @@ despliegue/host/pruebas/probar_kafka_estado.sh <dir>  # el mismo <dir>
 despliegue/host/pruebas/probar_vigia.sh <dir-nuevo>
 despliegue/host/pruebas/probar_reconstruir.sh <dir-nuevo>
 ```
+
+## La IP de la base después de un reinicio (desde 2027-01-01)
+
+`aportaya-postgres` tiene IP fija en `aportaya-interna`, sin rango reservado: tras reiniciar el host, otro contenedor puede tomarla y la base no arranca (`Address already in use`).
+`liberar-ip-de-la-base.sh` + `aportaya-ip-de-la-base.service` (después de `docker.service`) detienen solo al que la ocupa, arrancan la base, esperan a que esté sana y lo vuelven a arrancar. Sin choque no hacen nada y no borran nada.
+Instalación: «Paso 9» de `docs/trabajo/2026-12-25-d1-pases/GUIA-DEL-PASE.md`. Prueba con Docker simulado: `despliegue/host/pruebas/probar_ip_de_la_base.sh`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baja la guia y los guiones del pase a /opt/aportaya/pase. No toca TEST. Se puede repetir: conserva lo ya anotado.
 # Instala un commit exacto y no una rama: se corre lo que se reviso. Lo escribe fijar.sh; otro solo se pasa como argumento en los ensayos.
-FIJADO=9418e914887648cf76a2fb11ad4f6b86a485a572
+FIJADO=0000000000000000000000000000000000000000
 set -euo pipefail
 RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
 DOCS=docs/trabajo/2026-12-25-d1-pases
@@ -18,6 +18,10 @@ G=$T/$DOCS/guiones
 PASE=$(tr -d '[:space:]' < "$G/PASE")
 [[ $PASE =~ ^[0-9a-f]{40}$ ]] || { echo "PARAR: el codigo del pase esta mal escrito"; exit 1; }
 git -C repo fetch -q origin "$PASE" || { echo "PARAR: GitHub no encuentra el codigo $PASE"; exit 1; }
+# Con un pase que ya cambio la base y no llego a «abrir», cambiar el codigo dejaria sus etapas sin poder terminar.
+ANTERIOR=$(tr -d '[:space:]' < pase/PASE 2> /dev/null || true)
+if [ -n "$ANTERIOR" ] && [ "$ANTERIOR" != "$PASE" ] && [ -e pase/estado/base-tocada ] && [ "$(cut -d' ' -f1,2 pase/estado/abrir 2> /dev/null)" != "SEGUIR $ANTERIOR" ]; then
+  echo "PARAR: el pase de ${ANTERIOR:0:9} no esta terminado («abrir» no esta en SEGUIR). No se cambian los guiones"; exit 1; fi
 mkdir "$T/nuevo"
 python3 "$G/extraer.py" "$T/$DOCS/GUIA-DEL-PASE.md" "$T/nuevo/bloques"
 cp "$G/pase.sh" "$G/juicios.sh" "$G/mirar.sh" "$G/restaurar.sh" "$G/PASE" "$T/nuevo/"

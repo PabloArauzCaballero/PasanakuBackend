@@ -2,47 +2,68 @@
 
 Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJA-CORTA.md](./HOJA-CORTA.md):** dice qué comando correr y a qué hora. Esta guía explica cada paso, y qué hacer cuando algo dice `PARAR`.
 
-> **UN SOLO PASE, CON TODO.** Lleva lo que iba en el paso 1, las tres primeras tandas (#1204, #1205 y #1206) y las tandas cuatro y cinco. **El día que fije la orquestadora, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
+> **TERCER PASE.** Lleva `dev` a TEST: las tres operaciones de dos personas (#1288), los arreglos de los recorridos y avisos (#1289) y una prueba (#1291). El #1290 es solo app, emulador y documentos: si entra, no cambia nada de lo que se hace en el servidor. **El día que fije la orquestadora, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
 
-- **De dónde a dónde:** de `eec2132979` (el primer pase, instalado el 30/12) al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si cambia, la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; en el servidor se repite el paso 1 de la hoja corta.
+- **De dónde a dónde:** de `a2d579fdc6` (el segundo pase, instalado; `origin/test` = `5d3446ed0a`, mismo contenido) al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. **Todavía no está puesto el del tercer pase:** la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; recién entonces se empieza.
 - Se ensayó en Docker, con datos sintéticos, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes, con día y hora**: durante el pase nadie puede usar TEST. Si hubiera que volver atrás, se pierde lo que carguen después del respaldo.
-- Qué cambia para el servidor respecto de la guía anterior: [DIFERENCIA-PASE-COMPLETO.md](./DIFERENCIA-PASE-COMPLETO.md).
 
-> **SEGUNDO PASE.** Parte de `eec2132979`. No se crean cuentas ni se corre `correo`. Trae 5 tablas, canales nuevos, el contrato 6 de cumplimiento (el backoffice va junto) y el gateway fuera de la red compartida (en TEST ya está así).
-> **Antes de `mirar`, cerrar el primer pase** (sección siguiente). Donde esta guía habla de «la primera vez», ya está hecho.
-> **Freno conocido que sigue:** un SUPER_ADMIN invitado que no activó su cuenta hace que `confirmar` diga `PARAR` («superusuarios que no recibirían los avisos»). Lo resuelve el dueño **antes del pase**: que la persona active su cuenta, o que se le quite el cargo desde el backoffice.
+**Antes de este pase, el segundo tiene que estar terminado:** `confirmar` y `abrir` en `SEGUIR`, con los guiones que hoy están instalados. **No instalar los del tercer pase antes** (`instalar.sh` se niega).
 
-## Antes del segundo pase · cerrar el anterior
+## Qué cambia con este pase, y qué no permite volver atrás
 
-El primer pase quedó instalado, pero `confirmar` no llegó a `SEGUIR` y nunca se corrió `abrir`. Mientras sigan sus marcas, `preparar` y `cerrar` dicen que el pase ya empezó a cambiar la base.
+Sale de comparar `a2d579fdc6` con `dev` (`d6810d7127`). Si el código final trae más, la orquestadora repite la comparación.
 
-Este bloque **no está dentro de `pase.sh`**: se copia entero y se pega, una sola vez, con el sí de la orquestadora. **Mueve** las marcas a `respaldos/estado-pase-1/`, no borra nada, deja el respaldo del primer pase donde está, prende el vigía y **no prende** el despliegue automático. Desde acá `volver` ya no puede llevar la base a antes del primer pase. Se puede repetir.
+| Qué | Cambio | Dónde está |
+|---|---|---|
+| Tabla nueva | `grupos.solicitud_sustitucion`, con sus dos índices | `sql/10_tablas/02_grupos_turnos/solicitud_sustitucion.sql` |
+| Columnas nuevas, todas opcionales | 8 en `aportes.proveedor_pago` y 7 en `inversiones.corrida_trabajo` | `sql/15_infra/columnas_agregadas.sql`, `nulabilidad.sql` |
+| Restricciones | Claves a `identidad.usuario`; `corrida_trabajo` admite además `PEDIDA` y `RECHAZADA`. **Las filas que ya existen siguen valiendo** | `sql/20_claves/`, `sql/40_reglas/restricciones.sql` |
+| Reglas nuevas en la base (disparadores) | Dos personas para activar un proveedor de pago (R-TAR-34), para devengar o reintentar a mano (R-INV-11) y para cambiar al administrador de un grupo (R-GRP-27) | `sql/40_reglas/restricciones.sql` |
+| Permisos y cargos | Ninguno nuevo. Se usan `PROVEEDOR_PAGO_REGISTRAR`, `INVERSIONES_PROCESAR` y `GRUPO_ADMINISTRADOR_SUSTITUIR`, ahora en **dos personas distintas** | contratos `openapi` |
+| Datos iniciales | El aviso `ENTREGA_NO_ENVIADA` sale como versión 2 en sus tres canales y se cierra la 1 | `sql/60_semillas/15-eventos-y-plantillas.sql` |
+| Variables de Coolify | **Ninguna nueva.** `docker-compose.coolify.yml` no cambió | — |
+| Canales de Kafka | Dos nuevos: `aportaya.aportes.proveedor_dado_de_alta` y `aportaya.aportes.proveedor_rechazado`. Nadie los consume | `CU99EnrutarProveedor.java`, `CU99ActivarProveedor.java` |
+| Contratos | Rutas nuevas en `aportes`, `grupos`, `inversiones` y `nucleo-financiero` (rechazar una recarga de prueba). `POST` de devengo y de reintento piden `motivo` y quedan **pedidos**, no corren. El cambio de administrador queda pedido. Kong ya cubre las rutas | `servicios/*/src/main/resources/openapi/` |
+| Tareas programadas | Ninguna nueva | — |
+| App y backoffice | «Cobrar mi turno» dice que el banco rechazó el envío; la bandeja de segunda persona suma las tres operaciones. Hace falta la app nueva | `apps/movil/`, `apps/backoffice/` |
+
+**No permite volver atrás:**
+
+- **Volver solo el código (`volver-a.sh`) no sirve:** con la base nueva, el código viejo no puede cambiar un administrador, devengar o reintentar a mano, ni dar de alta un proveedor. Se vuelve con `bash pase/pase.sh volver`, que restaura también la base (y pierde lo cargado después del respaldo).
+- **La versión 1 del aviso queda cerrada.** Solo vuelve con la base.
+- **`despliegue/ensayos/proveedor_qr_test.sh --retirar` ya no se corre.** Un proveedor apagado sin autor (los de antes) no se activa desde el sistema. Volver a activar `QR_INTEROP` pediría correr el guion sin `--retirar`, que solo funciona si existen las dos cuentas sintéticas `USR000007` y `USR000008`. `preparar` muestra cómo está.
+- **Rechazar un proveedor no se deshace**, y su código queda usado. Igual un cambio de administrador o un trabajo rechazados: se piden de nuevo.
+- Los proveedores de pago **apagados** de antes no se pueden activar: se dan de alta otra vez.
+
+Otros dos cambios de comportamiento para avisar al personal: lo que antes hacía una persona sola ahora espera en la bandeja a otra, y quien queda como administrador no puede aprobar su propio cambio.
+
+## Antes del tercer pase · cerrar el segundo
+
+Del segundo pase quedan sus marcas en el servidor. Mientras estén, `preparar` y `cerrar` dicen que el pase ya empezó a cambiar la base.
+
+Este bloque **no está dentro de `pase.sh`**: se copia entero y se pega, una sola vez, con el sí de la orquestadora, **después de `abrir` del segundo pase y con el despliegue automático otra vez en pausa**. **Mueve** las marcas a `respaldos/estado-pase-2/`, no borra nada y deja el respaldo donde está. Desde acá `volver` ya no puede llevar la base a antes del segundo pase. Se puede repetir.
 
 ```bash
 cerrar_pase_anterior() (
   cd /opt/aportaya || { echo "PARAR: no esta /opt/aportaya"; exit 1; }
-  D=respaldos/estado-pase-1; V=eec2132979
-  [ ! -e "$D/.completo" ] || { echo "el primer pase ya se habia cerrado el $(cat "$D/.completo"): SEGUIR"; exit 0; }
+  D=respaldos/estado-pase-2; V=a2d579fdc; VC=a2d579fdc6e2585cb0e08f421d2a30d436cdfb26
+  [ ! -e "$D/.completo" ] || { echo "el segundo pase ya se habia cerrado el $(cat "$D/.completo"): SEGUIR"; exit 0; }
   [ ! -e pase/.corriendo ] || flock -n pase/.corriendo true || { echo "PARAR: hay una etapa del pase corriendo"; exit 1; }
   [ ! -e reconstruir.lock ] || flock -n reconstruir.lock true || { echo "PARAR: hay un despliegue corriendo"; exit 1; }
-  [ "$(systemctl is-active aportaya-autodespliegue.timer)" != active ] || { echo "PARAR: el despliegue automatico esta prendido: avisar"; exit 1; }
-  f=pase/estado/comprobar; [ -e "$f" ] || f=$D/comprobar
-  case "$(cut -d' ' -f1,2 "$f" 2>/dev/null)" in "SEGUIR $V"*) ;; *) echo "PARAR: «comprobar» no esta en SEGUIR para $V. No se movio nada"; exit 1 ;; esac
-  case "$(cat ultimo-construido 2>/dev/null)" in "$V"*) ;; *) echo "PARAR: lo desplegado no es $V. No se movio nada"; exit 1 ;; esac
-  for e in cerrar desplegar confirmar; do
-    [ ! -e "pase/estado/$e" ] || case "$(cut -d' ' -f2 "pase/estado/$e")" in "$V"*) ;; *) echo "PARAR: «${e}» es de otro codigo: el segundo pase ya empezo. No se movio nada"; exit 1 ;; esac
+  [ "$(systemctl is-active aportaya-autodespliegue.timer)" != active ] || { echo "PARAR: el despliegue automatico esta prendido: pausarlo (paso B de la hoja corta)"; exit 1; }
+  f=pase/estado/abrir; [ -e "$f" ] || f=$D/abrir
+  case "$(cut -d' ' -f1,2 "$f" 2>/dev/null)" in "SEGUIR $V"*) ;; *) echo "PARAR: «abrir» no esta en SEGUIR para $V: primero terminar el segundo pase. No se movio nada"; exit 1 ;; esac
+  u=$(cat ultimo-construido 2>/dev/null)
+  case "$u" in "$V"*) ;; *) git -C repo diff --quiet "$VC" "${u:-nada}" -- . ':!docs' 2>/dev/null || { echo "PARAR: lo desplegado no es $V. No se movio nada"; exit 1; } ;; esac
+  for e in preparar cerrar desplegar comprobar confirmar abrir; do
+    [ ! -e "pase/estado/$e" ] || case "$(cut -d' ' -f2 "pase/estado/$e")" in "$V"*) ;; *) echo "PARAR: «${e}» es de otro codigo: el tercer pase ya empezo. No se movio nada"; exit 1 ;; esac
   done
-  if [ -e respaldos/pase-en-curso.txt ]; then
-    read -r R _ < respaldos/pase-en-curso.txt; [ -s "$R" ] || { echo "PARAR: no esta el respaldo del primer pase ($R). No se movio nada"; exit 1; }
-  fi
+  [ ! -e respaldos/pase-en-curso.txt ] || { echo "PARAR: todavia hay un pase en curso. No se movio nada"; exit 1; }
   mkdir -p "$D" && chmod 700 "$D" || { echo "PARAR: no se pudo crear $D"; exit 1; }
   mover() { [ -e "$1" ] || return 0; [ ! -e "$D/$2" ] || { echo "PARAR: ya existe $D/$2 y no se pisa"; exit 1; }; mv "$1" "$D/$2" || { echo "PARAR: no se pudo mover $1"; exit 1; }; echo "movido: $1"; }
   for e in pase/estado/*; do [ "$e" = pase/estado/base-tocada ] || mover "$e" "$(basename "$e")"; done
-  mover respaldos/pase-en-curso.txt pase-en-curso.txt
-  mover respaldos/servicios-detenidos.txt servicios-detenidos.txt
-  mover respaldos/bin-antes.txt bin-antes.txt
   mover vigia/mantenimiento vigia-mantenimiento
   systemctl enable --now aportaya-vigia.timer 2>/dev/null || systemctl start aportaya-vigia.timer
   [ "$(systemctl is-active aportaya-vigia.timer)" = active ] || { echo "PARAR: el vigia no quedo prendido: avisar y repetir"; exit 1; }
@@ -115,7 +136,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
 
-**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). **Este pase lo arregla.** La versión de TEST a1cea2507 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. La app nueva sí la manda (65 y 208). **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
+**`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` no se cambia sin decisión de la orquestadora**: apaga una confirmación.
 
 **No encender las inversiones (`INVERSIONES_ORDENES_HABILITADAS`, y con el aliado `INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
@@ -238,23 +259,23 @@ Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la
 <!-- pase: preparar | juez=version -->
 ```bash
 { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
-sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con el tramo 1: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)||', base con este pase: '||(to_regclass('garantia.paso_de_partida') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
+sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con el tramo 1: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)||', base con este pase: '||(to_regclass('grupos.solicitud_sustitucion') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
 ```
 
 | Sale | Qué es | Qué hacer |
 |---|---|---|
-| `eec213297`, y `true` / `true` / `false` | El primer pase instalado. Es de donde parte este | Seguir, con la comprobación de abajo |
-| Otra, con el mismo contenido que `eec2132979` | Se deshizo un pase con un commit nuevo | Seguir: `pase.sh` compara el contenido, no el código |
-| Otra más nueva que `eec2132979` | Entró otro cambio a `test` | **Parar** y avisar: hay que repetir la comparación con el pase |
+| `a2d579fdc` o `5d3446ed0`, y `true` / `true` / `false` | El segundo pase instalado. Es de donde parte este | Seguir, con la comprobación de abajo |
+| Otra, con el mismo contenido que `a2d579fdc6` | Se deshizo un pase con un commit nuevo | Seguir: `pase.sh` compara el contenido, no el código |
+| Otra más nueva que `a2d579fdc6` | Entró otro cambio a `test` | **Parar** y avisar: hay que repetir la comparación con el pase |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
-**Que los servicios de #1183 y #1190 hayan quedado arriba.** Los cambios están en `aportes`, `nucleo-financiero` y `grupos`. Solo lee:
+**Que lo instalado esté arriba y sea lo construido.** Solo lee:
 
 <!-- pase: preparar | seguir -->
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet eec2132979 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet "$PASE" "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet a2d579fdc6 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet "$PASE" "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
   for s in nucleo-financiero aportes grupos; do
     c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); if [ -e pase/estado/caido ] && { [ -z "$c" ] || [ "$(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null)" != healthy ]; }; then echo "AVISAR: $s no esta sano (TEST caido, paso 0)"; continue; fi
     [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
@@ -266,13 +287,7 @@ dos_arriba() {
 dos_arriba
 ```
 
-El despliegue construye todo primero y recién después reemplaza, así que las dos versiones conviven unos minutos. Mientras tanto (leído en el código, no ejecutado):
-
-- **`aportes` nuevo con `nucleo-financiero` viejo:** el viejo no conoce la pregunta corta y contesta como siempre. Quien está en muchos grupos sigue viendo `AP-CU21-15` al pagar la cuota con saldo. El rechazo es antes de cobrar: no se mueve plata.
-- **`aportes` viejo con `nucleo-financiero` nuevo:** todo como antes.
-- Al reemplazarse cada uno, la entrada puede contestar `503` uno o dos minutos.
-
-Si a los 15 minutos de `listo en 3e2d523` sigue en `ESPERAR`, avisar con lo que muestra. Después, una persona de prueba con muchos grupos paga una cuota con saldo: tiene que salir.
+Con `ESPERAR`, repetir a los 5 minutos; si a los 15 sigue igual, avisar con lo que muestra.
 
 **Que #1001 esté desplegado de verdad.** Solo lee:
 
@@ -354,6 +369,12 @@ piezas() {
   mira "quien atiende un negocio, aviso (120 y 277)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/aplicacion/DifundirMiembros.java miembro_de_socio_actualizado
   mira "quien atiende un negocio, en los chats (120 y 277)" servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/ConsumidorDeMiembrosKafka.java miembro_de_socio_actualizado
   mira "el poder lo abre Cumplimiento, con motivo (116)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/dominio/MotivoDeApertura.java 'record MotivoDeApertura'
+  # El tercer pase (#1288, #1289)
+  mira "cambio de administrador, dos personas (#1288)" sql/10_tablas/02_grupos_turnos/solicitud_sustitucion.sql solicitud_sustitucion
+  mira "activar un proveedor de pago, dos personas (#1288)" servicios/aportes/src/main/resources/openapi/aportes.yaml activarProveedorDePago
+  mira "devengo y reintento, dos personas (#1288)" servicios/inversiones/src/main/resources/openapi/inversiones.yaml aprobarCorridaDeInversiones
+  mira "bandeja de las tres en el backoffice (#1288)" apps/backoffice/src/app/rutas/operacion/por-autorizar/dominio/actos-de-produccion.ts .
+  mira "aviso de envio rechazado, version 2 (#1289)" sql/60_semillas/15-eventos-y-plantillas.sql 'Nuestro equipo debe volver a enviar'
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
 piezas repo "$PASE"
@@ -364,7 +385,7 @@ y se avisa.
 
 ## Paso 1 · Cargar las variables
 
-En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md#qué-cargar-para-este-pase).
+**Este pase no trae variables nuevas: nadie tiene que cargar nada.** Lo de abajo es lo que ya está en Coolify desde los pases anteriores; `preparar` lo comprueba. Si dice que falta algo, está en [VARIABLES.md](./VARIABLES.md#qué-cargar-para-este-pase).
 
 **Primero, dejar en pausa el despliegue automático:** `systemctl disable --now aportaya-autodespliegue.timer` (`pase.sh cuentas` también lo hace; con TEST caído las variables se cargan antes, el día anterior). Desde ahí se pueden cargar todas las variables juntas, también los interruptores, sin que rija ninguna: rigen recién con el despliegue. **No redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
@@ -376,7 +397,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga.** El servidor de este pase no la lee. Si ya está cargada, borrarla.
 - **`PUBLICIDAD_PUBLICOS_POR_COMPRAS` no se carga** (nueva): queda en `false`, y los anuncios no se eligen por lo que la persona compró.
-- **`APORTAYA_RETENCION_VENCIMIENTO_CRON` va en `-`** desde ahora, y se borra en el paso 7. **En el segundo pase hay que volver a cargarla** (se borró al cerrar el primero): sin ella `preparar` dice «cargar APORTAYA_RETENCION_VENCIMIENTO_CRON». No rige hasta el despliegue; no redesplegar.
+- **`APORTAYA_RETENCION_VENCIMIENTO_CRON` no se carga.** El segundo pase la borró después de `comprobar` y así queda: la tarea de las compras con el plazo cumplido ya está encendida. Si figura con algo, `preparar` dice `borrar`. `confirmar` vuelve a mirar que corra.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -641,13 +662,13 @@ cargadas() {
   for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api NOTIFICATION_EMAIL_PROVIDER=gmail_api; do
     grep -qxF "$par" "$f" || { echo "cargar $par"; mal=1; }
   done
-  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ERP_ARCHIVOS_USUARIO ERP_ARCHIVOS_CLAVE DOCUMENTO_HUELLA_CLAVE CRIBADO_HUELLA_CLAVE ERP_LLAVE_CIFRADO_CUENTAS ARCHIVOS_USUARIO ARCHIVOS_CLAVE GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
+  for v in URL_BACKOFFICE CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ERP_ARCHIVOS_USUARIO ERP_ARCHIVOS_CLAVE DOCUMENTO_HUELLA_CLAVE CRIBADO_HUELLA_CLAVE ERP_LLAVE_CIFRADO_CUENTAS ARCHIVOS_USUARIO ARCHIVOS_CLAVE GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
     grep -qE "^$v=.+" "$f" && ! grep -qxF "$v=(vacia)" "$f" || { echo "cargar $v"; mal=1; }
   done
   for par in MODELO_A_HABILITADO=true CUOTA_POR_QR_HABILITADO=true SOCIOS_DEVOLUCION_UNICA_HABILITADA=true SOCIOS_DECLARACION_SIN_VINCULO_EXIGIDA=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false PAGO_AUTOMATICO_HABILITADO=true SOCIOS_RETIROS_HABILITADOS=true COMPLETAR_BILLETERAS_HABILITADO=true ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true KYC_NIVEL_COMPLETO_HABILITADO=true BORRADO_DE_DATOS_HABILITADO=true CRIBADO_PERSONAS_HABILITADO=true PUBLICIDAD_APROBAR_CORRECCIONES=true PUBLICIDAD_RECLAMOS_HABILITADOS=true ERP_FACTURAS_PUBLICIDAD_HABILITADO=true REPARTO_DE_RECARGOS_HABILITADO=true RESTITUCION_ASUMIR_PERDIDA_HABILITADO=true RESTITUCION_AVISO_PREVIO_HABILITADO=true RESTITUCION_DEVOLVER_HABILITADO=true TARIFAS_ANULACION_DE_FACTURAS_HABILITADA=true TARIFAS_PREAVISO_DESDE_CONSTANCIA=true NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true REEMBOLSO_DE_OTROS_CANALES_HABILITADO=true REVERSO_DE_CUOTA_CON_QR_HABILITADO=true IDENTIDAD_MEDIDAS_CORREO_ALCANZA=true; do
     grep -qixF "$par" "$f" && { echo "corregir $par"; mal=1; }
   done
-  for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO RECARGA_AVISOS_PROVEEDOR RECARGA_AVISOS_SECRETO SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE; do
+  for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO APORTAYA_RETENCION_VENCIMIENTO_CRON RECARGA_AVISOS_PROVEEDOR RECARGA_AVISOS_SECRETO SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE; do
     grep -E "^$v=" "$f" | grep -qvE '=(\(vacia\))?$' && { echo "borrar $v"; mal=1; }
   done
   if texto pase docker-compose.coolify.yml | grep -q CRIBADO_DOBLE_DISPONIBLE; then # en false, la fuente de listas aparece caida
@@ -1550,6 +1571,22 @@ frenos_repetidos() {
 frenos_repetidos
 ```
 
+## Paso 3-E · Lo nuevo de dos personas (no cambia nada)
+
+**Que haya dos personas para cada operación que ahora pide dos.** Con una sola, lo que esa persona pida nadie lo puede aprobar. No frena el pase: avisar, y Accesos decide. Muestra solo códigos y cantidades:
+
+<!-- pase: preparar | info -->
+```bash
+sql -tAc "SELECT CASE WHEN count(DISTINCT u.id) >= 2 THEN '' ELSE 'AVISAR: ' END || p.codigo || ': ' || count(DISTINCT u.id) || ' personas' FROM identidad.permiso p LEFT JOIN identidad.rol_permiso rp ON rp.permiso_id = p.id AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > now()) LEFT JOIN identidad.asignacion_rol a ON a.rol_id = rp.rol_id AND a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) LEFT JOIN identidad.usuario u ON u.id = a.usuario_id AND u.estado = 'ACTIVO' AND u.eliminado_en IS NULL WHERE p.codigo IN ('PROVEEDOR_PAGO_REGISTRAR', 'INVERSIONES_PROCESAR', 'GRUPO_ADMINISTRADOR_SUSTITUIR') GROUP BY p.codigo ORDER BY 1"
+```
+
+**Cómo queda el proveedor de prueba por QR.** Si está activo, sigue activo. Si está apagado, solo se puede volver a activar con las dos cuentas sintéticas. **Nunca correr `proveedor_qr_test.sh --retirar`.**
+
+<!-- pase: preparar | info -->
+```bash
+sql -tAc "SELECT coalesce((SELECT CASE WHEN p.activo THEN 'QR_INTEROP activo' WHEN (SELECT count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000007', 'USR000008')) = 2 THEN 'QR_INTEROP apagado; estan las dos cuentas para activarlo' ELSE 'AVISAR: QR_INTEROP apagado y sin las dos cuentas: no se podra activar' END FROM aportes.proveedor_pago p WHERE p.codigo = 'QR_INTEROP'), 'AVISAR: no hay un proveedor QR_INTEROP')"
+```
+
 ## Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando)
 
 Prueba con los datos reales todas las restricciones que trae el pase, sin tocar la base. De paso muestra que el respaldo restaura y cuánto va a tardar el cambio.
@@ -1585,7 +1622,7 @@ Lo corre `preparar`, a la mañana. **Si a las 10:00 no está resuelto, no se cie
 
 ## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
 
-**Se hace en la preparación**, antes de las 10:00, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra d2060b89a: son 544 con el de revocación, y la versión de hoy no nombra 135; el guion los saca del código del pase, así que si cambia el código cambian solos). Si después no se hace el pase, quedan vacíos y no molestan.
+**Se hace en la preparación**, antes de las 10:00. Crea solo los que faltan, vacíos, y no toca los que ya existen. Este pase agrega dos (`aportaya.aportes.proveedor_dado_de_alta` y `aportaya.aportes.proveedor_rechazado`); la versión de hoy no los nombra. Si después no se hace el pase, quedan vacíos y no molestan. Si faltan más de dos, no es un error: se crean igual, y se anota.
 
 Pegar la función, que se usa también en el paso 5-B:
 
@@ -1628,7 +1665,7 @@ canales "$PASE" -crear
 docker inspect -f 'oom={{.State.OOMKilled}} reinicios={{.RestartCount}}' aportaya-kafka
 ```
 
-Tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la versión vieja: faltaban 92, y tardó un minuto y medio. T1 lo repitió con los 17 servicios viejos andando: 99 segundos, Kafka llegó a 642 MB de 1.536, ningún servicio se reinició ni anotó errores, y los nuevos arrancaron bien después. En el servidor puede tardar más. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
+Tiene que terminar en `SEGUIR`. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
@@ -1650,7 +1687,7 @@ Con `PARAR`, no hay pase hoy. No se cierra desde las 12:00: con 6 horas se llega
 [ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
-Y que `test` ya contenga el código del pase y que lo demás sean documentos. **En el segundo pase la orquestadora fusiona en `test` antes de `preparar`, y solo con el despliegue automático ya pausado** (y «Auto Deploy» apagado en Coolify en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`): si no, se desplegaría solo, sin respaldo ni canales. El paso 5 lo vuelve a comprobar:
+Y que `test` ya contenga el código del pase y que lo demás sean documentos. **En este pase la orquestadora fusiona en `test` antes de `preparar`, y solo con el despliegue automático ya pausado** (y «Auto Deploy» apagado en Coolify en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`): si no, se desplegaría solo, sin respaldo ni canales. El paso 5 lo vuelve a comprobar:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
@@ -1914,21 +1951,7 @@ detener
 
 Tiene que salir `SEGUIR`. Se puede repetir: si el despliegue quedó a la mitad, detiene lo que haya andando; si ya terminó, no detiene nada. La base, Kafka y Coolify siguen andando.
 
-**Los pedidos viejos de revisión de cuenta no se avisan.** El canal `aportaya.entregas.cuenta_destino_revision_pedida` existía y nadie lo leía: la versión nueva de `notificaciones` avisaría todo lo que Kafka conserve. Con `notificaciones` detenido, su grupo queda al final de ese canal. **Una sola vez:** queda anotado en `respaldos/` y repetir la etapa no lo vuelve a hacer, porque saltearía avisos de seguridad que todavía no salieron.
-
-<!-- pase: desplegar | seguir -->
-```bash
-saltar_avisos() {
-  local m=respaldos/avisos-de-cuentas-salteados t=aportaya.entregas.cuenta_destino_revision_pedida s
-  [ -s $m ] && { echo "ya se hizo el $(cat $m): SEGUIR"; return; }
-  ya_desplegado && { echo "la version nueva ya esta desplegada, no se saltea nada: SEGUIR"; return; }
-  grep -q "^9720b345" desplegados 2>/dev/null && { echo "la version del 27/12 ya corrio y su notificaciones ya leyo ese canal: no se saltea nada: SEGUIR"; return; }
-  [ "$(los_17 | wc -l)" = 0 ] || { echo "PARAR: hay servicios andando"; return; }
-  s=$(docker exec -e KAFKA_HEAP_OPTS=-Xmx64m aportaya-kafka kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos --topic $t --reset-offsets --to-latest --execute 2>&1)
-  echo "$s"; grep -qE "$t +[0-9]+ +[0-9]+" <<< "$s" && { date > $m; echo SEGUIR; } || echo "PARAR: Kafka no movio el grupo"
-}
-saltar_avisos
-```
+**No se saltea ningún aviso en Kafka.** El salto del grupo de `notificaciones` fue de una sola vez, en un pase anterior; repetirlo perdería avisos de seguridad.
 
 Después, construir:
 
@@ -1992,6 +2015,31 @@ Y las entregas pagadas (condición 304): ya no puede quedar ninguna en `se compl
 ```bash
 rm -f respaldos/reinicios-vistos.txt; reinicios > respaldos/reinicios-base.txt; reinicios_nuevos respaldos/reinicios-antes.txt respaldos/reinicios-base.txt | grep ' se reinicio ' | sed 's/^PARAR/AVISAR/'
 [ -s respaldos/reinicios-base.txt ] && echo SEGUIR || echo "PARAR: no se pudo leer cuantas veces se reinicio cada contenedor"
+```
+
+### La configuración de Prometheus, a mano
+
+Coolify no actualiza solo el `prometheus.yml` de la carpeta de la aplicación: lo cambia el repositorio y el servidor sigue con el de antes. Este paso lo compara con el del código del pase y, **solo si difiere**, guarda una copia en `respaldos/`, lo valida, lo copia y reinicia Prometheus. Si no vuelve a quedar listo, repone el de antes.
+
+<!-- pase: desplegar | seguir -->
+```bash
+copiar_prometheus() {
+  local c f n r i
+  c=$(docker ps -a --format '{{.Names}}' | grep '^prometheus-' | head -1); [ -n "$c" ] || { echo "PARAR: no encuentro el contenedor de prometheus"; return; }
+  f=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/etc/prometheus/prometheus.yml"}}{{.Source}}{{end}}{{end}}' "$c")
+  [ -n "$f" ] && [ -f "$f" ] || { echo "PARAR: la configuracion que monta prometheus no es un archivo: «$f». Avisar"; return; }
+  n=$(mktemp); git -C repo show "$PASE:despliegue/observabilidad/prometheus.yml" > "$n" && [ -s "$n" ] || { rm -f "$n"; echo "PARAR: no se pudo leer el del codigo del pase"; return; }
+  if cmp -s "$n" "$f"; then rm -f "$n"; echo "prometheus.yml ya es el del repositorio: SEGUIR"; return; fi
+  docker exec -i "$c" sh -c 'cat > /tmp/nuevo.yml && promtool check config /tmp/nuevo.yml' < "$n" > /dev/null || { rm -f "$n"; echo "PARAR: el prometheus.yml del repositorio no es valido. No se cambio nada"; return; }
+  r=respaldos/prometheus-$(date -u +%Y%m%dT%H%M%SZ).yml; cp -p "$f" "$r" || { rm -f "$n"; echo "PARAR: no se pudo guardar el de hoy. No se cambio nada"; return; }
+  echo "el de antes quedo en $r"
+  # se escribe encima, sin reemplazar el archivo: el contenedor monta ese mismo
+  cat "$n" > "$f" && docker restart "$c" > /dev/null; rm -f "$n"
+  for i in $(seq 30); do docker exec "$c" wget -q -O /dev/null http://127.0.0.1:9090/-/ready 2> /dev/null && { echo "copiado y prometheus listo: SEGUIR"; return; }; sleep "${PASE_PAUSA:-2}"; done
+  cat "$r" > "$f"; docker restart "$c" > /dev/null
+  echo "PARAR: prometheus no quedo listo con el archivo nuevo; se repuso el de antes. Avisar"
+}
+copiar_prometheus
 ```
 
 ## Paso 6-B · El portal del proveedor (solo la primera vez)
@@ -2234,14 +2282,11 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 
 ### Entre comprobar y confirmar
 
-Con `comprobar` en `SEGUIR`, en Coolify, con un solo redespliegue de `aportaya-api`:
+**Este pase no pide ningún redespliegue en Coolify ni cambiar variables.** Con `comprobar` en `SEGUIR`, las personas de prueba hacen la lista de abajo. **Quince minutos después de que terminó `desplegar`**, `bash pase/pase.sh confirmar`; alguien de Sistemas tiene que mirar la campana y marcar la alarma como leída. **«Sistemas»** es quien tiene el cargo `SYSTEMS_ADMIN` (Administrador técnico de servicios); si nadie lo tiene, el aviso le llega a `ADMIN_PLATAFORMA`.
 
-1. Borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON`. **Solo si `comprobar` dijo `SEGUIR` en «Encender» de las compras con el plazo cumplido.**
-2. Redesplegar. TEST contesta `503` uno o dos minutos. **Cómo se ve que terminó bien:** en Coolify, aplicación `aportaya-api`, pestaña *Deployments*: el de más arriba pasa de *In progress* a **Success**. Con *Failed* o *Cancelled*, o si a los 20 minutos sigue *In progress*, es `PARAR`.
+**Probar las tres operaciones de dos personas**, con datos inventados: una pide y otra distinta aprueba, en el backoffice. Quien pidió no puede aprobar. No cambiar el administrador de un grupo real de quienes prueban.
 
-En el backoffice, `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1`: una persona lo propone y otra lo aprueba (paso 7-B). Mientras, las personas de prueba hacen la lista de abajo. **Quince minutos después del despliegue**, `bash pase/pase.sh confirmar`; alguien de Sistemas tiene que mirar la campana y marcar la alarma como leída. **«Sistemas»** es quien tiene el cargo `SYSTEMS_ADMIN` (Administrador técnico de servicios); si nadie lo tiene, el aviso le llega a `ADMIN_PLATAFORMA`.
-
-**Que el gateway vea a todos después de redesplegar:**
+**Que el gateway vea a todos:**
 
 <!-- pase: confirmar | seguir | esperar=10 -->
 ```bash
@@ -2261,7 +2306,7 @@ gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"
 
 Si `SE_ANULA` sigue con filas, **PARAR**: mirar en Sistemas → Eventos y reprocesar el aviso. Repetirlo no hace el efecto dos veces (E6). Nadie corrige datos a mano.
 
-**Compras con el plazo cumplido** (condición 250; freno para cerrar el pase). Se desplegó apagado; se enciende acá, en este orden:
+**Compras con el plazo cumplido** (condición 250; freno para cerrar el pase). Quedaron encendidas en el segundo pase; acá se comprueba que sigan corriendo:
 
 1. Con el pase desplegado y `publicidad` sano, volver a contar las entregas sin pagar:
 
@@ -2270,10 +2315,9 @@ Si `SE_ANULA` sigue con filas, **PARAR**: mirar en Sistemas → Eventos y reproc
 m=$(sin_pagar -tA -F'|' | awk -F'|' '$1 == 1 {v=1; n += $4} END {print v ? n+0 : "sin leer"}'); [ "$m" = 0 ] && echo SEGUIR || echo "PARAR: $m"
 ```
 
-   Con `PARAR`, **no encender**: `APORTAYA_RETENCION_VENCIMIENTO_CRON` sigue en `-`. Avisar a la orquestadora, a E1 y a E3 con la cantidad. **Nadie corrige datos a mano.** Se repite, y se enciende recién cuando diga `SEGUIR`; mientras tanto el pase queda sin cerrar.
+   Con `PARAR`, avisar a la orquestadora, a E1 y a E3 con la cantidad. **Nadie corrige datos a mano.** El pase queda sin cerrar hasta que diga `SEGUIR`.
 
-2. **Encender:** borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` de Coolify y redesplegar `nucleo-financiero`. Si en el paso 3 eran más de 50 compras, avisar antes a E1: cada una manda avisos y puede agotar el tope del día.
-3. Cinco minutos después, comprobar que quedó encendido y que corre:
+2. Comprobar que sigue encendido y que corre:
 
 <!-- pase: confirmar | seguir=2 | reservado | esperar=6 -->
 ```bash
@@ -2583,7 +2627,7 @@ Tienen que salir dos resúmenes **iguales** y la cantidad en `0`. Si no, no avis
 
 ## Paso 7-B · Cargar la espera de la cuenta destino
 
-El usuario decidió **1 día** entre que alguien cambia su cuenta y puede retirar. Sin este dato nadie puede verificar una cuenta ni retirar.
+El usuario decidió **1 día** entre que alguien cambia su cuenta y puede retirar. Sin este dato nadie puede verificar una cuenta ni retirar. **Ya se cargó en un pase anterior: no hay que proponer nada.** El bloque de abajo lo comprueba; solo si dice `PARAR` se carga con los pasos que siguen.
 En el backoffice, menú **Plataforma → Configuración → Parámetros financieros**. Piden el permiso `TARIFARIO_ADMINISTRAR` (cargos `SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `COMERCIAL`).
 
 1. Una persona busca `ENFRIAMIENTO_DE_CUENTA_DESTINO`, aprieta «Proponer cambio», escribe `1` (son días), la fuente de la decisión y su fecha, y aprieta «Registrar propuesta».
@@ -2800,6 +2844,27 @@ de arriba y la de entregas sin asiento del paso 7: la primera tiene que bajar y 
 
 **Para apagarla:** `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=false` y redesplegar. Lo que ya se pagó no se deshace.
 
+## Paso 9 · Que la base arranque sola después de un reinicio (una sola vez)
+
+**Lección del 31/12.** `aportaya-postgres` tiene IP fija (`172.28.0.10`) en la red `aportaya-interna`, que no tiene un rango reservado. Al reiniciar el servidor, otro contenedor puede tomar esa IP antes, y la base no arranca (`Address already in use`). La IP **no se cambia**: la usan los servicios y el constructor de imágenes.
+
+`despliegue/host/liberar-ip-de-la-base.sh` corre después de Docker: si la base no corre y otro contenedor ocupa su IP, detiene solo a ese, arranca la base, espera a que esté sana y lo vuelve a arrancar. Sin choque no hace nada. Nunca borra contenedores ni volúmenes.
+
+Se instala a mano, después de `abrir` (o en otro momento, con el sí de la orquestadora). **Todavía no se instaló.** Los archivos salen del commit de la guía:
+
+```bash
+cd /opt/aportaya; GUIA=$(cat pase/version-de-la-guia)
+git -C repo show $GUIA:despliegue/host/liberar-ip-de-la-base.sh > /tmp/liberar-ip-de-la-base.sh && bash -n /tmp/liberar-ip-de-la-base.sh \
+  && install -m 755 /tmp/liberar-ip-de-la-base.sh bin/liberar-ip-de-la-base.sh
+git -C repo show $GUIA:despliegue/host/aportaya-ip-de-la-base.service > /etc/systemd/system/aportaya-ip-de-la-base.service
+systemctl daemon-reload && systemctl enable aportaya-ip-de-la-base.service
+systemctl start aportaya-ip-de-la-base.service; journalctl -u aportaya-ip-de-la-base.service -n 5 --no-pager
+```
+
+Con la base andando tiene que decir `la base esta corriendo: no se hace nada`. **No reiniciar el servidor para probarlo** sin que lo decida el dueño. Para sacarlo: `systemctl disable aportaya-ip-de-la-base.service`.
+
+Si un reinicio ya dejó la base sin arrancar y el guion no está: `docker ps` y `docker inspect` muestran qué contenedor tiene `172.28.0.10`; se detiene **solo ese**, se hace `docker start aportaya-postgres` y, con la base sana, se vuelve a arrancar el otro.
+
 ## Antes de publicar la landing (producción)
 
 Una persona del área legal valida los textos legales del sitio y la tabla `AFIRMACIONES-PUBLICAS.md`. Sin ese visto bueno no se publica.
@@ -2843,6 +2908,8 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 ## Si algo sale mal: volver atrás
 
 **Esta guía vuelve atrás todo junto, no un servicio solo.** Si aun así alguien vuelve solo `aportes` a una versión anterior a la 4.7.0, con `nucleo-financiero` nuevo, el saldo sigue andando. Con unas 8 personas o más a la vez, a algunas no se les muestra lo comprometido ni lo gastable, y en ese momento no se pueden cerrar sus billeteras. Nunca se muestra un total de más. No hay que corregir nada: se va al volver a subir `aportes`. (Informado por E1 a pedido de R4, para la condición 228; no lo reproduje.)
+
+Antes de decidir, leer «No permite volver atrás», al principio de la guía. **`despliegue/ensayos/proveedor_qr_test.sh --retirar` no se corre**, ni para volver atrás.
 
 **Se pierde todo lo que se haya cargado en TEST después del respaldo.** Volver solo el código no alcanza, y tampoco
 `volver-a.sh`: el código viejo falla con la base nueva. Hay que volver **las dos cosas**.

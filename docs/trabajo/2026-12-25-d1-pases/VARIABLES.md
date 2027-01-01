@@ -1,5 +1,7 @@
 # Variables que cambian con los pases
 
+> **Tercer pase (2027-01): no trae variables nuevas.** `APORTAYA_RETENCION_VENCIMIENTO_CRON` ya no se carga (quedó encendida la tarea en el segundo pase).
+
 ## Qué cargar para este pase
 
 **Es la única lista.** En Coolify → aplicación `aportaya-api` → *Environment Variables*, **después** de `pase.sh cuentas` y sin redesplegar. Lo que lleva 🔒 no se pega en ningún chat; si hay que inventarlo, `openssl rand -hex 32`. **Si una con 🔒 ya tiene valor, no cambiarla.**

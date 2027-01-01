@@ -1,0 +1,23 @@
+CORRECTO: otro contenedor tomo la IP
+  bien  termina bien
+  bien  detiene al que ocupa, arranca la base y lo devuelve, en ese orden
+  bien  los dos quedan corriendo
+  bien  la segunda corrida no hace nada
+LIMITE
+  bien  base corriendo: no toca nada
+  bien  base detenida sin choque: no toca nada
+  bien  un contenedor DETENIDO con esa IP no cuenta
+  bien  una IP parecida (.100) no es choque
+  bien  la base que tarda en sanar se espera
+  bien  sin control de salud, vale pg_isready
+INVALIDO
+  bien  sin contenedor de la base: PARAR y no toca nada
+  bien  Docker no contesta: PARAR
+  bien  base sin IP fija: PARAR y no toca nada
+  bien  dos con la misma IP: PARAR y no toca nada
+  bien  no se puede detener: PARAR sin arrancar la base
+  bien  la base no arranca: PARAR y el otro vuelve a correr
+  bien  la base no sana a tiempo: PARAR y el otro vuelve a correr
+  bien  el otro no vuelve: PARAR y lo dice
+  bien  ninguna corrida borra contenedores ni volumenes
+TODO BIEN
