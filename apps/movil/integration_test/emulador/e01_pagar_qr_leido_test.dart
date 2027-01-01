@@ -53,7 +53,14 @@ void main() {
     await tocar(t, find.text(TextosSegundoFactorDeRetiro.pedirOtroCodigo));
     await esperar(t, celdas);
     await t.enterText(celdas.first, await codigoNuevo(t));
-    await esperar(t, find.text(TextosDePago.pagado), segundos: 60);
+    try {
+      await esperar(t, find.text(TextosDePago.pagado), segundos: 60);
+    } on TestFailure {
+      // Si no pagó, que quede escrito qué decía la pantalla.
+      f.paso('tras-el-codigo', detalle: textosVisibles().join(' / '));
+      await f.captura(t, '4-sin-pagar');
+      rethrow;
+    }
     await dejarPintar(t);
     f.paso('pagado', detalle: textosVisibles().join(' / '));
     await f.captura(t, '4-comprobante');

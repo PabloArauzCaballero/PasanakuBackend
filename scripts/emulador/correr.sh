@@ -22,7 +22,8 @@ trap 'kill $concede $puente 2>/dev/null' EXIT
 
 probar() { # nombre de la prueba, sin extensión
   local log="$evid/$1.log"
-  (cd "$raiz/apps/movil" && flutter drive --no-pub -d $serie --driver=test_driver/telefono.dart \
+  # flutter drive a veces no sale aunque la prueba ya terminó (corrida 53081065207): el tope deja leer el resultado.
+  (cd "$raiz/apps/movil" && timeout 480 flutter drive --no-pub -d $serie --driver=test_driver/telefono.dart \
     --use-application-binary="$apks/$1.apk" 2>&1) |
     perl -pe 'BEGIN { $| = 1 } s/^I\/flutter\s*\(\s*\d+\):\s//' | tee "$log"
   local rc=${PIPESTATUS[0]}
