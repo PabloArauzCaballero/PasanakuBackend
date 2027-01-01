@@ -50,9 +50,12 @@ const pasos = {
       const aviso = panel.getByRole('listitem').filter({ hasText: TITULO })
       ver(`${nombre}: la alarma del aviso agotado se ve en la campana`, (await aviso.count()) === 1)
       console.log(`      texto en pantalla: ${(await aviso.innerText()).replace(/\s+/g, ' ')}`)
+      await aviso.scrollIntoViewIfNeeded()
       await foto(page, `despues-${nombre}`)
       await page.emulateMedia({ colorScheme: 'dark' })
       await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+      // El cambio de tema tiene transiciones: se espera a que terminen antes de capturar.
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
       await foto(page, `despues-${nombre}-oscuro`)
       if (ancho === 1280) {
         await aviso.getByRole('button', { name: 'Ver detalle' }).click()
