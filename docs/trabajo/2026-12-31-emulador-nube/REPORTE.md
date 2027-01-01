@@ -3,7 +3,7 @@
 > **AVANCE: 9 / 11 — 81,8 %.**
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-emulador-nube-20261231` (PR #1290, borrador)
-- Peldaño: `VERIFIED` para pagar un QR leído por la cámara **del emulador** contra la pila local; `TESTED` para el arreglo de la cámara y las pruebas nuevas. Los goldens de la cámara quedan sin actualizar.
+- Peldaño: `VERIFIED` para pagar un QR leído por la cámara **del emulador** contra la pila local; `TESTED` para el arreglo de la cámara y las pruebas nuevas.
 
 ## Completado
 
@@ -32,7 +32,7 @@ Aparte, `2027-01-01-prueba-anio-nuevo` queda 2/2.
 
 ### H3.S1.M5 — Goldens de la cámara
 - Qué anda: la pantalla corregida.
-- Qué no anda: 6 imágenes `h10-camara-concedida-{claro,oscuro}-{360,412,600}-130.png` muestran el diseño anterior; «App — goldens (Linux)» va a fallar.
+- Qué no anda: nada observado. Las 6 imágenes `h10-camara-concedida-*` se reemplazaron por las de la corrida de Linux 53113329455, miradas en los tres anchos (claro y oscuro son iguales: esta pantalla usa siempre el tema oscuro).
 - Qué falta exactamente: regenerarlas en Linux y mirarlas. Las dos `h8-camara-identidad-*` dan la misma diferencia con y sin el cambio en la Mac (tipografía), no cambian.
 - Dónde quedó: `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/`.
 

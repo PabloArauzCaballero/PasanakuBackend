@@ -46,7 +46,7 @@
 | H3.S1.M2 | 429 y 503 al cargar y retirar | la app no da la operación por hecha | `flutter test test/widget/dinero_con_limite_o_servicio_caido_test.dart` | HECHO — [revision.txt](evidencia/revision.txt) |
 | H3.S1.M3 | Matriz sin la frase falsa y filas devueltas a A MEDIAS | el `grep` citado coincide | `grep -c -i "sin probar"` sobre la matriz | HECHO — 22 líneas |
 | H3.S1.M4 | `entrar()` espera la billetera cargada; pip fijado | el job `pago` entra y paga | `emulador-android.yml` | HECHO — corrida 53101887458, job pago, [revision.txt](evidencia/revision.txt) |
-| H3.S1.M5 | Goldens de la cámara al día | job «App — goldens (Linux)» en verde | CI | A MEDIAS — anda el arreglo; no anda la comparación de 6 imágenes `h10-camara-concedida-*`; falta regenerarlas en Linux (no se regeneran en la Mac) |
+| H3.S1.M5 | Goldens de la cámara al día | job «App — goldens (Linux)» en verde | CI | A MEDIAS — anda el arreglo; las 6 imágenes `h10-camara-concedida-*` ya se tomaron de la corrida de Linux 53113329455 y se miraron; falta ver el job en verde con ellas |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
