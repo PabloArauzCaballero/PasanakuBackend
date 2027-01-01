@@ -15,3 +15,5 @@ fin=$(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1); m=MAL; [[ $fin != SEGUIR* ]
 [ "$q" != cortado ] || echo "$E $N" >> sim/cortados
 echo "$m $E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $fin"
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200
+# con MAL, lo que dijo el ultimo comando y como quedo la base: sin eso no se sabe de quien es la falla
+[ $m = bien ] || { ls -t "$F/$E"-[0-9]*.txt | head -1 | xargs tail -25 | sed 's/^/    | /' | cut -c1-200; docker ps -a --format '{{.Names}} {{.Status}}' | grep postgres | sed 's/^/    | /'; }
