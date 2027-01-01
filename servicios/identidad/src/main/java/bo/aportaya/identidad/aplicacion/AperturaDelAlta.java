@@ -3,12 +3,10 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario.EntradaRegistro;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario.SalidaRegistro;
 import bo.aportaya.identidad.dominio.AperturaDeCuenta;
-import bo.aportaya.identidad.dominio.CanalDeVerificacion;
 import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
-import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -52,7 +50,7 @@ public class AperturaDelAlta {
     private final Reloj reloj;
     private final Ids ids;
     private final HasheadorDeCredencial hasheador;
-    private final VerificacionCorreoRepositorio verificacionesCorreo;
+    private final ContactoConfirmadoDelAlta contacto;
     private final PoliticaDeClave politica;
     private final int maximoDePersonasDelPiloto;
     private final AvisoDeAltaAjena avisos;
@@ -64,7 +62,7 @@ public class AperturaDelAlta {
             Reloj reloj,
             Ids ids,
             HasheadorDeCredencial hasheador,
-            VerificacionCorreoRepositorio verificacionesCorreo,
+            ContactoConfirmadoDelAlta contacto,
             // De configuracion y no de una constante: el largo minimo es politica, y la
             // politica se cambia sin recompilar (invariante 10).
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
@@ -83,7 +81,7 @@ public class AperturaDelAlta {
         this.reloj = reloj;
         this.ids = ids;
         this.hasheador = hasheador;
-        this.verificacionesCorreo = verificacionesCorreo;
+        this.contacto = contacto;
         this.politica = new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten);
         this.avisos = new AvisoDeAltaAjena(outbox, reloj, topeDeAvisosPorDia);
     }
@@ -95,6 +93,7 @@ public class AperturaDelAlta {
      */
     @Transactional(readOnly = true)
     public Previo antesDelDocumento(EntradaRegistro entrada, ContextoSesion ctx) {
+        contacto.validar(entrada);
         return datos.conContexto(ctx, dsl -> {
             UUID incompletoExistente =
                     entrada.correo() != null ? registros.usuarioIncompletoPorCorreo(dsl, entrada.correo()) : null;
@@ -171,15 +170,9 @@ public class AperturaDelAlta {
             entrada.canalVerificacion().exigirDestino(entrada.correo());
 
             if (hayChoque) {
-                if (entrada.canalVerificacion() == CanalDeVerificacion.CORREO) {
-                    if (entrada.verificacionCorreoId() == null) {
-                        throw new ErrorDeNegocio(CodigoError.de(1, 11), "Confirma tu correo antes de crear la cuenta.");
-                    }
-                    // La MISMA comprobacion que la de un alta de verdad, sin vincular a nadie: con usuario nulo el
-                    // UPDATE es un no-op que solo cuenta la fila si el codigo fue confirmado para ESE correo.
-                    verificacionesCorreo.vincularAlAlta(
-                            dsl, entrada.verificacionCorreoId(), entrada.correo(), null, ahora);
-                }
+                // La MISMA comprobacion que la de un alta de verdad, sin vincular a nadie: con usuario nulo el
+                // UPDATE es un no-op que solo cuenta la fila si el codigo fue confirmado para ESE contacto.
+                contacto.exigir(dsl, entrada, null, ahora);
                 return new Apertura(senuelo(dsl, entrada, ctx, duenios, conDocumento), true);
             }
 
@@ -210,13 +203,7 @@ public class AperturaDelAlta {
                         ahora);
             }
 
-            if (entrada.canalVerificacion() == CanalDeVerificacion.CORREO) {
-                if (entrada.verificacionCorreoId() == null) {
-                    throw new ErrorDeNegocio(CodigoError.de(1, 11), "Confirma tu correo antes de crear la cuenta.");
-                }
-                verificacionesCorreo.vincularAlAlta(
-                        dsl, entrada.verificacionCorreoId(), entrada.correo(), usuario, ahora);
-            }
+            contacto.exigir(dsl, entrada, usuario, ahora);
 
             // En la MISMA transaccion que el usuario. Si quedara afuera habria un
             // instante —o un fallo— con la persona creada y sin con que entrar, y
