@@ -1,0 +1,60 @@
+$ gh pr checks 1293   (head b49615cf49)
+pass  Base efimera, semillas y permisos
+pass  Bóveda, seguridad, carriles y despliegue coherentes
+pass  Clientes Dart (build_runner)
+pass  Contratos y clientes generados
+pass  Corredores (parte 1 de 4)
+pass  Corredores (parte 2 de 4)
+pass  Corredores (parte 3 de 4)
+pass  Corredores (parte 4 de 4)
+pass  Dependencias, secretos e imagen
+pass  Detectar impacto del cambio
+pass  Esquema, semillas y prueba de humo sobre PostgreSQL real
+pass  Formato, reglas propias y compilacion
+skipping  Dependencias vulnerables (OSV-Scanner)
+pass  Frontend — E2E del backoffice (parte 1 de 3)
+pass  Los cinco corredores
+pass  Frontend — E2E del backoffice (parte 2 de 3)
+pass  Frontend — E2E del backoffice (parte 3 de 3)
+skipping  App — goldens (Linux)
+pass  Frontend — lint, pruebas, builds y catálogo
+pass  Portal del socio — lint, test, build, E2E y capturas
+pass  Frontend — Flutter y Angular (ADR-044)
+pass  La boveda y el esquema no divergen
+pass  bootJar y docker build, multietapa y sin root
+pass  Trivy
+skipping  App — navegación en simulador iOS (macOS)
+skipping  Punta a punta financiero — nucleo-financiero y outbox
+skipping  Punta a punta — solo en main
+skipping  Release iOS (macOS)
+corridas: 53151739738 y 53151739463
+
+== CI de las correcciones, sobre d7d2573ad0: corridas 53170876791 (CI) y 53170876126 (bóveda y esquema)
+pass	Base efimera, semillas y permisos
+pass	Bóveda, seguridad, carriles y despliegue coherentes
+pass	Clientes Dart (build_runner)
+pass	Contratos y clientes generados
+pass	Corredores (parte 1 de 4)
+pass	Corredores (parte 2 de 4)
+pass	Corredores (parte 3 de 4)
+pass	Corredores (parte 4 de 4)
+pass	Dependencias, secretos e imagen
+pass	Detectar impacto del cambio
+pass	Esquema, semillas y prueba de humo sobre PostgreSQL real
+pass	Formato, reglas propias y compilacion
+pass	Frontend — E2E del backoffice (parte 1 de 3)
+pass	Frontend — E2E del backoffice (parte 2 de 3)
+pass	Frontend — E2E del backoffice (parte 3 de 3)
+pass	Frontend — Flutter y Angular (ADR-044)
+pass	Frontend — lint, pruebas, builds y catálogo
+pass	La boveda y el esquema no divergen
+pass	Los cinco corredores
+pass	Portal del socio — lint, test, build, E2E y capturas
+pass	Trivy
+pass	bootJar y docker build, multietapa y sin root
+skipping	App — goldens (Linux)
+skipping	App — navegación en simulador iOS (macOS)
+skipping	Dependencias vulnerables (OSV-Scanner)
+skipping	Punta a punta financiero — nucleo-financiero y outbox
+skipping	Punta a punta — solo en main
+skipping	Release iOS (macOS)

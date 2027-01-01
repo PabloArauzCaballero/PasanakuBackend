@@ -4890,7 +4890,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_de_entrega`, `ck_orden_desembolso_anulada`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_de_entrega`, `ck_orden_desembolso_anulada`, `ck_orden_desembolso_constancia`, `ck_orden_desembolso_reenvio`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4913,6 +4913,16 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `devuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelta en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `devolucion_ref` | VARCHAR(80) | Atributo que representa devolucion ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional, restricción única. | NINGUNA |
 | `motivo_devolucion` | VARCHAR(40) | Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. | VARCHAR(40), opcional. | NINGUNA |
+| `constancia_referencia` | VARCHAR(60) | Atributo que representa constancia referencia en el modelo de `orden_desembolso`. | VARCHAR(60), opcional, sensibilidad financiero. | FINANCIERO |
+| `constancia_fecha` | DATE | Marca temporal o fecha de constancia en `orden_desembolso`. | DATE, opcional. | NINGUNA |
+| `constancia_cargada_por` | UUID | Atributo que representa constancia cargada por en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
+| `constancia_cargada_en` | TIMESTAMPTZ | Marca temporal o fecha de constancia cargada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `reenvio_pedido` | UUID | Atributo que representa reenvio pedido en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
+| `reenvio_pedido_por` | UUID | Atributo que representa reenvio pedido por en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
+| `reenvio_pedido_en` | TIMESTAMPTZ | Marca temporal o fecha de reenvio pedido en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `reenvio_aprobado_por` | UUID | Atributo que representa reenvio aprobado por en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
+| `reenvio_aprobado_en` | TIMESTAMPTZ | Marca temporal o fecha de reenvio aprobado en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `reenvio_orden` | UUID | Atributo que representa reenvio orden en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
 
 ### `pagos_a_persona`
 

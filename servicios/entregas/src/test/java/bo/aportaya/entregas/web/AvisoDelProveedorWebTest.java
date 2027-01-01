@@ -47,6 +47,9 @@ class AvisoDelProveedorWebTest {
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio;
+
+    @MockitoBean
     private bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta medidaDeCuenta;
 
     @MockitoBean
@@ -122,7 +125,8 @@ class AvisoDelProveedorWebTest {
                 mock(bo.aportaya.entregas.aplicacion.CU28AnularOrden.class),
                 mock(bo.aportaya.entregas.aplicacion.ConsultarDesembolsos.class),
                 mock(bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion.class),
-                mock(bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas.class));
+                mock(bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas.class),
+                mock(bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada.class));
 
         var r = c.recibirAvisoDelProveedorDeDesembolso("proveedor-a", FIRMA, "1796904000", CUERPO);
 

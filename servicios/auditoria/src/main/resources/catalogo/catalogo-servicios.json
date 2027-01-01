@@ -177,9 +177,9 @@
       "contrato": {
         "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
         "titulo": "entregas",
-        "version": "7.5.0",
-        "descripcion": "7.5.0 (2026-12-31, compatible) · `MiCobro.entrega` suma `envioRechazado` (CU-22): la persona ve en su cobro que el banco no acepto el envio.",
-        "rutas": 27
+        "version": "7.6.0",
+        "descripcion": "7.6.0 (2027-01-01, compatible) · se AGREGA volver a enviar una orden que el banco rechazo (CU-28, R-DES-11): consultarReenvioDeEntrega, pedirReenvioDeEntrega y aprobarReenvioDeEntrega, y `DesembolsoEnLista.reenvio`. `emitirOrdenDesembolso` sigue retirada (410).",
+        "rutas": 29
       },
       "fuentes": {
         "contrato": "openapi info",

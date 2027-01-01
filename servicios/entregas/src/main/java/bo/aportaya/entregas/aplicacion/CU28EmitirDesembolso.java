@@ -98,7 +98,7 @@ public class CU28EmitirDesembolso {
      */
     public SalidaOrden emitir(EntradaOrden entrada, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(28, 14)); // H9: antes de la base
-        return emitirConfirmando(entrada, ctx);
+        return emitirConfirmando(entrada, ctx, AlrededorDeLaEmision.NADA);
     }
 
     /** H3.S2.M1 (supuesto a confirmar con Pablo): la emision del actor SISTEMA, con todas las precondiciones de dinero. */
@@ -106,10 +106,11 @@ public class CU28EmitirDesembolso {
         if (ctx == null || !ctx.esSistema()) {
             throw new IllegalArgumentException("emitirPorSistema solo la invoca el actor de sistema");
         }
-        return emitirConfirmando(entrada, ctx);
+        return emitirConfirmando(entrada, ctx, AlrededorDeLaEmision.NADA);
     }
 
-    private SalidaOrden emitirConfirmando(EntradaOrden entrada, ContextoSesion ctx) {
+    /** {@code alrededor}: lo que el reenvio aprobado agrega en la misma transaccion (R-DES-11). */
+    SalidaOrden emitirConfirmando(EntradaOrden entrada, ContextoSesion ctx, AlrededorDeLaEmision alrededor) {
         var afirmado = recaudoAntes.leer(entrada, ctx);
         return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -123,6 +124,7 @@ public class CU28EmitirDesembolso {
                 return new SalidaOrden(previa.id(), previa.estado(), previa.claveIdempotencia(), 0, false);
             }
 
+            alrededor.antes(dsl);
             // Las precondiciones de la emision, en orden: autorizada, R1, step-up, cuenta, medida, R2 y orden viva.
             var listas = condiciones.comprobar(dsl, entrada, afirmado, ctx, ahora);
             var entrega = listas.entrega();
@@ -133,7 +135,9 @@ public class CU28EmitirDesembolso {
                         CodigoError.de(28, 1), "La entrega cambio mientras se emitia la orden: volve a intentarlo.");
             }
 
-            return escritura.escribir(dsl, entrada, entrega, cuenta, ctx, ahora);
+            var salida = escritura.escribir(dsl, entrada, entrega, cuenta, ctx, ahora);
+            alrededor.despues(dsl, salida.ordenId());
+            return salida;
         }));
     }
 

@@ -27,6 +27,7 @@ final class SalidasDeDineroDeclaradas {
                     entregas/autorizarEntrega
                     entregas/emitirOrdenDesembolso
                     entregas/anularOrdenDesembolso
+                    entregas/aprobarReenvioDeEntrega
                     publicidad/comprarAAliado
                     garantia/confirmarAnulacion
             """);
@@ -119,7 +120,7 @@ final class SalidasDeDineroDeclaradas {
                     """
                     prepararCuentaDestino prepararCuentaPrincipal verificarCuentaDePrueba verificarCuentaDestino
                     pedirRetomaDeEntrega anotarRespuestaDesembolso recibirAvisoDelProveedorDeDesembolso fondearPozo
-                    refondearPozo
+                    refondearPozo pedirReenvioDeEntrega
                     """),
             Map.entry(
                     "erp",

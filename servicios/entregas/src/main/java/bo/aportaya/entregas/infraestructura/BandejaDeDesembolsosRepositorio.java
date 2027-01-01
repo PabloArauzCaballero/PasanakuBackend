@@ -28,6 +28,8 @@ public class BandejaDeDesembolsosRepositorio {
                         """
                 SELECT o.id, o.entrega_id, o.proveedor_id, o.monto, o.moneda, o.estado, o.creada_en,
                        o.acreditada_en,
+                       CASE WHEN o.reenvio_aprobado_por IS NOT NULL THEN 'ENVIADO'
+                            WHEN o.reenvio_pedido IS NOT NULL THEN 'PEDIDO' END AS reenvio,
                        (SELECT count(*) FROM entregas.intento_desembolso c WHERE c.orden_desembolso_id = o.id)
                            AS intentos,
                        u.resultado, u.codigo_error, u.reintentable_en
@@ -60,7 +62,8 @@ public class BandejaDeDesembolsosRepositorio {
                         f.get("codigo_error", String.class),
                         f.get("reintentable_en", OffsetDateTime.class),
                         f.get("creada_en", OffsetDateTime.class),
-                        f.get("acreditada_en", OffsetDateTime.class)));
+                        f.get("acreditada_en", OffsetDateTime.class),
+                        f.get("reenvio", String.class)));
     }
 
     public record Fila(
@@ -75,5 +78,6 @@ public class BandejaDeDesembolsosRepositorio {
             String ultimoCodigoError,
             OffsetDateTime reintentableEn,
             OffsetDateTime creadaEn,
-            OffsetDateTime acreditadaEn) {}
+            OffsetDateTime acreditadaEn,
+            String reenvio) {}
 }

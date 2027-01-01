@@ -1656,6 +1656,16 @@ COMMENT ON COLUMN entregas.orden_desembolso.cancelacion_proveedor_ref IS '[NEGOC
 COMMENT ON COLUMN entregas.orden_desembolso.devuelta_en IS '[NEGOCIO] Marca temporal o fecha de devuelta en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN entregas.orden_desembolso.devolucion_ref IS '[NEGOCIO] Atributo que representa devolucion ref en el modelo de `orden_desembolso`. [SISTEMA] varchar(80), opcional, restricción UNIQUE.';
 COMMENT ON COLUMN entregas.orden_desembolso.motivo_devolucion IS '[NEGOCIO] Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. [SISTEMA] varchar(40), opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.constancia_referencia IS '[NEGOCIO] Atributo que representa constancia referencia en el modelo de `orden_desembolso`. [SISTEMA] varchar(60), opcional, sensibilidad FINANCIERO.';
+COMMENT ON COLUMN entregas.orden_desembolso.constancia_fecha IS '[NEGOCIO] Marca temporal o fecha de constancia en `orden_desembolso`. [SISTEMA] date, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.constancia_cargada_por IS '[NEGOCIO] Atributo que representa constancia cargada por en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.constancia_cargada_en IS '[NEGOCIO] Marca temporal o fecha de constancia cargada en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.reenvio_pedido IS '[NEGOCIO] Atributo que representa reenvio pedido en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.reenvio_pedido_por IS '[NEGOCIO] Atributo que representa reenvio pedido por en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.reenvio_pedido_en IS '[NEGOCIO] Marca temporal o fecha de reenvio pedido en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.reenvio_aprobado_por IS '[NEGOCIO] Atributo que representa reenvio aprobado por en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.reenvio_aprobado_en IS '[NEGOCIO] Marca temporal o fecha de reenvio aprobado en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.reenvio_orden IS '[NEGOCIO] Atributo que representa reenvio orden en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
 COMMENT ON TABLE entregas.intento_desembolso IS '[NEGOCIO] Cada ejecución de una orden de desembolso, con el resultado que devolvió el proveedor.. Guarda por qué falló y cuándo se puede reintentar (`reintentableEn`). Cuando el beneficiario reclama que no le llegó, el `mensajeProveedor` dice si fue "cuenta inexistente", "cuenta bloqueada" o "servicio no disponible" — tres diagnósticos que llevan a tres acciones distintas.
 
 `programarReintento()` implementa backoff: no tiene sentido reintentar cada segundo contra un banco caído. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';

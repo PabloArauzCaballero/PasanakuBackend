@@ -66,7 +66,7 @@ CONVENCIONES = {
 PERSONAL = re.compile(r"telefono|celular|correo|email|documento|apellido|direccion|nombre_completo|"
                       r"fecha_nacimiento|nit|iban|numero_cuenta|url_anverso|url_reverso|selfie")
 SECRETO = re.compile(r"password|contrasena|secreto|secret|pimienta|otp|token|clave(?!_idempotencia)|cvv")
-FINANCIERO = re.compile(r"monto|saldo|importe|bolsa|deuda")
+FINANCIERO = re.compile(r"monto|saldo|importe|bolsa|deuda|constancia_referencia")
 
 
 def fichas():

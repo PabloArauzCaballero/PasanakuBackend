@@ -127,6 +127,23 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU28-30/32/34 son conflictos; AP-CU28-33 es 403. La constancia invalida (31) sigue como regla de negocio (422). */
+    @ExceptionHandler({
+        bo.aportaya.entregas.aplicacion.ReenvioRechazado.Apagado.class,
+        bo.aportaya.entregas.aplicacion.ReenvioRechazado.NoReenviable.class,
+        bo.aportaya.entregas.aplicacion.ReenvioRechazado.PedidoCambiado.class
+    })
+    ResponseEntity<ErrorApi> reenvioEnConflicto(bo.aportaya.entregas.aplicacion.ReenvioRechazado e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorApi(e.codigo().valor(), e.getMessage(), e.detalle(), Traza.actual()));
+    }
+
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.ReenvioRechazado.MismaPersona.class)
+    ResponseEntity<ErrorApi> reenvioMismaPersona(bo.aportaya.entregas.aplicacion.ReenvioRechazado.MismaPersona e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

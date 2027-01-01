@@ -40,6 +40,9 @@ class AnulacionDeOrdenWebTest {
     private CU28AnularOrden anulacion;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio;
+
+    @MockitoBean
     private CU28EmitirDesembolso cu28;
 
     @MockitoBean

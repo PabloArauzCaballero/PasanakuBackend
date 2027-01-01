@@ -1,0 +1,9 @@
+$ yarn typecheck → exit 0
+$ ng test (desembolsos, nucleo, sistemas/operaciones)
+ Test Files  46 passed (46)
+      Tests  552 passed (552)
+$ yarn lint
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK

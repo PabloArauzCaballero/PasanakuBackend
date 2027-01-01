@@ -41,6 +41,9 @@ public class DesembolsosController implements DesembolsosApi {
     private final SesionDeLaPeticion sesion;
     private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
     private final CU28AnularOrden anulacion;
+    // R-DES-11 · la pide ENTREGA_EJECUTAR y la aprueba otra persona con ENTREGA_AUTORIZAR (como la retoma, condicion
+    // 181).
+    private final bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio;
     // F3.S2.M2 · existe solo con `aportaya.proveedor-desembolso.habilitado`=true (D30); sin el, la ruta responde 404.
     private org.springframework.beans.factory.ObjectProvider<CU28RecibirAvisoDelProveedor> avisos;
 
@@ -48,7 +51,9 @@ public class DesembolsosController implements DesembolsosApi {
             CU28AnularOrden anulacion,
             ConsultarDesembolsos consultas,
             SesionDeLaPeticion sesion,
-            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas) {
+            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas,
+            bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio) {
+        this.reenvio = reenvio;
         this.anulacion = anulacion;
         this.consultas = consultas;
         this.sesion = sesion;
@@ -130,6 +135,9 @@ public class DesembolsosController implements DesembolsosApi {
                     r.setReintentableEn(d.reintentableEn().orElse(null));
                     r.setCreadaEn(d.creadaEn());
                     r.setAcreditadaEn(d.acreditadaEn().orElse(null));
+                    r.setReenvio(d.reenvio()
+                            .map(DesembolsoEnLista.ReenvioEnum::fromValue)
+                            .orElse(null));
                     return r;
                 })
                 .toList());
@@ -185,5 +193,42 @@ public class DesembolsosController implements DesembolsosApi {
         throw new OperacionRetirada(
                 CodigoError.de(28, 8),
                 "La respuesta del proveedor ya no se anota a mano: la confirma el proveedor con su aviso firmado.");
+    }
+
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    @PermisoAlternativo({"ENTREGA_AUTORIZAR", "AUDITORIA_LEER"})
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.EstadoDelReenvio> consultarReenvioDeEntrega(
+            UUID ordenId) {
+        Traza.marcarCasoDeUso("CU-28", ordenId.toString());
+        return ResponseEntity.ok(MapeoDelReenvio.aSalida(reenvio.consultar(ordenId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.EstadoDelReenvio> pedirReenvioDeEntrega(
+            UUID ordenId, bo.aportaya.entregas.web.generado.modelo.EntradaPedidoDeReenvio cuerpo) {
+        Traza.marcarCasoDeUso("CU-28", ordenId.toString());
+        var constancias = cuerpo.getConstancias().stream()
+                .map(c -> new bo.aportaya.entregas.dominio.ReenvioDeEntrega.ConstanciaPedida(
+                        c.getOrdenId(), c.getReferencia(), c.getFecha()))
+                .toList();
+        return ResponseEntity.ok(MapeoDelReenvio.aSalida(reenvio.pedir(ordenId, constancias, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.SalidaAprobacionDeReenvio> aprobarReenvioDeEntrega(
+            UUID ordenId, bo.aportaya.entregas.web.generado.modelo.EntradaAprobacionDeReenvio cuerpo) {
+        Traza.marcarCasoDeUso("CU-28", ordenId.toString());
+        var salida = reenvio.aprobar(
+                ordenId, cuerpo.getPedidoId(), cuerpo.getCuentaDestinoId(), cuerpo.getEvidenciaMfa(), sesion.actual());
+        var respuesta = new bo.aportaya.entregas.web.generado.modelo.SalidaAprobacionDeReenvio();
+        respuesta.setOrdenId(salida.ordenId());
+        respuesta.setEntregaId(salida.entregaId());
+        respuesta.setEstado(salida.estado());
+        respuesta.setEsNueva(salida.esNueva());
+        return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(respuesta);
     }
 }
