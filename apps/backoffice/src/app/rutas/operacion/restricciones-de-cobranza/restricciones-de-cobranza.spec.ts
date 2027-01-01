@@ -40,6 +40,7 @@ describe('RestriccionesDeCobranza · listar y levantar', () => {
     const m = await conElDialogo('  Pago verificado  ')
     const { fixture, http } = m
     expect(textoDe(fixture)).toContain('EXP-SINT-0001')
+    expect(textoDe(fixture)).toContain('1 restricción en la página')
     expect(textoDe(fixture)).toContain(T.niveles['LIMITADO'])
     expect(textoDe(fixture)).toContain('700,00')
     expect(textoDe(fixture)).toContain(T.aunDebe)

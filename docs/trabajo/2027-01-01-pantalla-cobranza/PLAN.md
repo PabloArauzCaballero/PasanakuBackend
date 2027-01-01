@@ -24,14 +24,14 @@
 | H1.S1.M4 | Generados y gates del contrato | sin deriva | CI | HECHO |
 
 ### H1.S2 — Backoffice
-**CA:** pantalla con los cuatro estados y sin permiso. **DoD:** pruebas del backoffice. **Estado:** A MEDIAS
+**CA:** pantalla con los cuatro estados y sin permiso. **DoD:** pruebas del backoffice. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pantalla, ruta y menú | lista y levanta con confirmación, motivo obligatorio, sin doble envío | specs | A MEDIAS: la revisión independiente encontró que decía «sin deuda» de quien debe; falta repetir el recorrido con deuda viva |
-| H1.S2.M3 | Una sola definición de deuda viva; castigada y sin fila nunca se muestran como «sin deuda» | lista y consulta propia dicen la verdad | `CU27CobranzaTest` + recorrido | A MEDIAS: pruebas en verde, falta el recorrido |
+| H1.S2.M1 | Pantalla, ruta y menú | lista y levanta con confirmación, motivo obligatorio, sin doble envío | specs | HECHO: specs y recorrido con deuda viva |
+| H1.S2.M3 | Una sola definición de deuda viva; castigada y sin fila nunca se muestran como «sin deuda» | lista y consulta propia dicen la verdad | `CU27CobranzaTest` + recorrido | HECHO: `evidencia/deuda-rojo-verde.txt`, `evidencia/g7-cobranza.txt` |
 | H1.S2.M4 | Levantar no alcanza a una ya vencida ni avisa | sin escritura ni evento | `CU27CobranzaTest` | HECHO |
-| H1.S2.M5 | Tres anchos y dos temas, capturas miradas | sin desborde de la página | recorrido | TODO |
+| H1.S2.M5 | Tres anchos y dos temas, capturas miradas | sin desborde de la página | recorrido | HECHO: `evidencia/g7-cobranza.txt`, corrida 53177486989 |
 | H1.S2.M2 | Accesibilidad | sin violaciones | spec a11y | HECHO |
 
 ### H1.S3 — Recorrido
