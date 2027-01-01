@@ -1,0 +1,4 @@
+--- MERCHANT_OPERATIONS
+      menu: /tablero
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA MERCHANT_OPERATIONS

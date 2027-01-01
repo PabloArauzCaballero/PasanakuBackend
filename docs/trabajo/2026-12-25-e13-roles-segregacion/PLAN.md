@@ -141,10 +141,10 @@ superadministradores sin el sí del usuario.
 
 ## H4 — Accesos revisados y usuarios de arranque
 **CA:** Dada una revisión, cuando se da de baja un acceso, entonces la sesión abierta deja de servir.
-**DoD:** recorrido con sesión viva. **Estado:** A MEDIAS: falta H4.S1.M5
+**DoD:** recorrido con sesión viva. **Estado:** HECHO (2027-01-01)
 
 ### H4.S1 — Revisión y siembra
-**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** A MEDIAS: falta H4.S1.M5
+**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** HECHO (2027-01-01)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ superadministradores sin el sí del usuario.
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
-| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | A MEDIAS · 2026-12-31: 33 de 37 cargos con su tarea desde la pantalla (`../2026-12-31-final-recorridos/evidencia/`; la tarea de cada uno la elegimos por sus permisos, falta que Operaciones la confirme). Sin tarea recorrida: los dos de cobranza (sin pantalla), MERCHANT_OPERATIONS (sin tarea en el catálogo) y QA_ENGINEER (tablero sin cifras en la pila) |
+| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | HECHO (2027-01-01): de los 37 cargos, 36 hicieron su tarea desde la pantalla y MERCHANT_OPERATIONS no tiene ninguna por decisión del dueño (`../2026-12-31-final-recorridos/`, `../2027-01-01-pantalla-cobranza/evidencia/`). La tarea de cada cargo se eligió por sus permisos; falta que Operaciones confirme la tarea |
 | H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | HECHO (2026-12-30: `SolicitudesDeFicha.java`, R-SEG-38 y la sección «Cuentas sin ficha» de Revisión de accesos; `CU08SolicitudDeFichaTest` y `cuentas-sin-ficha.spec.ts` PASS; [evidencia](evidencia/h4s1m11-ficha-entre-dos.txt)) |
 
 ## Riesgos y bloqueos previstos

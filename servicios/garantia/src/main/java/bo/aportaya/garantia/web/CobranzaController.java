@@ -2,9 +2,12 @@ package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.garantia.aplicacion.ListarRestriccionesDeCobranza;
 import bo.aportaya.garantia.web.generado.CobranzaApi;
 import bo.aportaya.garantia.web.generado.modelo.LevantarRestriccion200Response;
 import bo.aportaya.garantia.web.generado.modelo.LevantarRestriccionRequest;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeRestriccionesDeCobranza;
+import bo.aportaya.garantia.web.generado.modelo.RestriccionDeCobranza;
 import bo.aportaya.garantia.web.generado.modelo.RestriccionVigente;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -14,7 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * La pagina de {@code /cobranza}: levantar una restriccion.
+ * La pagina de {@code /cobranza}: ver las restricciones vigentes y levantar una.
  *
  * <p>Levantar es un acto con motivo escrito y no un borrado: la restriccion que hubo
  * sigue estando, y por eso se puede explicar por que se levanto.
@@ -26,8 +29,14 @@ public class CobranzaController implements CobranzaApi {
     private final ConsultarRestriccion restricciones;
     private final SesionDeLaPeticion sesion;
 
+    private final ListarRestriccionesDeCobranza listado;
+
     public CobranzaController(
-            CU27RestringirDeudor cu27, ConsultarRestriccion restricciones, SesionDeLaPeticion sesion) {
+            CU27RestringirDeudor cu27,
+            ConsultarRestriccion restricciones,
+            ListarRestriccionesDeCobranza listado,
+            SesionDeLaPeticion sesion) {
+        this.listado = listado;
         this.cu27 = cu27;
         this.restricciones = restricciones;
         this.sesion = sesion;
@@ -70,14 +79,40 @@ public class CobranzaController implements CobranzaApi {
                 .orElse(null));
         respuesta.setPorMoneda(
                 restriccion.porMoneda().stream().map(MapeoDeGarantia::dinero).toList());
+        respuesta.setDeudaCastigada(restriccion.deudaCastigada().stream()
+                .map(MapeoDeGarantia::dinero)
+                .toList());
+        respuesta.setDeudaSinConfirmar(restriccion.deudaSinConfirmar());
+        respuesta.setPagarLaLevanta(restriccion.pagarLaLevanta());
         return ResponseEntity.ok(respuesta);
     }
 
+    @Override
+    @Permiso("COBRANZA_GESTIONAR")
+    public ResponseEntity<PaginaDeRestriccionesDeCobranza> listarRestriccionesDeCobranza(
+            Integer pagina, Integer limite) {
+        Traza.marcarCasoDeUso("CU-27", "restricciones-de-cobranza");
+        var resultado = listado.ejecutar(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
+        var items = resultado.items().stream()
+                .map(r -> new RestriccionDeCobranza(
+                        r.restriccionId(),
+                        r.usuarioId(),
+                        r.codigoExpediente(),
+                        RestriccionDeCobranza.NivelEnum.fromValue(r.nivel()),
+                        r.motivo(),
+                        r.incluidoEn(),
+                        r.vigenteHasta(),
+                        r.deudaViva().stream().map(MapeoDeGarantia::dinero).toList(),
+                        r.deudaCastigada().stream().map(MapeoDeGarantia::dinero).toList(),
+                        r.deudaSinConfirmar()))
+                .toList();
+        return ResponseEntity.ok(new PaginaDeRestriccionesDeCobranza(items, pagina, limite, resultado.total()));
+    }
+
     /**
-     * CU-27: la restriccion es de una persona, no de un grupo. La levanta cobranza o cumplimiento, no cualquier
-     * organizador: con {@code GRUPO_ADMINISTRAR} el organizador de OTRO grupo podia soltar la restriccion de
-     * cualquier deudor (la fila no se cruza con ningun grupo). {@code COBRANZA_GESTIONAR} es el permiso que el
-     * catalogo declara para CU-26 y CU-27.
+     * CU-27: la restriccion es de una persona, no de un grupo, y no la levanta un organizador. Pide
+     * {@code COBRANZA_GESTIONAR}, el permiso que el catalogo declara para CU-26 y CU-27, y solo alcanza a las
+     * restricciones de cobranza vigentes de otra persona; cualquier otro pedido responde {@code levantada: false}.
      */
     @Override
     @Permiso("COBRANZA_GESTIONAR")

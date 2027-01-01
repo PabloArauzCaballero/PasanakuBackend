@@ -2,7 +2,6 @@ package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.garantia.dominio.GestionYaIniciada;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -30,31 +29,6 @@ public class GestionRepositorio {
     // --------------------------------------------------------- restriccion
 
     /** La restriccion vigente de un usuario, si tiene (R-GAR-05). */
-    /**
-     * Lo que el deudor tendria que pagar para salir de la lista, una suma por moneda.
-     *
-     * <p>Una restriccion sin salida es una condena. Quien consulta necesita poder
-     * decirle a la persona cuanto es, no solo que no puede entrar a un grupo.
-     *
-     * <p>Se agrupa por {@code moneda} (B-10): sumar el saldo de una deuda en BOB con el de
-     * una en USD da un numero que no es ninguna de las dos deudas (regla 91.1.2). Sin
-     * deudas vivas, la lista viene vacia. El orden por moneda hace la respuesta estable.
-     */
-    public List<Dinero> deudaViva(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetch(
-                        """
-                        SELECT d.moneda, SUM(d.saldo_actual) AS viva
-                          FROM garantia.deuda_participante d
-                         WHERE d.usuario_id = ? AND d.estado = 'VIGENTE'
-                         GROUP BY d.moneda
-                         ORDER BY d.moneda
-                        """,
-                        usuarioId)
-                .map(f -> Dinero.de(
-                        f.get("viva", BigDecimal.class),
-                        Moneda.valueOf(f.get("moneda", String.class).trim())));
-    }
-
     public Optional<Restriccion> restriccionVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime momento) {
         return dsl.select(
                         DSL.field("id", UUID.class),

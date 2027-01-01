@@ -1,0 +1,4 @@
+Corrida 53157913842 · 58f99f6489 · job «Suite completa de la app (Linux)» · ubuntu-latest, Flutter 3.44.8
+$ yarn workspace @aportaya/movil test:suite      (flutter test --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true)
+2027-01-01T15:41:04Z 🎉 3532 tests passed, 4 skipped.
+Las 4 salteadas son de test/e2e_local (piden un backend levantado). Las pruebas con etiqueta «capturas» se excluyen (dart_test.yaml).

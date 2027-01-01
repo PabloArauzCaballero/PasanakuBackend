@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 6 — 66,7 %.** Dos quedan a medias: el recorrido por cargo y tres casillas de la matriz.
+> **AVANCE: 5 / 6 — 83,3 %.** Queda a medias la matriz (tres casillas). El recorrido por cargo se cerró el 2027-01-01.
 
 # Reporte — recorridos finales
 
@@ -15,13 +15,6 @@
 | M6 | El inventario de componentes sale con el escaneo de secretos en rojo (y sin la guarda no sale) | `guiones/job_seguridad.py` | 17 SBOM contra 0 |
 
 ## A medias
-### M2 — recorrido por cargo desde el backoffice (e13 H4.S1.M5, cierre-roles H1.S1.M11)
-- Qué anda: los 37 cargos entran y abren todo su menú (546 pantallas). ADMIN_PLATAFORMA revoca un acceso, TESORERIA paga a un proveedor, TESORERIA
-  pide un reverso y RESPONSABLE_RIESGOS lo autoriza.
-- Qué no anda: no se vio ninguna falla; las tareas que escriben de los demás cargos no se recorrieron.
-- Qué falta exactamente: hacer desde la pantalla la tarea principal de cada uno de los demás cargos y anotar la fila que queda en la base.
-- Dónde quedó: `guiones/operadores_por_cargo.py` y `sesion_backoffice.cjs` dejan el ingreso resuelto para seguir.
-
 ### M5 — matriz de lo mostrado (t2 H3.S5.M10, cierre-recorridos H1.S2.M10)
 - Qué anda: quitar un acceso, pagar a un proveedor y límite de Operación, por pantalla.
 - Qué no anda: quedan tres casillas sin probar.

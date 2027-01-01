@@ -6,7 +6,10 @@ import static org.mockito.Mockito.when;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.garantia.web.CobranzaController;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -50,8 +53,12 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
     protected static Map<String, Object> esquema;
 
     protected final GestionRepositorio gestion = new GestionRepositorio();
-    protected final ConsultarRestriccion consulta =
-            new ConsultarRestriccion(new Datos(dsl), gestion, Reloj.delSistema());
+    protected final ConsultarRestriccion consulta = new ConsultarRestriccion(
+            new Datos(dsl),
+            gestion,
+            new DeudaDeLaPersona(new ExpedienteRepositorio()),
+            new RestriccionesDeCobranza(),
+            Reloj.delSistema());
 
     @BeforeAll
     @SuppressWarnings("unchecked")
@@ -78,7 +85,7 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
         ContextoSesion contexto = contextoDe(usuario);
         when(sesion.actual()).thenReturn(contexto);
         when(sesion.permisos()).thenReturn(Set.of("PARTICIPANTE"));
-        var controlador = new CobranzaController(null, consulta, sesion);
+        var controlador = new CobranzaController(null, consulta, null, sesion);
         // El controlador real lee el origen de la peticion (rastro D9): se le da una peticion HTTP de verdad, no un
         // mock.
         var peticion = new org.springframework.mock.web.MockHttpServletRequest();
