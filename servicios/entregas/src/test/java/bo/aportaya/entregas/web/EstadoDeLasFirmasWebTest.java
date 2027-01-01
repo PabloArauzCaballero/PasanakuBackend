@@ -36,6 +36,9 @@ class EstadoDeLasFirmasWebTest {
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio;
+
+    @MockitoBean
     private ConsultarDesembolsos consultas;
 
     @MockitoBean

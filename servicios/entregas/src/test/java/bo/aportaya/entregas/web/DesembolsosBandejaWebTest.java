@@ -54,6 +54,9 @@ class DesembolsosBandejaWebTest {
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenvio;
+
+    @MockitoBean
     private bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta medidaDeCuenta;
 
     @MockitoBean
@@ -71,6 +74,7 @@ class DesembolsosBandejaWebTest {
                 Optional.of("CUENTA_INEXISTENTE"),
                 Optional.empty(),
                 CREADA,
+                Optional.empty(),
                 Optional.empty());
         return new ConsultarDesembolsos.Pagina(
                 List.of(d),

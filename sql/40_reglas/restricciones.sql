@@ -7898,6 +7898,26 @@ ALTER TABLE orden_desembolso
      OR (estado NOT IN ('CANCELADA', 'ANULACION_PENDIENTE')
          AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
 
+-- R-DES-11 · volver a enviar una orden que el banco rechazo: la constancia del banco va entera; el pedido solo sobre una
+-- RECHAZADA con su constancia; y aprueba alguien distinto de quien pidio y de quien cargo la constancia.
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_constancia;
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_reenvio;
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_constancia CHECK (
+        (constancia_referencia IS NULL AND constancia_fecha IS NULL
+         AND constancia_cargada_por IS NULL AND constancia_cargada_en IS NULL)
+     OR (constancia_referencia IS NOT NULL AND constancia_fecha IS NOT NULL
+         AND constancia_cargada_por IS NOT NULL AND constancia_cargada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_orden_desembolso_reenvio CHECK (
+        (reenvio_pedido IS NULL AND reenvio_pedido_por IS NULL AND reenvio_pedido_en IS NULL
+         AND reenvio_aprobado_por IS NULL AND reenvio_aprobado_en IS NULL AND reenvio_orden IS NULL)
+     OR (reenvio_pedido IS NOT NULL AND reenvio_pedido_por IS NOT NULL AND reenvio_pedido_en IS NOT NULL
+         AND estado = 'RECHAZADA' AND constancia_referencia IS NOT NULL
+         AND ((reenvio_aprobado_por IS NULL AND reenvio_aprobado_en IS NULL AND reenvio_orden IS NULL)
+           OR (reenvio_aprobado_por IS NOT NULL AND reenvio_aprobado_en IS NOT NULL AND reenvio_orden IS NOT NULL
+               AND reenvio_aprobado_por <> reenvio_pedido_por
+               AND reenvio_aprobado_por <> constancia_cargada_por))));
+
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS uq_intento_desembolso_numero;
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS ck_intento_desembolso_fallo;
 ALTER TABLE intento_desembolso

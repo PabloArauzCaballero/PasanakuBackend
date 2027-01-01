@@ -523,6 +523,16 @@ entity "orden_desembolso" as ordendes {
   devuelta_en : TIMESTAMPTZ <<NULL>>
   devolucion_ref : VARCHAR(80) <<UQ, NULL>>
   motivo_devolucion : VARCHAR(40) <<NULL>>
+  constancia_referencia : VARCHAR(60) <<NULL>>
+  constancia_fecha : DATE <<NULL>>
+  constancia_cargada_por : UUID <<NULL>>
+  constancia_cargada_en : TIMESTAMPTZ <<NULL>>
+  reenvio_pedido : UUID <<NULL>>
+  reenvio_pedido_por : UUID <<NULL>>
+  reenvio_pedido_en : TIMESTAMPTZ <<NULL>>
+  reenvio_aprobado_por : UUID <<NULL>>
+  reenvio_aprobado_en : TIMESTAMPTZ <<NULL>>
+  reenvio_orden : UUID <<NULL>>
 }
 
 entity "intento_desembolso" as intdes {

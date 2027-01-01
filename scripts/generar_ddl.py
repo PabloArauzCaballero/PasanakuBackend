@@ -549,6 +549,17 @@ COLUMNAS_AGREGADAS = {
     ("orden_desembolso", "devuelta_en"),
     ("orden_desembolso", "devolucion_ref"),
     ("orden_desembolso", "motivo_devolucion"),
+    # 2027-01-01 · volver a enviar una orden rechazada: la constancia del banco y los dos que lo deciden. NULL en las demas.
+    ("orden_desembolso", "constancia_referencia"),
+    ("orden_desembolso", "constancia_fecha"),
+    ("orden_desembolso", "constancia_cargada_por"),
+    ("orden_desembolso", "constancia_cargada_en"),
+    ("orden_desembolso", "reenvio_pedido"),
+    ("orden_desembolso", "reenvio_pedido_por"),
+    ("orden_desembolso", "reenvio_pedido_en"),
+    ("orden_desembolso", "reenvio_aprobado_por"),
+    ("orden_desembolso", "reenvio_aprobado_en"),
+    ("orden_desembolso", "reenvio_orden"),
     # 2026-12-02 · EJEC10 (R10-27, P-25b): la decision RECHAZADA que una revision vuelve a decidir. NULL en todas las filas
     # de antes (decisiones de primera mano) y en toda decision de primera mano.
     ("verificacion_cuenta_destino", "revisa_a_id"),

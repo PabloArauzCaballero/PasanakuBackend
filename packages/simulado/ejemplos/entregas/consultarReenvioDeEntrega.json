@@ -1,0 +1,92 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarReenvioDeEntrega",
+  "metodo": "get",
+  "ruta": "/desembolsos/{ordenId}/reenvio",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "5cfbd7d6-1838-43a2-84c3-647475348b78",
+        "entregaId": "69f66156-fde6-4ba4-8410-8af267dd4cfa",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [
+          {
+            "ordenId": "224960cb-281b-4af7-8a52-ba3c4a653bc2",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "referencia": "referencia",
+            "fecha": "2026-01-15",
+            "cargadaPor": "f0b95964-9c5c-4020-8ce5-a9448d164984",
+            "cargadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pedido": {
+          "pedidoId": "fec0f3fe-6986-407e-8746-43806847a47c",
+          "pedidoPor": "b3cb8b70-0a4e-4f88-8985-84f8be199af8",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "ee9f3621-b472-4ddb-8aed-ebfaa31213fc"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "5cfbd7d6-1838-43a2-84c3-647475348b78",
+        "entregaId": "69f66156-fde6-4ba4-8410-8af267dd4cfa",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [],
+        "pedido": {
+          "pedidoId": "fec0f3fe-6986-407e-8746-43806847a47c",
+          "pedidoPor": "b3cb8b70-0a4e-4f88-8985-84f8be199af8",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "ee9f3621-b472-4ddb-8aed-ebfaa31213fc"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "5cfbd7d6-1838-43a2-84c3-647475348b78",
+        "entregaId": "69f66156-fde6-4ba4-8410-8af267dd4cfa",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [
+          {
+            "ordenId": "224960cb-281b-4af7-8a52-ba3c4a653bc2",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "referencia": "referencia",
+            "fecha": "2026-01-15",
+            "cargadaPor": "f0b95964-9c5c-4020-8ce5-a9448d164984",
+            "cargadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pedido": {
+          "pedidoId": "fec0f3fe-6986-407e-8746-43806847a47c",
+          "pedidoPor": "b3cb8b70-0a4e-4f88-8985-84f8be199af8",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "ee9f3621-b472-4ddb-8aed-ebfaa31213fc"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU28-14",
+        "mensaje": "Solo operador",
+        "detalle": {},
+        "trazaId": "traza-consultarReenvioDeEntrega-rechazo"
+      }
+    }
+  }
+}

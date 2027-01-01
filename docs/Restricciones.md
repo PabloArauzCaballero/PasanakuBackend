@@ -7653,6 +7653,7 @@ CREATE TRIGGER tg_aviso_de_restitucion
 | R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula ni quien la emitió (R10-18) ni quien cobra la entrega (condición 105); si llegó al proveedor, solo con su cancelación confirmada (R10-23); y con un intento de desenlace desconocido no pasa a RECHAZADA aunque se agoten los intentos: queda RETENIDA hasta conciliar (R10-33) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 | R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden. Se libera solo cuando cada pago hecho o posible tiene su devolución | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
+| R-DES-11 | Volver a enviar una orden rechazada exige la constancia del banco y dos personas: no aprueba quien pidió ni quien cargó la constancia | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
 ```sql
@@ -7700,6 +7701,24 @@ ALTER TABLE orden_desembolso
          AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL)
      OR (estado NOT IN ('CANCELADA', 'ANULACION_PENDIENTE')
          AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
+
+-- R-DES-11 · volver a enviar una orden que el banco rechazo: la constancia del banco va entera; el pedido solo sobre una
+-- RECHAZADA con su constancia; y aprueba alguien distinto de quien pidio y de quien cargo la constancia.
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_constancia CHECK (
+        (constancia_referencia IS NULL AND constancia_fecha IS NULL
+         AND constancia_cargada_por IS NULL AND constancia_cargada_en IS NULL)
+     OR (constancia_referencia IS NOT NULL AND constancia_fecha IS NOT NULL
+         AND constancia_cargada_por IS NOT NULL AND constancia_cargada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_orden_desembolso_reenvio CHECK (
+        (reenvio_pedido IS NULL AND reenvio_pedido_por IS NULL AND reenvio_pedido_en IS NULL
+         AND reenvio_aprobado_por IS NULL AND reenvio_aprobado_en IS NULL AND reenvio_orden IS NULL)
+     OR (reenvio_pedido IS NOT NULL AND reenvio_pedido_por IS NOT NULL AND reenvio_pedido_en IS NOT NULL
+         AND estado = 'RECHAZADA' AND constancia_referencia IS NOT NULL
+         AND ((reenvio_aprobado_por IS NULL AND reenvio_aprobado_en IS NULL AND reenvio_orden IS NULL)
+           OR (reenvio_aprobado_por IS NOT NULL AND reenvio_aprobado_en IS NOT NULL AND reenvio_orden IS NOT NULL
+               AND reenvio_aprobado_por <> reenvio_pedido_por
+               AND reenvio_aprobado_por <> constancia_cargada_por))));
 
 ALTER TABLE intento_desembolso
   ADD CONSTRAINT uq_intento_desembolso_numero UNIQUE (orden_desembolso_id, numero_intento),

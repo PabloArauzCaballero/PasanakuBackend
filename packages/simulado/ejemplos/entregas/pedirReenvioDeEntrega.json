@@ -1,0 +1,129 @@
+{
+  "servicio": "entregas",
+  "operacion": "pedirReenvioDeEntrega",
+  "metodo": "post",
+  "ruta": "/desembolsos/{ordenId}/reenvio",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "2de2c74b-ae59-44d7-83bb-939cdc3c1c22",
+        "entregaId": "08e7e26b-3fd0-42f1-8737-f09a48b7f55c",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [
+          {
+            "ordenId": "8ae4626a-21f0-4fcc-8b14-cda6acd51236",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "referencia": "referencia",
+            "fecha": "2026-01-15",
+            "cargadaPor": "b92c83df-0d1f-4c2f-8433-bff0c64bc00e",
+            "cargadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pedido": {
+          "pedidoId": "13ff5c8b-2555-4993-86aa-45183954761e",
+          "pedidoPor": "c8fe06cf-c7c5-4d4f-8f3b-8b8090c3941e",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "57e509ce-dd1c-4ed2-8af9-671c350178a0"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "2de2c74b-ae59-44d7-83bb-939cdc3c1c22",
+        "entregaId": "08e7e26b-3fd0-42f1-8737-f09a48b7f55c",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [],
+        "pedido": {
+          "pedidoId": "13ff5c8b-2555-4993-86aa-45183954761e",
+          "pedidoPor": "c8fe06cf-c7c5-4d4f-8f3b-8b8090c3941e",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "57e509ce-dd1c-4ed2-8af9-671c350178a0"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "2de2c74b-ae59-44d7-83bb-939cdc3c1c22",
+        "entregaId": "08e7e26b-3fd0-42f1-8737-f09a48b7f55c",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [
+          {
+            "ordenId": "8ae4626a-21f0-4fcc-8b14-cda6acd51236",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "referencia": "referencia",
+            "fecha": "2026-01-15",
+            "cargadaPor": "b92c83df-0d1f-4c2f-8433-bff0c64bc00e",
+            "cargadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pedido": {
+          "pedidoId": "13ff5c8b-2555-4993-86aa-45183954761e",
+          "pedidoPor": "c8fe06cf-c7c5-4d4f-8f3b-8b8090c3941e",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "57e509ce-dd1c-4ed2-8af9-671c350178a0"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenId": "2de2c74b-ae59-44d7-83bb-939cdc3c1c22",
+        "entregaId": "08e7e26b-3fd0-42f1-8737-f09a48b7f55c",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impedimento": "REENVIO_APAGADO",
+        "ordenesPorDocumentar": [
+          {
+            "ordenId": "8ae4626a-21f0-4fcc-8b14-cda6acd51236",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "referencia": "referencia",
+            "fecha": "2026-01-15",
+            "cargadaPor": "b92c83df-0d1f-4c2f-8433-bff0c64bc00e",
+            "cargadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pedido": {
+          "pedidoId": "13ff5c8b-2555-4993-86aa-45183954761e",
+          "pedidoPor": "c8fe06cf-c7c5-4d4f-8f3b-8b8090c3941e",
+          "pedidoEn": "2026-01-15T10:30:00Z"
+        },
+        "ordenNuevaId": "57e509ce-dd1c-4ed2-8af9-671c350178a0"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU28-14",
+        "mensaje": "Solo operador",
+        "detalle": {},
+        "trazaId": "traza-pedirReenvioDeEntrega-rechazo"
+      }
+    }
+  }
+}

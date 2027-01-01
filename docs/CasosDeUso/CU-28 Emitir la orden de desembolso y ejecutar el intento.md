@@ -111,6 +111,27 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
   sin desenlace, uno por aviso, también con la orden `ACREDITADA` o `RETENIDA`; el aviso repetido no cierra otro. Después se recalcula `R-DES-10`: si
   una devolución por conciliar ya cubre todo, se aplica. Que siga sin saberse no suma otro pago posible a una orden detenida.
 
+## Volver a enviar una orden que el banco rechazó (`R-DES-11`)
+
+Decisión del dueño del 2027-01-01: operación nueva, con la constancia del banco de que la orden anterior no se pagó, pedida por
+una persona y aprobada por otra. La ruta manual `emitirOrdenDesembolso` sigue retirada (410).
+
+1. Quien tiene `ENTREGA_EJECUTAR` carga, por cada orden `RECHAZADA` de la entrega que ningún reenvío cubrió, la referencia
+   de la constancia del banco y su fecha (entre el día de la orden y hoy), y pide el reenvío. Queda quién la cargó y cuándo.
+   La referencia no lleva números de cuenta ni de documento, y no va a la URL ni a los logs.
+2. Otra persona con `ENTREGA_AUTORIZAR` —ni quien pidió ni quien cargó una constancia— lo aprueba con segundo factor
+   (acto `EMITIR_DESEMBOLSO`, atado a la entrega y a su neto). El segundo factor se exige siempre, sin convivencia.
+3. Sale una sola orden nueva, por las mismas barreras de la emisión, al proveedor de la orden rechazada y a la cuenta apta
+   vigente de quien cobra. La marca de aprobación se escribe en la misma transacción, con la precondición en el `UPDATE`.
+4. **Confirmación tardía de la orden vieja.** Antes de aprobar, frena (`PAGO_INFORMADO`). Después de enviada la nueva no se
+   puede desenviar: queda la incidencia CRITICA y la orden vieja no se acredita.
+
+Interruptor `aportaya.entrega-reenvio.habilitado` (`ENTREGAS_REENVIO_HABILITADO`), **apagado por omisión**: apagado, la
+consulta responde `REENVIO_APAGADO` y pedir o aprobar se rechazan.
+
+Abierto, para Contabilidad: qué asiento lleva un pago que el banco informa sobre una orden `RECHAZADA`. Hasta que se decida,
+una entrega con ese pago informado no se vuelve a enviar.
+
 ## Postcondiciones
 
 - Por cada entrega autorizada existe exactamente una orden, con su historia de
@@ -167,6 +188,11 @@ export const ErroresCU28 = {
   DUENO_NO_CONFIRMADO:    'AP-CU28-27',
   BENEFICIARIO_NO_DECIDE: 'AP-CU28-28',
   CUENTA_DEVUELTA_POR_EL_BANCO: 'AP-CU28-29',
+  REENVIO_APAGADO:          'AP-CU28-30',
+  CONSTANCIA_DE_NO_PAGO_INVALIDA: 'AP-CU28-31',
+  NO_REENVIABLE:            'AP-CU28-32',
+  REENVIO_MISMA_PERSONA:    'AP-CU28-33',
+  PEDIDO_DE_REENVIO_CAMBIADO: 'AP-CU28-34',
 } as const
 ```
 
@@ -180,6 +206,11 @@ export const ErroresCU28 = {
 | `RECHAZO_DEFINITIVO` | El proveedor rechazó por un motivo que no se reintenta |
 | `FILTRO_DE_LISTADO_INVALIDO` | La bandeja recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `ENTREGA_RETENIDA_POR_MEDIDA` | El beneficiario tiene una medida vigente sobre su cuenta, o identidad no pudo confirmar que no la tenga: la entrega queda AUTORIZADA con su saldo retenido y se desembolsa al levantarse la medida ([[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]], D-11) |
+| `REENVIO_APAGADO` | Volver a enviar está apagado (`ENTREGAS_REENVIO_HABILITADO`) |
+| `CONSTANCIA_DE_NO_PAGO_INVALIDA` | Falta la constancia de alguna orden rechazada, o su referencia o fecha no sirven |
+| `NO_REENVIABLE` | La orden no está rechazada, ya se reenvió, hay otra orden, se informó un pago o la entrega no está autorizada |
+| `REENVIO_MISMA_PERSONA` | Quiere aprobar quien pidió o cargó la constancia |
+| `PEDIDO_DE_REENVIO_CAMBIADO` | El pedido que se aprueba ya no es el vigente |
 | `ORDEN_VIVA_EXISTENTE` | 409: la entrega ya tiene una orden viva y el pedido trae OTRA clave (R-DES-01) |
 | `STEP_UP_REQUERIDO` | Emitir sin `evidenciaMfa` (obligatoria desde el fin de la convivencia) |
 | `STEP_UP_INVALIDO` | `evidenciaMfa` ajena, vencida, ya usada, o de otro acto, entrega o monto |
@@ -577,6 +608,54 @@ Entonces queda un solo caso para conciliar y ninguna de las dos cambia
 Dada una referencia de más de 80 caracteres
 Cuando el banco devuelve un pago
 Entonces no se mueve nada, no cuenta como devolución y queda un caso por referencia
+
+Dada una orden rechazada por el banco
+Cuando una persona la pide con la constancia y otra la aprueba
+Entonces sale una sola orden nueva, con un solo asiento que cuadra al acreditarse
+
+Dado un pedido de reenvío
+Cuando lo aprueba quien lo pidió, o se escribe así en la base
+Entonces se rechaza con AP-CU28-33 y R-DES-11
+
+Dada una orden rechazada
+Cuando se pide sin la constancia del banco, con una fecha futura o de otra orden
+Entonces se rechaza con AP-CU28-31 y no queda pedido
+
+Dado el interruptor apagado
+Cuando se consulta, se pide o se aprueba
+Entonces dice REENVIO_APAGADO, rechaza con AP-CU28-30 y no escribe nada
+
+Dado un reenvío
+Cuando quien actúa no es operador, falta el segundo factor o el pedido no es el que se miró
+Entonces se rechaza con AP-CU28-14, AP-CU28-10 o AP-CU28-34
+
+Dado un reenvío aprobado
+Cuando el mismo botón llega otra vez
+Entonces devuelve la misma orden y no sale una segunda
+
+Dada una orden nueva también rechazada
+Cuando se la vuelve a pedir
+Entonces solo la nueva necesita constancia y sale una tercera
+
+Dado un pedido de reenvío
+Cuando dos personas lo aprueban a la vez, o la misma dos veces a la vez
+Entonces sale una sola orden nueva
+
+Dado que el banco informa tarde el pago de la orden rechazada
+Cuando todavía no se reenvió
+Entonces frena con PAGO_INFORMADO y no sale ninguna orden ni asiento
+
+Dado un reenvío ya aprobado
+Cuando el banco informa tarde el pago de la orden vieja
+Entonces queda una incidencia CRITICA y se acredita una sola vez
+
+Dado un aviso de pago tardío que se está escribiendo
+Cuando se aprueba a la vez
+Entonces la aprobación lo espera y no sale otra orden
+
+Dado un pedido de reenvío
+Cuando se aprueba sin segundo factor o con el de otra persona
+Entonces no sale nada; con el propio sale la orden y la evidencia queda gastada
 ```
 
 ## Ver también

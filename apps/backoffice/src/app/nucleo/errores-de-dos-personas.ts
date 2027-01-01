@@ -8,4 +8,10 @@ export const ERRORES_DE_DOS_PERSONAS: Readonly<Record<string, string>> = {
   'AP-CU99-09': 'Ese proveedor ya no espera una decisión. Actualizá la lista.',
   'AP-CU123-05': 'Lo pediste vos: lo decide otra persona.',
   'AP-CU123-06': 'Ese trabajo ya no espera una decisión. Actualizá la lista.',
+  // CU-28 · volver a enviar una entrega que el banco rechazó (R-DES-11).
+  'AP-CU28-30': 'Volver a enviar está apagado en este ambiente. No se guardó nada.',
+  'AP-CU28-31': 'Falta la constancia del banco de alguna orden, o su referencia o fecha no sirven. No se guardó nada.',
+  'AP-CU28-32': 'Esta orden ya no se puede volver a enviar. Cerrá y volvé a abrir para ver por qué.',
+  'AP-CU28-33': 'Lo pediste vos: lo tiene que aprobar otra persona.',
+  'AP-CU28-34': 'El pedido cambió mientras lo mirabas. Cerrá, volvé a abrirlo y revisá las constancias.',
 }
