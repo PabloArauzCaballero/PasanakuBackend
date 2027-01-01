@@ -9,12 +9,11 @@ jobs:
   captura:
     if: inputs.que == 'captura'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        carga: [no, si]
-        tanda: [1, 2, 3]
+        tanda: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,9 +32,8 @@ jobs:
         run: |
           (cd apps/web && PORT=4173 APORTAYA_GATEWAY=/api/v1 APORTAYA_GATEWAY_INTERNO=http://127.0.0.1:4010 nohup node dist/web/server/server.mjs > /tmp/web.log 2>&1 &)
           timeout 60 bash -c 'until curl -fsS -o /dev/null http://127.0.0.1:4173/; do sleep 1; done'
-          if [ '${{ matrix.carga }}' = si ]; then for i in $(seq $(( $(nproc) * 2 ))); do (timeout 1560 sh -c 'while :; do :; done' &); done; fi
           pids=()
-          for v in 1 2 3; do node docs/trabajo/2027-01-01-tareas-sueltas/guiones/medir_invitacion.cjs 1500 & pids+=($!); done
+          for v in 1 2 3; do node docs/trabajo/2027-01-01-tareas-sueltas/guiones/medir_invitacion.cjs 3300 AB & pids+=($!); done
           estado=0; for p in "${pids[@]}"; do wait "$p" || estado=1; done; exit $estado
   alarma:
     if: inputs.que == 'alarma'
