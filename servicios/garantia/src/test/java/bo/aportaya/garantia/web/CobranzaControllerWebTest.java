@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.garantia.aplicacion.ListarRestriccionesDeCobranza;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -54,6 +55,9 @@ class CobranzaControllerWebTest {
 
     @MockitoBean
     private CU27RestringirDeudor cu27;
+
+    @MockitoBean
+    private ListarRestriccionesDeCobranza listado;
 
     @MockitoBean
     private ApelacionDelDescargo apelacionDelDescargo;
@@ -172,6 +176,43 @@ class CobranzaControllerWebTest {
                         .content(cuerpo))
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu27);
+    }
+
+    @Test
+    @DisplayName("CU-27 · el listado de cobranza trae lo mínimo de la persona y su deuda por moneda")
+    void listadoDeCobranza() throws Exception {
+        var cuando = java.time.OffsetDateTime.parse("2026-03-10T12:00:00Z");
+        var fila = new ListarRestriccionesDeCobranza.Restringido(
+                RESTRICCION,
+                USUARIO,
+                "EXP-0001",
+                "LIMITADO",
+                "Cuota sin pagar",
+                cuando,
+                null,
+                List.of(Dinero.de("700.00", Moneda.BOB)));
+        when(listado.ejecutar(eq(1), eq(25), any(), any()))
+                .thenReturn(new ListarRestriccionesDeCobranza.Pagina(List.of(fila), 1));
+
+        mvc.perform(get("/cobranza/restricciones").with(Sesiones.como("BACKOFFICE", "COBRANZA_GESTIONAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].codigoExpediente").value("EXP-0001"))
+                .andExpect(jsonPath("$.items[0].deudaViva[0].monto").value("700.00"))
+                .andExpect(jsonPath("$.items[0]", hasKey("vigenteHasta")))
+                .andExpect(jsonPath("$.items[0].*", hasSize(8)));
+    }
+
+    @Test
+    @DisplayName("CU-27 · el listado de cobranza: 403 para otro cargo y 401 sin sesión")
+    void listadoSinPermiso() throws Exception {
+        mvc.perform(get("/cobranza/restricciones")
+                        .with(Sesiones.como("BACKOFFICE", "RECLAMO_VER", "INCUMPLIMIENTO_RESOLVER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/cobranza/restricciones").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/cobranza/restricciones")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(listado);
     }
 
     @Test

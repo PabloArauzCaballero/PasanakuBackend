@@ -228,6 +228,19 @@ Entonces el expediente queda subsanado y no se restringe nunca
 Dada una apelación rechazada por otra persona
 Cuando se restringe al deudor
 Entonces la restricción se crea y la sanción queda firme con su fecha
+
+# Levantar desde la pantalla de Cobranza (decision del dueño, 2027-01-01)
+Dada una restricción vigente por una deuda
+Cuando Cobranza la levanta con un motivo
+Entonces queda levantada a su nombre y deja de listarse
+
+Dada una restricción fuera del alcance de cobranza
+Cuando Cobranza pide levantarla
+Entonces no se lista y responde igual que una inexistente
+
+Dada una restricción propia
+Cuando la persona con permiso de cobranza la consulta o pide levantarla
+Entonces no la ve ni la levanta
 ```
 
 ## Ver también

@@ -78,7 +78,7 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
         ContextoSesion contexto = contextoDe(usuario);
         when(sesion.actual()).thenReturn(contexto);
         when(sesion.permisos()).thenReturn(Set.of("PARTICIPANTE"));
-        var controlador = new CobranzaController(null, consulta, sesion);
+        var controlador = new CobranzaController(null, consulta, null, sesion);
         // El controlador real lee el origen de la peticion (rastro D9): se le da una peticion HTTP de verdad, no un
         // mock.
         var peticion = new org.springframework.mock.web.MockHttpServletRequest();

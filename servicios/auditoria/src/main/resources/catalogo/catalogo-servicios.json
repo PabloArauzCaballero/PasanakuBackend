@@ -251,9 +251,9 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "7.5.0",
-        "descripcion": "7.5.0 (2026-12-31, compatible) · `listarPartidasAAclarar` abre tambien con REPARTO_RECARGOS_AUTORIZAR (quien firma segundo tiene que ver el importe) y cada partida dice `propuestaPorMi`. CU-29, apagado con el modelo A.",
-        "rutas": 36
+        "version": "7.6.0",
+        "descripcion": "7.6.0 (2027-01-01, compatible) · se AGREGA `listarRestriccionesDeCobranza` (CU-27). `levantarRestriccion` alcanza solo las restricciones de cobranza de otra persona: sobre cualquier otra responde `levantada: false`, igual que sobre una que no existe.",
+        "rutas": 37
       },
       "fuentes": {
         "contrato": "openapi info",
