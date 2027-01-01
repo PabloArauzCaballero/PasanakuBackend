@@ -25,8 +25,9 @@ jobs:
         include:
           - modo: camara
             servicios: ''
+          # la recarga de t10 se cotiza con tarifas (sin él, AP-CU10-05).
           - modo: pago
-            servicios: identidad nucleo-financiero
+            servicios: identidad nucleo-financiero tarifas
           - modo: grupo
             # invitar pregunta antes a notificaciones si el número pidió no recibir (AP-CU69-20).
             servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento notificaciones
