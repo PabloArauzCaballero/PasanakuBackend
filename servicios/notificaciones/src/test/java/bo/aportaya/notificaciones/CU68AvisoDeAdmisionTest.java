@@ -55,6 +55,13 @@ class CU68AvisoDeAdmisionTest extends BaseDeAvisosDelCiclo {
                 .getValues(0, String.class);
     }
 
+    /** Lo que abre la campana al tocar el aviso: la lista de grupos, que la app publica. */
+    private List<String> destinos(UUID persona) {
+        return dslFixtura
+                .fetch("SELECT url_accion FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)
+                .getValues(0, String.class);
+    }
+
     @Test
     @DisplayName(
             "Dada una solicitud rechazada · Cuando el resultado llega dos veces · Entonces la persona recibe un solo aviso neutro")
@@ -69,6 +76,7 @@ class CU68AvisoDeAdmisionTest extends BaseDeAvisosDelCiclo {
         assertThat(bandeja(persona))
                 .containsExactly("Tu solicitud para un grupo | Tu solicitud para entrar al grupo Los Pinos no fue"
                         + " aceptada esta vez. Podés buscar otro grupo cuando quieras.");
+        assertThat(destinos(persona)).containsExactly("/pasanaku");
     }
 
     @Test
@@ -86,6 +94,8 @@ class CU68AvisoDeAdmisionTest extends BaseDeAvisosDelCiclo {
 
         assertThat(bandeja(persona)).singleElement().asString().startsWith("Te aceptaron en el grupo");
         assertThat(bandeja(otra)).singleElement().asString().startsWith("Te aceptaron en el grupo");
+        assertThat(destinos(persona)).containsExactly("/pasanaku");
+        assertThat(destinos(otra)).containsExactly("/pasanaku");
     }
 
     @Test

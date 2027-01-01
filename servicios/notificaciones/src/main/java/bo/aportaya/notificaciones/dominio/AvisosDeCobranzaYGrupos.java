@@ -87,6 +87,9 @@ final class AvisosDeCobranzaYGrupos {
             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
             // Grupos
             hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),
+            // CU-68: la campana lleva a los grupos, se haya aceptado o no.
+            hecho("ADMISION_ACEPTADA", "Novedades de tu solicitud", "Mirá la respuesta en la app.", GRUPOS),
+            hecho("ADMISION_NO_ACEPTADA", "Respondieron tu solicitud", "Mirá cómo quedó en la app.", GRUPOS),
             hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo arranca y tu turno.", GRUPOS),
             hecho("SORTEO_REALIZADO", "Ya salió el orden de turnos", "Mirá qué turno te tocó.", GRUPOS),
             hecho("TURNO_ASIGNADO", "Ya está el orden de tu pasanaku", "Mirá qué turno te tocó.", GRUPOS),
