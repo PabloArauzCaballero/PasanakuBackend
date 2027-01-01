@@ -1,6 +1,6 @@
 # Plan — guía del tercer pase a TEST
 
-> AVANCE: 8/8.
+> AVANCE: 8/11.
 
 - Fecha: 2027-01-01 · Repo: PasanakuBackend · Rama: `claude/f1-pase-test-3-20270101` (de `claude/f1-pase-test-2-20261231`) · Predecesor: segundo pase (`a2d579fdc6` instalado).
 - Resultado observable: quien opera el servidor tiene una guía y guiones que llevan TEST de `a2d579fdc6` a `origin/dev`, con sus frenos.
@@ -34,6 +34,19 @@
 | H1.S2.M1 | Guion y unidad de systemd | Idempotente; nunca borra | `bash -n`, `shellcheck` | HECHO |
 | H1.S2.M2 | Prueba correcto, límite e inválido | Los tres niveles en verde | `probar_ip_de_la_base.sh` | HECHO |
 | H1.S2.M3 | Paso de instalación en la guía | Escrito, no ejecutado | `grep` en la guía | HECHO |
+
+## H2 — El ensayo con servidor simulado queda limpio
+**CA:** Dado el tercer pase fijado, cuando corre la batería en GitHub Actions, entonces no hay `MAL` y los `PARAR` de `preparar` son solo los del simulador.
+**DoD:** la corrida, con sus salidas. **Estado:** EN CURSO
+
+### H2.S1 — Causas
+**CA:** cada falla tiene dueño (simulador, flujo de Actions o guía). **DoD:** comparación con el segundo pase.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Variables, almacén y Prometheus del simulador | Reflejan TEST de hoy | corrida | EN CURSO |
+| H2.S1.M2 | La serie de cortes corta y dice `bien` o `MAL` | Con cortes reales | `cortes.txt` | TODO |
+| H2.S1.M3 | El paso de Actions no muere por un `PARAR` de `preparar` | `revision.sh` corre | `revision.txt` | TODO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

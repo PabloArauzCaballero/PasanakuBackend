@@ -58,7 +58,8 @@ cat > fake/curl <<'C'
 #!/bin/bash
 case "$*" in *sslip.io* | *161.97.*) echo "$*" >> /opt/aportaya/sim/llamo-a-test; exit 7 ;; esac # nunca, desde un ensayo
 abierta() { grep -q "^gateway-.* si$" /opt/aportaya/sim/contenedores; } # con la entrada cerrada, nadie contesta
-case "$*" in *releases*) printf ' "target_commitish": "%s",\n "browser_download_url": "https://x/a.apk"\n' "$(git -C /opt/aportaya/gh.git rev-parse refs/heads/test)" ;;
+case "$*" in *api.github.com*/actions*) echo '{"total_count":0,"workflow_runs":[]}' ;; # el CI real no entra al ensayo: el resultado no puede depender de lo que haya hoy en GitHub
+  *releases*) printf ' "target_commitish": "%s",\n "browser_download_url": "https://x/a.apk"\n' "$(git -C /opt/aportaya/gh.git rev-parse refs/heads/test)" ;;
   *a.apk*) printf PK ;; *"sin sesion"*) abierta && echo '401 sin sesion' || echo '000 sin sesion' ;; *http_code*) abierta && echo "200 ${@: -1}" || echo "000 ${@: -1}" ;; *) exec /usr/bin/curl "$@" ;; esac
 C
 chmod +x fake/*
