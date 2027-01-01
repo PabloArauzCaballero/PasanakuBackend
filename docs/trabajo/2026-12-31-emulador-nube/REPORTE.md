@@ -1,8 +1,8 @@
 # Reporte — Emulador Android en la nube para las filas que esperaban un teléfono
 
-> **AVANCE: 9 / 11 — 81,8 %.**
+> **AVANCE: 10 / 11 — 90,9 %.**
 
-- Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-emulador-nube-20261231` (PR #1290, borrador)
+- Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-emulador-nube-20261231` (PR #1290)
 - Peldaño: `VERIFIED` para pagar un QR leído por la cámara **del emulador** contra la pila local; `TESTED` para el arreglo de la cámara y las pruebas nuevas.
 
 ## Completado
@@ -18,6 +18,7 @@
 | H3.S1.M2 | 429 y 503 al cargar y retirar, contra un doble | `dinero_con_limite_o_servicio_caido_test.dart` | PASS |
 | H3.S1.M3 | Matriz sin la frase «no queda nada sin probar»; filas devueltas a A MEDIAS | `grep -c -i "sin probar"` | 22 líneas |
 | H3.S1.M4 | `entrar()` espera la billetera cargada; dependencias de pip fijadas | job `pago` | PASS |
+| H3.S1.M5 | Las 6 imágenes `h10-camara-concedida-*` al día, tomadas en Linux (53113329455) y miradas | «App — goldens (Linux)», corrida 53114433427 | PASS — [job](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53114433427/job/164476857412) |
 
 Filas de otros planes que pasan a HECHO: **dos** — t1-semantica-ios H1.S1.M4 y dec7-atlas H1.S1.M3.
 Aparte, `2027-01-01-prueba-anio-nuevo` queda 2/2.
@@ -29,12 +30,6 @@ Aparte, `2027-01-01-prueba-anio-nuevo` queda 2/2.
 - Qué no anda: no se escaneó el QR de un grupo; al invitar, `422 AP-CU69-17`.
 - Qué falta exactamente: publicar el grupo en `preparar.py` antes de invitar y repetir (prueba en `186888465`); la comparación con el «antes»; cámara de un teléfono.
 - Dónde quedó: sin código a medias; compila.
-
-### H3.S1.M5 — Goldens de la cámara
-- Qué anda: la pantalla corregida.
-- Qué no anda: nada observado. Las 6 imágenes `h10-camara-concedida-*` se reemplazaron por las de la corrida de Linux 53113329455, miradas en los tres anchos (claro y oscuro son iguales: esta pantalla usa siempre el tema oscuro).
-- Qué falta exactamente: regenerarlas en Linux y mirarlas. Las dos `h8-camara-identidad-*` dan la misma diferencia con y sin el cambio en la Mac (tipografía), no cambian.
-- Dónde quedó: `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/`.
 
 ### rediseno H6.S3.M5 · t2-integracion H3.S5.M10 · cierre-recorridos H1.S2.M10
 Vuelven a A MEDIAS; las cuatro respuestas están en cada fila. La primera pide la cámara de un teléfono; las otras dos, una matriz sin casillas «sin probar».
