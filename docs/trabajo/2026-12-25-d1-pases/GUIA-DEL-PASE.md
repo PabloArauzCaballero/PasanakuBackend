@@ -1767,7 +1767,9 @@ volumen, PostgreSQL arrancaría con una base vacía. El comando agrega una sola 
 <!-- pase: cerrar | seguir -->
 ```bash
 ver_pg() { docker inspect -f '{{range .Mounts}}{{println .Name .Source}}{{end}}' $PG | grep . | sort; sql -tAc "select count(*) from identidad.usuario" -c "select count(*), coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable"; }
-levantar_pg() { ( cd "$(dirname "$F")" && docker compose -p "$PR" -f "$F" config -q && docker compose -p "$PR" -f "$F" up -d --no-deps "$SV" ); for i in $(seq 60); do docker exec $PG pg_isready -q && break; sleep 1; done; sleep 2; }
+# tras un corte a medio recrear, Docker puede dejar la base con su nombre provisorio («<codigo>_aportaya-postgres»): es ella, con su volumen
+nombrar_pg() { docker inspect $PG > /dev/null 2>&1 && return; local c; c=$(docker ps -a --format '{{.Names}}' | grep -E "^[0-9a-f]+_$PG$"); [ "$(grep -c . <<< "$c")" != 1 ] || docker rename "$c" $PG; }
+levantar_pg() { ( cd "$(dirname "$F")" && docker compose -p "$PR" -f "$F" config -q && docker compose -p "$PR" -f "$F" up -d --no-deps "$SV" ); nombrar_pg; for i in $(seq 60); do docker exec $PG pg_isready -q && break; sleep 1; done; sleep 2; }
 poner_init() ( # agrega «init: true» debajo de «image:» o «build:», solo en ese servicio
   python3 - "$F" "$SV" <<'Q'
 import re, sys
