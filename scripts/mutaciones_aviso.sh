@@ -4,7 +4,8 @@ set -u
 ap=servicios/grupos/src/main/java/bo/aportaya/grupos
 mal=0
 corre() { # nombre esperado(pasa|falla) proyecto patron
-  ./gradlew ":servicios:$3:test" --tests "$4" --rerun >salida.log 2>&1; rc=$?
+  local tarea=integrationTest; [ "$4" = "$M" ] && tarea=test
+  ./gradlew ":servicios:$3:$tarea" --tests "$4" --rerun >salida.log 2>&1; rc=$?
   real=pasa; [ $rc -ne 0 ] && real=falla
   echo "== $1: esperaba $2, $real" >>mutaciones.txt
   grep -E "FAILED|Tests? completed|error: |AssertionError" salida.log | head -8 | cut -c1-220 >>mutaciones.txt
