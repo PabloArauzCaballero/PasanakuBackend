@@ -13,7 +13,7 @@ if a[0] == 'inspect' and ('NanoCpus' in todo or '{{.ID}}|' in todo): # sim/reini
     for x in [y for y in a[1:] if not y.startswith('-') and '{{' not in y]:
         n = next((l[1] for l in lee('/reinicios') if x.startswith(l[0])), '0'); mal = any(x.startswith(l[0]) for l in lee('/sin-salud'))
         quieto = [x, 'no'] in leer()
-        print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{137 if quieto else 0}" if '{{.ID}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
+        print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{(3 if x.startswith('esquema-') else 137) if quieto else 0}" if '{{.ID}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
     sys.exit()
 # Prometheus: monta un archivo de la carpeta de la aplicacion, valida, contesta «listo» y se reinicia
 if a[0] == 'inspect' and '.Mounts' in todo and any(x.startswith('prometheus-') for x in a): print(os.path.dirname(F) + '/app/prometheus.yml'); sys.exit()
@@ -43,7 +43,7 @@ if a[0] == 'ps':
     fmt = a[a.index('--format') + 1] if '--format' in a else '{{.Names}}'
     for n, e in c:
         if all(re.search(p, n) for p in filtros):
-            print(n if '-q' in a or '-aq' in a else fmt.replace('{{.Names}}', n).replace('{{.Status}}', 'Up 2 hours (healthy)').replace('{{.Image}}', 'aportaya/x'))
+            print(n if '-q' in a or '-aq' in a else fmt.replace('{{.Names}}', n).replace('{{.Status}}', 'Exited (3) 20 hours ago' if e == 'no' and n.startswith('esquema-') else 'Up 2 hours (healthy)').replace('{{.Image}}', 'aportaya/x'))
 elif a[0] in ('stop', 'start'):
     if a[0] == 'stop' and any(x.startswith('alarmas-') for x in a): # al detenerla se cae su conexion directa a la base
         os.system(REAL + " exec aportaya-postgres psql -U pasanaku -d postgres -qtAc \"select pg_terminate_backend(pid) from pg_stat_activity where application_name='alarmas'\" > /dev/null")

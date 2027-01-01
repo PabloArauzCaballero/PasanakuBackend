@@ -7,6 +7,7 @@ cerrar() { listo preparar canales; ver "$1" cerrar CERRAR; }
 cp sim/coolify.env sim/c; sed -i /ALARMAS_SERVICIO_CLAVE/d sim/coolify.env; cerrar "falta una cuenta en Coolify"; cp sim/c sim/coolify.env
 sed -i s/COMPRA_EXIGIR_SEGUNDO_FACTOR=true/COMPRA_EXIGIR_SEGUNDO_FACTOR=false/ sim/coolify.env; cerrar "un interruptor mal cargado"; cp sim/c sim/coolify.env
 echo TRASPASO_DE_CUPO_HABILITADO=true >> sim/coolify.env; cerrar "un interruptor que va apagado"; cp sim/c sim/coolify.env
+echo ENTREGAS_REENVIO_HABILITADO=true >> sim/coolify.env; cerrar "volver a enviar cargado en Coolify"; cp sim/c sim/coolify.env
 cp fake/systemctl sim/s; sed -i 's/echo inactive/echo active/' fake/systemctl; cerrar "el despliegue automatico sigue activo"; cp sim/s fake/systemctl
 cp fake/date sim/d; sed -i 's/echo 8/echo 17/' fake/date; cerrar "son las 17"; cp sim/d fake/date
 git -C gh.git update-ref refs/heads/test cb3a47fbffff57f410215189741db5ea6101fa43; cerrar "en test hay algo que la guia no conoce"; bash sim/fusionar
@@ -23,6 +24,10 @@ cp sim/topicos sim/t; sed -i '/entregas.desembolso_acreditado$/d;/campana_pausad
 cp sim/interruptores sim/n; sed -i s/retiros.habilitados=false/retiros.habilitados=true/ sim/interruptores; listo desplegar; ver "retiros de negocios encendidos" comprobar; cp sim/n sim/interruptores
 cp fake/curl sim/u; sed -i 's/echo "200/echo "503/' fake/curl; listo desplegar; ver "una pagina no contesta" comprobar; cp sim/u fake/curl
 listo desplegar; ver "todo sano: comprobar" comprobar
+q() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -qc "$1" > /dev/null; }
+q "alter trigger tg_orden_desembolso_anula_pedido on entregas.orden_desembolso rename to apartado"; listo desplegar; ver "falta un disparador del reenvio" comprobar
+q "alter trigger apartado on entregas.orden_desembolso rename to tg_orden_desembolso_anula_pedido"
+cp sim/variables sim/v0; echo ENTREGAS_REENVIO_HABILITADO=true >> sim/variables; listo desplegar; ver "volver a enviar, encendido" comprobar; cp sim/v0 sim/variables
 listo desplegar; DOMINIO_DE_TEST='' ver "sin la direccion de TEST" comprobar
 # «alarmas» esta arriba y usa la imagen del esquema. Sin el arreglo, toda etapa despues de desplegar daba PARAR: se lo saca y se comprueba que la prueba lo nota.
 huella() { (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella); }

@@ -1,7 +1,7 @@
-Corrida 53119508997 (rama de ensayo, commit 3e35f539dd) · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53119508997
+Corrida 53131652265 (rama de ensayo, commit c7a2f34b8e) · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53131652265
 cortes: bien 15, MAL 0
 fallas: bien 34, MAL 0
-frenos: bien 29, MAL 0
+frenos: bien 40, MAL 0
 revision: bien 60, MAL 0
 cortes de cerrar repetidos x4: bien 32, MAL 0
 preparar, los PARAR:
@@ -9,3 +9,31 @@ PARAR · Antes de empezar · Corrida completa del CI · guia, linea 207
 PARAR · Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify · guia, linea 537
 PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 1004
 PARAR · Paso 3 · Fondos de garantía · guia, linea 1420
+
+Paso 4-B con el doble nuevo:
+== la base y su volumen
+bien ya protegida, archivo viejo con menos datos          ya estaba protegida: SEGUIR
+bien ya protegida, archivo viejo con mas datos            ya estaba protegida: SEGUIR
+bien ya protegida, archivo viejo de otro volumen          PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+bien sin proteger, mismo volumen                          MISMA BASE: SEGUIR
+bien la base vuelve con otro volumen y los mismos datos   PARAR: no es la misma base. No seguir y avisar
+bien otra vez en su volumen                               MISMA BASE: SEGUIR
+bien ya protegida, igual que antes                        ya estaba protegida: SEGUIR
+bien ya protegida, con otro volumen                       PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+bien ya protegida, faltan datos y TEST sigue cerrado      PARAR: la base tiene menos datos que al protegerla, con TEST cerrado desde entonces. No seguir y avisar
+bien ya protegida, hay mas datos y TEST sigue cerrado     ya estaba protegida: SEGUIR
+bien TEST se abrio desde entonces: no se cuentan datos    ya estaba protegida: SEGUIR
+
+Paso 4-B con el doble de antes (los MAL son lo esperado: no veia el volumen de la base):
+doble-viejo: == la base y su volumen
+doble-viejo: MAL  ya protegida, archivo viejo con menos datos          PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+doble-viejo: MAL  ya protegida, archivo viejo con mas datos            PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+doble-viejo: bien ya protegida, archivo viejo de otro volumen          PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+doble-viejo: bien sin proteger, mismo volumen                          MISMA BASE: SEGUIR
+doble-viejo: MAL  la base vuelve con otro volumen y los mismos datos   MISMA BASE: SEGUIR
+doble-viejo: bien otra vez en su volumen                               MISMA BASE: SEGUIR
+doble-viejo: bien ya protegida, igual que antes                        ya estaba protegida: SEGUIR
+doble-viejo: MAL  ya protegida, con otro volumen                       ya estaba protegida: SEGUIR
+doble-viejo: bien ya protegida, faltan datos y TEST sigue cerrado      PARAR: la base tiene menos datos que al protegerla, con TEST cerrado desde entonces. No seguir y avisar
+doble-viejo: bien ya protegida, hay mas datos y TEST sigue cerrado     ya estaba protegida: SEGUIR
+doble-viejo: bien TEST se abrio desde entonces: no se cuentan datos    ya estaba protegida: SEGUIR

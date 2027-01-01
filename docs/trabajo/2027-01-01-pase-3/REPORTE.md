@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 12 — 100 %.** Guía ensayada en un servidor simulado; el pase no se ejecutó en TEST.
+> **AVANCE: 17 / 17 — 100 %.** Guía ensayada en un servidor simulado; el pase no se ejecutó en TEST.
 
 # Reporte — guía del tercer pase a TEST
 
@@ -12,7 +12,11 @@
 | H1.S1.M2, M3 | La guía parte del segundo pase; se suman las consultas de dos personas y `QR_INTEROP` | `pruebas/probar_guia.sh`; `piezas . origin/dev` | `TODO BIEN`; `SEGUIR` |
 | H1.S1.M4 | Copia de `prometheus.yml` con respaldo | `pruebas/probar_guia.sh` | 7 casos bien |
 | H1.S1.M5 | Hoja corta sin código final; `fijar.sh` se niega sin commit nuevo | ensayo en copia descartable | `evidencia/ensayo-fijar.txt` |
-| H2 | Ensayo simulado sin `MAL`; en `preparar`, solo los cuatro `PARAR` del simulador (ver `LEER.md`) | corrida [53119508997](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53119508997) | 138 `bien`, 0 `MAL`; cortes repetidos x4: 32 y 0 |
+| H2 | Ensayo simulado sin `MAL`; en `preparar`, solo los cuatro `PARAR` del simulador (ver `LEER.md`) | corrida [53131652265](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53131652265) | 149 `bien`, 0 `MAL`; cortes repetidos x4: 32 y 0 |
+| H3.S1.M1 | El doble ya no tapa el volumen de la base. Con el doble de antes, «otro volumen, mismos datos» da `MAL` (`MISMA BASE: SEGUIR`); con el nuevo, `bien` (`PARAR`) | corrida [53131652265](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53131652265) | `evidencia/ensayo-simulado.txt` |
+| H3.S1.M2 | 4-B con la base protegida: compara el volumen; cantidades solo del mismo pase y con TEST cerrado desde entonces | `probar_guia.sh`; `volumen.sh` | 11 casos bien con Docker y PostgreSQL reales |
+| H3.S1.M3, M5 | `bien` en un corte de `cerrar` exige `init=true` y sin «no se pudo proteger»; el corte de `volver` sin reloj | `probar_guia.sh`; corrida | cortes 15 y 0; x4: 32 y 0 |
+| H3.S1.M4 | El flujo termina en rojo con cualquier `MAL` | el paso, contra salidas con y sin `MAL` | 1 y 0; corridas 53123436931 y 53126146871 en rojo, 53131652265 en verde |
 | H1.S2.M1–M3 | Guion, unidad, prueba y «Paso 9» | `despliegue/host/pruebas/probar_ip_de_la_base.sh`; `shellcheck` | `TODO BIEN`; sin avisos |
 
 ## A medias
@@ -21,7 +25,6 @@ Ninguna.
 ## Pendiente
 | Qué | Quién |
 |---|---|
-| Fijar el código final: `fijar.sh <commit de 40>` y subir. Regenera `MIRAR.md`, que todavía es el del segundo pase | Orquestadora |
 | Instalar el guion del reinicio (Paso 9) | Con el sí de la orquestadora |
 
 ## Evidencia
@@ -37,12 +40,23 @@ Ninguna.
 | El paso de Actions moría y `revision.sh` no corría | Flujo de Actions | `\|\| true` en `preparar` |
 | La serie de cortes no cortaba nada | Simulador: no fusionaba antes de `cerrar` | `serie-de-cortes.sh`, con `bien`/`MAL` |
 | Repetir tras un corte en 4-B daba `PARAR` y la base quedaba sin proteger, con nombre provisorio | **Guía** | `nombrar_pg` |
+| El doble devolvía el archivo de Prometheus para cualquier montaje: el volumen de la base nunca se comparaba | Simulador (error mío) | `docker` |
+| Con la base ya protegida, 4-B decía `SEGUIR` sin mirar el volumen | **Guía** | `como_antes` |
+| `volver` cortado daba `MAL` y arrastraba otros: la fusión se deshacía a los 20 s y las 60 esperas, sin pausa, podían acabarse antes | Simulador | `serie-de-cortes.sh` |
+| El paso que decide el color daba rojo siempre | Flujo de Actions (error mío) | `grep -q` |
 | Dos `MAL` de «solo falta el CI» | Simulador: preguntaba al GitHub real | `armar.sh` |
 | Error suelto en la primera instalación | `instalar.sh` | Orden de las redirecciones |
 
 Referencia: la batería del segundo pase (corrida 53108383515) ya daba las de «Qué cargar» y los cortes sin efecto.
 
+## El paso 4-B en este pase
+Según una consulta de solo lectura de la orquestadora (2027-01-01; no la hice yo), la base de TEST ya tiene `init=true` y sigue
+`respaldos/pg-antes.txt` del primer pase (30/12 15:55), con cantidades viejas. Se espera `ya estaba protegida: SEGUIR`: de ese archivo
+solo se compara el volumen. Ensayado con la base protegida desde el comienzo y el archivo viejo, con menos y con más datos.
+
 ## No cubierto
+- El `pg-antes.txt` del servidor (primer pase) se comparó el 1/1/2027 en solo lectura con los montajes de hoy de la base: `IGUAL`. No cubre un cambio posterior a esa hora.
+- La hora de detención de la entrada (`State.FinishedAt`) es un doble en el ensayo.
 - En el ensayo, Docker, Coolify, Kafka, systemd, GitHub y el despliegue son dobles: no se construyen imágenes ni se levantan servicios. `confirmar` no corre entero.
 - `caido.sh`, `borrado.sh` y `paralelo.sh` no se corrieron.
 - El guardián de la IP y su unidad no entran al ensayo: solo su prueba propia. systemd y Prometheus reales, sin probar.
@@ -56,7 +70,8 @@ Referencia: la batería del segundo pase (corrida 53108383515) ya daba las de «
 ## Riesgos residuales
 - En `dev`, `sql/40_reglas/restricciones.sql` trae repetidos los bloques `R-GRP-16` y `R-GRP-18`. Se reaplican sin daño por su forma (`DROP IF EXISTS`, `IF NOT EXISTS`), leído y no ejecutado; el ensayo 3-B lo confirma.
 - Volver atrás solo se puede restaurando la base.
-- El paso 4-B solo importa si la base de TEST no tiene `init: true`; no se pudo mirar (sin acceso al servidor).
+- Con `init: true` ya puesto, 4-B no recrea la base. Los casos de base sin proteger quedan para una base nueva o restaurada en otro servidor.
+- Las cantidades de un intento cortado dejan de mirarse si la entrada se volvió a abrir; ahí queda solo el volumen.
 
 ## Decisiones y ambigüedades
 - Al 2027-01-01, `d6810d712` ya tiene una corrida completa de CI en verde (53106603341).

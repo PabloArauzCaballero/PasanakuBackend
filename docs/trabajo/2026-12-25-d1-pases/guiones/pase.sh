@@ -167,6 +167,6 @@ echo "Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este
   abandonar)
     tocada && { echo "PARAR: la base ya cambio. Usar «volver»"; exit 1; }
     [ ! -e respaldos/pase-en-curso.txt ] || { echo "PARAR: TEST esta cerrado. Antes, «reabrir»"; exit 1; }
-    git -C repo fetch -q origin test && git -C repo diff --quiet "$(cat ultimo-construido)" FETCH_HEAD -- . ':!docs' || { echo "PARAR: test no tiene lo que esta desplegado. La orquestadora tiene que deshacer la fusion antes de prender lo automatico"; exit 1; }
+    git -C repo fetch -q origin test && git -C repo diff --quiet "$(cat ultimo-construido)" FETCH_HEAD -- . ':!docs' ':!sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql' ':!sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql' ':!sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql' && git -C repo diff --quiet "$PASE" FETCH_HEAD -- sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql || { echo "PARAR: test no es lo desplegado con las particiones arregladas. La orquestadora tiene que deshacer la fusion, conservando los tres archivos (ver «volver» en la guia), antes de prender lo automatico"; exit 1; }
     prender autodespliegue && rm -f "$_P"/estado/* && echo "SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado" ;;
 esac

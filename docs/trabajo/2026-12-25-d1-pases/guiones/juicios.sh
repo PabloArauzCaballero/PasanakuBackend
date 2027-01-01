@@ -129,7 +129,7 @@ j_alarma() {
 j_interruptores() {
   local n; n=$(grep -cE 'segundo-factor|consumo-de-' "$1"); [ "$n" -ge 4 ] || { echo "PARAR: no se leyeron los interruptores"; return; }
   grep -E 'segundo-factor|consumo-de-' "$1" | grep -v '=true$' > /dev/null && { echo "PARAR: hay uno apagado que tiene que estar encendido"; return; }
-  grep -E 'modelo-a|dinero-real|retiros\.habilitados|doble-local' "$1" | grep -v '=false$' > /dev/null && { echo "PARAR: hay uno encendido que tiene que estar apagado"; return; }; echo SEGUIR
+  grep -E 'modelo-a|dinero-real|retiros\.habilitados|doble-local|entrega-reenvio' "$1" | grep -v '=false$' > /dev/null && { echo "PARAR: hay uno encendido que tiene que estar apagado"; return; }; echo SEGUIR
 }
 j_topes() {
   local bajo vistos
