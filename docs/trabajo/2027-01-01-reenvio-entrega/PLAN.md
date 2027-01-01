@@ -50,10 +50,10 @@ sale una sola orden nueva; cualquier otra combinación se rechaza sin efecto.
 
 ## H2 — Correcciones de la revisión independiente del PR #1293 (sobre `b7e2abe15e`)
 **CA:** Dado un aviso del banco sin conciliar, una firma ajena o la cuenta rechazada, cuando se intenta reenviar, entonces no
-sale ninguna orden. **DoD:** cada control con una prueba que falla sin él; CI del PR en verde. **Estado:** A MEDIAS
+sale ninguna orden. **DoD:** cada control con una prueba que falla sin él; CI del PR en verde. **Estado:** HECHO
 
 ### H2.S1 — Hallazgos
-**CA:** ídem H2. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem H2. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (verificación) | Estado |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ sale ninguna orden. **DoD:** cada control con una prueba que falla sin él; CI d
 | H2.S1.M4 | BAJA 2: referencia de la constancia FINANCIERO en el catálogo y fuera del DETAIL de PostgreSQL | El error de la base no la repite | `CU28ReenvioCuentaTest`, roja con `logServerErrorDetail: true` | HECHO |
 | H2.S1.M5 | BAJA 3: prueba que defiende `referencia_proveedor IS NULL` en la escritura | Sin la condición, roja | `CU28ReenvioDeEntregaTest` | HECHO |
 | H2.S1.M6 | PLAN y REPORTE con el caso de la devolución | Archivos al día | este archivo y `REPORTE.md` | HECHO |
-| H2.S1.M7 | CI del PR en verde con las correcciones | Corridas verdes | `gh pr checks 1293` | EN CURSO: falta la corrida |
+| H2.S1.M7 | CI del PR en verde con las correcciones | Corridas verdes | `gh pr checks 1293` | HECHO: `d7d2573ad0`, corridas 53170876791 y 53170876126 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

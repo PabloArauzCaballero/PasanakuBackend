@@ -1,10 +1,10 @@
-> **AVANCE: 13 / 14 — 92,9 %.**
+> **AVANCE: 14 / 14 — 100 %.**
 
 # Reporte — Volver a enviar una entrega cuya orden rechazó el banco
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-reenvio-entrega-20270101` · PR #1293 (borrador, sin fusionar)
 - Peldaño: `TESTED` en servidor y backoffice. No hay `VERIFIED`: no se ejercitó contra el sistema levantado.
-- La CI estaba en verde en `b7e2abe15e`, pero la revisión independiente encontró que **una devolución del banco sobre la orden rechazada no frenaba el reenvío** (bolsa 6000, devolución de 1000, salía una segunda orden). Corregido; falta la CI de las correcciones.
+- La CI estaba en verde en `b7e2abe15e`, pero la revisión independiente encontró que **una devolución del banco sobre la orden rechazada no frenaba el reenvío** (bolsa 6000, devolución de 1000, salía una segunda orden). Corregido, con la CI en verde sobre `d7d2573ad0`. Falta que el revisor lo vuelva a mirar.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -22,13 +22,10 @@
 | H2.S1.M4 | Constancia FINANCIERO en el catálogo y fuera del DETAIL de PostgreSQL | `CU28ReenvioCuentaTest` | PASS; roja con el DETAIL encendido |
 | H2.S1.M5 | La escritura no aprueba con pago informado | `CU28ReenvioDeEntregaTest` | PASS; roja sin la condición |
 | H2.S1.M6 | PLAN y REPORTE con la devolución | — | archivos |
+| H2.S1.M7 | CI de las correcciones en verde | `gh pr checks 1293` | PASS en `d7d2573ad0` (corridas 53170876791 y 53170876126) · `evidencia/ci.txt` |
 
 ## A medias
-### H2.S1.M7 — CI de las correcciones
-- Qué anda: los gates y las pruebas dirigidas en la Mac (`evidencia/revision.txt`).
-- Qué no anda: nada visto; las 16 pruebas de integración y 1 de contrato que piden Docker no corren en la Mac.
-- Qué falta exactamente: la corrida de GitHub Actions sobre el commit final.
-- Dónde quedó: rama `claude/f1-reenvio-entrega-20270101`, compila.
+Ninguna.
 
 ## Pendiente
 Ninguna.
