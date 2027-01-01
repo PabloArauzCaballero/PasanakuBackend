@@ -1,0 +1,37 @@
+# TEMPORAL: recordatorio de cuota contra la pila real. Se quita antes de pedir revision.
+name: Recordatorios de cuota (pila real)
+on:
+  push:
+    branches: ['claude/f1-recordatorios-cuota-**']
+concurrency:
+  group: recordatorios-e2e-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  punta-a-punta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 -m pip install -q argon2-cffi==25.1.0 cryptography==51.0.1
+      - name: pila (identidad, grupos, aportes, notificaciones)
+        run: SOLO_SERVICIOS="identidad grupos aportes notificaciones" bash despliegue/ensayos/ciclo_central_stack.sh
+      - name: punta a punta
+        run: |
+          set -o pipefail
+          bash docs/trabajo/2027-01-01-recordatorios-cuota/guiones/punta_a_punta.sh | tee punta-a-punta.txt
+      - name: registros si algo fallo
+        if: failure()
+        run: for s in notificaciones grupos aportes identidad; do echo "== $s"; docker logs --tail 120 "aportaya-$s" 2>&1 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recordatorios-e2e
+          path: punta-a-punta.txt
+          if-no-files-found: warn

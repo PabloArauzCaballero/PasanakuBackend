@@ -4,6 +4,7 @@ import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.CanjearInvitacion;
+import bo.aportaya.grupos.aplicacion.ConsultarDestinatariosDeAvisos;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
@@ -18,6 +19,8 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -59,6 +62,27 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
                 enlacesDeGrupo);
         this.sesion = sesion;
         this.respuestas = respuestas;
+    }
+
+    private ObjectProvider<ConsultarDestinatariosDeAvisos> destinatarios;
+
+    /** Por setter, para no alargar la cadena de constructores. */
+    @Autowired
+    void conDestinatariosDeAvisos(ObjectProvider<ConsultarDestinatariosDeAvisos> destinatarios) {
+        this.destinatarios = destinatarios;
+    }
+
+    /** D-16: a quien avisar; solo la identidad de servicio de notificaciones (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_NOTIFICACIONES")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.DestinatariosDeAvisos> consultarDestinatariosDeAvisos(
+            UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-80", grupoId.toString());
+        return destinatarios
+                .getObject()
+                .de(grupoId, sesion.actual())
+                .map(d -> ResponseEntity.ok(MapeoDeDestinatarios.de(d)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /** v1, DEPRECADA en el contrato (H1.S1.M5): convive hasta el retiro; la v2 es {@link #resolverAliasPorCuerpo}. */
