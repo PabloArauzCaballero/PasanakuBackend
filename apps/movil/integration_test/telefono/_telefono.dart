@@ -145,7 +145,7 @@ Future<void> entrar(WidgetTester t) async {
   await t.pump(const Duration(milliseconds: 300));
   await tocar(t, find.widgetWithText(InkWell, TextosIdentidad.ingresar));
   final fin = DateTime.now().add(const Duration(seconds: 40));
-  final inicio = find.text(TextosBilletera.recargar);
+  final inicio = find.text(TextosBilletera.titulo);
   while (inicio.evaluate().isEmpty &&
       find.byType(CampoOTP).evaluate().isEmpty &&
       DateTime.now().isBefore(fin)) {
