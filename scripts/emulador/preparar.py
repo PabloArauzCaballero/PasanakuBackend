@@ -71,10 +71,20 @@ def png(texto, destino):
     q.make_image().get_image().convert("RGB").resize((1024, 1024)).save(destino)
 
 
+def sin_factor_de_mensaje():
+    """La semilla de dev le deja a quien paga un segundo factor por WhatsApp como principal, y con él el pago pide el
+    código del mensaje, no el del autenticador. Se apaga en la base desechable del runner, antes de enrolar."""
+    sql = ("UPDATE identidad.factor_mfa SET activo = FALSE, es_principal = FALSE WHERE tipo <> 'TOTP' AND usuario_id "
+           f"= (SELECT id FROM identidad.usuario WHERE telefono_e164 = '{QUIEN_PAGA}')")
+    subprocess.run(["docker", "exec", "-e", "PGPASSWORD=pasanaku", "aportaya-postgres", "psql", "-U", "pasanaku",
+                    "-d", "pasanaku", "-v", "ON_ERROR_STOP=1", "-c", sql], check=True)
+
+
 def datos(carpeta):
     clave, huella = "Dev-" + secrets.token_urlsafe(12), secrets.token_hex(16)
     subprocess.run([sys.executable, str(RAIZ / "scripts/clave_dev.py"), "--huella", huella],
                    env={**os.environ, "CLAVE_DEV": clave}, check=True)
+    sin_factor_de_mensaje()
     tok = ingresar(QUIEN_PAGA, clave, huella)
     alta = exigir("enrolar autenticador", http("POST", "/sesion/factores/totp", tok))
     exigir("confirmar autenticador", http("POST", f"/sesion/factores/totp/{alta['factorId']}/confirmacion", tok,
