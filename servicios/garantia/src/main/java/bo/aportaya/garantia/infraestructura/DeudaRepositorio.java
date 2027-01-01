@@ -24,6 +24,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class DeudaRepositorio {
 
+    /** Una deuda viva: se debe todavia. La unica definicion; PAGADA, CONDONADA y CASTIGADA no lo son. */
+    public static final java.util.List<String> VIVAS =
+            java.util.List.of("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA");
+
     public Optional<Deuda> deudaDe(DSLContext dsl, UUID registroId) {
         return dsl.select(
                         DSL.field("id", UUID.class),
@@ -246,7 +250,7 @@ public class DeudaRepositorio {
                 .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
                 .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
                 .and(DSL.field("moneda", String.class).eq(moneda.name()))
-                .and(DSL.field("estado", String.class).in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA"))
+                .and(DSL.field("estado", String.class).in(VIVAS))
                 .forUpdate()
                 .fetch(this::aDeudaConElFondo)
                 .stream()
@@ -261,8 +265,7 @@ public class DeudaRepositorio {
                 DSL.field("grupo_id", UUID.class)
                         .eq(grupoId)
                         .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
-                        .and(DSL.field("estado", String.class)
-                                .in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA")));
+                        .and(DSL.field("estado", String.class).in(VIVAS)));
     }
 
     /** Castigar no borra la deuda: queda con su saldo, en estado CASTIGADA. */
@@ -274,7 +277,7 @@ public class DeudaRepositorio {
                         DSL.field("version", Integer.class).plus(1))
                 .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
                 .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
-                .and(DSL.field("estado", String.class).in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA"))
+                .and(DSL.field("estado", String.class).in(VIVAS))
                 .execute();
     }
 

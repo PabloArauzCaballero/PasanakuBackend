@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
@@ -30,11 +31,13 @@ public class ConsultarRestriccion {
 
     private final Datos datos;
     private final GestionRepositorio gestion;
+    private final DeudaDeLaPersona deudas;
     private final Reloj reloj;
 
-    public ConsultarRestriccion(Datos datos, GestionRepositorio gestion, Reloj reloj) {
+    public ConsultarRestriccion(Datos datos, GestionRepositorio gestion, DeudaDeLaPersona deudas, Reloj reloj) {
         this.datos = datos;
         this.gestion = gestion;
+        this.deudas = deudas;
         this.reloj = reloj;
     }
 
@@ -52,8 +55,11 @@ public class ConsultarRestriccion {
             // propia sesion la fila no aparecia y una persona restringida figuraba SIN restriccion (ADR-093). Que es
             // la propia persona lo valida el controlador.
             var restriccion = Datos.comoSistema(dsl, () -> gestion.restriccionVigente(dsl, usuarioId, ahora)
-                    .map(r -> new Restriccion(true, r.nivel(), gestion.deudaViva(dsl, usuarioId)))
-                    .orElseGet(() -> new Restriccion(false, null, List.of())));
+                    .map(r -> {
+                        var deuda = deudas.de(dsl, usuarioId, r.id());
+                        return new Restriccion(true, r.nivel(), deuda.viva(), deuda.castigada(), deuda.sinConfirmar());
+                    })
+                    .orElseGet(() -> new Restriccion(false, null, List.of(), List.of(), false)));
             Datos.comoSistema(dsl, () -> {
                 RastroDeLectura.registrar(
                         dsl,
@@ -78,10 +84,16 @@ public class ConsultarRestriccion {
      * (regla 91.1.2). {@code montoQueLaLevanta} se conserva por compatibilidad con
      * {@code grupos} (regla 98.1.3) y el contrato lo marca {@code deprecated}.
      */
-    public record Restriccion(boolean vigente, String nivel, List<Dinero> porMoneda) {
+    public record Restriccion(
+            boolean vigente,
+            String nivel,
+            List<Dinero> porMoneda,
+            List<Dinero> deudaCastigada,
+            boolean deudaSinConfirmar) {
 
         public Restriccion {
             porMoneda = List.copyOf(porMoneda);
+            deudaCastigada = List.copyOf(deudaCastigada);
         }
 
         /** La moneda de toda la deuda viva, si es una sola; vacio sin deuda o con varias monedas. */
@@ -90,11 +102,12 @@ public class ConsultarRestriccion {
         }
 
         /**
-         * La suma de los saldos si son todos de una sola moneda; cero sin deuda viva; {@code null}
-         * con mas de una moneda (R7-20): ahi no hay un numero que decir y se lee {@link #porMoneda()}.
+         * La suma de los saldos si son todos de una sola moneda; cero solo cuando consta que no debe nada;
+         * {@code null} cuando no hay un numero que decir: varias monedas (R7-20), deuda dada por perdida o
+         * importe sin confirmar.
          */
         public BigDecimal montoQueLaLevanta() {
-            if (porMoneda.size() > 1) {
+            if (porMoneda.size() > 1 || !deudaCastigada.isEmpty() || deudaSinConfirmar) {
                 return null;
             }
             return porMoneda.isEmpty() ? BigDecimal.ZERO : porMoneda.get(0).monto();

@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -23,12 +25,13 @@ import org.junit.jupiter.api.Test;
  *
  * <p>La deuda viva se suma <b>por moneda</b>: antes la consulta sumaba el saldo de una deuda en BOB con el de una en
  * USD y devolvia un numero que no era ninguna de las dos (regla 91.1.2). Cada caso arma las deudas en la base y lee
- * lo que devuelve el caso de uso, con la consulta real de {@link GestionRepositorio#deudaViva}.
+ * lo que devuelve el caso de uso, con la consulta real de {@link DeudaDeLaPersona}.
  */
 class CU27ConsultarRestriccionTest extends BaseDeGarantia {
 
     private final GestionRepositorio gestion = new GestionRepositorio();
-    private final ConsultarRestriccion consulta = new ConsultarRestriccion(new Datos(dsl), gestion, Reloj.delSistema());
+    private final ConsultarRestriccion consulta = new ConsultarRestriccion(
+            new Datos(dsl), gestion, new DeudaDeLaPersona(new ExpedienteRepositorio()), Reloj.delSistema());
 
     @AfterEach
     void limpiar() {

@@ -18,4 +18,4 @@
 | H1.S1.M2 | Errores del pedido del código | cada caso se ve y se reintenta | 14 casos en verde | HECHO |
 | H1.S1.M3 | Goldens del paso regenerados en Linux | 6 imágenes nuevas, ninguna otra cambia | imagen Linux 3.44.8 y comparación | HECHO |
 | H1.S1.M4 | Bloque de cuenta compacto y casillas visibles con teclado | 360 dp, texto 130 %, teclado abierto | prueba dirigida | HECHO |
-| H1.S1.M5 | Suite completa de la app en Linux sin fallas | todo en verde | `flutter test` | A MEDIAS |
+| H1.S1.M5 | Suite completa de la app en Linux sin fallas | todo en verde | `flutter test` | HECHO (2027-01-01): `yarn workspace @aportaya/movil test:suite` en Linux: «3532 tests passed, 4 skipped», corrida 53157913842 (`../2027-01-01-pantalla-cobranza/evidencia/suite-app.txt`) |

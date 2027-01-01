@@ -113,8 +113,12 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 7.5.0
+  version: 7.7.0
   description: >-
+    7.6.0 (2027-01-01, compatible) · se AGREGA `listarRestriccionesDeCobranza` (CU-27). `levantarRestriccion` alcanza
+    solo las restricciones de cobranza de otra persona: sobre cualquier otra responde `levantada: false`, igual que
+    sobre una que no existe.
+
     7.5.0 (2026-12-31, compatible) · `listarPartidasAAclarar` abre tambien con REPARTO_RECARGOS_AUTORIZAR (quien firma
     segundo tiene que ver el importe) y cada partida dice `propuestaPorMi`. CU-29, apagado con el modelo A.
 
@@ -765,6 +769,33 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /cobranza/restricciones:
+    get:
+      operationId: listarRestriccionesDeCobranza  # CU-27
+      summary: Las restricciones de cobranza vigentes, de la mas antigua a la mas reciente
+      description: >-
+        Solo las nacidas de un expediente por atraso o falta de pago, y nunca la de quien pregunta. No trae nombre ni
+        documento: la persona va por identificador y por codigo de expediente. Exige `COBRANZA_GESTIONAR` y deja
+        rastro de lectura.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de restricciones vigentes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRestriccionesDeCobranza' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso COBRANZA_GESTIONAR }
+
   /cobranza/restricciones/{restriccionId}/levantamiento:
     post:
       operationId: levantarRestriccion          # CU-27
@@ -1326,6 +1357,7 @@ components:
       type: object
       additionalProperties: false
       required: [vigente, montoQueLaLevanta, moneda, porMoneda]
+      # deudaCastigada y deudaSinConfirmar (7.7.0) viajan siempre; no son `required` para no romper a quien valida la respuesta anterior.
       properties:
         vigente:           { type: boolean }
         nivel:             { type: [string, 'null'] }
@@ -1335,8 +1367,9 @@ components:
           deprecated: true
           description: >-
             DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando
-            son todas de una sola moneda (la de `moneda`); "0.00" sin deudas vivas o sin restriccion vigente;
-            null cuando hay deudas en mas de una moneda, porque no se suman monedas distintas (regla 91.1.2).
+            son todas de una sola moneda (la de `moneda`); "0.00" cuando consta que no debe nada o sin
+            restriccion vigente; null cuando no hay un numero que decir: deudas en mas de una moneda (no se
+            suman monedas distintas, regla 91.1.2), deuda dada por perdida o importe sin confirmar.
             Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3).
         moneda:
           type: [string, 'null']
@@ -1347,9 +1380,18 @@ components:
         porMoneda:
           type: array
           description: >-
-            Lo que la levanta, una entrada por moneda con su suma. Vacio si no hay deudas vivas o no hay
-            restriccion vigente.
+            Lo que debe hoy (deudas vigentes, en mora, en plan de pago o judicializadas), una entrada por
+            moneda con su suma. Vacia NO significa por si sola «no debe nada»: ver `deudaCastigada` y
+            `deudaSinConfirmar`.
           items: { $ref: '#/components/schemas/Dinero' }
+        deudaCastigada:
+          type: array
+          maxItems: 2
+          items: { $ref: '#/components/schemas/Dinero' }
+          description: 'Deuda dada por perdida que sigue con saldo, una suma por moneda.'
+        deudaSinConfirmar:
+          type: boolean
+          description: 'Hay, o puede haber, deuda cuyo importe no consta.'
     EntradaDeclaracion:
       type: object
       additionalProperties: false
@@ -1542,6 +1584,43 @@ components:
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
+    PaginaDeRestriccionesDeCobranza:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/RestriccionDeCobranza' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+    RestriccionDeCobranza:
+      type: object
+      additionalProperties: false
+      required: [restriccionId, usuarioId, codigoExpediente, nivel, motivo, incluidoEn, vigenteHasta, deudaViva, deudaCastigada, deudaSinConfirmar]
+      properties:
+        restriccionId:    { type: string, format: uuid }
+        usuarioId:        { type: string, format: uuid }
+        codigoExpediente: { type: string }
+        nivel:            { type: string, enum: [OBSERVACION, LIMITADO, VETADO] }
+        motivo:           { type: string, description: 'El motivo escrito con que se puso.' }
+        incluidoEn:       { type: string, format: date-time }
+        vigenteHasta:     { type: [string, 'null'], format: date-time, description: 'Nulo: no vence sola.' }
+        deudaViva:
+          type: array
+          maxItems: 2
+          items: { $ref: '#/components/schemas/Dinero' }
+          description: >-
+            Lo que la persona debe hoy, una suma por moneda. Vacia significa «no debe nada» solo si ademas
+            `deudaCastigada` esta vacia y `deudaSinConfirmar` es falso.
+        deudaCastigada:
+          type: array
+          maxItems: 2
+          items: { $ref: '#/components/schemas/Dinero' }
+          description: 'Deuda dada por perdida que sigue con saldo, una suma por moneda.'
+        deudaSinConfirmar: { type: boolean, description: 'Hay, o puede haber, deuda cuyo importe no consta.' }
     PaginaDeExpedientesSinAviso:
       type: object
       additionalProperties: false

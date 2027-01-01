@@ -5,6 +5,7 @@ import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -44,6 +45,7 @@ public class CU27RestringirDeudor {
     private final Outbox outbox;
     private final Reloj reloj;
     private final FirmezaDelExpediente firmeza;
+    private final RestriccionesDeCobranza cobranza;
 
     public CU27RestringirDeudor(
             Datos datos,
@@ -53,7 +55,9 @@ public class CU27RestringirDeudor {
             ExpedienteRepositorio expedientes,
             Outbox outbox,
             Reloj reloj,
-            FirmezaDelExpediente firmeza) {
+            FirmezaDelExpediente firmeza,
+            RestriccionesDeCobranza cobranza) {
+        this.cobranza = cobranza;
         this.datos = datos;
         this.gestion = gestion;
         this.fondos = fondos;
@@ -146,7 +150,10 @@ public class CU27RestringirDeudor {
         });
     }
 
-    /** El levantamiento **exige motivo escrito** (R-GAR-05). */
+    /**
+     * El levantamiento **exige motivo escrito** (R-GAR-05). Alcanza solo las de cobranza de otra persona (R-SEG-04);
+     * cualquier otra responde {@code false}, como una que no existe.
+     */
     @Transactional
     public boolean levantar(UUID restriccionId, String motivo, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -157,7 +164,7 @@ public class CU27RestringirDeudor {
                         CodigoError.de(27, 3),
                         "Levantar una restriccion sin motivo escrito la convierte en un favor que nadie puede auditar.");
             }
-            boolean levantada = gestion.levantar(dsl, restriccionId, ctx.usuarioId(), motivo, ahora);
+            boolean levantada = cobranza.levantar(dsl, restriccionId, ctx.usuarioId(), motivo, ahora);
             if (levantada) {
                 outbox.emitir(
                         dsl,

@@ -1,0 +1,13 @@
+# CU27CobranzaTest con el comportamiento anterior restituido a proposito (solo VIGENTE, sin expediente ni castigada, levantar sin mirar vigencia)
+CU27CobranzaTest > Dado un restringido sin fila de deuda y con el expediente cerrado · Cuando se consulta · Entonces el importe queda sin confirmar FAILED
+CU27CobranzaTest > Dada una restricción ya vencida · Cuando Cobranza pide levantarla · Entonces no la levanta ni avisa un levantamiento FAILED
+CU27CobranzaTest > Dado un restringido cuya deuda sigue viva · Cuando se consulta · Entonces el importe figura en la lista y en lo que ve la persona > [2] estado=EN_MORA FAILED
+CU27CobranzaTest > Dado un restringido cuya deuda sigue viva · Cuando se consulta · Entonces el importe figura en la lista y en lo que ve la persona > [3] estado=EN_PLAN_DE_PAGO FAILED
+CU27CobranzaTest > Dado un restringido cuya deuda sigue viva · Cuando se consulta · Entonces el importe figura en la lista y en lo que ve la persona > [4] estado=JUDICIALIZADA FAILED
+CU27CobranzaTest > Dado un restringido sin fila de deuda · Cuando se consulta · Entonces debe el monto involucrado del expediente FAILED
+CU27CobranzaTest > Dado un restringido con la deuda castigada · Cuando se consulta · Entonces figura como dada por perdida y no como sin deuda FAILED
+12 tests completed, 7 failed
+> Task :servicios:garantia:integrationTest FAILED
+BUILD FAILED in 16s
+
+# Con el cambio, misma base local (PostgreSQL), *CU27*: 44 pruebas, 0 fallas

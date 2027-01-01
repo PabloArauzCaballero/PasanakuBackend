@@ -1,0 +1,47 @@
+--- COLLECTIONS_AGENT
+OK    la pantalla lista las restricciones vigentes botones 2 · base 2
+OK    la que no tiene expediente no aparece 
+OK    la lista dice el importe de las dos deudas nes vigentes Expediente Persona Nivel Deuda hoy Puesta el Vence Motivo Acciones INC-SINT-0002 b19637af-5b5b-4847-8398-9288001466b5 Limitada Bs 320,00 1 ene 2027 No vence sola Precondicion sintetica 2 Levantar INC-DEMO-0001 256beae8-0c44-4572-b157-6951f9f54449 Limitada Bs 510,00 1 ene 2027 No vence sola Precondicion sintetica 1 Levantar Página 1 de 1 Filas por página 10 25 50 100 Anterior Siguiente
+OK    nadie que deba figura sin deuda 
+OK    la lectura deja rastro 0 -> 3
+OK    lista-COLLECTIONS_AGENT movil light sin desborde de la página 0px 
+OK    lista-COLLECTIONS_AGENT tablet light sin desborde de la página 0px 
+OK    lista-COLLECTIONS_AGENT escritorio light sin desborde de la página 0px 
+OK    lista-COLLECTIONS_AGENT movil dark sin desborde de la página 0px 
+OK    lista-COLLECTIONS_AGENT tablet dark sin desborde de la página 0px 
+OK    lista-COLLECTIONS_AGENT escritorio dark sin desborde de la página 0px 
+OK    sin motivo no se puede confirmar 
+OK    el diálogo avisa que todavía debe 
+OK    dialogo-COLLECTIONS_AGENT movil light sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_AGENT tablet light sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_AGENT escritorio light sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_AGENT movil dark sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_AGENT tablet dark sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_AGENT escritorio dark sin desborde de la página 0px 
+OK    queda levantada a nombre de quien la levanto 
+OK    queda una vigente menos 2 -> 1
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COLLECTIONS_AGENT
+--- COLLECTIONS_MANAGER
+OK    la pantalla lista las restricciones vigentes botones 1 · base 1
+OK    la que no tiene expediente no aparece 
+OK    nadie que deba figura sin deuda 
+OK    la lectura deja rastro 1 -> 2
+OK    lista-COLLECTIONS_MANAGER movil light sin desborde de la página 0px 
+OK    lista-COLLECTIONS_MANAGER tablet light sin desborde de la página 0px 
+OK    lista-COLLECTIONS_MANAGER escritorio light sin desborde de la página 0px 
+OK    lista-COLLECTIONS_MANAGER movil dark sin desborde de la página 0px 
+OK    lista-COLLECTIONS_MANAGER tablet dark sin desborde de la página 0px 
+OK    lista-COLLECTIONS_MANAGER escritorio dark sin desborde de la página 0px 
+OK    sin motivo no se puede confirmar 
+OK    el diálogo avisa que todavía debe 
+OK    dialogo-COLLECTIONS_MANAGER movil light sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_MANAGER tablet light sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_MANAGER escritorio light sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_MANAGER movil dark sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_MANAGER tablet dark sin desborde de la página 0px 
+OK    dialogo-COLLECTIONS_MANAGER escritorio dark sin desborde de la página 0px 
+OK    queda levantada a nombre de quien la levanto 
+OK    queda una vigente menos 1 -> 0
+OK    sin respuestas 5xx ni errores de consola 
+TAREA HECHA COLLECTIONS_MANAGER

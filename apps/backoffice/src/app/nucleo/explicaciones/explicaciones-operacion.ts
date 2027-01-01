@@ -37,6 +37,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'El canal de escucha y solución para los usuarios. Si alguien tuvo un problema con un depósito, no entendió un cobro o necesita ayuda con su grupo, aquí se atiende con amabilidad, rapidez y respeto, dejando constancia de cada paso hasta dejar al cliente 100% satisfecho.',
     },
+    '/operacion/restricciones-de-cobranza': {
+      sistemas:
+        'Lista las restricciones vigentes que se pusieron por una deuda (CU-27, `GET /cobranza/restricciones`) y permite levantar una con motivo escrito. Verlas y levantarlas exige `COBRANZA_GESTIONAR`; queda quién, cuándo y por qué.',
+      negocio:
+        'Personas que hoy tienen limitada su participación por una deuda. Cobranza puede devolverles el acceso antes del vencimiento, explicando por qué.',
+    },
     '/operacion/solicitudes-escaladas': {
       sistemas:
         'Solicitudes de ingreso PENDIENTES que el organizador no respondió en 48 horas (CU-68, `GET /grupos/solicitudes-escaladas`). Un trabajo programado les pone la fecha de escalamiento una sola vez; al resolverse salen de la lista. Verlas exige `SOLICITUD_INGRESO_VER`; decidirlas se hace en Admisiones.',

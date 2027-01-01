@@ -1,0 +1,80 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarRestriccionesDeCobranza",
+  "metodo": "get",
+  "ruta": "/cobranza/restricciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "restriccionId": "c86f1012-7a5a-45b4-8235-a5a642c9c5c6",
+            "usuarioId": "f4d3467f-4259-4a8b-868a-acf4372d310a",
+            "codigoExpediente": "codigoExpediente",
+            "nivel": "OBSERVACION",
+            "motivo": "motivo",
+            "incluidoEn": "2026-01-15T10:30:00Z",
+            "vigenteHasta": "2026-01-15T10:30:00Z",
+            "deudaViva": [
+              {
+                "monto": "4.44",
+                "moneda": "BOB"
+              }
+            ],
+            "deudaCastigada": [],
+            "deudaSinConfirmar": false
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "restriccionId": "c86f1012-7a5a-45b4-8235-a5a642c9c5c6",
+            "usuarioId": "f4d3467f-4259-4a8b-868a-acf4372d310a",
+            "codigoExpediente": "codigoExpediente",
+            "nivel": "OBSERVACION",
+            "motivo": "motivo",
+            "incluidoEn": "2026-01-15T10:30:00Z",
+            "vigenteHasta": "2026-01-15T10:30:00Z",
+            "deudaViva": [
+              {
+                "monto": "4.44",
+                "moneda": "BOB"
+              }
+            ],
+            "deudaCastigada": [],
+            "deudaSinConfirmar": false
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU27-01",
+        "mensaje": "Sin causa vigente",
+        "detalle": {},
+        "trazaId": "traza-listarRestriccionesDeCobranza-rechazo"
+      }
+    }
+  }
+}
