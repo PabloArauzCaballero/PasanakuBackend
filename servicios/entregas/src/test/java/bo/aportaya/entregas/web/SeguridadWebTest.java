@@ -59,6 +59,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador cu18VerificarPorOperador;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada reenviarEntregaRechazada;
+
+    @MockitoBean
     private TitularDeLaBilletera titularDeLaBilletera;
 
     /** CORR-A H2: el controlador los inyecta; aca no se ejercitan (ver {@code CuentaDeCobroWebTest}). */
