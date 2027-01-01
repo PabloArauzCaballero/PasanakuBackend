@@ -48,6 +48,23 @@ sale una sola orden nueva; cualquier otra combinación se rechaza sin efecto.
 | H1.S3.M1 | Gates locales (regenerar, verificar_*, spotless, barrido) | Sin deriva | salida literal | HECHO |
 | H1.S3.M2 | PR en borrador a dev y CI en verde | Corridas verdes | `gh pr checks` | HECHO |
 
+## H2 — Correcciones de la revisión independiente del PR #1293 (sobre `b7e2abe15e`)
+**CA:** Dado un aviso del banco sin conciliar, una firma ajena o la cuenta rechazada, cuando se intenta reenviar, entonces no
+sale ninguna orden. **DoD:** cada control con una prueba que falla sin él; CI del PR en verde. **Estado:** A MEDIAS
+
+### H2.S1 — Hallazgos
+**CA:** ídem H2. **DoD:** ídem. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | ALTA: una devolución (parcial o total) o una incidencia abierta que nombre una orden frena pedir y aprobar, comprobado bajo candado | Antes del pedido, entre pedido y aprobación y a la vez: no sale otra orden | `CU28ReenvioAvisosDelBancoTest`, roja sin el control | HECHO |
+| H2.S1.M2 | MEDIA: firmas del reenvío atadas a la sesión e inmutables tras la aprobación | Con `svc_entregas` no se firma por otro ni se cambia lo aprobado | `CU28ReenvioFirmasTest`, roja sin los disparadores; `aplicar.sql` dos veces | HECHO |
+| H2.S1.M3 | BAJA 1: quien aprueba ve banco y cuenta enmascarada; no se reenvía a la cuenta rechazada; la aprobación lleva la cuenta mirada | A la rechazada: AP-CU28-32; cuenta cambiada: AP-CU28-34 | `CU28ReenvioCuentaTest`, `reenvio.spec.ts` | HECHO |
+| H2.S1.M4 | BAJA 2: referencia de la constancia FINANCIERO en el catálogo y fuera del DETAIL de PostgreSQL | El error de la base no la repite | `CU28ReenvioCuentaTest`, roja con `logServerErrorDetail: true` | HECHO |
+| H2.S1.M5 | BAJA 3: prueba que defiende `referencia_proveedor IS NULL` en la escritura | Sin la condición, roja | `CU28ReenvioDeEntregaTest` | HECHO |
+| H2.S1.M6 | PLAN y REPORTE con el caso de la devolución | Archivos al día | este archivo y `REPORTE.md` | HECHO |
+| H2.S1.M7 | CI del PR en verde con las correcciones | Corridas verdes | `gh pr checks 1293` | EN CURSO: falta la corrida |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

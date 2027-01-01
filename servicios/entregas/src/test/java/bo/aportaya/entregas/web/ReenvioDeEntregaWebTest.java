@@ -26,7 +26,8 @@ class ReenvioDeEntregaWebTest {
     private static final UUID ORDEN = UUID.fromString("eeeeeeee-0000-4000-8000-000000000001");
     private static final String PEDIDO = "{\"constancias\":[{\"ordenId\":\"" + ORDEN
             + "\",\"referencia\":\"CONSTANCIA-1\",\"fecha\":\"2027-01-01\"}]}";
-    private static final String APROBACION = "{\"pedidoId\":\"eeeeeeee-0000-4000-8000-000000000002\"}";
+    private static final String APROBACION =
+            "{\"pedidoId\":\"eeeeeeee-0000-4000-8000-000000000002\",\"cuentaDestinoId\":\"eeeeeeee-0000-4000-8000-000000000003\"}";
 
     @Autowired
     private MockMvc mvc;
@@ -75,7 +76,7 @@ class ReenvioDeEntregaWebTest {
     void aprobarNuevaYRepetida() throws Exception {
         var nueva = new ReenviarEntregaRechazada.Aprobado(ORDEN, ORDEN, "ENVIADA_A_PROVEEDOR", true);
         var repetida = new ReenviarEntregaRechazada.Aprobado(ORDEN, ORDEN, "ENVIADA_A_PROVEEDOR", false);
-        when(reenvio.aprobar(any(), any(), any(), any())).thenReturn(nueva, repetida);
+        when(reenvio.aprobar(any(), any(), any(), any(), any())).thenReturn(nueva, repetida);
 
         aprobar("ENTREGA_AUTORIZAR")
                 .andExpect(status().isCreated())

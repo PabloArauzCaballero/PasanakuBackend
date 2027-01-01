@@ -221,7 +221,8 @@ public class DesembolsosController implements DesembolsosApi {
     public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.SalidaAprobacionDeReenvio> aprobarReenvioDeEntrega(
             UUID ordenId, bo.aportaya.entregas.web.generado.modelo.EntradaAprobacionDeReenvio cuerpo) {
         Traza.marcarCasoDeUso("CU-28", ordenId.toString());
-        var salida = reenvio.aprobar(ordenId, cuerpo.getPedidoId(), cuerpo.getEvidenciaMfa(), sesion.actual());
+        var salida = reenvio.aprobar(
+                ordenId, cuerpo.getPedidoId(), cuerpo.getCuentaDestinoId(), cuerpo.getEvidenciaMfa(), sesion.actual());
         var respuesta = new bo.aportaya.entregas.web.generado.modelo.SalidaAprobacionDeReenvio();
         respuesta.setOrdenId(salida.ordenId());
         respuesta.setEntregaId(salida.entregaId());

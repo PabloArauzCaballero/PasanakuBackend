@@ -3,6 +3,7 @@ package bo.aportaya.entregas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
 import bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada;
@@ -14,10 +15,12 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +62,33 @@ class CU28ReenvioStepUpTest extends BaseDeStepUp {
                 emitirCU,
                 Reloj.delSistema(),
                 true);
+        // La rechazada fue por la cuenta: quien cobra registra otra y la deja como principal.
+        UUID beneficiario = dslFixtura
+                .fetchOne("SELECT usuario_id FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?", f.cuentaId())
+                .get(0, UUID.class);
+        UUID otra = comoServicio(() -> cuentaCU.registrar(
+                        new EntradaRegistro(
+                                "AHORRO",
+                                "Otro Banco",
+                                "5011122233",
+                                "Rosa Condori",
+                                "6123456",
+                                "Rosa Condori",
+                                "6123456",
+                                "BOB"),
+                        ContextoSesion.de(
+                                beneficiario,
+                                "PARTICIPANTE",
+                                new Traza(UUID.randomUUID().toString()))))
+                .cuentaId();
+        fixtura.verificadaPorElVerificador(otra);
+        dslFixtura.execute(
+                "UPDATE entregas.cuenta_bancaria_beneficiario SET es_principal = false WHERE usuario_id = ?",
+                beneficiario);
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET es_principal = true WHERE id = ?", otra);
+        dslFixtura.execute(
+                "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
+                otra);
         var constancia = new ConstanciaPedida(
                 vieja.ordenId(), "CONSTANCIA-PRUEBA-2", LocalDate.now(ZoneId.of("America/La_Paz")));
         var pedido = caso.pedir(vieja.ordenId(), List.of(constancia), tesoreria)
@@ -67,7 +97,7 @@ class CU28ReenvioStepUpTest extends BaseDeStepUp {
         int gastadas = consumos(f.entregaId());
 
         for (String mala : new String[] {null, emisor.deOtro(EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))}) {
-            assertThatThrownBy(() -> caso.aprobar(vieja.ordenId(), pedido, mala, aprueba))
+            assertThatThrownBy(() -> caso.aprobar(vieja.ordenId(), pedido, otra, mala, aprueba))
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo(mala == null ? "AP-CU28-10" : "AP-CU28-11"));
@@ -79,6 +109,7 @@ class CU28ReenvioStepUpTest extends BaseDeStepUp {
         var aprobado = caso.aprobar(
                 vieja.ordenId(),
                 pedido,
+                otra,
                 emisor.correcta(aprueba.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId())),
                 aprueba);
 

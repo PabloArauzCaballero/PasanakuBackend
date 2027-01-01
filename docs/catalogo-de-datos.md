@@ -4913,7 +4913,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `devuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelta en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `devolucion_ref` | VARCHAR(80) | Atributo que representa devolucion ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional, restricción única. | NINGUNA |
 | `motivo_devolucion` | VARCHAR(40) | Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. | VARCHAR(40), opcional. | NINGUNA |
-| `constancia_referencia` | VARCHAR(60) | Atributo que representa constancia referencia en el modelo de `orden_desembolso`. | VARCHAR(60), opcional. | NINGUNA |
+| `constancia_referencia` | VARCHAR(60) | Atributo que representa constancia referencia en el modelo de `orden_desembolso`. | VARCHAR(60), opcional, sensibilidad financiero. | FINANCIERO |
 | `constancia_fecha` | DATE | Marca temporal o fecha de constancia en `orden_desembolso`. | DATE, opcional. | NINGUNA |
 | `constancia_cargada_por` | UUID | Atributo que representa constancia cargada por en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
 | `constancia_cargada_en` | TIMESTAMPTZ | Marca temporal o fecha de constancia cargada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |

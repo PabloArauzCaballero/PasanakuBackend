@@ -14,6 +14,7 @@ spring:
       maximum-pool-size: 5     # la SUMA de los catorce no supera max_connections
       data-source-properties:
         prepareThreshold: 0         # PgBouncer en modo transaccion
+        logServerErrorDetail: false # el DETAIL de PostgreSQL repite la fila rechazada (constancia del banco, cuenta)
   kafka:
     bootstrap-servers: ${KAFKA_URL}
     consumer:

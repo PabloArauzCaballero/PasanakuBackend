@@ -2037,7 +2037,7 @@
         "description": "## Aprobar el reenvio; emite una sola orden nueva\n\nENTREGA_AUTORIZAR, operador, distinto de quien pidio y de quien autorizo la entrega, con segundo factor (acto EMITIR_DESEMBOLSO, recurso = la entrega, monto = su neto), sin convivencia. Emite la orden nueva con las mismas precondiciones de dinero que la automatica. Idempotente: repetirlo devuelve la orden ya emitida (200).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `aprobarReenvioDeEntrega` |\n| **Ruta** | `POST /api/v1/desembolsos/{ordenId}/reenvio/aprobacion` |\n| **Permiso** | `ENTREGA_AUTORIZAR` |\n| **Respuestas** | `200`, `201`, `401`, `403`, `404`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU28-14` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"pedidoId\": \"{{pedidoId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"pedidoId\": \"{{pedidoId}}\",\n  \"cuentaDestinoId\": \"{{cuentaDestinoId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

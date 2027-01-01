@@ -30,8 +30,8 @@ class CU28ReenvioCarrerasTest extends BaseDeReenvio {
             UUID pedido = pedido(vieja.ordenId());
             ContextoSesion otra = misma ? aprueba : deOperador();
 
-            List<Object> resultados =
-                    aLaVez(List.of(aprueba, otra), quien -> encendido().aprobar(vieja.ordenId(), pedido, FIRMA, quien));
+            List<Object> resultados = aLaVez(List.of(aprueba, otra), quien -> encendido()
+                    .aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, quien));
 
             assertThat(ordenes(c.entregaId())).isEqualTo(2);
             assertThat(resultados).filteredOn(r -> r instanceof ErrorDeNegocio).hasSize(misma ? 0 : 1);
@@ -50,7 +50,8 @@ class CU28ReenvioCarrerasTest extends BaseDeReenvio {
         pago(vieja.ordenId(), "PAGO-TARDIO-1");
 
         assertThat(encendido().consultar(vieja.ordenId(), pide).impedimento()).isEqualTo(Impedimento.PAGO_INFORMADO);
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), pedido, FIRMA, aprueba)))
+        assertThat(codigoDe(
+                        () -> encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba)))
                 .isEqualTo("AP-CU28-32");
         assertThat(ordenes(c.entregaId())).isEqualTo(1);
         assertThat(asientos(c.entregaId())).isEmpty();
@@ -63,7 +64,8 @@ class CU28ReenvioCarrerasTest extends BaseDeReenvio {
     void tardiaDespuesDeReenviar() {
         Caso c = caso(true, true);
         SalidaOrden vieja = rechazada(c);
-        var nueva = encendido().aprobar(vieja.ordenId(), pedido(vieja.ordenId()), FIRMA, aprueba);
+        var nueva =
+                encendido().aprobar(vieja.ordenId(), pedido(vieja.ordenId()), destino(vieja.ordenId()), FIRMA, aprueba);
 
         pago(vieja.ordenId(), "PAGO-TARDIO-2");
         pago(nueva.ordenId(), "PAGO-NUEVO-2");
@@ -100,8 +102,8 @@ class CU28ReenvioCarrerasTest extends BaseDeReenvio {
                 return null;
             }));
             esperar(escrito);
-            Future<String> aprobacion =
-                    hilos.submit(() -> codigoDe(() -> encendido().aprobar(vieja.ordenId(), pedido, FIRMA, aprueba)));
+            Future<String> aprobacion = hilos.submit(() -> codigoDe(
+                    () -> encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba)));
             esperarAQueHayaUnaBloqueada();
             seguir.countDown();
 
@@ -141,28 +143,6 @@ class CU28ReenvioCarrerasTest extends BaseDeReenvio {
             return resultados;
         } finally {
             hilos.shutdownNow();
-        }
-    }
-
-    private static void esperar(CountDownLatch senal) {
-        try {
-            assertThat(senal.await(30, TimeUnit.SECONDS)).isTrue();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(e);
-        }
-    }
-
-    /** Se espera por condicion: la base dice que hay una conexion esperando un candado. */
-    private void esperarAQueHayaUnaBloqueada() {
-        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        String bloqueadas =
-                """
-                SELECT count(*)::int FROM pg_stat_activity
-                 WHERE wait_event_type = 'Lock' AND datname = current_database()""";
-        while (contar(bloqueadas) == 0) {
-            assertThat(System.nanoTime()).isLessThan(limite);
-            Thread.onSpinWait();
         }
     }
 }

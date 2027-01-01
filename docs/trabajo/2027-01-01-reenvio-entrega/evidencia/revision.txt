@@ -1,0 +1,42 @@
+== Correcciones de la revisión de b7e2abe15e (base origin/dev f5b6db6701). Base propia en PostgreSQL 127.0.0.1:5433.
+
+== Controles quitados a propósito: las pruebas quedan rojas
+-- A: sin el aviso del banco, sin el bloqueo de cuenta, sin 'referencia_proveedor IS NULL' y con logServerErrorDetail: true
+CU28ReenvioAvisosDelBancoTest > Dada una devolución que se está escribiendo · Cuando se aprueba a la vez · Entonces la aprobación la espera y no sale otra orden FAILED
+CU28ReenvioAvisosDelBancoTest > Dado un pedido de reenvío · Cuando antes de aprobarlo el banco devuelve plata de la orden rechazada · Entonces no sale otra orden FAILED
+CU28ReenvioAvisosDelBancoTest > Dada una orden rechazada con una devolución parcial o total del banco · Cuando se la quiere pedir · Entonces frena con AVISO_SIN_CONCILIAR FAILED
+CU28ReenvioCuentaTest > Dada una orden con constancia · Cuando la base rechaza una escritura sobre ella · Entonces el error no repite la referencia del banco FAILED
+CU28ReenvioCuentaTest > Dada una orden rechazada por la cuenta · Cuando quien cobra no registró otra · Entonces no se puede volver a enviar a la misma FAILED
+CU28ReenvioDeEntregaTest > Dada una orden rechazada con un pago informado · Cuando se intenta escribir la aprobación · Entonces no se escribe FAILED
+23 tests completed, 6 failed
+BUILD FAILED in 47s
+-- B: el aviso leído ANTES del candado
+CU28ReenvioAvisosDelBancoTest > Dada una devolución que se está escribiendo · Cuando se aprueba a la vez · Entonces la aprobación la espera y no sale otra orden FAILED
+3 tests completed, 1 failed
+BUILD FAILED in 18s
+-- C: sin los disparadores R-DES-12
+CU28ReenvioFirmasTest > Dado un reenvío aprobado · Cuando se intenta borrar la aprobación o cambiar la constancia · Entonces la base lo rechaza con R-DES-12 FAILED
+CU28ReenvioFirmasTest > Dado un pedido de reenvío · Cuando quien lo hizo le pone otra firma en la base para aprobarlo · Entonces la base lo rechaza con R-DES-12 FAILED
+3 tests completed, 2 failed
+BUILD FAILED in 14s
+
+== Con los controles: spotlessCheck testBarrido
+BUILD SUCCESSFUL in 1m 59s
+== test / webTest / contractTest / comun-pruebas
+entregas test 129, 0 fallas · webTest 151, 0 fallas · comun-pruebas 84, 0 fallas
+ArranqueYRecorridoDelContratoTest > contrato: ninguna entrada invalida, en ninguna operacion, termina en un error del servidor FAILED
+17 tests completed, 1 failed
+BUILD FAILED in 58s
+== entregas integrationTest completo (las 16 fallas son por falta de Docker en la Mac: Combinaciones 8, IdempotenciaPersistida 4, Arranque 1, ArranqueConEventosPrevios 1, ArranqueYRecorrido 1, CU22AntesDeArrancarKafka 1)
+495 tests completed, 16 failed
+BUILD FAILED in 10m 36s
+== verificar_* / registrar_esquemas
+verificar_criterios exit 0
+verificar_boveda exit 0
+verificar_frontend exit 0
+verificar_seguridad exit 0
+extraer --verificar: 329 esquemas en el codigo, 329 en disco, 0 con deriva
+== backoffice: test:front y lint
+ Test Files  405 passed (405)
+      Tests  3000 passed (3000)
+TODO OK

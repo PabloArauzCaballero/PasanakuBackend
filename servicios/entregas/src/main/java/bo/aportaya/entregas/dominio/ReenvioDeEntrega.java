@@ -15,7 +15,8 @@ import java.util.regex.Pattern;
  * ordenadas de la mas vieja a la mas nueva. Sin base ni red: lo que decide la pantalla y lo que decide la escritura es
  * esto mismo.
  */
-public record ReenvioDeEntrega(String estadoDeLaEntrega, List<Orden> ordenes) {
+public record ReenvioDeEntrega(
+        String estadoDeLaEntrega, List<Orden> ordenes, boolean avisoSinConciliar, boolean cuentaRechazada) {
 
     private static final Pattern REFERENCIA = Pattern.compile("[A-Za-z0-9][A-Za-z0-9 ./_-]{3,59}");
     private static final List<String> SIN_VIDA =
@@ -27,7 +28,9 @@ public record ReenvioDeEntrega(String estadoDeLaEntrega, List<Orden> ordenes) {
         NO_RECHAZADA,
         HAY_OTRA_ORDEN,
         PAGO_INFORMADO,
-        ENTREGA_NO_AUTORIZADA
+        AVISO_SIN_CONCILIAR,
+        ENTREGA_NO_AUTORIZADA,
+        CUENTA_RECHAZADA
     }
 
     public record Constancia(String referencia, LocalDate fecha, UUID cargadaPor, OffsetDateTime cargadaEn) {}
@@ -81,8 +84,16 @@ public record ReenvioDeEntrega(String estadoDeLaEntrega, List<Orden> ordenes) {
         if (ordenes.stream().anyMatch(o -> "RECHAZADA".equals(o.estado()) && o.pagoInformado())) {
             return Optional.of(Impedimento.PAGO_INFORMADO);
         }
+        // Una devolucion u otra diferencia sin conciliar: puede haber plata movida que la constancia no cuenta.
+        if (avisoSinConciliar) {
+            return Optional.of(Impedimento.AVISO_SIN_CONCILIAR);
+        }
         if (!"AUTORIZADA".equals(estadoDeLaEntrega)) {
             return Optional.of(Impedimento.ENTREGA_NO_AUTORIZADA);
+        }
+        // El banco rechazo esa cuenta por algo que no cambia esperando: a ella no se le vuelve a enviar.
+        if (cuentaRechazada) {
+            return Optional.of(Impedimento.CUENTA_RECHAZADA);
         }
         return Optional.empty();
     }

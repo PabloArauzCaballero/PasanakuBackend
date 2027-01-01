@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada;
+import bo.aportaya.entregas.web.generado.modelo.CuentaDestinoDelReenvio;
 import bo.aportaya.entregas.web.generado.modelo.EstadoDelReenvio;
 import bo.aportaya.entregas.web.generado.modelo.OrdenPorDocumentar;
 import bo.aportaya.entregas.web.generado.modelo.PedidoDeReenvio;
@@ -43,6 +44,15 @@ final class MapeoDelReenvio {
             salida.setPedido(pedido);
         }
         salida.setOrdenNuevaId(e.ordenNueva());
+        var d = e.destino();
+        if (d != null) {
+            var cuenta = new CuentaDestinoDelReenvio();
+            cuenta.setCuentaId(d.cuentaId());
+            cuenta.setBanco(d.banco());
+            cuenta.setNumeroEnmascarado(d.numeroEnmascarado());
+            cuenta.setYaRechazoUnEnvio(d.yaRechazo());
+            salida.setCuentaDestino(cuenta);
+        }
         return salida;
     }
 }

@@ -39287,6 +39287,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo ordenNuevaId de la operación"
+        },
+        {
+          "nombre": "cuentaDestino",
+          "tipo": "CuentaDestinoDelReenvio",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta a la que saldria la plata. Ausente si quien cobra no tiene hoy una cuenta verificada."
         }
       ]
     },
@@ -39307,7 +39314,13 @@
         "pedidoPor": {},
         "pedidoEn": {}
       },
-      "ordenNuevaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "ordenNuevaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaDestino": {
+        "cuentaId": {},
+        "banco": {},
+        "numeroEnmascarado": {},
+        "yaRechazoUnEnvio": {}
+      }
     },
     "decisiones": [
       {
@@ -39441,6 +39454,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo ordenNuevaId de la operación"
+        },
+        {
+          "nombre": "cuentaDestino",
+          "tipo": "CuentaDestinoDelReenvio",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta a la que saldria la plata. Ausente si quien cobra no tiene hoy una cuenta verificada."
         }
       ]
     },
@@ -39465,7 +39485,13 @@
         "pedidoPor": {},
         "pedidoEn": {}
       },
-      "ordenNuevaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "ordenNuevaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaDestino": {
+        "cuentaId": {},
+        "banco": {},
+        "numeroEnmascarado": {},
+        "yaRechazoUnEnvio": {}
+      }
     },
     "decisiones": [
       {
@@ -39559,6 +39585,13 @@
           "descripcion": "El pedido que se miro"
         },
         {
+          "nombre": "cuentaDestinoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La cuenta que vio quien aprueba; si ya no es la que corresponde, AP-CU28-34"
+        },
+        {
           "nombre": "evidenciaMfa",
           "tipo": "string",
           "requerido": false,
@@ -39602,6 +39635,7 @@
     },
     "payloadEjemplo": {
       "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {

@@ -3842,6 +3842,37 @@ CREATE TRIGGER tg_proveedor_pago_firma_rechaza
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.rechazado_por IS NOT NULL AND NEW.rechazado_por IS DISTINCT FROM OLD.rechazado_por
                      AND NEW.rechazado_por IS DISTINCT FROM fn_seg_usuario_actual())
   EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-TAR-34');
+-- R-DES-12 · en un reenvio, quien escribe la constancia, el pedido o la aprobacion es quien tiene la sesion: si cambia un
+-- dato, su firma pasa a ser la de la sesion (un pedido sin aprobar se reemplaza entero, no se reescribe a nombre de otro).
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_alta ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_alta
+  BEFORE INSERT ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+       NEW.constancia_cargada_por IS NOT NULL AND NEW.constancia_cargada_por IS DISTINCT FROM fn_seg_usuario_actual()
+    OR NEW.reenvio_pedido_por IS NOT NULL AND NEW.reenvio_pedido_por IS DISTINCT FROM fn_seg_usuario_actual()
+    OR NEW.reenvio_aprobado_por IS NOT NULL AND NEW.reenvio_aprobado_por IS DISTINCT FROM fn_seg_usuario_actual()))
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_constancia ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_constancia
+  BEFORE UPDATE ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (NEW.constancia_referencia, NEW.constancia_fecha, NEW.constancia_cargada_por, NEW.constancia_cargada_en)
+     IS DISTINCT FROM (OLD.constancia_referencia, OLD.constancia_fecha, OLD.constancia_cargada_por, OLD.constancia_cargada_en)
+     AND NEW.constancia_cargada_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_pide ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_pide
+  BEFORE UPDATE ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (NEW.reenvio_pedido, NEW.reenvio_pedido_por, NEW.reenvio_pedido_en)
+     IS DISTINCT FROM (OLD.reenvio_pedido, OLD.reenvio_pedido_por, OLD.reenvio_pedido_en)
+     AND NEW.reenvio_pedido_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
+DROP TRIGGER IF EXISTS tg_orden_desembolso_firma_aprueba ON entregas.orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_firma_aprueba
+  BEFORE UPDATE ON entregas.orden_desembolso
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (NEW.reenvio_aprobado_por, NEW.reenvio_aprobado_en, NEW.reenvio_orden)
+     IS DISTINCT FROM (OLD.reenvio_aprobado_por, OLD.reenvio_aprobado_en, OLD.reenvio_orden)
+     AND NEW.reenvio_aprobado_por IS DISTINCT FROM fn_seg_usuario_actual())
+  EXECUTE FUNCTION fn_seg_firma_de_la_sesion('R-DES-12');
 DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_firma_pide ON grupos.solicitud_sustitucion;
 CREATE TRIGGER tg_solicitud_sustitucion_firma_pide
   BEFORE INSERT ON grupos.solicitud_sustitucion
@@ -7654,6 +7685,7 @@ CREATE TRIGGER tg_aviso_de_restitucion
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 | R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden. Se libera solo cuando cada pago hecho o posible tiene su devolución | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-11 | Volver a enviar una orden rechazada exige la constancia del banco y dos personas: no aprueba quien pidió ni quien cargó la constancia | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
+| R-DES-12 | La constancia, el pedido y la aprobación de un reenvío los firma quien los escribe, y aprobados no se cambian ni se borran | Antifraude · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
 ```sql
@@ -7719,6 +7751,27 @@ ALTER TABLE orden_desembolso
            OR (reenvio_aprobado_por IS NOT NULL AND reenvio_aprobado_en IS NOT NULL AND reenvio_orden IS NOT NULL
                AND reenvio_aprobado_por <> reenvio_pedido_por
                AND reenvio_aprobado_por <> constancia_cargada_por))));
+
+-- R-DES-12 · lo aprobado de un reenvio no cambia ni se borra, tampoco para el dueño de la base: la constancia, el pedido
+-- y la aprobacion quedan como se aprobaron. El mensaje no repite la referencia del banco. Quien puede firmar cada dato
+-- antes de aprobar esta junto a las demas firmas de la sesion (tg_orden_desembolso_firma_*).
+CREATE OR REPLACE FUNCTION fn_orden_desembolso_reenvio_aprobado() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-DES-12: el reenvio de la orden % ya esta aprobado; no cambia mas', NEW.id;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_desembolso_reenvio_aprobado ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_reenvio_aprobado
+  BEFORE UPDATE ON orden_desembolso
+  FOR EACH ROW WHEN (OLD.reenvio_aprobado_por IS NOT NULL AND
+       (NEW.constancia_referencia, NEW.constancia_fecha, NEW.constancia_cargada_por, NEW.constancia_cargada_en,
+        NEW.reenvio_pedido, NEW.reenvio_pedido_por, NEW.reenvio_pedido_en,
+        NEW.reenvio_aprobado_por, NEW.reenvio_aprobado_en, NEW.reenvio_orden)
+       IS DISTINCT FROM
+       (OLD.constancia_referencia, OLD.constancia_fecha, OLD.constancia_cargada_por, OLD.constancia_cargada_en,
+        OLD.reenvio_pedido, OLD.reenvio_pedido_por, OLD.reenvio_pedido_en,
+        OLD.reenvio_aprobado_por, OLD.reenvio_aprobado_en, OLD.reenvio_orden))
+  EXECUTE FUNCTION fn_orden_desembolso_reenvio_aprobado();
 
 ALTER TABLE intento_desembolso
   ADD CONSTRAINT uq_intento_desembolso_numero UNIQUE (orden_desembolso_id, numero_intento),

@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.aplicacion.LecturaDelReenvio.Mirada;
 import bo.aportaya.entregas.dominio.ReenvioDeEntrega;
 import bo.aportaya.entregas.dominio.ReenvioDeEntrega.ConstanciaPedida;
 import bo.aportaya.entregas.dominio.ReenvioDeEntrega.Impedimento;
@@ -18,10 +19,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +44,7 @@ public class ReenviarEntregaRechazada {
     private final TransactionOperations transaccion;
     private final ReenvioRepositorio reenvios;
     private final EntregaRepositorio entregas;
-    private final CuentaDestinoRepositorio cuentas;
+    private final LecturaDelReenvio lectura;
     private final MedidaDeCuenta medidas;
     private final CU28EmitirDesembolso emision;
     private final Reloj reloj;
@@ -65,7 +64,7 @@ public class ReenviarEntregaRechazada {
         this.transaccion = transaccion;
         this.reenvios = reenvios;
         this.entregas = entregas;
-        this.cuentas = cuentas;
+        this.lectura = new LecturaDelReenvio(reenvios, entregas, cuentas);
         this.medidas = medidas;
         this.emision = emision;
         this.reloj = reloj;
@@ -80,11 +79,13 @@ public class ReenviarEntregaRechazada {
             Impedimento impedimento,
             List<ReenvioDeEntrega.Orden> porDocumentar,
             ReenvioDeEntrega.Pedido pedido,
-            UUID ordenNueva) {}
+            UUID ordenNueva,
+            Destino destino) {}
+
+    /** La cuenta a la que saldria la plata, solo enmascarada. {@code yaRechazo}: el banco ya rechazo un envio a ella. */
+    public record Destino(UUID cuentaId, String banco, String numeroEnmascarado, boolean yaRechazo) {}
 
     public record Aprobado(UUID ordenId, UUID entregaId, String estado, boolean esNueva) {}
-
-    private record Mirada(UUID entregaId, EntregaRepositorio.Entrega entrega, ReenvioDeEntrega reenvio) {}
 
     public Estado consultar(UUID ordenId, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, SOLO_OPERADOR);
@@ -94,11 +95,12 @@ public class ReenviarEntregaRechazada {
     public Estado pedir(UUID ordenId, List<ConstanciaPedida> constancias, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, SOLO_OPERADOR);
         exigirEncendido();
-        var porOrden = porOrden(constancias);
+        var porOrden = ExigenciasDelReenvio.porOrden(constancias);
         return enTransaccion(ctx, dsl -> {
             var antes = mirar(dsl, ordenId);
-            var reenvio = new ReenvioDeEntrega(antes.entrega().estado(), reenvios.bloquear(dsl, antes.entregaId()));
-            exigirSinImpedimento(reenvio, ordenId);
+            var reenvio =
+                    lectura.bloqueando(dsl, ordenId, antes.entregaId(), ahora()).reenvio();
+            ExigenciasDelReenvio.exigirSinImpedimento(reenvio, ordenId);
             var hoy = LocalDate.ofInstant(reloj.ahora(), LA_PAZ);
             if (!reenvio.cubren(porOrden, hoy, LA_PAZ)) {
                 throw new ReenvioRechazado.ConstanciaInvalida();
@@ -109,10 +111,10 @@ public class ReenviarEntregaRechazada {
             var ahora = ahora();
             for (var o : reenvio.porDocumentar()) {
                 var c = porOrden.get(o.id());
-                exigirEscrita(
+                ExigenciasDelReenvio.exigirEscrita(
                         reenvios.documentar(dsl, o.id(), c.referencia().strip(), c.fecha(), ctx.usuarioId(), ahora));
             }
-            exigirEscrita(reenvios.pedir(dsl, ordenId, UUID.randomUUID(), ctx.usuarioId(), ahora));
+            ExigenciasDelReenvio.exigirEscrita(reenvios.pedir(dsl, ordenId, UUID.randomUUID(), ctx.usuarioId(), ahora));
             anotar(dsl, ordenId, "ACTUALIZACION", "Pide volver a enviar con la constancia del banco", ctx);
             BITACORA.info("reenvio de la orden {}: pedido por {}", ordenId, ctx.usuarioId());
             return estado(mirar(dsl, ordenId), ordenId);
@@ -120,7 +122,8 @@ public class ReenviarEntregaRechazada {
     }
 
     /** Idempotente: el doble toque o el reintento devuelven la orden que ya salio. */
-    public Aprobado aprobar(UUID ordenId, UUID pedidoId, String evidenciaMfa, ContextoSesion ctx) {
+    public Aprobado aprobar(
+            UUID ordenId, UUID pedidoId, UUID cuentaDestinoId, String evidenciaMfa, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, SOLO_OPERADOR);
         var mirada = enTransaccion(ctx, dsl -> mirar(dsl, ordenId));
         var previa = yaAprobada(mirada, ordenId, pedidoId, ctx);
@@ -128,14 +131,14 @@ public class ReenviarEntregaRechazada {
             return previa;
         }
         exigirEncendido();
-        exigirAprobable(mirada.reenvio(), ordenId, pedidoId, ctx.usuarioId());
+        ExigenciasDelReenvio.exigirAprobable(mirada.reenvio(), ordenId, pedidoId, ctx.usuarioId());
         // Sin convivencia: es una operacion nueva, no hay clientes que todavia no manden la evidencia.
         if (evidenciaMfa == null || evidenciaMfa.isBlank()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(28, 10), "Confirmá el reenvío con tu segundo factor y volvé a intentarlo.");
         }
         try {
-            return emitir(mirada, ordenId, pedidoId, evidenciaMfa, ctx);
+            return emitir(mirada, ordenId, pedidoId, cuentaDestinoId, evidenciaMfa, ctx);
         } catch (ErrorDeNegocio perdio) {
             // Otro pedido identico gano la carrera (el mismo boton dos veces): se devuelve su orden.
             var ganadora = yaAprobada(enTransaccion(ctx, dsl -> mirar(dsl, ordenId)), ordenId, pedidoId, ctx);
@@ -146,12 +149,14 @@ public class ReenviarEntregaRechazada {
         }
     }
 
-    private Aprobado emitir(Mirada mirada, UUID ordenId, UUID pedidoId, String evidenciaMfa, ContextoSesion ctx) {
+    private Aprobado emitir(
+            Mirada mirada, UUID ordenId, UUID pedidoId, UUID cuentaDestinoId, String evidenciaMfa, ContextoSesion ctx) {
         var entrega = mirada.entrega();
-        var destino = enTransaccion(ctx, dsl -> entregas.usuarioBeneficiario(dsl, entrega.id())
-                .flatMap(b -> cuentas.aptaDe(dsl, b, entrega.neto().moneda().name(), ahora())));
-        var cuenta = destino.orElseThrow(() -> new ErrorDeNegocio(
-                CodigoError.de(28, 2), "La persona que cobra no tiene una cuenta verificada a la que enviarle."));
+        var cuenta = mirada.destino()
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(28, 2),
+                        "La persona que cobra no tiene una cuenta verificada a la que enviarle."));
+        ExigenciasDelReenvio.exigirLaCuentaMirada(mirada, cuentaDestinoId);
         // La medida vive en identidad: se pregunta fuera de la transaccion; sin respuesta, se retiene.
         boolean retenida = medidas.consultar(cuenta.usuarioId()) != MedidaDeCuenta.Respuesta.LIBRE;
         var anterior = mirada.reenvio().orden(ordenId).orElseThrow();
@@ -166,8 +171,9 @@ public class ReenviarEntregaRechazada {
         var salida = emision.emitirConfirmando(entrada, ctx, new AlrededorDeLaEmision() {
             @Override
             public void antes(DSLContext dsl) {
-                var reenvio = new ReenvioDeEntrega(entrega.estado(), reenvios.bloquear(dsl, entrega.id()));
-                exigirAprobable(reenvio, ordenId, pedidoId, ctx.usuarioId());
+                var ahoraMismo = lectura.bloqueando(dsl, ordenId, entrega.id(), ahora());
+                ExigenciasDelReenvio.exigirAprobable(ahoraMismo.reenvio(), ordenId, pedidoId, ctx.usuarioId());
+                ExigenciasDelReenvio.exigirLaCuentaMirada(ahoraMismo, cuentaDestinoId);
             }
 
             @Override
@@ -196,53 +202,14 @@ public class ReenviarEntregaRechazada {
         return new Aprobado(nueva.id(), mirada.entregaId(), nueva.estado(), false);
     }
 
-    private void exigirAprobable(ReenvioDeEntrega reenvio, UUID ordenId, UUID pedidoId, UUID quien) {
-        var pedido = reenvio.orden(ordenId).orElseThrow().pedido();
-        if (pedido == null || !pedido.id().equals(pedidoId)) {
-            throw new ReenvioRechazado.PedidoCambiado();
-        }
-        if (!reenvio.puedeAprobar(quien, pedido)) {
-            throw new ReenvioRechazado.MismaPersona();
-        }
-        if (reenvio.orden(ordenId).orElseThrow().aprobadoPor() != null) {
-            throw new ReenvioRechazado.PedidoCambiado();
-        }
-        exigirSinImpedimento(reenvio, ordenId);
-        if (!reenvio.todasDocumentadas()) {
-            throw new ReenvioRechazado.ConstanciaInvalida();
-        }
-    }
-
-    private static void exigirSinImpedimento(ReenvioDeEntrega reenvio, UUID ordenId) {
-        reenvio.impedimento(ordenId).ifPresent(i -> {
-            throw new ReenvioRechazado.NoReenviable(i);
-        });
-    }
-
-    private static void exigirEscrita(boolean escrita) {
-        if (!escrita) {
-            throw new ReenvioRechazado.PedidoCambiado();
-        }
-    }
-
     private void exigirEncendido() {
         if (!habilitado) {
             throw new ReenvioRechazado.Apagado();
         }
     }
 
-    private static Map<UUID, ConstanciaPedida> porOrden(List<ConstanciaPedida> constancias) {
-        if (constancias.stream().map(ConstanciaPedida::ordenId).distinct().count() != constancias.size()) {
-            throw new ReenvioRechazado.ConstanciaInvalida();
-        }
-        return constancias.stream().collect(Collectors.toMap(ConstanciaPedida::ordenId, Function.identity()));
-    }
-
     private Mirada mirar(DSLContext dsl, UUID ordenId) {
-        var entregaId =
-                reenvios.entregaDe(dsl, ordenId).orElseThrow(() -> new CU28AnularOrden.OrdenNoEncontrada(ordenId));
-        var entrega = entregas.ver(dsl, entregaId).orElseThrow(() -> new CU28AnularOrden.OrdenNoEncontrada(ordenId));
-        return new Mirada(entregaId, entrega, new ReenvioDeEntrega(entrega.estado(), reenvios.ordenes(dsl, entregaId)));
+        return lectura.mirar(dsl, ordenId, ahora());
     }
 
     private Estado estado(Mirada m, UUID ordenId) {
@@ -259,7 +226,10 @@ public class ReenviarEntregaRechazada {
                 impedimento,
                 m.reenvio().porDocumentar(),
                 orden.pedido(),
-                orden.ordenNueva());
+                orden.ordenNueva(),
+                m.destino()
+                        .map(c -> new Destino(c.id(), c.entidad(), c.enmascarado(), m.yaRechazo()))
+                        .orElse(null));
     }
 
     private void anotar(DSLContext dsl, UUID ordenId, String accion, String motivo, ContextoSesion ctx) {

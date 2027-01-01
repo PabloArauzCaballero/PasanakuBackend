@@ -17,7 +17,8 @@ const OTRA = 'aaaaaaaa-0000-4000-8000-000000000002'
 const OK = ejemploDe('entregas', 'listarDesembolsos', 'ok').cuerpo as { items: DesembolsoEnLista[] }
 const FILA = { ...OK.items[0]!, estado: 'RECHAZADA', reenvio: undefined } as unknown as DesembolsoEnLista
 const URL = `${GW}/desembolsos/${FILA.ordenId}/reenvio`
-const ESTADO = { ordenId: FILA.ordenId, entregaId: FILA.entregaId, monto: { monto: '5982.00', moneda: 'BOB' }, ordenesPorDocumentar: [{ ordenId: FILA.ordenId, creadaEn: '2026-12-30T10:00:00Z' }] }
+const CUENTA = { cuentaId: 'cccccccc-0000-4000-8000-000000000001', banco: 'Banco de Prueba', numeroEnmascarado: '****7766', yaRechazoUnEnvio: false }
+const ESTADO = { cuentaDestino: CUENTA, ordenId: FILA.ordenId, entregaId: FILA.entregaId, monto: { monto: '5982.00', moneda: 'BOB' }, ordenesPorDocumentar: [{ ordenId: FILA.ordenId, creadaEn: '2026-12-30T10:00:00Z' }] }
 const PEDIDO = {
   ...ESTADO,
   ordenesPorDocumentar: [{ ...ESTADO.ordenesPorDocumentar[0], referencia: 'CONSTANCIA-1', fecha: '2026-12-31' }],
@@ -110,6 +111,27 @@ describe('BandejaDeDesembolsos · volver a enviar', () => {
     f.detectChanges()
     expect(texto(f)).toContain(T.faltaCodigo)
     http.expectNone((r) => r.method === 'POST')
+  })
+
+  it('la cuenta de destino: se ve enmascarada, avisa si ya rechazó un envío y viaja la que se miró', async () => {
+    const f = await con(['ENTREGA_AUTORIZAR'])
+    await abrir(f, { ...PEDIDO, cuentaDestino: { ...CUENTA, yaRechazoUnEnvio: true } })
+    expect(texto(f)).toContain('Banco de Prueba · •••• 7766')
+    expect(texto(f)).toContain(T.mismaCuenta)
+    enDialogo(f, T.cerrar)!.click()
+    f.detectChanges()
+    await abrir(f, { ...PEDIDO, cuentaDestino: undefined })
+    expect(texto(f)).toContain(T.sinCuenta)
+    enDialogo(f, T.aprobar)!.click()
+    f.detectChanges()
+    http.expectNone((r) => r.method === 'POST')
+  })
+
+  it('con un aviso del banco sin conciliar no ofrece pedir', async () => {
+    const f = await con(['ENTREGA_EJECUTAR'])
+    await abrir(f, { ...ESTADO, impedimento: 'AVISO_SIN_CONCILIAR' })
+    expect(texto(f)).toContain(T.impedimentos.AVISO_SIN_CONCILIAR)
+    expect(enDialogo(f, T.pedir)).toBeUndefined()
   })
 
   it('error y sin permiso: 500 se reintenta; 403 no ofrece reintento', async () => {

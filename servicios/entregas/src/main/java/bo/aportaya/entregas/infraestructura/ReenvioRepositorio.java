@@ -43,6 +43,50 @@ public class ReenvioRepositorio {
         return dsl.resultQuery(COLUMNAS + " FOR UPDATE", entregaId).fetch(ReenvioRepositorio::mapear);
     }
 
+    /**
+     * El banco aviso algo de una orden de esta entrega: una devolucion anotada, o una incidencia abierta que la nombra. No
+     * todos esos avisos dejan {@code referencia_proveedor} (una devolucion sobre una orden rechazada no la escribe). Se
+     * llama en una sentencia aparte, DESPUES de {@link #bloquear}: con el candado tomado, ve lo que confirmo quien lo tenia
+     * antes.
+     */
+    public boolean hayAvisoSinConciliar(DSLContext dsl, UUID entregaId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (
+                                 SELECT 1 FROM entregas.orden_desembolso o
+                                  WHERE o.entrega_id = ?
+                                    AND (o.devolucion_ref IS NOT NULL OR o.devuelta_en IS NOT NULL))
+                            OR EXISTS (
+                                 SELECT 1
+                                   FROM entregas.orden_desembolso o
+                                   JOIN entregas.incidencia_entrega i
+                                     ON i.evidencias @> jsonb_build_array(jsonb_build_object('ordenId', o.id::text))
+                                  WHERE o.entrega_id = ? AND i.entrega_id = o.entrega_id
+                                    AND i.estado IN ('ABIERTA', 'EN_GESTION', 'ESCALADA'))
+                        """,
+                        entregaId,
+                        entregaId)
+                .get(0, Boolean.class);
+    }
+
+    /**
+     * Los codigos con los que el banco rechazo ordenes de esta entrega hacia esa misma cuenta (por su hash: la misma cuenta
+     * vuelta a registrar cuenta como la misma). Vacia: a esa cuenta no se le rechazo nada. Sin codigo: elemento nulo.
+     */
+    public List<String> rechazosDeEsaCuenta(DSLContext dsl, UUID entregaId, String hash) {
+        return dsl.resultQuery(
+                        """
+                        SELECT i.codigo_error
+                          FROM entregas.orden_desembolso o
+                          JOIN entregas.cuenta_bancaria_beneficiario c ON c.id = o.cuenta_destino_id
+                          LEFT JOIN entregas.intento_desembolso i ON i.orden_desembolso_id = o.id
+                         WHERE o.entrega_id = ? AND o.estado = 'RECHAZADA' AND c.hash_numero_cuenta = ?
+                        """,
+                        entregaId,
+                        hash)
+                .fetch(r -> r.get(0, String.class));
+    }
+
     public boolean documentar(
             DSLContext dsl, UUID ordenId, String referencia, LocalDate fecha, UUID quien, OffsetDateTime ahora) {
         return dsl.execute(

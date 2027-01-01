@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Campo } from '@aportaya/ui/campo/campo'
+import { CuentaEnmascarada } from '@aportaya/ui/cuenta-enmascarada/cuenta-enmascarada'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
@@ -21,7 +22,7 @@ type Escrito = { referencia: string; fecha: string }
 @Component({
   selector: 'ap-dialogo-de-reenvio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Campo, CampoDeFirma, Dialogo, Esqueleto, EstadoDeError, Monto],
+  imports: [Alerta, Campo, CampoDeFirma, CuentaEnmascarada, Dialogo, Esqueleto, EstadoDeError, Monto],
   template: `
     <ap-dialogo [titulo]="t.titulo" [textoDeConfirmar]="accion()" [textoDeCancelar]="t.cerrar" [cargando]="enviando()" [confirmarDeshabilitado]="enviando() || cargando()" [(abierto)]="abierto" (confirmar)="confirmar()" (cancelar)="abierto.set(false)">
       <div class="cuerpo">
@@ -30,6 +31,10 @@ type Escrito = { referencia: string; fecha: string }
         @else if (estado(); as e) {
           <p>{{ t.monto }}: <ap-monto [monto]="e.monto.monto" [moneda]="e.monto.moneda" [etiqueta]="t.monto" /></p>
           <p class="id">{{ t.entrega }}: {{ e.entregaId }}</p>
+          @if (e.cuentaDestino; as c) {
+            <p>{{ t.cuenta }}: <ap-cuenta-enmascarada [numero]="c.numeroEnmascarado" [banco]="c.banco" /></p>
+            @if (c.yaRechazoUnEnvio && e.impedimento !== 'CUENTA_RECHAZADA') { <ap-alerta tono="aviso">{{ t.mismaCuenta }}</ap-alerta> }
+          } @else { <ap-alerta tono="aviso">{{ t.sinCuenta }}</ap-alerta> }
           @switch (modo()) {
             @case ('impedido') { <ap-alerta tono="aviso">{{ t.impedimentos[e.impedimento!] }}</ap-alerta> }
             @case ('espera') { <ap-alerta tono="info">{{ t.esperaOtra }}</ap-alerta> }
@@ -137,14 +142,15 @@ export class DialogoDeReenvio {
     if (!e || (modo !== 'pedir' && modo !== 'aprobar')) return this.abierto.set(false)
     this.intento.set(true)
     if (modo === 'pedir' && !e.ordenesPorDocumentar.every((o) => this.referenciaValida(o.ordenId) && this.de(o.ordenId).fecha)) return
-    if (modo === 'aprobar' && !this.firma.validar(this.t.faltaCodigo)) return
+    const cuentaId = e.cuentaDestino?.cuentaId
+    if (modo === 'aprobar' && (!cuentaId || !this.firma.validar(this.t.faltaCodigo))) return
     this.enviando.set(true)
     this.aviso.set('')
     try {
       if (modo === 'pedir') {
         await this.api.pedir(e.ordenId, e.ordenesPorDocumentar.map((o) => ({ ordenId: o.ordenId, referencia: this.de(o.ordenId).referencia.trim(), fecha: this.de(o.ordenId).fecha })))
       } else {
-        await firstValueFrom(this.firma.firmar(this.atadura(e), (evidencia) => this.api.aprobar(e.ordenId, e.pedido!.pedidoId, evidencia)))
+        await firstValueFrom(this.firma.firmar(this.atadura(e), (evidencia) => this.api.aprobar(e.ordenId, e.pedido!.pedidoId, cuentaId!, evidencia)))
         this.firma.confirmada()
       }
       this.abierto.set(false)

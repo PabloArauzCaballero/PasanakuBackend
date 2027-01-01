@@ -2226,9 +2226,13 @@ components:
     EntradaAprobacionDeReenvio:
       type: object
       additionalProperties: false
-      required: [pedidoId]
+      required: [pedidoId, cuentaDestinoId]
       properties:
         pedidoId: { type: string, format: uuid, description: El pedido que se miro }
+        cuentaDestinoId:
+          type: string
+          format: uuid
+          description: La cuenta que vio quien aprueba; si ya no es la que corresponde, AP-CU28-34
         evidenciaMfa:
           type: string
           maxLength: 4096
@@ -2261,6 +2265,16 @@ components:
         pedidoId: { type: string, format: uuid }
         pedidoPor: { type: string, format: uuid }
         pedidoEn: { type: string, format: date-time }
+    CuentaDestinoDelReenvio:
+      type: object
+      additionalProperties: false
+      description: La cuenta a la que saldria la plata. Ausente si quien cobra no tiene hoy una cuenta verificada.
+      required: [cuentaId, banco, numeroEnmascarado, yaRechazoUnEnvio]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        banco: { type: string }
+        numeroEnmascarado: { type: string, description: Nunca el numero completo }
+        yaRechazoUnEnvio: { type: boolean, description: El banco ya rechazo un envio de esta entrega a esa cuenta }
     EstadoDelReenvio:
       type: object
       additionalProperties: false
@@ -2271,13 +2285,22 @@ components:
         monto: { $ref: '#/components/schemas/Dinero' }
         impedimento:
           type: string
-          enum: [REENVIO_APAGADO, YA_ENVIADA, NO_RECHAZADA, HAY_OTRA_ORDEN, PAGO_INFORMADO, ENTREGA_NO_AUTORIZADA]
+          enum:
+            - REENVIO_APAGADO
+            - YA_ENVIADA
+            - NO_RECHAZADA
+            - HAY_OTRA_ORDEN
+            - PAGO_INFORMADO
+            - AVISO_SIN_CONCILIAR
+            - ENTREGA_NO_AUTORIZADA
+            - CUENTA_RECHAZADA
           description: Por que hoy no se puede pedir ni aprobar; ausente si se puede
         ordenesPorDocumentar:
           type: array
           items: { $ref: '#/components/schemas/OrdenPorDocumentar' }
         pedido: { $ref: '#/components/schemas/PedidoDeReenvio' }
         ordenNuevaId: { type: string, format: uuid }
+        cuentaDestino: { $ref: '#/components/schemas/CuentaDestinoDelReenvio' }
     SalidaAvisoDeDesembolso:
       type: object
       additionalProperties: false

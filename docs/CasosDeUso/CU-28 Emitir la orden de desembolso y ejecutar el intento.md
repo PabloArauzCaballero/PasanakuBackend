@@ -126,6 +126,16 @@ una persona y aprobada por otra. La ruta manual `emitirOrdenDesembolso` sigue re
 4. **Confirmación tardía de la orden vieja.** Antes de aprobar, frena (`PAGO_INFORMADO`). Después de enviada la nueva no se
    puede desenviar: queda la incidencia CRITICA y la orden vieja no se acredita.
 
+5. **Otros avisos del banco** (`AVISO_SIN_CONCILIAR`). Una devolución sobre una orden rechazada, total o parcial, no anota
+   referencia de pago: deja una incidencia. Si alguna orden de la entrega tiene una devolución anotada o una incidencia
+   abierta que la nombre, no se pide ni se aprueba. Se comprueba con las órdenes bloqueadas, y el aviso toma el mismo
+   candado.
+6. **La cuenta** (`CUENTA_RECHAZADA`). Quien mira el reenvío ve el banco y la cuenta enmascarada a la que saldría la plata,
+   y la aprobación lleva esa cuenta: si cambió, `AP-CU28-34`. Si el banco la rechazó por un motivo que no cambia esperando
+   (cuenta inexistente, cerrada, inactiva, de otro titular o de otra moneda), no se reenvía a ella.
+7. **Firmas en la base** (`R-DES-12`). Con el rol de un servicio, cada dato del reenvío lo firma quien tiene la sesión;
+   aprobado, la constancia, el pedido y la aprobación no cambian.
+
 Interruptor `aportaya.entrega-reenvio.habilitado` (`ENTREGAS_REENVIO_HABILITADO`), **apagado por omisión**: apagado, la
 consulta responde `REENVIO_APAGADO` y pedir o aprobar se rechazan.
 
@@ -208,9 +218,9 @@ export const ErroresCU28 = {
 | `ENTREGA_RETENIDA_POR_MEDIDA` | El beneficiario tiene una medida vigente sobre su cuenta, o identidad no pudo confirmar que no la tenga: la entrega queda AUTORIZADA con su saldo retenido y se desembolsa al levantarse la medida ([[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]], D-11) |
 | `REENVIO_APAGADO` | Volver a enviar está apagado (`ENTREGAS_REENVIO_HABILITADO`) |
 | `CONSTANCIA_DE_NO_PAGO_INVALIDA` | Falta la constancia de alguna orden rechazada, o su referencia o fecha no sirven |
-| `NO_REENVIABLE` | La orden no está rechazada, ya se reenvió, hay otra orden, se informó un pago o la entrega no está autorizada |
+| `NO_REENVIABLE` | La orden no está rechazada, ya se reenvió, hay otra orden, se informó un pago, hay un aviso del banco sin conciliar, la cuenta es la que el banco rechazó o la entrega no está autorizada |
 | `REENVIO_MISMA_PERSONA` | Quiere aprobar quien pidió o cargó la constancia |
-| `PEDIDO_DE_REENVIO_CAMBIADO` | El pedido que se aprueba ya no es el vigente |
+| `PEDIDO_DE_REENVIO_CAMBIADO` | El pedido o la cuenta destino que se aprueban ya no son los vigentes |
 | `ORDEN_VIVA_EXISTENTE` | 409: la entrega ya tiene una orden viva y el pedido trae OTRA clave (R-DES-01) |
 | `STEP_UP_REQUERIDO` | Emitir sin `evidenciaMfa` (obligatoria desde el fin de la convivencia) |
 | `STEP_UP_INVALIDO` | `evidenciaMfa` ajena, vencida, ya usada, o de otro acto, entrega o monto |
@@ -656,6 +666,50 @@ Entonces la aprobación lo espera y no sale otra orden
 Dado un pedido de reenvío
 Cuando se aprueba sin segundo factor o con el de otra persona
 Entonces no sale nada; con el propio sale la orden y la evidencia queda gastada
+
+Dada una orden rechazada con una devolución parcial o total del banco
+Cuando se la quiere pedir
+Entonces frena con AVISO_SIN_CONCILIAR
+
+Dado un pedido de reenvío
+Cuando antes de aprobarlo el banco devuelve plata de la orden rechazada
+Entonces no sale otra orden
+
+Dada una devolución que se está escribiendo
+Cuando se aprueba a la vez
+Entonces la aprobación la espera y no sale otra orden
+
+Dada una orden rechazada por la cuenta
+Cuando quien cobra no registró otra
+Entonces no se puede volver a enviar a la misma
+
+Dada otra cuenta verificada
+Cuando se mira el reenvío
+Entonces se ve el banco y solo los últimos dígitos, y la orden nueva sale a esa cuenta
+
+Dado que la cuenta cambió desde que se miró
+Cuando se aprueba con la anterior
+Entonces se rechaza con AP-CU28-34
+
+Dada una orden con constancia
+Cuando la base rechaza una escritura sobre ella
+Entonces el error no repite la referencia del banco
+
+Dado un pedido de reenvío
+Cuando quien lo hizo le pone otra firma en la base para aprobarlo
+Entonces la base lo rechaza con R-DES-12
+
+Dado un reenvío aprobado
+Cuando se intenta borrar la aprobación o cambiar la constancia
+Entonces la base lo rechaza con R-DES-12
+
+Dado un pedido sin aprobar
+Cuando otra persona lo vuelve a pedir
+Entonces queda entero a su nombre y la primera lo puede aprobar
+
+Dada una orden rechazada con un pago informado
+Cuando se intenta escribir la aprobación
+Entonces no se escribe
 ```
 
 ## Ver también

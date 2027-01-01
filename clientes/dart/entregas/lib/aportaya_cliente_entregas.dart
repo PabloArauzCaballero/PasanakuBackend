@@ -14,6 +14,7 @@ export 'package:aportaya_cliente_entregas/src/api/envios_fallidos_api.dart';
 export 'package:aportaya_cliente_entregas/src/api/reenvios_api.dart';
 
 export 'package:aportaya_cliente_entregas/src/model/constancia_de_no_pago.dart';
+export 'package:aportaya_cliente_entregas/src/model/cuenta_destino_del_reenvio.dart';
 export 'package:aportaya_cliente_entregas/src/model/cuenta_en_cola.dart';
 export 'package:aportaya_cliente_entregas/src/model/cuenta_por_confirmar.dart';
 export 'package:aportaya_cliente_entregas/src/model/cuenta_por_verificar.dart';

@@ -23,6 +23,6 @@ export function reenvios() {
   return {
     consultar: (ordenId: string) => firstValueFrom(http.get<EstadoDelReenvio>(`${gateway}/desembolsos/${ordenId}/reenvio`)),
     pedir: (ordenId: string, constancias: ConstanciaDeNoPago[]) => firstValueFrom(http.post<EstadoDelReenvio>(`${gateway}/desembolsos/${ordenId}/reenvio`, { constancias }, opciones())),
-    aprobar: (ordenId: string, pedidoId: string, evidenciaMfa: string) => http.post<SalidaAprobacionDeReenvio>(`${gateway}/desembolsos/${ordenId}/reenvio/aprobacion`, { pedidoId, evidenciaMfa }, opciones()),
+    aprobar: (ordenId: string, pedidoId: string, cuentaDestinoId: string, evidenciaMfa: string) => http.post<SalidaAprobacionDeReenvio>(`${gateway}/desembolsos/${ordenId}/reenvio/aprobacion`, { pedidoId, cuentaDestinoId, evidenciaMfa }, opciones()),
   }
 }

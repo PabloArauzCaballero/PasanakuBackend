@@ -1656,7 +1656,7 @@ COMMENT ON COLUMN entregas.orden_desembolso.cancelacion_proveedor_ref IS '[NEGOC
 COMMENT ON COLUMN entregas.orden_desembolso.devuelta_en IS '[NEGOCIO] Marca temporal o fecha de devuelta en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN entregas.orden_desembolso.devolucion_ref IS '[NEGOCIO] Atributo que representa devolucion ref en el modelo de `orden_desembolso`. [SISTEMA] varchar(80), opcional, restricción UNIQUE.';
 COMMENT ON COLUMN entregas.orden_desembolso.motivo_devolucion IS '[NEGOCIO] Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. [SISTEMA] varchar(40), opcional.';
-COMMENT ON COLUMN entregas.orden_desembolso.constancia_referencia IS '[NEGOCIO] Atributo que representa constancia referencia en el modelo de `orden_desembolso`. [SISTEMA] varchar(60), opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.constancia_referencia IS '[NEGOCIO] Atributo que representa constancia referencia en el modelo de `orden_desembolso`. [SISTEMA] varchar(60), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.orden_desembolso.constancia_fecha IS '[NEGOCIO] Marca temporal o fecha de constancia en `orden_desembolso`. [SISTEMA] date, opcional.';
 COMMENT ON COLUMN entregas.orden_desembolso.constancia_cargada_por IS '[NEGOCIO] Atributo que representa constancia cargada por en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN entregas.orden_desembolso.constancia_cargada_en IS '[NEGOCIO] Marca temporal o fecha de constancia cargada en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';

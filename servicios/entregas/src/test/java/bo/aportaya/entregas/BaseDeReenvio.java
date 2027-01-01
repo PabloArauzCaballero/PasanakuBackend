@@ -2,6 +2,7 @@ package bo.aportaya.entregas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
 import bo.aportaya.entregas.aplicacion.ReenviarEntregaRechazada;
@@ -16,6 +17,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -53,11 +56,75 @@ abstract class BaseDeReenvio extends EscenarioDePagoTardio {
         return reenvio(desembolsoCU, true);
     }
 
+    /** Rechazada por la cuenta, y quien cobra ya registro otra: es como se puede volver a enviar. */
     protected SalidaOrden rechazada(Caso c) {
+        SalidaOrden o = rechazadaSinOtraCuenta(c);
+        otraCuenta(c);
+        return o;
+    }
+
+    protected SalidaOrden rechazadaSinOtraCuenta(Caso c) {
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "original"), tesoreria));
         contesta(o.ordenId(), "CUENTA_CERRADA");
         assertThat(estadoDe(o.ordenId())).isEqualTo("RECHAZADA");
         return o;
+    }
+
+    /** Otra cuenta del beneficiario, verificada, fuera de enfriamiento y dejada como principal. */
+    protected UUID otraCuenta(Caso c) {
+        return otraCuenta(c, "5099887766");
+    }
+
+    protected UUID otraCuenta(Caso c, String numero) {
+        UUID nueva = transaccion
+                .execute(t -> cuentaCU.registrar(
+                        new EntradaRegistro(
+                                "AHORRO", "Otro Banco de Prueba", numero, NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
+                        c.ctx()))
+                .cuentaId();
+        fixtura.verificadaPorElVerificador(nueva);
+        dslFixtura.execute(
+                "UPDATE entregas.cuenta_bancaria_beneficiario SET es_principal = false WHERE usuario_id = ?",
+                c.usuario());
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET es_principal = true WHERE id = ?", nueva);
+        dslFixtura.execute(
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
+                 WHERE id = ?""",
+                nueva);
+        return nueva;
+    }
+
+    /** La cuenta que hoy ve quien aprueba. */
+    protected UUID destino(UUID ordenId) {
+        var destino = encendido().consultar(ordenId, aprueba).destino();
+        return destino == null ? UUID.randomUUID() : destino.cuentaId();
+    }
+
+    protected Object aprobar(UUID ordenId, UUID pedidoId, ContextoSesion quien) {
+        return encendido().aprobar(ordenId, pedidoId, destino(ordenId), FIRMA, quien);
+    }
+
+    protected static void esperar(CountDownLatch senal) {
+        try {
+            assertThat(senal.await(30, TimeUnit.SECONDS)).isTrue();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Se espera por condicion: la base dice que hay una conexion esperando un candado. */
+    protected void esperarAQueHayaUnaBloqueada() {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        String bloqueadas =
+                """
+                SELECT count(*)::int FROM pg_stat_activity
+                 WHERE wait_event_type = 'Lock' AND datname = current_database()""";
+        while (contar(bloqueadas) == 0) {
+            assertThat(System.nanoTime()).isLessThan(limite);
+            Thread.onSpinWait();
+        }
     }
 
     protected static LocalDate hoy() {

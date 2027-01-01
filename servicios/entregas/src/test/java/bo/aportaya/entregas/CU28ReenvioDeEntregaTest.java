@@ -6,8 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
 import bo.aportaya.entregas.dominio.ReenvioDeEntrega.ConstanciaPedida;
 import bo.aportaya.entregas.dominio.ReenvioDeEntrega.Impedimento;
+import bo.aportaya.entregas.infraestructura.ReenvioRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +26,7 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         SalidaOrden vieja = rechazada(c);
         UUID pedido = pedido(vieja.ordenId());
 
-        var aprobado = encendido().aprobar(vieja.ordenId(), pedido, FIRMA, aprueba);
+        var aprobado = encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba);
 
         assertThat(aprobado.esNueva()).isTrue();
         assertThat(aprobado.estado()).isEqualTo("ENVIADA_A_PROVEEDOR");
@@ -63,6 +65,30 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
                         aprobado.ordenId().toString()));
     }
 
+    /** La escritura sola tampoco aprueba sobre un pago informado, aunque nadie hubiera tomado el candado. */
+    @Test
+    @DisplayName(
+            "Dada una orden rechazada con un pago informado · Cuando se intenta escribir la aprobación · Entonces no se escribe")
+    void laEscrituraNoApruebaConPagoInformado() {
+        Caso c = caso(true, true);
+        SalidaOrden vieja = rechazada(c);
+        UUID pedido = pedido(vieja.ordenId());
+        dslFixtura.execute(
+                "UPDATE entregas.orden_desembolso SET referencia_proveedor = 'PAGO-SUELTO-1' WHERE id = ?",
+                vieja.ordenId());
+
+        boolean escrita = new ReenvioRepositorio()
+                .aprobar(
+                        dslFixtura,
+                        vieja.ordenId(),
+                        pedido,
+                        aprueba.usuarioId(),
+                        vieja.ordenId(),
+                        OffsetDateTime.now());
+
+        assertThat(escrita).isFalse();
+    }
+
     @Test
     @DisplayName(
             "Dado un pedido de reenvío · Cuando lo aprueba quien lo pidió, o se escribe así en la base · Entonces se rechaza con AP-CU28-33 y R-DES-11")
@@ -71,7 +97,7 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         SalidaOrden vieja = rechazada(c);
         UUID pedido = pedido(vieja.ordenId());
 
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), pedido, FIRMA, pide)))
+        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, pide)))
                 .isEqualTo("AP-CU28-33");
         assertThatThrownBy(() -> dslFixtura.execute(
                         """
@@ -120,7 +146,7 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         assertThat(codigoDe(() -> apagado.pedir(vieja.ordenId(), constancia(vieja.ordenId()), pide)))
                 .isEqualTo("AP-CU28-30");
         UUID pedido = pedido(vieja.ordenId());
-        assertThat(codigoDe(() -> apagado.aprobar(vieja.ordenId(), pedido, FIRMA, aprueba)))
+        assertThat(codigoDe(() -> apagado.aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba)))
                 .isEqualTo("AP-CU28-30");
         assertThat(ordenes(c.entregaId())).isEqualTo(1);
     }
@@ -136,17 +162,21 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
 
         assertThat(codigoDe(() -> encendido().consultar(vieja.ordenId(), participante)))
                 .isEqualTo("AP-CU28-14");
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), primero, FIRMA, participante)))
+        assertThat(codigoDe(() ->
+                        encendido().aprobar(vieja.ordenId(), primero, destino(vieja.ordenId()), FIRMA, participante)))
                 .isEqualTo("AP-CU28-14");
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), primero, null, aprueba)))
+        assertThat(codigoDe(
+                        () -> encendido().aprobar(vieja.ordenId(), primero, destino(vieja.ordenId()), null, aprueba)))
                 .isEqualTo("AP-CU28-10");
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), primero, "  ", aprueba)))
+        assertThat(codigoDe(
+                        () -> encendido().aprobar(vieja.ordenId(), primero, destino(vieja.ordenId()), "  ", aprueba)))
                 .isEqualTo("AP-CU28-10");
 
         // Repetir el mismo pedido no lo cambia; uno corregido lo reemplaza y el viejo ya no se aprueba.
         assertThat(pedido(vieja.ordenId())).isEqualTo(primero);
         encendido().pedir(vieja.ordenId(), List.of(new ConstanciaPedida(vieja.ordenId(), "OTRA-REF-2", hoy())), pide);
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), primero, FIRMA, aprueba)))
+        assertThat(codigoDe(
+                        () -> encendido().aprobar(vieja.ordenId(), primero, destino(vieja.ordenId()), FIRMA, aprueba)))
                 .isEqualTo("AP-CU28-34");
         assertThat(ordenes(c.entregaId())).isEqualTo(1);
     }
@@ -158,14 +188,15 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
         Caso c = caso(true, true);
         SalidaOrden vieja = rechazada(c);
         UUID pedido = pedido(vieja.ordenId());
-        var primera = encendido().aprobar(vieja.ordenId(), pedido, FIRMA, aprueba);
+        var primera = encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba);
 
-        var repetida = encendido().aprobar(vieja.ordenId(), pedido, null, aprueba);
+        var repetida = encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), null, aprueba);
 
         assertThat(repetida.esNueva()).isFalse();
         assertThat(repetida.ordenId()).isEqualTo(primera.ordenId());
         assertThat(ordenes(c.entregaId())).isEqualTo(2);
-        assertThat(codigoDe(() -> encendido().aprobar(vieja.ordenId(), pedido, FIRMA, deOperador())))
+        assertThat(codigoDe(() ->
+                        encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, deOperador())))
                 .isEqualTo("AP-CU28-34");
         assertThat(encendido().consultar(vieja.ordenId(), pide).impedimento()).isEqualTo(Impedimento.YA_ENVIADA);
         assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), pide)))
@@ -178,13 +209,16 @@ class CU28ReenvioDeEntregaTest extends BaseDeReenvio {
     void segundoRechazo() {
         Caso c = caso(true, true);
         SalidaOrden vieja = rechazada(c);
-        var segunda = encendido().aprobar(vieja.ordenId(), pedido(vieja.ordenId()), FIRMA, aprueba);
+        var segunda =
+                encendido().aprobar(vieja.ordenId(), pedido(vieja.ordenId()), destino(vieja.ordenId()), FIRMA, aprueba);
         contesta(segunda.ordenId(), "CUENTA_CERRADA");
+        otraCuenta(c, "6011223344");
 
         var estado = encendido().consultar(segunda.ordenId(), pide);
         assertThat(estado.impedimento()).isNull();
         assertThat(estado.porDocumentar()).extracting(o -> o.id()).containsExactly(segunda.ordenId());
-        var tercera = encendido().aprobar(segunda.ordenId(), pedido(segunda.ordenId()), FIRMA, aprueba);
+        var tercera = encendido()
+                .aprobar(segunda.ordenId(), pedido(segunda.ordenId()), destino(segunda.ordenId()), FIRMA, aprueba);
 
         assertThat(tercera.esNueva()).isTrue();
         assertThat(ordenes(c.entregaId())).isEqualTo(3);

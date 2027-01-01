@@ -40,7 +40,7 @@ class ReenvioDeEntregaTest {
     @DisplayName("la ultima rechazada de una entrega autorizada se puede volver a enviar")
     void correcto() {
         var o = rechazada();
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(o)).impedimento(o.id()))
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(o), false, false).impedimento(o.id()))
                 .isEmpty();
     }
 
@@ -49,18 +49,22 @@ class ReenvioDeEntregaTest {
     void impedimentos() {
         var vieja = rechazada();
         var viva = orden("EN_PROCESO", false, null, null);
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(vieja, viva)).impedimento(vieja.id()))
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(vieja, viva), false, false).impedimento(vieja.id()))
                 .contains(Impedimento.HAY_OTRA_ORDEN);
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(vieja, viva)).impedimento(viva.id()))
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(vieja, viva), false, false).impedimento(viva.id()))
                 .contains(Impedimento.NO_RECHAZADA);
         var pagada = orden("RECHAZADA", true, null, null);
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(pagada, vieja)).impedimento(vieja.id()))
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(pagada, vieja), false, false).impedimento(vieja.id()))
                 .contains(Impedimento.PAGO_INFORMADO);
-        assertThat(new ReenvioDeEntrega("ANULADA", List.of(vieja)).impedimento(vieja.id()))
+        assertThat(new ReenvioDeEntrega("ANULADA", List.of(vieja), false, false).impedimento(vieja.id()))
                 .contains(Impedimento.ENTREGA_NO_AUTORIZADA);
         var aprobada = orden("RECHAZADA", false, UUID.randomUUID(), null);
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(aprobada)).impedimento(aprobada.id()))
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(aprobada), false, false).impedimento(aprobada.id()))
                 .contains(Impedimento.YA_ENVIADA);
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(vieja), true, false).impedimento(vieja.id()))
+                .contains(Impedimento.AVISO_SIN_CONCILIAR);
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(vieja), false, true).impedimento(vieja.id()))
+                .contains(Impedimento.CUENTA_RECHAZADA);
     }
 
     @Test
@@ -69,9 +73,9 @@ class ReenvioDeEntregaTest {
         var cubierta = rechazada();
         var enviada = orden("RECHAZADA", false, UUID.randomUUID(), null);
         var nueva = rechazada();
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(cubierta, enviada, nueva)).porDocumentar())
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(cubierta, enviada, nueva), false, false).porDocumentar())
                 .containsExactly(nueva);
-        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(cubierta, nueva)).porDocumentar())
+        assertThat(new ReenvioDeEntrega("AUTORIZADA", List.of(cubierta, nueva), false, false).porDocumentar())
                 .containsExactly(cubierta, nueva);
     }
 
@@ -80,7 +84,7 @@ class ReenvioDeEntregaTest {
     void quienAprueba() {
         UUID cargo = UUID.randomUUID();
         var o = orden("RECHAZADA", false, null, new Constancia("REF-1234", LocalDate.of(2027, 1, 1), cargo, AHORA));
-        var r = new ReenvioDeEntrega("AUTORIZADA", List.of(o));
+        var r = new ReenvioDeEntrega("AUTORIZADA", List.of(o), false, false);
         var pedido = new Pedido(UUID.randomUUID(), PIDE, AHORA);
         assertThat(r.puedeAprobar(PIDE, pedido)).isFalse();
         assertThat(r.puedeAprobar(cargo, pedido)).isFalse();
