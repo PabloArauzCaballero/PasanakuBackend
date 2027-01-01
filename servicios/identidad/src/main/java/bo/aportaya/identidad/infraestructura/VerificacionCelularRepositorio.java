@@ -48,9 +48,10 @@ public class VerificacionCelularRepositorio {
             // Un turno para todos los envios: los topes por red y total solo son exactos si se cuentan de a uno.
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended('identidad.codigo-por-whatsapp', 0))");
             Record pol = dsl.fetchOne(
-                    "SELECT id, ttl_segundos, max_intentos_validacion, max_reenvios_por_hora, cooldown_reenvio_segundos,"
-                            + " max_emisiones_por_dia FROM identidad.politica_token WHERE proposito = ?"
-                            + " AND vigente_desde <= ?::timestamptz ORDER BY vigente_desde DESC LIMIT 1",
+                    """
+                        SELECT id, ttl_segundos, max_intentos_validacion, max_reenvios_por_hora, cooldown_reenvio_segundos,\
+                         max_emisiones_por_dia FROM identidad.politica_token WHERE proposito = ?\
+                         AND vigente_desde <= ?::timestamptz ORDER BY vigente_desde DESC LIMIT 1""",
                     PROPOSITO,
                     ahora);
             if (pol == null) {
@@ -58,8 +59,9 @@ public class VerificacionCelularRepositorio {
             }
             long reenviarEn = pol.get("cooldown_reenvio_segundos", Integer.class);
             Record previa = dsl.fetchOne(
-                    "SELECT id, destino_enmascarado, expira_en, estado, firma_hmac FROM identidad.token_verificacion"
-                            + " WHERE proposito = ? AND clave_idempotencia = ?",
+                    """
+                        SELECT id, destino_enmascarado, expira_en, estado, firma_hmac FROM identidad.token_verificacion\
+                         WHERE proposito = ? AND clave_idempotencia = ?""",
                     PROPOSITO,
                     claveIdempotencia.toString());
             if (previa != null) {
@@ -81,12 +83,13 @@ public class VerificacionCelularRepositorio {
             String destino = enmascarar(telefono);
             // `hash_token` es obligatorio y unico: va una huella del identificador de la fila, no de un codigo.
             dsl.execute(
-                    "INSERT INTO identidad.token_verificacion (id, usuario_id, politica_id, tipo_token, proposito,"
-                            + " hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en,"
-                            + " expira_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario,"
-                            + " correlation_id, clave_idempotencia, longitud, firma_hmac, uso_unico) VALUES (?, NULL, ?,"
-                            + " 'OTP', ?, ?, 'PASARELA', 'WHATSAPP', ?, 'EMITIDO', ?::timestamptz, ?::timestamptz, 0, ?, 0,"
-                            + " ?::inet, ?, ?, ?, 6, ?, true)",
+                    """
+                        INSERT INTO identidad.token_verificacion (id, usuario_id, politica_id, tipo_token, proposito,\
+                         hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en,\
+                         expira_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario,\
+                         correlation_id, clave_idempotencia, longitud, firma_hmac, uso_unico) VALUES (?, NULL, ?,\
+                         'OTP', ?, ?, 'PASARELA', 'WHATSAPP', ?, 'EMITIDO', ?::timestamptz, ?::timestamptz, 0, ?, 0,\
+                         ?::inet, ?, ?, ?, 6, ?, true)""",
                     id,
                     pol.get("id", UUID.class),
                     PROPOSITO,
@@ -108,16 +111,18 @@ public class VerificacionCelularRepositorio {
     public void enviada(UUID id, String telefono, OffsetDateTime ahora, ContextoSesion ctx) {
         datos.conContexto(ctx, dsl -> {
             dsl.execute(
-                    "UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,"
-                            + " motivo_invalidacion = 'Reemplazado por un codigo nuevo' WHERE proposito = ?"
-                            + " AND firma_hmac = ? AND id <> ? AND estado = 'ENVIADO'",
+                    """
+                        UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,\
+                         motivo_invalidacion = 'Reemplazado por un codigo nuevo' WHERE proposito = ?\
+                         AND firma_hmac = ? AND id <> ? AND estado = 'ENVIADO'""",
                     ahora,
                     PROPOSITO,
                     proteccion.huellaDestino(telefono),
                     id);
             return dsl.execute(
-                    "UPDATE identidad.token_verificacion SET estado = 'ENVIADO', enviado_en = ?::timestamptz"
-                            + " WHERE id = ? AND estado = 'EMITIDO'",
+                    """
+                        UPDATE identidad.token_verificacion SET estado = 'ENVIADO', enviado_en = ?::timestamptz\
+                         WHERE id = ? AND estado = 'EMITIDO'""",
                     ahora,
                     id);
         });
@@ -127,8 +132,9 @@ public class VerificacionCelularRepositorio {
         datos.conContexto(
                 ctx,
                 dsl -> dsl.execute(
-                        "UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,"
-                                + " motivo_invalidacion = 'La pasarela no lo envio' WHERE id = ? AND estado = 'EMITIDO'",
+                        """
+                        UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,\
+                         motivo_invalidacion = 'La pasarela no lo envio' WHERE id = ? AND estado = 'EMITIDO'""",
                         ahora,
                         id));
     }
@@ -141,9 +147,10 @@ public class VerificacionCelularRepositorio {
         return datos.conContexto(
                 ctx,
                 dsl -> dsl.execute(
-                                "UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos + 1"
-                                        + " WHERE id = ? AND proposito = ? AND canal_entrega = 'WHATSAPP' AND firma_hmac = ?"
-                                        + " AND estado = 'ENVIADO' AND expira_en > ?::timestamptz AND intentos_fallidos < max_intentos",
+                                """
+                        UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos + 1\
+                         WHERE id = ? AND proposito = ? AND canal_entrega = 'WHATSAPP' AND firma_hmac = ?\
+                         AND estado = 'ENVIADO' AND expira_en > ?::timestamptz AND intentos_fallidos < max_intentos""",
                                 id,
                                 PROPOSITO,
                                 proteccion.huellaDestino(telefono),
@@ -156,8 +163,9 @@ public class VerificacionCelularRepositorio {
         datos.conContexto(
                 ctx,
                 dsl -> dsl.execute(
-                        "UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos - 1"
-                                + " WHERE id = ? AND estado = 'ENVIADO' AND intentos_fallidos > 0",
+                        """
+                        UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos - 1\
+                         WHERE id = ? AND estado = 'ENVIADO' AND intentos_fallidos > 0""",
                         id));
     }
 
@@ -173,8 +181,9 @@ public class VerificacionCelularRepositorio {
     public boolean consumir(UUID id, String ip, String agente, OffsetDateTime ahora, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             int filas = dsl.execute(
-                    "UPDATE identidad.token_verificacion SET estado = 'CONSUMIDO', consumido_en = ?::timestamptz,"
-                            + " intentos_fallidos = greatest(intentos_fallidos - 1, 0) WHERE id = ? AND estado = 'ENVIADO'",
+                    """
+                        UPDATE identidad.token_verificacion SET estado = 'CONSUMIDO', consumido_en = ?::timestamptz,\
+                         intentos_fallidos = greatest(intentos_fallidos - 1, 0) WHERE id = ? AND estado = 'ENVIADO'""",
                     ahora,
                     id);
             if (filas == 1) {
@@ -190,9 +199,10 @@ public class VerificacionCelularRepositorio {
      */
     public void vincularAlAlta(DSLContext dsl, UUID id, String telefono, UUID usuario, OffsetDateTime ahora) {
         int filas = dsl.execute(
-                "UPDATE identidad.token_verificacion SET usuario_id = ? WHERE id = ? AND proposito = ?"
-                        + " AND canal_entrega = 'WHATSAPP' AND estado = 'CONSUMIDO' AND usuario_id IS NULL"
-                        + " AND expira_en > ?::timestamptz AND firma_hmac = ?",
+                """
+                        UPDATE identidad.token_verificacion SET usuario_id = ? WHERE id = ? AND proposito = ?\
+                         AND canal_entrega = 'WHATSAPP' AND estado = 'CONSUMIDO' AND usuario_id IS NULL\
+                         AND expira_en > ?::timestamptz AND firma_hmac = ?""",
                 usuario,
                 id,
                 PROPOSITO,

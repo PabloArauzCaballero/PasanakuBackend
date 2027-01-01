@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "4.5.0",
+        "version": "4.6.0",
         "descripcion": "4.5.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 113
+        "rutas": 116
       },
       "fuentes": {
         "contrato": "openapi info",

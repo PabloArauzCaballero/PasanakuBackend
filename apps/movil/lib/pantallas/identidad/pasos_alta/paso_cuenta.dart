@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/errores.dart';
-import '../dominio/canales_de_verificacion.dart';
 import '../dominio/clave_del_alta.dart';
 import '../dominio/estado_alta.dart';
 import '../dominio/validaciones.dart';
+import '../dominio/verificacion_celular.dart';
 import 'bloque_clave_de_cuenta.dart';
 import 'bloque_contacto_de_cuenta.dart';
 import '../continuar_alta.dart';
@@ -101,7 +101,6 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
           estado.datos.copiarCon(
             telefono: _telefonoCompleto,
             correo: _correo.text,
-            canalVerificacion: canalesDeVerificacionDelAlta.single,
           ),
         );
     setState(() {});
@@ -111,7 +110,7 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     if (!_intentoContacto && !_contactoTocado.contains(campo)) return null;
     return campo == 'telefono'
         ? errorTelefono(_telefonoCompleto)
-        : errorCorreo(_correo.text);
+        : errorCorreoDelAlta(ref, _correo.text);
   }
 
   String? _errorRemoto(EstadoAlta alta) =>
@@ -121,7 +120,7 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     setState(() => _intentoContacto = true);
     _sincronizarContacto('telefono');
     if (errorTelefono(_telefonoCompleto) != null ||
-        errorCorreo(_correo.text) != null) {
+        errorCorreoDelAlta(ref, _correo.text) != null) {
       if (errorTelefono(_telefonoCompleto) != null) {
         _focoTelefono.requestFocus();
       } else {
@@ -140,7 +139,7 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     }
     final notifier = ref.read(altaProvider.notifier);
     notifier.elegirContrasena(_clave.text);
-    final enviado = await notifier.solicitarCodigoCorreo();
+    final enviado = await pedirCodigoDelAlta(ref);
     if (!enviado) return;
     notifier.siguiente();
     // Llegó desde «continuar» con el correo ya confirmado: no repite ese paso.
@@ -183,7 +182,8 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
             errorRemoto: _errorRemoto(alta),
             trazaId: alta.trazaId,
             errorCodigo: alta.errorCodigo,
-            cargando: alta.enviandoCodigo,
+            cargando:
+                alta.enviandoCodigo || ref.watch(celularProvider).enviando,
             onCambioClave: (valor) {
               ref.read(altaProvider.notifier).elegirContrasena(valor);
               setState(() {});

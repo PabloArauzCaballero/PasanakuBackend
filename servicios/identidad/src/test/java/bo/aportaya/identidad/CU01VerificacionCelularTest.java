@@ -112,8 +112,9 @@ class CU01VerificacionCelularTest extends BaseDeCelular {
         assertThat(codigoDe(() -> confirmarCon(vencido, telefono, PasarelaEnMemoria.CODIGO)))
                 .isEqualTo("AP-CU01-27");
         dsl.execute(
-                "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '1 hour',"
-                        + " expira_en = expira_en - interval '1 hour' WHERE id = ?",
+                """
+                        UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '1 hour',\
+                         expira_en = expira_en - interval '1 hour' WHERE id = ?""",
                 vencido);
         assertThat(codigoDe(() -> confirmarCon(vencido, otro, PasarelaEnMemoria.CODIGO)))
                 .isEqualTo("AP-CU01-27");

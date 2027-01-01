@@ -1,0 +1,69 @@
+# La pasarela de WhatsApp (ADR-100): construye la imagen desde el commit fijado, revisa sus dependencias, prueba el
+# contrato en DEV_MODE (no envía nada) y deja la imagen como artefacto para `docker load`. No publica ni despliega.
+name: Pasarela WhatsApp
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["despliegue/openwa/**", "despliegue/coolify/whatsapp.yml", ".github/workflows/pasarela-whatsapp.yml"]
+  push:
+    branches: [dev, test]
+    paths: ["despliegue/openwa/**", ".github/workflows/pasarela-whatsapp.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  imagen:
+    name: Imagen, dependencias y contrato
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMMIT: 1e86b6e94bcb0a54bfc06c017af1869918f36def
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: UmangSattawan/OpenWA-OTP
+          ref: ${{ env.COMMIT }}
+          path: despliegue/openwa/fuente
+          persist-credentials: false
+      - name: Construir la imagen
+        run: |
+          test "$(git -C despliegue/openwa/fuente rev-parse HEAD)" = "$COMMIT"
+          docker build -t aportaya/whatsapp:test despliegue/openwa
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Dependencias — vulnerabilidades, licencias y scripts de instalación
+        working-directory: despliegue/openwa/fuente
+        run: |
+          npm install -g pnpm@9.15.9 > /dev/null
+          pnpm install --frozen-lockfile --ignore-scripts > /dev/null
+          echo "== scripts de instalación declarados por dependencias (NINGUNO se ejecuta) =="
+          find node_modules/.pnpm -mindepth 3 -maxdepth 4 -name package.json -print0 | xargs -0 node -e '
+            for (const f of process.argv.slice(1)) {
+              const p = require(require("path").resolve(f)); const s = p.scripts || {};
+              for (const k of ["preinstall", "install", "postinstall"]) if (s[k]) console.log(`${p.name}@${p.version} ${k}: ${s[k]}`);
+            }' | sort -u
+          echo "== licencias de producción =="
+          pnpm licenses list --prod
+          echo "== vulnerabilidades de producción (falla desde «alta») =="
+          pnpm audit --prod --audit-level high
+      - name: Contrato contra la pasarela real en DEV_MODE
+        run: |
+          export ADMIN_PASSWORD="$(openssl rand -hex 16)" JWT_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$ADMIN_PASSWORD"
+          if docker run --rm aportaya/whatsapp:test > /dev/null 2>&1; then echo "Arrancó sin ADMIN_PASSWORD"; exit 1; fi
+          docker run -d --name pasarela -p 127.0.0.1:3000:3000 --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges:true --memory 256m -v datos:/app/data -v sesion:/app/auth_info \
+            -e DEV_MODE=true -e ADMIN_PASSWORD -e JWT_SECRET -e BAILEYS_SPINTAX=false aportaya/whatsapp:test
+          python3 -I despliegue/openwa/contrato.py http://127.0.0.1:3000
+          test "$(docker exec pasarela id -u)" != "0"
+          if docker logs pasarela 2>&1 | grep -q "5910000000"; then echo "La bitácora lleva el teléfono"; exit 1; fi
+      - name: Guardar la imagen
+        run: docker save aportaya/whatsapp:test | gzip > whatsapp-imagen.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whatsapp-imagen-${{ github.sha }}
+          path: whatsapp-imagen.tar.gz
+          retention-days: 30

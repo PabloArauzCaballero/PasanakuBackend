@@ -5,6 +5,7 @@ import 'cu01_registrar.dart';
 import 'estado_alta.dart';
 import 'estado_contrato.dart';
 import 'estado_sesion.dart' show mensajeDeError;
+import 'verificacion_celular.dart';
 import 'verificacion_correo.dart';
 
 /// El cierre del alta: `POST /usuarios` con todo junto.
@@ -50,6 +51,7 @@ Future<ResultadoDelAlta> enviarElAlta(Ref ref, EstadoAlta estado) async {
           correo: d.correo,
           canalVerificacion: d.canalVerificacion,
           verificacionCorreoId: estado.verificacionCorreoId,
+          verificacionTelefonoId: ref.read(celularProvider).id,
           contrasena: estado.contrasena,
           contratosAceptados: contratos,
         );

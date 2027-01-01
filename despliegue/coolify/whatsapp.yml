@@ -1,0 +1,53 @@
+# La pasarela de WhatsApp (ADR-100): una aplicación APARTE en Coolify. Mientras nadie la cree, no existe.
+# Guía: docs/operacion/whatsapp-otp.md. Sin puertos publicados y sin dominio: solo `identidad` llega, por la red
+# `aportaya-whatsapp` (la crea el compose principal), donde no están ni la base ni Kafka.
+name: aportaya-whatsapp
+
+networks:
+  whatsapp:
+    external: true
+    name: aportaya-whatsapp
+
+volumes:
+  # Ajustes, huellas de las claves y los últimos 100 registros (teléfono enmascarado).
+  datos:
+    name: aportaya-whatsapp-datos
+  # La SESIÓN de WhatsApp: quien la copie escribe desde ese número. Secreta, y no se respalda fuera del host.
+  sesion:
+    name: aportaya-whatsapp-sesion
+
+services:
+  whatsapp:
+    # La construye GitHub Actions y se carga en el host con `docker load`.
+    image: aportaya/whatsapp:test
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - datos:/app/data
+      - sesion:/app/auth_info
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      # Una sola: los códigos viven en su memoria (ADR-100).
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
+    environment:
+      ADMIN_PASSWORD: ${IDENTIDAD_WHATSAPP_ADMIN_PASSWORD:?falta la clave del panel}
+      JWT_SECRET: ${IDENTIDAD_WHATSAPP_JWT_SECRET:?falta el secreto del panel}
+      WHATSAPP_PROVIDER: "baileys"
+      DEV_MODE: "false"
+      # No variar los textos para esquivar a WhatsApp (además está parcheado).
+      BAILEYS_SPINTAX: "false"
+      RECIPIENT_COOLDOWN_SECONDS: "60"
+      BAILEYS_MAX_PER_HOUR: "30"
+      BAILEYS_DAILY_CAP: "150"
+    networks: [whatsapp]

@@ -49,8 +49,9 @@ public class LimitesDelCodigoDeCelular {
         }
         long deLaRed = contar(
                 dsl,
-                "SELECT count(*) FROM identidad.token_verificacion WHERE proposito = ? AND canal_entrega = 'WHATSAPP'"
-                        + " AND ip_origen = ?::inet AND emitido_en >= ?::timestamptz",
+                """
+                        SELECT count(*) FROM identidad.token_verificacion WHERE proposito = ? AND canal_entrega = 'WHATSAPP'\
+                         AND ip_origen = ?::inet AND emitido_en >= ?::timestamptz""",
                 VerificacionCelularRepositorio.PROPOSITO,
                 ip,
                 ahora.minusHours(1));
@@ -59,8 +60,9 @@ public class LimitesDelCodigoDeCelular {
         }
         long deTodos = contar(
                 dsl,
-                "SELECT count(*) FROM identidad.token_verificacion WHERE proposito = ? AND canal_entrega = 'WHATSAPP'"
-                        + " AND emitido_en >= ?::timestamptz",
+                """
+                        SELECT count(*) FROM identidad.token_verificacion WHERE proposito = ? AND canal_entrega = 'WHATSAPP'\
+                         AND emitido_en >= ?::timestamptz""",
                 VerificacionCelularRepositorio.PROPOSITO,
                 ahora.minusMinutes(15));
         if (deTodos >= totalPorCuartoDeHora) {
@@ -71,8 +73,9 @@ public class LimitesDelCodigoDeCelular {
     private static long delNumero(DSLContext dsl, String huella, OffsetDateTime desde) {
         return contar(
                 dsl,
-                "SELECT count(*) FROM identidad.token_verificacion WHERE proposito = ? AND firma_hmac = ?"
-                        + " AND emitido_en >= ?::timestamptz",
+                """
+                        SELECT count(*) FROM identidad.token_verificacion WHERE proposito = ? AND firma_hmac = ?\
+                         AND emitido_en >= ?::timestamptz""",
                 VerificacionCelularRepositorio.PROPOSITO,
                 huella,
                 desde);

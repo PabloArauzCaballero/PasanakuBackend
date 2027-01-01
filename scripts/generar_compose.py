@@ -390,6 +390,12 @@ DE_DESARROLLO = {
     "GMAIL_CLIENT_SECRET": "",
     "GMAIL_REFRESH_TOKEN": "",
     "GMAIL_FROM_EMAIL": "",
+    # identidad · ADR-100: codigo del celular por WhatsApp. Apagado; la pasarela no corre en desarrollo.
+    "IDENTIDAD_WHATSAPP_HABILITADO": "false",
+    "IDENTIDAD_WHATSAPP_URL": "",
+    "IDENTIDAD_WHATSAPP_CLAVE": "",
+    "IDENTIDAD_WHATSAPP_POR_RED_POR_HORA": "10",
+    "IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO": "30",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Con NOTIFICACIONES_CORREO_TOPE_DIARIO, menos de 500.
@@ -616,6 +622,13 @@ DE_ENTORNO = {
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
     # notificaciones · E6: direccion de Grafana que ve la persona. Vacia: la pantalla explica como pedir acceso.
     "TABLEROS_URL": "${TABLEROS_URL:-}",
+    # identidad · ADR-100: APAGADO hasta que el dueño vincule su numero (docs/operacion/whatsapp-otp.md). Encendido sin
+    # URL (http://whatsapp:3000) o sin clave, identidad no arranca. Los topes van por debajo de los de la pasarela (40/15 min).
+    "IDENTIDAD_WHATSAPP_HABILITADO": "${IDENTIDAD_WHATSAPP_HABILITADO:-false}",
+    "IDENTIDAD_WHATSAPP_URL": "${IDENTIDAD_WHATSAPP_URL:-}",
+    "IDENTIDAD_WHATSAPP_CLAVE": "${IDENTIDAD_WHATSAPP_CLAVE:-}",
+    "IDENTIDAD_WHATSAPP_POR_RED_POR_HORA": "${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:-10}",
+    "IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO": "${IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO:-30}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Las cinco partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
@@ -1112,6 +1125,9 @@ networks:
   # Solo Prometheus y Grafana (despliegue/coolify/grafana.yml): asi Grafana, que se publica, no entra en `interna`.
   metricas:
     name: aportaya-metricas
+  # ADR-100: solo `identidad` y la pasarela de WhatsApp (despliegue/coolify/whatsapp.yml). La crea este compose.
+  whatsapp:
+    name: aportaya-whatsapp
 
 volumes:
   # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
@@ -1607,7 +1623,7 @@ BLOQUE_DESPLEGADO = """  {nombre}:
       timeout: 3s
       retries: 18
       start_period: 60s
-    networks: [interna]
+    networks: [{redes}]
 """
 
 
@@ -1656,6 +1672,10 @@ def dependencias_de(servicio, servicios):
 
 
 # Variables que solo existen en el compose local, por servicio. Nunca llegan al desplegado.
+# Quien entra a una red ademas de la interna.
+REDES = {"identidad": "interna, whatsapp"}
+
+
 SOLO_LOCAL = {
     "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "true"},
 }
@@ -1768,7 +1788,7 @@ def main():
             cpus, memoria = recursos_de(servicio)
             bloques.append(BLOQUE_DESPLEGADO.format(
                 nombre=servicio, ambiente="\n".join(lineas), dependencias=dependencias_de(servicio, servicios),
-                cpus=cpus, memoria=memoria))
+                cpus=cpus, memoria=memoria, redes=REDES.get(servicio, "interna")))
         else:
             # El perfil `local` enciende el simulador de pagos y la mensajeria
             # simulada, que son los defaults del contrato de implementacion.

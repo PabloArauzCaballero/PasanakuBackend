@@ -42,8 +42,10 @@ abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
                 ON CONFLICT (proposito, vigente_desde) DO NOTHING
                 """);
         // Cada prueba empieza sin emisiones: los topes por red y total se cuentan sobre la tabla.
-        dsl.execute("UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days'"
-                + " WHERE canal_entrega = 'WHATSAPP'");
+        dsl.execute(
+                """
+                        UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days'\
+                         WHERE canal_entrega = 'WHATSAPP'""");
         doble().limpiar();
     }
 
@@ -74,8 +76,8 @@ abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
     }
 
     protected String columna(UUID id, String nombre) {
-        return String.valueOf(
-                dsl.fetchValue("SELECT " + nombre + "::text FROM identidad.token_verificacion WHERE id = ?", id));
+        return String.valueOf(dsl.fetchValue(
+                "SELECT to_jsonb(t) ->> ? FROM identidad.token_verificacion t WHERE t.id = ?", nombre, id));
     }
 
     protected CU01RegistrarUsuario.EntradaRegistro porWhatsApp(
