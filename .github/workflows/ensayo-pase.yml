@@ -6,29 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
-  ensayo:
+  cortes-cerrar:
+    strategy: {fail-fast: false, matrix: {vez: [1, 2, 3, 4]}}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}
-      - name: bateria
+      - name: solo los cortes de cerrar
         run: |
           printf 'FROM mirror.gcr.io/bitnamilegacy/minio:latest\nUSER root\n' | docker build -q -t d1-minio:local -
           sudo git config --global --add safe.directory '*'
           Y=$PWD/docs/trabajo/2026-12-25-d1-pases/ensayo/servidor-simulado
-          mkdir -p $RUNNER_TEMP/salidas
-          sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/todo.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 d6810d712707027fb6ecd7dba69a93f25dd2deac cb8fba5075306e99c846b8140cc93b12eb62af59 $RUNNER_TEMP/salidas
-          sudo bash $Y/desarmar.sh
           sudo env TZ=America/La_Paz SIM_RAIZ=/var/tmp/aportaya-simulado bash $Y/armar.sh a2d579fdc6e2585cb0e08f421d2a30d436cdfb26 d6810d712707027fb6ecd7dba69a93f25dd2deac cb8fba5075306e99c846b8140cc93b12eb62af59 | tail -3
-          sudo bash -c '( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env; bash pase/pase.sh preparar < /dev/null ) > /dev/null 2>&1' || true # «preparar» sale con error cuando algun bloque dice PARAR
-          sudo bash $Y/revision.sh > $RUNNER_TEMP/salidas/revision.txt 2>&1 || true
-      - name: resumen
-        if: always()
-        run: |
-          cd $RUNNER_TEMP/salidas
-          for f in *.txt; do echo "== $f: bien $(grep -c '^bien' $f || true), MAL $(grep -c '^MAL' $f || true)"; grep '^MAL' $f | cut -c1-300 || true; done
-          echo '== preparar'; grep -E '^(PARAR|AVISAR)' preparar.txt | cut -c1-300; tail -5 preparar.txt | cut -c1-300
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: salidas, path: '${{ runner.temp }}/salidas', retention-days: 7}
+          sudo env TZ=America/La_Paz bash -c '( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env ) > /dev/null 2>&1'
+          sudo env TZ=America/La_Paz bash $Y/serie-de-cortes.sh cerrar 2>&1 | tee $RUNNER_TEMP/cortes.txt
