@@ -65,6 +65,11 @@ normas: [ASFI Res. 540/2025, UIF EBR, ASFI Consumidor Financiero]
 > `cuenta_contable` espejo **las abre `nucleo-financiero` al consumir el evento**, en su propio esquema y transacción.
 > Ningún servicio abre una billetera ajena ni la crea al primer uso. El consumidor está en implementación en otro carril; hasta verificarlo contra Kafka real, no hay billeteras reales.
 
+> **Cómo se confirma hoy ([[ADR-100 Código del celular por WhatsApp con OpenWA-OTP|ADR-100]]).** El alta confirma **un**
+> contacto antes de crear la cuenta: el correo o, con `IDENTIDAD_WHATSAPP_HABILITADO`, el celular por WhatsApp
+> (`canalVerificacion=WHATSAPP`). Por WhatsApp no se pide correo: la cuenta queda sin correo, con
+> `usuario.telefono_verificado_en`. Los canales disponibles los dice `GET /usuarios/verificaciones/canales`.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -135,6 +140,13 @@ export const ErroresCU01 = {
   NIVEL_COMPLETO_NO_DISPONIBLE:  'AP-CU01-20',
   VERIFICACION_BASE_REQUERIDA:   'AP-CU01-21',
   NADIE_DECIDE_LO_PROPIO:        'AP-CU01-22',
+  // ADR-100 · el codigo del celular por WhatsApp (POST /usuarios/verificaciones/telefono) y su alta
+  WHATSAPP_NO_DISPONIBLE:        'AP-CU01-23',
+  NUMERO_SIN_WHATSAPP:           'AP-CU01-24',
+  ESPERA_PARA_OTRO_CODIGO:       'AP-CU01-25',
+  CODIGO_INCORRECTO:             'AP-CU01-26',
+  CODIGO_YA_NO_SIRVE:            'AP-CU01-27',
+  CELULAR_SIN_CONFIRMAR:         'AP-CU01-28',
 } as const
 ```
 
@@ -162,6 +174,12 @@ export const ErroresCU01 = {
 | `NIVEL_COMPLETO_NO_DISPONIBLE` | El pedido del nivel completo esta apagado |
 | `VERIFICACION_BASE_REQUERIDA` | Pide el nivel completo sin identidad aprobada y vigente |
 | `NADIE_DECIDE_LO_PROPIO` | Quien revisa intenta decidir su propio expediente |
+| `WHATSAPP_NO_DISPONIBLE` | El interruptor está apagado o la pasarela no respondió: queda el correo y nada se da por confirmado |
+| `NUMERO_SIN_WHATSAPP` | El número no está registrado en WhatsApp |
+| `ESPERA_PARA_OTRO_CODIGO` | Tope por número, por red o total; `detalle.segundos` dice cuánto |
+| `CODIGO_INCORRECTO` | El código no coincide; gasta un intento |
+| `CODIGO_YA_NO_SIRVE` | Vencido, usado, de otro número, sin intentos o perdido en un reinicio de la pasarela |
+| `CELULAR_SIN_CONFIRMAR` | El alta por WhatsApp sin una confirmación vigente de ese número, o con un correo |
 
 ## Contrato · `openapi/kyc.yaml`
 
@@ -340,6 +358,50 @@ Entonces no se crea nada ni se reenvía nada a kyc
 Dado un código de verificación pedido por otra persona para otro correo
 Cuando se intenta confirmar con mi correo y el código que me llegó a mí
 Entonces se rechaza y el código ajeno no se consume
+
+Dado el codigo correcto
+Cuando se crea la cuenta
+Entonces el telefono queda confirmado y sin correo
+
+Dado un alta por WhatsApp
+Cuando falta la confirmacion, es de otro numero o trae correo
+Entonces se rechaza
+
+Dado un numero con cuenta
+Cuando pide el codigo y repite el alta
+Entonces la respuesta es la de un numero libre
+
+Dado un codigo malo cinco veces
+Cuando se prueba el bueno
+Entonces ya no sirve y la pasarela no se consulta
+
+Dado un codigo usado, vencido, de otro numero o perdido en un reinicio
+Cuando se confirma
+Entonces no sirve
+
+Dada la pasarela caida o un numero sin WhatsApp
+Cuando se pide o confirma
+Entonces nada queda confirmado
+
+Dado un pedido recien hecho
+Cuando se repite o se pide otro
+Entonces no sale un segundo mensaje
+
+Dada una red que ya pidio su tope
+Cuando pide para otro numero
+Entonces espera y no sale nada
+
+Dados diez pedidos a la vez del mismo numero
+Cuando corren
+Entonces sale un solo mensaje
+
+Dados veinte intentos a la vez
+Cuando corren
+Entonces la pasarela recibe como mucho cinco
+
+Dado el interruptor apagado
+Cuando se pide, confirma o crea por WhatsApp
+Entonces se rechaza
 ```
 
 ## Ver también

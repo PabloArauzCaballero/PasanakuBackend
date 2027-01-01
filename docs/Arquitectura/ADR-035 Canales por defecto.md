@@ -9,6 +9,9 @@ fecha: 2026-08-19
 
 # ADR-035 — Canales por defecto
 
+> [!warning] Enmendada por [[ADR-100 Código del celular por WhatsApp con OpenWA-OTP|ADR-100]] (2027-01-01).
+> El código que confirma el **celular** sí puede salir por WhatsApp (apagado por omisión). Los avisos no cambian.
+
 > [!warning] Enmendada por ADR-058 (2026-11-21).
 > WhatsApp sale del producto (DECISIONES, tanda 8). Los canales son SMS, push y correo: el SMS pasa a ser el
 > canal de los códigos de verificación y de los avisos críticos cuando haya un proveedor contratado. Sin contrato,

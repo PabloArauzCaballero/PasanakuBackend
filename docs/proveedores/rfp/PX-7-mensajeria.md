@@ -8,6 +8,9 @@ tags: [proveedores, rfp, notificaciones, sms, push, correo]
 
 # Solicitud de propuestas PX-7 — Mensajería
 
+> **Enmienda 2027-01-01 (ADR-100):** el código que confirma el celular puede salir por WhatsApp con una pasarela
+> propia. No cambia lo que se pide a los proveedores: SMS, push y correo.
+
 Se envía junto con el **Anexo A — Requisitos comunes** (`docs/proveedores/00-plantilla-rfp.md`, secciones
 5, 7, 8 y 9).
 

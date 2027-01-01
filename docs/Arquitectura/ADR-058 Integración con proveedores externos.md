@@ -12,6 +12,10 @@ fecha: 2026-11-21
 
 # ADR-058 — Integración con proveedores externos
 
+> [!warning] Enmendada por [[ADR-100 Código del celular por WhatsApp con OpenWA-OTP|ADR-100]] (2027-01-01).
+> El código que confirma el **celular** sí puede salir por WhatsApp (apagado por omisión). Los avisos no cambian.
+
+
 > Todo proveedor externo (pasarela QR, desembolso, banco custodio, KYC, listas, titularidad de cuenta,
 > mensajería, facturación, central de riesgo, comercios e infraestructura) entra por **un mismo marco**: un
 > puerto propio, un adaptador que declara lo que sabe hacer, un ingreso común de webhooks firmados, un doble de
