@@ -16,7 +16,9 @@
             "monto": "4.44",
             "moneda": "BOB"
           }
-        ]
+        ],
+        "deudaCastigada": [],
+        "deudaSinConfirmar": false
       }
     },
     "vacio": {
@@ -26,7 +28,9 @@
         "nivel": "nivel",
         "montoQueLaLevanta": "0.00",
         "moneda": null,
-        "porMoneda": []
+        "porMoneda": [],
+        "deudaCastigada": [],
+        "deudaSinConfirmar": false
       }
     },
     "adverso": {
@@ -41,7 +45,9 @@
             "monto": "4.44",
             "moneda": "BOB"
           }
-        ]
+        ],
+        "deudaCastigada": [],
+        "deudaSinConfirmar": false
       }
     }
   }

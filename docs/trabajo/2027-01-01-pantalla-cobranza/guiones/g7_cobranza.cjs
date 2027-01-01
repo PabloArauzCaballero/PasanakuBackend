@@ -5,6 +5,24 @@ const { OPS } = require('../../2026-12-31-final-recorridos/guiones/sesion_backof
 const vigentes = () =>
   Number(sql("SELECT count(*) FROM garantia.lista_restriccion_interna WHERE retirado_en IS NULL AND motivo LIKE 'Precondicion sintetica _'"))
 
+const ANCHOS = { movil: [390, 844], tablet: [768, 1024], escritorio: [1280, 900] }
+
+/** La vista en los tres anchos y los dos temas; además anota si la página desborda a lo ancho. */
+async function enTodas(page, nombre) {
+  for (const tema of ['light', 'dark']) {
+    for (const [ancho, [width, height]] of Object.entries(ANCHOS)) {
+      await page.emulateMedia({ colorScheme: tema })
+      await page.setViewportSize({ width, height })
+      await page.waitForFunction((w) => window.innerWidth === w, width)
+      const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      ver(`${nombre} ${ancho} ${tema} sin desborde de la página`, desborde <= 0, `${desborde}px`)
+      await captura(page, `${nombre}-${ancho}-${tema}`)
+    }
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+}
+
 async function levantar({ page }, cargo) {
   const quien = sql(`SELECT id FROM identidad.usuario WHERE codigo_publico='${OPS[cargo].codigo}'`)
   const lecturas = () => Number(sql(`SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id='${quien}'`))
@@ -17,15 +35,19 @@ async function levantar({ page }, cargo) {
   const texto = await plano(page.locator('main').last())
   ver('la pantalla lista las restricciones vigentes', (await botones.count()) === antes, `botones ${await botones.count()} · base ${antes}`)
   ver('la que no tiene expediente no aparece', !texto.includes('sin expediente'))
+  // Las dos deudas son vivas: la sembrada (EN_MORA, en su fila) y la del expediente que el fondo no cubrió.
+  if (antes === 2) ver('la lista dice el importe de las dos deudas', texto.includes('510,00') && texto.includes('320,00'), texto.slice(-400))
+  ver('nadie que deba figura sin deuda', !texto.includes('Sin deuda pendiente'))
   ver('la lectura deja rastro', lecturas() > lecturasAntes, `${lecturasAntes} -> ${lecturas()}`)
-  await captura(page, `lista-${cargo}`)
+  await enTodas(page, `lista-${cargo}`)
   await botones.first().click()
   const dialogo = page.getByRole('dialog')
   const confirmar = dialogo.getByRole('button', { name: 'Levantar la restricción', exact: true })
   ver('sin motivo no se puede confirmar', await confirmar.isDisabled())
   const motivo = `Pago verificado en el recorrido ${cargo}`
   await dialogo.getByRole('textbox', { name: /Motivo del levantamiento/ }).fill(motivo)
-  await captura(page, `dialogo-${cargo}`)
+  ver('el diálogo avisa que todavía debe', (await plano(dialogo)).includes('todavía tiene deuda pendiente'))
+  await enTodas(page, `dialogo-${cargo}`)
   await confirmar.click()
   await dialogo.waitFor({ state: 'hidden' })
   await page.getByText(/levantada\./).waitFor()

@@ -1,6 +1,6 @@
 package bo.aportaya.garantia.aplicacion;
 
-import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza.Fila;
 import bo.aportaya.plataforma.datos.Datos;
@@ -21,14 +21,14 @@ public class ListarRestriccionesDeCobranza {
 
     private final Datos datos;
     private final RestriccionesDeCobranza restricciones;
-    private final GestionRepositorio gestion;
+    private final DeudaDeLaPersona deudas;
     private final Reloj reloj;
 
     public ListarRestriccionesDeCobranza(
-            Datos datos, RestriccionesDeCobranza restricciones, GestionRepositorio gestion, Reloj reloj) {
+            Datos datos, RestriccionesDeCobranza restricciones, DeudaDeLaPersona deudas, Reloj reloj) {
         this.datos = datos;
         this.restricciones = restricciones;
-        this.gestion = gestion;
+        this.deudas = deudas;
         this.reloj = reloj;
     }
 
@@ -51,18 +51,24 @@ public class ListarRestriccionesDeCobranza {
                             ahora));
             return new Pagina(
                     filas.stream()
-                            .map(f -> new Restringido(
-                                    f.restriccionId(),
-                                    f.usuarioId(),
-                                    f.codigoExpediente(),
-                                    f.nivel(),
-                                    f.motivo(),
-                                    f.incluidoEn(),
-                                    f.vigenteHasta(),
-                                    gestion.deudaViva(dsl, f.usuarioId())))
+                            .map(f -> restringido(f, deudas.de(dsl, f.usuarioId(), f.restriccionId())))
                             .toList(),
                     restricciones.contar(dsl, ctx.usuarioId(), ahora));
         });
+    }
+
+    private static Restringido restringido(Fila f, DeudaDeLaPersona.Resumen deuda) {
+        return new Restringido(
+                f.restriccionId(),
+                f.usuarioId(),
+                f.codigoExpediente(),
+                f.nivel(),
+                f.motivo(),
+                f.incluidoEn(),
+                f.vigenteHasta(),
+                deuda.viva(),
+                deuda.castigada(),
+                deuda.sinConfirmar());
     }
 
     public record Restringido(
@@ -73,7 +79,9 @@ public class ListarRestriccionesDeCobranza {
             String motivo,
             OffsetDateTime incluidoEn,
             OffsetDateTime vigenteHasta,
-            List<Dinero> deudaViva) {}
+            List<Dinero> deudaViva,
+            List<Dinero> deudaCastigada,
+            boolean deudaSinConfirmar) {}
 
     public record Pagina(List<Restringido> items, long total) {}
 }

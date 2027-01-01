@@ -7,7 +7,7 @@ import { textosRestricciones as T } from './textos'
 const URL = `${GW}/cobranza/restricciones`
 const ID = 'b4000000-0000-4000-8000-000000000002'
 const LEVANTAR = `${URL}/${ID}/levantamiento`
-const FILA = { restriccionId: ID, usuarioId: 'b4000000-0000-4000-8000-000000000001', codigoExpediente: 'EXP-SINT-0001', nivel: 'LIMITADO', motivo: 'Cuota sin pagar', incluidoEn: '2026-12-01T10:00:00Z', vigenteHasta: null, deudaViva: [{ monto: '700.00', moneda: 'BOB' }] }
+const FILA = { restriccionId: ID, usuarioId: 'b4000000-0000-4000-8000-000000000001', codigoExpediente: 'EXP-SINT-0001', nivel: 'LIMITADO', motivo: 'Cuota sin pagar', incluidoEn: '2026-12-01T10:00:00Z', vigenteHasta: null, deudaViva: [{ monto: '700.00', moneda: 'BOB' }], deudaCastigada: [], deudaSinConfirmar: false }
 const pagina = (items: unknown[]) => ({ items, pagina: 1, limite: 25, total: items.length })
 
 async function conUna() {
@@ -34,7 +34,7 @@ async function conElDialogo(motivo = 'Pago verificado') {
   return m
 }
 
-/** CU-27 **[UI contra HTTP simulado: contrato de garantía 7.6.0]**. */
+/** CU-27 **[UI contra HTTP simulado: contrato de garantía 7.7.0]**. */
 describe('RestriccionesDeCobranza · listar y levantar', () => {
   it('correcto: muestra expediente, nivel y deuda; levanta con el motivo una sola vez y vuelve a leer', async () => {
     const m = await conElDialogo('  Pago verificado  ')
@@ -55,6 +55,37 @@ describe('RestriccionesDeCobranza · listar y levantar', () => {
     await asentar(fixture)
     expect(textoDe(fixture)).toContain(T.hecho('EXP-SINT-0001'))
     expect(textoDe(fixture)).toContain(T.vacio)
+    http.verify()
+  })
+
+  it.each([
+    ['sin deuda', [], [], false, T.sinDeuda, null],
+    ['dada por perdida', [], [{ monto: '510.00', moneda: 'BOB' }], false, T.dadaPorPerdida, T.debeDadaPorPerdida],
+    ['sin confirmar', [], [], true, T.porConfirmar, T.montoSinConfirmar],
+  ])('límite: deuda %s, en la lista y en el diálogo', async (_, deudaViva, deudaCastigada, deudaSinConfirmar, celda, alerta) => {
+    const { fixture, http } = montar(RestriccionesDeCobranza, ['COBRANZA_GESTIONAR'])
+    http.expectOne((r) => r.url === URL).flush(pagina([{ ...FILA, deudaViva, deudaCastigada, deudaSinConfirmar }]))
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(celda)
+    if (celda !== T.sinDeuda) expect(textoDe(fixture)).not.toContain(T.sinDeuda)
+    boton(fixture, T.levantar)!.click()
+    fixture.detectChanges()
+    if (alerta) expect(textoDe(fixture)).toContain(alerta)
+    else expect(textoDe(fixture)).not.toContain(T.aunDebe)
+  })
+
+  it('límite: una página que quedó vacía vuelve a la anterior, no dice que no hay restricciones', async () => {
+    const { fixture, http } = montar(RestriccionesDeCobranza, ['COBRANZA_GESTIONAR'])
+    const de = (n: string) => (r: { url: string; params: { get(k: string): string | null } }) => r.url === URL && r.params.get('pagina') === n
+    http.expectOne(de('1')).flush({ items: [FILA], pagina: 1, limite: 25, total: 26 })
+    await asentar(fixture)
+    boton(fixture, 'Siguiente')!.click()
+    http.expectOne(de('2')).flush({ items: [], pagina: 2, limite: 25, total: 25 })
+    await asentar(fixture)
+    http.expectOne(de('1')).flush(pagina([FILA]))
+    await asentar(fixture)
+    expect(textoDe(fixture)).not.toContain(T.vacio)
+    expect(filasDe(fixture)).toHaveLength(1)
     http.verify()
   })
 

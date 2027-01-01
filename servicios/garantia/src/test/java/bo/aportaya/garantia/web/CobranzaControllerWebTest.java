@@ -66,8 +66,8 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · 200 con la restricción vigente y CUÁNTO hay que pagar para levantarla")
     void restriccionVigenteDiceComoSalir() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
-                .thenReturn(
-                        new ConsultarRestriccion.Restriccion(true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB))));
+                .thenReturn(new ConsultarRestriccion.Restriccion(
+                        true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB)), List.of(), false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -83,7 +83,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · sin restricción vigente, el monto es cero y no nulo")
     void sinRestriccion() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
+                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of(), List.of(), false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -103,7 +103,7 @@ class CobranzaControllerWebTest {
     void unaSolaMonedaBob() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
-                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB))));
+                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB)), List.of(), false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -120,7 +120,7 @@ class CobranzaControllerWebTest {
     void unaSolaMonedaUsd() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
-                        true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD))));
+                        true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD)), List.of(), false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -138,7 +138,11 @@ class CobranzaControllerWebTest {
     void variasMonedas() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
-                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD))));
+                        true,
+                        "LIMITADO",
+                        List.of(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD)),
+                        List.of(),
+                        false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
@@ -190,7 +194,9 @@ class CobranzaControllerWebTest {
                 "Cuota sin pagar",
                 cuando,
                 null,
-                List.of(Dinero.de("700.00", Moneda.BOB)));
+                List.of(Dinero.de("700.00", Moneda.BOB)),
+                List.of(Dinero.de("45.50", Moneda.USD)),
+                false);
         when(listado.ejecutar(eq(1), eq(25), any(), any()))
                 .thenReturn(new ListarRestriccionesDeCobranza.Pagina(List.of(fila), 1));
 
@@ -200,7 +206,9 @@ class CobranzaControllerWebTest {
                 .andExpect(jsonPath("$.items[0].codigoExpediente").value("EXP-0001"))
                 .andExpect(jsonPath("$.items[0].deudaViva[0].monto").value("700.00"))
                 .andExpect(jsonPath("$.items[0]", hasKey("vigenteHasta")))
-                .andExpect(jsonPath("$.items[0].*", hasSize(8)));
+                .andExpect(jsonPath("$.items[0].deudaCastigada[0].monto").value("45.50"))
+                .andExpect(jsonPath("$.items[0].deudaSinConfirmar").value(false))
+                .andExpect(jsonPath("$.items[0].*", hasSize(10)));
     }
 
     @Test
@@ -255,7 +263,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · un participante consulta SU propia restricción sin administrar grupos")
     void participanteConsultaLoSuyo() throws Exception {
         when(restricciones.ejecutar(any(), any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
+                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of(), List.of(), false));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))

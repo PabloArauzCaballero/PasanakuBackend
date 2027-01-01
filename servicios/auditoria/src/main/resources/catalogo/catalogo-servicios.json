@@ -251,7 +251,7 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "7.6.0",
+        "version": "7.7.0",
         "descripcion": "7.6.0 (2027-01-01, compatible) · se AGREGA `listarRestriccionesDeCobranza` (CU-27). `levantarRestriccion` alcanza solo las restricciones de cobranza de otra persona: sobre cualquier otra responde `levantada: false`, igual que sobre una que no existe.",
         "rutas": 37
       },

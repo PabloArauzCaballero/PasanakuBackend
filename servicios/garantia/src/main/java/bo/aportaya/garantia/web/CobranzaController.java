@@ -79,6 +79,10 @@ public class CobranzaController implements CobranzaApi {
                 .orElse(null));
         respuesta.setPorMoneda(
                 restriccion.porMoneda().stream().map(MapeoDeGarantia::dinero).toList());
+        respuesta.setDeudaCastigada(restriccion.deudaCastigada().stream()
+                .map(MapeoDeGarantia::dinero)
+                .toList());
+        respuesta.setDeudaSinConfirmar(restriccion.deudaSinConfirmar());
         return ResponseEntity.ok(respuesta);
     }
 
@@ -97,16 +101,17 @@ public class CobranzaController implements CobranzaApi {
                         r.motivo(),
                         r.incluidoEn(),
                         r.vigenteHasta(),
-                        r.deudaViva().stream().map(MapeoDeGarantia::dinero).toList()))
+                        r.deudaViva().stream().map(MapeoDeGarantia::dinero).toList(),
+                        r.deudaCastigada().stream().map(MapeoDeGarantia::dinero).toList(),
+                        r.deudaSinConfirmar()))
                 .toList();
         return ResponseEntity.ok(new PaginaDeRestriccionesDeCobranza(items, pagina, limite, resultado.total()));
     }
 
     /**
-     * CU-27: la restriccion es de una persona, no de un grupo. La levanta cobranza o cumplimiento, no cualquier
-     * organizador: con {@code GRUPO_ADMINISTRAR} el organizador de OTRO grupo podia soltar la restriccion de
-     * cualquier deudor (la fila no se cruza con ningun grupo). {@code COBRANZA_GESTIONAR} es el permiso que el
-     * catalogo declara para CU-26 y CU-27.
+     * CU-27: la restriccion es de una persona, no de un grupo, y no la levanta un organizador. Pide
+     * {@code COBRANZA_GESTIONAR}, el permiso que el catalogo declara para CU-26 y CU-27, y solo alcanza a las
+     * restricciones de cobranza vigentes de otra persona; cualquier otro pedido responde {@code levantada: false}.
      */
     @Override
     @Permiso("COBRANZA_GESTIONAR")

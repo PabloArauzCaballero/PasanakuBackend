@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, effect, inject, Injector, signal, viewChild } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, effect, inject, Injector, signal, untracked, viewChild } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
@@ -59,7 +59,12 @@ const COLUMNAS: Columna<RestriccionDeCobranza>[] = [
             @case ('usuarioId') { <span class="persona">{{ x.usuarioId }}</span> }
             @case ('nivel') { <ap-chip-estado tono="aviso">{{ nombreDelNivel(x.nivel) }}</ap-chip-estado> }
             @case ('deudaViva') {
-              <span class="deuda">@for (d of x.deudaViva; track d.moneda) { <ap-monto [monto]="d.monto" [moneda]="d.moneda" /> } @empty { {{ t.sinDeuda }} }</span>
+              <span class="deuda">
+                @for (d of x.deudaViva; track d.moneda) { <ap-monto [monto]="d.monto" [moneda]="d.moneda" /> }
+                @for (d of x.deudaCastigada; track d.moneda) { <span>{{ t.dadaPorPerdida }} <ap-monto [monto]="d.monto" [moneda]="d.moneda" /></span> }
+                @if (x.deudaSinConfirmar) { <span>{{ t.porConfirmar }}</span> }
+                @else if (!x.deudaViva.length && !x.deudaCastigada.length) { {{ t.sinDeuda }} }
+              </span>
             }
             @case ('incluidoEn') { {{ fecha(x.incluidoEn) }} }
             @case ('vigenteHasta') { {{ x.vigenteHasta ? fecha(x.vigenteHasta) : t.sinVencimiento }} }
@@ -75,7 +80,11 @@ const COLUMNAS: Columna<RestriccionDeCobranza>[] = [
       <ap-dialogo [titulo]="pregunta()" [textoDeConfirmar]="enviando() ? t.levantando : t.confirmar" [textoDeCancelar]="t.cancelar" [destructivo]="true" [cargando]="enviando()" [puedeDescartar]="sePuedeCerrar" [confirmarDeshabilitado]="enviando() || !motivo().trim()" [abierto]="elegido() !== null" (abiertoChange)="$event || cerrar()" (cancelar)="cerrar()" (confirmar)="levantar()">
         <div class="cuerpo">
           <p>{{ t.consecuencia }}</p>
-          @if (elegido()?.deudaViva?.length) { <ap-alerta tono="aviso">{{ t.aunDebe }}</ap-alerta> }
+          @if (elegido(); as x) {
+            @if (x.deudaViva.length) { <ap-alerta tono="aviso">{{ t.aunDebe }}</ap-alerta> }
+            @if (x.deudaCastigada.length) { <ap-alerta tono="aviso">{{ t.debeDadaPorPerdida }}</ap-alerta> }
+            @if (x.deudaSinConfirmar) { <ap-alerta tono="aviso">{{ t.montoSinConfirmar }}</ap-alerta> }
+          }
           @if (rechazo()) { <ap-alerta tono="error" role="alert">{{ rechazo() }}</ap-alerta> }
           <ap-area-de-texto [etiqueta]="t.motivo" [ayuda]="t.ayudaMotivo" [maximo]="largo" [deshabilitado]="enviando()" [(valor)]="motivo" />
         </div>
@@ -110,6 +119,11 @@ export class RestriccionesDeCobranza {
   constructor() {
     const explicador = inject(ExplicadorDeVista)
     effect(() => explicador.fijar(T.proposito))
+    // Una página que quedó vacía (se levantó su última fila) no es «no hay restricciones»: se vuelve a la anterior.
+    effect(() => {
+      const c = this.bandeja.carga()
+      if (c.tipo === 'lista' && c.filas.length === 0 && this.bandeja.pagina() > 1) untracked(() => this.bandeja.irAPagina(this.bandeja.pagina() - 1))
+    })
   }
 
   protected preguntar(x: RestriccionDeCobranza): void {

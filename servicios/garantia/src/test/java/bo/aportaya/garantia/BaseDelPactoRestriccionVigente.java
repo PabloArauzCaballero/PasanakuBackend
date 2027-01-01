@@ -6,6 +6,8 @@ import static org.mockito.Mockito.when;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
 import bo.aportaya.garantia.web.CobranzaController;
 import bo.aportaya.plataforma.datos.Datos;
@@ -50,8 +52,8 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
     protected static Map<String, Object> esquema;
 
     protected final GestionRepositorio gestion = new GestionRepositorio();
-    protected final ConsultarRestriccion consulta =
-            new ConsultarRestriccion(new Datos(dsl), gestion, Reloj.delSistema());
+    protected final ConsultarRestriccion consulta = new ConsultarRestriccion(
+            new Datos(dsl), gestion, new DeudaDeLaPersona(new ExpedienteRepositorio()), Reloj.delSistema());
 
     @BeforeAll
     @SuppressWarnings("unchecked")

@@ -71,13 +71,13 @@ public class RestriccionesDeCobranza {
         return dsl.fetchCount(LISTA, vigentesDeOtros(quien, ahora));
     }
 
-    /** El levantamiento se motiva (R-GAR-05); la condicion de alcance va en la misma escritura. */
+    /** El levantamiento se motiva (R-GAR-05); el alcance y la vigencia son condicion de la misma escritura. */
     public boolean levantar(DSLContext dsl, UUID id, UUID quien, String motivo, OffsetDateTime ahora) {
         return dsl.update(LISTA)
                         .set(RETIRADO, ahora)
                         .set(DSL.field(DSL.name("retirado_por"), UUID.class), quien)
                         .set(DSL.field(DSL.name("motivo_retiro"), String.class), motivo)
-                        .where(ID.eq(id).and(RETIRADO.isNull()).and(deCobranzaDeOtro(quien)))
+                        .where(ID.eq(id).and(vigentesDeOtros(quien, ahora)))
                         .execute()
                 == 1;
     }

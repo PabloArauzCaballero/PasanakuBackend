@@ -55781,7 +55781,7 @@
           ],
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando son todas de una sola moneda (la de `moneda`); \"0.00\" sin deudas vivas o sin restriccion vigente; null cuando hay deudas en mas de una moneda, porque no se suman monedas distintas (regla 91.1.2). Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3)."
+          "descripcion": "DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando son todas de una sola moneda (la de `moneda`); \"0.00\" cuando consta que no debe nada o sin restriccion vigente; null cuando no hay un numero que decir: deudas en mas de una moneda (no se suman monedas distintas, regla 91.1.2), deuda dada por perdida o importe sin confirmar. Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3)."
         },
         {
           "nombre": "moneda",
@@ -55798,7 +55798,21 @@
           "tipo": "array",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Lo que la levanta, una entrada por moneda con su suma. Vacio si no hay deudas vivas o no hay restriccion vigente."
+          "descripcion": "Lo que debe hoy (deudas vigentes, en mora, en plan de pago o judicializadas), una entrada por moneda con su suma. Vacia NO significa por si sola «no debe nada»: ver `deudaCastigada` y `deudaSinConfirmar`."
+        },
+        {
+          "nombre": "deudaCastigada",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Deuda dada por perdida que sigue con saldo, una suma por moneda."
+        },
+        {
+          "nombre": "deudaSinConfirmar",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Hay, o puede haber, deuda cuyo importe no consta."
         }
       ]
     },
@@ -55812,7 +55826,11 @@
       "moneda": "BOB",
       "porMoneda": [
         {}
-      ]
+      ],
+      "deudaCastigada": [
+        {}
+      ],
+      "deudaSinConfirmar": true
     },
     "decisiones": [
       {

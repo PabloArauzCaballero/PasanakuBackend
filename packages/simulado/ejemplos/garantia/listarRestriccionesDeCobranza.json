@@ -21,7 +21,9 @@
                 "monto": "4.44",
                 "moneda": "BOB"
               }
-            ]
+            ],
+            "deudaCastigada": [],
+            "deudaSinConfirmar": false
           }
         ],
         "pagina": 1,
@@ -55,7 +57,9 @@
                 "monto": "4.44",
                 "moneda": "BOB"
               }
-            ]
+            ],
+            "deudaCastigada": [],
+            "deudaSinConfirmar": false
           }
         ],
         "pagina": 1,

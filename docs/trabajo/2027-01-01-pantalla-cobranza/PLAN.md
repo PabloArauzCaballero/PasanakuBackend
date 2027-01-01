@@ -8,7 +8,7 @@
 - IN: `servicios/garantia` (listado y filtro del levantamiento), `apps/backoffice` (pantalla, ruta, menú, textos), generados que salgan del contrato, guiones de recorrido, flujo de Actions, filas de estado de los planes citados.
 - OUT: servicio `entregas`, bandeja de excepciones, `apps/movil`, TEST, otros PR, `docs/trabajo/2026-12-25-d1-pases/`.
 - Decisión del dueño (2027-01-01): la pantalla es para los dos cargos de Cobranza, con motivo obligatorio y registro de quién.
-- Decisiones técnicas: «de cobranza» es la restricción nacida de un expediente por atraso o falta de pago; cualquier otra responde igual que una inexistente (`levantada: false`). Nadie levanta ni lista su propia restricción (R-SEG-04). La persona se muestra por identificador y código de expediente, sin nombre ni documento.
+- Decisiones técnicas: la pantalla y el levantamiento alcanzan solo las restricciones de cobranza; cualquier otro pedido responde igual que uno sobre algo inexistente (`levantada: false`). Nadie levanta ni lista su propia restricción (R-SEG-04). La persona se muestra por identificador y código de expediente, sin nombre ni documento.
 
 ## H1 — Levantar una restricción de cobranza desde la pantalla
 **CA:** dado un operador de Cobranza, cuando levanta una restricción vigente con motivo, entonces queda levantada a su nombre y deja de listarse. **DoD:** recorrido de los dos cargos + consulta a la base. **Estado:** HECHO
@@ -24,11 +24,14 @@
 | H1.S1.M4 | Generados y gates del contrato | sin deriva | CI | HECHO |
 
 ### H1.S2 — Backoffice
-**CA:** pantalla con los cuatro estados y sin permiso. **DoD:** pruebas del backoffice. **Estado:** HECHO
+**CA:** pantalla con los cuatro estados y sin permiso. **DoD:** pruebas del backoffice. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pantalla, ruta y menú | lista y levanta con confirmación, motivo obligatorio, sin doble envío | specs | HECHO |
+| H1.S2.M1 | Pantalla, ruta y menú | lista y levanta con confirmación, motivo obligatorio, sin doble envío | specs | A MEDIAS: la revisión independiente encontró que decía «sin deuda» de quien debe; falta repetir el recorrido con deuda viva |
+| H1.S2.M3 | Una sola definición de deuda viva; castigada y sin fila nunca se muestran como «sin deuda» | lista y consulta propia dicen la verdad | `CU27CobranzaTest` + recorrido | A MEDIAS: pruebas en verde, falta el recorrido |
+| H1.S2.M4 | Levantar no alcanza a una ya vencida ni avisa | sin escritura ni evento | `CU27CobranzaTest` | HECHO |
+| H1.S2.M5 | Tres anchos y dos temas, capturas miradas | sin desborde de la página | recorrido | TODO |
 | H1.S2.M2 | Accesibilidad | sin violaciones | spec a11y | HECHO |
 
 ### H1.S3 — Recorrido

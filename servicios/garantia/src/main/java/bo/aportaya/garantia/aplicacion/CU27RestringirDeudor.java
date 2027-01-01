@@ -45,7 +45,7 @@ public class CU27RestringirDeudor {
     private final Outbox outbox;
     private final Reloj reloj;
     private final FirmezaDelExpediente firmeza;
-    private final RestriccionesDeCobranza cobranza = new RestriccionesDeCobranza();
+    private final RestriccionesDeCobranza cobranza;
 
     public CU27RestringirDeudor(
             Datos datos,
@@ -55,7 +55,9 @@ public class CU27RestringirDeudor {
             ExpedienteRepositorio expedientes,
             Outbox outbox,
             Reloj reloj,
-            FirmezaDelExpediente firmeza) {
+            FirmezaDelExpediente firmeza,
+            RestriccionesDeCobranza cobranza) {
+        this.cobranza = cobranza;
         this.datos = datos;
         this.gestion = gestion;
         this.fondos = fondos;
