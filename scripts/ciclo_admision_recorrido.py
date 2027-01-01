@@ -150,7 +150,7 @@ m.esperar(f"SELECT count(*) FROM notificaciones.notificacion WHERE usuario_id = 
 espera("aviso: la aceptada y la rechazada reciben uno cada una", avisos(uid_a) - antes == 1 and avisos(uid_b) - antes_b == 1,
        f"aceptada={avisos(uid_a) - antes} rechazada={avisos(uid_b) - antes_b}")
 for rotulo, uid in (("aceptada", uid_a), ("rechazada", uid_b)):
-    m.B.linea(f"CAMPANA {rotulo}: " + str(m.uno(f"SELECT string_agg(titulo || ' | ' || cuerpo, ' // ') FROM notificaciones.bandeja_entrada WHERE usuario_id = '{uid}' AND (titulo LIKE '%grupo%')")))
+    m.B.linea(f"CAMPANA {rotulo}: " + str(m.uno(f"SELECT string_agg(titulo || ' | ' || resumen, ' // ') FROM notificaciones.bandeja_entrada WHERE usuario_id = '{uid}' AND (titulo LIKE '%grupo%')")))
 motivos = m.uno("SELECT string_agg(DISTINCT payload->>'motivos', ' // ') FROM grupos.evento_dominio WHERE tipo = 'grupos.ingreso_solicitado'")
 m.B.linea(f"MOTIVOS anotados: {motivos}")
 espera("motivos: nada de zona, grupos compartidos, monto ni riesgo parecido",
