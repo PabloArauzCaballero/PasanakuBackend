@@ -17,7 +17,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: python3 -m pip install -q argon2-cffi==25.1.0 cryptography==51.0.1
       - name: pila local reducida (servicios reales; correo y almacen son dobles)
-        run: bash despliegue/ensayos/ciclo_central_stack.sh
+        run: |
+          sed -i 's/for s in grupos entregas inversiones garantia kyc organizador/for s in notificaciones grupos entregas inversiones garantia kyc organizador/' despliegue/ensayos/ciclo_central_stack.sh
+          bash despliegue/ensayos/ciclo_central_stack.sh
       - name: grupos con la admision humana de produccion
         run: |
           printf 'services:\n  grupos:\n    environment:\n      ADMISION_HUMANA_OBLIGATORIA: "true"\n' > "$RUNNER_TEMP/admision.yml"
@@ -40,6 +42,11 @@ jobs:
   mutaciones:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
+      BD_URL_ADMIN: jdbc:postgresql://localhost:5432/pasanaku
+      BD_USUARIO_ADMIN: pasanaku
+      BD_CLAVE_ADMIN: pasanaku
     services:
       postgres:
         image: mirror.gcr.io/library/postgres:16
