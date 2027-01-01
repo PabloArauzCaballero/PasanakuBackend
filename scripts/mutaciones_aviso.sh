@@ -9,7 +9,8 @@ corre() { # nombre esperado(pasa|falla) proyecto patron
   real=pasa; [ $rc -ne 0 ] && real=falla
   echo "== $1: esperaba $2, $real" >>mutaciones.txt
   grep -E "FAILED|Tests? completed|error: |AssertionError" salida.log | head -8 | cut -c1-220 >>mutaciones.txt
-  [ "$real" = "$2" ] || { mal=1; tail -60 salida.log; }
+  [ "$real" = "$2" ] || { mal=1; tail -60 salida.log
+    grep -h -A8 "<failure" servicios/$3/build/test-results/$tarea/*.xml | head -60; }
 }
 N='*CU68AvisoDeAdmisionTest'; E='*CU68EventoDeResultadoTest'; M='*MapeoDePostulacionTest'; S='*CU68MotivosSinMedirTest'
 corre "con el cambio, aviso" pasa notificaciones "$N"
