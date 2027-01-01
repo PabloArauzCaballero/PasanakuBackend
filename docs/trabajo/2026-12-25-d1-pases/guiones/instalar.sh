@@ -19,7 +19,7 @@ PASE=$(tr -d '[:space:]' < "$G/PASE")
 [[ $PASE =~ ^[0-9a-f]{40}$ ]] || { echo "PARAR: el codigo del pase esta mal escrito"; exit 1; }
 git -C repo fetch -q origin "$PASE" || { echo "PARAR: GitHub no encuentra el codigo $PASE"; exit 1; }
 # Con un pase que ya cambio la base y no llego a «abrir», cambiar el codigo dejaria sus etapas sin poder terminar.
-ANTERIOR=$(tr -d '[:space:]' < pase/PASE 2> /dev/null || true)
+ANTERIOR=$(tr -d '[:space:]' 2> /dev/null < pase/PASE || true)
 if [ -n "$ANTERIOR" ] && [ "$ANTERIOR" != "$PASE" ] && [ -e pase/estado/base-tocada ] && [ "$(cut -d' ' -f1,2 pase/estado/abrir 2> /dev/null)" != "SEGUIR $ANTERIOR" ]; then
   echo "PARAR: el pase de ${ANTERIOR:0:9} no esta terminado («abrir» no esta en SEGUIR). No se cambian los guiones"; exit 1; fi
 mkdir "$T/nuevo"
