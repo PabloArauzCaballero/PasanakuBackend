@@ -27,6 +27,10 @@ jobs:
             servicios: ''
           - modo: pago
             servicios: identidad nucleo-financiero
+          - modo: grupo
+            servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento
+          - modo: tienda
+            servicios: identidad nucleo-financiero publicidad
     env:
       SOLO_SERVICIOS: ${{ matrix.servicios }}
     steps:
@@ -96,7 +100,12 @@ jobs:
           else
             python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos" |
               tee evidencia-emulador/${{ matrix.modo }}/preparar.txt
-            cp "$RUNNER_TEMP/datos/qr-cobro.png" "$RUNNER_TEMP/datos/cartel.png"
+            cartel=qr-cobro.png
+            if [ "${{ matrix.modo }}" = grupo ]; then
+              python3 scripts/emulador/grupos.py "$RUNNER_TEMP/datos" | tee -a evidencia-emulador/grupo/preparar.txt
+              cartel=qr-invitacion.png
+            fi
+            cp "$RUNNER_TEMP/datos/$cartel" "$RUNNER_TEMP/datos/cartel.png"
           fi
       - name: pruebas en el emulador
         # Si algo se cuelga, que corte acá y todavía se puedan leer los registros.

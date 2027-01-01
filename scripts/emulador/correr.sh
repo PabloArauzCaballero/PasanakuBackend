@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Corre las pruebas de apps/movil/integration_test/emulador/ en el emulador ya arrancado.
-#   correr.sh <camara|pago> <carpeta-de-datos-fuera-del-repo> <carpeta-de-apk (compilar.sh)>
+# Corre las pruebas de apps/movil/integration_test/ compiladas por compilar.sh en el emulador ya arrancado.
+#   correr.sh <camara|pago|grupo|tienda> <carpeta-de-datos-fuera-del-repo> <carpeta-de-apk (compilar.sh)>
 # Deja en evidencia-emulador/ las capturas y las líneas literales; sale distinto de 0 si algo no pasó.
 set -uo pipefail
-modo="${1:?camara|pago}"; datos="${2:?carpeta}"; apks="${3:?carpeta de apk}"
+modo="${1:?camara|pago|grupo|tienda}"; datos="${2:?carpeta}"; apks="${3:?carpeta de apk}"
 raiz="$(cd "$(dirname "$0")/../.." && pwd)"; evid="$raiz/evidencia-emulador/$modo"
 mkdir -p "$evid/capturas"
 serie=emulator-5554; app=bo.aportaya.aportaya_movil; fallo=0
@@ -16,6 +16,7 @@ adb -s $serie shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >
 (while true; do adb -s $serie shell pm grant $app android.permission.CAMERA >/dev/null 2>&1; sleep 1; done) &
 concede=$!
 if [ "$modo" != camara ]; then cuenta="$datos/cuenta"; else cuenta="$datos/sin-cuenta"; printf '\n\n\n' > "$cuenta"; fi
+[ "$modo" = grupo ] && export PUENTE_DATO="$(cat "$datos/codigo-lleno")"
 python3 -I "$raiz/scripts/puente_telefono.py" android $serie "$evid/capturas" 127.0.0.1 < "$cuenta" &
 puente=$!
 trap 'kill $concede $puente 2>/dev/null' EXIT
@@ -40,6 +41,20 @@ case "$modo" in
     python3 "$raiz/scripts/emulador/preparar.py" saldo "$datos" | grep '^PREPARAR|SALDO' >> "$evid/resumen.txt" || fallo=1
     # Un solo débito de Bs 10 sobre los Bs 600 de la semilla, aun con dos toques y el mismo QR dos veces.
     grep -q 'PREPARAR|SALDO|.*"disponible": {"monto": "590.00"' "$evid/resumen.txt" || { echo "saldo: no bajó exactamente Bs 10" >> "$evid/resumen.txt"; fallo=1; }
+    # Las pruebas «en teléfono» piden una confirmación a mano: la contesta este guion y las capturas se miran aparte.
+    echo listo > "$evid/capturas/.manos"; probar t01_arranque_testflight_test
+    echo listo > "$evid/capturas/.manos"; probar t10_recarga_capturas_test
+    python3 "$raiz/scripts/emulador/preparar.py" saldo "$datos" | grep '^PREPARAR|SALDO' |
+      sed 's/|SALDO|/|SALDO-TRAS-RECARGA|/' >> "$evid/resumen.txt" || fallo=1
+    # Una sola acreditación de los Bs 50 de t10 sobre los Bs 590.
+    grep -q 'PREPARAR|SALDO-TRAS-RECARGA|.*"disponible": {"monto": "640.00"' "$evid/resumen.txt" || { echo "saldo: la recarga no sumó exactamente Bs 50" >> "$evid/resumen.txt"; fallo=1; }
+    ;;
+  grupo) probar e03_grupo_leido_y_lleno_test ;;
+  tienda)
+    probar e04_tienda_test
+    docker stop aportaya-publicidad >/dev/null || fallo=1
+    probar e05_tienda_apagada_test
+    docker start aportaya-publicidad >/dev/null
     ;;
 esac
 free -h

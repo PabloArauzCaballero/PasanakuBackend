@@ -1,5 +1,6 @@
 // Filas: testflight H1.S3.M1, H1.S6.M3, H1.S8.M4 · CA: la app instalada abre sin cartel de bloqueo
 // y la primera llamada al backend TEST no da error de red. Release: el script la corre con --release.
+import 'package:aportaya_movil/pantallas/billetera/cuerpo_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/billetera/textos.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,13 +28,17 @@ void main() {
         await f.captura(t, 'pantalla-inicial');
       }
       await entrar(t);
+      // El botón de cargar de Inicio: solo se dibuja con la cuenta y el saldo traídos.
+      final billetera = find.descendant(
+        of: find.byType(CuerpoDeSaldo),
+        matching: find.text(TextosBilletera.cargar),
+      );
       for (final f in filas) {
         f.paso(
           'sesion-contra-TEST',
-          detalle:
-              'billetera=${find.text(TextosBilletera.recargar).evaluate().isNotEmpty}',
+          detalle: 'billetera=${billetera.evaluate().isNotEmpty}',
         );
-        if (find.text(TextosBilletera.recargar).evaluate().isEmpty) {
+        if (billetera.evaluate().isEmpty) {
           f.falla('sin billetera tras entrar: error de red o de sesión');
         }
         await f.captura(t, 'billetera');
