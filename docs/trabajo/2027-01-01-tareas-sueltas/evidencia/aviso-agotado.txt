@@ -1,0 +1,36 @@
+2027-01-01 · e13 H3.S1.M3 · corrida 53172303161 (e5780bc2a4), ubuntu-latest. Reales: identidad, notificaciones, auditoria, PostgreSQL, Kafka, Kong,
+backoffice y el evaluador de alarmas con su cuenta SERVICIO_ALARMAS. El correo apunta a una dirección donde nada escucha.
+Fixture declarado: en la base desechable se apagó el correo simulado de la semilla de desarrollo (en la semilla base ya está apagado).
+
+== preparar
+
+== proveedores
+UPDATE 1
+CORREO_GMAIL_API prioridad=4 activo=false
+CORREO_SMTP prioridad=3 activo=false
+
+== antes
+OK    antes de la falla la campana no tiene la alarma 
+
+== alta
+OK    el alta desde la pantalla queda hecha 
+OK    quien no es de Sistemas no recibe la alarma 
+
+== envios
+FALLIDO AGOTADOS_LOS_REINTENTOS intentos=4 n=9
+cola_muerta=9
+
+== despues
+OK    escritorio: la alarma del aviso agotado se ve en la campana 
+      texto en pantalla: ALERTA 05:45 PM Alarma: aviso de seguridad sin salir Un correo de seguridad obligatorio no salió: los superusuarios pueden no saber de un cambio de accesos. Severidad: critica. Procedimiento: ALR-16. El límite que la dispara es provisorio. Ver detalle Marcar leído
+OK    «Ver detalle» lleva a Sistemas › Proveedores 
+      respuestas con error: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones | 503 GET /api/v1/desembolsos · consola: 0
+OK    tablet: la alarma del aviso agotado se ve en la campana 
+      texto en pantalla: ALERTA 05:45 PM Alarma: aviso de seguridad sin salir Un correo de seguridad obligatorio no salió: los superusuarios pueden no saber de un cambio de accesos. Severidad: critica. Procedimiento: ALR-16. El límite que la dispara es provisorio. Ver detalle Marcar leído
+      respuestas con error: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones | 503 GET /api/v1/desembolsos · consola: 0
+OK    movil: la alarma del aviso agotado se ve en la campana 
+      texto en pantalla: ALERTA 05:45 PM Alarma: aviso de seguridad sin salir Un correo de seguridad obligatorio no salió: los superusuarios pueden no saber de un cambio de accesos. Severidad: critica. Procedimiento: ALR-16. El límite que la dispara es provisorio. Ver detalle Marcar leído
+      respuestas con error: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones | 503 GET /api/v1/desembolsos · consola: 0
+
+== evaluador (solo ALR-16; las reglas por métricas no se evalúan: no se levantó Prometheus)
+[ALR-16] aviso_de_seguridad_sin_salir: DISPARADA (9)
