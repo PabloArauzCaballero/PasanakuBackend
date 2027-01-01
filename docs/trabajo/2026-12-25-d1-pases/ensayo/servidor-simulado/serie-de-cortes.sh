@@ -23,7 +23,8 @@ fi
 bash sim/fusionar
 echo "== desplegar"; c desplegar "$CAN" 0.1; c desplegar "$DET" 0; c desplegar "$CON" 6; estado
 echo "== desplegar otra vez, ya desplegado"; bash pase/pase.sh desplegar | grep -E '^(SEGUIR|PARAR)'; estado
-echo "== volver"; (/usr/bin/sleep 20; bash sim/deshacer) & c volver "$VUE" 3 "BORRAR LO NUEVO"; wait; estado
+# la fusion se deshace antes: deshacerla «a los 20 s» era una carrera, porque sin espera entre intentos «volver2» puede agotarlos antes
+echo "== volver"; bash sim/deshacer; c volver "$VUE" 3 "BORRAR LO NUEVO"; estado
 [ "${1:-}" != desplegar ] || { fin; exit; }
 fi
 segundo() { bash sim/fusionar; rm -f pase/estado/*; lista; echo CERRAR | bash pase/pase.sh cerrar | grep -E '^(SEGUIR|PARAR)'; }
