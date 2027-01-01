@@ -15,6 +15,13 @@ const cuenta = '11111111-1111-4111-8111-111111111111';
 /// está apagado (503). Todo contra un DOBLE declarado (regla 65): no es el servidor real.
 void main() {
   const casos = {429: 'AP-LIM-01', 503: 'AP-GW-503'};
+  // Lo que lee la persona en cada caso. El 429 no tiene texto propio: cae en el genérico.
+  const textos = {
+    429: 'Algo salió mal de nuestro lado. Probá de nuevo en un momento.',
+    503:
+        'El servicio no está disponible en este momento. No es tu conexión ni '
+        'tus datos: probá de nuevo en unos minutos.',
+  };
   Map<String, dynamic> rechazo(String codigo) => {
     'codigo': codigo,
     'mensaje': 'texto crudo del servidor',
@@ -74,6 +81,12 @@ void main() {
 
       expect(find.byType(EstadoError), findsOneWidget);
       expect(find.text('texto crudo del servidor'), findsNothing);
+      for (final MapEntry(key: otro, value: texto) in textos.entries) {
+        expect(
+          find.text(texto),
+          otro == estado ? findsOneWidget : findsNothing,
+        );
+      }
       expect(generar, findsOneWidget);
 
       await tester.ensureVisible(generar);

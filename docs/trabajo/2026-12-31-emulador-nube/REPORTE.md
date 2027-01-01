@@ -1,6 +1,6 @@
 # Reporte — Emulador Android en la nube para las filas que esperaban un teléfono
 
-> **AVANCE: 10 / 11 — 90,9 %.**
+> **AVANCE: 11 / 11 — 100 %.** La última (H2.S1.M2) se cerró en la segunda tanda: `../2027-01-01-emulador-2/`.
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-emulador-nube-20261231` (PR #1290)
 - Peldaño: `VERIFIED` para pagar un QR leído por la cámara **del emulador** contra la pila local; `TESTED` para el arreglo de la cámara y las pruebas nuevas.
@@ -25,7 +25,7 @@ Aparte, `2027-01-01-prueba-anio-nuevo` queda 2/2.
 
 ## A medias
 
-### H2.S1.M2 — Vista previa del grupo leída por la cámara (rediseno H6.S2.M10)
+### H2.S1.M2 — Vista previa del grupo leída por la cámara (rediseno H6.S2.M10) — **HECHO el 2027-01-01**; lo que sigue es el estado anterior
 - Qué anda: el visor y su marco sobre la imagen de la cámara.
 - Qué no anda: no se escaneó el QR de un grupo; al invitar, `422 AP-CU69-17`.
 - Qué falta exactamente: publicar el grupo en `preparar.py` antes de invitar y repetir (prueba en `186888465`); la comparación con el «antes»; cámara de un teléfono.

@@ -24,12 +24,12 @@
 | H1.S1.M3 | Pagar el QR leído: feliz, doble toque, código malo, QR usado | `FILA|…|PASS` y un solo débito | job `pago` | HECHO — [pago.txt](evidencia/pago.txt) |
 
 ## H2 — Filas cerradas solo con evidencia
-**CA:** cada fila marcada HECHO enlaza una salida literal. **DoD:** tabla del REPORTE. **Estado:** A MEDIAS (falta H2.S1.M2)
+**CA:** cada fila marcada HECHO enlaza una salida literal. **DoD:** tabla del REPORTE. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Guías sobre la cámara en el alta (H6.S3.M5) | capturas de documento, selfie y prueba de vida sobre la imagen de la cámara | job `camara` | HECHO — [camara.txt](evidencia/camara.txt) |
-| H2.S1.M2 | Visor y vista previa del grupo leída por cámara (H6.S2.M10) | la tarjeta del grupo aparece tras escanear | job `pago` | A MEDIAS — anda el visor sobre la cámara; no anda la vista previa leída por cámara: el grupo recién creado no está abierto a inscripción (AP-CU69-17); falta publicar el grupo antes de invitar; el código de ese intento está en el commit 186888465 |
+| H2.S1.M2 | Visor y vista previa del grupo leída por cámara (H6.S2.M10) | la tarjeta del grupo aparece tras escanear | job `pago` | HECHO — 2027-01-01 (segunda tanda): la tarjeta del grupo aparece tras escanear con la cámara del EMULADOR ([salida](../2027-01-01-emulador-2/evidencia/emulador.txt), [corrida 53146971424](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53146971424), job `grupo`) |
 | H2.S1.M3 | Filas que ya cubre una corrida anterior | salida literal citada | `gh api …/logs` | HECHO — [iOS](evidencia/semantica-ios-job.txt), [dec7-atlas](evidencia/dec7-atlas-dobles-en-ci.txt) |
 
 ## H3 — Correcciones de la revisión del PR #1290

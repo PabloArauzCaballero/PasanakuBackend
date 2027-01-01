@@ -25,8 +25,14 @@ jobs:
         include:
           - modo: camara
             servicios: ''
+          # la recarga de t10 se cotiza con tarifas (sin él, AP-CU10-05).
           - modo: pago
-            servicios: identidad nucleo-financiero
+            servicios: identidad nucleo-financiero tarifas
+          - modo: grupo
+            # invitar consulta a notificaciones (AP-CU69-20) y pedir unirse, a garantia (AP-CU68-21).
+            servicios: identidad nucleo-financiero grupos transparencia tarifas cumplimiento notificaciones garantia
+          - modo: tienda
+            servicios: identidad nucleo-financiero publicidad
     env:
       SOLO_SERVICIOS: ${{ matrix.servicios }}
     steps:
@@ -90,13 +96,19 @@ jobs:
           free -h
       - name: datos sintéticos y cartel de la cámara
         run: |
+          set -o pipefail
           mkdir -p "$RUNNER_TEMP/datos" evidencia-emulador/${{ matrix.modo }}
           if [ "${{ matrix.modo }}" = camara ]; then
             python3 scripts/emulador/imagenes.py "$RUNNER_TEMP/datos/cartel.png"
           else
             python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos" |
               tee evidencia-emulador/${{ matrix.modo }}/preparar.txt
-            cp "$RUNNER_TEMP/datos/qr-cobro.png" "$RUNNER_TEMP/datos/cartel.png"
+            cartel=qr-cobro.png
+            if [ "${{ matrix.modo }}" = grupo ]; then
+              python3 scripts/emulador/grupos.py "$RUNNER_TEMP/datos" | tee -a evidencia-emulador/grupo/preparar.txt
+              cartel=qr-invitacion.png
+            fi
+            cp "$RUNNER_TEMP/datos/$cartel" "$RUNNER_TEMP/datos/cartel.png"
           fi
       - name: pruebas en el emulador
         # Si algo se cuelga, que corte acá y todavía se puedan leer los registros.
