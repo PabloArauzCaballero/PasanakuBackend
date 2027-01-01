@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 35 — 94,3 %.** A medias: reembolso de transferencia y tarjeta (M10) y la pantalla del reclamo sin mirar en un equipo (M23). **Todo interruptor sigue apagado.**
+> **AVANCE: 34 / 35 — 97,1 %.** A medias: reembolso de transferencia y tarjeta (M10). M23 (pantalla del reclamo) se miró en un emulador el 2027-01-01. **Todo interruptor sigue apagado.**
 
 # Reporte — Novena tanda, lote «dinero»
 
@@ -64,7 +64,7 @@ Salidas en `evidencia/` (`revision-gates.txt` y una por microtarea). Todo en la 
 - Qué falta: decidir cómo se asienta la plata que entra por esos canales. Hoy el núcleo no la anota, y acreditarla crearía saldo sin plata detrás.
 - Dónde quedó: sin código nuevo.
 
-### M23 — reclamo del deudor en la app
+### M23 — reclamo del deudor en la app (**HECHO el 2027-01-01**, ver PLAN.md; lo que sigue es el estado anterior)
 - Qué anda: ruta `/billetera/cobros-por-reclamar`, `GET /billetera/restituciones/por-reclamar` (nucleo-financiero 4.8.0), cargando, vacío, error y datos; presentar el reclamo sin perder lo escrito. Se llega desde el aviso.
 - Qué no anda: no hay entrada desde la billetera; no se miró en un equipo ni hay goldens.
 - Qué falta: capturarla en un equipo o en Linux, en claro y oscuro.

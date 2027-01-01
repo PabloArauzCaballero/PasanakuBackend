@@ -48,6 +48,9 @@ class P(http.server.BaseHTTPRequestHandler):
             cuerpo = json.dumps({"telefono": tel, "clave": cla}).encode()
         elif self.path == "/totp":
             cuerpo = totp().encode()
+        elif self.path == "/dato":
+            # Dato sintético que la prueba no conoce al compilarse (p. ej. el código de un grupo de la pila local).
+            cuerpo = os.environ.get("PUENTE_DATO", "").encode()
         elif self.path == "/manos":
             # Respuesta a un paso manual que deja quien opera (`echo listo > <capturas>/.manos`): se consume una vez.
             archivo = os.path.join(capturas, ".manos")

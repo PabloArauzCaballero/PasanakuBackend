@@ -10,10 +10,15 @@ const _puente = String.fromEnvironment(
   defaultValue: 'http://127.0.0.1:5099',
 );
 
-Future<String> codigoDelAutenticador() async {
+Future<String> codigoDelAutenticador() => _delPuente('totp');
+
+/// El dato sintético que el recorrido no puede saber al compilarse (lo emite la pila después).
+Future<String> datoDelPuente() => _delPuente('dato');
+
+Future<String> _delPuente(String ruta) async {
   final cliente = HttpClient();
   try {
-    final r = await (await cliente.getUrl(Uri.parse('$_puente/totp'))).close();
+    final r = await (await cliente.getUrl(Uri.parse('$_puente/$ruta'))).close();
     return (await r.transform(utf8.decoder).join()).trim();
   } finally {
     cliente.close();

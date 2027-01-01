@@ -1,4 +1,6 @@
-> **AVANCE: 102 / 126 — 81,0 %.** (`plan_status.py`, 2026-12-09, tras mergear dec3-a, b2 y c en dec4; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 123 / 126 — 97,6 %.** (`plan_status.py`, 2027-01-01: H6.S2.M10 y H6.S3.M5 vistas en emulador, ver `../2027-01-01-emulador-2/`)
+>
+> Cierre anterior: **AVANCE: 102 / 126 — 81,0 %.** (`plan_status.py`, 2026-12-09, tras mergear dec3-a, b2 y c en dec4; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -426,7 +428,7 @@ Peldaño de evidencia por área (regla 30): app móvil **TESTED** + prueba visua
 | H6.S2.M8 retiro | Hoja de confirmación antes de enviar, resultado con `EstadoDeTramite`, sin el valor crudo del servidor; 3 pruebas | Comparación lado a lado de la permuta; la permuta no se re-capturó | Capturas del traspaso y la comparación | `pantalla_retiro.dart`, `textos_de_tramites_del_grupo.dart` |
 | H6.S2.M7 turno | Rueda de 200 dp protagonista; 4 pruebas; 6 capturas | Revelado animado del sorteo | Animación con reducir movimiento y su prueba | `pantalla_turno.dart` |
 | H6.S2.M3 grupos/nuevo | Vista previa de la tarjeta del grupo; 1 prueba nueva, 2 ajustadas (mismo valor, el nombre ahora está también en la tarjeta) | Asistente por pasos y monto grande | Partir el formulario (rompe ~20 pruebas) | `organismos_crear_grupo.dart`, `textos_de_conversion.dart` |
-| H6.S2.M10 escáner | Marco animado sin bucle y quieto con reducir movimiento (3 pruebas), vista previa de unirse | Marco sobre cámara real | Teléfono real; comparación con el «antes» | `test/pasanaku/marco_de_escaneo_test.dart` |
+| H6.S2.M10 escáner (**HECHO el 2027-01-01**, ver PLAN.md; lo de esta fila es de antes) | Marco animado sin bucle y quieto con reducir movimiento (3 pruebas), vista previa de unirse | Marco sobre cámara real | Teléfono real; comparación con el «antes» | `test/pasanaku/marco_de_escaneo_test.dart` |
 
 ### Evidencia
 `evidencia/h6-b-sello-y-retiro.txt` (comandos y salidas literales). Cierre: `dart analyze --fatal-infos` limpio · `flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y test/navegacion` → `+1543: All tests passed!` (exit 0) · `verificar_frontend.py movil` → «TODO OK» · `verificar_criterios.py` → «Sin divergencias» · `./gradlew testBarrido` → exit 0 (con Postgres 16 en 5433 y `aplicar.sql`) · `generateOpenApiClients` sin diff en git.
