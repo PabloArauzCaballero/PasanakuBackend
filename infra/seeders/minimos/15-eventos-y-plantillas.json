@@ -1594,7 +1594,9 @@
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
         },
-        {"tipo": "FONDO_DEL_GRUPO_EN_ATENCION", "descripcion": "El fondo de garantía del grupo no alcanza, está bajo el mínimo o su cierre se frenó: se avisa a sus integrantes, sin datos de quien debe", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true}
+        {"tipo": "FONDO_DEL_GRUPO_EN_ATENCION", "descripcion": "El fondo de garantía del grupo no alcanza, está bajo el mínimo o su cierre se frenó: se avisa a sus integrantes, sin datos de quien debe", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true},
+        {"tipo": "ADMISION_ACEPTADA", "descripcion": "Se aceptó tu solicitud para entrar a un grupo", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true},
+        {"tipo": "ADMISION_NO_ACEPTADA", "descripcion": "No se aceptó tu solicitud para entrar a un grupo", "categoria": "TRANSACCIONAL", "es_obligatorio": true, "prioridad": "ALTA", "es_transaccional": true, "permite_agrupacion": false, "ventana_deduplicacion_min": 0, "canales_permitidos": "IN_APP", "cadena_respaldo": "IN_APP", "activo": true}
       ]
     },
     {
@@ -6336,7 +6338,9 @@
           "id_plantilla_proveedor": null,
           "activa": true
         },
-        {"codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP", "evento_id": {"$ref": "evento_notificable", "tipo": "FONDO_DEL_GRUPO_EN_ATENCION"}, "canal": "IN_APP", "descripcion": "El fondo del grupo necesita atención", "categoria_proveedor": "UTILITY", "estado_aprobacion": "APROBADA", "id_plantilla_proveedor": null, "activa": true}
+        {"codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP", "evento_id": {"$ref": "evento_notificable", "tipo": "FONDO_DEL_GRUPO_EN_ATENCION"}, "canal": "IN_APP", "descripcion": "El fondo del grupo necesita atención", "categoria_proveedor": "UTILITY", "estado_aprobacion": "APROBADA", "id_plantilla_proveedor": null, "activa": true},
+        {"codigo": "ADMISION_ACEPTADA_IN_APP", "evento_id": {"$ref": "evento_notificable", "tipo": "ADMISION_ACEPTADA"}, "canal": "IN_APP", "descripcion": "Te aceptaron en el grupo", "categoria_proveedor": "UTILITY", "estado_aprobacion": "APROBADA", "id_plantilla_proveedor": null, "activa": true},
+        {"codigo": "ADMISION_NO_ACEPTADA_IN_APP", "evento_id": {"$ref": "evento_notificable", "tipo": "ADMISION_NO_ACEPTADA"}, "canal": "IN_APP", "descripcion": "Tu solicitud para un grupo", "categoria_proveedor": "UTILITY", "estado_aprobacion": "APROBADA", "id_plantilla_proveedor": null, "activa": true}
       ]
     },
     {
@@ -14447,6 +14451,8 @@
           }
         },
         {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "FONDO_DEL_GRUPO_EN_ATENCION_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "El fondo de tu grupo necesita atención", "cuerpo": "El fondo de garantía del grupo {{grupo}} necesita atención: no alcanza, está por debajo del mínimo o su devolución está demorada. El equipo ya fue avisado.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null},
+        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "ADMISION_ACEPTADA_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "Te aceptaron en el grupo", "cuerpo": "Tu solicitud para entrar al grupo {{grupo}} fue aceptada. Entrá a la app para ver lo que sigue.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null},
+        {"plantilla_id": {"$ref": "plantilla_mensaje", "codigo": "ADMISION_NO_ACEPTADA_IN_APP"}, "version": 1, "idioma": "es-BO", "asunto": "Tu solicitud para un grupo", "cuerpo": "Tu solicitud para entrar al grupo {{grupo}} no fue aceptada esta vez. Podés buscar otro grupo cuando quieras.", "variables": {"grupo": "string"}, "botones": null, "url_encabezado_media": null, "vigente_desde": "2026-01-01T00:00:00-04:00", "vigente_hasta": null},
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",

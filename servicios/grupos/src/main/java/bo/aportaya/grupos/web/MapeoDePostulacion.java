@@ -22,7 +22,7 @@ import java.util.UUID;
  * <p>Las afinidades son **del emparejamiento**, no de nadie: miden que tan parecido es
  * este grupo a lo que la persona busca. Cuando no hay historial con que compararlas
  * valen lo que diga {@code aportaya.grupo.afinidad-neutra} —el punto medio, ni a favor
- * ni en contra—, y ese numero esta en configuracion porque mueve a quien entra en que
+ * ni en contra, y tampoco se anota como motivo—, y ese numero esta en configuracion porque mueve a quien entra en que
  * grupo: es una decision de producto, no una constante (invariante 10).
  */
 final class MapeoDePostulacion {
@@ -65,7 +65,9 @@ final class MapeoDePostulacion {
                 !reputacion.tieneHistorial(),
                 moroso == HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS,
                 false,
-                !restriccion.confirmada() || kyc.isEmpty());
+                !restriccion.confirmada() || kyc.isEmpty(),
+                // Nadie mide todavia zona, monto, riesgo parecido ni grupos compartidos.
+                true);
     }
 
     /**

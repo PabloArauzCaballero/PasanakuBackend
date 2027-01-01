@@ -163,6 +163,7 @@ final class OrganizadorDecideIngreso {
             Map<String, Object> carga = new java.util.HashMap<>();
             carga.put("solicitudId", solicitudId.toString());
             carga.put("grupoId", grupoId.toString());
+            carga.put("usuarioId", s.get("usuario_id", UUID.class).toString());
             carga.put("decision", estado);
             if (participanteId != null) {
                 carga.put("participanteId", participanteId.toString());
