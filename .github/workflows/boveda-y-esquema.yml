@@ -75,6 +75,9 @@ jobs:
         run: set -o pipefail; node $G/aviso_agotado.cjs antes | tee "$CAPTURAS/antes.txt"
       - name: notificaciones con el correo caído (nada escucha en esa dirección)
         run: |
+          # La semilla de dev enciende un correo SIMULADO con más prioridad; en la semilla base está apagado. Se deja como la base.
+          docker exec aportaya-postgres psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -tAc \
+            "UPDATE notificaciones.proveedor_mensajeria SET activo=false WHERE codigo='CORREO_SMTP'; SELECT codigo||' prioridad='||prioridad||' activo='||activo FROM notificaciones.proveedor_mensajeria WHERE canales_soportados LIKE '%CORREO%'" | tee "$CAPTURAS/proveedores.txt"
           cat > "$RUNNER_TEMP/correo-caido.yml" <<'YML'
           services:
             notificaciones:
