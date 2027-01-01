@@ -54,9 +54,10 @@ jobs:
           docker compose -f despliegue/compose/base.yml -f "$RUNNER_TEMP/metricas.yml" --profile observabilidad up -d --wait --no-deps otel-collector prometheus
       - name: backoffice
         run: |
-          nohup yarn workspace @aportaya/backoffice start:stack --port 4300 > "$RUNNER_TEMP/backoffice.log" 2>&1 &
+          nohup yarn workspace @aportaya/backoffice start:stack --host 127.0.0.1 --port 4300 > "$RUNNER_TEMP/backoffice.log" 2>&1 &
           timeout 300 bash -c 'until curl -fsS -o /dev/null http://127.0.0.1:4300/ingreso; do sleep 3; done' || { tail -40 "$RUNNER_TEMP/backoffice.log"; exit 1; }
       - name: operadores sintéticos y precondiciones
+        id: operadores
         working-directory: docs/trabajo/2026-12-31-final-recorridos/guiones
         run: |
           mkdir -p "$EVIDENCIA/capturas"
@@ -76,14 +77,14 @@ jobs:
           set -o pipefail
           node docs/trabajo/2027-01-01-pantalla-cobranza/guiones/g7_cobranza.cjs COLLECTIONS_AGENT COLLECTIONS_MANAGER | tee "$EVIDENCIA/g7-cobranza.txt"
       - name: operaciones de comercios solo tiene el tablero
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.operadores.conclusion == 'success' }}
         env:
           CAPTURAS: ${{ github.workspace }}/evidencia-recorrido/capturas
         run: |
           set -o pipefail
           node docs/trabajo/2026-12-31-final-recorridos/guiones/g6_consulta.cjs MERCHANT_OPERATIONS | tee "$EVIDENCIA/g6-comercios.txt"
       - name: QA lee cifras en el tablero de sistemas
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.operadores.conclusion == 'success' }}
         env:
           CAPTURAS: ${{ github.workspace }}/evidencia-recorrido/capturas
         run: |
