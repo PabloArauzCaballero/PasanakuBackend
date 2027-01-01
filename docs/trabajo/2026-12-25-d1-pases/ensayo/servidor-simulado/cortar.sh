@@ -10,5 +10,8 @@ case $S in cuando:*) for _ in $(seq 900); do eval "${S#cuando:}" > /dev/null 2>&
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qtAc "select count(pg_terminate_backend(pid)) from pg_stat_activity where pid<>pg_backend_pid() and datname is not null" > /dev/null 2>&1
 wait 2> /dev/null; bien=$(cat pase/estado/"$E" 2> /dev/null | cut -d' ' -f1)
 for i in $(seq 24); do R=$(echo "$W" | bash pase/pase.sh "$E" 2>&1); grep -q "por detras" <<< "$R" || break; /usr/bin/sleep 5; done
-echo "$E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1)"
+# bien: repetir la etapa termina en SEGUIR. Un «volver» que ya habia terminado puede contestar que no queda pase en curso.
+fin=$(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1); m=MAL; [[ $fin != SEGUIR* ]] || m=bien; [[ "$E $q $fin" != "volver YA HABIA TERMINADO PARAR: no hay un pase en curso"* ]] || m=bien
+[ "$q" != cortado ] || echo "$E $N" >> sim/cortados
+echo "$m $E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $fin"
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200
