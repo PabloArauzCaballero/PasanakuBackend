@@ -1,11 +1,37 @@
 # Reporte — Endurecimiento integral (cierre tras el corte por falta de RAM)
 
-> **AVANCE: 97 / 118 — 82,2 %.** Cierre 2026-12-08 (sesión de implementación): `python3 .claude/hooks/plan_status.py` sobre `PLAN.md`; `A MEDIAS` cuenta como no hecha. H17.S9.M1 pasó a HECHO; H14.S1.M5 pasó de TODO a A MEDIAS.
+> **AVANCE: 109 / 123 — 88,6 %.** 2027-01-01: `python3 .claude/hooks/plan_status.py --path PLAN.md`. Sin cerrar: H14.S1.M6–M10, H15.S1.M1–M5, H16.S1.M3–M4 y H17.S7.M3.
 
 - Fecha: 2026-10-08 · Plan: [PLAN.md](./PLAN.md) · Notas: [NOTAS.md](./NOTAS.md) · Repos: PasanakuBackend (principal), PasanakuFrontend (carril E). Integrado sobre `origin/test` en la rama `justin/feature/cierre-endurecimiento-2026-10-08` (ver «Integración sobre test»).
 - Peldaño de evidencia alcanzado: **TESTED por servicio** (regla 30, peldaño 4), contra PostgreSQL real vía Testcontainers. **No** se alcanzó `REGRESSION_VERIFIED` global: falta integración real entre servicios y E2E de punta a punta.
 - Conteo histórico (corte del 2026-10-09; el vigente es el de la línea AVANCE): `python .claude/hooks/plan_status.py` → HECHO=35, A MEDIAS=24, BLOQUEADO=10, TODO=17 (de 86). `A MEDIAS` cuenta como no hecha.
 - Estado de la máquina al cerrar: sin `heavy.lock`, sin procesos java ni Docker, sin `hs_err_pid*`/`replay_pid*` (se borraron los restos del crash), unos 6,7 GB libres.
+
+## 2027-01-01 · H14.S1.M1 con la decisión «Probar lo que hoy existe»
+
+### Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H14.S1.M1 | F06, F07, F08 y F03 contra la pila real; F03 reemplazado por D25 | `scripts/ciclo_admision_recorrido.py` en Actions, corrida 53193355628 | `MAL: 0` ([salida](evidencia/H14.S1.M1-admision-20270101.txt)) |
+
+### A medias
+ninguna
+
+### Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H14.S1.M6 | BLOQUEADO | El dueño decide si habrá compraventa de turno (F10–F13) |
+| H14.S1.M7 | BLOQUEADO | El dueño y Contabilidad deciden encender la inversión (F16, F17) |
+| H14.S1.M8 | BLOQUEADO | Base legal (F20, F21) |
+| H14.S1.M9 | TODO | Decidir y construir el aviso del resultado de la admisión |
+| H14.S1.M10 | TODO | Corregir los motivos que afirman lo que no se mide |
+
+### No cubierto
+- F01, F02, F04, F05, F09, F14, F15, F18 y F19 no se volvieron a correr hoy: valen las corridas citadas en el PLAN.
+- Por API, sin app ni backoffice; correo y almacén son dobles.
+- `despliegue/ensayos/integracion/h14.py` todavía ejercita el mercado retirado (F10–F13); no se corrió ni se tocó.
+
+Línea de avance anterior, se conserva: «AVANCE: 97 / 118 — 82,2 %. Cierre 2026-12-08 (sesión de implementación): `python3 .claude/hooks/plan_status.py` sobre `PLAN.md`; `A MEDIAS` cuenta como no hecha. H17.S9.M1 pasó a HECHO; H14.S1.M5 pasó de TODO a A MEDIAS.»
 
 ## Retomada 2026-10-12 (H17): carriles P, Q, R y T verificados
 
