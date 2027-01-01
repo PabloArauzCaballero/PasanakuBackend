@@ -1,0 +1,39 @@
+name: Recorrido de admision (temporal)
+on:
+  push:
+    branches: [claude/f1-cierre-recorrido-20270101]
+permissions:
+  contents: read
+jobs:
+  recorrido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SOLO_SERVICIOS: identidad kyc cumplimiento grupos tarifas transparencia notificaciones garantia nucleo-financiero organizador
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 -m pip install -q argon2-cffi==25.1.0 cryptography==51.0.1
+      - name: pila local reducida (servicios reales; correo y almacen son dobles)
+        run: bash despliegue/ensayos/ciclo_central_stack.sh
+      - name: grupos con la admision humana de produccion
+        run: |
+          printf 'services:\n  grupos:\n    environment:\n      ADMISION_HUMANA_OBLIGATORIA: "true"\n' > "$RUNNER_TEMP/admision.yml"
+          docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml -f /tmp/ciclo_central/secretos/override.yml \
+            -f "$RUNNER_TEMP/admision.yml" --profile todo --profile base up -d --no-build --no-deps --wait grupos
+          docker exec aportaya-grupos printenv ADMISION_HUMANA_OBLIGATORIA
+      - name: recorrido
+        run: |
+          mkdir -p evidencia
+          CICLO_SECRETOS=/tmp/ciclo_central/secretos-recorrido CICLO_PYLIB=/tmp/ciclo_central/pylib \
+            python3 scripts/ciclo_admision_recorrido.py evidencia/admision.txt
+      - name: registros si algo fallo
+        if: failure()
+        run: |
+          mkdir -p evidencia
+          for s in $SOLO_SERVICIOS gateway; do docker logs --tail 150 "aportaya-$s" > "evidencia/servicio-$s.log" 2>&1 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: recorrido-admision, path: evidencia/, retention-days: 14 }
