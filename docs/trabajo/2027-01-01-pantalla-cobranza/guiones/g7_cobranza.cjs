@@ -11,15 +11,20 @@ const ANCHOS = { movil: [390, 844], tablet: [768, 1024], escritorio: [1280, 900]
 async function enTodas(page, nombre) {
   for (const tema of ['light', 'dark']) {
     for (const [ancho, [width, height]] of Object.entries(ANCHOS)) {
-      await page.emulateMedia({ colorScheme: tema })
+      // Con movimiento reducido el producto apaga sus transiciones: lo que se mide y se captura es el estado final.
+      await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height })
       await page.waitForFunction((w) => window.innerWidth === w, width)
+      await page.evaluate(() => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))))
       const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-      ver(`${nombre} ${ancho} ${tema} sin desborde de la página`, desborde <= 0, `${desborde}px`)
+      const quien = desborde <= 0 ? '' : await page.evaluate(() => [...document.querySelectorAll('body *')]
+        .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1)
+        .slice(0, 6).map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''}`).join(' > '))
+      ver(`${nombre} ${ancho} ${tema} sin desborde de la página`, desborde <= 0, `${desborde}px ${quien}`)
       await captura(page, `${nombre}-${ancho}-${tema}`)
     }
   }
-  await page.emulateMedia({ colorScheme: 'light' })
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 900 })
 }
 
