@@ -1,0 +1,19 @@
+Revisión POSTERIOR a la fusión del PR #1213 · 2027-01-01 · solo lectura, por un agente que no escribió esos cambios.
+SHA revisado: ed537ea0e5 (base fe48fd95b8, unión cbc1d724d4, fusionado el 2026-12-29T20:24:55Z). 894 archivos, +57.458 / -8.474.
+
+Veredicto: aprobaría ed537ea0e5. Vale solo para lo leído: fue una muestra por riesgo, no los 894 archivos.
+
+Leído: las anotaciones @Permiso/@PermisoAlternativo/@PermitidoEnRestriccion que cambiaron en Java; 10-roles-y-permisos.sql;
+tablas nuevas, append-only, nulabilidad y bloques de restricciones.sql; unos 20 de 32 archivos de nucleo-financiero; anulación
+de expedientes (garantia); casi todo el Java cambiado de erp y tarifas; reembolsos, cierre de clave y pago con saldo (aportes);
+excepciones de segregación y código de confirmación (identidad); reclamo de entrega, freno de negocio e invitaciones; líneas de
+log nuevas; skip/only/@Disabled (ninguno nuevo).
+NO leído: backoffice, app y web; casi todo notificaciones, cumplimiento, kyc, auditoría y transparencia; la mayor parte de
+publicidad; OpenAPI, la mayoría de consumidores Kafka y de pruebas, semillas JSON, infraestructura. No se corrió nada.
+
+Hallazgo (bajo, sigue en dev f5b6db6701; líneas comprobadas con grep):
+  sql/60_semillas/10-roles-y-permisos.sql, GUARDA D-1 (línea ~787): cuenta asignaciones temporales
+  (vigente_hasta IS NULL OR vigente_hasta > now()); sql/40_reglas/restricciones.sql (~4735) cuenta solo las indefinidas.
+  Con una persona fija y otra temporal D-1 se aplica y, al vencer la temporal, queda una sola persona de Seguridad.
+Observaciones: D-1 sin las personas requeridas solo avisa con RAISE WARNING; REPUTACION_CALCULAR y RESENA_MODERAR están
+sembrados y ningún código de producción de ese SHA los usa.

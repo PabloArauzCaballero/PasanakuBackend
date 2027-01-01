@@ -1,0 +1,60 @@
+Emulador Android (pixel_6, API 34, camara virtual) en GitHub Actions; pila local del repositorio; datos sinteticos. No es un telefono fisico.
+Corrida 53146971424 en baf37a3db5: camara y pago en el intento 1; grupo y tienda en el intento 2 (gh run rerun --failed).
+Intento 1: grupo: flutter drive no engancho (DriverError: Sentinel kind: Collected en GetHealth; la prueba no llego a escribir ninguna FILA); tienda: las dos pruebas en PASS y flutter drive no salio (124) en e05. Clase ENVIRONMENT.
+En t01, «sesion-contra-TEST» y los nombres testflight/ son los del guion: corrio contra la pila local. La confirmacion a mano la contesto correr.sh, y la captura
+de la billetera muestra un icono de error bajo «Tus pasanakus» porque ese modo no levanta grupos.
+
+== camara
+FILA|emulador/camara-del-alta|PASS|sin fallos
+e02_camara_del_alta_test: flutter drive salió con 0
+
+== pago
+FILA|emulador/pagar-por-qr|PASS|sin fallos
+e01_pagar_qr_leido_test: flutter drive salió con 0
+PREPARAR|SALDO|{"disponible": {"monto": "590.00", "moneda": "BOB"}, "retenido": {"monto": "0.00", "moneda": "BOB"}, "alCorteDe": "2027-01-01T14:13:24.691408Z", "comprometidoEnPozos": null, "gastable": null}
+FILA|testflight/H1.S3.M1|PASO|sesion-contra-TEST 27290 ms billetera=true
+FILA|testflight/H1.S6.M3|PASO|sesion-contra-TEST 31116 ms billetera=true
+FILA|testflight/H1.S8.M4|PASO|sesion-contra-TEST 34316 ms billetera=true
+FILA|testflight/H1.S3.M1|PASS|sin fallos
+FILA|testflight/H1.S6.M3|PASS|sin fallos
+FILA|testflight/H1.S8.M4|PASS|sin fallos
+t01_arranque_testflight_test: flutter drive salió con 0
+FILA|dec4-recarga-tanda2/H3.S1.M3|PASS|sin fallos
+FILA|dec3-atlas-campania/H2.S2.M2|PASS|sin fallos
+t10_recarga_capturas_test: flutter drive salió con 0
+PREPARAR|SALDO-TRAS-RECARGA|{"disponible": {"monto": "640.00", "moneda": "BOB"}, "retenido": {"monto": "0.00", "moneda": "BOB"}, "alCorteDe": "2027-01-01T14:14:50.517898Z", "comprometidoEnPozos": null, "gastable": null}
+FILA|emulador/cobros-por-reclamar|PASO|vacio-servicio-real 18257 ms Cobros por revisar / Cobros por revisar / No tenés cobros pendientes / Si se anula un pago cuya plata ya usaste, acá vas a ver el monto y hasta cuándo reclamar. / Inicio / Grupos / Tienda / Perfil
+FILA|emulador/cobros-por-reclamar|PASO|error-claro-doble 27206 ms Cobros por revisar / Cobros por revisar / No pudimos cargarlo / Algo salió mal de nuestro lado. Probá de nuevo en un momento. / Volver a intentar
+FILA|emulador/cobros-por-reclamar|PASO|datos-claro-doble 31706 ms Cobros por revisar / Cobros por revisar / Se anuló un pago y esa plata ya se había usado. Antes de la fecha no cobramos nada. / Bs 30,00 / Podés reclamar hasta el 04/01/2027 · 14:15. / Contanos por qué no corresponde / Al menos 20 letras. Lo revisa Contabilidad. / Presentar reclamo / Bs 30,00 / Este cobro es del negocio que representás, no tuyo. / Reci
+FILA|emulador/cobros-por-reclamar|PASO|error-oscuro-doble 40806 ms Cobros por revisar / Cobros por revisar / No pudimos cargarlo / Algo salió mal de nuestro lado. Probá de nuevo en un momento. / Volver a intentar
+FILA|emulador/cobros-por-reclamar|PASO|reclamo-doble 52483 ms Cobros por revisar / Cobros por revisar / Se anuló un pago y esa plata ya se había usado. Antes de la fecha no cobramos nada. / Bs 30,00 / Podés reclamar hasta el 04/01/2027 · 14:15. / Contanos por qué no corresponde / Al menos 20 letras. Lo revisa Contabilidad. / Presentar reclamo / Bs 30,00 / Este cobro es del negocio que representás, no tuyo. / Recibimo
+FILA|emulador/cobros-por-reclamar|PASS|sin fallos
+e06_cobros_por_reclamar_test: flutter drive salió con 0
+
+== grupo
+PREPARAR|OK|«Pasanaku de prueba emulador»: ABIERTO_A_INSCRIPCION
+PREPARAR|OK|invitar a quien prueba: HTTP 201
+PREPARAR|OK|invitación emitida, esquema «aportaya»
+PREPARAR|OK|«Pasanaku lleno emulador»: ABIERTO_A_INSCRIPCION
+PREPARAR|CUPOS-LIBRES|0
+FILA|emulador/vista-previa-del-grupo|PASO|vista-previa 33465 ms Invitación al grupo / Pasanaku de prueba emulador / Bs 100,00 / por semana / Reglamento del grupo / Reglamento de Pasanaku de prueba emulador. Aporte: BOB 100.00 por periodo, semanal, dia 5. Participantes: 4. Cada uno cobra una vez. Fondo de cada periodo: BOB 400.00.  / Leí y acepto este reglamento / Unirme al grupo / Marcá que leíste el reglamento para 
+FILA|emulador/grupo-lleno|PASO|grupo-lleno 40438 ms Te invitaron a un pasanaku / Pasanaku lleno emulador / Aporte de Bs 100,00 · semanal / Quedan 0 cupos libres / Esta invitación sirve hasta el 8 ene 2027. / La invitación no dice cuántos turnos tiene el grupo, cuándo empieza, qué día se cobra ni quién lo organiza. Preguntáselo a quien te mandó el enlace antes de pedir. / Este grupo ya está completo. Pedile al organiz
+FILA|emulador/vista-previa-del-grupo|PASS|sin fallos
+FILA|emulador/grupo-lleno|PASS|sin fallos
+e03_grupo_leido_y_lleno_test: flutter drive salió con 0
+
+== tienda
+FILA|emulador/tienda-lista|PASO|con-ofertas 33830 ms tarjetas=4
+FILA|emulador/tienda-lista|PASO|sin-resultados 43993 ms Tienda / Buscar en la tienda / Filtros / Ubicación / Precio / Almacén y abarrotes / Tecnología / Hogar / Salud y farmacia / Belleza y cuidado personal / Moda y calzado / Educación y librería / Bebés y niños / Mascotas / Deportes / Ferretería y construcción / Restaurantes y comida / Movilidad y repuestos / Servicios / No encontramos ofertas con esos filtros / Pro
+FILA|emulador/negocio|PASO|ficha 53045 ms Comercio / Comercio / SD / Socio de demostración · Portal / Negocio verificado / Hogar / Sin reseñas todavía / Comercio SINTÉTICO de demostración del portal de socios. / Enviar mensaje / Ofertas / Retiro / Opiniones / Bs 45,00 / Taza de demostración / Inicio / Grupos / Tienda / Perfil
+FILA|emulador/negocio|PASO|no-existe 59600 ms Comercio / Comercio / Este comercio no está en la tienda / Puede que haya dejado de vender por ahora. Volvé a la tienda para ver otros. / Volver a la tienda / Inicio / Grupos / Tienda / Perfil
+FILA|emulador/calificar|PASO|sin-compras 68678 ms Mis compras / Mis compras / Todavía no compraste en la tienda / Cuando compres una oferta con tu saldo, la vas a seguir desde acá hasta que te llegue. / Ir a la tienda / Inicio / Grupos / Tienda / Perfil
+FILA|emulador/tienda-lista|PASS|sin fallos
+FILA|emulador/negocio|PASS|sin fallos
+FILA|emulador/calificar|PASS|sin fallos
+e04_tienda_test: flutter drive salió con 0
+FILA|emulador/tienda-apagada|PASO|apagado 29134 ms Tienda / Buscar en la tienda / Filtros / Ubicación / Precio / No pudimos traer las categorías. Podés buscar igual o probar de nuevo. / Probar de nuevo / No pudimos cargarlo / El servicio no está disponible en este momento. No es tu conexión ni tus datos: probá de nuevo en unos minutos. / Referencia: 3872cf7c98821b4da6a22457a5c5f17b / Volver a intentar / Inicio / Grup
+FILA|emulador/negocio-apagado|PASO|apagado 35625 ms Comercio / Comercio / No pudimos cargarlo / El servicio no está disponible en este momento. No es tu conexión ni tus datos: probá de nuevo en unos minutos. / Referencia: fcf9358deaefe8367d5a8c24af1cc4e5 / Volver a intentar / Inicio / Grupos / Tienda / Perfil
+FILA|emulador/tienda-apagada|PASS|sin fallos
+FILA|emulador/negocio-apagado|PASS|sin fallos
+e05_tienda_apagada_test: flutter drive salió con 0
