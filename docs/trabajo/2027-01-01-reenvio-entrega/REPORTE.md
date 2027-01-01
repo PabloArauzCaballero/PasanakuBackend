@@ -1,9 +1,9 @@
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 # Reporte — Volver a enviar una entrega cuya orden rechazó el banco
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-reenvio-entrega-20270101` · PR #1293 (borrador, sin fusionar)
-- Peldaño: `TESTED` en servidor y backoffice. La CI del PR está pendiente al escribir esto. No hay `VERIFIED`: no se ejercitó contra el sistema levantado.
+- Peldaño: `TESTED` en servidor y backoffice. CI del PR en verde en `b49615cf49` (22 en verde, 6 omitidas por el flujo). No hay `VERIFIED`: no se ejercitó contra el sistema levantado.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -14,13 +14,10 @@
 | H1.S1.M4 | Negativas, dos a la vez, duplicado, tardía antes/durante/después, asientos | ídem + web + dominio | 12 + 5 + 5, 0 fallas |
 | H1.S2.M1 | Acción y diálogo en la bandeja de desembolsos | `typecheck`, `ng test`, `lint` | 552/552, exit 0 · `evidencia/backoffice.txt` |
 | H1.S3.M1 | Gates locales | `verificar_*`, `registrar_esquemas`, `regenerar --rapido`, `testBarrido`, spotless | PASS · `evidencia/gates.txt` |
+| H1.S3.M2 | PR #1293 en borrador con CI en verde | `gh pr checks 1293` | 22 pass, 6 skipping · `evidencia/ci.txt` |
 
 ## A medias
-### H1.S3.M2 — PR y CI en verde
-- Qué anda: PR #1293 abierto en borrador.
-- Qué no anda: todavía no hay corrida de CI terminada.
-- Qué falta exactamente: esperar los checks, corregir lo que salga y anotar las corridas.
-- Dónde quedó: rama publicada; compila.
+Ninguna.
 
 ## Pendiente
 Ninguna.
@@ -44,16 +41,16 @@ Ninguna.
 Riesgo residual: el patrón de la referencia admite dígitos, así que nada impide que alguien escriba ahí un número de cuenta; la pantalla lo advierte.
 
 ## Evidencia
-`evidencia/esquema.txt`, `pruebas-servidor.txt`, `backoffice.txt`, `gates.txt`.
+`evidencia/esquema.txt`, `pruebas-servidor.txt`, `backoffice.txt`, `gates.txt`, `ci.txt`.
 
 ## No cubierto
 - Capturas del diálogo (viewports y temas): no se tomaron. El cambio visual está verificado solo por pruebas de componente y axe sin contraste.
 - Extremo a extremo contra el sistema levantado y contra un banco real. El proveedor es el simulado (regla 65).
-- Las pruebas de `entregas` que necesitan Docker (16 de integración, 1 de contrato, las de `SeguridadWebTest`): quedan para la CI.
+- Las pruebas de `entregas` que necesitan Docker no corrieron en la Mac (16 de integración, 1 de contrato); corrieron en la CI.
 - `ENTREGAS_REENVIO_HABILITADO` no se tocó en ningún servidor.
 
 ## Desvíos del plan
-Ninguno de alcance. Las rutas se implementan en `DesembolsosController`, no en un controlador aparte (las etiquetas del contrato generan una sola interfaz).
+La primera corrida de CI falló: `SeguridadWebTest` no doblaba el caso de uso nuevo (en local lo había atribuido, mal, a la falta de Docker). Corregido en `b49615cf49`. Ninguno de alcance. Las rutas se implementan en `DesembolsosController`, no en un controlador aparte (las etiquetas del contrato generan una sola interfaz).
 
 ## Riesgos residuales
 - Si el banco informa el pago de la orden vieja después de enviada la nueva, la nueva no se puede retirar: queda incidencia CRITICA.

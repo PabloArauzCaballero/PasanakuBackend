@@ -20,7 +20,7 @@
 **CA:** Dado una orden rechazada, cuando una persona pide con la constancia y otra aprueba con segundo factor, entonces
 sale una sola orden nueva; cualquier otra combinación se rechaza sin efecto.
 **DoD:** pruebas dirigidas en verde, gates locales y CI del PR en verde, REPORTE.md.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Servidor
 **CA:** ídem H1. **DoD:** pruebas de `entregas`. **Estado:** HECHO
@@ -41,12 +41,12 @@ sale una sola orden nueva; cualquier otra combinación se rechaza sin efecto.
 | H1.S2.M1 | Acción y diálogo «Volver a enviar» | Los estados se ven en la prueba de componente | `vitest` del archivo + `tsc` + `eslint` | HECHO |
 
 ### H1.S3 — Cierre
-**CA:** PR en borrador con CI en verde. **DoD:** corridas citadas. **Estado:** TODO
+**CA:** PR en borrador con CI en verde. **DoD:** corridas citadas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (verificación) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Gates locales (regenerar, verificar_*, spotless, barrido) | Sin deriva | salida literal | HECHO |
-| H1.S3.M2 | PR en borrador a dev y CI en verde | Corridas verdes | `gh pr checks` | EN CURSO |
+| H1.S3.M2 | PR en borrador a dev y CI en verde | Corridas verdes | `gh pr checks` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
