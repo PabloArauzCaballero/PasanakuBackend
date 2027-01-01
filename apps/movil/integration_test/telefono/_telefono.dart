@@ -12,7 +12,7 @@ import 'dart:io';
 
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_movil/app.dart';
-import 'package:aportaya_movil/pantallas/billetera/textos.dart';
+import 'package:aportaya_movil/pantallas/billetera/cuerpo_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -145,7 +145,8 @@ Future<void> entrar(WidgetTester t) async {
   await t.pump(const Duration(milliseconds: 300));
   await tocar(t, find.widgetWithText(InkWell, TextosIdentidad.ingresar));
   final fin = DateTime.now().add(const Duration(seconds: 40));
-  final inicio = find.text(TextosBilletera.titulo);
+  // Solo existe con cuenta y saldo cargados: el título se dibuja aunque fallen.
+  final inicio = find.byType(CuerpoDeSaldo);
   while (inicio.evaluate().isEmpty &&
       find.byType(CampoOTP).evaluate().isEmpty &&
       DateTime.now().isBefore(fin)) {

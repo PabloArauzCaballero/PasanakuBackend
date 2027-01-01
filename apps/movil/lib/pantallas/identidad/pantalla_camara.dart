@@ -13,6 +13,7 @@ import '../../proveedores/ajustes_del_sistema.dart';
 import 'dominio/captura_desde_archivo.dart';
 import 'dominio/capturas_del_expediente.dart';
 import 'dominio/camara_identidad.dart';
+import 'pasos_alta/armazon_de_camara.dart';
 import 'pasos_alta/aviso_de_permiso_camara.dart';
 import 'pasos_alta/encabezado_y_consejos_de_camara.dart';
 import 'pasos_alta/elegir_captura_de_galeria.dart';
@@ -101,27 +102,31 @@ class _PantallaDeCamaraState extends ConsumerState<PantallaDeCamara> {
             fit: StackFit.expand,
             children: [
               _visor(),
-              if (_lista) ...[
-                GuiaDeEncuadre(
-                  esDocumento: widget.cara.esDocumento,
-                  velo: Tokens.of(context).camaraVelo,
-                ),
+              if (_lista)
+                ArmazonDeCamara(
+                  cabecera: _cabecera(),
+                  guia: GuiaDeEncuadre(
+                    esDocumento: widget.cara.esDocumento,
+                    velo: Tokens.of(context).camaraVelo,
+                  ),
+                  pie: _pie(),
+                )
+              else ...[
+                Align(alignment: Alignment.topCenter, child: _cabecera()),
+                Align(alignment: Alignment.bottomCenter, child: _pie()),
               ],
-              Align(
-                alignment: Alignment.topCenter,
-                child: EncabezadoYConsejosDeCamara(
-                  cara: widget.cara,
-                  lista: _lista,
-                  onVolver: () => Navigator.of(context).pop(),
-                ),
-              ),
-              Align(alignment: Alignment.bottomCenter, child: _pie()),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _cabecera() => EncabezadoYConsejosDeCamara(
+    cara: widget.cara,
+    lista: _lista,
+    onVolver: () => Navigator.of(context).pop(),
+  );
 
   Widget _pie() => Padding(
     padding: const EdgeInsets.all(Espacio.s4),

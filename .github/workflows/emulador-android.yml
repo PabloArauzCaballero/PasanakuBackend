@@ -72,7 +72,7 @@ jobs:
           flutter test test/rendimiento/costo_por_cuadro_test.dart --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true |
             tee ../../evidencia-emulador/camara/costo-por-cuadro.txt
       - name: dependencias de los guiones
-        run: python3 -m pip install -q argon2-cffi cryptography 'qrcode[pil]' pillow
+        run: python3 -m pip install -q argon2-cffi==25.1.0 cryptography==51.0.1 'qrcode[pil]==8.3.1' pillow==13.0.0
       - name: pila local reducida (servicios reales; banco y correo son dobles)
         if: matrix.modo != 'camara'
         run: bash despliegue/ensayos/ciclo_central_stack.sh
