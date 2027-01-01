@@ -1,0 +1,12 @@
+--- sin argumento
+PARAR: guiones/PASE es lo que ya esta instalado (a2d579fdc): hay que dar el commit del pase nuevo
+--- con origin/dev (solo ensayo)
+codigo del pase: d6810d712707027fb6ecd7dba69a93f25dd2deac
+guiones:         e70df060676d214a93c0d3e14aa3c743de066e7f
+instalar.sh:     da8f5221ccb67426f079a46af1ba33ef200acb37
+hoja corta:      c4028682ac69f5af3f0c4694ebe0a427a1fc8bb2
+SEGUIR: ahora, subirlo con: git push origin HEAD
+38:I=da8f5221ccb67426f079a46af1ba33ef200acb37; cd /opt/aportaya
+42:El paso 1 termina con: `codigo del pase: d6810d712 · guia: e70df060676d214a93c0d3e14aa3c743de066e7f` y, abajo, `SEGUIR`. Si los códigos no son esos
+67:| 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no 
+FIJADO=e70df060676d214a93c0d3e14aa3c743de066e7f

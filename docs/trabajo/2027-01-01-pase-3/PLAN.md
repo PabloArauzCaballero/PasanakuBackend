@@ -1,6 +1,6 @@
 # Plan — guía del tercer pase a TEST
 
-> AVANCE: 0/8.
+> AVANCE: 8/8.
 
 - Fecha: 2027-01-01 · Repo: PasanakuBackend · Rama: `claude/f1-pase-test-3-20270101` (de `claude/f1-pase-test-2-20261231`) · Predecesor: segundo pase (`a2d579fdc6` instalado).
 - Resultado observable: quien opera el servidor tiene una guía y guiones que llevan TEST de `a2d579fdc6` a `origin/dev`, con sus frenos.
@@ -20,20 +20,20 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Diferencia `a2d579fdc6..origin/dev` | Esquema, semillas, variables, eventos, contratos, tareas, permisos, app, con archivos | `git diff a2d579fdc6 origin/dev` y `listar_topicos.py` en las dos puntas | TODO |
-| H1.S1.M2 | Punto de partida nuevo en guía y guiones | Nada exige `eec2132979` ni las tablas del segundo pase | `extraer.py` y prueba de los bloques | TODO |
-| H1.S1.M3 | Quitar o volver comprobación lo del segundo pase, sumar lo nuevo | Sin frenos más flojos | prueba de los bloques y `piezas` sobre `origin/dev` | TODO |
-| H1.S1.M4 | Copiar `prometheus.yml` con respaldo | Copia solo si difiere, guarda antes, vuelve si no arranca | prueba con docker simulado | TODO |
-| H1.S1.M5 | Hoja corta del tercer pase sin código final | `fijar.sh` la completa | ensayo de `fijar.sh` en copia descartable | TODO |
+| H1.S1.M1 | Diferencia `a2d579fdc6..origin/dev` | Esquema, semillas, variables, eventos, contratos, tareas, permisos, app, con archivos | `git diff a2d579fdc6 origin/dev` y `listar_topicos.py` en las dos puntas | HECHO |
+| H1.S1.M2 | Punto de partida nuevo en guía y guiones | Nada exige `eec2132979` ni las tablas del segundo pase | `extraer.py` y prueba de los bloques | HECHO |
+| H1.S1.M3 | Quitar o volver comprobación lo del segundo pase, sumar lo nuevo | Sin frenos más flojos | prueba de los bloques y `piezas` sobre `origin/dev` | HECHO |
+| H1.S1.M4 | Copiar `prometheus.yml` con respaldo | Copia solo si difiere, guarda antes, vuelve si no arranca | prueba con docker simulado | HECHO |
+| H1.S1.M5 | Hoja corta del tercer pase sin código final | `fijar.sh` la completa | ensayo de `fijar.sh` en copia descartable | HECHO |
 
 ### H1.S2 — La base arranca después de un reinicio
 **CA:** Dado otro contenedor con la IP de la base, cuando arranca el servidor, entonces se detiene solo ese, sube la base y vuelve a subir. **DoD:** prueba con docker simulado.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Guion y unidad de systemd | Idempotente; nunca borra | `bash -n`, `shellcheck` | TODO |
-| H1.S2.M2 | Prueba correcto, límite e inválido | Los tres niveles en verde | `probar_ip_de_la_base.sh` | TODO |
-| H1.S2.M3 | Paso de instalación en la guía | Escrito, no ejecutado | `grep` en la guía | TODO |
+| H1.S2.M1 | Guion y unidad de systemd | Idempotente; nunca borra | `bash -n`, `shellcheck` | HECHO |
+| H1.S2.M2 | Prueba correcto, límite e inválido | Los tres niveles en verde | `probar_ip_de_la_base.sh` | HECHO |
+| H1.S2.M3 | Paso de instalación en la guía | Escrito, no ejecutado | `grep` en la guía | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
