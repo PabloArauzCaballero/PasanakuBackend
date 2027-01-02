@@ -92,3 +92,4 @@ solo se compara el volumen. Ensayado con la base protegida desde el comienzo y e
 - Prueba de los dos bloques: `pruebas/probar_volver_imagenes.sh`, corrida 53225238946, 15 bien y 0 MAL (`evidencia/volver-imagenes.txt`).
 - **Horas:** manda la hoja para el plan (07:00 y 09:00); los límites (12:00, 16:00, 18:00, 20:00) son los de la guía. La guía está fijada y todavía habla de 10:00 a 16:00.
 - Lo fijado no cambió: pase `1917a0e26d`, guiones `04eaa32b88`, instalar `f1af9547a5`.
+- Se sumó el bloque antes de `abandonar` (toma el commit de `ultimo-construido` y se niega con la base ya cambiada). La prueba vigente es la corrida 53225508602: 23 bien y 0 MAL.

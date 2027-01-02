@@ -113,11 +113,32 @@ No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 
 | Qué pasó | Qué hacer, solo cuando la orquestadora lo diga |
 |---|---|
-| `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir`. Para `abandonar`, antes la orquestadora deshace la fusión, que ya está hecha |
-| Se preparó y al final no hay pase | La orquestadora deshace la fusión y después `bash pase/pase.sh abandonar` |
+| `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir`. Para `abandonar`, antes la orquestadora deshace la fusión, que ya está hecha, y se corre el bloque «Antes de `abandonar`», de abajo |
+| Se preparó y al final no hay pase | La orquestadora deshace la fusión, se corre el bloque «Antes de `abandonar`», de abajo, y después `bash pase/pase.sh abandonar` |
 | `mirar` dijo `CAMINO 2` y algo falla | **No hay vuelta a la versión de antes** (`volver` se niega: la base ya tiene el esquema nuevo). Se corrige y se repite la etapa que falló. Si lo que se rompió son los datos: `bash pase/pase.sh restaurar respaldos/ARCHIVO.dump` (sin archivo, los lista) y escribir `RESTAURAR`. Guarda antes lo que hay, deja los servicios detenidos y después se empieza otra vez desde `mirar`. Lo cargado después de ese respaldo deja de verse |
 | `guardadas`, en `desplegar`, dice que no hay imagen | Las imágenes de la versión anterior se borraron: no se podría volver atrás. Parar y mandarlo a la orquestadora |
 | `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 09:00.** La orquestadora deshace la fusión con un commit nuevo |
+
+### Antes de `abandonar`: dejar las imágenes de antes
+
+`abandonar` prende el despliegue automático. Si `desplegar` llegó a construir imágenes y falló antes de tocar la base, desplegaría las nuevas. La reversión de la fusión conserva los tres archivos de particiones (guía, «Si algo sale mal: volver atrás»). **Antes** de `abandonar`, copiar entero:
+
+```bash
+cd /opt/aportaya && bash <<'FIN2'
+. bin/imagenes.sh
+[ ! -e pase/estado/base-tocada ] || { echo "PARAR: la base ya cambio: no es abandonar, es volver. No se toco nada"; exit 1; }
+V=$(cat ultimo-construido 2>/dev/null)
+[[ "$V" =~ ^[0-9a-f]{40}$ ]] || { echo "PARAR: ultimo-construido no tiene el commit desplegado. No se toco nada"; exit 1; }
+R=$(imagenes_aportaya | grep -vx aportaya/esquema); [ -n "$R" ] || { echo "PARAR: no veo imagenes. No se toco nada"; exit 1; }
+F=; for r in $R; do docker image inspect "$r:test" >/dev/null 2>&1 || continue; docker image inspect "$r:sha-${V:0:12}" >/dev/null 2>&1 || F="$F $r"; done
+[ -z "$F" ] || { echo "PARAR: sin imagen guardada de la version de antes:$F. No se toco nada"; exit 1; }
+restaurar_test "$V"
+M=0; for r in $R; do s=$(id_de_imagen "$r:sha-${V:0:12}") || continue; [ "$(id_de_imagen "$r:test")" = "$s" ] || { echo "$r quedo sin restaurar"; M=1; }; done
+[ $M = 0 ] && echo SEGUIR || echo PARAR
+FIN2
+```
+
+Con `SEGUIR`, `abandonar`. Con `PARAR`, no correrlo y avisar.
 
 ### Antes de `volver`: dejar las imágenes de antes
 
