@@ -75,7 +75,8 @@ class AlarmasEsperadasContratoTest {
             "registros_fuera_de_reporte",
             "control_de_personas_apagado",
             "falta_cotizacion",
-            "recordatorios_de_cuota_detenidos");
+            "recordatorios_de_cuota_detenidos",
+            "codigos_por_whatsapp_agotados");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

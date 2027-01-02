@@ -1,0 +1,14 @@
+Actions 53280574176 (rama temporal: el código final con cada arreglo quitado). Antes de quitarlos, las pruebas de
+identidad, notificaciones y plataforma/comun-pruebas dieron BUILD SUCCESSFUL.
+  CU80CorreoCambiadoTest · texto del aviso            FAILED (el cuerpo vuelve a decir «recuperá tu clave»)
+  CU80CorreoCambiadoKafkaTest · mismo mensaje dos     expected: 1 but was: 2   (sin las dos deduplicaciones)
+  CU80CorreoCambiadoKafkaTest · mal formado           Expecting code to raise a throwable (sin mirar la versión)
+  CU01TopesDelCelularTest · alarma                    expected: 1.0 but was: 0.0 (sin contar)
+  CU04CelularSinOtroCanalTest · reserva               0.0 to be greater than 0.0 (sin contar)
+  correo_de_cuenta_test.dart                          2 pruebas de «pedir otro» en rojo sin el botón
+  ensayo_metricas.py (promtool)                       ALR-88 OK con la regla
+
+Actions 53283363533
+  ensayo_metricas.py sin la resta con offset: FALLA, exp 1 got 2 (la alarma no se apaga)
+  correo_de_cuenta_test.dart: 11 tests passed; sin la frase corregida, 1 en rojo
+    («Podés pedir otro código en falta menos de 1 min»)

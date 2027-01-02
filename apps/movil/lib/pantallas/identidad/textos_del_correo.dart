@@ -24,6 +24,7 @@ abstract final class TextosDelCorreo {
       'plata.';
   static const revisa = 'Buscá el código en';
   static const otroCorreo = 'Usar otro correo';
+  static const pedirOtroCodigo = '¿No te llegó? Pedí otro';
   static const comprobando = 'Comprobando código…';
   static const listo = 'Tu correo quedó confirmado';
   static const listoDetalle =

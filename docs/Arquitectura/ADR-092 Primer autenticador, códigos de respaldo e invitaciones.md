@@ -90,3 +90,17 @@ rutas protegidas del servicio con un permiso vivo y exige 401 en cada una.
 
 [[CU-194 Activar el primer autenticador desde el ingreso]] · [[CU-195 Usar y regenerar códigos de respaldo]] ·
 [[CU-196 Recuperar el autenticador sin abrir un atajo]] · [[CU-197 Invitar operadores por correo y sembrar uno por rol]]
+
+## Pendiente: los correos cifrados no se purgan del outbox (2027-01-02)
+
+Dos eventos llevan un correo cifrado con la llave de contacto: `identidad.correo_de_contacto_actualizado`
+(`correoCifrado`) e `identidad.aviso_de_correo_cambiado` (`correoAnteriorCifrado`). Son los únicos esquemas de
+`contratos/esquemas-eventos/` con un campo cifrado.
+
+- **Outbox de identidad** (`identidad.evento_dominio`): no se encontró ningún borrado ni archivado; la fila queda. Vale
+  para todos los eventos, no solo para estos dos.
+- **Kafka**: el repositorio no fija retención para estos tópicos ni para sus colas muertas (solo para el de revocación),
+  así que rige la del broker. Si es la de fábrica son 7 días; no se comprobó en un broker en marcha.
+
+Sin resolver: falta decidir el plazo de purga del outbox y fijar la retención de esos dos tópicos.
+

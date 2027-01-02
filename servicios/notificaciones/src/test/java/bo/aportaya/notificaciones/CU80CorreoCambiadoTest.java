@@ -58,6 +58,32 @@ class CU80CorreoCambiadoTest extends BaseDeAvisoDeAcceso {
         });
     }
 
+    /** A la víctima no le sirve recuperar la contraseña: ese código sale al correo vigente, que ya es del otro. */
+    @Test
+    @DisplayName("Dado el texto del aviso · Cuando se siembra · Entonces no manda a recuperar la contraseña por código")
+    void elAvisoNoMandaARecuperarPorCodigo() {
+        enTransaccionQueSeDeshace(() -> {
+            var textos = dsl.fetch(
+                    """
+                    SELECT p.canal, v.cuerpo FROM notificaciones.version_plantilla v
+                    JOIN notificaciones.plantilla_mensaje p ON p.id = v.plantilla_id
+                    WHERE p.codigo LIKE 'CORREO_DE_LA_CUENTA_CAMBIADO%'
+                    """);
+            assertThat(textos).hasSize(2);
+            textos.forEach(fila -> {
+                String cuerpo = fila.get("cuerpo", String.class);
+                assertThat(cuerpo.replace("«Recuperar con ayuda»", "").toLowerCase(java.util.Locale.ROOT))
+                        .doesNotContain("recuper");
+                assertThat(cuerpo)
+                        .containsPattern("cambiala|cambiá la contraseña")
+                        .contains("Ayuda", "«Recuperar con ayuda»");
+                if ("IN_APP".equals(fila.get("canal", String.class))) {
+                    assertThat(cuerpo.length()).isLessThanOrEqualTo(300);
+                }
+            });
+        });
+    }
+
     private static AvisoDeCorreoCambiado aviso() {
         return new AvisoDeCorreoCambiado(new Datos(dsl), new NotificacionRepositorio(), despachoCU, LLAVE, "1");
     }

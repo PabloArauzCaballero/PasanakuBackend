@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dominio/correo_del_perfil.dart';
 import 'dominio/validaciones.dart';
+import 'reenvio_con_espera.dart';
 import 'textos_del_alta.dart';
 import 'textos_del_correo.dart';
 
@@ -122,10 +123,22 @@ class _PantallaCorreoDeCuentaState
     const Alerta(titulo: TextosDelCorreo.antesDeConfirmar, tono: Tono.aviso),
     const SizedBox(height: Espacio.s4),
     CampoOTP(
+      // Un código nuevo empieza con los casilleros vacíos.
+      key: ValueKey(estado.id),
       ejemplo: TextosDelAlta.ejemploCodigo,
       onCompleto: ref.read(correoDelPerfilProvider.notifier).confirmar,
     ),
     if (estado.enCurso) const Text(TextosDelCorreo.comprobando),
+    const SizedBox(height: Espacio.s3),
+    // El mismo pedido de antes: el servidor responde igual sea de quien sea el correo.
+    ReenvioConEspera(
+      texto: TextosDelCorreo.pedirOtroCodigo,
+      desde: estado.reenviarDesde,
+      habilitado: !estado.enCurso,
+      onReenviar: () => ref
+          .read(correoDelPerfilProvider.notifier)
+          .pedir(estado.correo, _clave.text),
+    ),
     const SizedBox(height: Espacio.s5),
     Boton(
       texto: TextosDelCorreo.otroCorreo,

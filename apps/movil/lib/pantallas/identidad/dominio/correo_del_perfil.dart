@@ -11,6 +11,11 @@ import 'estado_cuenta.dart';
 
 enum PasoDelCorreo { datos, codigo, listo }
 
+/// La espera de la política `VERIFICACION_CORREO` entre dos códigos: pedirlo antes el servidor lo rechaza.
+final esperaParaOtroCorreoProvider = Provider<Duration>(
+  (_) => const Duration(seconds: 60),
+);
+
 class EstadoCorreoDelPerfil {
   const EstadoCorreoDelPerfil({
     this.paso = PasoDelCorreo.datos,
@@ -20,6 +25,7 @@ class EstadoCorreoDelPerfil {
     this.enCurso = false,
     this.errorDeClave,
     this.error,
+    this.reenviarDesde,
   });
 
   final PasoDelCorreo paso;
@@ -29,6 +35,7 @@ class EstadoCorreoDelPerfil {
   final bool enCurso;
   final String? errorDeClave;
   final String? error;
+  final DateTime? reenviarDesde;
 
   EstadoCorreoDelPerfil copiarCon({
     PasoDelCorreo? paso,
@@ -43,6 +50,7 @@ class EstadoCorreoDelPerfil {
     enCurso: enCurso,
     errorDeClave: errorDeClave,
     error: error,
+    reenviarDesde: reenviarDesde,
   );
 }
 
@@ -73,6 +81,9 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
         correo: correo.trim(),
         id: r.data!.verificacionId,
         destino: r.data!.destinoEnmascarado,
+        reenviarDesde: DateTime.now().add(
+          ref.read(esperaParaOtroCorreoProvider),
+        ),
       );
     } on DioException catch (e) {
       if (e.response != null) idempotencia.cerrar(_formulario);
