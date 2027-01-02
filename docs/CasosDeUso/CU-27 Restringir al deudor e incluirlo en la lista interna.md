@@ -70,6 +70,22 @@ normas: [ASFI Consumidor Financiero, protección de datos, debido proceso]
 | — | Orden de autoridad | Se aplica `SOLO_LECTURA` por [[CU-17 Bloquear saldo por orden de autoridad]] y solo se levanta con otra orden |
 | — | El usuario reclama la restricción | Va por [[CU-52 Atender un reclamo en plazo]]; la restricción sigue mientras se resuelve, y si el reclamo prospera se revierte con compensación |
 
+## Levantamiento al pagar (criterio 3)
+
+El abono que salda la deuda levanta la restricción en la misma transacción: `retirado_en`, `motivo_retiro`
+(«CU-27: se acredito el ultimo pago de la deuda»), sin persona en `retirado_por` (el sistema), línea en el historial
+del expediente y `garantia.restriccion_levantada` con `levantadaPor = SISTEMA`. Vale para la reposición, el sobrante
+y la imputación de un pago; dos pagos a la vez se ordenan por persona y un evento repetido no abona ni avisa.
+
+**No** se levanta: si la restricción no es de cobranza; con deuda viva, dada por perdida o sin confirmar; con otro
+expediente abierto sin deuda registrada; ni con un pago que ya estaba revertido.
+
+Abierto, sin regla escrita (a decidir por el dueño):
+
+- Si el pago se revierte **después** de levantar, la deuda vuelve y la restricción no.
+- Un atraso que el fondo no cubrió no tiene fila de deuda: pagar la cuota tarde no cierra el expediente y el
+  levantamiento sigue siendo de Cobranza.
+
 ## Postcondiciones
 
 - Ningún usuario restringido entra a un grupo nuevo mientras dure la causa.
@@ -147,7 +163,7 @@ export const ErroresCU27 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `restriccion.aplicada` (`garantia.usuario_restringido`) | Aviso por la app, el teléfono y el correo: quedó limitada, hasta cuándo y que pagar sigue abierto. Ni el motivo escrito ni el monto van en el aviso: se ven en la app, en «Tus casos». Pacto `garantia-notificaciones-usuario-restringido` | `COBRANZA_GESTIONAR` |
-| `restriccion.levantada` (`garantia.restriccion_levantada`) | Aviso y rehabilitación inmediata. Si llega antes que el de restringida, ese ya no sale. Pacto `garantia-notificaciones-restriccion-levantada` | Automático al saldar |
+| `restriccion.levantada` (`garantia.restriccion_levantada`) | Aviso y rehabilitación inmediata. Si llega antes que el de restringida, ese ya no sale. Pacto `garantia-notificaciones-restriccion-levantada` | Automático al saldar, o `COBRANZA_GESTIONAR` |
 | — | Trabajo diario que vence restricciones cumplidas y revisa saldos cero | — |
 
 ## Interfaz
@@ -277,6 +293,26 @@ Entonces el otro no se omite
 Dado un restringido que pagar no levanta
 Cuando consulta
 Entonces ve su deuda sin la promesa de que pagando se levanta
+
+Dado un restringido que paga una parte de su deuda
+Cuando después completa el saldo y el evento del último pago llega dos veces
+Entonces se levanta recién al completar y sale un solo aviso
+
+Dado un restringido con dos deudas vivas
+Cuando los dos últimos pagos se acreditan a la vez
+Entonces se levanta exactamente una vez
+
+Dado un restringido con otra deuda viva u otro expediente abierto
+Cuando paga una de sus deudas
+Entonces sigue restringido
+
+Dado un pago de la deuda revertido
+Cuando la reversa llega antes o después del abono
+Entonces antes no levanta, y después la deuda vuelve sin restricción nueva
+
+Dado un usuario restringido
+Cuando Cobranza levanta la restricción a mano con un motivo
+Entonces queda quién y por qué, y deja de estar restringido
 ```
 
 ## Ver también
