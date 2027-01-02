@@ -36,8 +36,8 @@ Ninguna.
 ## Matriz: propuesta para el criterio (no lo cambié)
 Hoy pide cero «sin probar». Tres motivos no se pueden cumplir en la pila de Actions: correo o teléfono reales, alertas y
 Grafana. Recomiendo: «ninguna casilla de dinero o identidad en “sin probar” entre las que la pila puede levantar; las
-demás dicen “no se puede en la pila”, con el motivo y dónde se comprueban (TEST)». Quedarían dos de trabajo: la recarga
-en revisión en un emulador y el reverso de una cuota pagada por QR (`cuota_por_qr.py` ya paga por QR; falta encenderlo
+demás dicen “no se puede en la pila”, con el motivo y dónde se comprueban (TEST)». Quedaría una de trabajo (la recarga en revisión
+se vio después en el emulador, corrida 53304381364): el reverso de una cuota pagada por QR (`cuota_por_qr.py` ya paga por QR; falta encenderlo
 en la pila). El acuerdo por Kafka pide publicar el evento a mano contra `garantia`.
 
 ## Evidencia
