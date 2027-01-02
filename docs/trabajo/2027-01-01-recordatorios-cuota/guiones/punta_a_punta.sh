@@ -49,14 +49,19 @@ exigir "persona 3 (sin telefono), envios" "$(externos 3)" 0
 echo "== 3. aportes caido: la vuelta se corta; al volver sale la cuota nueva, sin repetir las otras"
 docker stop aportaya-aportes >/dev/null
 sql >/dev/null <<'SQL'
+INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
+    fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
+SELECT 'd1600000-0000-4000-8000-0000000000bc', 'd1600000-0000-4000-8000-0000000000ac', 1, fecha_inicio,
+       fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, 0
+  FROM grupos.periodo WHERE id = 'd1600000-0000-4000-8000-0000000000bb';
 INSERT INTO aportes.obligacion_aporte (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda,
     monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia,
     dias_mora, version)
-SELECT 'd1600000-0000-4000-8000-000000000034', grupo_id, periodo_id, 'd1600000-0000-4000-8000-000000000024',
+SELECT 'd1600000-0000-4000-8000-000000000034', 'd1600000-0000-4000-8000-0000000000ac',
+       'd1600000-0000-4000-8000-0000000000bc', 'd1600000-0000-4000-8000-000000000024',
        'd1600000-0000-4000-8000-000000000014', tipo, monto_esperado, moneda, 0, 0, 0, 0, 'PENDIENTE', fecha_vencimiento,
        fecha_fin_gracia, 0, 0
   FROM aportes.obligacion_aporte WHERE id = 'd1600000-0000-4000-8000-000000000031';
-SQL
 sleep 50
 bitacora 1
 exigir "persona 4 con aportes caido" "$(bandeja 4)" 0
@@ -68,6 +73,6 @@ exigir "persona 4, avisos en la app" "$(bandeja 4)" 1
 exigir "persona 4, envios al telefono" "$(externos 4)" 1
 exigir "persona 1 sigue con un solo aviso" "$(bandeja 1)" 1
 
-echo "== 4. sin colas muertas nuevas por estas consultas"
-for t in $(docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | grep -i 'garantia.*DLT' || true); do echo "cola muerta presente: $t"; done
+echo "== 4. ni un aviso repetido en la base"
+exigir "claves de aviso repetidas" "$(sql -c "SELECT count(*) - count(DISTINCT clave_deduplicacion) FROM notificaciones.notificacion")" 0
 echo "PUNTA A PUNTA OK"

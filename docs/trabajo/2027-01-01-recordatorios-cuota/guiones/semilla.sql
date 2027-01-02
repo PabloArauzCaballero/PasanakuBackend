@@ -14,7 +14,7 @@ INSERT INTO grupos.grupo (id, codigo_publico, nombre, monto_aporte, moneda, peri
     cupos_totales, cupos_ocupados, fecha_inicio, fecha_fin_estimada, estado, tipo_conformacion, modalidad_turnos,
     visibilidad, es_autogestionado, requiere_kyc_minimo, reputacion_minima, dias_gracia, aplica_recargo_mora,
     usa_fondo_garantia, porcentaje_fondo_garantia, quorum_decisiones)
-VALUES ('d1600000-0000-4000-8000-0000000000aa', 'REC-D16', 'Pasanaku sintetico', 500.00, 'BOB', 'MENSUAL', 5, 4, 4, 4,
+VALUES ('d1600000-0000-4000-8000-0000000000aa', 'REC-D16', 'Pasanaku sintetico', 500.00, 'BOB', 'MENSUAL', 5, 3, 3, 3,
         CURRENT_DATE - 20, CURRENT_DATE + 180, 'EN_CURSO', 'MANUAL_POR_INVITACION', 'SORTEO_ALEATORIO', 'PRIVADO', true,
         'BASICO', 0, 3, false, false, 0.00, 0.600);
 
@@ -22,12 +22,12 @@ INSERT INTO grupos.participante (id, grupo_id, usuario_id, estado, es_organizado
                                  aportes_realizados, aportes_en_mora)
 SELECT ('d1600000-0000-4000-8000-00000000001' || n)::uuid, 'd1600000-0000-4000-8000-0000000000aa', pg_temp.persona(n),
        'ACTIVO', false, now(), 0, 0, 0
-  FROM generate_series(1, 4) n;
+  FROM generate_series(1, 3) n;
 
 INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
 SELECT ('d1600000-0000-4000-8000-00000000002' || n)::uuid, 'd1600000-0000-4000-8000-0000000000aa', n,
        ('d1600000-0000-4000-8000-00000000001' || n)::uuid, 'OCUPADO', 1.00, now()
-  FROM generate_series(1, 4) n;
+  FROM generate_series(1, 3) n;
 
 INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
@@ -35,7 +35,26 @@ SELECT 'd1600000-0000-4000-8000-0000000000bb', 'd1600000-0000-4000-8000-00000000
        hoy + 5, 'ABIERTO', 2000.00, 0
   FROM (SELECT (now() AT TIME ZONE 'America/La_Paz')::date AS hoy) d;
 
--- Personas 1 a 3 deben; la cuarta se agrega en el segundo ensayo.
+-- Segundo grupo, todavia sin periodo: ahi aparece la cuota de la cuarta persona en el paso 3. Va aparte porque grupos
+-- completa solo las cuotas que le falten a un periodo abierto.
+INSERT INTO grupos.grupo (id, codigo_publico, nombre, monto_aporte, moneda, periodicidad, dia_cobro, num_periodos,
+    cupos_totales, cupos_ocupados, fecha_inicio, fecha_fin_estimada, estado, tipo_conformacion, modalidad_turnos,
+    visibilidad, es_autogestionado, requiere_kyc_minimo, reputacion_minima, dias_gracia, aplica_recargo_mora,
+    usa_fondo_garantia, porcentaje_fondo_garantia, quorum_decisiones)
+SELECT 'd1600000-0000-4000-8000-0000000000ac', 'REC-D16-B', 'Segundo pasanaku sintetico', monto_aporte, moneda,
+    periodicidad, dia_cobro, num_periodos, cupos_totales, 1, fecha_inicio, fecha_fin_estimada, estado, tipo_conformacion,
+    modalidad_turnos, visibilidad, es_autogestionado, requiere_kyc_minimo, reputacion_minima, dias_gracia,
+    aplica_recargo_mora, usa_fondo_garantia, porcentaje_fondo_garantia, quorum_decisiones
+  FROM grupos.grupo WHERE id = 'd1600000-0000-4000-8000-0000000000aa';
+INSERT INTO grupos.participante (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso, reputacion_al_ingresar,
+                                 aportes_realizados, aportes_en_mora)
+VALUES ('d1600000-0000-4000-8000-000000000014', 'd1600000-0000-4000-8000-0000000000ac', pg_temp.persona(4), 'ACTIVO',
+        false, now(), 0, 0, 0);
+INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
+VALUES ('d1600000-0000-4000-8000-000000000024', 'd1600000-0000-4000-8000-0000000000ac', 1,
+        'd1600000-0000-4000-8000-000000000014', 'OCUPADO', 1.00, now());
+
+-- Personas 1 a 3 deben.
 INSERT INTO aportes.obligacion_aporte (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda,
     monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia,
     dias_mora, version)
