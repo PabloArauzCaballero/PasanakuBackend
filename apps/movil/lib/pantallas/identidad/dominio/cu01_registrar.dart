@@ -38,10 +38,13 @@ class Registro {
     required String correo,
     required String canalVerificacion,
     required String? verificacionCorreoId,
+    String? verificacionTelefonoId,
     required String contrasena,
     required List<String> contratosAceptados,
   }) async {
-    if (verificacionCorreoId == null) {
+    // Se confirma un solo contacto; por WhatsApp no viaja ningún correo (ADR-100).
+    final porCelular = canalVerificacion == 'WHATSAPP';
+    if ((porCelular ? verificacionTelefonoId : verificacionCorreoId) == null) {
       throw const VerificacionCorreoFaltante();
     }
     try {
@@ -63,8 +66,12 @@ class Registro {
               'nombres': nombres,
               'apellidos': apellidos,
               'fechaNacimiento': fechaIso(fechaNacimiento),
-              'correo': correo,
-              'verificacionCorreoId': verificacionCorreoId,
+              if (porCelular)
+                'verificacionTelefonoId': verificacionTelefonoId
+              else ...{
+                'correo': correo,
+                'verificacionCorreoId': verificacionCorreoId,
+              },
               'canalVerificacion': canalVerificacion,
               if (tipoDocumento != null)
                 'documento': documentoComoJson(
@@ -134,6 +141,5 @@ class VerificacionCorreoFaltante implements Exception {
   const VerificacionCorreoFaltante();
 
   @override
-  String toString() =>
-      'Confirma el codigo de tu correo antes de crear la cuenta.';
+  String toString() => 'Confirma el codigo antes de crear la cuenta.';
 }

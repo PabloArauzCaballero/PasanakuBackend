@@ -52,6 +52,17 @@ aportaya:
     # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
     sin-enumeracion:
       piso-ms: ${IDENTIDAD_PISO_RESPUESTA_MS:800}
+    # ADR-100: codigo de verificacion del celular por WhatsApp (OpenWA-OTP, en la red interna). APAGADO por omision;
+    # encendido sin URL o sin clave, el servicio NO arranca. La clave se crea en el panel de la pasarela
+    # (docs/operacion/whatsapp-otp.md). Los topes por numero salen de politica_token VERIFICACION_TELEFONO.
+    whatsapp:
+      habilitado: ${IDENTIDAD_WHATSAPP_HABILITADO:false}
+      url: ${IDENTIDAD_WHATSAPP_URL:}
+      clave: ${IDENTIDAD_WHATSAPP_CLAVE:}
+      espera: PT10S
+      por-red-por-hora: ${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:10}
+      # Entre todos, cada 15 minutos. La pasarela corta en 40 envios: quedar por debajo.
+      total-por-cuarto-de-hora: ${IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO:30}
     aviso-superusuarios:
       # Correos por dia (personas por pedido) que puede pedir el evaluador de alarmas (condicion 173). Igual que
       # NOTIFICACIONES_CORREO_ALARMAS, que es la parte de la casilla con la que salen. SINTETICO, a confirmar.

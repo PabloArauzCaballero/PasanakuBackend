@@ -1,0 +1,30 @@
+{
+  "servicio": "identidad",
+  "operacion": "canalesDeVerificacion",
+  "metodo": "get",
+  "ruta": "/usuarios/verificaciones/canales",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "canales": [
+          "canales[0]"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "canales": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "canales": [
+          "canales[0]"
+        ]
+      }
+    }
+  }
+}

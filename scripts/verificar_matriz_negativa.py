@@ -110,6 +110,9 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     # decide contra la base real y un doble de `grupos` en tres niveles.
     ("organizador", "aprobarTarea"): ("AdministracionDelGrupoWebTest.java", "aprobarAjena"),
     ("organizador", "anotarEjecucion"): ("AdministracionDelGrupoWebTest.java", "anotarAjena"),
+    # ADR-100: ruta publica; el «ajeno» es quien confirma con otro numero el identificador de otra persona (AP-CU01-27,
+    # contra la base real).
+    ("identidad", "confirmarVerificacionTelefono"): ("CU01VerificacionCelularTest.java", "unCodigoQueNoSirveNoConfirma"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {

@@ -130,7 +130,7 @@ public class CU01RegistrarUsuario {
                         reloj,
                         ids,
                         hasheador,
-                        verificacionesCorreo,
+                        new ContactoConfirmadoDelAlta(verificacionesCorreo),
                         largoMinimoDeClave,
                         clavesQueNoSeRepiten,
                         maximoDePersonasDelPiloto,
@@ -243,7 +243,43 @@ public class CU01RegistrarUsuario {
             List<UUID> aceptaContratos,
             boolean licenciaHabilitaBilletera,
             String ip,
-            String agente) {
+            String agente,
+            /** Solo con WHATSAPP: la confirmacion del celular (ADR-100). */
+            UUID verificacionTelefonoId) {
+        /** Sin confirmacion de celular. */
+        public EntradaRegistro(
+                String telefonoE164,
+                String nombres,
+                String apellidos,
+                LocalDate fechaNacimiento,
+                String correo,
+                CanalDeVerificacion canalVerificacion,
+                UUID verificacionCorreoId,
+                DocumentoDeIdentidad documento,
+                String numeroCifrado,
+                char[] contrasena,
+                List<UUID> aceptaContratos,
+                boolean licenciaHabilitaBilletera,
+                String ip,
+                String agente) {
+            this(
+                    telefonoE164,
+                    nombres,
+                    apellidos,
+                    fechaNacimiento,
+                    correo,
+                    canalVerificacion,
+                    verificacionCorreoId,
+                    documento,
+                    numeroCifrado,
+                    contrasena,
+                    aceptaContratos,
+                    licenciaHabilitaBilletera,
+                    ip,
+                    agente,
+                    null);
+        }
+
         /** El nombre entra limpio a todo el alta: lo que se valida es lo que se guarda. */
         public EntradaRegistro {
             nombres = DatosDeLaPersona.limpiar(nombres);

@@ -114,6 +114,7 @@ está en [[Stack]]. El motivo por el que son catorce y no uno está en
 | [[ADR-097 El extracto sale del libro y se comprueba sin decir de quien es\|097]] | Cómo se emite un extracto y cómo lo comprueba un tercero | **Desde el libro, en una sola foto, y solo si cierra** · código al azar con su huella en la base · la comprobación pública no dice de quién es ni cuánto · el archivo no se guarda | — |
 | [[ADR-098 Motor de tableros del negocio\|098]] | Tableros del negocio con serie, metas, avisos y descarga, sin que se pueda deducir a nadie | **Se amplía `auditoria`** · cada servicio calcula lo suyo · las áreas ven una publicación por mes · las metas las aprueba Dirección | Servicio de tableros aparte |
 | [[ADR-099 Recuperación de clave de la persona\|099]] | Cómo vuelve a entrar quien olvidó su clave, sin abrirle la puerta a otro | **Código de un solo uso al correo ya confirmado**, respuesta que no dice si la cuenta existe, aviso por todos los canales y 24 h sin sacar plata; sin correo, vía asistida con dos personas |
+| [[ADR-100 Código del celular por WhatsApp con OpenWA-OTP\|100]] | Cómo confirma su celular quien no usa correo | **Código por WhatsApp con una pasarela propia en red interna**, apagado por omisión, con topes en nuestra base; solo para el código de verificación |
 
 ## Decisiones superadas
 

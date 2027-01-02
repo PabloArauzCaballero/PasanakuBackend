@@ -1197,6 +1197,26 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--canalesdeverificacion
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/canales)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--completarinvitacion
     methods:
     - POST
@@ -1262,6 +1282,26 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/usuarios/verificaciones/correo/[^/]+/confirmacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--confirmarverificaciontelefono
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/telefono/[^/]+/confirmacion)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1482,6 +1522,26 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/usuarios/verificaciones/correo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--solicitarverificaciontelefono
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/telefono)$
     strip_path: false
     preserve_host: false
     regex_priority: 300

@@ -25,6 +25,9 @@ Finder _campo(String etiqueta) => find.descendant(
   matching: find.byType(TextField),
 );
 
+/// El primer paso pregunta al entrar por dónde se puede confirmar (ADR-100): esa consulta no envía nada.
+bool _deAlta(String ruta) => ruta != '/usuarios/verificaciones/canales';
+
 void main() {
   group('la regla', () {
     test('correcto: iguales, sin error', () {
@@ -157,7 +160,7 @@ void main() {
           _campo(TextosDelAlta.claveRepetida),
         );
         expect(repetida.focusNode?.hasFocus, isTrue);
-        expect(pedidos, isEmpty);
+        expect(pedidos.where(_deAlta), isEmpty);
         expect(c.read(altaProvider).paso, PasoAlta.cuenta);
         // La clave al final solo se fija al avanzar.
         if (paso is PasoClaveAlFinal) {
@@ -171,7 +174,7 @@ void main() {
         await continuar(tester);
 
         expect(find.text(TextosDelAlta.claveRepetidaFalta), findsOneWidget);
-        expect(pedidos, isEmpty);
+        expect(pedidos.where(_deAlta), isEmpty);
       });
 
       testWidgets('iguales: avanza', (tester) async {

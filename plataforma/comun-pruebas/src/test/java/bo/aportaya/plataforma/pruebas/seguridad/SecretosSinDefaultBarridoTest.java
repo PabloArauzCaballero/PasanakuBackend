@@ -45,6 +45,9 @@ class SecretosSinDefaultBarridoTest {
             Map.entry(
                     "CRIBADO_HUELLA_CLAVE",
                     "cumplimiento: OPCIONAL por diseno: vacia = no se guarda la huella y un descarte no se reutiliza, asi que la coincidencia vuelve a una persona (falla cerrado); con menos caracteres que el minimo el servicio NO arranca (HuellaDeCoincidencias)"),
+            Map.entry(
+                    "IDENTIDAD_WHATSAPP_CLAVE",
+                    "identidad: vacia con el interruptor apagado (ADR-100); encendido sin ella NO arranca (ConfiguracionDeWhatsApp)"),
             Map.entry("GMAIL_CLIENT_SECRET", "identidad: el correo de verificacion queda deshabilitado sin ella"),
             Map.entry("GMAIL_REFRESH_TOKEN", "identidad: idem"),
             Map.entry(

@@ -4,6 +4,7 @@ library;
 
 import 'package:aportaya_diseno/errores.dart';
 import 'errores_catalogados.dart';
+import 'errores_del_celular.dart';
 import 'contexto_de_error.dart';
 import 'errores_de_transferir.dart';
 export 'contexto_de_error.dart';
@@ -87,6 +88,7 @@ const Map<String, String> _catalogo = {
       'Este QR es de un banco o de otra red de pagos y todavía no aceptamos pagos con QR interoperable. '
       'Podés pagar con un QR de AportaYa o con una transferencia.',
   ...catalogadosPorCaso,
+  ...erroresDelCelular,
   'AP-VAL-03': 'Este vale ya se usó. Cada vale se canjea una sola vez.',
 };
 

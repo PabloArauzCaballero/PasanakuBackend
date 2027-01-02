@@ -11,6 +11,7 @@ import '../dominio/estado_alta.dart';
 import '../textos.dart';
 import '../textos_del_alta.dart';
 import 'bloque_de_formulario.dart';
+import 'paso_celular.dart';
 import 'tarjeta_de_confianza.dart';
 
 /// Paso de confirmación del correo con un código de seis dígitos (CU-01, flujo 1).
@@ -37,6 +38,9 @@ class PasoCorreo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(altaProvider);
+    if (estado.datos.canalVerificacion == 'WHATSAPP') {
+      return const PasoCelular();
+    }
     final t = Tokens.of(context);
     final porSms = estado.datos.canalVerificacion != 'CORREO';
     return Padding(

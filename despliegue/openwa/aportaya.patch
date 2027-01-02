@@ -1,0 +1,31 @@
+--- a/src/otp.js	2027-01-01 18:20:04
++++ b/src/otp.js	2027-01-01 18:20:04
+@@ -93,7 +93,7 @@
+   const formattedOtp = formatOtpValue(otp, otpStyle, boldOtp);
+   const expiryMinutes = Math.max(1, Math.round(ttlSeconds / 60));
+ 
+-  if (spintaxEnabled) {
++  if (false) { // AportaYa: el texto no se varía para esquivar a WhatsApp (ADR-100).
+     body = applyInlineSpintax(body);
+     // Subtle anti-fingerprint variation on standard default phrases
+     if (body.includes('Your one-time password (OTP) is:')) {
+--- a/src/whatsapp.js	2027-01-01 18:20:04
++++ b/src/whatsapp.js	2027-01-01 18:20:04
+@@ -663,7 +663,7 @@
+ 
+ export async function sendWhatsAppMessage({ to, text, otp }) {
+   if (PROVIDER === 'dev') {
+-    console.log(`[DEV_MODE] Simulated WhatsApp send to +${to} (OTP hidden)`);
++    console.log('[DEV_MODE] Simulated WhatsApp send (destination and OTP hidden)');
+     return { id: 'dev-mode', senderId: 'dev', senderLabel: 'DEV Simulator' };
+   }
+ 
+@@ -700,7 +700,7 @@
+         }
+ 
+         // 2. Typing & presence simulation (1.5s - 3.5s)
+-        if (typeof sock.sendPresenceUpdate === 'function') {
++        if (false) { // AportaYa: no se simula que alguien está escribiendo (ADR-100).
+           await sock.sendPresenceUpdate('composing', jid).catch(() => {});
+           await sleep(randomBetween(1500, 3500));
+           await sock.sendPresenceUpdate('paused', jid).catch(() => {});

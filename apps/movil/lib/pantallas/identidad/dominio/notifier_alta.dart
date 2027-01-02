@@ -8,6 +8,7 @@ import 'capturas_del_expediente.dart';
 import 'envio_del_alta.dart';
 import 'modelo_alta.dart';
 import 'resguardo_de_verificacion.dart';
+import 'verificacion_celular.dart';
 import 'verificacion_correo.dart';
 
 /// En qué paso está el alta; la petición la arma [Registro] y cada paso se pinta solo.
@@ -18,13 +19,10 @@ class AltaNotifier extends Notifier<EstadoAlta> {
     return inicioDelAlta(ref, (oyente) => listenSelf(oyente)); // R-B-01, R-B-10
   }
 
-  void actualizarDatos(DatosPersonales datos) {
-    final cambioCorreo =
-        state.datos.correo.trim().toLowerCase() !=
-        datos.correo.trim().toLowerCase();
-    if (cambioCorreo) ref.read(verificacionCorreoProvider).reiniciar();
-    state = state.copiarCon(datos: datos, limpiarVerificacion: cambioCorreo);
-  }
+  void actualizarDatos(DatosPersonales datos) => state = state.copiarCon(
+    datos: datos,
+    limpiarVerificacion: cambioElContacto(ref, state.datos, datos),
+  );
 
   void elegirContrasena(String clave) =>
       state = state.copiarCon(contrasena: clave);
@@ -114,6 +112,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
   /// Vacía el asistente al cerrar el alta: que el siguiente no herede los datos.
   void reiniciar() {
     ref.read(resguardoDeVerificacionProvider).olvidar();
+    ref.invalidate(celularProvider);
     state = const EstadoAlta();
   }
 

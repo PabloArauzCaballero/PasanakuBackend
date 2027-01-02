@@ -25,10 +25,12 @@ export 'package:aportaya_cliente_identidad/src/model/alarma_por_avisar.dart';
 export 'package:aportaya_cliente_identidad/src/model/archivo_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/asignacion_pendiente_de_aprobacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/borrador_onboarding.dart';
+export 'package:aportaya_cliente_identidad/src/model/canales_de_verificacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/candidata_a_cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/canje_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/cara_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_correo.dart';
+export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_telefono.dart';
 export 'package:aportaya_cliente_identidad/src/model/conflicto_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_titulares.dart';
@@ -175,6 +177,7 @@ export 'package:aportaya_cliente_identidad/src/model/solicitud_de_ficha.dart';
 export 'package:aportaya_cliente_identidad/src/model/solicitud_de_recuperacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/solicitud_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/solicitud_verificacion_correo.dart';
+export 'package:aportaya_cliente_identidad/src/model/solicitud_verificacion_telefono.dart';
 export 'package:aportaya_cliente_identidad/src/model/tablero_de_fichas.dart';
 export 'package:aportaya_cliente_identidad/src/model/texto_para_la_persona.dart';
 export 'package:aportaya_cliente_identidad/src/model/titular_de_expediente.dart';
@@ -183,4 +186,6 @@ export 'package:aportaya_cliente_identidad/src/model/usuario_interno_detalle.dar
 export 'package:aportaya_cliente_identidad/src/model/usuario_interno_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/verificacion_correo_confirmada.dart';
 export 'package:aportaya_cliente_identidad/src/model/verificacion_correo_solicitada.dart';
+export 'package:aportaya_cliente_identidad/src/model/verificacion_telefono_confirmada.dart';
+export 'package:aportaya_cliente_identidad/src/model/verificacion_telefono_solicitada.dart';
 

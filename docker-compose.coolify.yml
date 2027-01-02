@@ -25,6 +25,9 @@ networks:
   # Solo Prometheus y Grafana (despliegue/coolify/grafana.yml): asi Grafana, que se publica, no entra en `interna`.
   metricas:
     name: aportaya-metricas
+  # ADR-100: solo `identidad` y la pasarela de WhatsApp (despliegue/coolify/whatsapp.yml). La crea este compose.
+  whatsapp:
+    name: aportaya-whatsapp
 
 volumes:
   # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
@@ -879,6 +882,11 @@ services:
       IDENTIDAD_SIEMBRA_OPERADORES: "${IDENTIDAD_SIEMBRA_OPERADORES:-}"
       IDENTIDAD_STEP_UP_V1_HASTA: "${IDENTIDAD_STEP_UP_V1_HASTA}"
       IDENTIDAD_TOPE_AVISOS_ALTA_AJENA: "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}"
+      IDENTIDAD_WHATSAPP_CLAVE: "${IDENTIDAD_WHATSAPP_CLAVE:-}"
+      IDENTIDAD_WHATSAPP_HABILITADO: "${IDENTIDAD_WHATSAPP_HABILITADO:-false}"
+      IDENTIDAD_WHATSAPP_POR_RED_POR_HORA: "${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:-10}"
+      IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO: "${IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO:-30}"
+      IDENTIDAD_WHATSAPP_URL: "${IDENTIDAD_WHATSAPP_URL:-}"
       INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       INVITACIONES_CLAVE: "${INVITACIONES_CLAVE}"
@@ -906,7 +914,7 @@ services:
       timeout: 3s
       retries: 18
       start_period: 60s
-    networks: [interna]
+    networks: [interna, whatsapp]
 
   inversiones:
     image: aportaya/inversiones:test

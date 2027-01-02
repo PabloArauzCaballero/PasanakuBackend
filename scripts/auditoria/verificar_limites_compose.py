@@ -18,6 +18,7 @@ COMPOSES = {
     "despliegue/coolify/backoffice.yml": "backoffice",
     "despliegue/coolify/web.yml": "web",
     "despliegue/coolify/movil.yml": "movil",
+    "despliegue/coolify/whatsapp.yml": "whatsapp",
 }
 FALLOS: list[str] = []
 
@@ -77,7 +78,7 @@ def main() -> int:
         for fallo in FALLOS:
             print(f"- {fallo}")
         return 1
-    print("Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.")
+    print("Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cinco compose.")
     return 0
 
 

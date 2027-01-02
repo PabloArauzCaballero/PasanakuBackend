@@ -164,8 +164,8 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
                         Reloj.delSistema(),
                         Ids.seguros(),
                         new Argon2Hasheador("pimienta-de-prueba"),
-                        org.mockito.Mockito.mock(
-                                bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
+                        new bo.aportaya.identidad.aplicacion.ContactoConfirmadoDelAlta(org.mockito.Mockito.mock(
+                                bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class)),
                         8,
                         5,
                         Integer.MAX_VALUE,

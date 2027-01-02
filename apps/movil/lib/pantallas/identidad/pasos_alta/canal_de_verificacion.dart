@@ -3,8 +3,9 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../textos.dart';
+import '../textos_del_alta.dart';
 
-/// Muestra el canal de verificación habilitado para el alta: correo.
+/// Muestra por dónde llega el código del alta: correo o celular (WhatsApp).
 class CanalDeVerificacion extends StatelessWidget {
   const CanalDeVerificacion({
     super.key,
@@ -23,12 +24,17 @@ class CanalDeVerificacion extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     final opciones = <String, String>{
       if (canales.contains('SMS')) 'SMS': TextosIdentidad.canalSms,
-      if (canales.contains('CORREO')) 'CORREO': TextosIdentidad.canalCorreo,
+      if (canales.contains('WHATSAPP')) 'WHATSAPP': TextosDelCelular.opcion,
+      if (canales.contains('CORREO'))
+        'CORREO': canales.contains('WHATSAPP')
+            ? TextosDelCelular.opcionCorreo
+            : TextosIdentidad.canalCorreo,
     };
     final canalUnico = canales.length == 1 ? canales.first : null;
     final mensajeUnico = switch (canalUnico) {
       'CORREO' => 'Te mandamos el código a tu correo.',
       'SMS' => 'Te mandamos el código por SMS.',
+      'WHATSAPP' => TextosDelCelular.solo,
       _ => 'No hay un canal de verificación disponible.',
     };
     return Column(
@@ -49,7 +55,9 @@ class CanalDeVerificacion extends StatelessWidget {
           ),
           const SizedBox(height: Espacio.s2),
           Text(
-            TextosIdentidad.canalAyuda,
+            valor == 'WHATSAPP'
+                ? TextosDelCelular.solo
+                : TextosIdentidad.canalAyuda,
             style: Tipo.ayuda.copyWith(color: t.text3),
           ),
         ],

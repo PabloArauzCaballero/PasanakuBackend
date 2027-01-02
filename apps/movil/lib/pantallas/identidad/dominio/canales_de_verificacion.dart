@@ -1,4 +1,3 @@
-/// El contrato CU-01 de identidad solo admite CORREO para el alta hoy.
-/// Si OpenAPI agrega otro valor, se puede ofrecer como opción sin dibujar un
-/// control engañoso cuando la lista siga teniendo una sola alternativa.
+/// Lo que hay cuando el servidor no dice otra cosa (`canalesDelAltaProvider`), y lo
+/// que usa «continuar mi registro», que retoma por correo.
 const canalesDeVerificacionDelAlta = <String>['CORREO'];

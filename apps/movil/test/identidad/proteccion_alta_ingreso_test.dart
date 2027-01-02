@@ -32,7 +32,7 @@ void main() {
     addTearDown(contenedor.dispose);
     await tester.pumpWidget(_app(contenedor, const PantallaDeRegistro()));
     await tester.pump();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1)); // consulta de canales
     expect(proteccion.activaciones, ['activar']);
 
     final alta = contenedor.read(altaProvider.notifier);

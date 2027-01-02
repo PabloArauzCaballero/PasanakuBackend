@@ -24,6 +24,7 @@ void main() {
   ) async {
     final dio = dioSimulado().dio;
     await tester.pumpWidget(conApp(const PantallaDeRegistro(), dio: dio));
+    await tester.pumpAndSettle(); // la consulta de canales del primer paso
     final transicion = tester.widget<AnimatedSwitcher>(
       find.descendant(
         of: find.byType(TransicionDePasoAlta),
@@ -59,6 +60,7 @@ void main() {
   ) async {
     final dio = dioSimulado().dio;
     await tester.pumpWidget(conApp(const PantallaDeRegistro(), dio: dio));
+    await tester.pumpAndSettle();
 
     expect(find.text('FASE 1 DE 4'), findsOneWidget);
     expect(find.text('Tu cuenta'), findsOneWidget);

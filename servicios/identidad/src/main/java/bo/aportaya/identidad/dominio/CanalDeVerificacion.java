@@ -16,7 +16,9 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
  */
 public enum CanalDeVerificacion {
     SMS,
-    CORREO;
+    CORREO,
+    /** El celular, con el codigo de la pasarela de WhatsApp (ADR-100). Es el unico que hoy confirma el telefono. */
+    WHATSAPP;
 
     /** El proposito del catalogo de tokens que le corresponde. */
     public String proposito() {

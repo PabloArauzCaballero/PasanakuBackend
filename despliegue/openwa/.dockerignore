@@ -1,0 +1,6 @@
+**
+!aportaya.patch
+!entrada.mjs
+!fuente/**
+fuente/.git
+fuente/**/.env*

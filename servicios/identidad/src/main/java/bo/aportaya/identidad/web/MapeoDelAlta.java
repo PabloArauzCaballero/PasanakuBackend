@@ -38,7 +38,8 @@ final class MapeoDelAlta {
                 cuerpo.getAceptaContratos(),
                 true,
                 ip,
-                agente);
+                agente,
+                cuerpo.getVerificacionTelefonoId());
     }
 
     /** El documento del contrato al del dominio: el alta y {@code iniciarVerificacion} lo comparten. */

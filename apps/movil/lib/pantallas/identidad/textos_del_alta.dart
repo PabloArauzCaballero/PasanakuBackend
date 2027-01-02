@@ -100,6 +100,21 @@ class TextosDelAlta {
 
 /// El paso del código. La app no sabe, ni debe decir, si el correo ya tiene cuenta:
 /// estos textos se muestran igual en los dos casos y no afirman que el código salió.
+/// El celular confirmado por WhatsApp (ADR-100).
+class TextosDelCelular {
+  static const opcion = 'Celular (WhatsApp)';
+  static const opcionCorreo = 'Correo';
+  static const solo = 'Te mandamos el código por WhatsApp a ese número.';
+  static const titulo = 'Revisá tu WhatsApp';
+  static const buscaEn = 'Te mandamos un código de seis dígitos al';
+  static const usarCorreo = 'Usar mi correo';
+  static const confirmado = 'Celular confirmado.';
+  static const sinEnvio = 'No pudimos enviar el código. Probá de nuevo.';
+  static const sinComprobar = 'No pudimos comprobar el código. Probá de nuevo.';
+  static String reenviarEn(int segundos) =>
+      'Podés pedir otro código en $segundos segundos';
+}
+
 class TextosDelCodigoDeAlta {
   static const titulo = 'Revisá tu correo';
   static const buscaEn = 'Buscá el código de seis dígitos en';
