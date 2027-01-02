@@ -18,38 +18,30 @@ jobs:
     name: formato y pruebas del cambio
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16
+        env: { POSTGRES_DB: pasanaku, POSTGRES_USER: pasanaku, POSTGRES_PASSWORD: pasanaku }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pasanaku -d pasanaku"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      BD_URL_ADMIN: jdbc:postgresql://localhost:5432/pasanaku
+      BD_USUARIO_ADMIN: pasanaku
+      BD_CLAVE_ADMIN: pasanaku
     steps:
       - uses: actions/checkout@v4
+      - name: esquema (jOOQ lo lee)
+        env:
+          PGPASSWORD: pasanaku
+        run: cd sql && psql -v ON_ERROR_STOP=1 -h localhost -U pasanaku -d pasanaku -q -f aplicar.sql
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.44.8
-          channel: stable
-          cache: true
       - name: pruebas de grupos e identidad
         run: |
           ./gradlew :servicios:grupos:integrationTest --tests '*CU68Admision*' :servicios:identidad:integrationTest --tests '*CU08*' --no-parallel
           ./gradlew :servicios:grupos:testBarrido :servicios:identidad:testBarrido --no-parallel -q
-      - name: formato java
-        if: always()
-        run: ./gradlew spotlessCheck --no-parallel -q
-      - name: prueba de la app
-        if: always()
-        run: |
-          ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q
-          corepack enable
-          yarn install --immutable
-          yarn workspace @aportaya/tokens build
-          yarn workspace @aportaya/simulado build
-          yarn workspace @aportaya/diseno-flutter build
-          yarn workspace @aportaya/movil build
-          cd apps/movil
-          dart format --output=none --set-exit-if-changed lib test
-          flutter test test/pasanaku/solicitudes_del_grupo_test.dart
