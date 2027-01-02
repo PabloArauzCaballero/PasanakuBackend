@@ -31,15 +31,27 @@ quien se registra sin contratar un proveedor de SMS.
 2. **El código lo genera y lo comprueba la pasarela**: no admite uno nuestro. Identidad guarda en
    `token_verificacion` (`VERIFICACION_TELEFONO`, canal `WHATSAPP`) la huella del número, los intentos y el estado;
    nunca el código ni el número.
-3. **Los topes son nuestros**: por número (`politica_token`), por red y total, contados en la base antes de llamar.
+3. **Los topes son nuestros**: por número (`politica_token`), por red (en IPv6, el /64) y total, contados en la base
+   antes de llamar. Envíos: 5 por hora y 20 por día por red, 30 cada 15 minutos y 200 por día en total. Confirmaciones:
+   15 por red y 15 por número entre los códigos vivos en los últimos 15 minutos, y 50 en total (la pasarela admite 60 y
+   para ella todo identidad es una sola dirección). Agotado el total de envíos el canal responde «no disponible» y la
+   app ofrece el correo.
 4. **Sin enumeración**: no se mira si el número tiene cuenta; el alta usa el señuelo que ya existía.
 5. **Degradación**: si la pasarela falla se ofrece el correo. Nada se da por confirmado.
 6. Apagado por omisión (`IDENTIDAD_WHATSAPP_HABILITADO`); encendido sin URL o clave, identidad no arranca.
 7. Se despliega como servicio aparte, solo en red interna, desde el commit `1e86b6e94bcb0a54bfc06c017af1869918f36def`
    con el parche de `despliegue/openwa/`.
 8. **No** es segundo factor de operadores (R-SEG-10), ni confirma operaciones de dinero, ni recupera claves (ADR-099).
+   **Única excepción en el ingreso**: la persona sin autenticador ni correo, cuando claves malas ajenas obligan a pedir
+   un código (CU-04 §2a), lo recibe en el celular que confirmó. Sin esto quedaba fuera de su cuenta. Pide la clave y
+   además el código; la respuesta no dice si la clave era buena.
 9. Las funciones para esquivar la detección de WhatsApp quedan apagadas o quitadas por el parche, y se vincula **un
    solo** número.
+
+10. **Envío sin respuesta a tiempo** (la pasarela espacia los mensajes): el código queda confirmable y no invalida al
+    anterior.
+11. **La pasarela nunca llama**: identidad rechaza todo pedido que venga de ella (`FiltroDeLaPasarela`), así su red no
+    sirve para falsear `X-Real-IP`.
 
 ## Alternativas descartadas
 

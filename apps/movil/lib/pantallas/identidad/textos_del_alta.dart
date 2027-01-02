@@ -116,6 +116,9 @@ class TextosDelCelular {
 }
 
 class TextosDelCodigoDeAlta {
+  static const confirmacionVencida =
+      'La confirmación del código venció. Pedí uno nuevo y seguí: lo que '
+      'cargaste se conserva.';
   static const titulo = 'Revisá tu correo';
   static const buscaEn = 'Buscá el código de seis dígitos en';
   static const buscaEnSms = 'Buscá el código de seis dígitos en el SMS al';

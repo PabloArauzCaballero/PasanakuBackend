@@ -8,7 +8,9 @@ class VerificacionSolicitada {
     required this.id,
     required this.destino,
     this.confirmada = false,
+    this.venceEn,
   });
+  final DateTime? venceEn;
   final String id;
   final String destino;
 
@@ -33,8 +35,12 @@ class VerificacionGuardada {
   final DateTime expiraEn;
   final bool confirmada;
 
-  VerificacionSolicitada comoSolicitada() =>
-      VerificacionSolicitada(id: id, destino: destino, confirmada: confirmada);
+  VerificacionSolicitada comoSolicitada() => VerificacionSolicitada(
+    id: id,
+    destino: destino,
+    confirmada: confirmada,
+    venceEn: expiraEn,
+  );
 
   VerificacionGuardada confirmar() => VerificacionGuardada(
     correo: correo,

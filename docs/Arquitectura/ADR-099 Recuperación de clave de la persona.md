@@ -20,7 +20,8 @@ Quien olvida su clave no tiene sesión, y la app no le daba más salida que escr
 dinero es también la puerta que busca quien quiere tomarla: el camino tiene que ser simple para la dueña y de poco valor
 para los demás.
 
-El único canal que hoy se confirma con un código es el **correo** del alta. SMS y WhatsApp no están disponibles.
+El único canal que hoy se confirma con un código es el **correo** del alta. SMS no está disponible. WhatsApp se
+agregó después para confirmar el celular (ADR-100), apagado por omisión, y **no** sirve para recuperar la clave.
 
 ## Decisión
 

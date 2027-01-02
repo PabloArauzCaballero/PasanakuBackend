@@ -63,6 +63,11 @@ IDENTIDAD_WHATSAPP_HABILITADO=true
 
 Redesplegá. La app muestra «Celular (WhatsApp)» sin publicar una versión nueva. Probá con **tu** número.
 
+Los topes se cambian con `IDENTIDAD_WHATSAPP_POR_RED_POR_HORA`, `_POR_RED_POR_DIA`, `_TOTAL_POR_CUARTO`,
+`_TOTAL_POR_DIA`, `_CONFIRMACIONES_POR_RED`, `_CONFIRMACIONES_POR_NUMERO` y `_CONFIRMACIONES_EN_TOTAL` (valores en
+ADR-100). Identidad no arranca si alguna parte pudiera gastar el total. Muchas personas detrás de la misma red del
+proveedor comparten el tope por red.
+
 ## Apagar
 
 `IDENTIDAD_WHATSAPP_HABILITADO=false` y redesplegar: el alta vuelve a ser solo por correo. Las cuentas ya creadas

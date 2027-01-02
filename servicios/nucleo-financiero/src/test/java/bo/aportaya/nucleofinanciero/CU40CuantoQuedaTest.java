@@ -81,6 +81,12 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
         var pasado = mandar("9431.27");
 
         assertThat(pasado.codigo()).as(pasado.crudo()).isEqualTo("AP-CU12-01");
-        assertThat(salida.getAll()).contains("AP-CU12-01").doesNotContain("quedan", "9431.27");
+        // El saldo lo diria el mensaje del rechazo («tenes …»), no cualquier linea: el aviso de Kafka tambien dice
+        // «quedan».
+        var delRechazo = salida.getAll()
+                .lines()
+                .filter(linea -> !linea.contains("Kafka no contesta: los eventos quedan PENDIENTE"))
+                .collect(java.util.stream.Collectors.joining("\n"));
+        assertThat(delRechazo).contains("AP-CU12-01").doesNotContain("quedan", "9431.27");
     }
 }

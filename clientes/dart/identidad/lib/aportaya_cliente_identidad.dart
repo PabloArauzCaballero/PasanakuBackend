@@ -29,6 +29,7 @@ export 'package:aportaya_cliente_identidad/src/model/canales_de_verificacion.dar
 export 'package:aportaya_cliente_identidad/src/model/candidata_a_cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/canje_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/cara_del_expediente.dart';
+export 'package:aportaya_cliente_identidad/src/model/confirmacion_de_correo_del_perfil.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_correo.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_telefono.dart';
 export 'package:aportaya_cliente_identidad/src/model/conflicto_de_rol.dart';
@@ -38,6 +39,7 @@ export 'package:aportaya_cliente_identidad/src/model/consulta_para_cribado.dart'
 export 'package:aportaya_cliente_identidad/src/model/consumo_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/contacto_en_grupo.dart';
 export 'package:aportaya_cliente_identidad/src/model/correo_a_comprobar.dart';
+export 'package:aportaya_cliente_identidad/src/model/correo_del_perfil_confirmado.dart';
 export 'package:aportaya_cliente_identidad/src/model/cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/cuenta_sin_ficha.dart';
 export 'package:aportaya_cliente_identidad/src/model/dato_revelado.dart';
@@ -173,6 +175,7 @@ export 'package:aportaya_cliente_identidad/src/model/salida_renovacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_revocacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_token_de_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_validacion_invitacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/solicitud_de_correo_del_perfil.dart';
 export 'package:aportaya_cliente_identidad/src/model/solicitud_de_ficha.dart';
 export 'package:aportaya_cliente_identidad/src/model/solicitud_de_recuperacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/solicitud_de_rol.dart';

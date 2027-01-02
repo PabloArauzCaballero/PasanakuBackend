@@ -10,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import '../dominio/estado_alta.dart';
 import '../textos.dart';
 import '../textos_del_alta.dart';
+import '../dominio/vigencia_del_contacto.dart';
+import 'al_vencer.dart';
 import 'bloque_de_formulario.dart';
 import 'paso_celular.dart';
 import 'tarjeta_de_confianza.dart';
@@ -103,6 +105,14 @@ class PasoCorreo extends ConsumerWidget {
                         .read(altaProvider.notifier)
                         .confirmarCodigoCorreo(codigo),
                   ),
+                  if (estado.codigoConfirmado)
+                    AlVencer(
+                      hasta: ref.read(vigenciaDelCorreoProvider).hasta,
+                      alVencer: ref
+                          .read(altaProvider.notifier)
+                          .caducarConfirmacion,
+                      child: const SizedBox.shrink(),
+                    ),
                   const SizedBox(height: Espacio.s5),
                   Boton(
                     texto: estado.verificandoCodigo
