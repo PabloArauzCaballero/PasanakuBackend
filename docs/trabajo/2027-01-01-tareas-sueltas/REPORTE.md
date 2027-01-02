@@ -10,6 +10,8 @@
 |---|---|---|---|
 | H1.S1.M2 (e13 H3.S1.M3) | Con el correo caído, los 9 envíos terminan `FALLIDO · AGOTADOS_LOS_REINTENTOS` y en cola muerta, ALR-16 se dispara y `SYSTEMS_ADMIN` la ve en la campana del backoffice (3 anchos, claro y oscuro) y abre Sistemas › Proveedores. Antes de la falla no estaba, y quien no es de Sistemas no la recibe | corrida 53172303161 (`guiones/aviso_agotado.cjs`) | PASS: `evidencia/aviso-agotado.txt`; capturas miradas, en el artefacto `alarma` de esa corrida |
 
+**2027-01-01, plan de últimas filas:** H1.S1.M4 pasó a HECHO porque su origen (endurecimiento H14.S1.M1) quedó HECHO con el criterio cambiado por el dueño ([evidencia](../2026-10-08-endurecimiento-integral/evidencia/H14.S1.M1-admision-20270101.txt)). H1.S1.M5 pasó a DESCARTADO: el dueño decidió «Descartarla y dejar la nota».
+
 ## A medias
 ### H1.S1.M1 — e13 H1.S3.M3
 - Qué anda: ninguna ruta pide un cargo y una nueva hace fallar el build (`RutasPorRolContratoTest`, evidencia del 2026-12-30).
@@ -22,18 +24,6 @@
 - Qué no anda: 1 contra 0 no demuestra la causa. Los 6 corredores incluyeron 3 con carga, y la única falla fue sin carga.
 - Qué falta exactamente: del orden de 100 000 capturas por variante (unas 9 horas de corredor), o un rojo nuevo en la CI con su traza. Se largó una corrida de 10 corredores y se canceló porque dejaba en cola la CI de las otras ramas.
 - Dónde quedó: el arreglo `esperarDibujo` ya está en `dev` desde el 2026-12-31; no se cambió nada más.
-
-### H1.S1.M4 — endurecimiento H14.S1.M1
-- Qué anda: F01, F02, F04, F05, F09, F14, F15, F18 y F19 tienen recorrido contra la pila real (según la fila, al 2026-12-30).
-- Qué no anda: F10–F13 (compraventa de turno) no existen en el producto; F16/F17 (invertir y rescatar) están apagados por decisión del dueño (ADR-094); F20/F21 esperan la base regulatoria (H15). Además, la fila no cita evidencia de F03, F06, F07 ni F08, y el guion no los recorre por su nombre.
-- Qué falta exactamente: las decisiones del dueño; después, sumar al guion F03 (o declararlo reemplazado por D25), F06, F07 y F08.
-- Dónde quedó: sin cambios. No se corrió la pila para esta fila: no podía cerrarla.
-
-### H1.S1.M5 — tanda-seis H1.S2.M4
-- Qué anda: revisión posterior, independiente y de solo lectura, del SHA `ed537ea0e5`: la aprobaría en lo leído (muestra por riesgo) y halló un defecto bajo en D-1 (`evidencia/revision-pr1213.txt`).
-- Qué no anda: el criterio pide el visto sobre el SHA para fusionar; el PR se unió el 2026-12-29 sin que quedara.
-- Qué falta exactamente: que el dueño acepte la revisión posterior o dé la fila por descartada.
-- Dónde quedó: sin cambios de código.
 
 ## Pendiente
 ninguna

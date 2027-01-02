@@ -63,4 +63,14 @@ void main() {
     expect(find.text('• Pediste un grupo con este aporte.'), findsOneWidget);
     expect(find.textContaining('SIN_DATOS'), findsNothing);
   });
+
+  testWidgets('dice lo que ve el organizador y no promete motivos', (t) async {
+    await montar(t, const []);
+    expect(find.textContaining('motivos generales'), findsNothing);
+    expect(find.textContaining('también tu nombre'), findsOneWidget);
+    expect(
+      find.textContaining('Nunca tu teléfono ni tu correo.'),
+      findsOneWidget,
+    );
+  });
 }

@@ -111,6 +111,34 @@ class GruposPostulacionWebTest {
     class Postular {
 
         @Test
+        @DisplayName("CU-68 · quien postula no recibe los codigos de revision: hablan de la mora del grupo")
+        void sinCodigosDeRevision() throws Exception {
+            when(consultas.politicaDelGrupo(any(), any()))
+                    .thenReturn(java.util.Optional.of(new bo.aportaya.grupos.dominio.PoliticaDelGrupo(
+                            "ESTANDAR", 60, new BigDecimal("0.66"), 2)));
+            when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
+            when(afuera.reputacion(any()))
+                    .thenReturn(new HechosDeOtrosServicios.Reputacion(true, new BigDecimal("87")));
+            when(cu68.postular(any(), any()))
+                    .thenReturn(new CU68Postular.SalidaPostulacion(
+                            SOLICITUD,
+                            new BigDecimal("72.50"),
+                            List.of(
+                                    "hay gente de tu zona",
+                                    "REVISAR_CONCENTRACION: requiere valoración humana del backoffice.",
+                                    "SIN_DATOS_REPUTACION: sin historial verificable.")));
+
+            mvc.perform(post("/grupos/{id}/postulaciones", GRUPO)
+                            .with(Sesiones.como("PARTICIPANTE"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"cuposSolicitados\":1}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.motivos.length()").value(1))
+                    .andExpect(jsonPath("$.motivos[0]").value("hay gente de tu zona"));
+        }
+
+        @Test
         @DisplayName("CU-68 · 201 con el puntaje y LOS MOTIVOS: un rechazo sin motivos no se discute")
         void postulacionConMotivos() throws Exception {
             // Los tres hechos que la pagina resuelve ANTES de llamar al caso de uso: la

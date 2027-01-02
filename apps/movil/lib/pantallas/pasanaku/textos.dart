@@ -41,7 +41,7 @@ class TextosPasanaku {
   static const enCuanto =
       'En cuánto: no hay plazo fijo. Si te acepta, el grupo aparece en tu lista de «Grupos».';
   static const queVeDeVos =
-      'Qué ve de vos: tu puntaje y los motivos generales, nunca tus datos personales ni los de otros postulantes.';
+      'Qué ve de vos: en cuánto coincide tu pedido con el grupo, cuántos cupos pedís y tu mensaje. Si entraste con el enlace del grupo, también tu nombre. Nunca tu teléfono ni tu correo.';
   static const tresSalidas =
       'Tres salidas posibles: te acepta con el cupo, te rechaza con un motivo, o el grupo se cierra sin que responda.';
   static const cupoNoOcupadoAviso =
