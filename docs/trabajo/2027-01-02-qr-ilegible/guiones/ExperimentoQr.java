@@ -24,6 +24,33 @@ public class ExperimentoQr {
         return img;
     }
 
+    static BufferedImage dibujar(String contenido, int mascara) throws Exception {
+        BitMatrix m = new QRCodeWriter()
+                .encode(
+                        contenido,
+                        BarcodeFormat.QR_CODE,
+                        240,
+                        240,
+                        Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M, EncodeHintType.QR_MASK_PATTERN, mascara));
+        var img = new BufferedImage(m.getWidth(), m.getHeight(), BufferedImage.TYPE_BYTE_BINARY);
+        for (int y = 0; y < m.getHeight(); y++)
+            for (int x = 0; x < m.getWidth(); x++) img.setRGB(x, y, m.get(x, y) ? 0x000000 : 0xFFFFFF);
+        return img;
+    }
+
+    /** Algo parecido a una foto: mas grande, girada y suavizada. */
+    static BufferedImage foto(BufferedImage qr) {
+        var img = new BufferedImage(900, 900, BufferedImage.TYPE_INT_RGB);
+        var g = img.createGraphics();
+        g.setColor(java.awt.Color.WHITE);
+        g.fillRect(0, 0, 900, 900);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.rotate(Math.toRadians(7), 450, 450);
+        g.drawImage(qr, 90, 90, 720, 720, null);
+        g.dispose();
+        return img;
+    }
+
     static String leer(BufferedImage img, String modo) {
         var fuente = new BufferedImageLuminanceSource(img);
         var pistas = new EnumMap<DecodeHintType, Object>(DecodeHintType.class);
@@ -48,6 +75,8 @@ public class ExperimentoQr {
         var fallos = new LinkedHashMap<String, Integer>();
         var guardados = new ArrayList<String>();
         new File("fallos").mkdirs();
+        int nBien = 0, nMal = 0, fotoBien = 0, fotoMal = 0, fotoArreglada = 0, sinMascara = 0;
+        var primeras = new TreeMap<Integer, Integer>();
         for (int i = 0; i < cuantos; i++) {
             var s = new StringBuilder();
             for (int j = 0; j < 20; j++) s.append(ALFABETO.charAt(azar.nextInt(32)));
@@ -55,7 +84,25 @@ public class ExperimentoQr {
             for (String contenido : List.of(impreso, "https://sitio.example/comprobar-extracto#" + impreso)) {
                 String forma = contenido.startsWith("https") ? "url" : "solo";
                 var img = dibujar(contenido, 240, ErrorCorrectionLevel.M);
-                if (leer(img, "prueba").equals(contenido)) continue;
+                if (leer(img, "prueba").equals(contenido)) {
+                    if (nBien < 500) {
+                        nBien++;
+                        if (leer(foto(img), "try_harder").equals(contenido)) fotoBien++;
+                    }
+                    continue;
+                }
+                nMal++;
+                if (leer(foto(img), "try_harder").equals(contenido)) fotoMal++;
+                int primera = -1;
+                for (int mascara = 0; mascara < 8 && primera < 0; mascara++) {
+                    var otra = dibujar(contenido, mascara);
+                    if (leer(otra, "prueba").equals(contenido)) {
+                        primera = mascara;
+                        if (leer(foto(otra), "try_harder").equals(contenido)) fotoArreglada++;
+                    }
+                }
+                if (primera < 0) sinMascara++;
+                else primeras.merge(primera, 1, Integer::sum);
                 var detalle = new StringBuilder("i=" + i + " forma=" + forma + " codigo=" + impreso);
                 for (String modo : modos) {
                     boolean bien = leer(img, modo).equals(contenido);
@@ -71,6 +118,9 @@ public class ExperimentoQr {
                 }
             }
         }
+        System.out.println("mascaras: sinNinguna=" + sinMascara + " primeraQueSirve=" + primeras);
+        System.out.println("foto girada 7 grados x3: fallidos " + fotoMal + "/" + nMal + " · sanos " + fotoBien + "/" + nBien
+                + " · fallidos con otra mascara " + fotoArreglada + "/" + nMal);
         System.out.println("semilla=" + semilla + " codigos=" + cuantos + " fallos=" + fallos);
         guardados.forEach(System.out::println);
     }
