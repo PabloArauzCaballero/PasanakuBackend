@@ -415,15 +415,15 @@ Dado un numero con demasiados intentos desde varias redes
 Cuando se prueba otro codigo suyo
 Entonces espera
 
-Dadas muchas redes adivinando
-Cuando se llega al total
-Entonces la pasarela no recibe mas de cincuenta
+Dadas muchas redes adivinando en el alta
+Cuando se llega a su parte
+Entonces la pasarela no recibe mas de treinta y cinco
 
 Dada una red IPv6
 Cuando cambia de direccion dentro de su /64
 Entonces cuenta como la misma red
 
-Dado el total del cuarto de hora o del dia
+Dada la parte del alta en la hora o en el dia
 Cuando se agota
 Entonces el canal no esta disponible y se ofrece el correo
 

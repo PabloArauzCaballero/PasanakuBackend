@@ -4,6 +4,7 @@ import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * DOBLE declarado (regla 65) de la pasarela de WhatsApp: guarda el codigo en memoria, como ella, y lo gasta al primer
@@ -19,6 +20,7 @@ final class PasarelaEnMemoria implements CodigoPorWhatsApp {
     volatile Envio proximoEnvio;
     volatile boolean caida;
     volatile boolean apagada;
+    volatile boolean comprobadaEnTransaccion;
 
     @Override
     public boolean habilitado() {
@@ -45,6 +47,7 @@ final class PasarelaEnMemoria implements CodigoPorWhatsApp {
     @Override
     public Comprobacion comprobar(String telefono, String codigo) {
         comprobaciones.incrementAndGet();
+        comprobadaEnTransaccion |= TransactionSynchronizationManager.isActualTransactionActive();
         if (caida) {
             return Comprobacion.NO_DISPONIBLE;
         }
@@ -67,6 +70,7 @@ final class PasarelaEnMemoria implements CodigoPorWhatsApp {
         codigos.clear();
         envios.set(0);
         comprobaciones.set(0);
+        comprobadaEnTransaccion = false;
         proximoEnvio = null;
         caida = false;
         apagada = false;

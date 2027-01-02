@@ -80,6 +80,17 @@ void main() {
     await tocar(tester, TextosDelCorreo.enviar);
   }
 
+  testWidgets('la espera de 24 horas se dice antes de confirmar', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, TextosDelCorreo.agregar);
+    expect(find.text(TextosDelCorreo.antesDeConfirmar), findsOneWidget);
+    await pedirCodigo(tester);
+    expect(find.byType(CampoOTP), findsOneWidget);
+    expect(find.text(TextosDelCorreo.antesDeConfirmar), findsOneWidget);
+  });
+
   testWidgets('sin correo: se le ofrece agregarlo y queda confirmado', (
     tester,
   ) async {

@@ -384,6 +384,15 @@ Dado un umbral cruzado con su evento
 Cuando se consume dos veces
 Entonces sale un solo correo a quien lo puso, sin cifras
 
+# Cambio del correo de la cuenta (CU-09 §6)
+Dado un correo cambiado
+Cuando se consume su aviso
+Entonces queda en la app y en cola al anterior
+
+Dado el primer correo de una cuenta
+Cuando se consume su aviso
+Entonces queda solo en la app
+
 # Recuperar la cuenta con ayuda (E17)
 Dada una persona a la que le están por devolver la cuenta a otro correo
 Cuando notificaciones recibe el aviso

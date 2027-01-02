@@ -919,6 +919,17 @@ psql -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/reembolsos_ejecutados_sin_dev
 vía). No hay reemisión automática, y no se corrige a mano en la base. Se anota el resultado, sin importes ni identificadores en el
 repositorio.
 
+## Próximo pase (el que siga al del 2027-01-02): tópicos y semillas antes de desplegar
+
+1. Correr `despliegue/host/crear-topicos.sh` desde el checkout del SHA candidato **antes** de desplegar: el broker no
+   crea tópicos solo y hay dos nuevos, `aportaya.identidad.persona_correo_cambiado` y
+   `aportaya.identidad.aviso_de_correo_cambiado` (con su `.DLT` el que se consume).
+2. `notificaciones` necesita en la base el evento `CORREO_DE_LA_CUENTA_CAMBIADO` y sus dos plantillas
+   (`sql/60_semillas/15-eventos-y-plantillas.sql`, filas nuevas). Sin ellas el aviso de cambio de correo va a la cola
+   muerta. Aplicarlas con el mismo mecanismo de semillas del pase.
+
+Lo fijado para el pase del 2027-01-02 no cambia.
+
 ## Antes de promover a `test`: variables obligatorias
 
 `nucleo-financiero` no arranca sin `SALDO_MAXIMO_BILLETERA_BOB` y `SALDO_MAXIMO_BILLETERA_USD` (falla cerrado, a propósito). El 2026-12-10

@@ -95,6 +95,10 @@ def main() -> int:
         for tipo, _ in sitio["tipos"]:
             if "aportaya." + tipo not in todos:
                 fallas.append(f"{sitio['cita']}: emite {tipo} y su topico no se crea")
+    # Un prefijo que alguien compara con `startsWith` no es un evento: no se crea su topico.
+    for t in sorted(todos):
+        if t.removesuffix(lt.SUFIJO_DLT).endswith("_"):
+            fallas.append(f"{t}: es un prefijo, no un topico")
     # R12-16: nombres de consumidor y marcas no son topicos; los eventos reales de notificaciones siguen.
     nombres = lt.nombres_de_consumidor()
     for n in ("notificaciones.aporte_cobrado", "notificaciones.aporte_aplicado",

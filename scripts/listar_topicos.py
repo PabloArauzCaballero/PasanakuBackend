@@ -36,7 +36,8 @@ def esquemas() -> list[str]:
 
 def tipos_de_evento() -> set[str]:
     prefijos = "|".join(re.escape(e) for e in esquemas())
-    literal = re.compile(r'"((?:%s)\.[a-z][a-z0-9_]*)"' % prefijos)
+    # Un literal que termina en «_» es un prefijo para comparar (`startsWith`), no un tipo de evento.
+    literal = re.compile(r'"((?:%s)\.[a-z](?:[a-z0-9_]*[a-z0-9])?)"' % prefijos)
     encontrados: set[str] = set()
     for servicio in SERVICIOS.iterdir():
         main = servicio / "src" / "main" / "java"

@@ -76,8 +76,24 @@ public class CU80DespacharNotificacion {
 
     /** CU-80 dentro de la transaccion y el contexto de quien llama (el consumidor ya los abrio). */
     public SalidaDespacho despacharEn(DSLContext dsl, EntradaDespacho entrada, ContextoSesion ctx) {
+        return despachar(dsl, entrada, ctx, Optional.empty());
+    }
+
+    /**
+     * Como {@link #despacharEn}, a una casilla que ya no es la vigente (el correo de antes). Sale por la misma cola, con
+     * sus reintentos.
+     */
+    SalidaDespacho despacharACasillaEn(DSLContext dsl, EntradaDespacho entrada, String casilla, ContextoSesion ctx) {
+        return despachar(dsl, entrada, ctx, Optional.of(new NotificacionRepositorio.CanalDestino(null, casilla)));
+    }
+
+    private SalidaDespacho despachar(
+            DSLContext dsl,
+            EntradaDespacho entrada,
+            ContextoSesion ctx,
+            Optional<NotificacionRepositorio.CanalDestino> casilla) {
         OffsetDateTime ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
-        DespachoDeAviso.Paso paso = despacho.puertas(dsl, entrada, ctx, ahora);
+        DespachoDeAviso.Paso paso = despacho.puertas(dsl, entrada, ctx, ahora, casilla);
         if (paso.salida() != null) {
             return paso.salida();
         }

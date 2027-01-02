@@ -4,20 +4,38 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import bo.aportaya.identidad.aplicacion.CU04Autenticar;
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.aplicacion.CorreoDelPerfil;
+import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
+import bo.aportaya.identidad.aplicacion.FueraDeLaRespuesta;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
+import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
+import bo.aportaya.plataforma.dominio.CifradoDeContacto;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.TestPropertySource;
 
 /** CU-09 §6 · agregar o cambiar el correo propio, con el rol real del servicio contra PostgreSQL. */
+@TestPropertySource(
+        properties = {
+            "aportaya.contacto.llaves=1:llave-de-contacto-solo-para-pruebas-01",
+            "aportaya.contacto.version-vigente=1"
+        })
 class CU09CorreoDelPerfilTest extends BaseDeCelular {
 
     private static final String CLAVE = "clave-fuerte-sin-cifras";
@@ -29,6 +47,12 @@ class CU09CorreoDelPerfilTest extends BaseDeCelular {
 
     @Autowired
     private CU04StepUp stepUp;
+
+    @Autowired
+    private CU04Autenticar ingreso;
+
+    @Autowired
+    private FueraDeLaRespuesta fuera;
 
     @Test
     @DisplayName("Dada una cuenta sin correo · Cuando lo confirma con su codigo · Entonces queda y se audita")
@@ -51,7 +75,7 @@ class CU09CorreoDelPerfilTest extends BaseDeCelular {
     }
 
     @Test
-    @DisplayName("Dada una cuenta con correo · Cuando lo cambia · Entonces se avisa al correo de antes")
+    @DisplayName("Dada una cuenta con correo · Cuando lo cambia · Entonces queda pedido el aviso al correo de antes")
     void cambiarAvisaAlCorreoAnterior() {
         UUID persona = cuentaSoloConCelular();
         String primero = nuevoCorreo();
@@ -61,7 +85,58 @@ class CU09CorreoDelPerfilTest extends BaseDeCelular {
         agregar(persona, segundo);
 
         assertThat(correoDe(persona)).isEqualTo(segundo);
-        verify(correo).avisarCorreoCambiado(primero);
+        // Dos avisos en la app (agregar y cambiar); solo el segundo lleva a quien escribirle, y va cifrado.
+        var cargas = dsl.fetch(
+                        """
+                        SELECT payload ->> 'correoAnteriorCifrado' FROM identidad.evento_dominio
+                        WHERE agregado_id = ? AND tipo = 'identidad.aviso_de_correo_cambiado' ORDER BY 1""",
+                        persona)
+                .getValues(0, String.class);
+        assertThat(cargas).hasSize(2);
+        assertThat(cargas.getFirst()).isEmpty();
+        var llaves = new CifradoDeContacto("1:llave-de-contacto-solo-para-pruebas-01", "1");
+        assertThat(llaves.descifrar(persona, new CifradoDeContacto.Cifrado(1, cargas.getLast())))
+                .isEqualTo(primero);
+        verify(correo, never()).avisarCorreoCambiado(anyString());
+    }
+
+    @Test
+    @DisplayName("Dadas dos sesiones abiertas · Cuando cambia el correo desde una · Entonces la otra queda cerrada")
+    void cambiarElCorreoCierraLasDemasSesiones() {
+        UUID persona = cuentaSoloConCelular();
+        UUID actual = abrirSesion(persona, "telefono-actual");
+        UUID otra = abrirSesion(persona, "telefono-perdido");
+        var ctx = new ContextoSesion(
+                persona, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()), null, actual);
+        String destino = nuevoCorreo();
+        var pedido = pedirCodigo(persona, destino, CLAVE);
+
+        correoDelPerfil.confirmar(pedido, destino, codigoEntregado.get(), ORIGEN, ctx);
+
+        assertThat(revocada(otra)).isTrue();
+        assertThat(revocada(actual)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Dado un envio lento o que falla · Cuando pide el codigo · Entonces responde sin esperarlo ni fallar")
+    void elEnvioNoSeNotaEnLaRespuesta() throws Exception {
+        UUID persona = cuentaSoloConCelular();
+        var suelta = new CountDownLatch(1);
+        doAnswer(invocacion -> {
+                    suelta.await();
+                    throw new IllegalStateException("el proveedor de correo no responde");
+                })
+                .when(correo)
+                .enviarCodigo(any(), any(), any());
+        try {
+            var pedido = CompletableFuture.supplyAsync(() -> correoDelPerfil.pedirCodigo(
+                    nuevoCorreo(), CLAVE.toCharArray(), UUID.randomUUID(), ORIGEN, como(persona)));
+
+            assertThat(pedido.get(20, TimeUnit.SECONDS).verificacionId()).isNotNull();
+        } finally {
+            suelta.countDown();
+        }
+        esperarElEnvio();
     }
 
     @Test
@@ -159,9 +234,43 @@ class CU09CorreoDelPerfilTest extends BaseDeCelular {
     }
 
     private UUID pedirCodigo(UUID persona, String destino, String clave) {
-        return correoDelPerfil
-                .pedirCodigo(destino, clave.toCharArray(), UUID.randomUUID(), ORIGEN, como(persona))
-                .verificacionId();
+        var pedido =
+                correoDelPerfil.pedirCodigo(destino, clave.toCharArray(), UUID.randomUUID(), ORIGEN, como(persona));
+        esperarElEnvio();
+        return pedido.verificacionId();
+    }
+
+    /** El envio sale despues de responder: se espera a la condicion, con un tope. */
+    private void esperarElEnvio() {
+        long hasta = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (!fuera.enReposo() && System.nanoTime() < hasta) {
+            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        }
+        assertThat(fuera.enReposo()).isTrue();
+    }
+
+    private UUID abrirSesion(UUID persona, String huella) {
+        String telefono = dsl.fetchOne("SELECT telefono_e164 FROM identidad.usuario WHERE id = ?", persona)
+                .get(0, String.class);
+        var entrada = new EntradaAutenticacion(
+                telefono,
+                CLAVE.toCharArray(),
+                huella,
+                "ANDROID",
+                "10.0.0.7",
+                "prueba",
+                UUID.randomUUID().toString(),
+                Optional.empty(),
+                false,
+                Duration.ofHours(8));
+        return ingreso.ejecutar(entrada, new PoliticaDeIntentos(5, Duration.ofMinutes(30)))
+                .sesionId()
+                .orElseThrow();
+    }
+
+    private boolean revocada(UUID sesion) {
+        return dsl.fetchOne("SELECT revocada_en IS NOT NULL FROM identidad.sesion WHERE id = ?", sesion)
+                .get(0, Boolean.class);
     }
 
     private static ContextoSesion como(UUID persona) {

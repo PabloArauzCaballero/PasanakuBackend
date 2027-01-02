@@ -25,18 +25,14 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-04 · Autenticar con MFA y registrar dispositivo.
- *
  * <p>Una sola transaccion, y **no lanza para rechazar**: el intento fallido tiene que
  * quedar escrito, y una excepcion lo revertiria junto con todo lo demas. Devuelve un
  * {@link ResultadoDeAutenticacion} y la pagina lo traduce despues del {@code COMMIT}.
  *
- * <p>El ingreso no lleva clave de idempotencia: cada intento ES un hecho distinto y
- * queda registrado. Reintentar no debe colapsar dos intentos en uno — al reves, es
- * justo lo que hay que poder contar.
+ * <p>Sin clave de idempotencia: cada intento ES un hecho distinto y hay que poder contarlo.
  */
 @Service
 public class CU04Autenticar {
@@ -100,20 +96,31 @@ public class CU04Autenticar {
     }
 
     @ConTurno
-    @Transactional
     public ResultadoDeAutenticacion ejecutar(EntradaAutenticacion entrada, PoliticaDeIntentos politica) {
         OffsetDateTime ahora = reloj.ahora().atOffset(java.time.ZoneOffset.UTC);
-        // El ingreso es la unica operacion que corre SIN sesion previa: el contexto
-        // es el del sistema, y las politicas de fila del rol `sistema` son las que
-        // permiten leer la fila del usuario que todavia no se autentico.
+        // Corre sin sesion previa: el contexto es el del sistema, con sus politicas de fila.
         ContextoSesion ctx =
                 ContextoSesion.deSistema(EntradaAutenticacion.PROCESO_INGRESO, new Traza(entrada.trazaId()));
 
-        return datos.conContexto(ctx, dsl -> autenticar(dsl, entrada, politica, ahora));
+        // La transaccion la abre quien sabe sacar de ella la pregunta a la pasarela (§2a).
+        return persona.sinLaPasarelaAdentro(entrada, ahora, vale -> intentar(ctx, entrada, politica, ahora, vale));
+    }
+
+    private ResultadoDeAutenticacion intentar(
+            ContextoSesion ctx,
+            EntradaAutenticacion entrada,
+            PoliticaDeIntentos politica,
+            OffsetDateTime ahora,
+            Optional<Boolean> celularVale) {
+        return datos.conContexto(ctx, dsl -> autenticar(dsl, entrada, politica, ahora, celularVale));
     }
 
     private ResultadoDeAutenticacion autenticar(
-            DSLContext dsl, EntradaAutenticacion entrada, PoliticaDeIntentos politica, OffsetDateTime ahora) {
+            DSLContext dsl,
+            EntradaAutenticacion entrada,
+            PoliticaDeIntentos politica,
+            OffsetDateTime ahora,
+            Optional<Boolean> celularVale) {
         // CU-195: en el ingreso, donde se pide el TOTP vale tambien un codigo de respaldo.
         DesafioDeFactor desafio = operador.conRespaldo(this.desafio, dsl, entrada, ahora);
         Optional<UUID> usuarioId = entrada.esCorreo()
@@ -131,7 +138,6 @@ public class CU04Autenticar {
                 ahora);
 
         PerfilDeAcceso perfil = usuarioId.map(u -> usuarios.perfilDe(dsl, u)).orElse(PerfilDeAcceso.participante());
-        // Las personas no se bloquean por claves ajenas (§2a). El personal interno conserva el bloqueo de cuenta.
         FrenoDeIngreso.Estado estadoDelFreno = persona.freno().mirar(dsl, usuarioId, entrada, ahora);
 
         if (usuarioId.isEmpty()) {
@@ -175,11 +181,8 @@ public class CU04Autenticar {
             return cierre.cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", FrenoDeIngreso.noCoinciden());
         }
 
-        // IDCU-SEG-075: una cuenta suspendida, bloqueada o de baja no abre sesion. Se mira
-        // DESPUES de la credencial: decir «esa cuenta esta suspendida» a quien no sabe la
-        // clave contaria el estado de la cuenta de otro. El codigo es el de cuenta
-        // bloqueada del contrato; el motivo queda distinto en el intento, para auditar.
-        // CU-134 (D-6): el participante suspendido si entra, con alcance restringido (lo pone EmitirAcceso).
+        // IDCU-SEG-075: suspendida, bloqueada o de baja no abre sesion. Se mira DESPUES de la credencial: antes
+        // contaria el estado de la cuenta de otro. CU-134 (D-6): el participante suspendido entra restringido.
         Optional<String> estado = usuarios.estadoDe(dsl, usuario);
         if (!PuedeAutenticarse.segun(estado) && !PuedeAutenticarse.conAlcanceRestringido(estado, perfil.esOperador())) {
             return cierre.cerrar(
@@ -201,11 +204,8 @@ public class CU04Autenticar {
         var dispositivo = accesos.dispositivoPorHuella(dsl, usuario, entrada.huella(), entrada.plataforma(), ahora);
         Optional<String> enrolado = accesos.factorActivo(dsl, usuario);
 
-        // El participante que no enrolo ningun factor pero confirmo su correo en el alta
-        // recibe el codigo por ese correo. Antes se le pedia un codigo que nunca se
-        // emitia y que ninguno validaba: no podia entrar desde un telefono nuevo. Al
-        // operador no le alcanza el correo (R-SEG-10): sigue exigiendo TOTP enrolado. D39: SOLO en TEST, con el
-        // interruptor encendido, el operador sin TOTP recibe el codigo por su correo verificado.
+        // Sin factor enrolado pero con correo confirmado, el codigo va a ese correo. Al operador no le alcanza
+        // (R-SEG-10); D39: solo en TEST, con el interruptor encendido, el operador sin TOTP lo recibe ahi.
         Optional<String> correoDeAcceso = (!perfil.esOperador() || correoDeOperador.encendido())
                         && enrolado.map(FACTOR_CORREO::equals).orElse(true)
                 ? correos.correoVerificadoDe(dsl, usuario)
@@ -214,8 +214,7 @@ public class CU04Autenticar {
                 enrolado.isEmpty() && correoDeAcceso.isPresent() ? Optional.of(FACTOR_CORREO) : enrolado;
 
         boolean superAdmin = usuarios.esSuperAdmin(dsl, usuario);
-        // CU-194: el operador sin autenticador lo activa desde aca. Con D39 encendido (solo TEST) sigue entrando por
-        // correo.
+        // CU-194: el operador sin autenticador lo activa desde aca; con D39 (solo TEST) sigue entrando por correo.
         boolean sinAutenticador = perfil.esOperador()
                 && !enrolado.map("TOTP"::equals).orElse(false)
                 && (superAdmin || !correoDeOperador.encendido());
@@ -253,8 +252,8 @@ public class CU04Autenticar {
 
         // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse: la sesion no aprueba nada.
         if (!perfil.esOperador() && estadoDelFreno.pideCodigo()) {
-            var rechazo =
-                    persona.pasoMas(dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso, ahora);
+            var rechazo = persona.pasoMas(
+                    dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso, celularVale);
             if (rechazo.isPresent()) {
                 return rechazo.get();
             }

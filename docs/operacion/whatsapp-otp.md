@@ -63,9 +63,10 @@ IDENTIDAD_WHATSAPP_HABILITADO=true
 
 Redesplegá. La app muestra «Celular (WhatsApp)» sin publicar una versión nueva. Probá con **tu** número.
 
-Los topes se cambian con `IDENTIDAD_WHATSAPP_POR_RED_POR_HORA`, `_POR_RED_POR_DIA`, `_TOTAL_POR_CUARTO`,
-`_TOTAL_POR_DIA`, `_VERIFICACIONES_POR_RED`, `_VERIFICACIONES_POR_NUMERO` y `_VERIFICACIONES_EN_TOTAL` (valores en
-ADR-100). Identidad no arranca si alguna parte pudiera gastar el total. Muchas personas detrás de la misma red del
+Los topes se cambian con `IDENTIDAD_WHATSAPP_POR_RED_POR_HORA`, `_POR_RED_POR_DIA`, `_TOTAL_POR_HORA`,
+`_TOTAL_POR_DIA`, `_VERIFICACIONES_POR_RED`, `_VERIFICACIONES_POR_NUMERO`, `_VERIFICACIONES_EN_TOTAL` y las tres
+`_RESERVA_INGRESO_*` (valores en ADR-100). Los totales por hora y por día no pueden superar `BAILEYS_MAX_PER_HOUR` ni
+`BAILEYS_DAILY_CAP` de `despliegue/coolify/whatsapp.yml`. Identidad no arranca si alguna parte pudiera gastar el total. Muchas personas detrás de la misma red del
 proveedor comparten el tope por red.
 
 ## Apagar

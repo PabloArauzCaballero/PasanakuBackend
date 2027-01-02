@@ -32,10 +32,15 @@ quien se registra sin contratar un proveedor de SMS.
    `token_verificacion` (`VERIFICACION_TELEFONO`, canal `WHATSAPP`) la huella del número, los intentos y el estado;
    nunca el código ni el número.
 3. **Los topes son nuestros**: por número (`politica_token`), por red (en IPv6, el /64) y total, contados en la base
-   antes de llamar. Envíos: 5 por hora y 20 por día por red, 30 cada 15 minutos y 200 por día en total. Confirmaciones:
-   15 por red y 15 por número entre los códigos vivos en los últimos 15 minutos, y 50 en total (la pasarela admite 60 y
-   para ella todo identidad es una sola dirección). Agotado el total de envíos el canal responde «no disponible» y la
-   app ofrece el correo.
+   antes de llamar. Envíos: 5 por hora y 20 por día por red, 28 por hora y 140 por día en total, por debajo de los de la
+   pasarela (30 y 150; `scripts/test_topes_de_whatsapp.py` lo compara). Confirmaciones: 15 por red y 15 por número entre
+   los códigos vivos en los últimos 15 minutos, y 50 en total (la pasarela admite 60 y para ella todo identidad es una
+   sola dirección). De cada total se reserva una parte (8 por hora, 30 por día y 15 confirmaciones) para el código de
+   ingreso de quien no tiene otro canal, que sale solo con la clave correcta: el alta no la puede gastar, y los topes
+   por red y por número de ese ingreso se cuentan solo sobre códigos de ingreso. Agotado el total el canal responde
+   «no disponible» y la app ofrece el correo. **Queda abierto**: con 4 redes se agota la parte del alta de la hora y con
+   3 la de confirmaciones (quien no tiene correo no puede registrarse mientras dure), y la espera de 60 segundos por
+   número de la pasarela sigue valiendo para el ingreso.
 4. **Sin enumeración**: no se mira si el número tiene cuenta; el alta usa el señuelo que ya existía.
 5. **Degradación**: si la pasarela falla se ofrece el correo. Nada se da por confirmado.
 6. Apagado por omisión (`IDENTIDAD_WHATSAPP_HABILITADO`); encendido sin URL o clave, identidad no arranca.

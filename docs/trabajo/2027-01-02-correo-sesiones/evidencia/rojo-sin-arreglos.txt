@@ -1,0 +1,24 @@
+Actions 53266235907 (rama temporal: el código final con cada arreglo quitado)
+
+CU80CorreoCambiadoTest 2 pruebas, 2 en rojo
+  Dado el primer correo de una cuenta … queda solo en la app        expected: 1 but was: 0
+  Dado un correo cambiado … queda en la app y en cola al anterior   expected: 1 but was: 0
+CU09CorreoDelPerfilTest 9 pruebas, 3 en rojo
+  Dada una cuenta con correo … pedido el aviso                      Expected size: 2 but was: 0
+  Dado un envio lento o que falla …                                 java.util.concurrent.TimeoutException
+  Dadas dos sesiones abiertas … la otra queda cerrada               Expecting value to be true but was false
+CU04CelularSinOtroCanalTest 4 pruebas, 2 en rojo
+  Dado el codigo del ingreso … sin transaccion abierta              Expecting value to be false but was true
+  Dado el alta agotada por otros …                                  20 to be greater than or equal to 21
+
+Actions 53265368050
+  test_listar_topicos.py: FALLA · aportaya.identidad.persona_: es un prefijo, no un topico (y cuenta_servicio_, usuario_interno_)
+  test_topes_de_whatsapp.py: 200 not less than or equal to 150 (application.yml)
+  correo_de_cuenta_test.dart: Found 0 widgets with text "Al confirmar, durante 24 horas no vas a …" (8 passed, 1 failed)
+
+Actions 53271103806 (rama temporal)
+  La prueba del primer correo declara ahora el proveedor de la bandeja; sin él fallaba aun con el arreglo, así que su rojo
+  anterior no valía. Con el arreglo: pruebas de notificaciones en verde (BUILD SUCCESSFUL). Quitando solo el aviso en la app:
+  CU80CorreoCambiadoTest · Dado el primer correo … queda solo en la app FAILED (expected: 1 but was: 0)
+
+Actions 53267481304: identidad y auditoria (unidad, web, integración, contrato) en verde.

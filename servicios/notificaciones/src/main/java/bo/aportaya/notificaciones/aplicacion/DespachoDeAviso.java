@@ -63,6 +63,16 @@ public class DespachoDeAviso {
     }
 
     Paso puertas(DSLContext dsl, EntradaDespacho entrada, ContextoSesion ctx, OffsetDateTime ahora) {
+        return puertas(dsl, entrada, ctx, ahora, Optional.empty());
+    }
+
+    /** @param casilla un destino que no es el canal vigente: el correo de antes, al avisar que se cambio */
+    Paso puertas(
+            DSLContext dsl,
+            EntradaDespacho entrada,
+            ContextoSesion ctx,
+            OffsetDateTime ahora,
+            Optional<NotificacionRepositorio.CanalDestino> casilla) {
         Canal canal = Canal.valueOf(entrada.canal());
         var evento = eventoDe(dsl, entrada);
         boolean obligatorio = entrada.esObligatorio() || evento.esObligatorio();
@@ -76,7 +86,7 @@ public class DespachoDeAviso {
             return Paso.noSale(
                     noSale(dsl, entrada, ctx, "Ese aviso queda en la app: por correo sale solo lo obligatorio."));
         }
-        var verificado = notificaciones.canalVerificado(dsl, entrada.destinatarioId(), canal);
+        var verificado = casilla.or(() -> notificaciones.canalVerificado(dsl, entrada.destinatarioId(), canal));
         if (verificado.isEmpty() && canal != Canal.IN_APP) {
             // AP-CU80-02. No es una falla del sistema: no tenemos por donde hablarle.
             return Paso.noSale(noSale(dsl, entrada, ctx, "El " + canal + " del destinatario no esta verificado."));

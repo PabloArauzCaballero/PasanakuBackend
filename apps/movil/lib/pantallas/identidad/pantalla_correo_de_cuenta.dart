@@ -93,6 +93,8 @@ class _PantallaCorreoDeCuentaState
       controlador: _clave,
       error: estado.errorDeClave,
     ),
+    const SizedBox(height: Espacio.s3),
+    const Alerta(titulo: TextosDelCorreo.antesDeConfirmar, tono: Tono.aviso),
     const SizedBox(height: Espacio.s5),
     Boton(
       texto: estado.enCurso ? TextosDelCorreo.enviando : TextosDelCorreo.enviar,
@@ -115,6 +117,9 @@ class _PantallaCorreoDeCuentaState
         ],
       ),
     ),
+    const SizedBox(height: Espacio.s3),
+    // El campo confirma solo al completarse: la advertencia va antes.
+    const Alerta(titulo: TextosDelCorreo.antesDeConfirmar, tono: Tono.aviso),
     const SizedBox(height: Espacio.s4),
     CampoOTP(
       ejemplo: TextosDelAlta.ejemploCodigo,

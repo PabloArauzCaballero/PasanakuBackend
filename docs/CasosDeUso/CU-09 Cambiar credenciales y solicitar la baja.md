@@ -177,10 +177,14 @@ transacción, el evento `identidad.usuario_interno_*` de la bitácora (con `acto
 La persona (no el personal, CU-194) vuelve a escribir su clave y el correo nuevo
 (`POST /usuarios/yo/correo/codigo`, 5 por día) y confirma el código que llega a ese correo
 (`POST /usuarios/yo/correo/confirmacion`). Un correo de otra cuenta recibe la misma respuesta y nunca se
-confirma. Al cambiar, se avisa al correo confirmado anterior, se anulan los códigos de recuperación
-vivos, queda el rastro de auditoría y, como en la recuperación de clave (ADR-099), durante 24 horas no
-se firma ningún acto de dinero ni se enrola un autenticador. Quien no tenía correo no tiene medio
-anterior al que avisar.
+confirma. Libre o ajeno, se responde **antes** de enviar: la demora y los fallos del envío no se ven (la
+persona vuelve a pedirlo). Al cambiar se cierran las demás sesiones, como al cambiar la clave (la actual
+sigue), se anulan los códigos de recuperación vivos, queda el rastro de auditoría y, como en la
+recuperación de clave (ADR-099), durante 24 horas no se firma ningún acto de dinero ni se enrola un
+autenticador; la app lo dice antes de confirmar. El aviso sale siempre en la app y, si había un correo
+confirmado, también a ese correo por la cola de envíos con sus reintentos
+(`identidad.aviso_de_correo_cambiado`, con la casilla cifrada). Sin llaves de contacto no hay esa cola y
+se manda un único correo desde identidad.
 
 ## Flujos alternativos
 
@@ -499,7 +503,15 @@ Entonces queda y se audita
 
 Dada una cuenta con correo
 Cuando lo cambia
-Entonces se avisa al correo de antes
+Entonces queda pedido el aviso al correo de antes
+
+Dadas dos sesiones abiertas
+Cuando cambia el correo desde una
+Entonces la otra queda cerrada
+
+Dado un envio lento o que falla
+Cuando pide el codigo
+Entonces responde sin esperarlo ni fallar
 
 Dada una clave equivocada
 Cuando pide el codigo

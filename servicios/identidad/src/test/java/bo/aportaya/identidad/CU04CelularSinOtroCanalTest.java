@@ -7,6 +7,7 @@ import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
@@ -59,6 +60,63 @@ class CU04CelularSinOtroCanalTest extends BaseDeCelular {
         assertThat(entrar(telefono, "otra-clave-mala", "ajeno", "10.9.0.2", PasarelaEnMemoria.CODIGO)
                         .exitoso())
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado el codigo del ingreso · Cuando se comprueba · Entonces la pasarela se consulta sin transaccion abierta")
+    void laPasarelaNoSeConsultaDentroDeLaTransaccion() {
+        String telefono = cuentaSoloConCelular("7200003");
+        clavesMalasDesdeMuchosLugares(telefono);
+        int antes = doble().envios.get();
+        entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.4", null);
+        esperarEnvios(antes + 1);
+        // El alta ya comprobo su codigo: se mira solo lo que hace el ingreso.
+        int comprobadas = doble().comprobaciones.get();
+        doble().comprobadaEnTransaccion = false;
+
+        assertThat(entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.4", PasarelaEnMemoria.CODIGO)
+                        .exitoso())
+                .isTrue();
+        assertThat(doble().comprobaciones.get()).isEqualTo(comprobadas + 1);
+        assertThat(doble().comprobadaEnTransaccion).isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado el alta agotada por otros, tambien con su numero · Cuando quien solo tiene celular entra · Entonces su codigo sale y sirve")
+    void elAltaNoGastaLaParteDelIngreso() {
+        String telefono = cuentaSoloConCelular("7200004");
+        clavesMalasDesdeMuchosLugares(telefono);
+        // Otros piden con SU numero hasta su tope de la hora, y despues llenan la parte del alta con otros numeros.
+        for (int i = 0; i < 3; i++) {
+            envejecer(pedirDesde(telefono, "10.7.0." + i, UUID.randomUUID()).verificacionId());
+        }
+        var pedidos = new ArrayList<String>();
+        var ids = new ArrayList<UUID>();
+        for (int i = 0; i < 16; i++) {
+            String otro = TelefonosDePrueba.unico();
+            pedidos.add(otro);
+            ids.add(pedirDesde(otro, "10.6." + (i / 4) + ".1", UUID.randomUUID())
+                    .verificacionId());
+        }
+        assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.6.9.1", UUID.randomUUID())))
+                .isEqualTo("AP-CU01-23");
+        for (int i : new int[] {0, 1, 2, 4, 5, 6, 8}) {
+            for (int intento = 0; intento < 5; intento++) {
+                codigoDe(() -> confirmarCon(ids.get(i), pedidos.get(i), "000000"));
+            }
+        }
+        assertThat(codigoDe(() -> confirmarCon(ids.get(9), pedidos.get(9), PasarelaEnMemoria.CODIGO)))
+                .isEqualTo("AP-CU01-25");
+        int antes = doble().envios.get();
+
+        entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.5", null);
+        esperarEnvios(antes + 1);
+
+        assertThat(entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.5", PasarelaEnMemoria.CODIGO)
+                        .exitoso())
+                .isTrue();
     }
 
     private String cuentaSoloConCelular(String documento) {
