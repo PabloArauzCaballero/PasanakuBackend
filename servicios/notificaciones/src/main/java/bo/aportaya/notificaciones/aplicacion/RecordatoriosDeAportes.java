@@ -16,7 +16,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -30,7 +29,6 @@ import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -68,7 +66,7 @@ public class RecordatoriosDeAportes {
     private final AportesParaAvisos aportes;
     private final GruposParaAvisos grupos;
     private final ProveedorDePush push;
-    private final LocalTime ultimaVuelta;
+    private final ReglasDeLaEscalera reglas;
     private final TransactionTemplate transaccion;
 
     public RecordatoriosDeAportes(
@@ -89,20 +87,7 @@ public class RecordatoriosDeAportes {
         this.grupos = grupos;
         this.transaccion = new TransactionTemplate(transacciones);
         this.push = push;
-        this.ultimaVuelta = ultimaVueltaDe(cron);
-    }
-
-    /** La ultima hora del dia en que corre el trabajo: un escalon pedido mas tarde no saldria nunca. */
-    private static LocalTime ultimaVueltaDe(String cron) {
-        var vueltas = CronExpression.parse(cron);
-        LocalDate dia = LocalDate.of(2000, 1, 3);
-        LocalTime ultima = LocalTime.MIN;
-        for (var t = vueltas.next(dia.atStartOfDay().minusSeconds(1));
-                t != null && t.toLocalDate().equals(dia);
-                t = vueltas.next(t)) {
-            ultima = t.toLocalTime();
-        }
-        return ultima;
+        this.reglas = new ReglasDeLaEscalera(cron);
     }
 
     public Resumen ejecutar(LocalDateTime ahora, ContextoSesion ctx) {
@@ -194,7 +179,7 @@ public class RecordatoriosDeAportes {
                         "obligacion {}: no se pudo preparar su aviso ({}: {})",
                         obligacion.obligacionId(),
                         fallo.getClass().getSimpleName(),
-                        fallo instanceof EscaleraRechazada ? fallo.getMessage() : "ver el servicio");
+                        fallo instanceof ReglasDeLaEscalera.EscaleraRechazada ? fallo.getMessage() : "ver el servicio");
             }
         }
     }
@@ -204,7 +189,7 @@ public class RecordatoriosDeAportes {
         return enTransaccion(ctx, dsl -> {
             var escalera =
                     CU81ProgramarRecordatorios.vigentesDe(programaciones.para(dsl, Optional.of(obligacion.grupoId())));
-            escalera.forEach(this::exigirQueSeRespete);
+            escalera.forEach(reglas::exigirQueSeRespete);
             LocalDate hoy = ahora.toLocalDate();
             var fila = escalera.stream()
                     .filter(e -> obligacion
@@ -217,7 +202,7 @@ public class RecordatoriosDeAportes {
                 return false;
             }
             var escalon = EscaleraDeRecordatorios.escalonDe(fila.get().desfaseDias());
-            String tipo = tipoDe(escalon);
+            String tipo = ReglasDeLaEscalera.tipoDe(escalon);
             UUID evento = notificaciones
                     .eventoPorTipo(dsl, tipo)
                     .orElseThrow(() -> new IllegalStateException("El catalogo no tiene el evento " + tipo + " activo"));
@@ -250,37 +235,6 @@ public class RecordatoriosDeAportes {
             cu80.confirmarEn(dsl, hecho, ctx);
             return true;
         });
-    }
-
-    private static String tipoDe(EscaleraDeRecordatorios.Escalon escalon) {
-        return switch (escalon) {
-            case PREVIO, VENCIMIENTO -> POR_VENCER;
-            case GRACIA, POST_GRACIA -> VENCIDO;
-        };
-    }
-
-    /** Una fila que el trabajo no sabe cumplir se rechaza: ignorar parte de ella seria avisar distinto de lo pedido. */
-    private void exigirQueSeRespete(ProgramacionRepositorio.Escalon fila) {
-        String motivo = null;
-        if (fila.repetirCada() != null || fila.maxRepeticiones() != 1) {
-            motivo = "las repeticiones no estan implementadas (max_repeticiones 1 y sin repetir_cada)";
-        } else if (!"SIEMPRE".equals(fila.condicion())) {
-            motivo = "la unica condicion implementada es SIEMPRE";
-        } else if (fila.horaEnvio().isAfter(ultimaVuelta)) {
-            motivo = "hora_envio es posterior a la ultima vuelta del dia (" + ultimaVuelta + ")";
-        } else if (!tipoDe(EscaleraDeRecordatorios.escalonDe(fila.desfaseDias()))
-                .equals(fila.tipoDeEvento())) {
-            motivo = "el evento de la fila no es el que corresponde a su desfase";
-        }
-        if (motivo != null) {
-            throw new EscaleraRechazada("programacion_recordatorio " + fila.id() + ": " + motivo);
-        }
-    }
-
-    private static final class EscaleraRechazada extends IllegalStateException {
-        private EscaleraRechazada(String mensaje) {
-            super(mensaje);
-        }
     }
 
     private <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
