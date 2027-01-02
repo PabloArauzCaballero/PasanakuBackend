@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/identidad/correo_de_la_cuenta.dart';
+import 'package:aportaya_movil/pantallas/identidad/dominio/correo_del_perfil.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_correo_de_cuenta.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_correo.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
@@ -22,6 +23,7 @@ void main() {
     WidgetTester tester, {
     String? correo,
     bool perfilCaido = false,
+    Duration espera = const Duration(seconds: 60),
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -53,6 +55,7 @@ void main() {
           sesionProvider.overrideWithValue(sesion),
           almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
           dioProvider.overrideWithValue(dio),
+          esperaParaOtroCorreoProvider.overrideWithValue(espera),
         ],
         child: MaterialApp.router(
           theme: temaDesde(Tokens.claro, Brightness.light),
@@ -89,6 +92,28 @@ void main() {
     await pedirCodigo(tester);
     expect(find.byType(CampoOTP), findsOneWidget);
     expect(find.text(TextosDelCorreo.antesDeConfirmar), findsOneWidget);
+  });
+
+  testWidgets('recién pedido el código, se dice cuánto falta para otro', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, TextosDelCorreo.agregar);
+    await pedirCodigo(tester);
+    expect(find.textContaining('Podés pedir otro código en'), findsOneWidget);
+    expect(find.text(TextosDelCorreo.pedirOtroCodigo), findsNothing);
+  });
+
+  testWidgets('si no llegó, se pide otro para el mismo correo', (tester) async {
+    await abrir(tester, espera: Duration.zero);
+    await tocar(tester, TextosDelCorreo.agregar);
+    await pedirCodigo(tester);
+    await tocar(tester, TextosDelCorreo.pedirOtroCodigo);
+    expect(servidor.pedidos.map((p) => p['correo']), [
+      'rosa@example.com',
+      'rosa@example.com',
+    ]);
+    expect(find.byType(CampoOTP), findsOneWidget);
   });
 
   testWidgets('sin correo: se le ofrece agregarlo y queda confirmado', (

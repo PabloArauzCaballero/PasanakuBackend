@@ -2,9 +2,11 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 
 /** CU-01 · ADR-100 · agotar el canal no puede ser barato: ninguna red ni numero gasta lo de todos. */
@@ -14,6 +16,34 @@ import org.springframework.test.context.TestPropertySource;
             "aportaya.identidad.whatsapp.reserva-ingreso-por-dia=10"
         })
 class CU01TopesDelCelularTest extends BaseDeCelular {
+
+    @Autowired
+    private MeterRegistry metricas;
+
+    @Test
+    @DisplayName(
+            "Dada una red que agota lo suyo · Cuando despues se gasta la parte del alta · Entonces solo lo segundo se cuenta para la alarma")
+    void soloElTotalGastadoSeCuenta() {
+        double antes = agotados("alta");
+        for (int i = 0; i < 5; i++) {
+            pedirDesde(TelefonosDePrueba.unico(), "10.20.0.1", UUID.randomUUID());
+        }
+        assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.20.0.1", UUID.randomUUID())))
+                .isEqualTo("AP-CU01-25");
+        assertThat(agotados("alta")).isEqualTo(antes);
+
+        for (int i = 0; i < 15; i++) {
+            pedirDesde(TelefonosDePrueba.unico(), "10.21." + (i / 5) + ".1", UUID.randomUUID());
+        }
+        assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.21.9.1", UUID.randomUUID())))
+                .isEqualTo("AP-CU01-23");
+        assertThat(agotados("alta")).isEqualTo(antes + 1);
+    }
+
+    private double agotados(String parte) {
+        return metricas.counter("aportaya.identidad.whatsapp.topes_agotados", "parte", parte)
+                .count();
+    }
 
     @Test
     @DisplayName(

@@ -415,6 +415,10 @@ Dado un numero con demasiados intentos desde varias redes
 Cuando se prueba otro codigo suyo
 Entonces espera
 
+Dada una red que agota lo suyo
+Cuando despues se gasta la parte del alta
+Entonces solo lo segundo se cuenta para la alarma
+
 Dadas muchas redes adivinando en el alta
 Cuando se llega a su parte
 Entonces la pasarela no recibe mas de treinta y cinco

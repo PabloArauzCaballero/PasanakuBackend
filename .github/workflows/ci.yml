@@ -330,6 +330,7 @@ jobs:
           # E6: los tableros versionados salen del generador, y el aviso de las alarmas tiene sus pruebas.
           python3 despliegue/observabilidad/grafana/generar_tableros.py --verificar
           (cd despliegue/alertas && python3 -B test_avisos.py)
+          python3 -B despliegue/ensayos/alarmas/ensayo_metricas.py
           git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
 
   # -------------------------------------------------------------------- base --

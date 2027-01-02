@@ -15,11 +15,13 @@ class ReenvioConEspera extends StatefulWidget {
     required this.desde,
     required this.habilitado,
     required this.onReenviar,
+    this.texto = TextosDeClaveOlvidada.reenviar,
   });
 
   final DateTime? desde;
   final bool habilitado;
   final VoidCallback onReenviar;
+  final String texto;
 
   @override
   State<ReenvioConEspera> createState() => _ReenvioConEsperaState();
@@ -66,7 +68,7 @@ class _ReenvioConEsperaState extends State<ReenvioConEspera> {
         alignment: Alignment.centerLeft,
         child: TextButton(
           onPressed: widget.habilitado ? widget.onReenviar : null,
-          child: const Text(TextosDeClaveOlvidada.reenviar),
+          child: Text(widget.texto),
         ),
       );
     }

@@ -56,7 +56,9 @@ class AlarmasPorMetricasContratoTest {
             "aportaya_kyc_huella_sin_comparar_total",
             // notificaciones: la ultima vuelta limpia de los recordatorios de cuota (ALR-87).
             "aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos",
-            "aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos");
+            "aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos",
+            // identidad: codigos por WhatsApp que no salieron por total gastado (ALR-88).
+            "aportaya_identidad_whatsapp_topes_agotados_total");
 
     private static final Pattern METRICA =
             Pattern.compile("\\b(?:http|aportaya|entregas|identidad|process|jvm|hikaricp)_[a-z_]+\\b");
@@ -87,7 +89,7 @@ class AlarmasPorMetricasContratoTest {
         List<Map<String, Object>> porMetricas = reglas().stream()
                 .filter(r -> "prometheus".equals(r.get("fuente")))
                 .toList();
-        assertThat(porMetricas).hasSize(19);
+        assertThat(porMetricas).hasSize(20);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : porMetricas) {
             String consulta = r.get("detector") + " " + r.getOrDefault("requiere", "");

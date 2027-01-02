@@ -542,6 +542,10 @@ Entonces la pasarela se consulta sin transaccion abierta
 Dado el alta agotada por otros, tambien con su numero
 Cuando quien solo tiene celular entra
 Entonces su codigo sale y sirve
+
+Dada la parte del ingreso tambien gastada
+Cuando quien solo tiene celular entra
+Entonces se cuenta para la alarma
 ```
 
 ### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)

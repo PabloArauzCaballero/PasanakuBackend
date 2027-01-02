@@ -26,6 +26,7 @@ LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_contr
 ERP = "aportaya_erp_libro_control_"
 TITULAR = "entregas_titularidad_sin_comprobar_total"
 SIN_MARCAR = "aportaya_chat_accesos_sin_marcar_total"
+WHATSAPP = "aportaya_identidad_whatsapp_topes_agotados_total"
 MUERTOS = 'aportaya_kafka_cola_muerta_pendientes{topico="t"}'
 SIN_CONFIRMAR = 'aportaya_publicidad_correcciones_sin_confirmar'
 RECORDATORIOS = "aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos"
@@ -76,6 +77,11 @@ CASOS = [
      {90: CALLA, 110: SUENA, 1700: SUENA, 2900: SUENA, 4000: CALLA}),
     ("ALR-83", "tras un reinicio con la cola todavia llena vuelve a sonar", "5m", {MUERTOS: f"1x20 _x20 1x{DIA}"},
      {50: SUENA, 1400: SUENA}),
+    ("ALR-88", "canal apagado: no hay medida y calla", "5m", {}, {600: CALLA}),
+    ("ALR-88", "se agota la parte del alta: suena una hora y se apaga", "5m", {WHATSAPP + '{parte="alta"}': "_x20 1x60"},
+     {90: CALLA, 110: SUENA, 150: SUENA, 200: CALLA}),
+    ("ALR-88", "se agota la reserva del ingreso, y otra vez", "5m", {WHATSAPP + '{parte="ingreso"}': "_x20 1x40 2x40"},
+     {110: SUENA, 200: CALLA, 310: SUENA, 400: CALLA}),
     ("ALR-84", "nada sin confirmar", "5m", {SIN_CONFIRMAR: f"0x{DIA}"}, {600: CALLA}),
     ("ALR-84", "una correccion sin confirmar: suena, y calla cuando erp confirma", "5m", {SIN_CONFIRMAR: "0x20 1x60 0x60"},
      {90: CALLA, 130: SUENA, 300: SUENA, 600: CALLA}),

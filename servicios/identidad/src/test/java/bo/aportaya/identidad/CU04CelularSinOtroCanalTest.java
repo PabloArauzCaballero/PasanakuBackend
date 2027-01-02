@@ -6,6 +6,7 @@ import bo.aportaya.identidad.aplicacion.CU04Autenticar;
 import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -22,6 +23,44 @@ class CU04CelularSinOtroCanalTest extends BaseDeCelular {
 
     @Autowired
     private CU04Autenticar ingreso;
+
+    @Autowired
+    private MeterRegistry metricas;
+
+    @Test
+    @DisplayName(
+            "Dada la parte del ingreso tambien gastada · Cuando quien solo tiene celular entra · Entonces se cuenta para la alarma")
+    void laReservaGastadaSeCuenta() {
+        String telefono = cuentaSoloConCelular("7200005");
+        clavesMalasDesdeMuchosLugares(telefono);
+        llenarLaParteDelAlta("10.30.");
+        // Ocho de esos pasan a contar como codigos de ingreso: el alta vuelve a tener lugar y el total se llena.
+        dsl.execute(
+                """
+                        UPDATE identidad.token_verificacion SET clave_idempotencia = 'ingreso:' || id\
+                         WHERE id IN (SELECT id FROM identidad.token_verificacion WHERE canal_entrega = 'WHATSAPP'\
+                         AND clave_idempotencia NOT LIKE 'ingreso:%' ORDER BY emitido_en DESC LIMIT 8)""");
+        llenarLaParteDelAlta("10.31.");
+        var contador = metricas.counter("aportaya.identidad.whatsapp.topes_agotados", "parte", "ingreso");
+        double antes = contador.count();
+
+        entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.6", null);
+
+        long hasta = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (contador.count() == antes && System.nanoTime() < hasta) {
+            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        }
+        assertThat(contador.count()).isGreaterThan(antes);
+    }
+
+    private void llenarLaParteDelAlta(String red) {
+        String ultimo = null;
+        for (int i = 0; i < 40 && !"AP-CU01-23".equals(ultimo); i++) {
+            String ip = red + (i / 4) + ".1";
+            ultimo = codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), ip, UUID.randomUUID()));
+        }
+        assertThat(ultimo).isEqualTo("AP-CU01-23");
+    }
 
     @Test
     @DisplayName(

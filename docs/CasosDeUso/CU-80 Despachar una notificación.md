@@ -393,6 +393,18 @@ Dado el primer correo de una cuenta
 Cuando se consume su aviso
 Entonces queda solo en la app
 
+Dado el texto del aviso
+Cuando se siembra
+Entonces no manda a recuperar la contraseña por código
+
+Dado el mismo mensaje dos veces
+Cuando llega al oyente
+Entonces hay un solo aviso
+
+Dado un mensaje mal formado
+Cuando llega al oyente
+Entonces se rechaza sin avisar
+
 # Recuperar la cuenta con ayuda (E17)
 Dada una persona a la que le están por devolver la cuenta a otro correo
 Cuando notificaciones recibe el aviso
