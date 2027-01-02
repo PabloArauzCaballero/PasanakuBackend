@@ -99,6 +99,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
                     o.setPorEnlace(s.porEnlace());
                     o.setLoResuelveElEquipo(admisionHumanaObligatoria);
                     o.setPropuestaDelOrganizador(s.propuesta());
+                    o.setPropuestaEsTuya(s.propuestaPropia());
                     return o;
                 })
                 .toList();

@@ -58,7 +58,8 @@ final recomendarSolicitudProvider =
         try {
           await DefaultApi(ref.read(dioProvider)).proponerAdmision(
             solicitudId: solicitudId,
-            idempotencyKey: claves.claveDe(formulario),
+            // La clave va con lo recomendado: cambiar de botón es otro intento.
+            idempotencyKey: claves.claveDe(formulario, contenido: '$aceptar'),
             entradaDecisionIngreso: EntradaDecisionIngreso(
               decision: aceptar
                   ? EntradaDecisionIngresoDecisionEnum.ACEPTAR
@@ -71,6 +72,7 @@ final recomendarSolicitudProvider =
           );
           claves.cerrar(formulario);
         } catch (e) {
+          claves.trasElFallo(formulario, e);
           throw errorDeDominio(e);
         }
       };

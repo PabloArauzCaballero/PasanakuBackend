@@ -100,6 +100,33 @@ class GruposSolicitudesWebTest {
     @MockitoBean
     private GruposDeBackoffice gruposDeBackoffice;
 
+    @Test
+    @DisplayName("APAGADO · la cola del organizador dice que decide quien organiza")
+    void laColaDiceQuienDecide() throws Exception {
+        var grupo = UUID.randomUUID();
+        when(cu68Decision.pendientes(org.mockito.ArgumentMatchers.eq(grupo), any(), any()))
+                .thenReturn(java.util.List.of(new bo.aportaya.grupos.aplicacion.CU68AceptarIngreso.Solicitud(
+                        SOLICITUD,
+                        UUID.randomUUID(),
+                        1,
+                        null,
+                        null,
+                        "PENDIENTE",
+                        java.time.OffsetDateTime.parse("2026-10-03T12:00:00Z"),
+                        "Persona sintetica",
+                        false,
+                        "ACEPTAR",
+                        false)));
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                                "/grupos/{id}/solicitudes", grupo)
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].loResuelveElEquipo").value(false))
+                .andExpect(jsonPath("$[0].propuestaDelOrganizador").value("ACEPTAR"))
+                .andExpect(jsonPath("$[0].propuestaEsTuya").value(false));
+    }
+
     @Nested
     @DisplayName("CU-68 · decisión del organizador sobre una solicitud de ingreso")
     class DecisionDeIngreso {

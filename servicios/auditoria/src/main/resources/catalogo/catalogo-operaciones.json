@@ -61513,7 +61513,8 @@
         "estado": "PENDIENTE",
         "fechaSolicitud": "2026-10-20T14:30:00Z",
         "loResuelveElEquipo": true,
-        "propuestaDelOrganizador": "valor"
+        "propuestaDelOrganizador": "valor",
+        "propuestaEsTuya": true
       }
     ],
     "decisiones": [

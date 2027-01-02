@@ -18,6 +18,7 @@ SolicitudDeIngreso _s({
   bool? porEnlace,
   bool? equipo,
   String? propuesta,
+  bool? tuya,
 }) => SolicitudDeIngreso(
   solicitudId: 's-${nombre ?? 'x'}',
   usuarioId: 'u',
@@ -30,6 +31,7 @@ SolicitudDeIngreso _s({
   porEnlace: porEnlace,
   loResuelveElEquipo: equipo,
   propuestaDelOrganizador: propuesta,
+  propuestaEsTuya: tuya,
 );
 
 Future<void> _montar(
@@ -128,7 +130,7 @@ void main() {
 
   testWidgets('con la recomendación enviada no quedan botones', (tester) async {
     await _montar(tester, [
-      _s(nombre: 'Ana', equipo: true, propuesta: 'RECHAZAR'),
+      _s(nombre: 'Ana', equipo: true, propuesta: 'RECHAZAR', tuya: true),
     ]);
     expect(
       find.text('Recomendaste no aceptar. Ahora lo decide el equipo.'),
@@ -137,6 +139,32 @@ void main() {
     expect(find.text('Recomendar'), findsNothing);
     expect(find.text('No recomendar'), findsNothing);
   });
+
+  testWidgets('la recomendación de otra persona no se atribuye a quien mira', (
+    tester,
+  ) async {
+    await _montar(tester, [
+      _s(nombre: 'Ana', equipo: true, propuesta: 'ACEPTAR', tuya: false),
+    ]);
+    expect(
+      find.text('Ya hay una recomendación enviada. Ahora lo decide el equipo.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Recomendaste'), findsNothing);
+    expect(find.text('Recomendar'), findsNothing);
+  });
+
+  testWidgets(
+    'si quien organiza decide, una propuesta no le quita los botones',
+    (tester) async {
+      await _montar(tester, [
+        _s(nombre: 'Ana', equipo: false, propuesta: 'ACEPTAR', tuya: true),
+      ]);
+      expect(find.text('Aceptar'), findsOneWidget);
+      expect(find.text('Rechazar'), findsOneWidget);
+      expect(find.textContaining('lo decide el equipo'), findsNothing);
+    },
+  );
 
   testWidgets('vacío: dice por qué y qué pasa después', (tester) async {
     await _montar(tester, []);

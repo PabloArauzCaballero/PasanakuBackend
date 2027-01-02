@@ -51,6 +51,8 @@ class _Estado extends ConsumerState<TarjetaDeSolicitud> {
       ref.invalidate(solicitudesDelGrupoProvider(widget.grupoId));
     } on Object catch (e) {
       if (mounted) {
+        // Pudo haber entrado aunque la respuesta no llegara: la lista dice cómo quedó.
+        ref.invalidate(solicitudesDelGrupoProvider(widget.grupoId));
         mostrarSnackbar(
           context,
           e is ErrorPresentable
@@ -127,6 +129,7 @@ class _Estado extends ConsumerState<TarjetaDeSolicitud> {
             nombre: nombre,
             loResuelveElEquipo: s.loResuelveElEquipo == true,
             propuesta: s.propuestaDelOrganizador,
+            propuestaEsTuya: s.propuestaEsTuya == true,
             decidiendo: _decidiendo,
             alDecidir: _decidir,
           ),

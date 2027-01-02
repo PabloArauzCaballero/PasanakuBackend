@@ -11,7 +11,7 @@ extra=()
 case "$modo" in
   camara) pruebas=(emulador/e02_camara_del_alta_test) ;;
   # t10 paga la recarga con la simulación, que solo existe en una compilación de pruebas.
-  pago) pruebas=(emulador/e01_pagar_qr_leido_test telefono/t01_arranque_testflight_test telefono/t10_recarga_capturas_test emulador/e06_cobros_por_reclamar_test)
+  pago) pruebas=(emulador/e01_pagar_qr_leido_test telefono/t01_arranque_testflight_test telefono/t10_recarga_capturas_test emulador/e06_cobros_por_reclamar_test emulador/e07_recarga_en_revision_test)
     extra=(--dart-define=PAGOS_DE_PRUEBA=true) ;;
   grupo) pruebas=(emulador/e03_grupo_leido_y_lleno_test) ;;
   tienda) pruebas=(emulador/e04_tienda_test emulador/e05_tienda_apagada_test) ;;

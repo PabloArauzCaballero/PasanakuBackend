@@ -38,16 +38,20 @@ final class OrganizadorDecideIngreso {
             exigirOrganizador(dsl, grupoId, ctx.usuarioId());
             return dsl.fetch(
                             """
-                            SELECT id, usuario_id, cupos_solicitados, mensaje, puntaje_compatibilidad,
-                                   estado, fecha_solicitud, nombre_visible, enlace_grupo_id IS NOT NULL AS por_enlace,
-                                   (SELECT d.decision FROM grupos.decision_ingreso d
-                                     WHERE d.solicitud_id = s.id AND d.fase = 'PROPUESTA'
-                                     ORDER BY d.revision DESC LIMIT 1) AS propuesta
+                            SELECT s.id, s.usuario_id, s.cupos_solicitados, s.mensaje, s.puntaje_compatibilidad,
+                                   s.estado, s.fecha_solicitud, s.nombre_visible,
+                                   s.enlace_grupo_id IS NOT NULL AS por_enlace,
+                                   p.decision AS propuesta, COALESCE(p.actor_id = ?, false) AS propuesta_propia
                               FROM grupos.solicitud_ingreso s
-                             WHERE grupo_id = ? AND estado = 'PENDIENTE'
-                             ORDER BY fecha_solicitud, id
+                              LEFT JOIN LATERAL (
+                                   SELECT d.decision, d.actor_id FROM grupos.decision_ingreso d
+                                    WHERE d.solicitud_id = s.id AND d.fase = 'PROPUESTA'
+                                    ORDER BY d.revision DESC LIMIT 1) p ON true
+                             WHERE s.grupo_id = ? AND s.estado = 'PENDIENTE'
+                             ORDER BY s.fecha_solicitud, s.id
                              LIMIT 200
                             """,
+                            ctx.usuarioId(),
                             grupoId)
                     .map(r -> new CU68AceptarIngreso.Solicitud(
                             r.get("id", UUID.class),
@@ -59,7 +63,8 @@ final class OrganizadorDecideIngreso {
                             r.get("fecha_solicitud", OffsetDateTime.class),
                             r.get("nombre_visible", String.class),
                             Boolean.TRUE.equals(r.get("por_enlace", Boolean.class)),
-                            r.get("propuesta", String.class)));
+                            r.get("propuesta", String.class),
+                            r.get("propuesta_propia", Boolean.class)));
         });
     }
 

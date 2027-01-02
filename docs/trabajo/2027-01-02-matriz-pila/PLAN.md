@@ -1,4 +1,4 @@
-> **AVANCE: 2/4 — 50,0 %.**
+> **AVANCE: 3/4 — 75,0 %.**
 
 # Plan — matriz de lo mostrado contra la pila, admisión humana en la app y captura intermitente
 
@@ -19,7 +19,7 @@
 | H1.S1.M1 | Admisión humana en la app del organizador | recomienda en vez de aceptar; con propuesta enviada no hay botones | prueba de widget y de `grupos` → verde en la CI | HECHO: app 7/7 (corrida 53290934592), `grupos` en verde (corrida 53292652403) |
 | H1.S1.M2 | Guiones de la matriz contra la pila | avisos, calificar, backoffice, traspaso y recarga en revisión corren | flujo `matriz-pila` → `TODO OK` en cada guion | HECHO: 56 de 56 (corrida 53288598982) |
 | H1.S1.M3 | Captura intermitente | causa demostrada | experimento acotado en Actions | A MEDIAS: 0 contra 0, no demuestra nada a favor |
-| H1.S1.M4 | PR en borrador a `dev` con la CI en verde | todos los trabajos en verde | `gh run view` | A MEDIAS: la corrida del PR se cita en el PR |
+| H1.S1.M4 | PR en borrador a `dev` con la CI en verde | todos los trabajos en verde | `gh run view` | HECHO: corrida 53298124971 success; #1314 fusionado |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Mitigación |

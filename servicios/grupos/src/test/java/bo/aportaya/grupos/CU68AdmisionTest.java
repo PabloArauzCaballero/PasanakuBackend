@@ -87,15 +87,6 @@ class CU68AdmisionTest extends BaseDeCU68 {
     }
 
     @Test
-    void laListaDelOrganizadorDiceLaPropuesta() {
-        var antes = transaccion.execute(tx -> admision.pendientes(grupo, administrador, "10.0.0.8"));
-        assertThat(antes).extracting(CU68AceptarIngreso.Solicitud::propuesta).containsExactly((String) null);
-        transaccion.execute(tx -> admision.proponer(propuesta("RECHAZAR", 0), administrador));
-        var despues = transaccion.execute(tx -> admision.pendientes(grupo, administrador, "10.0.0.8"));
-        assertThat(despues).extracting(CU68AceptarIngreso.Solicitud::propuesta).containsExactly("RECHAZAR");
-    }
-
-    @Test
     void rechazoHumanoSeConservaSinCrearMiembro() {
         var propuesta = transaccion.execute(tx -> admision.proponer(propuesta("ACEPTAR", 0), administrador));
         var entrada = new Entrada(

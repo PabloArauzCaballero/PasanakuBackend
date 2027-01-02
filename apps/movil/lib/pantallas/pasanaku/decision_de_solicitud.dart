@@ -13,6 +13,7 @@ class DecisionDeSolicitud extends StatelessWidget {
     required this.nombre,
     required this.loResuelveElEquipo,
     required this.propuesta,
+    required this.propuestaEsTuya,
     required this.decidiendo,
     required this.alDecidir,
   });
@@ -20,8 +21,11 @@ class DecisionDeSolicitud extends StatelessWidget {
   final String nombre;
   final bool loResuelveElEquipo;
 
-  /// ACEPTAR o RECHAZAR si la recomendación ya se envió.
+  /// ACEPTAR o RECHAZAR si hay una recomendación enviada. Solo cuenta cuando decide el equipo.
   final String? propuesta;
+
+  /// Si la recomendación la envió quien mira; la de otra persona no se atribuye a nadie.
+  final bool propuestaEsTuya;
   final bool? decidiendo;
   final void Function(bool aceptar) alDecidir;
 
@@ -30,16 +34,20 @@ class DecisionDeSolicitud extends StatelessWidget {
     final estiloDeNota = Tipo.cuerpoChico.copyWith(
       color: Tokens.of(context).text2,
     );
-    if (propuesta case final enviada?) {
+    final equipo = loResuelveElEquipo;
+    if (propuesta case final enviada? when equipo) {
       return Padding(
         padding: const EdgeInsets.only(top: Espacio.s3),
         child: Text(
-          TextosEnlaceDelGrupo.yaRecomendaste(aceptar: enviada == 'ACEPTAR'),
+          propuestaEsTuya
+              ? TextosEnlaceDelGrupo.yaRecomendaste(
+                  aceptar: enviada == 'ACEPTAR',
+                )
+              : TextosEnlaceDelGrupo.yaHayRecomendacion,
           style: estiloDeNota,
         ),
       );
     }
-    final equipo = loResuelveElEquipo;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
