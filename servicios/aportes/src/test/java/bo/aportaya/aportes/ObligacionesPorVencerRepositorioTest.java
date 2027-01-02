@@ -65,4 +65,38 @@ class ObligacionesPorVencerRepositorioTest extends BaseDeAportes {
         assertThat(dos.obligaciones().getFirst().saldo()).isEqualByComparingTo("300.00");
         assertThat(dos.siguiente()).isEmpty();
     }
+
+    @Test
+    @DisplayName("rechaza · quien ya mando a pagar, o cuya plata llego sin aplicarse, no entra a recordatorios")
+    void sinPlataEnCamino() {
+        var enProceso = fixtura.obligacion(fixtura.usuario(), "500.00", LEJOS);
+        var sinAplicar = fixtura.obligacion(fixtura.usuario(), "400.00", LEJOS);
+        var debe = fixtura.obligacion(fixtura.usuario(), "300.00", LEJOS);
+        dslFixtura.execute(
+                """
+                INSERT INTO aportes.pago (id, obligacion_id, clave_idempotencia, monto, moneda,
+                                          monto_comision_proveedor, monto_neto_acreditado, canal,
+                                          referencia_proveedor, estado, fecha_hora_pago)
+                VALUES (gen_random_uuid(), ?, 'rec-proceso', 500.00, 'BOB', 0, 500.00, 'BILLETERA_MOVIL',
+                        'ref-sintetica', 'EN_PROCESO', now())
+                """,
+                enProceso.id());
+        dslFixtura.transaction(tx -> {
+            // Sin webhook ni proveedor reales: solo importa la fila pendiente.
+            tx.dsl().execute("SET LOCAL session_replication_role = replica");
+            tx.dsl()
+                    .execute(
+                            """
+                            INSERT INTO aportes.pago_sin_aplicar
+                                (id, webhook_id, proveedor_id, orden_cobro_id, obligacion_id, monto, moneda, motivo, estado)
+                            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), ?, 400.00, 'BOB',
+                                    'PAGO_EN_PROCESO', 'PENDIENTE')
+                            """,
+                            sinAplicar.id());
+        });
+
+        assertThat(pagina(Optional.empty(), 10).obligaciones())
+                .extracting(ObligacionPorVencer::obligacionId)
+                .containsExactly(debe.id());
+    }
 }

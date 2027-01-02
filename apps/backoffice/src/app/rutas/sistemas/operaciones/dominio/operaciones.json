@@ -62863,6 +62863,13 @@
           "descripcion": "Campo fechaSorteo de la operación"
         },
         {
+          "nombre": "cancelado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El grupo se canceló y sus cuotas no se recuerdan."
+        },
+        {
           "nombre": "integrantes",
           "tipo": "array",
           "requerido": true,
@@ -62879,6 +62886,7 @@
       "nombre": "Ejemplo de texto",
       "cuposTotales": 1,
       "fechaSorteo": "2026-10-20",
+      "cancelado": true,
       "integrantes": [
         {}
       ]

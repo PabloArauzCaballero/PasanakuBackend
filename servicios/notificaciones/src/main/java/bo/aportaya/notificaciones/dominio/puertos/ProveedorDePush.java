@@ -19,6 +19,11 @@ import java.util.Optional;
  */
 public interface ProveedorDePush {
 
+    /** {@code true} si no sale nada a la red: lo «entregado» por aca no es un aviso que la persona haya recibido. */
+    default boolean simulado() {
+        return false;
+    }
+
     Entrega entregar(String tokenDispositivo, String claveIdempotencia, AvisoPush aviso);
 
     /**

@@ -35,6 +35,17 @@ public final class EscaleraDeRecordatorios {
                 .toList();
     }
 
+    /** El signo del desfase decide: antes, el dia, dentro de la gracia (hasta tres dias) o despues. */
+    public static Escalon escalonDe(int desfaseDias) {
+        if (desfaseDias < 0) {
+            return Escalon.PREVIO;
+        }
+        if (desfaseDias == 0) {
+            return Escalon.VENCIMIENTO;
+        }
+        return desfaseDias <= 3 ? Escalon.GRACIA : Escalon.POST_GRACIA;
+    }
+
     public enum Resultado {
         ENVIADO,
         CANCELADO_YA_PAGADO,

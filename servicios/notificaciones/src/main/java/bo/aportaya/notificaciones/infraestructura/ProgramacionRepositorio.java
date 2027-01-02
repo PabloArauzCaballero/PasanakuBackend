@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones.infraestructura;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,7 +30,15 @@ public class ProgramacionRepositorio {
                         DSL.field("evento_id", UUID.class),
                         DSL.field("desfase_dias", Short.class),
                         DSL.field("max_repeticiones", Short.class),
-                        DSL.field("grupo_id", UUID.class))
+                        DSL.field("grupo_id", UUID.class),
+                        DSL.field("hora_envio", LocalTime.class),
+                        DSL.field("repetir_cada", Short.class),
+                        DSL.field("condicion", String.class),
+                        DSL.field(
+                                        "(SELECT e.tipo FROM notificaciones.evento_notificable e WHERE e.id ="
+                                                + " programacion_recordatorio.evento_id)",
+                                        String.class)
+                                .as("tipo"))
                 .from(DSL.table(DSL.name("notificaciones", "programacion_recordatorio")))
                 .where(condicion)
                 .and(deGrupo)
@@ -43,7 +52,11 @@ public class ProgramacionRepositorio {
                         fila.get("evento_id", UUID.class),
                         fila.get("desfase_dias", Short.class),
                         fila.get("max_repeticiones", Short.class),
-                        fila.get("grupo_id", UUID.class) != null));
+                        fila.get("grupo_id", UUID.class) != null,
+                        fila.get("hora_envio", LocalTime.class),
+                        fila.get("repetir_cada", Short.class),
+                        fila.get("condicion", String.class),
+                        fila.get("tipo", String.class)));
     }
 
     /**
@@ -63,5 +76,14 @@ public class ProgramacionRepositorio {
         return Optional.of(new int[] {fila.value1(), fila.value2()});
     }
 
-    public record Escalon(UUID id, UUID eventoId, short desfaseDias, short maxRepeticiones, boolean esDelGrupo) {}
+    public record Escalon(
+            UUID id,
+            UUID eventoId,
+            short desfaseDias,
+            short maxRepeticiones,
+            boolean esDelGrupo,
+            LocalTime horaEnvio,
+            Short repetirCada,
+            String condicion,
+            String tipoDeEvento) {}
 }

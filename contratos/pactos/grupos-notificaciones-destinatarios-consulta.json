@@ -28,6 +28,7 @@
           "nombre",
           "cuposTotales",
           "fechaSorteo (fecha o null)",
+          "cancelado (booleano; con true no se recuerdan cuotas)",
           "integrantes[].participanteId",
           "integrantes[].usuarioId",
           "integrantes[].turno (1..cuposTotales o null antes del sorteo)",
@@ -38,6 +39,7 @@
           "nombre": "Pasanaku sintetico",
           "cuposTotales": 2,
           "fechaSorteo": "2026-12-10",
+          "cancelado": false,
           "integrantes": [
             {
               "participanteId": "e0000000-0000-4000-8000-000000000021",
