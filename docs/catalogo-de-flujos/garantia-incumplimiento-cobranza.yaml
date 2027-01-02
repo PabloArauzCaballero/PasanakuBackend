@@ -32,8 +32,12 @@ huecos:
     Falta el disparador que llama a restringirDeudor cuando el expediente queda FIRME (vence el plazo de descargo o
     de apelación sin defensa, o se rechaza la apelación): garantia/trabajos está vacío y ningún consumidor lo hace.
   - >-
-    CU-27 criterio 3 pide que la restricción se levante al acreditarse el último pago; no hay consumidor de pagos que
-    lo haga: el levantamiento es siempre manual (levantarRestriccion, COBRANZA_GESTIONAR) y la prueba lo llama a mano.
+    El levantamiento solo de CU-27 criterio 3 ocurre cuando un abono deja en cero las filas de deuda (reposición,
+    sobrante o imputación de un pago). Un atraso que el fondo no cubrió no tiene fila: pagar la cuota tarde no cierra
+    el expediente y el levantamiento sigue siendo de Cobranza (decisión del dueño pendiente).
+  - >-
+    Si el pago que levantó la restricción se revierte después, la deuda vuelve y la restricción no: no hay regla
+    escrita para volver a ponerla.
   - >-
     La cobertura automática con el fondo del grupo y la subrogación (CoberturaAutomatica,
     RecuperacionDeLaDeudaConElFondo) tienen código y pruebas pero dependen de aportaya.modelo-a.habilitado y nada
@@ -149,7 +153,7 @@ casos:
     - nombre: Levantar con motivo
       dado: Un restringido que pagó toda su deuda
       entonces: La restricción deja de estar vigente con retirado_en y motivo
-      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27Test.java#criterio3
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27LevantamientoAlPagarTest.java#criterio3
   limite:
     - nombre: Justo al vencer el plazo de descargo
       dado: Un expediente sin descargo

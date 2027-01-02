@@ -88,6 +88,40 @@ public class GestionRepositorio {
                 == 1;
     }
 
+    /**
+     * El del sistema al quedar pagada la deuda: sin nombre de nadie, y la falta de deuda es condicion de la misma
+     * escritura.
+     */
+    public boolean levantarSinDeuda(DSLContext dsl, UUID id, UUID usuarioId, String motivo, OffsetDateTime ahora) {
+        var estados = new java.util.ArrayList<>(DeudaRepositorio.VIVAS);
+        estados.add("CASTIGADA");
+        return dsl.update(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                        .set(DSL.field("retirado_en", OffsetDateTime.class), ahora)
+                        .set(DSL.field("motivo_retiro", String.class), motivo)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("retirado_en", OffsetDateTime.class)
+                                        .isNull())
+                                .andNotExists(DSL.selectOne()
+                                        .from(DSL.table(DSL.name("garantia", "deuda_participante")))
+                                        .where(DSL.field(DSL.name("deuda_participante", "usuario_id"), UUID.class)
+                                                .eq(usuarioId)
+                                                .and(DSL.field("saldo_actual", BigDecimal.class)
+                                                        .gt(BigDecimal.ZERO))
+                                                .and(DSL.field(DSL.name("deuda_participante", "estado"), String.class)
+                                                        .in(estados)))))
+                        .execute()
+                == 1;
+    }
+
+    /** El expediente del que nacio. */
+    public UUID expedienteDeOrigen(DSLContext dsl, UUID restriccionId) {
+        return dsl.select(DSL.field("registro_origen_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                .where(DSL.field("id", UUID.class).eq(restriccionId))
+                .fetchSingle(0, UUID.class);
+    }
+
     /** A quien alcanza esa restriccion. */
     public UUID restringido(DSLContext dsl, UUID id) {
         return dsl.select(DSL.field("usuario_id", UUID.class))
