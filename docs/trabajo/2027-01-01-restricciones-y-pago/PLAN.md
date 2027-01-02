@@ -24,9 +24,9 @@ solo queda restringido quien todavía debe. **DoD:** CI del PR en verde (en la M
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `puede`, origen no de cobranza y nivel sin depender del orden | las cuatro pruebas pasan | CI: `CU27OrigenYNivelTest` | A MEDIAS |
-| H1.S2.M2 | Pruebas de candado deterministas | pasan con el candado y fallan sin él | CI: `CU27CandadoPorPersonaTest` y corrida con el candado vacío | A MEDIAS |
-| H1.S2.M3 | Alcance del candado escrito como es | CU-27 y el comentario coinciden con el código | CI: criterios | A MEDIAS |
+| H1.S2.M1 | `puede`, origen no de cobranza y nivel sin depender del orden | las cuatro pruebas pasan | CI: `CU27OrigenYNivelTest` | HECHO |
+| H1.S2.M2 | Pruebas de candado deterministas | pasan con el candado y fallan sin él | CI: `CU27CandadoPorPersonaTest` y corrida con el candado vacío | HECHO |
+| H1.S2.M3 | Alcance del candado escrito como es | CU-27 y el comentario coinciden con el código | CI: criterios | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

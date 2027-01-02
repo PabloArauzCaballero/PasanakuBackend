@@ -26,7 +26,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | La fila mala solo apaga su escalón y se avisa antes | otro día sale el aviso; alarma sin esperar 26 h | CI: `CU81AjustesDeRecordatoriosTest`; ensayo de ALR-87 | A MEDIAS |
-| H1.S2.M2 | La cuota ilegible queda nombrada | línea con el identificador, sin importes | CI: `GruposYAportesParaAvisosPorHttpTest` | A MEDIAS |
-| H1.S2.M3 | Titulares que faltan se notan | la mitad o más: la vuelta no cuenta | CI: pruebas de CU-81 y del trabajo | A MEDIAS |
+| H1.S2.M1 | La fila mala solo apaga su escalón y se avisa antes | otro día sale el aviso; alarma sin esperar 26 h | CI: `CU81AjustesDeRecordatoriosTest`; ensayo de ALR-87 | HECHO |
+| H1.S2.M2 | La cuota ilegible queda nombrada | línea con el identificador, sin importes | CI: `GruposYAportesParaAvisosPorHttpTest` | HECHO |
+| H1.S2.M3 | Titulares que faltan se notan | la mitad o más: la vuelta no cuenta | CI: pruebas de CU-81 y del trabajo | HECHO |
 | H1.S2.M4 | Guía de encendido | dice cómo debe ser cada fila activa | `docs/operacion/Encendido de los recordatorios de cuota.md` | HECHO |

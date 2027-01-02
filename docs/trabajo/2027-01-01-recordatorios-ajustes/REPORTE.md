@@ -1,32 +1,28 @@
-> **AVANCE: 6 / 9 — 66,7 %.**
+> **AVANCE: 9 / 9 — 100 %.**
 
 # Reporte — ajustes de los recordatorios de cuota (CU-81)
 
 - Fecha: 2027-01-02 · Plan: [PLAN.md](./PLAN.md) · Ramas: claude/f1-recordatorios-ajustes-20270101 (PR #1307, en dev) y
   claude/f1-cierre-restricciones-20270102
-- Peldaño: lo del #1307, REGRESSION_VERIFIED (CI verde en ea76b35d8a, fusionado). Los detalles de la revisión, WRITTEN
-  hasta que termine la CI de la rama de cierre.
+- Peldaño: REGRESSION_VERIFIED en CI: ea76b35d8a (#1307, en dev) y c58892b6fe (PR #1308).
 
 ## Completado
 | ID | Qué se logró | Verificación | Resultado |
 |---|---|---|---|
 | H1.S1.M1–M5 | Aislar por cuota y grupo; métricas y ALR-87; push simulado; todos los escalones; fuera pago en proceso y grupo cancelado | CI del PR #1307 en ea76b35d8a | PASS |
+| H1.S2.M1–M3 | La fila mala solo apaga su escalón y se avisa antes; cuota ilegible nombrada; titulares que faltan se notan | `gh pr checks 1308` | PASS |
 | H1.S2.M4 | Guía de encendido | archivo en `docs/operacion` | PASS |
 
 El ensayo de ALR-87 con `promtool` corrió en Actions (corrida 53252981593): 7 casos `OK`, los dos nuevos incluidos.
 
 ## A medias
-### H1.S2.M1–M3
-- Qué anda: código y pruebas escritos; la consulta de la alarma pasa el ensayo.
-- Qué no anda: sin veredicto todavía de las pruebas Java.
-- Qué falta exactamente: CI verde de la rama de cierre.
-- Dónde quedó: claude/f1-cierre-restricciones-20270102.
+ninguna
 
 ## Pendiente
 ninguna
 
 ## Evidencia
-Corridas de GitHub Actions del PR #1307 y 53252981593.
+Corridas de GitHub Actions de los PR #1307 y #1308, y 53252981593 (flujo temporal, borrado con su rama).
 
 ## No cubierto
 Una página entera inválida de aportes (sigue cortando la vuelta). La alarma evaluada por el vigía real, sin `promtool`.
