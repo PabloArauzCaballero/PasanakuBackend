@@ -21,7 +21,7 @@ class CU80AvisoDeRecargaEnRevisionTest extends BaseDeMovimientos {
         UUID orden = UUID.randomUUID();
 
         llega(
-                "aportaya.nucleo_financiero.recarga_sin_acreditar",
+                "nucleo_financiero.recarga_sin_acreditar",
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 DE_NOCHE,
