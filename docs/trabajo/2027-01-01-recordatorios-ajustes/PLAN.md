@@ -16,8 +16,17 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Aislar por cuota y por grupo | una que falla no corta la vuelta | CI: `CU81AjustesDeRecordatoriosTest` | A MEDIAS |
-| H1.S1.M2 | Métricas y alarma | sin vuelta completa en el día, alarma | CI: pruebas de alarmas; ensayo con Docker | A MEDIAS |
-| H1.S1.M3 | Push simulado no cuenta como aviso | sale el correo | CI: ídem M1 | A MEDIAS |
-| H1.S1.M4 | Todos los escalones; rechazar lo no respetado | sale cada escalón configurado | CI: ídem M1 | A MEDIAS |
-| H1.S1.M5 | No pedir pago en proceso ni a grupo cancelado | quedan fuera | CI: pruebas de `aportes` y `grupos` | A MEDIAS |
+| H1.S1.M1 | Aislar por cuota y por grupo | una que falla no corta la vuelta | CI: `CU81AjustesDeRecordatoriosTest` | HECHO |
+| H1.S1.M2 | Métricas y alarma | sin vuelta completa en el día, alarma | CI: pruebas de alarmas; ensayo con Docker | HECHO |
+| H1.S1.M3 | Push simulado no cuenta como aviso | sale el correo | CI: ídem M1 | HECHO |
+| H1.S1.M4 | Todos los escalones; rechazar lo no respetado | sale cada escalón configurado | CI: ídem M1 | HECHO |
+| H1.S1.M5 | No pedir pago en proceso ni a grupo cancelado | quedan fuera | CI: pruebas de `aportes` y `grupos` | HECHO |
+
+### H1.S2 — Detalles de la revisión (rama claude/f1-cierre-restricciones-20270102)
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | La fila mala solo apaga su escalón y se avisa antes | otro día sale el aviso; alarma sin esperar 26 h | CI: `CU81AjustesDeRecordatoriosTest`; ensayo de ALR-87 | A MEDIAS |
+| H1.S2.M2 | La cuota ilegible queda nombrada | línea con el identificador, sin importes | CI: `GruposYAportesParaAvisosPorHttpTest` | A MEDIAS |
+| H1.S2.M3 | Titulares que faltan se notan | la mitad o más: la vuelta no cuenta | CI: pruebas de CU-81 y del trabajo | A MEDIAS |
+| H1.S2.M4 | Guía de encendido | dice cómo debe ser cada fila activa | `docs/operacion/Encendido de los recordatorios de cuota.md` | HECHO |
