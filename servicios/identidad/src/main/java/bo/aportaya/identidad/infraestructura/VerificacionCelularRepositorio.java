@@ -129,6 +129,18 @@ public class VerificacionCelularRepositorio {
         });
     }
 
+    /** La pasarela no contesto a tiempo: queda para confirmar, sin tocar los anteriores. */
+    public void quizasEnviada(UUID id, OffsetDateTime ahora, ContextoSesion ctx) {
+        datos.conContexto(
+                ctx,
+                dsl -> dsl.execute(
+                        """
+                        UPDATE identidad.token_verificacion SET estado = 'ENVIADO', enviado_en = ?::timestamptz\
+                         WHERE id = ? AND estado = 'EMITIDO'""",
+                        ahora,
+                        id));
+    }
+
     public void noEnviada(UUID id, OffsetDateTime ahora, ContextoSesion ctx) {
         datos.conContexto(
                 ctx,
@@ -226,7 +238,8 @@ public class VerificacionCelularRepositorio {
     /** El numero de la persona, solo si ella lo confirmo con un codigo. */
     public Optional<String> telefonoConfirmado(DSLContext dsl, UUID usuario) {
         return Optional.ofNullable((String) dsl.fetchValue(
-                "SELECT telefono_e164 FROM identidad.usuario WHERE id = ? AND telefono_verificado_en IS NOT NULL", usuario));
+                "SELECT telefono_e164 FROM identidad.usuario WHERE id = ? AND telefono_verificado_en IS NOT NULL",
+                usuario));
     }
 
     /** El codigo vigente mas reciente de ese numero. */

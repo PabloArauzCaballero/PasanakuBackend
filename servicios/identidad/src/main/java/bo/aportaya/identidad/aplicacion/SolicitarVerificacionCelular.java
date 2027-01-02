@@ -51,11 +51,16 @@ public class SolicitarVerificacionCelular {
         if (preparada.nueva()) {
             // Fuera de la transaccion: una llamada de red adentro la deja abierta esperando a la pasarela.
             var envio = pasarela.enviar(telefono);
-            if (envio.estado() != CodigoPorWhatsApp.Envio.Estado.ENVIADO) {
+            if (envio.estado() == CodigoPorWhatsApp.Envio.Estado.INCIERTO) {
+                // Puede llegar: la fila queda confirmable y no se invalida el codigo anterior, que quizas sea el
+                // vigente.
+                transaccion.executeWithoutResult(s -> repositorio.quizasEnviada(preparada.id(), ahora, ctx));
+            } else if (envio.estado() != CodigoPorWhatsApp.Envio.Estado.ENVIADO) {
                 transaccion.executeWithoutResult(s -> repositorio.noEnviada(preparada.id(), ahora, ctx));
                 throw rechazo(envio);
+            } else {
+                transaccion.executeWithoutResult(s -> repositorio.enviada(preparada.id(), telefono, ahora, ctx));
             }
-            transaccion.executeWithoutResult(s -> repositorio.enviada(preparada.id(), telefono, ahora, ctx));
             // La vigencia que se muestra es la menor de las dos: el codigo vence en la pasarela.
             var deLaPasarela = ahora.plusSeconds(envio.vigenciaSegundos());
             if (envio.vigenciaSegundos() > 0 && deLaPasarela.isBefore(expira)) {
@@ -74,7 +79,7 @@ public class SolicitarVerificacionCelular {
                         CodigoError.de(1, 25),
                         "Espera un momento antes de pedir otro codigo.",
                         Map.of("segundos", envio.esperarSegundos()));
-            case NO_DISPONIBLE, ENVIADO -> noDisponible();
+            case NO_DISPONIBLE, ENVIADO, INCIERTO -> noDisponible();
         };
     }
 

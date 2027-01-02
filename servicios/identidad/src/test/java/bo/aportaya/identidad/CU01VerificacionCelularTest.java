@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -186,6 +187,22 @@ class CU01VerificacionCelularTest extends BaseDeCelular {
         envejecer(primero.verificacionId());
         pedirPara(telefono);
         assertThat(columna(primero.verificacionId(), "estado")).isEqualTo("INVALIDADO");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una pasarela lenta · Cuando no contesta a tiempo · Entonces el codigo que llega sirve y el anterior no se invalida")
+    void unEnvioLentoNoInutilizaElCodigo() {
+        String telefono = TelefonosDePrueba.unico();
+        UUID anterior = pedirPara(telefono);
+        envejecer(anterior);
+        doble().proximoEnvio = CodigoPorWhatsApp.Envio.incierto();
+
+        UUID lento = pedirPara(telefono);
+
+        assertThat(columna(anterior, "estado")).isEqualTo("ENVIADO");
+        confirmarCon(lento, telefono, PasarelaEnMemoria.CODIGO);
+        assertThat(columna(lento, "estado")).isEqualTo("CONSUMIDO");
     }
 
     @Test

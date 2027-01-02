@@ -65,7 +65,8 @@ public class LimitesDelCodigoDeCelular {
      * la ventana de la pasarela: las falladas y las acertadas. La red es la que pidio el codigo, la unica que conoce su id.
      */
     void verificarConfirmacion(DSLContext dsl, UUID id, OffsetDateTime ahora) {
-        Record fila = dsl.fetchOne("SELECT firma_hmac, host(ip_origen) AS ip" + DE_WHATSAPP + " AND id = ?",
+        Record fila = dsl.fetchOne(
+                "SELECT firma_hmac, host(ip_origen) AS ip" + DE_WHATSAPP + " AND id = ?",
                 VerificacionCelularRepositorio.PROPOSITO,
                 id);
         if (fila == null) {
@@ -116,7 +117,8 @@ public class LimitesDelCodigoDeCelular {
         // Agotado el total el canal no esta disponible para nadie: la app ofrece el correo.
         if (contar(dsl, emitidos, proposito, ahora.minusMinutes(15)) >= totalPorCuartoDeHora
                 || contar(dsl, emitidos, proposito, dia) >= totalPorDia) {
-            throw new ErrorDeNegocio(CodigoError.de(1, 23), "Ahora no podemos mandar codigos por WhatsApp. Usa tu correo.");
+            throw new ErrorDeNegocio(
+                    CodigoError.de(1, 23), "Ahora no podemos mandar codigos por WhatsApp. Usa tu correo.");
         }
     }
 

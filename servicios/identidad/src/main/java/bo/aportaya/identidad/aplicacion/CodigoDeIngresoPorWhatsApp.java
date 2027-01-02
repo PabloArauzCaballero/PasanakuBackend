@@ -73,13 +73,15 @@ public class CodigoDeIngresoPorWhatsApp {
         String ip = entrada.ip();
         String agente = entrada.agente();
         String traza = entrada.trazaId();
-        DespuesDelCommit.ejecutar("codigo del ingreso por WhatsApp", () -> ejecutor.execute(() -> {
-            try {
-                pedir.ejecutar(telefono, UUID.randomUUID(), ip, agente, contexto(traza));
-            } catch (ErrorDeNegocio topeOCaida) {
-                // Sin numero ni codigo en ningun registro (regla 90.2): la persona vuelve a pedirlo.
-            }
-        }));
+        DespuesDelCommit.ejecutar(
+                "codigo del ingreso por WhatsApp",
+                () -> ejecutor.execute(() -> {
+                    try {
+                        pedir.ejecutar(telefono, UUID.randomUUID(), ip, agente, contexto(traza));
+                    } catch (ErrorDeNegocio topeOCaida) {
+                        // Sin numero ni codigo en ningun registro (regla 90.2): la persona vuelve a pedirlo.
+                    }
+                }));
     }
 
     boolean validar(String telefono, String codigo, EntradaAutenticacion entrada, OffsetDateTime ahora) {
@@ -98,8 +100,8 @@ public class CodigoDeIngresoPorWhatsApp {
             return false;
         }
         return switch (pasarela.comprobar(telefono, codigo)) {
-            case CORRECTO -> aparte.execute(
-                    t -> repositorio.consumir(id.get(), entrada.ip(), entrada.agente(), ahora, ctx));
+            case CORRECTO ->
+                aparte.execute(t -> repositorio.consumir(id.get(), entrada.ip(), entrada.agente(), ahora, ctx));
             case INCORRECTO -> anotar(id.get(), "CODIGO_INCORRECTO", entrada, ahora, ctx);
             case YA_NO_SIRVE -> anotar(id.get(), "EXPIRADO", entrada, ahora, ctx);
             case NO_DISPONIBLE -> {

@@ -66,8 +66,7 @@ class CU01TopesDelCelularTest extends BaseDeCelular {
     }
 
     @Test
-    @DisplayName(
-            "Dada una red IPv6 · Cuando cambia de direccion dentro de su /64 · Entonces cuenta como la misma red")
+    @DisplayName("Dada una red IPv6 · Cuando cambia de direccion dentro de su /64 · Entonces cuenta como la misma red")
     void enIpv6CuentaElSesentaYCuatro() {
         for (int i = 1; i <= 5; i++) {
             pedirDesde(TelefonosDePrueba.unico(), "2001:db8:1:1::" + i, UUID.randomUUID());
