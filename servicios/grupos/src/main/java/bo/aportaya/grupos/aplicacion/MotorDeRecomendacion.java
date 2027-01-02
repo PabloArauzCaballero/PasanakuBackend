@@ -18,12 +18,15 @@ final class MotorDeRecomendacion {
     private MotorDeRecomendacion() {}
 
     static List<String> motivos(CriterioDeEmparejamiento criterio, EntradaPostulacion entrada) {
-        var motivos = new ArrayList<>(MotivoDelPuntaje.de(
-                criterio,
-                entrada.afinidadReputacion(),
-                entrada.afinidadMonto(),
-                entrada.afinidadGeografia(),
-                entrada.afinidadHistorial()));
+        var motivos = new ArrayList<String>();
+        if (!entrada.afinidadesSinMedir()) {
+            motivos.addAll(MotivoDelPuntaje.de(
+                    criterio,
+                    entrada.afinidadReputacion(),
+                    entrada.afinidadMonto(),
+                    entrada.afinidadGeografia(),
+                    entrada.afinidadHistorial()));
+        }
         if (entrada.reputacionSinDatos()) {
             motivos.add("SIN_DATOS_REPUTACION: sin historial verificable; requiere valoración humana del backoffice.");
         } else if (!criterio.alcanzaLaReputacion(entrada.reputacion())) {

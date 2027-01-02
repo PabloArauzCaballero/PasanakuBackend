@@ -2327,7 +2327,7 @@
       "CU-83"
     ],
     "huecos": [
-      "Los recordatorios de aporte por vencer o vencido (CU-81, TrabajoDeRecordatoriosDeAportes) también terminan en cola_envio, pero están APAGADOS por omisión porque aportes todavía no expone las obligaciones abiertas por vencimiento ni hay escalera sembrada (javadoc del trabajo). No se dibujan como entrada de este flujo.",
+      "Los recordatorios de aporte por vencer o vencido (CU-81, TrabajoDeRecordatoriosDeAportes) también terminan en cola_envio, pero están APAGADOS por omisión (NOTIFICACIONES_RECORDATORIOS_HABILITADO) y no hay escalera sembrada: los días de aviso son una decisión de negocio sin tomar. No se dibujan como entrada de este flujo.",
       "No hay prueba que recorra cobro → aplicado → despacho → respuesta sobre el mismo aviso: cada tramo tiene su prueba."
     ],
     "hallazgos": [

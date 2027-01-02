@@ -11,8 +11,8 @@ import java.util.UUID;
 
 /**
  * D-16 · {@code GET /aportes/obligaciones/abiertas-por-vencimiento?desde=&hasta=&limite=[&despuesDe=&despuesDeId=]}
- * (pacto {@code contratos/pactos/aportes-notificaciones-obligaciones-consulta.json}). ENDPOINT FALTANTE en aportes:
- * verificado contra un doble ({@code AportesParaAvisosPorHttpTest}). La paginación por cursor (vencimiento, id) es la
+ * (pacto {@code contratos/pactos/aportes-notificaciones-obligaciones-consulta.json}). Verificado contra un
+ * doble ({@code AportesParaAvisosPorHttpTest}). La paginación por cursor (vencimiento, id) es la
  * misma de {@code listarMisObligacionesAbiertas}. Las fechas y el cursor van en la consulta: no son datos de personas.
  */
 public final class AportesParaAvisosPorHttp implements AportesParaAvisos {

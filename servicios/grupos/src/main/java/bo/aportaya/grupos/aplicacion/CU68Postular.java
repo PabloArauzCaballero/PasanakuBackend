@@ -167,7 +167,9 @@ public class CU68Postular {
             boolean reputacionSinDatos,
             boolean concentracionSinDatos,
             boolean reputacionExcluyente,
-            boolean admisionSinConfirmar) {
+            boolean admisionSinConfirmar,
+            /** Las cuatro afinidades son el valor neutro: puntuan, pero no prueban nada que se pueda contar. */
+            boolean afinidadesSinMedir) {
         /** Con datos completos: el motor no tiene nada que marcar como SIN_DATOS. */
         public EntradaPostulacion(
                 UUID grupoId,
@@ -195,6 +197,7 @@ public class CU68Postular {
                     afinidadMonto,
                     afinidadGeografia,
                     afinidadHistorial,
+                    false,
                     false,
                     false,
                     false,
@@ -236,6 +239,7 @@ public class CU68Postular {
                     reputacionSinDatos,
                     concentracionSinDatos,
                     false,
+                    false,
                     false);
         }
 
@@ -273,6 +277,7 @@ public class CU68Postular {
                     sinHistorial,
                     false,
                     true,
+                    false,
                     false);
         }
     }

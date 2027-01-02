@@ -1,0 +1,39 @@
+{
+  "productor": "grupos",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "descripcion": "Solicitud aceptada por el camino directo (CU-68 flujo 4, solo con la admision humana apagada): notificaciones avisa a quien pidio entrar.",
+  "topico": "aportaya.grupos.ingreso_aceptado",
+  "tipo": "grupos.ingreso_aceptado",
+  "agregado": "solicitud_ingreso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "solicitudId": "uuid",
+    "grupoId": "uuid del grupo",
+    "usuarioId": "uuid de quien pidio entrar",
+    "decision": "APROBADA",
+    "participanteId": "uuid del participante creado",
+    "grupoNombre": "nombre del grupo"
+  },
+  "consumidorExige": [
+    "grupoNombre",
+    "usuarioId"
+  ],
+  "ejemplo": {
+    "solicitudId": "ea000000-0000-4000-8000-0000000000a3",
+    "grupoId": "ea000000-0000-4000-8000-0000000000a1",
+    "usuarioId": "ea000000-0000-4000-8000-0000000000a2",
+    "decision": "APROBADA",
+    "participanteId": "ea000000-0000-4000-8000-0000000000a4",
+    "grupoNombre": "Los Pinos"
+  },
+  "garantias": [
+    "un aviso por persona: el mismo evento dos veces no avisa dos veces",
+    "sin usuarioId (evento anterior a esta version) no se avisa a nadie",
+    "el aviso no lleva puntaje, motivos ni quien decidio"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "productor": "grupos",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "descripcion": "Backoffice resolvio una solicitud de admision (CU-68): notificaciones avisa el resultado a quien pidio entrar.",
+  "topico": "aportaya.grupos.admision_resuelta",
+  "tipo": "grupos.admision_resuelta",
+  "agregado": "solicitud_ingreso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "decisionId": "uuid de la decision",
+    "grupoId": "uuid del grupo",
+    "usuarioId": "uuid de quien pidio entrar",
+    "resultado": "ACEPTAR o RECHAZAR",
+    "grupoNombre": "nombre del grupo"
+  },
+  "consumidorExige": [
+    "grupoNombre",
+    "usuarioId",
+    "resultado"
+  ],
+  "ejemplo": {
+    "decisionId": "ea000000-0000-4000-8000-0000000000a3",
+    "grupoId": "ea000000-0000-4000-8000-0000000000a1",
+    "usuarioId": "ea000000-0000-4000-8000-0000000000a2",
+    "resultado": "RECHAZAR",
+    "grupoNombre": "Los Pinos"
+  },
+  "garantias": [
+    "un aviso por persona: el mismo evento dos veces no avisa dos veces",
+    "sin usuarioId (evento anterior a esta version) no se avisa a nadie",
+    "el aviso no lleva puntaje, motivos ni quien decidio"
+  ]
+}

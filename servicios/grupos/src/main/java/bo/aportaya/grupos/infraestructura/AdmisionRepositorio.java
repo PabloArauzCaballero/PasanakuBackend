@@ -45,6 +45,11 @@ public class AdmisionRepositorio {
                 != null;
     }
 
+    /** El nombre del grupo, para que quien avisa no tenga que preguntarlo. */
+    public static String nombreDelGrupo(DSLContext dsl, UUID grupo) {
+        return dsl.fetchOne("SELECT nombre FROM grupos.grupo WHERE id=?", grupo).get(0, String.class);
+    }
+
     /**
      * ¿Participa u organiza este grupo, o pidió entrar y espera respuesta? Quien resuelve por la plataforma no puede ser
      * parte, ni competir por el mismo cupo con la solicitud que resuelve.
