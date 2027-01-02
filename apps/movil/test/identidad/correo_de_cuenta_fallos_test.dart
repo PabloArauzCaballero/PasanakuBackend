@@ -27,10 +27,7 @@ void main() {
     );
     await tester.enterText(campo, 'Otra-clave-sintetica-2027');
     await tocar(tester, TextosDelCorreo.pedirOtroCodigo);
-    expect(
-      servidor.pedidos.last['claveActual'],
-      'Otra-clave-sintetica-2027',
-    );
+    expect(servidor.pedidos.last['claveActual'], 'Otra-clave-sintetica-2027');
     expect(find.text(TextosDelCorreo.claveNoCoincide), findsNothing);
     expect(find.byType(CampoOTP), findsOneWidget);
   });
