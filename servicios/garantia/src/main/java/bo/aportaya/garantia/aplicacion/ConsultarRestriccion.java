@@ -10,10 +10,13 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class ConsultarRestriccion {
+
+    private static final List<String> SEVERIDAD = List.of("OBSERVACION", "LIMITADO", "VETADO");
 
     private final Datos datos;
     private final GestionRepositorio gestion;
@@ -62,18 +67,7 @@ public class ConsultarRestriccion {
             // Con su
             // propia sesion la fila no aparecia y una persona restringida figuraba SIN restriccion (ADR-093). Que es
             // la propia persona lo valida el controlador.
-            var restriccion = Datos.comoSistema(dsl, () -> gestion.restriccionVigente(dsl, usuarioId, ahora)
-                    .map(r -> {
-                        var deuda = deudas.de(dsl, usuarioId, r.id());
-                        return new Restriccion(
-                                true,
-                                r.nivel(),
-                                deuda.viva(),
-                                deuda.castigada(),
-                                deuda.sinConfirmar(),
-                                deuda.sePuedePagar() && cobranza.esDeCobranza(dsl, r.id()));
-                    })
-                    .orElseGet(() -> new Restriccion(false, null, List.of(), List.of(), false, false)));
+            var restriccion = Datos.comoSistema(dsl, () -> resumen(dsl, usuarioId, ahora));
             Datos.comoSistema(dsl, () -> {
                 RastroDeLectura.registrar(
                         dsl,
@@ -87,6 +81,33 @@ public class ConsultarRestriccion {
             });
             return restriccion;
         });
+    }
+
+    /**
+     * Con mas de una vigente: el nivel es el mas severo, la deuda se mira desde una de cobranza, y pagar solo levanta
+     * si todas lo son.
+     */
+    private Restriccion resumen(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
+        var vigentes = gestion.restriccionesVigentes(dsl, usuarioId, ahora);
+        if (vigentes.isEmpty()) {
+            return new Restriccion(false, null, List.of(), List.of(), false, false);
+        }
+        var deCobranza = vigentes.stream()
+                .filter(r -> cobranza.esDeCobranza(dsl, r.id()))
+                .toList();
+        var representante = deCobranza.isEmpty() ? vigentes.getFirst() : deCobranza.getFirst();
+        var deuda = deudas.de(dsl, usuarioId, representante.id());
+        String nivel = vigentes.stream()
+                .map(GestionRepositorio.Restriccion::nivel)
+                .max(Comparator.comparingInt(SEVERIDAD::indexOf))
+                .orElseThrow();
+        return new Restriccion(
+                true,
+                nivel,
+                deuda.viva(),
+                deuda.castigada(),
+                deuda.sinConfirmar(),
+                deuda.sePuedePagar() && deCobranza.size() == vigentes.size());
     }
 
     /**

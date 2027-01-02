@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.RestriccionInterna;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
@@ -20,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +48,7 @@ public class CU27RestringirDeudor {
     private final Reloj reloj;
     private final FirmezaDelExpediente firmeza;
     private final RestriccionesDeCobranza cobranza;
+    private final DeudaDeLaPersona deudaDeLaPersona;
 
     public CU27RestringirDeudor(
             Datos datos,
@@ -58,6 +61,7 @@ public class CU27RestringirDeudor {
             FirmezaDelExpediente firmeza,
             RestriccionesDeCobranza cobranza) {
         this.cobranza = cobranza;
+        this.deudaDeLaPersona = new DeudaDeLaPersona(expedientes);
         this.datos = datos;
         this.gestion = gestion;
         this.fondos = fondos;
@@ -71,13 +75,21 @@ public class CU27RestringirDeudor {
     @Transactional
     public SalidaRestriccion restringir(EntradaRestriccion entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
+            // Primero el de la persona y despues el del expediente: dos expedientes de la misma no restringen a la vez,
+            // y el pago que salda su deuda se ve entero o espera. El pago no toma candados de expediente.
+            gestion.bloquearPersona(
+                    dsl,
+                    expedientes
+                            .ver(dsl, entrada.expedienteId())
+                            .orElseThrow(CU27RestringirDeudor::noExiste)
+                            .usuarioId());
             // Con el candado del expediente, el mismo de presentar y apelar: un descargo que entro en plazo y todavia
             // no
             // se confirmo se espera y se ve. La hora se lee DESPUES, para no medir el plazo con una anterior a la
             // espera.
             var expediente = expedientes
                     .bloquear(dsl, entrada.expedienteId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(27, 1), "Ese expediente no existe."));
+                    .orElseThrow(CU27RestringirDeudor::noExiste);
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
             // AP-CU27-06 · R-SEG-04: nadie se restringe a si mismo, ni el imputado
@@ -108,6 +120,12 @@ public class CU27RestringirDeudor {
             if (vigente.isPresent()) {
                 return new SalidaRestriccion(
                         vigente.get().id(), vigente.get().nivel(), vigente.get().hasta(), false);
+            }
+
+            if (cobranza.esExpedienteDeCobranza(dsl, expediente.id())
+                    && Datos.comoSistema(dsl, () -> yaPago(dsl, expediente.usuarioId(), expediente.id()))) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(27, 1), "La deuda ya esta pagada: no hay causa para restringir.");
             }
 
             Dinero adeudado = deudas.deudaDe(dsl, expediente.id())
@@ -148,6 +166,19 @@ public class CU27RestringirDeudor {
 
             return new SalidaRestriccion(restriccionId, entrada.nivel(), hasta, true);
         });
+    }
+
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoError.de(27, 1), "Ese expediente no existe.");
+    }
+
+    /** Solo cuando consta: hay deuda registrada de ese expediente y no queda nada vivo, perdido ni sin confirmar. */
+    private boolean yaPago(DSLContext dsl, UUID usuarioId, UUID expedienteId) {
+        if (deudas.deudaDe(dsl, expedienteId).isEmpty()) {
+            return false;
+        }
+        var resumen = deudaDeLaPersona.delOrigen(dsl, usuarioId, expedienteId);
+        return resumen.viva().isEmpty() && resumen.castigada().isEmpty() && !resumen.sinConfirmar();
     }
 
     /**

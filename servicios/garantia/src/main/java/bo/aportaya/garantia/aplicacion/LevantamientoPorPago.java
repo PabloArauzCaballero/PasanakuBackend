@@ -40,19 +40,24 @@ final class LevantamientoPorPago {
                 .where(DSL.field("id", UUID.class).eq(deudaId))
                 .fetchSingle(0, UUID.class);
         // Dos pagos a la vez: sin este candado cada uno veria todavia la deuda del otro y ninguno levantaria.
-        dsl.fetch("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "levantar-por-pago:" + usuarioId);
-        var vigente = gestion.restriccionVigente(dsl, usuarioId, ahora).orElse(null);
-        if (vigente == null || !cobranza.esDeCobranza(dsl, vigente.id())) {
-            return;
+        gestion.bloquearPersona(dsl, usuarioId);
+        for (var vigente : gestion.restriccionesVigentes(dsl, usuarioId, ahora)) {
+            if (cobranza.esDeCobranza(dsl, vigente.id())) {
+                levantarSiNoDebe(dsl, usuarioId, vigente.id(), correlationId, ahora);
+            }
         }
-        var resumen = deudas.de(dsl, usuarioId, vigente.id());
+    }
+
+    private void levantarSiNoDebe(
+            DSLContext dsl, UUID usuarioId, UUID restriccionId, UUID correlationId, OffsetDateTime ahora) {
+        var resumen = deudas.de(dsl, usuarioId, restriccionId);
         if (!resumen.viva().isEmpty() || !resumen.castigada().isEmpty() || resumen.sinConfirmar()) {
             return;
         }
-        if (!gestion.levantarSinDeuda(dsl, vigente.id(), usuarioId, MOTIVO, ahora)) {
+        if (!gestion.levantarSinDeuda(dsl, restriccionId, usuarioId, MOTIVO, ahora)) {
             return;
         }
-        UUID expediente = gestion.expedienteDeOrigen(dsl, vigente.id());
+        UUID expediente = gestion.expedienteDeOrigen(dsl, restriccionId);
         String estado = expedientes.estadoCorriente(dsl, expediente);
         expedientes.registrarTransicion(
                 dsl, expediente, estado, estado, "Se levanto la restriccion. " + MOTIVO, null, null, true, ahora);
@@ -61,10 +66,10 @@ final class LevantamientoPorPago {
                 new EventoDominio(
                         "garantia.restriccion_levantada",
                         "lista_restriccion_interna",
-                        vigente.id(),
+                        restriccionId,
                         Map.of(
                                 "restriccionId",
-                                vigente.id().toString(),
+                                restriccionId.toString(),
                                 "usuarioId",
                                 usuarioId.toString(),
                                 "motivo",

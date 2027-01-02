@@ -2,98 +2,15 @@ package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.garantia.aplicacion.AnotarElAporteAlFondo;
-import bo.aportaya.garantia.aplicacion.ReintegrarAlFondo;
 import bo.aportaya.garantia.aplicacion.ReintegrarAlFondo.Resultado;
 import bo.aportaya.garantia.aplicacion.ReintegrarAlFondo.Vuelta;
-import bo.aportaya.garantia.infraestructura.AporteDelFondoRepositorio;
-import bo.aportaya.garantia.infraestructura.DeudaDeLaCuotaRepositorio;
-import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
-import bo.aportaya.garantia.infraestructura.FondoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-27 criterio 3 · la restriccion se levanta sola al acreditarse el ultimo pago. Datos sinteticos. */
-class CU27LevantamientoAlPagarTest extends BaseDeCobranza {
-
-    private record Cuota(UUID grupo, UUID obligacion, UUID participante) {}
-
-    private ReintegrarAlFondo reintegros() {
-        var porCuota = new DeudaDeLaCuotaRepositorio();
-        var anotador = new AnotarElAporteAlFondo(
-                new Datos(dsl), new FondoRepositorio(), new AporteDelFondoRepositorio(), porCuota, Reloj.delSistema());
-        return new ReintegrarAlFondo(
-                new Datos(dsl),
-                new DeudaRepositorio(),
-                porCuota,
-                new FondoRepositorio(),
-                new Outbox("garantia"),
-                Reloj.delSistema(),
-                anotador);
-    }
-
-    /** La cuota cubierta de esa persona, una por grupo, la mas antigua primero. */
-    private List<Cuota> cuotas(UUID usuario) {
-        return dslFixtura
-                .fetch(
-                        """
-                        SELECT d.grupo_id, c.obligacion_id, d.participante_id
-                          FROM garantia.deuda_participante d
-                          JOIN garantia.cobertura_incumplimiento c ON c.id = d.cobertura_id
-                         WHERE d.usuario_id = ? ORDER BY c.solicitada_en
-                        """,
-                        usuario)
-                .map(f -> new Cuota(f.get(0, UUID.class), f.get(1, UUID.class), f.get(2, UUID.class)));
-    }
-
-    private static Vuelta vuelta(Cuota c, UUID transaccionId, String monto) {
-        return new Vuelta(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                c.grupo(),
-                c.obligacion(),
-                transaccionId,
-                c.participante(),
-                Dinero.de(monto, Moneda.BOB));
-    }
-
-    private Resultado pagar(Vuelta v) {
-        return transaccion.execute(t -> reintegros().reposicion(v));
-    }
-
-    private int eventos(Puesta p) {
-        return contar(
-                """
-                SELECT count(*)::int FROM garantia.evento_dominio
-                 WHERE tipo = 'garantia.restriccion_levantada' AND agregado_id = ?
-                   AND payload->>'levantadaPor' = 'SISTEMA'
-                """,
-                p.restriccionId());
-    }
-
-    private Puesta conDosDeudas() {
-        Puesta p = restringido();
-        otroExpedienteAbierto(p);
-        UUID otro = dslFixtura
-                .fetchOne(
-                        "SELECT id FROM garantia.registro_incumplimiento WHERE usuario_id = ? AND monto_involucrado = 250",
-                        p.usuario())
-                .get(0, UUID.class);
-        UUID grupo = dslFixtura
-                .fetchOne("SELECT grupo_id FROM garantia.registro_incumplimiento WHERE id = ?", otro)
-                .get(0, UUID.class);
-        fixtura.fondo(grupo, "50000.00");
-        fixturaDeDeudor.cubiertoPorElFondo(otro, "250.00", p.gestor().usuarioId(), true);
-        return p;
-    }
+class CU27LevantamientoAlPagarTest extends BaseDePagoDeRestringido {
 
     @Test
     @DisplayName(
