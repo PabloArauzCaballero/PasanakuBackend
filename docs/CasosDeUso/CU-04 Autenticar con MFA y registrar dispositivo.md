@@ -80,6 +80,10 @@ normas: [ASFI Seguridad de la Información, ISO/IEC 27001 A.5.15-A.5.18, ISO/IEC
 | 6d | El código se pidió en una sesión y se escribe en otra | No sirve: «Ese código ya no sirve. Pedí uno nuevo» (`AP-CU04-04`). Renovar la sesión no la cambia; volver a ingresar, sí |
 | 6b | Acción con `permiso.requiere_mfa` sin desafío vigente | Se pide reautenticación por paso; la vigencia del desafío es corta y está atada a la operación, no a la sesión |
 
+**Sin otro canal (ADR-100).** La persona sin autenticador ni correo, pasado el techo de fallos ajenos,
+recibe el código en el celular que confirmó por WhatsApp. Pide la clave y además el código; la
+respuesta no dice si la clave era buena. No aplica al personal ni a movimientos de dinero.
+
 ## Postcondiciones
 
 - Toda operación sensible tiene sesión, dispositivo y factor identificables.
@@ -522,6 +526,14 @@ Entonces no entra, y se le contesta lo mismo que a una clave mala
 Dado un origen que llego a su tope
 Cuando la duena entra desde otra red, desde su telefono conocido o una hora despues
 Entonces entra
+
+Dada una cuenta solo con celular y muchas claves malas ajenas
+Cuando la duena entra
+Entonces el codigo llega por WhatsApp
+
+Dado el techo pasado
+Cuando quien no sabe la clave prueba claves o codigos
+Entonces no sale nada y no entra
 ```
 
 ### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)

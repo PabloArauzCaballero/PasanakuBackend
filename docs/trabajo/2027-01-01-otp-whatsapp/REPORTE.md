@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 13 — 92,3 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
 # Reporte — Código del celular por WhatsApp (OpenWA-OTP)
 
@@ -27,13 +27,7 @@ por red, el rechazo de correo y el interruptor, fallaron 8 de las 11 pruebas de 
 manual; no se mutó cada control por separado).
 
 ## A medias
-### H4.S1.M3 — PR con la CI en verde
-- Qué anda: PR abierto. Primera corrida (f5e51e9a47): en verde frontend, goldens, E2E, contratos, esquema, imagen.
-- Qué no anda: esa corrida dio rojo en tres pruebas de la matriz de autorización (rutas públicas sin declarar y el
-  control del alta mudado de archivo), en la matriz negativa y la de rol real, en `identidad:integrationTest` por
-  «too many clients» (el contexto nuevo abría 20 conexiones) y en una prueba de `nucleo-financiero` que este cambio no toca.
-- Qué falta exactamente: ver en verde la corrida posterior a las correcciones.
-- Dónde quedó: la rama de arriba.
+ninguna. H4.S1.M3 se cerró después: CI en verde en 516bce46e0 y PR #1301 fusionado a `dev` con el interruptor apagado.
 
 ## Pendiente
 Ninguna.

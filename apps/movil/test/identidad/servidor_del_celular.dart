@@ -14,6 +14,7 @@ class ServidorDelCelular implements HttpClientAdapter {
   String? fallaAlPedir;
   String? fallaAlConfirmar;
   int envios = 0;
+  String venceEn = '2030-01-01T00:00:00Z';
   Map<String, dynamic>? alta;
   final claves = <String>[];
 
@@ -35,6 +36,14 @@ class ServidorDelCelular implements HttpClientAdapter {
           ? _responder(200, {'verificada': true})
           : _error(fallaAlConfirmar!);
     }
+    if (ruta.endsWith('/verificaciones/correo')) {
+      envios++;
+      return _responder(202, {
+        'verificacionId': '44444444-4444-4444-8444-444444444444',
+        'destinoEnmascarado': 'ro***@example.com',
+        'expiraEn': venceEn,
+      });
+    }
     if (ruta.endsWith('/verificaciones/telefono')) {
       envios++;
       claves.add('${o.headers['Idempotency-Key']}');
@@ -42,7 +51,7 @@ class ServidorDelCelular implements HttpClientAdapter {
           ? _responder(202, {
               'verificacionId': '33333333-3333-4333-8333-333333333333',
               'destinoEnmascarado': destinoDelCelular,
-              'expiraEn': '2030-01-01T00:00:00Z',
+              'expiraEn': venceEn,
               'reenviarEnSegundos': 60,
             })
           : _error(fallaAlPedir!);

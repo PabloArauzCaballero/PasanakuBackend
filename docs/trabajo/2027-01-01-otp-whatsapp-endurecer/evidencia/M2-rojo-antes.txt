@@ -1,0 +1,16 @@
+rc=1
+CU04CelularSinOtroCanalTest Dada una cuenta solo con celular y muchas claves malas ajenas · Cuando la duena entra · En
+    java.lang.AssertionError: 
+Expecting actual:
+  1
+to be greater than or equal to:
+  2
+
+CU04CelularSinOtroCanalTest Dado el techo pasado · Cuando quien no sabe la clave prueba claves o codigos · Entonces no
+    java.lang.AssertionError: 
+Expecting actual:
+  1
+to be greater than or equal to:
+  2
+
+2 pruebas 2 fallas

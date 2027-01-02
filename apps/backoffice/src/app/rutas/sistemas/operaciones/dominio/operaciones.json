@@ -70770,6 +70770,207 @@
     }
   },
   {
+    "id": "identidad-pedirCodigoDeCorreoDelPerfil",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/yo/correo/codigo",
+    "operationId": "pedirCodigoDeCorreoDelPerfil",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Pedir el codigo para agregar o cambiar el correo propio",
+    "explicacionNegocio": "La persona vuelve a poner su clave y el codigo sale al correo nuevo. Un correo que ya es de otra cuenta recibe la misma respuesta que uno libre y el codigo no se manda.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirCodigoDeCorreoDelPerfil`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `pedirCodigoDeCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `pedirCodigoDeCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "SolicitudDeCorreoDelPerfil",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "claveActual",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 128",
+          "descripcion": "Campo claveActual de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "correo": "Ejemplo de texto",
+      "claveActual": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Codigo pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarCorreoDelPerfil",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/yo/correo/confirmacion",
+    "operationId": "confirmarCorreoDelPerfil",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Confirmar el codigo y dejar el correo nuevo en la cuenta",
+    "explicacionNegocio": "Solo sirve el codigo que esta misma cuenta pidio con su clave. Al correo de antes, si lo habia, le llega un aviso, y durante el plazo de espera no se firman actos con plata (AP-CU09-14).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarCorreoDelPerfil`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `confirmarCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `confirmarCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConfirmacionDeCorreoDelPerfil",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CorreoDelPerfilConfirmado",
+      "campos": [
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "correo": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "destinoEnmascarado": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Correo guardado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-cambiarMiFotoDePerfil",
     "servicio": "identidad",
     "metodo": "PUT",

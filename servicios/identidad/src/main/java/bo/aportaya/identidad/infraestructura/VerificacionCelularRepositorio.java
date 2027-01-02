@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Ids;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -128,6 +129,18 @@ public class VerificacionCelularRepositorio {
         });
     }
 
+    /** La pasarela no contesto a tiempo: queda para confirmar, sin tocar los anteriores. */
+    public void quizasEnviada(UUID id, OffsetDateTime ahora, ContextoSesion ctx) {
+        datos.conContexto(
+                ctx,
+                dsl -> dsl.execute(
+                        """
+                        UPDATE identidad.token_verificacion SET estado = 'ENVIADO', enviado_en = ?::timestamptz\
+                         WHERE id = ? AND estado = 'EMITIDO'""",
+                        ahora,
+                        id));
+    }
+
     public void noEnviada(UUID id, OffsetDateTime ahora, ContextoSesion ctx) {
         datos.conContexto(
                 ctx,
@@ -144,18 +157,21 @@ public class VerificacionCelularRepositorio {
      * False: no hay codigo que probar (otro numero, vencido, usado o sin intentos).
      */
     public boolean gastarIntento(UUID id, String telefono, OffsetDateTime ahora, ContextoSesion ctx) {
-        return datos.conContexto(
-                ctx,
-                dsl -> dsl.execute(
-                                """
+        return datos.conContexto(ctx, dsl -> {
+            // De a uno: los topes de confirmaciones solo son exactos si cada intento ve los anteriores.
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended('identidad.confirmacion-por-whatsapp', 0))");
+            limites.verificarConfirmacion(dsl, id, ahora);
+            return dsl.execute(
+                            """
                         UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos + 1\
                          WHERE id = ? AND proposito = ? AND canal_entrega = 'WHATSAPP' AND firma_hmac = ?\
                          AND estado = 'ENVIADO' AND expira_en > ?::timestamptz AND intentos_fallidos < max_intentos""",
-                                id,
-                                PROPOSITO,
-                                proteccion.huellaDestino(telefono),
-                                ahora)
-                        == 1);
+                            id,
+                            PROPOSITO,
+                            proteccion.huellaDestino(telefono),
+                            ahora)
+                    == 1;
+        });
     }
 
     /** La pasarela no contesto: el intento se devuelve. */
@@ -217,6 +233,27 @@ public class VerificacionCelularRepositorio {
                     ahora,
                     usuario);
         }
+    }
+
+    /** El numero de la persona, solo si ella lo confirmo con un codigo. */
+    public Optional<String> telefonoConfirmado(DSLContext dsl, UUID usuario) {
+        return Optional.ofNullable((String) dsl.fetchValue(
+                "SELECT telefono_e164 FROM identidad.usuario WHERE id = ? AND telefono_verificado_en IS NOT NULL",
+                usuario));
+    }
+
+    /** El codigo vigente mas reciente de ese numero. */
+    public Optional<UUID> ultimoEnviado(String telefono, OffsetDateTime ahora, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx,
+                dsl -> Optional.ofNullable((UUID) dsl.fetchValue(
+                        """
+                        SELECT id FROM identidad.token_verificacion WHERE proposito = ? AND canal_entrega = 'WHATSAPP'\
+                         AND firma_hmac = ? AND estado = 'ENVIADO' AND expira_en > ?::timestamptz\
+                         ORDER BY emitido_en DESC LIMIT 1""",
+                        PROPOSITO,
+                        proteccion.huellaDestino(telefono),
+                        ahora)));
     }
 
     /** Solo el prefijo y los dos ultimos digitos. */

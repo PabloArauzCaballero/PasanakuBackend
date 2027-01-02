@@ -10,6 +10,7 @@ import 'modelo_alta.dart';
 import 'resguardo_de_verificacion.dart';
 import 'verificacion_celular.dart';
 import 'verificacion_correo.dart';
+import 'vigencia_del_contacto.dart';
 
 /// En qué paso está el alta; la petición la arma [Registro] y cada paso se pinta solo.
 class AltaNotifier extends Notifier<EstadoAlta> {
@@ -27,6 +28,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
   void elegirContrasena(String clave) =>
       state = state.copiarCon(contrasena: clave);
   void confirmarCelular() => state = state.copiarCon(codigoConfirmado: true);
+  void caducarConfirmacion() => state = sinContactoConfirmado(ref, state);
 
   Future<bool> solicitarCodigoCorreo({bool nuevo = false}) async {
     if (state.enviandoCodigo) return false;
@@ -36,6 +38,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       final solicitud = await ref
           .read(verificacionCorreoProvider)
           .solicitar(state.datos.correo, nueva: nuevo);
+      ref.read(vigenciaDelCorreoProvider).hasta = solicitud.venceEn;
       state = state.copiarCon(
         verificacionCorreoId: solicitud.id,
         destinoVerificacion: solicitud.destino,
@@ -186,6 +189,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       campoError: r.campoError,
       trazaId: r.trazaId,
     );
+    if (faltaConfirmarElContacto(r.codigo)) caducarConfirmacion();
     return r;
   }
 }

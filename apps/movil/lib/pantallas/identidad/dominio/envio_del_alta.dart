@@ -66,6 +66,7 @@ Future<ResultadoDelAlta> enviarElAlta(Ref ref, EstadoAlta estado) async {
   } on ErrorDeApi catch (e) {
     return ResultadoDelAlta(
       error: e.mensaje,
+      codigo: e.codigo,
       campoError: e.campo,
       trazaId: e.trazaId,
     );
@@ -83,6 +84,7 @@ class ResultadoDelAlta {
     this.tokenDeAlta,
     this.cuentaBilleteraId,
     this.error,
+    this.codigo,
     this.campoError,
     this.trazaId,
   });
@@ -95,6 +97,7 @@ class ResultadoDelAlta {
   /// `null` si el alta quedó pendiente de verificación y todavía no hay billetera.
   final String? cuentaBilleteraId;
   final String? error;
+  final String? codigo;
   final CampoDeErrorApi? campoError;
   final String? trazaId;
 }

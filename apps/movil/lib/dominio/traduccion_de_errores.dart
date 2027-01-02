@@ -63,7 +63,8 @@ Object? _leido(Object? cuerpo) {
 
 ContextoErrorApi _contextoError(RequestOptions request) {
   final path = Uri.parse(request.path).path;
-  if (path.contains('/usuarios/verificaciones/correo')) {
+  if (path.contains('/usuarios/verificaciones/correo') ||
+      path.contains('/usuarios/yo/correo/')) {
     return ContextoErrorApi.verificacionCorreo;
   }
   if (request.method.toUpperCase() == 'POST' && path.endsWith('/usuarios')) {

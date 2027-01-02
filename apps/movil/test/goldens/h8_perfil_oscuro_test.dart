@@ -16,7 +16,11 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    final (:dio, adaptador: _) = dioSimulado();
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador.onGet(
+      '/usuarios/yo/perfil',
+      (s) => s.reply(200, {'correo': 'rosa@example.com'}),
+    );
     await tester.pumpWidget(
       conApp(const PantallaDePerfil(), dio: dio, brillo: Brightness.dark),
     );

@@ -4,6 +4,7 @@ import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/billetera/lista_de_movimientos.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/estado_alta.dart';
+import 'package:aportaya_movil/pantallas/identidad/dominio/estado_cuenta.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_perfil.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/paso_cuenta.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/paso_datos.dart';
@@ -342,17 +343,21 @@ void main() {
     viewport200(tester);
     await tester.pumpWidget(
       ProviderScope(
+        // El correo de la cuenta llega del servidor: el campo no se escribe a mano.
+        overrides: [
+          correoDeLaCuentaProvider.overrideWith((ref) async => _correo150),
+        ],
         child: MaterialApp(
           theme: temaDesde(Tokens.claro, Brightness.light),
           home: const PantallaDePerfil(),
         ),
       ),
     );
-    await tester.enterText(find.byType(TextField).first, _correo150);
     await tester.pumpAndSettle();
 
     comprobarEscala200(tester);
     expect(_correo150, hasLength(150));
+    expect(find.text(_correo150), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(PantallaDePerfil),

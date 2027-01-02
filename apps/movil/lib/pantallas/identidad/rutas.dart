@@ -6,6 +6,7 @@ import 'pantalla_frenar_recuperacion.dart';
 import 'pantalla_mis_datos.dart';
 import 'pantalla_pedir_derecho.dart';
 import 'pantalla_contrasena.dart';
+import 'pantalla_correo_de_cuenta.dart';
 import 'pantalla_completar_kyc_de_sesion.dart';
 import 'pantalla_dispositivos.dart';
 import 'pantalla_perfil.dart';
@@ -76,6 +77,11 @@ final List<RouteBase> rutasIdentidad = [
     path: '/identidad/contrasena',
     name: 'identidad.contrasena',
     builder: (context, state) => const PantallaDeContrasena(),
+  ),
+  GoRoute(
+    path: '/identidad/correo',
+    name: 'identidad.correo',
+    builder: (context, state) => const PantallaCorreoDeCuenta(),
   ),
   GoRoute(
     path: '/identidad/segundo-factor',

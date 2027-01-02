@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -189,14 +190,30 @@ class CU01VerificacionCelularTest extends BaseDeCelular {
     }
 
     @Test
+    @DisplayName(
+            "Dada una pasarela lenta · Cuando no contesta a tiempo · Entonces el codigo que llega sirve y el anterior no se invalida")
+    void unEnvioLentoNoInutilizaElCodigo() {
+        String telefono = TelefonosDePrueba.unico();
+        UUID anterior = pedirPara(telefono);
+        envejecer(anterior);
+        doble().proximoEnvio = CodigoPorWhatsApp.Envio.incierto();
+
+        UUID lento = pedirPara(telefono);
+
+        assertThat(columna(anterior, "estado")).isEqualTo("ENVIADO");
+        confirmarCon(lento, telefono, PasarelaEnMemoria.CODIGO);
+        assertThat(columna(lento, "estado")).isEqualTo("CONSUMIDO");
+    }
+
+    @Test
     @DisplayName("Dada una red que ya pidio su tope · Cuando pide para otro numero · Entonces espera y no sale nada")
     void elTopePorRedNoDependeDeLaPasarela() {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 5; i++) {
             pedirDesde(TelefonosDePrueba.unico(), "10.9.9.9", UUID.randomUUID());
         }
         assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.9.9.9", UUID.randomUUID())))
                 .isEqualTo("AP-CU01-25");
-        assertThat(doble().envios.get()).isEqualTo(10);
+        assertThat(doble().envios.get()).isEqualTo(5);
     }
 
     @Test

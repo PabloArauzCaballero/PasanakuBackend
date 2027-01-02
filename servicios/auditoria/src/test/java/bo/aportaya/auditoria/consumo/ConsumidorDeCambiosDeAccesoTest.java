@@ -96,6 +96,24 @@ class ConsumidorDeCambiosDeAccesoTest {
     }
 
     @Test
+    @DisplayName("correcto: que una persona cambio su correo (CU-09) queda sobre SU cuenta")
+    void personaQueCambioSuCorreo() {
+        UUID persona = UUID.randomUUID();
+        var mensaje = evento(
+                "identidad.persona_correo_cambiado",
+                persona,
+                "{\"accion\":\"CORREO_CAMBIADO\",\"actorId\":\"" + persona
+                        + "\",\"actorRol\":\"TITULAR_DE_LA_CUENTA\",\"origen\":\"APP_MOVIL\"}");
+
+        var cambio = ConsumidorDeCambiosDeAccesoKafka.leer(mensaje);
+
+        assertThat(mensaje.topic()).matches(ConsumidorDeCambiosDeAccesoKafka.PATRON);
+        assertThat(cambio.entidad()).isEqualTo("usuario");
+        assertThat(cambio.accion()).isEqualTo("ACTUALIZACION");
+        assertThat(cambio.origen()).isEqualTo("APP_MOVIL");
+    }
+
+    @Test
     @DisplayName("correcto: lee motivo, correlacion, fecha del hecho y la carga; sin actor declarado queda nulo")
     void leeElEvento() throws Exception {
         UUID usuario = UUID.randomUUID();

@@ -4,6 +4,7 @@ import 'package:aportaya_movil/app.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/verificacion_contrato.dart';
 import 'package:aportaya_movil/infraestructura/capacidades.dart';
+import 'package:aportaya_movil/pantallas/identidad/dominio/estado_alta.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_alta.dart';
 import 'package:aportaya_movil/proveedores/capacidades.dart';
@@ -119,6 +120,68 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(TextosDelCelular.confirmado), findsOneWidget);
     await tester.pump(const Duration(seconds: 61));
+  });
+
+  String enDiezMinutos() =>
+      DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String();
+
+  Future<void> escribirCodigo(WidgetTester tester) async {
+    final codigo = find.descendant(
+      of: find.byType(CampoOTP),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(codigo.first, '123456');
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  testWidgets('celular confirmado que vence: se avisa y deja pedir otro', (
+    tester,
+  ) async {
+    await abrir(tester);
+    servidor.venceEn = enDiezMinutos();
+    await completarPorWhatsApp(tester);
+    await escribirCodigo(tester);
+    expect(find.text(TextosDelCelular.confirmado), findsOneWidget);
+
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text(TextosDelCelular.confirmado), findsNothing);
+    expect(
+      find.text(TextosDelCodigoDeAlta.confirmacionVencida),
+      findsOneWidget,
+    );
+    await tocar(tester, TextosIdentidad.reenviarCodigo);
+    expect(servidor.envios, 2);
+    await tester.pump(const Duration(seconds: 61));
+  });
+
+  testWidgets('correo confirmado que vence: se avisa y deja pedir otro', (
+    tester,
+  ) async {
+    final contenedor = await abrir(tester);
+    servidor.venceEn = enDiezMinutos();
+    final campos = find.byType(TextField);
+    await tester.enterText(campos.at(0), '70000000');
+    await tester.enterText(campos.at(1), 'rosa@example.com');
+    await tester.enterText(campos.at(2), 'Clave-sintetica-2027');
+    await tester.enterText(campos.at(3), 'Clave-sintetica-2027');
+    await tester.pump();
+    await tocar(tester, TextosIdentidad.continuar);
+    await escribirCodigo(tester);
+    expect(contenedor.read(altaProvider).codigoConfirmado, isTrue);
+
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(contenedor.read(altaProvider).codigoConfirmado, isFalse);
+    expect(
+      // En el paso del correo el aviso sale arriba y junto al código.
+      find.text(TextosDelCodigoDeAlta.confirmacionVencida),
+      findsWidgets,
+    );
+    await tocar(tester, TextosIdentidad.reenviarCodigo);
+    expect(servidor.envios, 2);
   });
 
   testWidgets('WhatsApp caído: se avisa y se puede seguir con el correo', (

@@ -67,11 +67,23 @@ public class VerificacionCorreoRepositorio {
             OffsetDateTime ahora,
             ContextoSesion ctx,
             UUID operador) {
+        return prepararConClave(correo, claveIdempotencia.toString(), ip, agente, ahora, ctx, operador);
+    }
+
+    /** La clave en texto: la del perfil lleva ademas quien la pidio (ver {@link CorreoDelPerfilRepositorio}). */
+    public Preparada prepararConClave(
+            String correo,
+            String clave,
+            String ip,
+            String agente,
+            OffsetDateTime ahora,
+            ContextoSesion ctx,
+            UUID operador) {
         return datos.conContexto(ctx, dsl -> {
             String huella = proteccion.huellaDestino(correo);
             Record existente = dsl.fetchOne(
                     "SELECT id, destino_enmascarado, expira_en, estado, firma_hmac FROM identidad.token_verificacion WHERE usuario_id IS NULL AND clave_idempotencia = ?",
-                    claveIdempotencia.toString());
+                    clave);
             if (existente != null) {
                 if (!proteccion.coincideDestino(existente.get("firma_hmac", String.class), correo)) {
                     throw new ErrorDeNegocio(CodigoError.de(1, 7), "La solicitud anterior corresponde a otro correo.");
@@ -121,7 +133,7 @@ public class VerificacionCorreoRepositorio {
                     ip,
                     TextoDeVerificacion.limitar(agente, 255),
                     UUID.fromString(ctx.traza().id()),
-                    claveIdempotencia.toString(),
+                    clave,
                     huella);
             return new Preparada(
                     new Solicitada(id, TextoDeVerificacion.enmascarar(correo), expira), codigo, true, reserva);

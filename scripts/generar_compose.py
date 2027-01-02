@@ -394,8 +394,13 @@ DE_DESARROLLO = {
     "IDENTIDAD_WHATSAPP_HABILITADO": "false",
     "IDENTIDAD_WHATSAPP_URL": "",
     "IDENTIDAD_WHATSAPP_CLAVE": "",
-    "IDENTIDAD_WHATSAPP_POR_RED_POR_HORA": "10",
+    "IDENTIDAD_WHATSAPP_POR_RED_POR_HORA": "5",
     "IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO": "30",
+    "IDENTIDAD_WHATSAPP_POR_RED_POR_DIA": "20",
+    "IDENTIDAD_WHATSAPP_TOTAL_POR_DIA": "200",
+    "IDENTIDAD_WHATSAPP_VERIFICACIONES_POR_RED": "15",
+    "IDENTIDAD_WHATSAPP_VERIFICACIONES_POR_NUMERO": "15",
+    "IDENTIDAD_WHATSAPP_VERIFICACIONES_EN_TOTAL": "50",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Con NOTIFICACIONES_CORREO_TOPE_DIARIO, menos de 500.
@@ -628,8 +633,13 @@ DE_ENTORNO = {
     "IDENTIDAD_WHATSAPP_HABILITADO": "${IDENTIDAD_WHATSAPP_HABILITADO:-false}",
     "IDENTIDAD_WHATSAPP_URL": "${IDENTIDAD_WHATSAPP_URL:-}",
     "IDENTIDAD_WHATSAPP_CLAVE": "${IDENTIDAD_WHATSAPP_CLAVE:-}",
-    "IDENTIDAD_WHATSAPP_POR_RED_POR_HORA": "${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:-10}",
+    "IDENTIDAD_WHATSAPP_POR_RED_POR_HORA": "${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:-5}",
     "IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO": "${IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO:-30}",
+    "IDENTIDAD_WHATSAPP_POR_RED_POR_DIA": "${IDENTIDAD_WHATSAPP_POR_RED_POR_DIA:-20}",
+    "IDENTIDAD_WHATSAPP_TOTAL_POR_DIA": "${IDENTIDAD_WHATSAPP_TOTAL_POR_DIA:-200}",
+    "IDENTIDAD_WHATSAPP_VERIFICACIONES_POR_RED": "${IDENTIDAD_WHATSAPP_VERIFICACIONES_POR_RED:-15}",
+    "IDENTIDAD_WHATSAPP_VERIFICACIONES_POR_NUMERO": "${IDENTIDAD_WHATSAPP_VERIFICACIONES_POR_NUMERO:-15}",
+    "IDENTIDAD_WHATSAPP_VERIFICACIONES_EN_TOTAL": "${IDENTIDAD_WHATSAPP_VERIFICACIONES_EN_TOTAL:-50}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Las cinco partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
@@ -1674,11 +1684,11 @@ def dependencias_de(servicio, servicios):
     return "\n".join(lineas)
 
 
-# Variables que solo existen en el compose local, por servicio. Nunca llegan al desplegado.
 # Quien entra a una red ademas de la interna.
 REDES = {"identidad": "interna, whatsapp"}
 
 
+# Variables que solo existen en el compose local, por servicio. Nunca llegan al desplegado.
 SOLO_LOCAL = {
     "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "true"},
 }
