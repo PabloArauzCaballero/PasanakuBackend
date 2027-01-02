@@ -12,17 +12,17 @@
 
 ## H1 — Lo que se muestra es lo que hay
 **CA:** Dado un pedido de ingreso, cuando se mira de cada lado, entonces nadie lee algo que no ocurre ni un código
-interno. **DoD:** CI del PR en verde. **Estado:** EN CURSO
+interno. **DoD:** CI del PR en verde. **Estado:** A MEDIAS: falta la CI del PR en verde
 
 ### H1.S1 — Cambios y cierres
-**CA:** el de H1. **DoD:** el de H1. **Estado:** EN CURSO
+**CA:** el de H1. **DoD:** el de H1. **Estado:** A MEDIAS: falta la CI del PR en verde
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La tarjeta dice qué ve el organizador | Sin «motivos generales» | `pedido_enviado_motivos_test.dart` en CI | A MEDIAS |
-| H1.S1.M2 | Los códigos de revisión no viajan a quien postula | La evidencia los conserva | `GruposPostulacionWebTest`, `CU68MotivosSinMedirTest` en CI | A MEDIAS |
-| H1.S1.M3 | El backoffice muestra «sin medir» | Sin cambiar puntaje ni orden | `evidencia-legible.spec.ts` en CI | A MEDIAS |
-| H1.S1.M4 | Cerrar tareas-sueltas H1.S1.M1 | El dueño decidió dejar las menciones | `testBarrido` en CI | A MEDIAS |
+| H1.S1.M1 | La tarjeta dice qué ve el organizador | Sin «motivos generales» | `pedido_enviado_motivos_test.dart` en CI | HECHO |
+| H1.S1.M2 | Los códigos de revisión no viajan a quien postula | La evidencia los conserva | `GruposPostulacionWebTest`, `CU68MotivosSinMedirTest` en CI | HECHO |
+| H1.S1.M3 | El backoffice muestra «sin medir» | Sin cambiar puntaje ni orden | `evidencia-legible.spec.ts` en CI | HECHO |
+| H1.S1.M4 | Cerrar tareas-sueltas H1.S1.M1 | El dueño decidió dejar las menciones | `testBarrido` en CI | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

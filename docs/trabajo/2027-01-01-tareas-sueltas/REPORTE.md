@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 5 — 40,0 %.**
+> **AVANCE: 3 / 5 — 60,0 %.**
 
 # Reporte — Tareas sueltas del 2027-01-01
 
@@ -9,16 +9,11 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M2 (e13 H3.S1.M3) | Con el correo caído, los 9 envíos terminan `FALLIDO · AGOTADOS_LOS_REINTENTOS` y en cola muerta, ALR-16 se dispara y `SYSTEMS_ADMIN` la ve en la campana del backoffice (3 anchos, claro y oscuro) y abre Sistemas › Proveedores. Antes de la falla no estaba, y quien no es de Sistemas no la recibe | corrida 53172303161 (`guiones/aviso_agotado.cjs`) | PASS: `evidencia/aviso-agotado.txt`; capturas miradas, en el artefacto `alarma` de esa corrida |
+| H1.S1.M1 (e13 H1.S3.M3) | Las 16 menciones quedan, cada una con su motivo, por decisión del dueño | `testBarrido`, corrida 53266395280 | PASS |
 
 **2027-01-01, plan de últimas filas:** H1.S1.M4 pasó a HECHO porque su origen (endurecimiento H14.S1.M1) quedó HECHO con el criterio cambiado por el dueño ([evidencia](../2026-10-08-endurecimiento-integral/evidencia/H14.S1.M1-admision-20270101.txt)). H1.S1.M5 pasó a DESCARTADO: el dueño decidió «Descartarla y dejar la nota».
 
 ## A medias
-### H1.S1.M1 — e13 H1.S3.M3
-- Qué anda: ninguna ruta pide un cargo y una nueva hace fallar el build (`RutasPorRolContratoTest`, evidencia del 2026-12-30).
-- Qué no anda: el criterio pide la lista vacía y `rutas-por-rol.txt` tiene 16 menciones «a-mano». Ninguna abre una ruta. 4 no son cargos (la partición `COMERCIAL` en 2 clases, el tipo de autor `SOPORTE` de un ticket y el departamento `SOPORTE`); 12 son listas de cargos para destinatarios de avisos o lectores.
-- Qué falta exactamente: que el dueño cambie el criterio, o permisos nuevos en la siembra para las 12 (en este lote no se podían agregar). Las 4 que no son cargos no se tocaron: sacarlas pide aflojar la prueba o disfrazar los textos.
-- Dónde quedó: sin cambios. En esta sesión no se volvió a correr `testBarrido`.
-
 ### H1.S1.M3 — Intermitente de `invitacion.e2e` (kong H6.S1.M10 y espejos)
 - Qué anda: la falla salió sobre la página real, con el mismo mensaje que la CI: sin esperar, 1 en 14251; esperando dos cuadros, 0 en 14244; con la ventana chica de entrada, 0 en 14239 (`evidencia/captura-medicion.txt`). En la que falló, pedir la captura otra vez enseguida también falló.
 - Qué no anda: 1 contra 0 no demuestra la causa. Los 6 corredores incluyeron 3 con carga, y la única falla fue sin carga.

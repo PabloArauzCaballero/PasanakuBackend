@@ -106,6 +106,21 @@ class GruposPostulacionWebTest {
     @MockitoBean
     private GruposDeBackoffice gruposDeBackoffice;
 
+    /**
+     * Los tres hechos que la pagina resuelve ANTES de llamar al caso de uso: la politica del grupo, la restriccion
+     * del postulante y su reputacion. Ninguno sale del cuerpo. Despues, lo que el caso de uso contesta.
+     */
+    private void unIngresoQueResponde(String... motivos) {
+        when(consultas.politicaDelGrupo(any(), any()))
+                .thenReturn(java.util.Optional.of(
+                        new bo.aportaya.grupos.dominio.PoliticaDelGrupo("ESTANDAR", 60, new BigDecimal("0.66"), 2)));
+        when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
+        when(afuera.reputacion(any())).thenReturn(new HechosDeOtrosServicios.Reputacion(true, new BigDecimal("87")));
+        when(afuera.morososDelGrupo(any())).thenReturn(0);
+        when(cu68.postular(any(), any()))
+                .thenReturn(new CU68Postular.SalidaPostulacion(SOLICITUD, new BigDecimal("72.50"), List.of(motivos)));
+    }
+
     @Nested
     @DisplayName("CU-68 · postularse a un grupo")
     class Postular {
@@ -113,20 +128,10 @@ class GruposPostulacionWebTest {
         @Test
         @DisplayName("CU-68 · quien postula no recibe los codigos de revision: hablan de la mora del grupo")
         void sinCodigosDeRevision() throws Exception {
-            when(consultas.politicaDelGrupo(any(), any()))
-                    .thenReturn(java.util.Optional.of(new bo.aportaya.grupos.dominio.PoliticaDelGrupo(
-                            "ESTANDAR", 60, new BigDecimal("0.66"), 2)));
-            when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-            when(afuera.reputacion(any()))
-                    .thenReturn(new HechosDeOtrosServicios.Reputacion(true, new BigDecimal("87")));
-            when(cu68.postular(any(), any()))
-                    .thenReturn(new CU68Postular.SalidaPostulacion(
-                            SOLICITUD,
-                            new BigDecimal("72.50"),
-                            List.of(
-                                    "hay gente de tu zona",
-                                    "REVISAR_CONCENTRACION: requiere valoración humana del backoffice.",
-                                    "SIN_DATOS_REPUTACION: sin historial verificable.")));
+            unIngresoQueResponde(
+                    "hay gente de tu zona",
+                    "REVISAR_CONCENTRACION: requiere valoración humana del backoffice.",
+                    "SIN_DATOS_REPUTACION: sin historial verificable.");
 
             mvc.perform(post("/grupos/{id}/postulaciones", GRUPO)
                             .with(Sesiones.como("PARTICIPANTE"))
@@ -141,22 +146,7 @@ class GruposPostulacionWebTest {
         @Test
         @DisplayName("CU-68 · 201 con el puntaje y LOS MOTIVOS: un rechazo sin motivos no se discute")
         void postulacionConMotivos() throws Exception {
-            // Los tres hechos que la pagina resuelve ANTES de llamar al caso de uso: la
-            // politica del grupo, la restriccion del postulante y su reputacion. Ninguno
-            // sale del cuerpo.
-            when(consultas.politicaDelGrupo(any(), any()))
-                    .thenReturn(java.util.Optional.of(new bo.aportaya.grupos.dominio.PoliticaDelGrupo(
-                            "ESTANDAR", 60, new BigDecimal("0.66"), 2)));
-            when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-            when(afuera.reputacion(any()))
-                    .thenReturn(new HechosDeOtrosServicios.Reputacion(true, new BigDecimal("87")));
-            when(afuera.morososDelGrupo(any())).thenReturn(0);
-
-            when(cu68.postular(any(), any()))
-                    .thenReturn(new CU68Postular.SalidaPostulacion(
-                            SOLICITUD,
-                            new BigDecimal("72.50"),
-                            List.of("reputacion suficiente", "sin restriccion vigente")));
+            unIngresoQueResponde("reputacion suficiente", "sin restriccion vigente");
 
             mvc.perform(post("/grupos/{id}/postulaciones", GRUPO)
                             .with(Sesiones.como("PARTICIPANTE"))
