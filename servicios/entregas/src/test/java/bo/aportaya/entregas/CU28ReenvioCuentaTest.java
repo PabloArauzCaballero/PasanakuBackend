@@ -26,11 +26,11 @@ class CU28ReenvioCuentaTest extends BaseDeReenvio {
         Caso c = caso(true, true);
         SalidaOrden vieja = rechazadaSinOtraCuenta(c);
 
-        var estado = encendido().consultar(vieja.ordenId(), pide);
+        var estado = encendido().consultar(vieja.ordenId(), IP, pide);
 
         assertThat(estado.impedimento()).isEqualTo(Impedimento.CUENTA_RECHAZADA);
         assertThat(estado.destino().yaRechazo()).isTrue();
-        assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), pide)))
+        assertThat(codigoDe(() -> encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), IP, pide)))
                 .isEqualTo("AP-CU28-32");
         assertThat(ordenes(c.entregaId())).isEqualTo(1);
     }
@@ -43,7 +43,7 @@ class CU28ReenvioCuentaTest extends BaseDeReenvio {
         SalidaOrden vieja = rechazadaSinOtraCuenta(c);
         UUID nueva = otraCuenta(c);
 
-        var destino = encendido().consultar(vieja.ordenId(), aprueba).destino();
+        var destino = encendido().consultar(vieja.ordenId(), IP, aprueba).destino();
 
         assertThat(destino.cuentaId()).isEqualTo(nueva);
         assertThat(destino.banco()).isEqualTo("Otro Banco de Prueba");
@@ -54,6 +54,25 @@ class CU28ReenvioCuentaTest extends BaseDeReenvio {
                         "SELECT cuenta_destino_id::text FROM entregas.orden_desembolso WHERE id = ?",
                         aprobado.ordenId()))
                 .isEqualTo(nueva.toString());
+    }
+
+    @Test
+    @DisplayName(
+            "Dada la consulta de un reenvío · Cuando muestra la cuenta, también con el interruptor apagado · Entonces queda quién la leyó, de quién y desde dónde")
+    void quedaRastroDeLaLectura() {
+        Caso c = caso(true, true);
+        SalidaOrden vieja = rechazada(c);
+        String lecturas =
+                """
+                SELECT count(*)::int FROM comun.registro_acceso_datos
+                 WHERE usuario_consultor_id = ? AND usuario_afectado_id = ? AND tipo_dato = 'CUENTA_BANCARIA'
+                   AND operacion = 'LECTURA' AND host(ip_origen) = ?""";
+
+        reenvio(desembolsoCU, false).consultar(vieja.ordenId(), IP, aprueba);
+        assertThat(contar(lecturas, aprueba.usuarioId(), c.usuario(), IP)).isEqualTo(1);
+
+        encendido().pedir(vieja.ordenId(), constancia(vieja.ordenId()), IP, pide);
+        assertThat(contar(lecturas, pide.usuarioId(), c.usuario(), IP)).isEqualTo(1);
     }
 
     @Test

@@ -70,6 +70,7 @@ export const rutasOperacion: Routes = [
     title: 'Reclamos · AportaYa',
     canMatch: [requierePermiso('RECLAMO_VER')],
   },
+  { path: 'restricciones-de-cobranza', title: 'Restricciones de cobranza · AportaYa', canMatch: [requierePermiso('COBRANZA_GESTIONAR')], loadComponent: () => import('./restricciones-de-cobranza/restricciones-de-cobranza').then((m) => m.RestriccionesDeCobranza) },
   {
     path: 'solicitudes-escaladas',
     loadComponent: () => import('./solicitudes-escaladas/cola-de-solicitudes-escaladas').then((m) => m.ColaDeSolicitudesEscaladas),

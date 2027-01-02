@@ -66,4 +66,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private ConsultarRestriccion consultarRestriccion;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.ListarRestriccionesDeCobranza listarRestriccionesDeCobranza;
 }

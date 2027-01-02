@@ -14,4 +14,4 @@
 | H1.S1.M2 | Contrato de conversaciones | cada operación clasificada | `contrato_completo_test` | HECHO |
 | H1.S1.M3 | Contrato del retiro | pasa con node disponible | `contrato_del_retiro_test` | HECHO |
 | H1.S1.M4 | Escáner sin espera fija | pasa repetido con carga | 10 vueltas con la máquina cargada | HECHO |
-| H1.S1.M5 | Suite completa | sin fallas | CI o `flutter test` | A MEDIAS |
+| H1.S1.M5 | Suite completa | sin fallas | CI o `flutter test` | HECHO (2027-01-01): `yarn workspace @aportaya/movil test:suite` en Linux: «3532 tests passed, 4 skipped», corrida 53157913842 (`../2027-01-01-pantalla-cobranza/evidencia/suite-app.txt`) |

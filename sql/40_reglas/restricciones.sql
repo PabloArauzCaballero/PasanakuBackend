@@ -7975,6 +7975,44 @@ CREATE TRIGGER tg_orden_desembolso_reenvio_aprobado
         OLD.reenvio_aprobado_por, OLD.reenvio_aprobado_en, OLD.reenvio_orden))
   EXECUTE FUNCTION fn_orden_desembolso_reenvio_aprobado();
 
+-- R-DES-12 · se aprueba lo que se vio. El numero del pedido lo pone la base (no se puede volver a poner uno anterior), y
+-- cambiar cualquier constancia anula los pedidos sin aprobar de esa entrega: hay que pedir de nuevo.
+CREATE OR REPLACE FUNCTION fn_orden_desembolso_pedido_nuevo() RETURNS trigger AS $$
+BEGIN
+  NEW.reenvio_pedido := gen_random_uuid();
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_desembolso_pedido_alta ON orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_pedido_alta ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_pedido_alta
+  BEFORE INSERT ON orden_desembolso
+  FOR EACH ROW WHEN (NEW.reenvio_pedido IS NOT NULL)
+  EXECUTE FUNCTION fn_orden_desembolso_pedido_nuevo();
+DROP TRIGGER IF EXISTS tg_orden_desembolso_pedido_nuevo ON orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_pedido_nuevo ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_pedido_nuevo
+  BEFORE UPDATE ON orden_desembolso
+  FOR EACH ROW WHEN (NEW.reenvio_pedido IS NOT NULL AND NEW.reenvio_pedido IS DISTINCT FROM OLD.reenvio_pedido)
+  EXECUTE FUNCTION fn_orden_desembolso_pedido_nuevo();
+
+CREATE OR REPLACE FUNCTION fn_orden_desembolso_anula_pedido() RETURNS trigger AS $$
+BEGIN
+  UPDATE entregas.orden_desembolso
+     SET reenvio_pedido = NULL, reenvio_pedido_por = NULL, reenvio_pedido_en = NULL
+   WHERE entrega_id = NEW.entrega_id AND reenvio_pedido IS NOT NULL AND reenvio_aprobado_por IS NULL;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_desembolso_anula_pedido ON orden_desembolso;
+DROP TRIGGER IF EXISTS tg_orden_desembolso_anula_pedido ON orden_desembolso;
+CREATE TRIGGER tg_orden_desembolso_anula_pedido
+  AFTER UPDATE ON orden_desembolso
+  FOR EACH ROW WHEN ((NEW.constancia_referencia, NEW.constancia_fecha, NEW.constancia_cargada_por, NEW.constancia_cargada_en)
+       IS DISTINCT FROM
+       (OLD.constancia_referencia, OLD.constancia_fecha, OLD.constancia_cargada_por, OLD.constancia_cargada_en))
+  EXECUTE FUNCTION fn_orden_desembolso_anula_pedido();
+
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS uq_intento_desembolso_numero;
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS ck_intento_desembolso_fallo;
 ALTER TABLE intento_desembolso

@@ -1,4 +1,6 @@
-> **AVANCE: 8 / 11 — 72,7 %.** La sexta tanda NO está en `dev`: su CI completa sigue corriendo y falta la revisión de la unión.
+> **AVANCE: 10 / 11 — 90,9 %.** La restante (H1.S2.M4) está descartada por el dueño (2027-01-01); no figura como hecha.
+
+Nota del 2026-12-27, cuando se escribió el cuerpo de abajo: «AVANCE: 8 / 11 — 72,7 %. La sexta tanda NO está en `dev`: su CI completa sigue corriendo y falta la revisión de la unión». Después se fusionó por el PR #1213 (ver PLAN.md).
 
 # Reporte — Sexta tanda hacia `dev`
 
@@ -28,7 +30,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S2.M4 | TODO | CI en verde y visto del revisor sobre el SHA |
+| H1.S2.M4 | DESCARTADO | Decisión del dueño (2027-01-01): «Descartarla y dejar la nota». El PR #1213 se fusionó sin anotar el visto previo. Revisión posterior, parcial: [evidencia](../2027-01-01-tareas-sueltas/evidencia/revision-pr1213.txt); no leyó backoffice, app, web ni varios servicios (detalle en PLAN.md). Antes decía: pendiente, «CI en verde y visto del revisor sobre el SHA» |
 
 ## Arreglos hechos sobre la unión
 - Dirección en Compras: solo las facturas que piden segunda firma, sus pagos y archivos; `FINANCE_MANAGER` explica casos contables.

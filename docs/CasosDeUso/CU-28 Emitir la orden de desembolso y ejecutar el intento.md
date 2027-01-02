@@ -128,13 +128,17 @@ una persona y aprobada por otra. La ruta manual `emitirOrdenDesembolso` sigue re
 
 5. **Otros avisos del banco** (`AVISO_SIN_CONCILIAR`). Una devolución sobre una orden rechazada, total o parcial, no anota
    referencia de pago: deja una incidencia. Si alguna orden de la entrega tiene una devolución anotada o una incidencia
-   abierta que la nombre, no se pide ni se aprueba. Se comprueba con las órdenes bloqueadas, y el aviso toma el mismo
+   abierta que la nombre, no se pide ni se aprueba; **la devolución frena aunque su incidencia se cierre** (también una total ya
+   conciliada: es conservador a propósito). Se comprueba con las órdenes bloqueadas, y el aviso toma el mismo
    candado.
 6. **La cuenta** (`CUENTA_RECHAZADA`). Quien mira el reenvío ve el banco y la cuenta enmascarada a la que saldría la plata,
    y la aprobación lleva esa cuenta: si cambió, `AP-CU28-34`. Si el banco la rechazó por un motivo que no cambia esperando
    (cuenta inexistente, cerrada, inactiva, de otro titular o de otra moneda), no se reenvía a ella.
 7. **Firmas en la base** (`R-DES-12`). Con el rol de un servicio, cada dato del reenvío lo firma quien tiene la sesión;
-   aprobado, la constancia, el pedido y la aprobación no cambian.
+   aprobado, la constancia, el pedido y la aprobación no cambian. Antes de aprobar, cambiar una constancia anula el pedido
+   (el número de pedido lo pone la base y no se repone): se aprueba lo que se vio.
+8. **Rastro de lectura** (regla 90.2.7). Consultar o pedir un reenvío muestra la cuenta de quien cobra: queda en
+   `comun.registro_acceso_datos` quién la miró, de quién y desde dónde, también con el interruptor apagado.
 
 Interruptor `aportaya.entrega-reenvio.habilitado` (`ENTREGAS_REENVIO_HABILITADO`), **apagado por omisión**: apagado, la
 consulta responde `REENVIO_APAGADO` y pedir o aprobar se rechazan.
@@ -710,6 +714,18 @@ Entonces queda entero a su nombre y la primera lo puede aprobar
 Dada una orden rechazada con un pago informado
 Cuando se intenta escribir la aprobación
 Entonces no se escribe
+
+Dada una devolución cuya incidencia ya se resolvió
+Cuando se quiere pedir o aprobar
+Entonces sigue frenado
+
+Dada la consulta de un reenvío
+Cuando muestra la cuenta, también con el interruptor apagado
+Entonces queda quién la leyó, de quién y desde dónde
+
+Dado un pedido de reenvío
+Cuando se cambia la constancia en la base antes de aprobar
+Entonces ese pedido ya no se puede aprobar ni reponer
 ```
 
 ## Ver también

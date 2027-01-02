@@ -1,6 +1,8 @@
 # Reporte — el paso del código del alta
 
-> **AVANCE: 4 / 5 — 80,0 %.** La suite completa de la app no quedó en verde: 3 fallas que también se ven con el código de `origin/dev` y 1 sensible a la carga.
+> **AVANCE: 5 / 5 — 100 %.** La suite completa quedó en verde en Linux el 2027-01-01 (3532 en verde, 4 salteadas).
+
+> H1.S1.M5: ver [la evidencia](../2027-01-01-pantalla-cobranza/evidencia/suite-app.txt). Las secciones de evidencia de abajo son del cierre anterior.
 
 - Fecha: 2026-12-31 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-alta-codigo-claro-20261230` (con `origin/dev` unido)
 - Peldaño: `TESTED` en Linux amd64 con Flutter 3.44.8. No se probó en un teléfono ni corrió la CI.
@@ -14,11 +16,7 @@
 | H1.S1.M4 | Bloque compacto; las casillas se ven con el teclado | la prueba dirigida, casos 360×640 y 360×740 con teclado de 300 dp | en verde |
 
 ## A medias
-### H1.S1.M5 — Suite completa de la app en Linux
-- Qué anda: 3493 en verde y 4 salteadas en la corrida completa. Una quinta falla era de este cambio (`estructura_del_alta_test` buscaba el título viejo); se corrigió y pasa en una corrida dirigida.
-- Qué no anda: `inventario_test` (falta la captura de `/billetera/cobros-por-reclamar`), `contrato_del_retiro_test` y `contrato_completo_test` fallan igual con `lib` y `test` de `origin/dev`. `escaner_del_carnet_test` falló una vez en la suite completa (espera fija de 300 ms) y pasó en las dos corridas dirigidas.
-- Qué falta exactamente: que el dueño de cada prueba las corrija en `dev`; no se tocaron.
-- Dónde quedó: la suite no se volvió a correr entera después de corregir el título en la prueba.
+ninguna
 
 ## Pendiente
 ninguna

@@ -11,6 +11,7 @@ describe('singularDe · el nombre de un registro en singular', () => {
     expect(singularDe('conciliaciones')).toBe('conciliación')
     expect(singularDe('órdenes')).toBe('orden')
     expect(singularDe('roles')).toBe('rol')
+    expect(singularDe('restricciones')).toBe('restricción')
     expect(singularDe('eventos (aprox.)')).toBe('evento (aprox.)')
   })
 

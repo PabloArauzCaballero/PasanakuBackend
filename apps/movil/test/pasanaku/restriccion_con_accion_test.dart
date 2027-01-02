@@ -26,6 +26,7 @@ void main() {
     WidgetTester tester, {
     required bool vigente,
     required CuotasDeGolden cuotas,
+    bool pagar = true,
   }) async {
     final router = GoRouter(
       routes: [
@@ -64,6 +65,7 @@ void main() {
       restriccionVigenteProvider(_usuario).overrideWith(
         (ref) async => garantia.RestriccionVigente(
           vigente: vigente,
+          pagarLaLevanta: vigente && pagar,
           montoQueLaLevanta: '1240.50',
           moneda: vigente ? garantia.RestriccionVigenteMonedaEnum.BOB : null,
           porMoneda: [
@@ -107,6 +109,21 @@ void main() {
     (tester) async {
       await montar(tester, vigente: true, cuotas: CuotasDeGolden.ninguna);
       expect(find.byKey(const ValueKey('restriccion-pagar')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'límite: si pagar no la levanta, dice lo que se debe sin prometer ni ofrecer pagar',
+    (tester) async {
+      await montar(
+        tester,
+        vigente: true,
+        cuotas: CuotasDeGolden.enMora,
+        pagar: false,
+      );
+      expect(find.byKey(const ValueKey('restriccion-pagar')), findsNothing);
+      expect(find.textContaining('Se levanta pagando'), findsNothing);
+      expect(find.textContaining('hacé un reclamo'), findsOneWidget);
     },
   );
 

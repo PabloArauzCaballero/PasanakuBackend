@@ -27,6 +27,8 @@ import org.junit.jupiter.api.Test;
 /** CU-28 · aprobar un reenvio con la validacion REAL del segundo factor (acto EMITIR_DESEMBOLSO). */
 class CU28ReenvioStepUpTest extends BaseDeStepUp {
 
+    private static final String IP = "127.0.0.1";
+
     @Test
     @DisplayName(
             "Dado un pedido de reenvío · Cuando se aprueba sin segundo factor o con el de otra persona · Entonces no sale nada; con el propio sale la orden y la evidencia queda gastada")
@@ -91,7 +93,7 @@ class CU28ReenvioStepUpTest extends BaseDeStepUp {
                 otra);
         var constancia = new ConstanciaPedida(
                 vieja.ordenId(), "CONSTANCIA-PRUEBA-2", LocalDate.now(ZoneId.of("America/La_Paz")));
-        var pedido = caso.pedir(vieja.ordenId(), List.of(constancia), tesoreria)
+        var pedido = caso.pedir(vieja.ordenId(), List.of(constancia), IP, tesoreria)
                 .pedido()
                 .id();
         int gastadas = consumos(f.entregaId());

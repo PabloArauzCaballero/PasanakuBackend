@@ -15,6 +15,7 @@ import bo.aportaya.garantia.infraestructura.DisolucionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.RestriccionesDeCobranza;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -125,7 +126,8 @@ abstract class BaseDeGarantia {
         firmeza = new FirmezaDelExpediente(expedientes, apelaciones);
         apelacionCU =
                 new ApelacionDelDescargo(datos, expedientes, apelaciones, firmeza, outbox, RELOJ, Duration.ofDays(5));
-        restriccionCU = new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, RELOJ, firmeza);
+        restriccionCU = new CU27RestringirDeudor(
+                datos, gestion, fondos, deudas, expedientes, outbox, RELOJ, firmeza, new RestriccionesDeCobranza());
         devolucionCU = new CU29DevolverFondo(
                 datos,
                 fondos,

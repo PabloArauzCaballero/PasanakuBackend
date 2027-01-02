@@ -49,7 +49,7 @@ export const textosDesembolsos = {
       NO_RECHAZADA: 'Solo se vuelve a enviar una orden rechazada por el banco.',
       HAY_OTRA_ORDEN: 'La entrega ya tiene otra orden en curso o pagada.',
       PAGO_INFORMADO: 'El banco informó un pago de una orden de esta entrega. No se vuelve a enviar: revisá la incidencia con Contabilidad.',
-      AVISO_SIN_CONCILIAR: 'El banco avisó algo de una orden de esta entrega (una devolución o una diferencia) que hay que conciliar. No se vuelve a enviar: revisá la incidencia con Contabilidad.',
+      AVISO_SIN_CONCILIAR: 'El banco avisó una devolución o una diferencia de una orden de esta entrega. No se vuelve a enviar: revisá la incidencia con Contabilidad. Si fue una devolución, sigue frenado aunque se cierre.',
       ENTREGA_NO_AUTORIZADA: 'La entrega no está autorizada, así que no se le puede emitir una orden.',
       CUENTA_RECHAZADA: 'El banco rechazó esta cuenta por un motivo que no cambia esperando. Quien cobra tiene que registrar otra y dejarla como principal.',
     },

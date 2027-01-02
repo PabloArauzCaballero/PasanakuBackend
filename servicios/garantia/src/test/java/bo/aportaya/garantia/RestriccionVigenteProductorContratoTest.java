@@ -3,7 +3,7 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
-import bo.aportaya.garantia.infraestructura.GestionRepositorio;
+import bo.aportaya.garantia.infraestructura.DeudaDeLaPersona;
 import bo.aportaya.garantia.web.CobranzaController;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * {@code 6284dff4}, sha256 {@code c4b566ee…}): si el consumidor lo cambia, la copia tiene que cambiar con él.
  *
  * <p>Acá corre el productor REAL: la deuda y la restricción se escriben en PostgreSQL, la consulta real
- * ({@link ConsultarRestriccion} con {@link GestionRepositorio#deudaViva}) las lee, el controlador real
+ * ({@link ConsultarRestriccion} con {@link DeudaDeLaPersona#de}) las lee, el controlador real
  * ({@link CobranzaController}) arma el cuerpo y Jackson lo serializa con la configuración por omisión de Spring.
  * Lo único doble es la sesión de la petición (el usuario que consulta lo suyo). El JSON resultante se compara con:
  *

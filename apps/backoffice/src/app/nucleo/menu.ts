@@ -81,7 +81,9 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/operacion/por-autorizar', texto: 'Por autorizar', icono: 'deshacer', requiere: [OPERACION, p('REVERSO_AUTORIZAR', 'PROVEEDOR_PAGO_REGISTRAR', 'INVERSIONES_PROCESAR', 'GRUPO_ADMINISTRADOR_SUSTITUIR')] },
               { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
               { ruta: '/operacion/reembolsos-por-devolver', texto: 'Reembolsos por devolver', icono: 'reloj', requiere: [OPERACION, p('TESORERIA_OPERAR', 'AUDITORIA_LEER')] }] },
-          { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
+          { ruta: '/operacion/reclamos', texto: 'Reclamos y cobranza', icono: 'mensaje', grupo: [ // Lo que reclama la persona y lo que se le restringió por deuda (CU-27).
+              { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
+              { ruta: '/operacion/restricciones-de-cobranza', texto: 'Restricciones de cobranza', icono: 'candado', requiere: [OPERACION, p('COBRANZA_GESTIONAR')] }] },
           // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (sus permisos de conciliar y cerrar). En la entrada
           // Contabilidad le mostraban esa sección a roles sin `ver:contabilidad` (el administrador de plataforma).
           { ruta: '/operacion/custodia', texto: 'Custodia y cotización', icono: 'banco', grupo: [ // Agrupadas: máx. ocho pestañas.

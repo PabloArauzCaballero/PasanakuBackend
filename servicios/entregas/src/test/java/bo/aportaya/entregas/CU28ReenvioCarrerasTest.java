@@ -49,7 +49,8 @@ class CU28ReenvioCarrerasTest extends BaseDeReenvio {
 
         pago(vieja.ordenId(), "PAGO-TARDIO-1");
 
-        assertThat(encendido().consultar(vieja.ordenId(), pide).impedimento()).isEqualTo(Impedimento.PAGO_INFORMADO);
+        assertThat(encendido().consultar(vieja.ordenId(), IP, pide).impedimento())
+                .isEqualTo(Impedimento.PAGO_INFORMADO);
         assertThat(codigoDe(
                         () -> encendido().aprobar(vieja.ordenId(), pedido, destino(vieja.ordenId()), FIRMA, aprueba)))
                 .isEqualTo("AP-CU28-32");

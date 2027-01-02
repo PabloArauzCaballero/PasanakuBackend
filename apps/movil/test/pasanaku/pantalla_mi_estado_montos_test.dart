@@ -41,6 +41,7 @@ void main() {
           restriccionVigenteProvider(u).overrideWith(
             (ref) async => garantia.RestriccionVigente(
               vigente: true,
+              pagarLaLevanta: true,
               montoQueLaLevanta: '1240.50',
               moneda: garantia.RestriccionVigenteMonedaEnum.BOB,
               porMoneda: [
@@ -165,6 +166,55 @@ void main() {
     // Ningún «Se levanta pagando …» con un monto o una moneda inventados.
     expect(textos.contains('Se levanta pagando'), isFalse, reason: textos);
   });
+
+  garantia.Dinero bob(String monto) =>
+      garantia.Dinero(monto: monto, moneda: garantia.DineroMonedaEnum.BOB);
+
+  for (final (caso, viva, perdida, sinConfirmar, esperados) in [
+    (
+      'solo dada por perdida',
+      <String>[],
+      ['510.00'],
+      false,
+      [r'Todavía debés Bs\s510,00 de una deuda que se dio por perdida'],
+    ),
+    (
+      'viva más dada por perdida',
+      ['100.00'],
+      ['510.00'],
+      false,
+      [r'Debés Bs\s100,00\.', r'debés Bs\s510,00'],
+    ),
+    (
+      'solo sin confirmar',
+      <String>[],
+      <String>[],
+      true,
+      [r'todavía no podemos confirmar'],
+    ),
+  ]) {
+    testWidgets('deuda $caso: se dice, y no promete que pagando se levanta', (
+      tester,
+    ) async {
+      final textos = await textosConRestriccion(
+        tester,
+        garantia.RestriccionVigente(
+          vigente: true,
+          montoQueLaLevanta: null,
+          moneda: null,
+          porMoneda: viva.map(bob).toList(),
+          deudaCastigada: perdida.map(bob).toList(),
+          deudaSinConfirmar: sinConfirmar,
+          pagarLaLevanta: false,
+        ),
+      );
+      for (final e in esperados) {
+        expect(RegExp(e).hasMatch(textos), isTrue, reason: textos);
+      }
+      expect(textos.contains(TextosPasanaku.restriccionSinMonto), isFalse);
+      expect(textos.contains('Se levanta pagando'), isFalse, reason: textos);
+    });
+  }
 
   /// R3-14: un primario por vista. Con cuota (DOBLE declarado del puerto, forma real del
   /// contrato) «Aportar» manda e «Invitar» es secundario; sin cuotas, «Invitar» es primario.
