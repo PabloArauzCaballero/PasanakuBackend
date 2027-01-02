@@ -73,8 +73,10 @@ class CU81AjustesDeRecordatoriosTest extends BaseDeAvisosConsultados {
 
     private int avisosDe(Obligacion o) {
         return contar(
-                "SELECT count(*)::int FROM notificaciones.envio_notificacion WHERE canal = 'IN_APP'"
-                        + " AND clave_idempotencia LIKE ?",
+                """
+                SELECT count(*)::int FROM notificaciones.envio_notificacion
+                 WHERE canal = 'IN_APP' AND clave_idempotencia LIKE ?
+                """,
                 "%:" + o.obligacionId() + ":%");
     }
 
@@ -193,8 +195,10 @@ class CU81AjustesDeRecordatoriosTest extends BaseDeAvisosConsultados {
     private List<String> canalesExternos(Obligacion o) {
         return dslFixtura
                 .fetch(
-                        "SELECT canal FROM notificaciones.envio_notificacion WHERE canal <> 'IN_APP'"
-                                + " AND clave_idempotencia LIKE ?",
+                        """
+                        SELECT canal FROM notificaciones.envio_notificacion
+                         WHERE canal <> 'IN_APP' AND clave_idempotencia LIKE ?
+                        """,
                         "%:" + o.obligacionId() + ":%")
                 .getValues(0, String.class);
     }

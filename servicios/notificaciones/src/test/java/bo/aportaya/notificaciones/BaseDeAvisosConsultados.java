@@ -2,10 +2,10 @@ package bo.aportaya.notificaciones;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos;
 import bo.aportaya.notificaciones.aplicacion.RecordatoriosDeAportes;
+import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.infraestructura.AvisosPreviosRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProgramacionRepositorio;
-import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;

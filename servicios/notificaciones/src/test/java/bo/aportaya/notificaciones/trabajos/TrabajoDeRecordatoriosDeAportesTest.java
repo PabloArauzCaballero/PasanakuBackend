@@ -27,8 +27,7 @@ class TrabajoDeRecordatoriosDeAportesTest {
     }
 
     private void vuelta(Estado estado, int conGruposCaido, int fallos) {
-        when(recordatorios.ejecutar(any(), any()))
-                .thenReturn(new Resumen(estado, 1, 0, 0, conGruposCaido, fallos));
+        when(recordatorios.ejecutar(any(), any())).thenReturn(new Resumen(estado, 1, 0, 0, conGruposCaido, fallos));
         trabajo.recordar();
     }
 

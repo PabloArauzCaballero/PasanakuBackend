@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class ObligacionesPorVencerRepositorio {
 
     /** Quien ya mando a pagar, o cuya plata llego y no se aplico todavia, no debe recibir «paga». */
-    private static final Condition SIN_PLATA_EN_CAMINO = DSL.condition(
+    private static final Condition SIN_PLATA_EN_CAMINO = DSL.condition( // SQL-SEGURO: texto fijo, sin ninguna entrada
             """
             NOT EXISTS (SELECT 1 FROM aportes.pago q WHERE q.obligacion_id = obligacion_aporte.id
                          AND q.estado = 'EN_PROCESO'
