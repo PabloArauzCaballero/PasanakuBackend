@@ -1,0 +1,6 @@
+PR #1304, corrida 53255472592, trabajo 164922519821 (Corredores 2 de 4), SHA 94fb87322b
+DibujanteDeQrZxingTest > sin direccion lleva el codigo solo; una que no es https no arranca FAILED
+    com.google.zxing.NotFoundException
+
+334 tests completed, 1 failed
+
