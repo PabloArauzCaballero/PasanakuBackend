@@ -23,6 +23,7 @@ class EstadoCorreoDelPerfil {
     this.id,
     this.destino = '',
     this.enCurso = false,
+    this.comprobando = false,
     this.errorDeClave,
     this.error,
     this.reenviarDesde,
@@ -33,6 +34,9 @@ class EstadoCorreoDelPerfil {
   final String? id;
   final String destino;
   final bool enCurso;
+
+  /// Lo que está en camino es la comprobación del código y no un pedido.
+  final bool comprobando;
   final String? errorDeClave;
   final String? error;
   final DateTime? reenviarDesde;
@@ -40,6 +44,7 @@ class EstadoCorreoDelPerfil {
   EstadoCorreoDelPerfil copiarCon({
     PasoDelCorreo? paso,
     bool enCurso = false,
+    bool comprobando = false,
     String? errorDeClave,
     String? error,
   }) => EstadoCorreoDelPerfil(
@@ -48,6 +53,7 @@ class EstadoCorreoDelPerfil {
     id: id,
     destino: destino,
     enCurso: enCurso,
+    comprobando: comprobando,
     errorDeClave: errorDeClave,
     error: error,
     reenviarDesde: reenviarDesde,
@@ -63,22 +69,28 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
 
   Future<void> pedir(String correo, String clave) async {
     if (state.enCurso) return;
+    final destino = correo.trim();
     final idempotencia = ref.read(idempotenciaProvider.notifier);
-    state = state.copiarCon(enCurso: true);
+    // Otro correo es otro intento: con la clave del anterior, identidad lo rechaza.
+    final llave = idempotencia.claveDe(
+      _formulario,
+      contenido: destino.toLowerCase(),
+    );
+    final enviado = state = state.copiarCon(enCurso: true);
     try {
       final r = await DefaultApi(ref.read(dioProvider))
           .pedirCodigoDeCorreoDelPerfil(
-            idempotencyKey: idempotencia.claveDe(_formulario),
+            idempotencyKey: llave,
             solicitudDeCorreoDelPerfil: SolicitudDeCorreoDelPerfil(
-              correo: correo.trim(),
+              correo: destino,
               claveActual: clave,
             ),
           );
-      idempotencia.cerrar(_formulario);
-      if (!ref.mounted) return;
+      idempotencia.cerrar(_formulario, clave: llave);
+      if (!_sigueEn(enviado)) return;
       state = EstadoCorreoDelPerfil(
         paso: PasoDelCorreo.codigo,
-        correo: correo.trim(),
+        correo: destino,
         id: r.data!.verificacionId,
         destino: r.data!.destinoEnmascarado,
         reenviarDesde: DateTime.now().add(
@@ -86,15 +98,15 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
         ),
       );
     } on DioException catch (e) {
-      if (e.response != null) idempotencia.cerrar(_formulario);
-      _fallo(errorDeDominio(e));
+      if (e.response != null) idempotencia.cerrar(_formulario, clave: llave);
+      if (_sigueEn(enviado)) _fallo(errorDeDominio(e));
     }
   }
 
   Future<void> confirmar(String codigo) async {
     final id = state.id;
     if (id == null || state.enCurso) return;
-    state = state.copiarCon(enCurso: true);
+    final enviado = state = state.copiarCon(enCurso: true, comprobando: true);
     try {
       await DefaultApi(ref.read(dioProvider)).confirmarCorreoDelPerfil(
         confirmacionDeCorreoDelPerfil: ConfirmacionDeCorreoDelPerfil(
@@ -105,16 +117,20 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
       );
       if (!ref.mounted) return;
       ref.invalidate(correoDeLaCuentaProvider);
+      if (!_sigueEn(enviado)) return;
       state = state.copiarCon(paso: PasoDelCorreo.listo);
     } on DioException catch (e) {
-      _fallo(errorDeDominio(e));
+      if (_sigueEn(enviado)) _fallo(errorDeDominio(e));
     }
   }
 
   void otroCorreo() => state = const EstadoCorreoDelPerfil();
 
+  /// `false` si la persona dejó el paso mientras la respuesta venía en camino: ya no le corresponde.
+  bool _sigueEn(EstadoCorreoDelPerfil enviado) =>
+      ref.mounted && identical(state, enviado);
+
   void _fallo(Object error) {
-    if (!ref.mounted) return;
     final codigo = error is ErrorDeApi ? error.codigo : null;
     if (codigo == 'AP-CU09-01') {
       state = state.copiarCon(errorDeClave: TextosDelCorreo.claveNoCoincide);
