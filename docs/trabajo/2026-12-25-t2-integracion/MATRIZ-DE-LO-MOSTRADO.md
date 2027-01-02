@@ -25,9 +25,9 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 `evidencia/H3.S5.M10-backoffice-20261230.txt`.
 | Qué | Ideal | Límite | Errores |
 |---|---|---|---|
-| Quitar un acceso con la sesión abierta | REAL Q, pantalla: PASA | el doble clic revoca y lo confirma; que sea una sola vez, SIN PROBAR | código equivocado no revoca y conserva el motivo; la sesión quitada ve «Tu sesión venció» PASA |
+| Quitar un acceso con la sesión abierta | REAL Q, pantalla: PASA | el doble clic revoca y lo confirma; que sea una sola vez: REAL (v14, dos pedidos a la vez por HTTP) PASA, con la respuesta corregida en esta versión | código equivocado no revoca y conserva el motivo; la sesión quitada ve «Tu sesión venció» PASA |
 | Pagar a un proveedor | REAL Q, pantalla: PASA (queda sin asentar: la pila no tiene mes abierto ni cuenta de banco) | doble clic, un pago PASA | importe cero y de más PASA; cuenta recién cambiada, se explica: ver versión 11 |
-| Operación: reverso entre dos | REAL Q, pantalla: PASA | doble clic al pedir y al autorizar, uno solo PASA | motivo corto, quien pide no autoriza, ya devuelta PASA; compra entregada y cuota por QR no se reversan: SIN PROBAR (se miró, sin salida guardada) |
+| Operación: reverso entre dos | REAL Q, pantalla: PASA | doble clic al pedir y al autorizar, uno solo PASA | motivo corto, quien pide no autoriza, ya devuelta PASA; compra entregada no se reversa: REAL (v14) PASA; cuota por QR no se reversa: SIN PROBAR (se miró, sin salida guardada) |
 
 **Versión 11** (2026-12-31): recarga rechazada y entrega que falla, por pantalla, contra la pila local → `../2026-12-31-final-recorridos/evidencia/`
 (`h2-recarga-rechazada.*`, `h2-entrega-rechazada.*`). Banco y pasarela siguen siendo dobles.
