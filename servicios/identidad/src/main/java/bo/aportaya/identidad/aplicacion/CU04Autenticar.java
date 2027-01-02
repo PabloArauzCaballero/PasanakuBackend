@@ -81,13 +81,17 @@ public class CU04Autenticar {
         this.reloj = reloj;
         this.cierre = new CierreDeIntento(accesos, outbox);
         this.persona = new IngresoDePersona(
-                FrenoDeIngreso.porOmision(accesos, outbox), Optional.empty(), cierre, hasheador, desafio);
+                FrenoDeIngreso.porOmision(accesos, outbox), Optional.empty(), cierre, hasheador, desafio, Optional.empty());
     }
 
     /** CU-04 §2a: con los plazos de la configuracion, y el codigo fuera del pedido. */
     @Autowired
-    void conFreno(FrenoDeIngreso frenoDeIngreso, EnvioDelCodigoDeIngreso envioDelCodigo) {
-        this.persona = new IngresoDePersona(frenoDeIngreso, Optional.of(envioDelCodigo), cierre, hasheador, desafio);
+    void conFreno(
+            FrenoDeIngreso frenoDeIngreso,
+            EnvioDelCodigoDeIngreso envioDelCodigo,
+            CodigoDeIngresoPorWhatsApp porWhatsApp) {
+        this.persona = new IngresoDePersona(
+                frenoDeIngreso, Optional.of(envioDelCodigo), cierre, hasheador, desafio, Optional.of(porWhatsApp));
     }
 
     @ConTurno
@@ -246,7 +250,7 @@ public class CU04Autenticar {
         // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse:
         // abrir la sesion no aprueba nada.
         if (!perfil.esOperador() && estadoDelFreno.pideCodigo()) {
-            var rechazo = persona.pasoMas(dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso);
+            var rechazo = persona.pasoMas(dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso, ahora);
             if (rechazo.isPresent()) {
                 return rechazo.get();
             }

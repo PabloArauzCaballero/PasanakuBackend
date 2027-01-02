@@ -60,9 +60,15 @@ aportaya:
       url: ${IDENTIDAD_WHATSAPP_URL:}
       clave: ${IDENTIDAD_WHATSAPP_CLAVE:}
       espera: PT10S
-      por-red-por-hora: ${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:10}
+      por-red-por-hora: ${IDENTIDAD_WHATSAPP_POR_RED_POR_HORA:5}
       # Entre todos, cada 15 minutos. La pasarela corta en 40 envios: quedar por debajo.
       total-por-cuarto-de-hora: ${IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO:30}
+      # Ninguna red ni numero puede gastar el total; las confirmaciones quedan bajo las 60 de la pasarela (ADR-100).
+      por-red-por-dia: ${IDENTIDAD_WHATSAPP_POR_RED_POR_DIA:20}
+      total-por-dia: ${IDENTIDAD_WHATSAPP_TOTAL_POR_DIA:200}
+      confirmaciones-por-red: ${IDENTIDAD_WHATSAPP_CONFIRMACIONES_POR_RED:15}
+      confirmaciones-por-numero: ${IDENTIDAD_WHATSAPP_CONFIRMACIONES_POR_NUMERO:15}
+      confirmaciones-en-total: ${IDENTIDAD_WHATSAPP_CONFIRMACIONES_EN_TOTAL:50}
     aviso-superusuarios:
       # Correos por dia (personas por pedido) que puede pedir el evaluador de alarmas (condicion 173). Igual que
       # NOTIFICACIONES_CORREO_ALARMAS, que es la parte de la casilla con la que salen. SINTETICO, a confirmar.

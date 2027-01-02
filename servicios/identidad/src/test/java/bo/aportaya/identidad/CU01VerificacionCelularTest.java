@@ -191,12 +191,12 @@ class CU01VerificacionCelularTest extends BaseDeCelular {
     @Test
     @DisplayName("Dada una red que ya pidio su tope · Cuando pide para otro numero · Entonces espera y no sale nada")
     void elTopePorRedNoDependeDeLaPasarela() {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 5; i++) {
             pedirDesde(TelefonosDePrueba.unico(), "10.9.9.9", UUID.randomUUID());
         }
         assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.9.9.9", UUID.randomUUID())))
                 .isEqualTo("AP-CU01-25");
-        assertThat(doble().envios.get()).isEqualTo(10);
+        assertThat(doble().envios.get()).isEqualTo(5);
     }
 
     @Test

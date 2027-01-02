@@ -20,14 +20,16 @@ record IngresoDePersona(
         HasheadorDeCredencial hasheador,
         DesafioDeFactor desafio,
         CredencialSenuelo senuelo,
-        PersonaQueRecuperaRepositorio personas) {
+        PersonaQueRecuperaRepositorio personas,
+        Optional<CodigoDeIngresoPorWhatsApp> porWhatsApp) {
 
     IngresoDePersona(
             FrenoDeIngreso freno,
             Optional<EnvioDelCodigoDeIngreso> envio,
             CierreDeIntento cierre,
             HasheadorDeCredencial hasheador,
-            DesafioDeFactor desafio) {
+            DesafioDeFactor desafio,
+            Optional<CodigoDeIngresoPorWhatsApp> porWhatsApp) {
         this(
                 freno,
                 envio,
@@ -35,7 +37,8 @@ record IngresoDePersona(
                 hasheador,
                 desafio,
                 new CredencialSenuelo(hasheador),
-                new PersonaQueRecuperaRepositorio());
+                new PersonaQueRecuperaRepositorio(),
+                porWhatsApp);
     }
 
     /**
@@ -90,16 +93,23 @@ record IngresoDePersona(
             FrenoDeIngreso.Estado estado,
             EntradaAutenticacion entrada,
             Optional<String> factor,
-            Optional<String> correo) {
+            Optional<String> correo,
+            OffsetDateTime ahora) {
+        // Sin autenticador ni correo, el unico canal es el celular que confirmo.
+        Optional<String> celular =
+                factor.isPresent() ? Optional.empty() : porWhatsApp.flatMap(w -> w.telefonoConfirmado(dsl, usuario));
         if (entrada.factorPresentado().isEmpty()) {
             factor.ifPresent(tipo -> envio.ifPresentOrElse(
                     e -> e.enviar(usuario, tipo, correo.orElse(null), entrada.ip(), entrada.trazaId()),
                     () -> desafio.emitir(usuario, tipo, correo.orElse(null), entrada.ip())));
+            celular.ifPresent(numero -> porWhatsApp.orElseThrow().enviar(numero, entrada));
             return Optional.of(cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", FrenoDeIngreso.pideCodigo()));
         }
         String valor = entrada.factorPresentado().get();
         if (!estado.sinMasCodigos()
-                && factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false)) {
+                && (factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false)
+                        || celular.map(numero -> porWhatsApp.orElseThrow().validar(numero, valor, entrada, ahora))
+                                .orElse(false))) {
             return Optional.empty();
         }
         freno.avisarSiCorresponde(dsl, usuario, estado, entrada);

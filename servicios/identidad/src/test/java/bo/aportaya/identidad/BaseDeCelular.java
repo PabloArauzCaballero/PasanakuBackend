@@ -52,8 +52,8 @@ abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
         // Cada prueba empieza sin emisiones: los topes por red y total se cuentan sobre la tabla.
         dsl.execute(
                 """
-                        UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days'\
-                         WHERE canal_entrega = 'WHATSAPP'""");
+                        UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days',\
+                         expira_en = expira_en - interval '2 days' WHERE canal_entrega = 'WHATSAPP'""");
         doble().limpiar();
     }
 
