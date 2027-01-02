@@ -10,12 +10,18 @@
     "grupoId": {
       "type": "string"
     },
-    "resultado": {}
+    "grupoNombre": {},
+    "resultado": {},
+    "usuarioId": {
+      "type": "string"
+    }
   },
   "required": [
     "decisionId",
     "grupoId",
-    "resultado"
+    "grupoNombre",
+    "resultado",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

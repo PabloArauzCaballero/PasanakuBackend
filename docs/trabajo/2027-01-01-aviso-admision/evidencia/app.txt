@@ -1,0 +1,6 @@
+App (Mac, 2027-01-01). Con el cambio: flutter test de los dos archivos nuevos y de pantalla_pedir_cupo: pasan.
+Sin el cambio (pedido_enviado.dart anterior), pedido_enviado_motivos_test.dart:
+00:01 +0 -1: ningún código interno, conocido o no, llega a la pantalla [E]
+00:01 +0 -2: sin nada que mostrar no queda título ni hueco [E]
+00:01 +0 -3: un motivo en palabras sí se muestra, sin los códigos [E]
+00:01 +0 -3: Some tests failed.

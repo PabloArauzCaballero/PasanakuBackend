@@ -1,0 +1,29 @@
+Corrida 53209891792 (Actions, 2027-01-01), trabajo «mutaciones»: las pruebas con el cambio y sin cada pieza.
+== con el cambio, aviso: esperaba pasa, pasa
+== con el cambio, evento: esperaba pasa, pasa
+== con el cambio, ruta: esperaba pasa, pasa
+== con el cambio, motor: esperaba pasa, pasa
+== sin las plantillas: esperaba falla, falla
+CU68AvisoDeAdmisionTest > Dada una solicitud aceptada · Cuando llega el resultado, por backoffice o por el camino directo · Entonces la persona recibe el aviso de que la aceptaron FAILED
+CU68AvisoDeAdmisionTest > Dada una solicitud rechazada · Cuando el resultado llega dos veces · Entonces la persona recibe un solo aviso neutro FAILED
+CU68AvisoDeAdmisionTest > Dado un rechazo por el camino directo · Cuando el evento trae el motivo, o es anterior y no dice a quién avisar · Entonces el motivo no sale y sin persona no hay aviso FAILED
+> Task :servicios:notificaciones:integrationTest FAILED
+BUILD FAILED in 18s
+== el evento sin usuarioId: esperaba falla, falla
+CU68EventoDeResultadoTest > Dado una solicitud resuelta por backoffice · Cuando se publica el resultado · Entonces resolucion de backoffice: el evento dice a quien avisar FAILED
+    java.lang.AssertionError: 
+CU68EventoDeResultadoTest > Dado una solicitud resuelta sin expediente, con la admisión humana apagada · Cuando se publica el resultado · Entonces camino directo: aceptar y rechazar dicen a quien avisar FAILED
+    java.lang.AssertionError: 
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 19s
+== la ruta no marca las afinidades: esperaba falla, falla
+MapeoDePostulacionTest > con historial de reputacion o sin el, las afinidades van marcadas como sin medir FAILED
+> Task :servicios:grupos:test FAILED
+BUILD FAILED in 17s
+== el motor ignora la marca: esperaba falla, falla
+CU68MotivosSinMedirTest > Dado una persona sin historial que pide entrar · Cuando el motor explica la recomendación · Entonces persona sin historial: solo se anota que faltan datos FAILED
+    java.lang.AssertionError: 
+CU68MotivosSinMedirTest > Dado una afinidad que nadie midió · Cuando el motor explica la recomendación · Entonces persona con historial de reputacion: no se le inventa que compartio grupo, y el puntaje no cambia FAILED
+    java.lang.AssertionError: 
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 19s
