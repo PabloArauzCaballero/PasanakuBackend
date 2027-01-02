@@ -15,12 +15,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * H1.S4.M3 (D-16) · dispara {@link RecordatoriosDeAportes} una vez por día, en la zona horaria de la plataforma. Una
+ * H1.S4.M3 (D-16) · dispara {@link RecordatoriosDeAportes} varias veces por día, en la zona horaria de la plataforma. Una
  * sola réplica a la vez (ShedLock); aunque corrieran dos, la clave de cada aviso impide el duplicado. Corre como el
  * sistema, con una traza propia por vuelta (el contexto de actor viaja con el trabajo, regla 96.7.5).
  *
- * <p>APAGADO por omisión ({@code aportaya.notificaciones.recordatorios-de-aportes.habilitado}): aportes todavía no
- * expone {@code abiertas-por-vencimiento} ni hay escalera sembrada; encenderlo es decisión de despliegue.
+ * <p>APAGADO por omisión ({@code aportaya.notificaciones.recordatorios-de-aportes.habilitado}): no hay escalera sembrada; encenderlo es decisión de despliegue. Cada vuelta reintenta lo que la anterior no pudo.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.notificaciones.recordatorios-de-aportes.habilitado", havingValue = "true")

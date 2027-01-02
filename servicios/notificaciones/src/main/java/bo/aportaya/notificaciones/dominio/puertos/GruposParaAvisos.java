@@ -10,8 +10,7 @@ import java.util.UUID;
  * {@code grupos}, dueño de los cupos, sus titulares y sus turnos. Notificaciones no lee su base (regla 98.1.1).
  *
  * <p>Contrato propuesto: {@code contratos/pactos/grupos-notificaciones-destinatarios-consulta.json}
- * ({@code GET /grupos/{grupoId}/destinatarios-de-avisos} con la credencial {@code SERVICIO_NOTIFICACIONES}). El
- * endpoint NO existe todavía del lado productor: el adaptador está verificado contra un doble.
+ * ({@code GET /grupos/{grupoId}/destinatarios-de-avisos} con la credencial {@code SERVICIO_NOTIFICACIONES}).
  */
 public interface GruposParaAvisos {
 

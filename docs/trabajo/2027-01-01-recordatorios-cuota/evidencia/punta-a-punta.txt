@@ -1,0 +1,21 @@
+== 1. grupos caido: no sale nada y la vuelta lo cuenta
+recordatorios de aportes: Resumen[estado=COMPLETO, revisadas=3, conAviso=0, sinTitular=0, conGruposCaido=3]
+avisos con grupos caido = 0 (esperado 0)
+== 2. grupos vuelve: la vuelta siguiente lo manda
+recordatorios de aportes: Resumen[estado=COMPLETO, revisadas=3, conAviso=3, sinTitular=0, conGruposCaido=0]
+persona 1, avisos en la app = 1 (esperado 1)
+persona 1, envios al telefono = 1 (esperado 1)
+persona 2 (pidio no recibir), avisos en la app = 0 (esperado 0)
+persona 2 (pidio no recibir), envios = 0 (esperado 0)
+persona 3 (sin telefono), avisos en la app = 1 (esperado 1)
+persona 3 (sin telefono), envios = 0 (esperado 0)
+== 3. aportes caido: la vuelta se corta; al volver sale la cuota nueva, sin repetir las otras
+recordatorios de aportes: Resumen[estado=CORTADO, revisadas=0, conAviso=0, sinTitular=0, conGruposCaido=0]
+persona 4 con aportes caido = 0 (esperado 0)
+recordatorios de aportes: Resumen[estado=COMPLETO, revisadas=4, conAviso=4, sinTitular=0, conGruposCaido=0]
+persona 4, avisos en la app = 1 (esperado 1)
+persona 4, envios al telefono = 1 (esperado 1)
+persona 1 sigue con un solo aviso = 1 (esperado 1)
+== 4. ni un aviso repetido en la base
+claves de aviso repetidas = 0 (esperado 0)
+PUNTA A PUNTA OK

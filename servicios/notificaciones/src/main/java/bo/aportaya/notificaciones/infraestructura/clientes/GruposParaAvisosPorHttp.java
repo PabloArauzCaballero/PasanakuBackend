@@ -13,8 +13,8 @@ import java.util.UUID;
 
 /**
  * D-16 · {@code GET /grupos/{grupoId}/destinatarios-de-avisos} (pacto
- * {@code contratos/pactos/grupos-notificaciones-destinatarios-consulta.json}). ENDPOINT FALTANTE en grupos: verificado
- * contra un doble ({@code GruposParaAvisosPorHttpTest}).
+ * {@code contratos/pactos/grupos-notificaciones-destinatarios-consulta.json}). Verificado contra un
+ * doble ({@code GruposParaAvisosPorHttpTest}).
  */
 public final class GruposParaAvisosPorHttp implements GruposParaAvisos {
 

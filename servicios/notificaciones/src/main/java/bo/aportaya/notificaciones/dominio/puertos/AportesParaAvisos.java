@@ -11,7 +11,6 @@ import java.util.UUID;
  *
  * <p>Contrato propuesto: {@code contratos/pactos/aportes-notificaciones-obligaciones-consulta.json}
  * ({@code GET /aportes/obligaciones/abiertas-por-vencimiento} con la credencial {@code SERVICIO_NOTIFICACIONES}).
- * El endpoint NO existe todavía del lado productor.
  */
 public interface AportesParaAvisos {
 
