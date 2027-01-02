@@ -9,6 +9,8 @@ sudo mkdir -p /opt/aportaya/bin /opt/aportaya/respaldos /opt/aportaya/logs && su
 git -C "$RAIZ" show "$CODIGO:despliegue/host/imagenes.sh" > /opt/aportaya/bin/imagenes.sh
 T=$(mktemp -d)
 awk '/^cd \/opt\/aportaya && bash <<.FIN.$/ {p=1} p {print} /^FIN$/ {p=0}' "$HOJA" > "$T/volver.sh"
+awk '/^cd \/opt\/aportaya && bash <<.FIN2.$/ {p=1} p {print} /^FIN2$/ {p=0}' "$HOJA" > "$T/abandonar.sh"
+[ -s "$T/abandonar.sh" ] || { echo "MAL  no esta el bloque de antes de abandonar"; exit 1; }
 grep -m1 'marca-a-mano' "$HOJA" > "$T/marca.sh"
 [ -s "$T/volver.sh" ] && [ -s "$T/marca.sh" ] || { echo "MAL  no se pudieron sacar los bloques de la hoja"; exit 1; }
 MAL=0
@@ -45,6 +47,26 @@ mundo; rm /opt/aportaya/respaldos/pase-en-curso.txt; F=$(foto); correr
 es "sin pase-en-curso.txt: PARAR y no toca nada" 'ultima | grep -q "^PARAR" && [ "$(foto)" = "$F" ]'
 mundo; F=$(foto); (cd /tmp && DOCKER_HOST=unix:///no-existe bash "$T/volver.sh") > "$T/salida" 2>&1
 es "Docker no contesta: PARAR" 'ultima | grep -q "^PARAR" && [ "$(foto)" = "$F" ]'
+
+echo "-- antes de «abandonar»"
+abandonar() { (cd /tmp && bash "$T/abandonar.sh") > "$T/salida" 2>&1; }
+otro() { mundo; rm /opt/aportaya/respaldos/pase-en-curso.txt; rm -rf /opt/aportaya/pase; echo "$V" > /opt/aportaya/ultimo-construido; }
+otro; E=$(id aportaya/esquema:test); abandonar
+es "normal, sin pase en curso: SEGUIR y test vuelve a las de antes" '[ "$(ultima)" = SEGUIR ] && todas_viejas && [ "$(id aportaya/esquema:test)" = "$E" ]'
+F=$(foto); abandonar; es "dos veces: SEGUIR y nada cambia" '[ "$(ultima)" = SEGUIR ] && [ "$(foto)" = "$F" ]'
+otro; docker rmi "aportaya/kong:sha-${V:0:12}" > /dev/null; F=$(foto); abandonar
+es "falta una imagen guardada: PARAR y no toca ninguna" 'ultima | grep -q "^PARAR: sin imagen guardada.*aportaya/kong" && [ "$(foto)" = "$F" ]'
+otro; F=$(foto)
+for caso in "vacio:" "commit corto:a2d579fdc"; do
+  echo "${caso#*:}" > /opt/aportaya/ultimo-construido; abandonar
+  es "ultimo-construido ${caso%%:*}: PARAR y no toca nada" 'ultima | grep -q "^PARAR: ultimo-construido" && [ "$(foto)" = "$F" ]'
+done
+rm /opt/aportaya/ultimo-construido; abandonar; es "sin ultimo-construido: PARAR y no toca nada" 'ultima | grep -q "^PARAR: ultimo-construido" && [ "$(foto)" = "$F" ]'
+otro; mkdir -p /opt/aportaya/pase/estado; touch /opt/aportaya/pase/estado/base-tocada; F=$(foto); abandonar
+es "con la base ya cambiada: PARAR y no toca nada" 'ultima | grep -q "^PARAR: la base ya cambio" && [ "$(foto)" = "$F" ]'
+otro; F=$(foto); (cd /tmp && DOCKER_HOST=unix:///no-existe bash "$T/abandonar.sh") > "$T/salida" 2>&1
+es "Docker no contesta: PARAR" 'ultima | grep -q "^PARAR" && [ "$(foto)" = "$F" ]'
+rm -rf /opt/aportaya/pase
 
 echo "-- la marca de «agotado», contra reconstruir-si-cambio.sh de verdad"
 git init -q --bare "$T/gh.git"; git init -q "$T/c"; git -C "$T/c" -c user.name=s -c user.email=s@example.com commit -q --allow-empty -m uno; git -C "$T/c" push -q "$T/gh.git" HEAD:refs/heads/test
