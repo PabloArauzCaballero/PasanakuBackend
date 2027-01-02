@@ -174,11 +174,11 @@ class GruposYAportesParaAvisosPorHttpTest {
             assertThat(pagina.obligaciones()).as(cuerpo).isEmpty();
             assertThat(pagina.ilegibles()).as(cuerpo).isEqualTo(1);
         }
-        assertThat(registro.list)
-                .hasSize(cambios.length)
-                .allSatisfy(linea -> assertThat(linea.getFormattedMessage())
-                        .contains(Pactos.ejemplo(APORTES, "abiertas").findValue("obligacionId").asText())
-                        .doesNotContain("-1.00", "1.005", "EUR"));
+        assertThat(registro.list).hasSize(cambios.length).allSatisfy(linea -> assertThat(linea.getFormattedMessage())
+                .contains(Pactos.ejemplo(APORTES, "abiertas")
+                        .findValue("obligacionId")
+                        .asText())
+                .doesNotContain("-1.00", "1.005", "EUR"));
         ObjectNode aMedias = Pactos.ejemplo(APORTES, "abiertas").put("proximoDespuesDe", "2026-12-05");
         dueno.responde(200, Pactos.texto(aMedias));
         assertThatThrownBy(() -> aportes.abiertas(DESDE, HASTA, null, 60, CORRELACION))

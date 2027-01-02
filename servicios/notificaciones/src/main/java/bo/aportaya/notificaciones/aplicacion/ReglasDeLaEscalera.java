@@ -58,9 +58,8 @@ final class ReglasDeLaEscalera {
 
     /** Las filas activas que no se pueden cumplir se anotan en cada vuelta, sin esperar al dia que les toca. */
     int anotarRechazadas(List<ProgramacionRepositorio.Escalon> activas) {
-        var motivos = activas.stream()
-                .flatMap(fila -> motivoDeRechazo(fila).stream())
-                .toList();
+        var motivos =
+                activas.stream().flatMap(fila -> motivoDeRechazo(fila).stream()).toList();
         motivos.forEach(motivo -> BITACORA.warn("recordatorios: {}", motivo));
         return motivos.size();
     }
@@ -70,9 +69,8 @@ final class ReglasDeLaEscalera {
      * no hay otra, se lanza.
      */
     Optional<ProgramacionRepositorio.Escalon> filaQueToca(List<ProgramacionRepositorio.Escalon> deHoy, LocalTime hora) {
-        var cumplibles = deHoy.stream()
-                .filter(fila -> motivoDeRechazo(fila).isEmpty())
-                .toList();
+        var cumplibles =
+                deHoy.stream().filter(fila -> motivoDeRechazo(fila).isEmpty()).toList();
         if (cumplibles.isEmpty() && !deHoy.isEmpty()) {
             exigirQueSeRespete(deHoy.getFirst());
         }

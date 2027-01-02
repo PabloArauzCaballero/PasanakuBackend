@@ -54,7 +54,8 @@ class TrabajoDeRecordatoriosDeAportesTest {
     }
 
     @Test
-    @DisplayName("una fila de la escalera rechazada y los titulares que faltan se ven, y la vuelta no cuenta como buena")
+    @DisplayName(
+            "una fila de la escalera rechazada y los titulares que faltan se ven, y la vuelta no cuenta como buena")
     void loQueSeNota() {
         when(recordatorios.ejecutar(any(), any())).thenReturn(new Resumen(Estado.COMPLETO, 4, 0, 3, 0, 0, 1));
 
