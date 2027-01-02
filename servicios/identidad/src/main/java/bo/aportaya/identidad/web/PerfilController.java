@@ -34,7 +34,7 @@ import org.springframework.web.multipart.MultipartFile;
  * {@code ExpedienteController} y atendia tambien la subida de fotos, el estado de la verificacion, la fecha del
  * documento y la verificacion diferida: esas cuatro se mudaron a {@code kyc} con la misma ruta publica.
  */
-public abstract class PerfilController extends RutasDeCelular {
+public abstract class PerfilController extends RutasDeCorreoDelPerfil {
 
     private final SesionDeLaPeticion sesion;
     private final ConsultarMiPerfil miPerfil;

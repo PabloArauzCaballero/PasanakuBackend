@@ -31,4 +31,9 @@ public interface CorreoDeVerificacion {
     default void avisarCorreoReemplazado(String anterior) {
         throw new UnsupportedOperationException("Este canal no avisa del cambio de correo");
     }
+
+    /** Sin codigo: le dice al correo de antes que la persona puso otro desde su perfil (CU-09 §6). */
+    default void avisarCorreoCambiado(String anterior) {
+        throw new UnsupportedOperationException("Este canal no avisa del cambio de correo");
+    }
 }

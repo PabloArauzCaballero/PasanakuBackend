@@ -42,6 +42,11 @@ public class CorreoDeVerificacionLocal implements CorreoDeVerificacion, CorreoDe
     }
 
     @Override
+    public void avisarCorreoCambiado(String anterior) {
+        BITACORA.info("aviso de correo cambiado preparado para un destino local");
+    }
+
+    @Override
     public void avisarCorreoReemplazado(String anterior) {
         BITACORA.info("aviso de correo reemplazado preparado para un destino local");
     }

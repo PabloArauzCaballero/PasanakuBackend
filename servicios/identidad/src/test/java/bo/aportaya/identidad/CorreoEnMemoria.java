@@ -59,6 +59,13 @@ final class CorreoEnMemoria implements CorreoDeVerificacion {
         reemplazados.add(anterior);
     }
 
+    final java.util.List<String> cambiados = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    @Override
+    public void avisarCorreoCambiado(String anterior) {
+        cambiados.add(anterior);
+    }
+
     private void registrar(Enviado enviado) {
         if (fallaAlEnviar != null) {
             throw fallaAlEnviar;
