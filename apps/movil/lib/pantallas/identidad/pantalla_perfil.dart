@@ -1,5 +1,4 @@
 import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
-import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
@@ -10,11 +9,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'dominio/estado_cuenta.dart';
 import 'dominio/estado_sesion.dart';
 import 'textos.dart';
 import 'textos_de_derechos.dart';
 import 'textos_del_perfil.dart';
+import 'correo_de_la_cuenta.dart';
 import 'textos_del_permiso_de_avisos.dart';
 import 'fila_de_accion_de_perfil.dart';
 import 'foto_de_perfil_editable.dart';
@@ -23,9 +22,9 @@ import '../../proveedores/tutoriales.dart';
 import 'seccion_verificacion_kyc.dart';
 import '../pasanaku/cobro/fila_mi_cuenta_de_cobro.dart';
 
-/// El perfil: estado de la verificación, el correo de la cuenta (solo lectura) y las
-/// acciones de la cuenta. Nada de la identidad se edita acá; para cambiar el correo o
-/// los datos verificados hace falta un trámite con soporte.
+/// El perfil: estado de la verificación, el correo de la cuenta y las acciones de la
+/// cuenta. Nada de la identidad se edita acá; para cambiar los datos verificados hace
+/// falta un trámite con soporte.
 class PantallaDePerfil extends ConsumerStatefulWidget {
   const PantallaDePerfil({super.key});
 
@@ -34,24 +33,7 @@ class PantallaDePerfil extends ConsumerStatefulWidget {
 }
 
 class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
-  final _correo = TextEditingController();
   bool _cerrandoSesion = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // El correo de la cuenta llena el campo una vez; lo que la persona ya escribió no se pisa.
-    ref.listenManual<AsyncValue<String?>>(correoDeLaCuentaProvider, (_, valor) {
-      final correo = valor.asData?.value;
-      if (correo != null && _correo.text.isEmpty) _correo.text = correo;
-    }, fireImmediately: true);
-  }
-
-  @override
-  void dispose() {
-    _correo.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,17 +58,7 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
                 const TituloDeSeccion(titulo: TextosPerfil.seccionCuenta),
                 const SeccionVerificacionKyc(),
                 const SizedBox(height: Espacio.s4),
-                // El correo identifica la cuenta: se muestra, no se edita. Cambiarlo
-                // desde acá rompía la relación con la verificación hecha; lo único
-                // editable del perfil es la contraseña (2026-10-19).
-                Campo(
-                  etiqueta: TextosPerfil.correo,
-                  controlador: _correo,
-                  habilitado: false,
-                  ayuda: TextosIdentidad.correoNoEditable,
-                  // Con letra grande, dos renglones cortan la frase.
-                  lineasDeAyuda: 4,
-                ),
+                const CorreoDeLaCuenta(),
                 const SizedBox(height: Espacio.s6),
                 const TituloDeSeccion(titulo: TextosPerfil.seccionSeguridad),
                 GrupoDeFilas(

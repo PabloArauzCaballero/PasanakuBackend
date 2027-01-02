@@ -22,8 +22,9 @@ public class CorreoDelPerfilRepositorio {
     /** Codigos que esta persona pidio desde su perfil, sin contar el reintento del pedido actual. */
     public int pedidosDesde(DSLContext dsl, UUID usuario, String claveActual, OffsetDateTime desde) {
         return dsl.fetchOne(
-                        "SELECT count(*)::int FROM identidad.token_verificacion WHERE proposito = ? "
-                                + "AND clave_idempotencia LIKE ? AND clave_idempotencia <> ? AND emitido_en > ?::timestamptz",
+                        """
+                        SELECT count(*)::int FROM identidad.token_verificacion WHERE proposito = ?\
+                         AND clave_idempotencia LIKE ? AND clave_idempotencia <> ? AND emitido_en > ?::timestamptz""",
                         VerificacionCorreoRepositorio.PROPOSITO,
                         MARCA + usuario + ":%",
                         claveActual,
@@ -45,9 +46,10 @@ public class CorreoDelPerfilRepositorio {
     /** Cuando se confirmo el ultimo cambio: durante el plazo no se firman actos con plata. */
     public Optional<OffsetDateTime> ultimoCambioDesde(DSLContext dsl, UUID usuario, OffsetDateTime desde) {
         return Optional.ofNullable(dsl.fetchOne(
-                        "SELECT max(consumido_en) AS cuando FROM identidad.token_verificacion WHERE usuario_id = ? "
-                                + "AND proposito = ? AND estado = 'CONSUMIDO' AND clave_idempotencia LIKE ? "
-                                + "AND consumido_en > ?::timestamptz",
+                        """
+                        SELECT max(consumido_en) AS cuando FROM identidad.token_verificacion WHERE usuario_id = ?\
+                         AND proposito = ? AND estado = 'CONSUMIDO' AND clave_idempotencia LIKE ?\
+                         AND consumido_en > ?::timestamptz""",
                         usuario,
                         VerificacionCorreoRepositorio.PROPOSITO,
                         MARCA + "%",
@@ -62,9 +64,10 @@ public class CorreoDelPerfilRepositorio {
     /** Un codigo de clave olvidada que salio a la casilla de antes deja de servir. */
     public void anularCodigosDeClave(DSLContext dsl, UUID usuario, OffsetDateTime ahora) {
         dsl.execute(
-                "UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz, "
-                        + "motivo_invalidacion = 'Cambio de correo' "
-                        + "WHERE usuario_id = ? AND proposito = ? AND estado IN ('EMITIDO', 'ENVIADO')",
+                """
+                        UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,\
+                         motivo_invalidacion = 'Cambio de correo' WHERE usuario_id = ? AND proposito = ?\
+                         AND estado IN ('EMITIDO', 'ENVIADO')""",
                 ahora,
                 usuario,
                 ClaveOlvidadaRepositorio.PROPOSITO);

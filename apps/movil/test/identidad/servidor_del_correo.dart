@@ -1,0 +1,65 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+const destinoDelCorreo = 'ro***@example.com';
+
+/// Doble declarado (regla 65) del correo de la cuenta en `identidad.yaml`.
+class ServidorDelCorreo implements HttpClientAdapter {
+  /// El correo que ya tiene la cuenta; `null` es sin correo.
+  String? correo;
+
+  /// Código de error del próximo pedido o confirmación; `null` es éxito.
+  String? fallaAlPedir;
+  String? fallaAlConfirmar;
+  bool fallaElPerfil = false;
+  final pedidos = <Map<String, dynamic>>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions o,
+    Stream<Uint8List>? cuerpo,
+    Future<void>? cancelar,
+  ) async {
+    final ruta = o.uri.path;
+    if (ruta.endsWith('/usuarios/yo/perfil')) {
+      return fallaElPerfil
+          ? _error('AP-CU07-00', 503)
+          : _responder(200, {'correo': correo});
+    }
+    if (ruta.endsWith('/usuarios/yo/correo/codigo')) {
+      pedidos.add(Map<String, dynamic>.from(o.data as Map));
+      return fallaAlPedir == null
+          ? _responder(202, {
+              'verificacionId': '55555555-5555-4555-8555-555555555555',
+              'destinoEnmascarado': destinoDelCorreo,
+              'expiraEn': '2030-01-01T00:00:00Z',
+            })
+          : _error(fallaAlPedir!, 422);
+    }
+    if (ruta.endsWith('/usuarios/yo/correo/confirmacion')) {
+      if (fallaAlConfirmar != null) return _error(fallaAlConfirmar!, 422);
+      correo = (o.data as Map)['correo'] as String?;
+      return _responder(200, {'destinoEnmascarado': destinoDelCorreo});
+    }
+    return _responder(404, {'codigo': 'AP-NO-ESTA', 'mensaje': 'no está'});
+  }
+
+  ResponseBody _error(String codigo, int estado) => _responder(estado, {
+    'codigo': codigo,
+    'mensaje': 'x',
+    'trazaId': 't-1',
+  });
+
+  ResponseBody _responder(int estado, Object cuerpo) => ResponseBody.fromString(
+    jsonEncode(cuerpo),
+    estado,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}

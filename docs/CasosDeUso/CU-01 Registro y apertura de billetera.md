@@ -406,6 +406,30 @@ Entonces se rechaza
 Dado el interruptor encendido
 Cuando la app pregunta los canales
 Entonces ofrece correo y WhatsApp
+
+Dada una red que gasto sus confirmaciones
+Cuando prueba otro codigo
+Entonces la pasarela no se consulta y otra red confirma
+
+Dado un numero con demasiados intentos desde varias redes
+Cuando se prueba otro codigo suyo
+Entonces espera
+
+Dadas muchas redes adivinando
+Cuando se llega al total
+Entonces la pasarela no recibe mas de cincuenta
+
+Dada una red IPv6
+Cuando cambia de direccion dentro de su /64
+Entonces cuenta como la misma red
+
+Dado el total del cuarto de hora o del dia
+Cuando se agota
+Entonces el canal no esta disponible y se ofrece el correo
+
+Dada una pasarela lenta
+Cuando no contesta a tiempo
+Entonces el codigo que llega sirve y el anterior no se invalida
 ```
 
 ## Ver también
