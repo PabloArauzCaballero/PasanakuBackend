@@ -8,8 +8,12 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 4.3.0
+  version: 4.4.0
   description: >-
+    4.4.0 (2027-01-02, compatible) · `listarSolicitudesDeIngreso` suma `propuestaEsTuya`: si la recomendacion vigente la
+    envio quien consulta. No dice quien fue cuando es de otra persona.
+    4.3.0 (2027-01-02, compatible) · `listarSolicitudesDeIngreso` suma `loResuelveElEquipo` (admision humana obligatoria:
+    quien organiza no acepta ni rechaza) y `propuestaDelOrganizador` (ACEPTAR o RECHAZAR, si ya se envio).
     4.1.0 (2027-01-01, compatible) · se AGREGA consultarDestinatariosDeAvisos, solo para la cuenta de servicio de
     notificaciones.
     4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO
@@ -2250,6 +2254,7 @@ components:
         fechaSolicitud:   { type: string, format: date-time }
         loResuelveElEquipo: { type: boolean, description: 'Admision humana obligatoria: quien organiza no acepta ni rechaza (AP-CU68-15), solo propone y resuelve el equipo' }
         propuestaDelOrganizador: { type: [string, 'null'], description: 'ACEPTAR o RECHAZAR, si ya se envio la propuesta' }
+        propuestaEsTuya: { type: boolean, description: 'La propuesta vigente la envio quien consulta; false si no hay propuesta o es de otra persona' }
     SolicitudDeAdmision:
       type: object
       additionalProperties: false

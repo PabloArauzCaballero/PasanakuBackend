@@ -86,6 +86,8 @@ class TextosEnlaceDelGrupo {
   static String recomendarA(String nombre) => 'Recomendar a $nombre';
   static String noRecomendarA(String nombre) => 'No recomendar a $nombre';
   static const recomendacionEnviada = 'Listo. El equipo revisa y decide.';
+  static const yaHayRecomendacion =
+      'Ya hay una recomendación enviada. Ahora lo decide el equipo.';
   static String yaRecomendaste({required bool aceptar}) => aceptar
       ? 'Recomendaste aceptar. Ahora lo decide el equipo.'
       : 'Recomendaste no aceptar. Ahora lo decide el equipo.';

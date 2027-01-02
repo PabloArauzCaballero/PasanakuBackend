@@ -54,6 +54,13 @@ case "$modo" in
     # Una sola acreditación de los Bs 50 de t10 sobre los Bs 590.
     grep -q 'PREPARAR|SALDO-TRAS-RECARGA|.*"disponible": {"monto": "640.00"' "$evid/resumen.txt" || { echo "saldo: la recarga no sumó exactamente Bs 50" >> "$evid/resumen.txt"; fallo=1; }
     probar e06_cobros_por_reclamar_test
+    # La recarga en revisión: al ver la captura del QR, la base desechable recibe el cobro sin acreditar.
+    (until [ -s "$evid/capturas/emulador-recarga-en-revision-qr.png" ]; do sleep 2; done
+     python3 -I "$raiz/scripts/emulador/en_revision.py" >> "$evid/resumen.txt") &
+    cobra=$!
+    probar e07_recarga_en_revision_test
+    kill $cobra 2>/dev/null
+    grep -q '^PREPARAR|EN-REVISION|50' "$evid/resumen.txt" || { echo "en revisión: no se sembró el cobro de Bs 50" >> "$evid/resumen.txt"; fallo=1; }
     ;;
   grupo) probar e03_grupo_leido_y_lleno_test ;;
   tienda)

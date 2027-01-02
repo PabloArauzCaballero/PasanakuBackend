@@ -289,8 +289,8 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "4.3.0",
-        "descripcion": "4.1.0 (2027-01-01, compatible) · se AGREGA consultarDestinatariosDeAvisos, solo para la cuenta de servicio de notificaciones. 4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con GRUPO_ADMINISTRADOR_SUSTITUIR. 3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "version": "4.4.0",
+        "descripcion": "4.4.0 (2027-01-02, compatible) · `listarSolicitudesDeIngreso` suma `propuestaEsTuya`: si la recomendacion vigente la envio quien consulta. No dice quien fue cuando es de otra persona. 4.3.0 (2027-01-02, compatible) · `listarSolicitudesDeIngreso` suma `loResuelveElEquipo` (admision humana obligatoria: quien organiza no acepta ni rechaza) y `propuestaDelOrganizador` (ACEPTAR o RECHAZAR, si ya se envio). 4.1.0 (2027-01-01, compatible) · se AGREGA consultarDestinatariosDeAvisos, solo para la cuenta de servicio de notificaciones. 4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con GRUPO_ADMINISTRADOR_SUSTITUIR. 3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
         "rutas": 56
       },
       "fuentes": {
