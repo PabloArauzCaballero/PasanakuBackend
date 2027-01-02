@@ -87,8 +87,7 @@ class CU27RestriccionesYPagoTest extends BaseDePagoDeRestringido {
     }
 
     @Test
-    @DisplayName(
-            "Dado un restringido con una deuda castigada · Cuando paga la otra · Entonces sigue restringido")
+    @DisplayName("Dado un restringido con una deuda castigada · Cuando paga la otra · Entonces sigue restringido")
     void conDeudaCastigada() {
         Puesta p = conDosDeudas();
         dslFixtura.execute(
@@ -122,8 +121,7 @@ class CU27RestriccionesYPagoTest extends BaseDePagoDeRestringido {
     }
 
     @Test
-    @DisplayName(
-            "Dada una deuda ya pagada · Cuando se intenta restringir · Entonces se rechaza y no queda restricción")
+    @DisplayName("Dada una deuda ya pagada · Cuando se intenta restringir · Entonces se rechaza y no queda restricción")
     void yaPagada() {
         Deudor d = deudor(true);
         pagarTodo(d.usuario());
@@ -183,8 +181,7 @@ class CU27RestriccionesYPagoTest extends BaseDePagoDeRestringido {
             var ultimo = vuelta(cuotas(p.usuario()).getFirst(), UUID.randomUUID(), "800.00");
 
             var pago = CompletableFuture.supplyAsync(() -> pagar(ultimo));
-            CompletableFuture.allOf(
-                            pago, CompletableFuture.runAsync(() -> levantar(p.restriccionId(), p.gestor())))
+            CompletableFuture.allOf(pago, CompletableFuture.runAsync(() -> levantar(p.restriccionId(), p.gestor())))
                     .join();
 
             assertThat(pago.join()).isEqualTo(Resultado.ABONADO);

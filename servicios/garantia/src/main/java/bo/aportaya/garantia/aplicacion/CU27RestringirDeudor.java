@@ -87,9 +87,8 @@ public class CU27RestringirDeudor {
             // no
             // se confirmo se espera y se ve. La hora se lee DESPUES, para no medir el plazo con una anterior a la
             // espera.
-            var expediente = expedientes
-                    .bloquear(dsl, entrada.expedienteId())
-                    .orElseThrow(CU27RestringirDeudor::noExiste);
+            var expediente =
+                    expedientes.bloquear(dsl, entrada.expedienteId()).orElseThrow(CU27RestringirDeudor::noExiste);
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
             // AP-CU27-06 · R-SEG-04: nadie se restringe a si mismo, ni el imputado
