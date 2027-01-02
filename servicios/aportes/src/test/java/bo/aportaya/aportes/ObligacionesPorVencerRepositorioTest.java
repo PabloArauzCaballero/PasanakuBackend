@@ -88,8 +88,8 @@ class ObligacionesPorVencerRepositorioTest extends BaseDeAportes {
                     .execute(
                             """
                             INSERT INTO aportes.pago_sin_aplicar
-                                (id, webhook_id, proveedor_id, obligacion_id, monto, moneda, motivo, estado)
-                            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), ?, 400.00, 'BOB',
+                                (id, webhook_id, proveedor_id, orden_cobro_id, obligacion_id, monto, moneda, motivo, estado)
+                            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), ?, 400.00, 'BOB',
                                     'PAGO_EN_PROCESO', 'PENDIENTE')
                             """,
                             sinAplicar.id());
