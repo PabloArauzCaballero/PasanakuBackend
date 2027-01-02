@@ -5,6 +5,7 @@ import bo.aportaya.notificaciones.aplicacion.RecordatoriosDeAportes;
 import bo.aportaya.notificaciones.infraestructura.AvisosPreviosRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProgramacionRepositorio;
+import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
@@ -13,6 +14,10 @@ import org.junit.jupiter.api.BeforeEach;
 
 /** D-16: {@link AvisosDeMovimientos}, y {@link RecordatoriosDeAportes} contra los DOBLES de los dueños, con base real. */
 abstract class BaseDeAvisosConsultados extends BaseDeAvisosDelCiclo {
+
+    /** Un doble que si «llega» al telefono (no es el simulado). */
+    protected static final ProveedorDePush PUSH_QUE_SI_SALE =
+            (token, clave, aviso) -> ProveedorDePush.Entrega.entregado("PUSH-" + clave);
 
     protected DoblesDeLosDuenos.Grupos grupos;
     protected DoblesDeLosDuenos.Aportes aportes;
@@ -41,7 +46,9 @@ abstract class BaseDeAvisosConsultados extends BaseDeAvisosDelCiclo {
                 despachoCU,
                 aportes,
                 grupos,
-                transaccion.getTransactionManager());
+                transaccion.getTransactionManager(),
+                PUSH_QUE_SI_SALE,
+                "0 15 8-19 * * *");
     }
 
     /** Todo el caso de uso con el rol de producción (sus transacciones internas se unen a esta). */

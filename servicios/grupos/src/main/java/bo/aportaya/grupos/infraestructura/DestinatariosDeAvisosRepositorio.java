@@ -22,7 +22,7 @@ public final class DestinatariosDeAvisosRepositorio {
     public static Optional<DestinatariosDeAvisos> de(DSLContext dsl, UUID grupoId, String zona) {
         var grupo = dsl.fetchOptional(
                 """
-                SELECT g.nombre, g.cupos_totales,
+                SELECT g.nombre, g.cupos_totales, g.estado = 'CANCELADO' AS cancelado,
                        (SELECT (coalesce(s.fecha_revelado_prevista, s.fecha_ejecucion) AT TIME ZONE ?)::date
                           FROM grupos.sorteo_turnos s
                          WHERE s.grupo_id = g.id AND s.estado <> 'ANULADO'
@@ -55,6 +55,7 @@ public final class DestinatariosDeAvisosRepositorio {
                                 f.get("id", UUID.class),
                                 f.get("usuario_id", UUID.class),
                                 f.get("orden_asignado", Integer.class),
-                                f.get("fecha_entrega_prevista", LocalDate.class)))));
+                                f.get("fecha_entrega_prevista", LocalDate.class))),
+                g.get("cancelado", Boolean.class)));
     }
 }
