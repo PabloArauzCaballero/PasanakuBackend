@@ -74,7 +74,9 @@ class _ReenvioConEsperaState extends State<ReenvioConEspera> {
     }
     final quieto = MediaQuery.disableAnimationsOf(context);
     final cuanto = quieto
-        ? CuentaRegresiva.aproximado(resto).toLowerCase()
+        ? (resto.inSeconds < 60
+              ? 'menos de 1 min'
+              : '${(resto.inSeconds + 59) ~/ 60} min')
         : CuentaRegresiva.reloj(resto + const Duration(seconds: 1));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Espacio.s3),

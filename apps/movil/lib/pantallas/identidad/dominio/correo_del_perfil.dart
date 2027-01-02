@@ -81,7 +81,9 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
         correo: correo.trim(),
         id: r.data!.verificacionId,
         destino: r.data!.destinoEnmascarado,
-        reenviarDesde: DateTime.now().add(ref.read(esperaParaOtroCorreoProvider)),
+        reenviarDesde: DateTime.now().add(
+          ref.read(esperaParaOtroCorreoProvider),
+        ),
       );
     } on DioException catch (e) {
       if (e.response != null) idempotencia.cerrar(_formulario);

@@ -97,10 +97,15 @@ void main() {
   testWidgets('recién pedido el código, se dice cuánto falta para otro', (
     tester,
   ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
     await abrir(tester);
     await tocar(tester, TextosDelCorreo.agregar);
     await pedirCodigo(tester);
     expect(find.textContaining('Podés pedir otro código en'), findsOneWidget);
+    // La frase con movimiento reducido no puede decir «en falta».
+    expect(find.textContaining('en falta'), findsNothing);
     expect(find.text(TextosDelCorreo.pedirOtroCodigo), findsNothing);
   });
 

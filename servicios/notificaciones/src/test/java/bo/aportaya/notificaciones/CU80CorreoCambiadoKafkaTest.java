@@ -78,9 +78,7 @@ class CU80CorreoCambiadoKafkaTest extends BaseDeAvisoDeAcceso {
             var sinCabeceras = new ConsumerRecord<>("t", 0, 0L, "k", carga(persona));
 
             for (var roto : java.util.List.of(
-                    mensaje(UUID.randomUUID(), "{" + persona),
-                    mensaje(UUID.randomUUID(), sinVersion),
-                    sinCabeceras)) {
+                    mensaje(UUID.randomUUID(), "{" + persona), mensaje(UUID.randomUUID(), sinVersion), sinCabeceras)) {
                 assertThatThrownBy(() -> entregar(roto))
                         .isInstanceOf(IllegalArgumentException.class)
                         // La cola muerta guarda el error: que no repita la carga.
