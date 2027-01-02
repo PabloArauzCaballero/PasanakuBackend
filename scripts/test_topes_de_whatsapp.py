@@ -13,7 +13,6 @@ R = pathlib.Path(__file__).resolve().parent.parent
 NUESTROS = [
     "servicios/identidad/src/main/resources/application.yml",
     "scripts/generar_compose.py",
-    "despliegue/compose/servicios.yml",
     "docker-compose.coolify.yml",
 ]
 
