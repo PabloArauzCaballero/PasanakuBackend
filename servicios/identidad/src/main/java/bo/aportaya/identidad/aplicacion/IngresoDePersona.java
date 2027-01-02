@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import org.jooq.DSLContext;
 
 /** CU-04 §2a · lo del ingreso que es distinto para una persona que para el personal interno. La regla esta en {@link FrenoDeIngreso}. */
@@ -94,7 +95,7 @@ record IngresoDePersona(
             EntradaAutenticacion entrada,
             Optional<String> factor,
             Optional<String> correo,
-            OffsetDateTime ahora) {
+            Optional<Boolean> celularVale) {
         // Sin autenticador ni correo, el unico canal es el celular que confirmo.
         Optional<String> celular =
                 factor.isPresent() ? Optional.empty() : porWhatsApp.flatMap(w -> w.telefonoConfirmado(dsl, usuario));
@@ -106,14 +107,32 @@ record IngresoDePersona(
             return Optional.of(cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", FrenoDeIngreso.pideCodigo()));
         }
         String valor = entrada.factorPresentado().get();
-        if (!estado.sinMasCodigos()
-                && (factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false)
-                        || celular.map(numero -> porWhatsApp.orElseThrow().validar(numero, valor, entrada, ahora))
-                                .orElse(false))) {
-            return Optional.empty();
+        if (!estado.sinMasCodigos()) {
+            if (factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false)) {
+                return Optional.empty();
+            }
+            if (celular.isPresent()) {
+                // Quien lo atiende pregunta a la pasarela sin transaccion y vuelve a entrar con la respuesta.
+                if (celularVale.isEmpty()) {
+                    throw new CodigoDeIngresoPorWhatsApp.FaltaComprobarElCelular(celular.get());
+                }
+                if (celularVale.get()) {
+                    return Optional.empty();
+                }
+            }
         }
         freno.avisarSiCorresponde(dsl, usuario, estado, entrada);
         return Optional.of(cierre.cerrar(dsl, intentoId, "TOKEN_VENCIDO", FrenoDeIngreso.codigoQueNoSirve()));
+    }
+
+    ResultadoDeAutenticacion sinLaPasarelaAdentro(
+            EntradaAutenticacion entrada,
+            OffsetDateTime ahora,
+            Function<Optional<Boolean>, ResultadoDeAutenticacion> ingreso) {
+        return porWhatsApp
+                .map(w -> w.sinLaPasarelaAdentro(entrada, ahora, ingreso))
+                // Armado a mano, sin celular: quien llama pone la transaccion.
+                .orElseGet(() -> ingreso.apply(Optional.empty()));
     }
 
     boolean otroBloqueo(DSLContext dsl, UUID usuario, OffsetDateTime ahora) {

@@ -32,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CorreoDeContacto {
 
     public static final String EVENTO = "identidad.correo_de_contacto_actualizado";
+    /** El aviso de que cambio: notificaciones lo deja en la app y, si habia correo confirmado, se lo manda a ese. */
+    public static final String EVENTO_DE_CAMBIO = "identidad.aviso_de_correo_cambiado";
 
     private final Datos datos;
     private final CorreoDeAccesoRepositorio correos;
@@ -98,6 +100,29 @@ public class CorreoDeContacto {
             return;
         }
         publicar(dsl, usuario, correo, traza);
+    }
+
+    /** En la transaccion del cambio. El correo de antes viaja cifrado, como el vigente. */
+    void avisarCambio(DSLContext dsl, UUID usuario, Optional<String> anterior, Traza traza) {
+        var sobre = anterior.filter(correo -> encendido()).map(correo -> cifrado.cifrar(usuario, correo));
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        EVENTO_DE_CAMBIO,
+                        "usuario",
+                        usuario,
+                        Map.of(
+                                "version",
+                                "1",
+                                "usuarioId",
+                                usuario.toString(),
+                                "correoAnteriorCifrado",
+                                sobre.map(CifradoDeContacto.Cifrado::texto).orElse(""),
+                                "versionLlave",
+                                sobre.map(s -> String.valueOf(s.version())).orElse(""),
+                                "ocurridoEn",
+                                reloj.ahora().atOffset(ZoneOffset.UTC).toString()),
+                        UUID.fromString(traza.id())));
     }
 
     private void publicar(DSLContext dsl, UUID usuario, String correo, Traza traza) {

@@ -3,6 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDelPerfilRepositorio;
+import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
 import bo.aportaya.identidad.infraestructura.VinculoDeCorreoRepositorio;
@@ -29,6 +30,7 @@ public class CambioDeCorreo {
     static final String HECHO = "identidad.persona_correo_cambiado";
     private static final String ACCION_AL_CAMBIAR = "CORREO_CAMBIADO";
     private static final String ACCION_AL_AGREGAR = "CORREO_AGREGADO";
+    private static final String MOTIVO_DEL_CORTE = "cambio de correo del titular";
 
     private final Datos datos;
     private final AccesoRepositorio accesos;
@@ -38,6 +40,7 @@ public class CambioDeCorreo {
     private final VerificacionCorreoRepositorio verificaciones;
     private final VinculoDeCorreoRepositorio vinculos = new VinculoDeCorreoRepositorio();
     private final CorreoDeContacto contacto;
+    private final CredencialRepositorio credenciales;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -49,6 +52,7 @@ public class CambioDeCorreo {
             CorreoDelPerfilRepositorio perfil,
             VerificacionCorreoRepositorio verificaciones,
             CorreoDeContacto contacto,
+            CredencialRepositorio credenciales,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -58,6 +62,7 @@ public class CambioDeCorreo {
         this.perfil = perfil;
         this.verificaciones = verificaciones;
         this.contacto = contacto;
+        this.credenciales = credenciales;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -83,7 +88,11 @@ public class CambioDeCorreo {
                 ctx, dsl -> Datos.comoSistema(dsl, () -> correos.correoVerificadoDe(dsl, ctx.usuarioId())));
     }
 
-    /** @return el correo confirmado que habia antes, para avisarle */
+    /**
+     * Cambia el correo, cierra las demas sesiones como el cambio de clave y deja pedidos los avisos.
+     *
+     * @return el correo de antes solo si hay que avisarle desde aca: sin llaves de contacto notificaciones no lo puede leer
+     */
     @Transactional
     public Optional<String> aplicar(UUID verificacionId, String correo, ContextoSesion ctx) {
         UUID persona = ctx.usuarioId();
@@ -100,6 +109,9 @@ public class CambioDeCorreo {
                     verificaciones.vincularAlAlta(dsl, verificacionId, correo, persona, ahora);
                     perfil.anularCodigosDeClave(dsl, persona, ahora);
                     contacto.sincronizar(dsl, persona, ctx.traza());
+                    credenciales.cerrarSesiones(
+                            dsl, persona, Optional.ofNullable(ctx.sesion()), MOTIVO_DEL_CORTE, ahora);
+                    contacto.avisarCambio(dsl, persona, anterior, ctx.traza());
                     var accion = anterior.isPresent() ? ACCION_AL_CAMBIAR : ACCION_AL_AGREGAR;
                     outbox.emitir(
                             dsl,
@@ -125,7 +137,7 @@ public class CambioDeCorreo {
                                             "ocurridoEn",
                                             ahora.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
                                     UUID.fromString(ctx.traza().id())));
-                    return anterior;
+                    return anterior.filter(casilla -> !contacto.encendido());
                 }));
     }
 }

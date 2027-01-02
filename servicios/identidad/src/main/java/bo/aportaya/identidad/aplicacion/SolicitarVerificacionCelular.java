@@ -42,11 +42,26 @@ public class SolicitarVerificacionCelular {
             UUID verificacionId, String destinoEnmascarado, OffsetDateTime expiraEn, long reenviarEnSegundos) {}
 
     public Resultado ejecutar(String telefono, UUID idempotencia, String ip, String agente, ContextoSesion ctx) {
+        return mandar(telefono, idempotencia, ip, agente, false, ctx);
+    }
+
+    /** CU-04 §2a: el codigo de quien no tiene otro canal. Tiene su parte de los topes, que el alta no puede gastar. */
+    Resultado paraEntrar(String telefono, String ip, String agente, ContextoSesion ctx) {
+        return mandar(telefono, UUID.randomUUID(), ip, agente, true, ctx);
+    }
+
+    private Resultado mandar(
+            String telefono,
+            UUID idempotencia,
+            String ip,
+            String agente,
+            boolean deIngreso,
+            ContextoSesion ctx) {
         if (!pasarela.habilitado()) {
             throw noDisponible();
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        var preparada = transaccion.execute(s -> repositorio.preparar(telefono, idempotencia, ip, agente, ahora, ctx));
+        var preparada = transaccion.execute(s -> repositorio.preparar(telefono, idempotencia, ip, agente, ahora, deIngreso, ctx));
         var expira = preparada.expiraEn();
         if (preparada.nueva()) {
             // Fuera de la transaccion: una llamada de red adentro la deja abierta esperando a la pasarela.

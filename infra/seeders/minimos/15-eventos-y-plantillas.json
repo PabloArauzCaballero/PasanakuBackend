@@ -155,6 +155,19 @@
           "activo": true
         },
         {
+          "tipo": "CORREO_DE_LA_CUENTA_CAMBIADO",
+          "descripcion": "Se agregó o cambió el correo de la cuenta: queda en la app y se avisa al correo anterior",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
+        },
+        {
           "tipo": "RETIRO_SOLICITADO",
           "descripcion": "Se pidió un retiro desde la billetera",
           "categoria": "SEGURIDAD",
@@ -3349,6 +3362,19 @@
           "activa": true
         },
         {
+          "codigo": "CORREO_DE_LA_CUENTA_CAMBIADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CORREO_DE_LA_CUENTA_CAMBIADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso al correo anterior de que la cuenta cambió de correo (CU-09)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "RETIRO_SOLICITADO_IN_APP",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -5540,6 +5566,19 @@
           },
           "canal": "IN_APP",
           "descripcion": "Aviso al dueño de un dato: alguien intentó abrir una cuenta con él (F1.L4.M13, sin enumeración de cuentas)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CORREO_DE_LA_CUENTA_CAMBIADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CORREO_DE_LA_CUENTA_CAMBIADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Aviso en la app de que la cuenta cambió de correo (CU-09)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -9475,6 +9514,21 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "CORREO_DE_LA_CUENTA_CAMBIADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se cambió el correo de tu cuenta",
+          "cuerpo": "Se agregó o cambió el correo de tu cuenta de AportaYa. Durante 24 horas no se puede retirar ni transferir plata. Si fuiste vos, no hagas nada. Si no fuiste vos, recuperá tu clave desde la app y escribinos a soporte. AportaYa nunca te pide tu clave ni tu código.",
+          "variables": {},
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "RETIRO_SOLICITADO_IN_APP"
           },
           "version": 1,
@@ -13154,6 +13208,21 @@
           "idioma": "es-BO",
           "asunto": "Alguien intentó abrir una cuenta con tus datos",
           "cuerpo": "Alguien intentó abrir una cuenta en AportaYa con un dato tuyo. No se creó nada ni se tocó tu cuenta. Si fuiste vos, ingresá o recuperá tu clave desde la app. Si no fuiste vos, no hagas nada. AportaYa nunca te pide tu clave ni tu código.",
+          "variables": {},
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CORREO_DE_LA_CUENTA_CAMBIADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se cambió el correo de tu cuenta",
+          "cuerpo": "Se agregó o cambió el correo de tu cuenta de AportaYa. Durante 24 horas no se puede retirar ni transferir plata. Si fuiste vos, no hagas nada. Si no fuiste vos, recuperá tu clave desde la app y escribinos a soporte. AportaYa nunca te pide tu clave ni tu código.",
           "variables": {},
           "botones": null,
           "url_encabezado_media": null,

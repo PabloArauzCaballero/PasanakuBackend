@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
 
 /** CU-01 · ADR-100 · agotar el canal no puede ser barato: ninguna red ni numero gasta lo de todos. */
-@TestPropertySource(properties = "aportaya.identidad.whatsapp.total-por-dia=35")
+@TestPropertySource(
+        properties = {
+            "aportaya.identidad.whatsapp.total-por-dia=35",
+            "aportaya.identidad.whatsapp.reserva-ingreso-por-dia=10"
+        })
 class CU01TopesDelCelularTest extends BaseDeCelular {
 
     @Test
@@ -48,7 +52,7 @@ class CU01TopesDelCelularTest extends BaseDeCelular {
 
     @Test
     @DisplayName(
-            "Dadas muchas redes adivinando · Cuando se llega al total · Entonces la pasarela no recibe mas de cincuenta")
+            "Dadas muchas redes adivinando en el alta · Cuando se llega a su parte · Entonces la pasarela no recibe mas de treinta y cinco")
     void elTotalQuedaDebajoDelTopeDeLaPasarela() {
         int frenados = 0;
         for (int i = 0; i < 12; i++) {
@@ -61,8 +65,8 @@ class CU01TopesDelCelularTest extends BaseDeCelular {
                 }
             }
         }
-        assertThat(doble().comprobaciones.get()).isEqualTo(50);
-        assertThat(frenados).isEqualTo(10);
+        assertThat(doble().comprobaciones.get()).isEqualTo(35);
+        assertThat(frenados).isEqualTo(25);
     }
 
     @Test
@@ -80,29 +84,25 @@ class CU01TopesDelCelularTest extends BaseDeCelular {
 
     @Test
     @DisplayName(
-            "Dado el total del cuarto de hora o del dia · Cuando se agota · Entonces el canal no esta disponible y se ofrece el correo")
+            "Dada la parte del alta en la hora o en el dia · Cuando se agota · Entonces el canal no esta disponible y se ofrece el correo")
     void agotadoElTotalSeOfreceElCorreo() {
-        pedirDesdeSeisRedes();
+        for (int i = 0; i < 20; i++) {
+            pedirDesde(TelefonosDePrueba.unico(), "10.4." + (i / 5) + ".1", UUID.randomUUID());
+        }
         assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.5.0.1", UUID.randomUUID())))
                 .isEqualTo("AP-CU01-23");
 
         dsl.execute(
                 """
-                        UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '20 minutes'\
-                         WHERE canal_entrega = 'WHATSAPP' AND emitido_en > now() - interval '15 minutes'""");
+                        UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '61 minutes'\
+                         WHERE canal_entrega = 'WHATSAPP' AND emitido_en > now() - interval '1 hour'""");
         for (int i = 0; i < 5; i++) {
             pedirDesde(TelefonosDePrueba.unico(), "10.5.0.2", UUID.randomUUID());
         }
 
         assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.5.0.3", UUID.randomUUID())))
                 .isEqualTo("AP-CU01-23");
-        assertThat(doble().envios.get()).isEqualTo(35);
-    }
-
-    private void pedirDesdeSeisRedes() {
-        for (int i = 0; i < 30; i++) {
-            pedirDesde(TelefonosDePrueba.unico(), "10.4." + (i / 5) + ".1", UUID.randomUUID());
-        }
+        assertThat(doble().envios.get()).isEqualTo(25);
     }
 
     private void fallarCincoVeces(String ip) {

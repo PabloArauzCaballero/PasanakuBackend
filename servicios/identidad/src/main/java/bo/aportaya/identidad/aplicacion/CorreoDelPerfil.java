@@ -45,6 +45,7 @@ public class CorreoDelPerfil {
     private final CorreoDeVerificacion envio;
     private final GeneradorDeCodigoDeCorreo codigos;
     private final CupoDeCorreos cupo;
+    private final FueraDeLaRespuesta fuera;
     private final TransactionTemplate transaccion;
     private final Reloj reloj;
     private final PisoDeRespuesta piso;
@@ -61,6 +62,7 @@ public class CorreoDelPerfil {
             CorreoDeVerificacion envio,
             GeneradorDeCodigoDeCorreo codigos,
             CupoDeCorreos cupo,
+            FueraDeLaRespuesta fuera,
             TransactionTemplate transaccion,
             Reloj reloj,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs,
@@ -75,6 +77,7 @@ public class CorreoDelPerfil {
         this.envio = envio;
         this.codigos = codigos;
         this.cupo = cupo;
+        this.fuera = fuera;
         this.transaccion = transaccion;
         this.reloj = reloj;
         this.piso = new PisoDeRespuesta(pisoMs);
@@ -101,6 +104,7 @@ public class CorreoDelPerfil {
         }
     }
 
+    // El contexto se usa desde otro hilo: es un valor, no la sesion del pedido.
     private CodigoPedido mandar(String correo, UUID pedido, InvitacionesDeCuenta.Origen origen, ContextoSesion ctx) {
         ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, ctx.traza());
         OffsetDateTime ahora = ahora();
@@ -114,22 +118,23 @@ public class CorreoDelPerfil {
         }));
         var salida = preparada.salida();
         if (preparada.nueva()) {
-            try {
-                boolean ajeno = transaccion.execute(
-                        t -> datos.conContexto(sistema, dsl -> vinculos.esDeOtraCuenta(dsl, correo, ctx.usuarioId())));
-                if (ajeno) {
-                    avisoAlDuenio.avisar(correo, sistema);
-                } else if (codigos.seEnviaPorCorreo()) {
-                    envio.enviarCodigo(correo, preparada.codigo(), Duration.between(ahora, salida.expiraEn()));
-                }
-            } catch (RuntimeException fallo) {
-                cupo.devolver(preparada.reserva(), fallo);
-                transaccion.executeWithoutResult(
-                        t -> verificaciones.invalidarPorFalloDeEnvio(salida.verificacionId(), ahora, sistema));
-                throw new ErrorDeNegocio(CodigoError.de(1, 7), "No pudimos enviar el correo. Intenta nuevamente.");
-            }
             transaccion.executeWithoutResult(
                     t -> verificaciones.marcarEnviada(salida.verificacionId(), ahora, sistema));
+            // Libre o de otra cuenta, se responde ya: lo que difiere entre los dos pasa despues, en otro hilo.
+            fuera.ejecutar("codigo del correo del perfil", () -> {
+                try {
+                    boolean ajeno = transaccion.execute(t ->
+                            datos.conContexto(sistema, dsl -> vinculos.esDeOtraCuenta(dsl, correo, ctx.usuarioId())));
+                    if (ajeno) {
+                        avisoAlDuenio.avisar(correo, sistema);
+                    } else if (codigos.seEnviaPorCorreo()) {
+                        envio.enviarCodigo(correo, preparada.codigo(), Duration.between(ahora, salida.expiraEn()));
+                    }
+                } catch (RuntimeException fallo) {
+                    cupo.devolver(preparada.reserva(), fallo);
+                    throw fallo;
+                }
+            });
         }
         return new CodigoPedido(salida.verificacionId(), salida.destinoEnmascarado(), salida.expiraEn());
     }

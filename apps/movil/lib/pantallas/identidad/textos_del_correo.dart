@@ -19,6 +19,9 @@ abstract final class TextosDelCorreo {
   static const clave = 'Contraseña actual';
   static const enviar = 'Enviar código';
   static const enviando = 'Enviando código…';
+  static const antesDeConfirmar =
+      'Al confirmar, durante 24 horas no vas a poder retirar ni transferir '
+      'plata.';
   static const revisa = 'Buscá el código en';
   static const otroCorreo = 'Usar otro correo';
   static const comprobando = 'Comprobando código…';

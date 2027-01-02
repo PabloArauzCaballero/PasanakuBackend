@@ -43,7 +43,10 @@ public class VerificacionCelularRepositorio {
             String ip,
             String agente,
             OffsetDateTime ahora,
+            boolean deIngreso,
             ContextoSesion ctx) {
+        // La marca del codigo de ingreso: los topes le guardan su parte.
+        String clave = (deIngreso ? LimitesDelCodigoDeCelular.DE_INGRESO : "") + claveIdempotencia;
         return datos.conContexto(ctx, dsl -> {
             String huella = proteccion.huellaDestino(telefono);
             // Un turno para todos los envios: los topes por red y total solo son exactos si se cuentan de a uno.
@@ -64,7 +67,7 @@ public class VerificacionCelularRepositorio {
                         SELECT id, destino_enmascarado, expira_en, estado, firma_hmac FROM identidad.token_verificacion\
                          WHERE proposito = ? AND clave_idempotencia = ?""",
                     PROPOSITO,
-                    claveIdempotencia.toString());
+                    clave);
             if (previa != null) {
                 String estado = previa.get("estado", String.class);
                 boolean util = "EMITIDO".equals(estado) || "ENVIADO".equals(estado);
@@ -78,7 +81,7 @@ public class VerificacionCelularRepositorio {
                         reenviarEn,
                         false);
             }
-            limites.verificar(dsl, huella, ip, ahora, pol);
+            limites.verificar(dsl, huella, ip, ahora, pol, deIngreso);
             UUID id = ids.nuevo();
             OffsetDateTime expira = ahora.plusSeconds(pol.get("ttl_segundos", Integer.class));
             String destino = enmascarar(telefono);
@@ -102,7 +105,7 @@ public class VerificacionCelularRepositorio {
                     ip,
                     TextoDeVerificacion.limitar(agente, 255),
                     UUID.fromString(ctx.traza().id()),
-                    claveIdempotencia.toString(),
+                    clave,
                     huella);
             return new Preparada(id, destino, expira, reenviarEn, true);
         });
@@ -157,10 +160,18 @@ public class VerificacionCelularRepositorio {
      * False: no hay codigo que probar (otro numero, vencido, usado o sin intentos).
      */
     public boolean gastarIntento(UUID id, String telefono, OffsetDateTime ahora, ContextoSesion ctx) {
+        return gastar(id, telefono, ahora, false, ctx);
+    }
+
+    public boolean gastarIntentoDeIngreso(UUID id, String telefono, OffsetDateTime ahora, ContextoSesion ctx) {
+        return gastar(id, telefono, ahora, true, ctx);
+    }
+
+    private boolean gastar(UUID id, String telefono, OffsetDateTime ahora, boolean deIngreso, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             // De a uno: los topes de confirmaciones solo son exactos si cada intento ve los anteriores.
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended('identidad.confirmacion-por-whatsapp', 0))");
-            limites.verificarConfirmacion(dsl, id, ahora);
+            limites.verificarConfirmacion(dsl, id, ahora, deIngreso);
             return dsl.execute(
                             """
                         UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos + 1\

@@ -534,6 +534,14 @@ Entonces el codigo llega por WhatsApp
 Dado el techo pasado
 Cuando quien no sabe la clave prueba claves o codigos
 Entonces no sale nada y no entra
+
+Dado el codigo del ingreso
+Cuando se comprueba
+Entonces la pasarela se consulta sin transaccion abierta
+
+Dado el alta agotada por otros, tambien con su numero
+Cuando quien solo tiene celular entra
+Entonces su codigo sale y sirve
 ```
 
 ### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)

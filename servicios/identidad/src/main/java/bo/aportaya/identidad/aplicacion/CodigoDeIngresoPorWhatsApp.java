@@ -3,6 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import bo.aportaya.identidad.infraestructura.VerificacionCelularRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
@@ -12,6 +13,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -33,6 +35,7 @@ public class CodigoDeIngresoPorWhatsApp {
     private final SolicitarVerificacionCelular pedir;
     private final VerificacionCelularRepositorio repositorio;
     private final TransactionTemplate aparte;
+    private final TransactionTemplate delIngreso;
     private final Executor ejecutor;
 
     public CodigoDeIngresoPorWhatsApp(
@@ -43,6 +46,7 @@ public class CodigoDeIngresoPorWhatsApp {
         this.pasarela = pasarela;
         this.pedir = pedir;
         this.repositorio = repositorio;
+        this.delIngreso = new TransactionTemplate(transacciones);
         this.aparte = new TransactionTemplate(transacciones);
         this.aparte.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.ejecutor = new ThreadPoolExecutor(
@@ -58,6 +62,32 @@ public class CodigoDeIngresoPorWhatsApp {
                 },
                 // Cola llena: la persona pide otro. Rechazar con error contaria que la clave estaba bien.
                 new ThreadPoolExecutor.DiscardPolicy());
+    }
+
+    /** El ingreso llego al codigo del celular: se deshace lo hecho y se pregunta a la pasarela sin transaccion. */
+    static final class FaltaComprobarElCelular extends RuntimeException {
+        private final transient String telefono;
+
+        FaltaComprobarElCelular(String telefono) {
+            super(null, null, false, false);
+            this.telefono = telefono;
+        }
+    }
+
+    /**
+     * CU-04 §2a: una pasarela lenta no puede dejar abierta la transaccion del ingreso, con su candado de la persona. Si hace
+     * falta comprobar, se deshace, se pregunta y se repite entero con la respuesta.
+     */
+    ResultadoDeAutenticacion sinLaPasarelaAdentro(
+            EntradaAutenticacion entrada,
+            OffsetDateTime ahora,
+            Function<Optional<Boolean>, ResultadoDeAutenticacion> ingreso) {
+        try {
+            return delIngreso.execute(t -> ingreso.apply(Optional.empty()));
+        } catch (FaltaComprobarElCelular falta) {
+            boolean vale = validar(falta.telefono, entrada.factorPresentado().orElseThrow(), entrada, ahora);
+            return delIngreso.execute(t -> ingreso.apply(Optional.of(vale)));
+        }
     }
 
     /** El numero al que se le puede mandar: el que ella confirmo por WhatsApp. Vacio con el canal apagado. */
@@ -77,7 +107,7 @@ public class CodigoDeIngresoPorWhatsApp {
                 "codigo del ingreso por WhatsApp",
                 () -> ejecutor.execute(() -> {
                     try {
-                        pedir.ejecutar(telefono, UUID.randomUUID(), ip, agente, contexto(traza));
+                        pedir.paraEntrar(telefono, ip, agente, contexto(traza));
                     } catch (ErrorDeNegocio topeOCaida) {
                         // Sin numero ni codigo en ningun registro (regla 90.2): la persona vuelve a pedirlo.
                     }
@@ -92,7 +122,7 @@ public class CodigoDeIngresoPorWhatsApp {
             return false;
         }
         try {
-            if (!aparte.execute(t -> repositorio.gastarIntento(id.get(), telefono, ahora, ctx))) {
+            if (!aparte.execute(t -> repositorio.gastarIntentoDeIngreso(id.get(), telefono, ahora, ctx))) {
                 return false;
             }
         } catch (ErrorDeNegocio tope) {
