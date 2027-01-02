@@ -4,6 +4,12 @@ import 'retorno_de_invitacion.dart';
 const int _largoMaximo = 300;
 const String _prefijoDeInvitacion = '/pasanaku/unirse';
 
+/// El único destino que nombra algo: la orden de recarga de la que habla el aviso. El
+/// servidor de la app vuelve a comprobar que sea de quien la abre.
+final _recarga = RegExp(
+  r'^/billetera/recargas/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+);
+
 /// Los destinos de los avisos push que no son también un enlace externo. Es la misma lista
 /// que cierra el servidor (`AvisoEnPantallaBloqueada.DESTINOS`): uno nuevo va en los dos
 /// lados. Solo pantallas para mirar; ninguna mueve dinero (pagar, retirar o transferir).
@@ -65,6 +71,7 @@ String? rutaDelAviso(String? valor) {
 
   final permitida =
       destinosDeAvisos.contains(destino) ||
+      _recarga.hasMatch(destino) ||
       rutasBaseDeEnlaces.any(
         (base) => destino == base || destino.startsWith('$base/'),
       );

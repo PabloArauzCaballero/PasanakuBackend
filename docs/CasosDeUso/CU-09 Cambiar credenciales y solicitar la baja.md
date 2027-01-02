@@ -172,6 +172,16 @@ Hay una sola solicitud viva por operador y alcance. Cada acto emite, por outbox 
 transacción, el evento `identidad.usuario_interno_*` de la bitácora (con `actorId`, `actorRol`,
 `origen`, `afectadoId` y `motivo`) y el pedido de aviso al afectado y al oficial de cumplimiento (P-5).
 
+### 12 · Agregar o cambiar el correo desde el perfil
+
+La persona (no el personal, CU-194) vuelve a escribir su clave y el correo nuevo
+(`POST /usuarios/yo/correo/codigo`, 5 por día) y confirma el código que llega a ese correo
+(`POST /usuarios/yo/correo/confirmacion`). Un correo de otra cuenta recibe la misma respuesta y nunca se
+confirma. Al cambiar, se avisa al correo confirmado anterior, se anulan los códigos de recuperación
+vivos, queda el rastro de auditoría y, como en la recuperación de clave (ADR-099), durante 24 horas no
+se firma ningún acto de dinero ni se enrola un autenticador. Quien no tenía correo no tiene medio
+anterior al que avisar.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -482,6 +492,34 @@ Dada una cuenta del personal
 Cuando alguien pide recuperarla con ayuda
 Entonces ve lo mismo que con una inexistente
 Y el equipo no recibe nada
+
+Dada una cuenta sin correo
+Cuando lo confirma con su codigo
+Entonces queda y se audita
+
+Dada una cuenta con correo
+Cuando lo cambia
+Entonces se avisa al correo de antes
+
+Dada una clave equivocada
+Cuando pide el codigo
+Entonces no sale nada y al insistir espera
+
+Dado un correo de otra cuenta
+Cuando lo pide
+Entonces recibe lo mismo y nunca lo confirma
+
+Dado un codigo de otra cuenta o del alta
+Cuando se usa en el perfil
+Entonces no sirve
+
+Dado el tope diario por persona
+Cuando pide uno mas
+Entonces se rechaza aunque sea otro correo
+
+Dada una cuenta suspendida
+Cuando pide el codigo
+Entonces no puede cambiar el correo
 ```
 
 ## Ver también

@@ -84,8 +84,10 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 6.0.0
+  version: 6.1.0
   description: >-
+    6.1.0 (2027-01-01, compatible) · se AGREGA listarObligacionesPorVencer, solo para la cuenta de servicio de
+    notificaciones (recordatorios de cuota).
     6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige
     `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR.
 
@@ -936,6 +938,30 @@ paths:
           description: No existe o no es de quien pregunta; sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-07 NO_VERIFICABLE: grupos no contesto; no se afirma la pertenencia (falla cerrado)
+
+  /aportes/obligaciones/abiertas-por-vencimiento:
+    get:
+      operationId: listarObligacionesPorVencer   # CU-81 · D-16
+      summary: Las cuotas que todavia se deben, por fecha de vencimiento, para recordarlas · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `notificaciones` para los recordatorios de aporte. Exige la identidad de servicio
+        `SERVICIO_NOTIFICACIONES`; una persona recibe 403. Abiertas con saldo (PENDIENTE, PROGRAMADO, PAGADO_PARCIAL,
+        VENCIDO, EN_MORA), ordenadas por (vencimiento, id). Solo identificadores, importe y fecha: ningun dato de contacto.
+        Para la pagina siguiente se mandan `proximoDespuesDe` y `proximoDespuesDeId`.
+      parameters:
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 60, default: 60 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada en el rango)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeObligacionesPorVencer' }
+        '400':
+          description: limite fuera de 1..60, rango invertido o cursor incompleto
 
   /aportes/participantes/{participanteId}/obligaciones-abiertas:
     get:
@@ -1860,6 +1886,27 @@ components:
       required: [activo]
       properties:
         activo: { type: boolean }
+    PaginaDeObligacionesPorVencer:
+      type: object
+      required: [obligaciones]
+      properties:
+        obligaciones:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/ObligacionPorVencer' }
+        proximoDespuesDe: { type: string, format: date }
+        proximoDespuesDeId: { type: string, format: uuid }
+
+    ObligacionPorVencer:
+      type: object
+      required: [obligacionId, grupoId, participanteId, saldoPendiente, fechaLimitePago]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        saldoPendiente: { $ref: '#/components/schemas/Dinero' }
+        fechaLimitePago: { type: string, format: date }
+
     PaginaDeObligaciones:
       type: object
       additionalProperties: false

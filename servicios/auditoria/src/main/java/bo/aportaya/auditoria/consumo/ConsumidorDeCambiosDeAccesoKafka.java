@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * El borde con Kafka de {@link RegistroDeCambiosDeAcceso} (GU-07): escucha por patron los temas de cambios de acceso de
- * identidad —{@code usuario_interno_*}, {@code rol_*}, {@code asignacion_rol_*} y {@code persona_clave_*}—, asi que un evento nuevo de CU-08 entra
+ * identidad —{@code usuario_interno_*}, {@code rol_*}, {@code asignacion_rol_*}, {@code persona_clave_*} y {@code persona_correo_*}—, asi que un evento nuevo de CU-08 entra
  * sin tocar esta clase.
  *
  * <p><b>Tolerante hacia adelante.</b> Lee del sobre del outbox ({@code event_id}, {@code type},
@@ -45,7 +45,7 @@ import org.springframework.stereotype.Component;
 public class ConsumidorDeCambiosDeAccesoKafka {
 
     static final String PATRON =
-            "aportaya\\.identidad\\.(usuario_interno|rol|asignacion_rol|cuenta_servicio|persona_clave)_[a-z_]+";
+            "aportaya\\.identidad\\.(usuario_interno|rol|asignacion_rol|cuenta_servicio|persona_clave|persona_correo)_[a-z_]+";
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final List<String> CAMPOS_DE_ACTOR = List.of("actorId", "operadorId", "otorgadoPor", "revocadoPor");
@@ -121,8 +121,8 @@ public class ConsumidorDeCambiosDeAccesoKafka {
         if (tipo.startsWith("identidad.usuario_interno_")) {
             return "usuario_interno";
         }
-        // CU-09: una persona recupero su clave. Es sobre la cuenta de la persona, no sobre un operador.
-        if (tipo.equals("identidad.persona_clave_recuperada")) {
+        // CU-09: lo que una persona hace con su clave o su correo es sobre SU cuenta, no sobre un operador.
+        if (tipo.startsWith("identidad.persona_")) {
             return "usuario";
         }
         if (tipo.startsWith("identidad.cuenta_servicio_")) {

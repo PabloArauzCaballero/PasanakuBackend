@@ -13,11 +13,11 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,10 +63,10 @@ public class CU81ProgramarRecordatorios {
             // son las filas con grupo_id nulo. No se inventa una escalera por omision.
             boolean hayPropia = escalones.stream().anyMatch(ProgramacionRepositorio.Escalon::esDelGrupo);
 
-            Map<EscaleraDeRecordatorios.Escalon, Integer> desfases = desfasesDe(escalones);
-            List<EscaleraDeRecordatorios.Paso> pasos =
-                    EscaleraDeRecordatorios.calcular(entrada.vencimiento(), desfases);
-            Optional<EscaleraDeRecordatorios.Escalon> escalonHoy = EscaleraDeRecordatorios.escalonDeHoy(pasos, hoy);
+            Optional<EscaleraDeRecordatorios.Escalon> escalonHoy = vigentesDe(escalones).stream()
+                    .filter(e -> entrada.vencimiento().plusDays(e.desfaseDias()).equals(hoy))
+                    .map(e -> EscaleraDeRecordatorios.escalonDe(e.desfaseDias()))
+                    .findFirst();
 
             List<DetalleObligacion> detalle = new ArrayList<>();
             int enviados = 0;
@@ -112,29 +112,17 @@ public class CU81ProgramarRecordatorios {
     }
 
     /**
-     * Traduce las filas de {@code programacion_recordatorio} a los cuatro escalones.
-     *
-     * <p>El signo del desfase decide: negativo es antes del vencimiento, cero es el
-     * dia, y positivo es despues. Es el mismo criterio con que se guarda la fila.
+     * Las filas que rigen: TODAS las de cada tramo (antes, el dia, gracia, despues), y en un tramo donde el grupo definio
+     * las suyas, solo las del grupo.
      */
-    static Map<EscaleraDeRecordatorios.Escalon, Integer> desfasesDe(List<ProgramacionRepositorio.Escalon> escalones) {
-        Map<EscaleraDeRecordatorios.Escalon, Integer> desfases = new EnumMap<>(EscaleraDeRecordatorios.Escalon.class);
-        for (var fila : escalones) {
-            int dias = fila.desfaseDias();
-            EscaleraDeRecordatorios.Escalon cual;
-            if (dias < 0) {
-                cual = EscaleraDeRecordatorios.Escalon.PREVIO;
-            } else if (dias == 0) {
-                cual = EscaleraDeRecordatorios.Escalon.VENCIMIENTO;
-            } else if (dias <= 3) {
-                cual = EscaleraDeRecordatorios.Escalon.GRACIA;
-            } else {
-                cual = EscaleraDeRecordatorios.Escalon.POST_GRACIA;
-            }
-            // El del grupo gana: la consulta ya los ordeno con el propio primero.
-            desfases.putIfAbsent(cual, dias);
-        }
-        return desfases;
+    static List<ProgramacionRepositorio.Escalon> vigentesDe(List<ProgramacionRepositorio.Escalon> escalones) {
+        var delGrupo = escalones.stream()
+                .filter(ProgramacionRepositorio.Escalon::esDelGrupo)
+                .map(e -> EscaleraDeRecordatorios.escalonDe(e.desfaseDias()))
+                .collect(Collectors.toSet());
+        return escalones.stream()
+                .filter(e -> e.esDelGrupo() || !delGrupo.contains(EscaleraDeRecordatorios.escalonDe(e.desfaseDias())))
+                .toList();
     }
 
     public record Obligacion(UUID obligacionId, UUID usuarioId, boolean yaPago, boolean suprimido, int enviosPrevios) {}

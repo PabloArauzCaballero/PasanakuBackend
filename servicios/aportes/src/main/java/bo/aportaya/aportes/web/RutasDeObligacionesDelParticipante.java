@@ -3,14 +3,20 @@ package bo.aportaya.aportes.web;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
+import bo.aportaya.aportes.aplicacion.ConsultarObligacionesPorVencer;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.dominio.ObligacionAPagar;
+import bo.aportaya.aportes.dominio.ObligacionPorVencer.Cursor;
+import bo.aportaya.aportes.web.generado.modelo.PaginaDeObligacionesPorVencer;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 /**
@@ -33,6 +39,34 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
         super(cu21, sesion, grupos, conSaldo);
         this.sesion = sesion;
         this.obligacionesDelParticipante = obligacionesDelParticipante;
+    }
+
+    private ObjectProvider<ConsultarObligacionesPorVencer> porVencer;
+
+    /** Por setter y por proveedor, como las demas piezas de la cadena. */
+    @Autowired
+    void conObligacionesPorVencer(ObjectProvider<ConsultarObligacionesPorVencer> porVencer) {
+        this.porVencer = porVencer;
+    }
+
+    /** D-16: que cuotas recordar; solo la identidad de servicio de notificaciones (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_NOTIFICACIONES")
+    public ResponseEntity<PaginaDeObligacionesPorVencer> listarObligacionesPorVencer(
+            LocalDate desde, LocalDate hasta, Integer limite, LocalDate despuesDe, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-81", desde.toString());
+        if (desde.isAfter(hasta) || (despuesDe == null) != (despuesDeId == null)) {
+            return ResponseEntity.badRequest().build();
+        }
+        var pagina = porVencer
+                .getObject()
+                .entre(
+                        desde,
+                        hasta,
+                        Optional.ofNullable(despuesDe).map(f -> new Cursor(f, despuesDeId)),
+                        limite == null ? 60 : limite,
+                        sesion.actual());
+        return ResponseEntity.ok(MapeoDeObligacionesPorVencer.de(pagina));
     }
 
     /**

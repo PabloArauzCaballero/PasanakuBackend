@@ -3432,6 +3432,135 @@
     }
   },
   {
+    "id": "aportes-listarObligacionesPorVencer",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/aportes/obligaciones/abiertas-por-vencimiento",
+    "operationId": "listarObligacionesPorVencer",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Las cuotas que todavia se deben, por fecha de vencimiento, para recordarlas · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `notificaciones` para los recordatorios de aporte. Exige la identidad de servicio `SERVICIO_NOTIFICACIONES`; una persona recibe 403. Abiertas con saldo (PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO, EN_MORA), ordenadas por (vencimiento, id). Solo identificadores, importe y fecha: ningun dato de contacto. Para la pagina siguiente se mandan `proximoDespuesDe` y `proximoDespuesDeId`.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarObligacionesPorVencer`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "politica_mora",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_mora` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarObligacionesPorVencer",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeObligacionesPorVencer",
+      "campos": [
+        {
+          "nombre": "obligaciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo obligaciones de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "1",
+      "hasta": "1",
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "obligaciones": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada en el rango)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "limite fuera de 1..60, rango invertido o cursor incompleto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-listarMisObligacionesAbiertas",
     "servicio": "aportes",
     "metodo": "GET",
@@ -62665,6 +62794,127 @@
     }
   },
   {
+    "id": "grupos-consultarDestinatariosDeAvisos",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/destinatarios-de-avisos",
+    "operationId": "consultarDestinatariosDeAvisos",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "A quien avisar de un hecho de un grupo · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `notificaciones` para los avisos de un grupo (recordatorios de cuota y avisos del fondo). Exige la identidad de servicio `SERVICIO_NOTIFICACIONES`; una persona recibe 403. Solo identificadores, nombre del grupo y turnos: ni telefono, ni correo, ni documento, ni alias. Un integrante por participante vinculado con cupo (con varios cupos sale su primer turno), a lo sumo tantos como cupos del grupo (40). Grupo inexistente: 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarDestinatariosDeAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarDestinatariosDeAvisos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DestinatariosDeAvisos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "cuposTotales",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo cuposTotales de la operación"
+        },
+        {
+          "nombre": "fechaSorteo",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaSorteo de la operación"
+        },
+        {
+          "nombre": "cancelado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El grupo se canceló y sus cuotas no se recuerdan."
+        },
+        {
+          "nombre": "integrantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo integrantes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "cuposTotales": 1,
+      "fechaSorteo": "2026-10-20",
+      "cancelado": true,
+      "integrantes": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los destinatarios del grupo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El grupo no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-consultarTitularDelParticipante",
     "servicio": "grupos",
     "metodo": "GET",
@@ -70508,6 +70758,207 @@
         "http": 200,
         "condicion": "El perfil de quien pregunta",
         "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-pedirCodigoDeCorreoDelPerfil",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/yo/correo/codigo",
+    "operationId": "pedirCodigoDeCorreoDelPerfil",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Pedir el codigo para agregar o cambiar el correo propio",
+    "explicacionNegocio": "La persona vuelve a poner su clave y el codigo sale al correo nuevo. Un correo que ya es de otra cuenta recibe la misma respuesta que uno libre y el codigo no se manda.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirCodigoDeCorreoDelPerfil`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `pedirCodigoDeCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `pedirCodigoDeCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "SolicitudDeCorreoDelPerfil",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "claveActual",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 128",
+          "descripcion": "Campo claveActual de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "correo": "Ejemplo de texto",
+      "claveActual": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Codigo pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarCorreoDelPerfil",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/yo/correo/confirmacion",
+    "operationId": "confirmarCorreoDelPerfil",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Confirmar el codigo y dejar el correo nuevo en la cuenta",
+    "explicacionNegocio": "Solo sirve el codigo que esta misma cuenta pidio con su clave. Al correo de antes, si lo habia, le llega un aviso, y durante el plazo de espera no se firman actos con plata (AP-CU09-14).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarCorreoDelPerfil`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `confirmarCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `confirmarCorreoDelPerfil`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConfirmacionDeCorreoDelPerfil",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CorreoDelPerfilConfirmado",
+      "campos": [
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "correo": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "destinoEnmascarado": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Correo guardado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -98263,6 +98714,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "El QR dinamico que paga ESTA orden, tal como lo emitio el proveedor. Ausente si el proveedor no emite QR. `origen` PRUEBA es un QR de ambiente de prueba que ningun banco puede pagar: la app lo muestra con un sello y ofrece «Simular pago»."
+        },
+        {
+          "nombre": "cobroRecibido",
+          "tipo": "CobroRecibidoDeRecarga",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-174. Presente solo al consultar la orden propia, cuando el banco cobro y la plata no entro sola al saldo. `EN_REVISION`: no hay que pagar de nuevo (viaja sin `cobroQr`). `ACREDITADO`: se reviso y ya esta en el saldo. `NO_COBRADO`: se reviso y el banco no la habia cobrado. No cambia `estado`."
         }
       ]
     },
@@ -98291,6 +98749,10 @@
       "cobroQr": {
         "contenido": {},
         "origen": {}
+      },
+      "cobroRecibido": {
+        "estado": {},
+        "monto": {}
       }
     },
     "decisiones": [
@@ -98413,6 +98875,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "El QR dinamico que paga ESTA orden, tal como lo emitio el proveedor. Ausente si el proveedor no emite QR. `origen` PRUEBA es un QR de ambiente de prueba que ningun banco puede pagar: la app lo muestra con un sello y ofrece «Simular pago»."
+        },
+        {
+          "nombre": "cobroRecibido",
+          "tipo": "CobroRecibidoDeRecarga",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-174. Presente solo al consultar la orden propia, cuando el banco cobro y la plata no entro sola al saldo. `EN_REVISION`: no hay que pagar de nuevo (viaja sin `cobroQr`). `ACREDITADO`: se reviso y ya esta en el saldo. `NO_COBRADO`: se reviso y el banco no la habia cobrado. No cambia `estado`."
         }
       ]
     },
@@ -98430,6 +98899,10 @@
       "cobroQr": {
         "contenido": {},
         "origen": {}
+      },
+      "cobroRecibido": {
+        "estado": {},
+        "monto": {}
       }
     },
     "decisiones": [

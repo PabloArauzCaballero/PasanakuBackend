@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.RespuestaFueraDeContrato;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 
 /**
  * H12.S1.M2 · {@link GruposParaAvisosPorHttp} y {@link AportesParaAvisosPorHttp} contra el DOBLE que sirve el ejemplo del
@@ -151,7 +155,7 @@ class GruposYAportesParaAvisosPorHttpTest {
 
     @Test
     @DisplayName(
-            "rechaza aportes fuera del pacto: saldo negativo, tres decimales, moneda que no se opera, fuera del rango, cursor a medias, mas que el limite, 404")
+            "rechaza aportes fuera del pacto: saldo negativo, tres decimales, moneda que no se opera, fuera del rango (esas cuotas se cuentan y se apartan), cursor a medias, mas que el limite, 404")
     void aportesInvalido() {
         String[][] cambios = {
             {"saldoPendiente", "{\"monto\":\"-1.00\",\"moneda\":\"BOB\"}"},
@@ -159,14 +163,22 @@ class GruposYAportesParaAvisosPorHttpTest {
             {"saldoPendiente", "{\"monto\":\"1.00\",\"moneda\":\"EUR\"}"},
             {"fechaLimitePago", "\"2027-01-01\""},
         };
+        var registro = new ListAppender<ILoggingEvent>();
+        registro.start();
+        ((Logger) LoggerFactory.getLogger(AportesParaAvisosPorHttp.class)).addAppender(registro);
         for (String[] cambio : cambios) {
             String cuerpo = Pactos.texto(Pactos.ejemplo(APORTES, "abiertas"))
                     .replaceFirst("\"" + cambio[0] + "\":(\\{[^}]*}|\"[^\"]*\")", "\"" + cambio[0] + "\":" + cambio[1]);
             dueno.responde(200, cuerpo);
-            assertThatThrownBy(() -> aportes.abiertas(DESDE, HASTA, null, 60, CORRELACION))
-                    .as(cuerpo)
-                    .isInstanceOf(RespuestaFueraDeContrato.class);
+            var pagina = aportes.abiertas(DESDE, HASTA, null, 60, CORRELACION);
+            assertThat(pagina.obligaciones()).as(cuerpo).isEmpty();
+            assertThat(pagina.ilegibles()).as(cuerpo).isEqualTo(1);
         }
+        assertThat(registro.list).hasSize(cambios.length).allSatisfy(linea -> assertThat(linea.getFormattedMessage())
+                .contains(Pactos.ejemplo(APORTES, "abiertas")
+                        .findValue("obligacionId")
+                        .asText())
+                .doesNotContain("-1.00", "1.005", "EUR"));
         ObjectNode aMedias = Pactos.ejemplo(APORTES, "abiertas").put("proximoDespuesDe", "2026-12-05");
         dueno.responde(200, Pactos.texto(aMedias));
         assertThatThrownBy(() -> aportes.abiertas(DESDE, HASTA, null, 60, CORRELACION))

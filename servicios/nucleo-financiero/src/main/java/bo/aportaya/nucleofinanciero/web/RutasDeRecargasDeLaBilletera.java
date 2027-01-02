@@ -6,6 +6,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.AsientoDeRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CobroQrRecarga;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CobroRecibidoDeRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.DiscrepanciaDeRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ItemRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.LineaDeAsientoDeRecarga;
@@ -117,6 +118,13 @@ abstract class RutasDeRecargasDeLaBilletera extends RutasDelMercadoDeLaBilletera
             cobro.setContenido(qr.contenido());
             cobro.setOrigen(CobroQrRecarga.OrigenEnum.fromValue(qr.origen()));
             respuesta.setCobroQr(cobro);
+        });
+        vista.cobro().ifPresent(c -> {
+            var recibido = new CobroRecibidoDeRecarga();
+            recibido.setEstado(
+                    CobroRecibidoDeRecarga.EstadoEnum.fromValue(c.estado().name()));
+            recibido.setMonto(MapeoDeBilletera.dinero(c.monto()));
+            respuesta.setCobroRecibido(recibido);
         });
         return ResponseEntity.ok(respuesta);
     }

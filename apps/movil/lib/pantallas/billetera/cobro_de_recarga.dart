@@ -17,6 +17,7 @@ import 'acciones_del_cobro.dart';
 import 'disposicion_del_cobro.dart';
 import 'pasos_para_pagar.dart';
 import 'recarga_acreditada.dart';
+import 'recarga_cobrada.dart';
 import 'recarga_sin_qr.dart';
 import 'reanudar_al_volver.dart';
 import 'resultado_de_recarga.dart';
@@ -79,8 +80,8 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
   @override
   Widget build(BuildContext context) {
     ref.listen(seguimientoDeRecargaProvider(_ordenId), (anterior, siguiente) {
-      final antes = anterior?.value?.estado;
-      if (siguiente.value?.estado == 'ACREDITADA' && antes != 'ACREDITADA') {
+      if (RecargaCobrada.entroAlSaldo(siguiente.value) &&
+          !RecargaCobrada.entroAlSaldo(anterior?.value)) {
         _alAcreditarse();
       }
     });
@@ -150,42 +151,46 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
     return ReanudarAlVolver(
       alVolver: () =>
           ref.read(seguimientoDeRecargaProvider(_ordenId).notifier).reanudar(),
-      child: DisposicionDelCobro(
-        principal: principal,
-        aviso: aviso,
-        secundario: [
-          if (!acreditadaPorElBanco && !cerrada && !sinQr) ...[
-            const PasosParaPagar(),
-            const SizedBox(height: Espacio.s5),
-          ],
-          if (!cerrada)
-            SaldoDeLaRecarga(
-              key: const ValueKey('saldo-de-la-recarga'),
-              cuentaId: widget.cuentaId,
-              saldoDespues: acreditada?.saldoDespues,
-            ),
-          if (!acreditadaPorElBanco &&
-              !cerrada &&
-              !sinQr &&
-              !dePrueba &&
-              !pago.hasError) ...[
-            const SizedBox(height: Espacio.s3),
-            Text(
-              TextosBilletera.recargaPendienteDetalle,
-              style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ],
-        accion: hayAccion
-            ? AccionesDelCobro(
-                acreditada: acreditadaPorElBanco,
-                simulable: simulable,
-                pagando: pago.isLoading,
-                pagar: _pagar,
-              )
-            : null,
-      ),
+      child:
+          RecargaCobrada.enLugarDe(vigente, widget.generarOtro) ??
+          DisposicionDelCobro(
+            principal: principal,
+            aviso: aviso,
+            secundario: [
+              if (!acreditadaPorElBanco && !cerrada && !sinQr) ...[
+                const PasosParaPagar(),
+                const SizedBox(height: Espacio.s5),
+              ],
+              if (!cerrada)
+                SaldoDeLaRecarga(
+                  key: const ValueKey('saldo-de-la-recarga'),
+                  cuentaId: widget.cuentaId,
+                  saldoDespues: acreditada?.saldoDespues,
+                ),
+              if (!acreditadaPorElBanco &&
+                  !cerrada &&
+                  !sinQr &&
+                  !dePrueba &&
+                  !pago.hasError) ...[
+                const SizedBox(height: Espacio.s3),
+                Text(
+                  TextosBilletera.recargaPendienteDetalle,
+                  style: Tipo.cuerpoChico.copyWith(
+                    color: Tokens.of(context).text2,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ],
+            accion: hayAccion
+                ? AccionesDelCobro(
+                    acreditada: acreditadaPorElBanco,
+                    simulable: simulable,
+                    pagando: pago.isLoading,
+                    pagar: _pagar,
+                  )
+                : null,
+          ),
     );
   }
 }

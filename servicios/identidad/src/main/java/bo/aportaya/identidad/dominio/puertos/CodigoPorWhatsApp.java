@@ -23,6 +23,8 @@ public interface CodigoPorWhatsApp {
             ENVIADO,
             SIN_WHATSAPP,
             ESPERAR,
+            /** El pedido salio y la respuesta no llego a tiempo: el mensaje puede llegar igual. */
+            INCIERTO,
             NO_DISPONIBLE
         }
 
@@ -36,6 +38,10 @@ public interface CodigoPorWhatsApp {
 
         public static Envio esperar(long segundos) {
             return new Envio(Estado.ESPERAR, segundos, 0);
+        }
+
+        public static Envio incierto() {
+            return new Envio(Estado.INCIERTO, 0, 0);
         }
 
         public static Envio noDisponible() {

@@ -12,6 +12,7 @@ import '../dominio/estado_alta.dart';
 import '../dominio/verificacion_celular.dart';
 import '../textos.dart';
 import '../textos_del_alta.dart';
+import 'al_vencer.dart';
 import 'bloque_de_formulario.dart';
 import 'tarjeta_de_confianza.dart';
 
@@ -97,7 +98,13 @@ class _PasoCelularState extends ConsumerState<PasoCelular> {
                   ),
                   const SizedBox(height: Espacio.s4),
                   if (estado.codigoConfirmado)
-                    const Text(TextosDelCelular.confirmado)
+                    AlVencer(
+                      hasta: celular.venceEn,
+                      alVencer: ref
+                          .read(altaProvider.notifier)
+                          .caducarConfirmacion,
+                      child: const Text(TextosDelCelular.confirmado),
+                    )
                   else
                     CampoOTP(
                       ejemplo: TextosDelAlta.ejemploCodigo,

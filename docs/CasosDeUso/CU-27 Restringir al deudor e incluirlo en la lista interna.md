@@ -70,6 +70,34 @@ normas: [ASFI Consumidor Financiero, protección de datos, debido proceso]
 | — | Orden de autoridad | Se aplica `SOLO_LECTURA` por [[CU-17 Bloquear saldo por orden de autoridad]] y solo se levanta con otra orden |
 | — | El usuario reclama la restricción | Va por [[CU-52 Atender un reclamo en plazo]]; la restricción sigue mientras se resuelve, y si el reclamo prospera se revierte con compensación |
 
+## Levantamiento al pagar (criterio 3)
+
+El abono que salda la deuda levanta la restricción en la misma transacción: `retirado_en`, `motivo_retiro`
+(«CU-27: se acredito el ultimo pago de la deuda»), sin persona en `retirado_por` (el sistema), línea en el historial
+del expediente y `garantia.restriccion_levantada` con `levantadaPor = SISTEMA`. Vale para la reposición, el sobrante
+y la imputación de un pago; dos pagos a la vez se ordenan por persona y un evento repetido no abona ni avisa.
+
+Restringir y levantar por pago van en fila por persona, no por expediente: dos expedientes no restringen a la vez y
+restringir mientras se acredita el ultimo pago no deja restringido a quien ya no debe (un expediente de cobranza con su
+deuda pagada y sin nada mas pendiente se rechaza con `AP-CU27-01`). La tabla no impide dos filas vigentes: el pago las
+tolera, levanta las de cobranza y deja las demas; la consulta dice el nivel mas severo y solo promete que pagando se
+levanta si todas son de cobranza.
+
+El levantamiento a mano y el del expediente que se resuelve a favor de la persona **no** toman ese candado: cada uno es
+una sola escritura condicionada a que la fila siga sin levantar (gana uno y sale un solo aviso) y solo quita filas; el del
+expediente corre ademas con el candado de ese expediente, y pedir ahi el de la persona invertiria el orden
+persona-expediente de CU-27, con riesgo de interbloqueo. Consecuencia: una restriccion pedida justo mientras Cobranza
+levanta la anterior puede responder con la que se esta levantando, como si hubiera llegado antes que el levantamiento.
+
+**No** se levanta: si la restricción no es de cobranza; con deuda viva, dada por perdida o sin confirmar; con otro
+expediente abierto sin deuda registrada; ni con un pago que ya estaba revertido.
+
+Abierto, sin regla escrita (a decidir por el dueño):
+
+- Si el pago se revierte **después** de levantar, la deuda vuelve y la restricción no.
+- Un atraso que el fondo no cubrió no tiene fila de deuda: pagar la cuota tarde no cierra el expediente y el
+  levantamiento sigue siendo de Cobranza.
+
 ## Postcondiciones
 
 - Ningún usuario restringido entra a un grupo nuevo mientras dure la causa.
@@ -147,7 +175,7 @@ export const ErroresCU27 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `restriccion.aplicada` (`garantia.usuario_restringido`) | Aviso por la app, el teléfono y el correo: quedó limitada, hasta cuándo y que pagar sigue abierto. Ni el motivo escrito ni el monto van en el aviso: se ven en la app, en «Tus casos». Pacto `garantia-notificaciones-usuario-restringido` | `COBRANZA_GESTIONAR` |
-| `restriccion.levantada` (`garantia.restriccion_levantada`) | Aviso y rehabilitación inmediata. Si llega antes que el de restringida, ese ya no sale. Pacto `garantia-notificaciones-restriccion-levantada` | Automático al saldar |
+| `restriccion.levantada` (`garantia.restriccion_levantada`) | Aviso y rehabilitación inmediata. Si llega antes que el de restringida, ese ya no sale. Pacto `garantia-notificaciones-restriccion-levantada` | Automático al saldar, o `COBRANZA_GESTIONAR` |
 | — | Trabajo diario que vence restricciones cumplidas y revisa saldos cero | — |
 
 ## Interfaz
@@ -277,6 +305,86 @@ Entonces el otro no se omite
 Dado un restringido que pagar no levanta
 Cuando consulta
 Entonces ve su deuda sin la promesa de que pagando se levanta
+
+Dado un restringido que paga una parte de su deuda
+Cuando después completa el saldo y el evento del último pago llega dos veces
+Entonces se levanta recién al completar y sale un solo aviso
+
+Dado un restringido con dos deudas vivas
+Cuando los dos últimos pagos se acreditan a la vez
+Entonces se levanta exactamente una vez
+
+Dado un restringido con otra deuda viva u otro expediente abierto
+Cuando paga una de sus deudas
+Entonces sigue restringido
+
+Dado un pago de la deuda revertido
+Cuando la reversa llega antes o después del abono
+Entonces antes no levanta, y después la deuda vuelve sin restricción nueva
+
+Dado un usuario restringido
+Cuando Cobranza levanta la restricción a mano con un motivo
+Entonces queda quién y por qué, y deja de estar restringido
+
+Dado un restringido con dos restricciones vigentes por deuda
+Cuando paga todo
+Entonces el pago entra y se levantan las dos
+
+Dado un restringido que además tiene una restricción de otro origen
+Cuando paga todo
+Entonces el pago entra, se levanta solo la de su deuda y la otra sigue
+
+Dado un restringido con una deuda castigada
+Cuando paga la otra
+Entonces sigue restringido
+
+Dado un restringido con un importe sin confirmar
+Cuando paga la deuda registrada
+Entonces sigue restringido
+
+Dada una deuda ya pagada
+Cuando se intenta restringir
+Entonces se rechaza y no queda restricción
+
+Dado un deudor sin restricción
+Cuando se lo restringe mientras se acredita su último pago
+Entonces no queda restringido
+
+Dado un deudor con dos expedientes firmes
+Cuando se lo restringe por los dos a la vez
+Entonces queda una sola restricción vigente
+
+Dado un restringido
+Cuando se lo levanta a mano mientras se acredita su último pago
+Entonces el pago entra y se levanta una sola vez
+
+Dado un restringido con dos restricciones vigentes
+Cuando se pregunta qué puede hacer
+Entonces se le niega sin fallar y al pagar todo vuelve a poder
+
+Dado dos restricciones de distinto nivel
+Cuando la más severa es la más antigua o la más nueva
+Entonces se informa siempre la más severa
+
+Dado una restricción de un expediente que no es de cobranza
+Cuando la persona paga toda su deuda
+Entonces sigue restringida y pagar no se promete como salida
+
+Dado un expediente que no es de cobranza con la deuda ya pagada
+Cuando se restringe
+Entonces la restricción se aplica
+
+Dado el último pago sin confirmar
+Cuando se intenta restringir
+Entonces la restricción espera, ve la deuda pagada y no se aplica
+
+Dado una restricción sin confirmar
+Cuando se restringe por otro expediente de la misma persona
+Entonces la segunda espera y devuelve la que ya hay
+
+Dado el pago de una deuda sin confirmar
+Cuando se acredita el de la otra
+Entonces el segundo espera y la restricción se levanta una sola vez
 ```
 
 ## Ver también

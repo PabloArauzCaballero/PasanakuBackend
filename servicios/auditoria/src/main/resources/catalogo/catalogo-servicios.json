@@ -25,9 +25,9 @@
       "contrato": {
         "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
         "titulo": "aportes",
-        "version": "6.0.0",
-        "descripcion": "6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR.",
-        "rutas": 46
+        "version": "6.1.0",
+        "descripcion": "6.1.0 (2027-01-01, compatible) · se AGREGA listarObligacionesPorVencer, solo para la cuenta de servicio de notificaciones (recordatorios de cuota). 6.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA PARA UN PROVEEDOR DE PAGO (CU-99, R-TAR-34): el alta exige `motivo` y contesta `activo: false`. Nuevas: listar lo que espera, activar y rechazar, con PROVEEDOR_PAGO_REGISTRAR.",
+        "rutas": 47
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -289,9 +289,9 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "4.0.0",
-        "descripcion": "4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con GRUPO_ADMINISTRADOR_SUSTITUIR. 3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 55
+        "version": "4.2.0",
+        "descripcion": "4.1.0 (2027-01-01, compatible) · se AGREGA consultarDestinatariosDeAvisos, solo para la cuenta de servicio de notificaciones. 4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con GRUPO_ADMINISTRADOR_SUSTITUIR. 3.23.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
+        "rutas": 56
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "4.6.0",
+        "version": "4.7.0",
         "descripcion": "4.5.0 (2026-12-30, compatible) · se AGREGA listarEnviosFallidos (CU-191): los avisos que este servicio no pudo enviar.",
-        "rutas": 116
+        "rutas": 118
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -479,8 +479,8 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "4.11.0",
-        "descripcion": "4.11.0 (2026-12-31, compatible) · se AGREGA simularRechazoDeRecargaAjena: el proveedor de PRUEBA rechaza una recarga. Solo existe en local/test; en cualquier otro ambiente responde 404.",
+        "version": "4.12.0",
+        "descripcion": "4.12.0 (2027-01-01, compatible) · CU-174: `verRecarga` agrega `cobroRecibido`, opcional. Con un cobro en revision no devuelve `cobroQr`.",
         "rutas": 114
       },
       "fuentes": {

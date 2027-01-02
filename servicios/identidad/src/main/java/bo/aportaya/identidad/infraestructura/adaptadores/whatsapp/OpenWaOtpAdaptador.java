@@ -3,7 +3,9 @@ package bo.aportaya.identidad.infraestructura.adaptadores.whatsapp;
 import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import java.net.SocketTimeoutException;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +62,7 @@ public final class OpenWaOtpAdaptador implements CodigoPorWhatsApp {
             return Envio.noDisponible();
         } catch (RestClientException caida) {
             BITACORA.warn("la pasarela de WhatsApp no respondio al envio");
-            return Envio.noDisponible();
+            return seQuedoEsperando(caida) ? Envio.incierto() : Envio.noDisponible();
         }
     }
 
@@ -84,6 +86,21 @@ public final class OpenWaOtpAdaptador implements CodigoPorWhatsApp {
             BITACORA.warn("la pasarela de WhatsApp no respondio a una comprobacion");
             return Comprobacion.NO_DISPONIBLE;
         }
+    }
+
+    /**
+     * La pasarela encola y espera entre mensajes: si se acabo el plazo de LECTURA, el pedido ya estaba entregado y el mensaje
+     * puede salir despues. Sin conexion o con el circuito abierto no salio nada.
+     */
+    private static boolean seQuedoEsperando(Throwable falla) {
+        for (Throwable causa = falla; causa != null; causa = causa.getCause()) {
+            if (causa instanceof SocketTimeoutException lenta) {
+                return String.valueOf(lenta.getMessage())
+                        .toLowerCase(Locale.ROOT)
+                        .contains("read");
+            }
+        }
+        return false;
     }
 
     private Map<?, ?> pedir(String ruta, Map<String, String> cuerpo) {

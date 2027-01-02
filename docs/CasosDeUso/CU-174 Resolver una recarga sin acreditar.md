@@ -120,6 +120,17 @@ Entonces entra al saldo y se deshace el asiento provisorio
 Dada una recarga sin acreditar que el banco nunca cobró
 Cuando dos personas lo confirman
 Entonces se deshace su asiento y el saldo no cambia
+
+Dada una orden pendiente que el banco cobro por otro importe
+Cuando su titular la consulta
+Entonces ve el cobro en revisión, sin QR, y la orden no cambió
+
+Dada una recarga en revisión
+Cuando otra persona pide esa orden
+Entonces recibe que no existe
+
+Dado un cobro que entra mientras se consulta
+Entonces cada respuesta es coherente: o sin cobro o en revisión sin QR
 ```
 
 ## Ver también

@@ -72,7 +72,9 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
                 .flatMap(AvisoEnPantallaBloqueada::de)
                 .orElseGet(() -> new AvisoEnPantallaBloqueada(titulo, cuerpo, AvisoEnPantallaBloqueada.BANDEJA));
         return new AvisoPush(
-                texto.titulo(), texto.cuerpo(), Map.of("envioId", envioId.toString(), "ruta", texto.ruta()));
+                texto.titulo(),
+                texto.cuerpo(),
+                Map.of("envioId", envioId.toString(), "ruta", hechos.ruta(envioId, texto)));
     }
 
     private Optional<String> hechoDe(UUID envioId) {

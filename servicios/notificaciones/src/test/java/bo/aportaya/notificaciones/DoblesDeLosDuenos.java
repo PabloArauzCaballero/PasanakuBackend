@@ -24,11 +24,13 @@ final class DoblesDeLosDuenos {
         final Map<UUID, Grupo> grupos = new HashMap<>();
         final List<UUID> consultados = new ArrayList<>();
         boolean caido;
+        /** Grupos sueltos que no contestan, con los demas arriba. */
+        final java.util.Set<UUID> sinRespuesta = new java.util.HashSet<>();
 
         @Override
         public Optional<Grupo> grupo(UUID grupoId, UUID correlacion) {
             consultados.add(grupoId);
-            if (caido) {
+            if (caido || sinRespuesta.contains(grupoId)) {
                 throw new DuenoNoDisponible("grupos", "doble caido");
             }
             return Optional.ofNullable(grupos.get(grupoId));

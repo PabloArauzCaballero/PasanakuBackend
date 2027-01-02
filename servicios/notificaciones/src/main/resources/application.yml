@@ -71,11 +71,14 @@ aportaya:
       # los de seguridad (el grupo lee desde el principio).
       antiguedad-maxima: PT24H
       max-avisos-por-hecho: 40      # el hecho con mas gente: los turnos de un grupo (grupos.yaml, hasta 40 cupos)
-    # D-16: APORTE_POR_VENCER / APORTE_VENCIDO por trabajo diario (no hay evento «cuota generada»). APAGADO: aportes no
-    # expone todavía abiertas-por-vencimiento y no hay escalera sembrada en programacion_recordatorio.
+    # D-16: APORTE_POR_VENCER / APORTE_VENCIDO (no hay evento «cuota generada»). APAGADO por omisión. Encenderlo pide ademas
+    # NOTIFICACIONES_CONSULTAS_HABILITADO=true y la escalera cargada en programacion_recordatorio (cuantos dias antes y
+    # despues se avisa: decision de negocio, no hay valores sembrados).
     recordatorios-de-aportes:
-      habilitado: false
-      cron: "0 15 8 * * *"          # 08:15 en la zona de la plataforma, dentro de la ventana de envío (sintético)
+      habilitado: ${NOTIFICACIONES_RECORDATORIOS_HABILITADO:false}
+      # Varias vueltas en el dia (horas sinteticas, dentro de la ventana de envio): si un dueño no contesta en una, la
+      # siguiente reintenta. Lo ya avisado no se repite (clave por cuota, escalon y canal).
+      cron: "0 15 8-19 * * *"
     consultas:
       # Sin esto encendido no hay credencial: toda consulta falla cerrada sin salir (las campanas push esperan). Encendido,
       # la cuenta de servicio SERVICIO_NOTIFICACIONES es OBLIGATORIA: con alguna vacia no arranca (regla 90.3.4).

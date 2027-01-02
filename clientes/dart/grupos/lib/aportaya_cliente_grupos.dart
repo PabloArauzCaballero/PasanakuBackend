@@ -24,6 +24,8 @@ export 'package:aportaya_cliente_grupos/src/model/creador_de_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/cupo_de_backoffice.dart';
 export 'package:aportaya_cliente_grupos/src/model/cupo_del_calendario.dart';
 export 'package:aportaya_cliente_grupos/src/model/decision_ingreso.dart';
+export 'package:aportaya_cliente_grupos/src/model/destinatario_de_aviso.dart';
+export 'package:aportaya_cliente_grupos/src/model/destinatarios_de_avisos.dart';
 export 'package:aportaya_cliente_grupos/src/model/detalle_de_grupo_de_backoffice.dart';
 export 'package:aportaya_cliente_grupos/src/model/detalle_del_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/detalle_enlace_del_grupo.dart';

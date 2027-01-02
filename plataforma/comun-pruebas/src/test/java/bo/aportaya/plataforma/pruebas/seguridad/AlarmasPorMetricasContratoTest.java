@@ -53,7 +53,10 @@ class AlarmasPorMetricasContratoTest {
             "aportaya_kafka_cola_muerta_pendientes",
             "aportaya_publicidad_correcciones_sin_confirmar",
             // kyc: documentos sin huella o con la huella de otra clave (ALR-78).
-            "aportaya_kyc_huella_sin_comparar_total");
+            "aportaya_kyc_huella_sin_comparar_total",
+            // notificaciones: la ultima vuelta limpia de los recordatorios de cuota (ALR-87).
+            "aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos",
+            "aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos");
 
     private static final Pattern METRICA =
             Pattern.compile("\\b(?:http|aportaya|entregas|identidad|process|jvm|hikaricp)_[a-z_]+\\b");
@@ -84,7 +87,7 @@ class AlarmasPorMetricasContratoTest {
         List<Map<String, Object>> porMetricas = reglas().stream()
                 .filter(r -> "prometheus".equals(r.get("fuente")))
                 .toList();
-        assertThat(porMetricas).hasSize(18);
+        assertThat(porMetricas).hasSize(19);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : porMetricas) {
             String consulta = r.get("detector") + " " + r.getOrDefault("requiere", "");

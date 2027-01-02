@@ -154,6 +154,38 @@ Entonces no se le pregunta nada a aportes y no sale ningún aviso
 Dado ciento treinta obligaciones abiertas que hoy no tocan ningún escalón
 Cuando corre el trabajo
 Entonces se revisan todas en páginas de sesenta y no sale ningún aviso
+
+Dado tres cuotas de hoy, una de un grupo que no contesta, otra cuyo aviso no se puede preparar y otra sana
+Cuando corre el trabajo
+Entonces la sana recibe su aviso y las otras dos quedan contadas
+
+Dado una escalera con recordatorios a menos tres y menos un días
+Cuando corre el trabajo en cada uno de esos días
+Entonces salen los dos avisos
+
+Dado una escalera con una repetición, una condición, una hora o un evento que el trabajo no cumple
+Cuando corre el trabajo
+Entonces no sale ningún aviso y la cuota queda contada como fallo
+
+Dado un recordatorio pedido para las once
+Cuando el trabajo corre antes y después de esa hora
+Entonces sale recién después
+
+Dado un push simulado y un correo verificado
+Cuando vence la cuota y corre el trabajo
+Entonces el aviso de vencido sale por correo y no queda como enviado al teléfono
+
+Dado un grupo cancelado con una cuota abierta
+Cuando corre el trabajo
+Entonces no sale ningún aviso
+
+Dado una fila general que no se puede cumplir
+Cuando corre el trabajo un día que no es el suyo
+Entonces los demás escalones avisan y la fila queda señalada
+
+Dado cuotas para las que grupos no da titular
+Cuando son una de tres o la mitad
+Entonces solo la segunda vuelta deja de contar como buena
 ```
 
 ## Ver también

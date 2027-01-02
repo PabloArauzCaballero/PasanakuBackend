@@ -32,6 +32,9 @@ public class EsperaTrasRecuperarClave {
     private static final bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio RETENCION =
             new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio();
 
+    private static final bo.aportaya.identidad.infraestructura.CorreoDelPerfilRepositorio CORREOS =
+            new bo.aportaya.identidad.infraestructura.CorreoDelPerfilRepositorio();
+
     private final AccesoRepositorio accesos;
     private final Reloj reloj;
     private final Duration plazo;
@@ -74,6 +77,13 @@ public class EsperaTrasRecuperarClave {
         RETENCION.hasta(dsl, persona, ahora.atOffset(ZoneOffset.UTC)).ifPresent(hasta -> {
             throw enEspera("Por seguridad, esto queda en pausa mientras el equipo revisa tu cuenta.", hasta);
         });
+        // CU-09 §6: el codigo para confirmar actos con plata llega al correo. Recien cambiado, tambien espera.
+        CORREOS.ultimoCambioDesde(dsl, persona, ahora.atOffset(ZoneOffset.UTC).minus(plazo))
+                .ifPresent(cambio -> {
+                    throw enEspera(
+                            "Cambiaste tu correo hace poco. Por seguridad, esto se habilita pasado el plazo.",
+                            cambio.plus(plazo));
+                });
         var recuperada = accesos.ultimaRecuperacionDeClaveDesde(
                 dsl, persona, ahora.atOffset(ZoneOffset.UTC).minus(plazo));
         if (recuperada.isEmpty()) {

@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import bo.aportaya.nucleofinanciero.aplicacion.AcreditarLoCobrado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU174ResolverRecargaSinAcreditar;
 import bo.aportaya.nucleofinanciero.aplicacion.CU174ResolverRecargaSinAcreditar.Accion;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
+import bo.aportaya.nucleofinanciero.dominio.CobroRecibido.Estado;
+import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.CobroQr;
 import bo.aportaya.nucleofinanciero.infraestructura.BitacoraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
@@ -124,6 +127,28 @@ class CU174ResolucionEntreDosPersonasTest extends BaseDeRecargaSinAcreditar {
         assertThat(contar("SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id = ?", recarga))
                 .as("la propuesta y la aprobacion")
                 .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("cuadre: acreditado por otro importe, la orden sigue pendiente y ya no ofrece el QR")
+    void acreditadoPorOtroImporteSinQr() {
+        UUID orden = pedir("200.00");
+        transaccion.executeWithoutResult(
+                t -> new OrdenRecargaRepositorio().guardarQr(dsl, orden, new CobroQr("QR-SINTETICO-2", "PRUEBA")));
+        UUID recarga = sinAcreditar(orden, "150.00", ahora());
+        assertThat(aprobar(proponer(recarga, Accion.ACREDITAR, UUID.randomUUID(), tesoreria()), tesoreria()))
+                .isNull();
+
+        var consultar = new ConsultarRecarga(
+                new Datos(dsl),
+                new OrdenRecargaRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                new RecargaSinAcreditarRepositorio());
+        var vista = transaccion.execute(t -> consultar.ver(orden, titular));
+
+        assertThat(vista.estado()).isEqualTo("PENDIENTE");
+        assertThat(vista.cobro()).hasValueSatisfying(c -> assertThat(c.estado()).isEqualTo(Estado.ACREDITADO));
+        assertThat(vista.qr()).isEmpty();
     }
 
     @Test

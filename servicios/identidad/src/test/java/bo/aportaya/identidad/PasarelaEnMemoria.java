@@ -31,6 +31,10 @@ final class PasarelaEnMemoria implements CodigoPorWhatsApp {
         if (caida) {
             return Envio.noDisponible();
         }
+        if (proximoEnvio != null && proximoEnvio.estado() == Envio.Estado.INCIERTO) {
+            // Lento, no perdido: el mensaje sale igual.
+            codigos.put(telefono, CODIGO);
+        }
         if (proximoEnvio != null) {
             return proximoEnvio;
         }

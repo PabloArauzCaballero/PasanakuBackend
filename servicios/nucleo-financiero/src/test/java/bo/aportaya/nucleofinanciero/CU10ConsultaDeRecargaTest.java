@@ -31,7 +31,11 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
     }
 
     private ConsultarRecarga consulta() {
-        return new ConsultarRecarga(new Datos(dsl), new OrdenRecargaRepositorio(), new CuentaBilleteraRepositorio());
+        return new ConsultarRecarga(
+                new Datos(dsl),
+                new OrdenRecargaRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                new bo.aportaya.nucleofinanciero.infraestructura.RecargaSinAcreditarRepositorio());
     }
 
     private UUID billetera() {

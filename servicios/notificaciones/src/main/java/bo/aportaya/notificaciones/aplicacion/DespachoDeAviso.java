@@ -137,9 +137,7 @@ public class DespachoDeAviso {
                             : paso.version().asunto(),
                     paso.cuerpo(),
                     // La misma pantalla que abre el push del hecho; la bandeja no se enlaza a si misma.
-                    AvisoEnPantallaBloqueada.de(paso.evento().tipo())
-                            .map(AvisoEnPantallaBloqueada::ruta)
-                            .filter(ruta -> !AvisoEnPantallaBloqueada.BANDEJA.equals(ruta))
+                    AvisoEnPantallaBloqueada.rutaEnBandeja(paso.evento().tipo(), entrada.variables())
                             .orElse(null));
         }
         UUID envioId = encolado.encolar(

@@ -1,8 +1,10 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.CobroRecibido;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.CobroQr;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RecargaSinAcreditarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -27,16 +29,30 @@ public class ConsultarRecarga {
     private final Datos datos;
     private final OrdenRecargaRepositorio ordenes;
     private final CuentaBilleteraRepositorio cuentas;
+    private final RecargaSinAcreditarRepositorio sinAcreditar;
 
-    public ConsultarRecarga(Datos datos, OrdenRecargaRepositorio ordenes, CuentaBilleteraRepositorio cuentas) {
+    public ConsultarRecarga(
+            Datos datos,
+            OrdenRecargaRepositorio ordenes,
+            CuentaBilleteraRepositorio cuentas,
+            RecargaSinAcreditarRepositorio sinAcreditar) {
         this.datos = datos;
         this.ordenes = ordenes;
         this.cuentas = cuentas;
+        this.sinAcreditar = sinAcreditar;
     }
 
-    /** La orden con su QR; el QR solo mientras la orden sigue {@code PENDIENTE} (despues ya no hay nada que pagar). */
+    /**
+     * La orden con su QR; el QR solo mientras la orden sigue {@code PENDIENTE} y no hay un cobro suyo en revision o ya
+     * acreditado (invitaria a pagar dos veces). {@code cobro}: lo que el banco cobro y no entro solo al saldo.
+     */
     public record Vista(
-            UUID ordenRecargaId, String estado, OffsetDateTime expiraEn, Dinero acreditara, Optional<CobroQr> qr) {}
+            UUID ordenRecargaId,
+            String estado,
+            OffsetDateTime expiraEn,
+            Dinero acreditara,
+            Optional<CobroQr> qr,
+            Optional<CobroRecibido> cobro) {}
 
     @Transactional(readOnly = true)
     public Vista ver(UUID ordenId, ContextoSesion ctx) {
@@ -46,9 +62,15 @@ public class ConsultarRecarga {
             if (!ctx.usuarioId().equals(cuenta.usuarioId())) {
                 throw new RecargaNoEncontrada(ordenId);
             }
+            var cobro = CobroRecibido.de(
+                    Datos.comoSistema(dsl, () -> sinAcreditar.deLaOrden(dsl, ordenId)),
+                    orden.estado(),
+                    orden.acreditado().moneda());
+            boolean yaPago = cobro.map(c -> c.estado() != CobroRecibido.Estado.NO_COBRADO)
+                    .orElse(false);
             Optional<CobroQr> qr =
-                    "PENDIENTE".equals(orden.estado()) ? ordenes.cobroQr(dsl, ordenId) : Optional.empty();
-            return new Vista(orden.id(), orden.estado(), orden.expiraEn(), orden.acreditado(), qr);
+                    "PENDIENTE".equals(orden.estado()) && !yaPago ? ordenes.cobroQr(dsl, ordenId) : Optional.empty();
+            return new Vista(orden.id(), orden.estado(), orden.expiraEn(), orden.acreditado(), qr, cobro);
         });
     }
 

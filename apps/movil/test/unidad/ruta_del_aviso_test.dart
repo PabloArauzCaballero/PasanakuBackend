@@ -14,6 +14,7 @@ void main() {
       ('aportaya://aporte', '/pasanaku/mi-estado'),
       ('/billetera/inicio', '/billetera/inicio'),
       ('/notificaciones/bandeja', '/notificaciones/bandeja'),
+      ('/billetera/recargas/$_uuid', '/billetera/recargas/$_uuid'),
       ('aportaya://unirse/$_uuid.$_hash', '/pasanaku/unirse/$_uuid.$_hash'),
       ('/pasanaku/unirse/$_uuid.$_hash', '/pasanaku/unirse/$_uuid.$_hash'),
     ]) {
@@ -112,6 +113,8 @@ void main() {
       ('escape con ..', '/billetera/../identidad/baja'),
       ('ruta interna no publicada', '/admin/usuarios'),
       ('ruta de baja de cuenta', '/identidad/baja'),
+      ('recarga sin número de orden', '/billetera/recargas/nueva'),
+      ('algo colgado de una recarga', '/billetera/recargas/$_uuid/pagar'),
       ('con consulta', '/billetera/inicio?monto=500'),
       ('con fragmento', '/billetera/inicio#x'),
       ('esquema propio desconocido', 'aportaya://retiro-total'),

@@ -102,7 +102,8 @@ class OpenWaOtpAdaptadorTest {
     @Test
     void unEnvioQueNoContestaNoSeRepite() {
         demora = 600;
-        assertThat(adaptador().enviar(TELEFONO)).isEqualTo(Envio.noDisponible());
+        // No se sabe si salio: se dice asi, y no «no disponible».
+        assertThat(adaptador().enviar(TELEFONO)).isEqualTo(Envio.incierto());
         assertThat(pedidos).hasSize(1);
     }
 

@@ -6,17 +6,21 @@ import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.RespuestaFueraDeContrato;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * D-16 · {@code GET /aportes/obligaciones/abiertas-por-vencimiento?desde=&hasta=&limite=[&despuesDe=&despuesDeId=]}
- * (pacto {@code contratos/pactos/aportes-notificaciones-obligaciones-consulta.json}). ENDPOINT FALTANTE en aportes:
- * verificado contra un doble ({@code AportesParaAvisosPorHttpTest}). La paginación por cursor (vencimiento, id) es la
+ * (pacto {@code contratos/pactos/aportes-notificaciones-obligaciones-consulta.json}). Verificado contra un
+ * doble ({@code AportesParaAvisosPorHttpTest}). La paginación por cursor (vencimiento, id) es la
  * misma de {@code listarMisObligacionesAbiertas}. Las fechas y el cursor van en la consulta: no son datos de personas.
  */
 public final class AportesParaAvisosPorHttp implements AportesParaAvisos {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(AportesParaAvisosPorHttp.class);
     static final String RUTA = "/aportes/obligaciones/abiertas-por-vencimiento";
     private static final String DESTINO = "aportes";
 
@@ -63,31 +67,47 @@ public final class AportesParaAvisosPorHttp implements AportesParaAvisos {
     record Respuesta(List<ObligacionLeida> obligaciones, LocalDate proximoDespuesDe, UUID proximoDespuesDeId) {
 
         Pagina aPagina(LocalDate desde, LocalDate hasta, int limite) {
-            var lista = requerido(obligaciones, DESTINO, "obligaciones").stream()
-                    .map(o -> {
-                        requerido(o, DESTINO, "obligaciones[]");
-                        var importe = LecturaDelPacto.importe(o.saldoPendiente(), DESTINO, "saldoPendiente");
-                        LocalDate vence = requerido(o.fechaLimitePago(), DESTINO, "fechaLimitePago");
-                        if (vence.isBefore(desde) || vence.isAfter(hasta)) {
-                            throw new RespuestaFueraDeContrato(DESTINO, "obligacion fuera del rango pedido");
-                        }
-                        return new Obligacion(
-                                requerido(o.obligacionId(), DESTINO, "obligacionId"),
-                                requerido(o.grupoId(), DESTINO, "grupoId"),
-                                requerido(o.participanteId(), DESTINO, "participanteId"),
-                                importe.monto(),
-                                importe.moneda(),
-                                vence);
-                    })
-                    .toList();
-            if (lista.size() > limite) {
+            var leidas = requerido(obligaciones, DESTINO, "obligaciones");
+            if (leidas.size() > limite) {
                 throw new RespuestaFueraDeContrato(DESTINO, "mas obligaciones que el limite");
+            }
+            var lista = new ArrayList<Obligacion>();
+            int ilegibles = 0;
+            for (var o : leidas) {
+                try {
+                    lista.add(aObligacion(o, desde, hasta));
+                } catch (RespuestaFueraDeContrato mala) {
+                    // Solo el identificador y que campo no cumple: ni importes ni personas.
+                    BITACORA.warn(
+                            "recordatorios: cuota {} ilegible ({})",
+                            o == null ? null : o.obligacionId(),
+                            mala.getMessage());
+                    ilegibles++;
+                }
             }
             if ((proximoDespuesDe == null) != (proximoDespuesDeId == null)) {
                 throw new RespuestaFueraDeContrato(DESTINO, "cursor incompleto");
             }
             return new Pagina(
-                    lista, proximoDespuesDe == null ? null : new Cursor(proximoDespuesDe, proximoDespuesDeId));
+                    lista,
+                    proximoDespuesDe == null ? null : new Cursor(proximoDespuesDe, proximoDespuesDeId),
+                    ilegibles);
+        }
+
+        private static Obligacion aObligacion(ObligacionLeida o, LocalDate desde, LocalDate hasta) {
+            requerido(o, DESTINO, "obligaciones[]");
+            var importe = LecturaDelPacto.importe(o.saldoPendiente(), DESTINO, "saldoPendiente");
+            LocalDate vence = requerido(o.fechaLimitePago(), DESTINO, "fechaLimitePago");
+            if (vence.isBefore(desde) || vence.isAfter(hasta)) {
+                throw new RespuestaFueraDeContrato(DESTINO, "obligacion fuera del rango pedido");
+            }
+            return new Obligacion(
+                    requerido(o.obligacionId(), DESTINO, "obligacionId"),
+                    requerido(o.grupoId(), DESTINO, "grupoId"),
+                    requerido(o.participanteId(), DESTINO, "participanteId"),
+                    importe.monto(),
+                    importe.moneda(),
+                    vence);
         }
     }
 }

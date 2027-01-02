@@ -66,6 +66,7 @@ class CelularNotifier extends Notifier<EstadoCelular> {
         telefono: telefono,
         id: r.data?['verificacionId'] as String?,
         destino: r.data?['destinoEnmascarado'] as String?,
+        venceEn: DateTime.tryParse('${r.data?['expiraEn']}'),
         espera: (r.data?['reenviarEnSegundos'] as num?)?.toInt() ?? 60,
         envios: state.envios + 1,
       );
@@ -107,6 +108,13 @@ class CelularNotifier extends Notifier<EstadoCelular> {
       return _fallo(TextosDelCelular.sinComprobar);
     }
   }
+
+  /// Lo confirmado venció: hay que pedir otro código.
+  void caducar() => state = EstadoCelular(
+    telefono: state.telefono,
+    destino: state.destino,
+    envios: state.envios,
+  );
 
   bool _fallo(String mensaje) {
     if (ref.mounted) state = state.copiarCon(error: mensaje);

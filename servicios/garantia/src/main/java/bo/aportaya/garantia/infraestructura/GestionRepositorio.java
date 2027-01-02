@@ -28,8 +28,24 @@ public class GestionRepositorio {
 
     // --------------------------------------------------------- restriccion
 
-    /** La restriccion vigente de un usuario, si tiene (R-GAR-05). */
+    /**
+     * Restringir a una persona y levantar por pago se hacen en fila (R-GAR-05): hasta el fin de la transaccion, quien
+     * la restringe y el pago que salda su deuda no se cruzan.
+     */
+    public void bloquearPersona(DSLContext dsl, UUID usuarioId) {
+        dsl.fetch("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "restriccion-de-persona:" + usuarioId);
+    }
+
+    /** La primera restriccion vigente de un usuario, si tiene. */
     public Optional<Restriccion> restriccionVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime momento) {
+        return restriccionesVigentes(dsl, usuarioId, momento).stream().findFirst();
+    }
+
+    /**
+     * Todas las vigentes, la mas antigua primero. La regla es una por persona (R-GAR-05), pero la tabla no lo impide y
+     * puede haber filas anteriores: quien lee tiene que tolerarlas.
+     */
+    public List<Restriccion> restriccionesVigentes(DSLContext dsl, UUID usuarioId, OffsetDateTime momento) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("nivel_restriccion", String.class),
@@ -43,7 +59,8 @@ public class GestionRepositorio {
                                 .isNull()
                                 .or(DSL.field("vigente_hasta", OffsetDateTime.class)
                                         .gt(momento))))
-                .fetchOptional(f -> new Restriccion(
+                .orderBy(DSL.field("incluido_en"), DSL.field("id"))
+                .fetch(f -> new Restriccion(
                         f.get("id", UUID.class),
                         f.get("nivel_restriccion", String.class),
                         f.get("incluido_en", OffsetDateTime.class),
@@ -86,6 +103,40 @@ public class GestionRepositorio {
                                         .isNull()))
                         .execute()
                 == 1;
+    }
+
+    /**
+     * El del sistema al quedar pagada la deuda: sin nombre de nadie, y la falta de deuda es condicion de la misma
+     * escritura.
+     */
+    public boolean levantarSinDeuda(DSLContext dsl, UUID id, UUID usuarioId, String motivo, OffsetDateTime ahora) {
+        var estados = new java.util.ArrayList<>(DeudaRepositorio.VIVAS);
+        estados.add("CASTIGADA");
+        return dsl.update(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                        .set(DSL.field("retirado_en", OffsetDateTime.class), ahora)
+                        .set(DSL.field("motivo_retiro", String.class), motivo)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("retirado_en", OffsetDateTime.class)
+                                        .isNull())
+                                .andNotExists(DSL.selectOne()
+                                        .from(DSL.table(DSL.name("garantia", "deuda_participante")))
+                                        .where(DSL.field(DSL.name("deuda_participante", "usuario_id"), UUID.class)
+                                                .eq(usuarioId)
+                                                .and(DSL.field("saldo_actual", BigDecimal.class)
+                                                        .gt(BigDecimal.ZERO))
+                                                .and(DSL.field(DSL.name("deuda_participante", "estado"), String.class)
+                                                        .in(estados)))))
+                        .execute()
+                == 1;
+    }
+
+    /** El expediente del que nacio. */
+    public UUID expedienteDeOrigen(DSLContext dsl, UUID restriccionId) {
+        return dsl.select(DSL.field("registro_origen_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                .where(DSL.field("id", UUID.class).eq(restriccionId))
+                .fetchSingle(0, UUID.class);
     }
 
     /** A quien alcanza esa restriccion. */

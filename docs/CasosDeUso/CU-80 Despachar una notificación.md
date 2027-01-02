@@ -396,6 +396,10 @@ Entonces hay un solo aviso, y si la compra ya se confirmó, ninguno de «no comp
 Dado un aviso de acceso cuyo correo salio
 Cuando corre la alarma
 Entonces no lo cuenta; en cola vencido o con los reintentos agotados, si
+
+Dada una recarga cobrada sin acreditar
+Cuando sale su aviso
+Entonces la bandeja y el push abren esa recarga
 ```
 
 ## Ver también

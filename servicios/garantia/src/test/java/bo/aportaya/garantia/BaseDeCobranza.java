@@ -34,8 +34,23 @@ abstract class BaseDeCobranza extends BaseDeGarantia {
         return restringido(true);
     }
 
+    /** Un expediente firme de una persona, todavia sin restriccion. */
+    record Deudor(UUID usuario, UUID expedienteId, ContextoSesion gestor) {}
+
     /** Con {@code cubierto} en falso no queda fila de deuda: el fondo no pago nada. */
     Puesta restringido(boolean cubierto) {
+        Deudor d = deudor(cubierto);
+        return new Puesta(d.usuario(), restringir(d.expedienteId(), d.gestor()), d.gestor());
+    }
+
+    UUID restringir(UUID expedienteId, ContextoSesion gestor) {
+        var salida = transaccion.execute(t -> restriccionCU.restringir(
+                new EntradaRestriccion(expedienteId, "LIMITADO", "Deuda sin regularizar", Optional.empty()),
+                ComoElServicio.operador(gestor)));
+        return salida.restriccionId();
+    }
+
+    Deudor deudor(boolean cubierto) {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
@@ -64,11 +79,7 @@ abstract class BaseDeCobranza extends BaseDeGarantia {
         if (cubierto) {
             fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "800.00", gestor.usuarioId(), true);
         }
-        var salida = transaccion.execute(t -> restriccionCU.restringir(
-                new EntradaRestriccion(
-                        expediente.expedienteId(), "LIMITADO", "Deuda sin regularizar", Optional.empty()),
-                ComoElServicio.operador(gestor)));
-        return new Puesta(usuario, salida.restriccionId(), gestor);
+        return new Deudor(usuario, expediente.expedienteId(), gestor);
     }
 
     ListarRestriccionesDeCobranza.Pagina listar(ContextoSesion quien) {
@@ -125,6 +136,10 @@ abstract class BaseDeCobranza extends BaseDeGarantia {
 
     /** Otro expediente de la misma persona, abierto y sin cobertura: no queda fila de deuda. */
     void otroExpedienteAbierto(Puesta p) {
+        otroExpedienteAbierto(p, "APORTE_IMPAGO");
+    }
+
+    void otroExpedienteAbierto(Puesta p, String tipo) {
         var escenario = fixtura.escenario(p.usuario());
         transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
@@ -135,7 +150,7 @@ abstract class BaseDeCobranza extends BaseDeGarantia {
                         escenario.periodoId(),
                         escenario.cupoId(),
                         escenario.obligacionId(),
-                        "APORTE_IMPAGO",
+                        tipo,
                         "GRAVE",
                         "AUTOMATICO_VENCIMIENTO",
                         Dinero.de("250.00", Moneda.BOB),
