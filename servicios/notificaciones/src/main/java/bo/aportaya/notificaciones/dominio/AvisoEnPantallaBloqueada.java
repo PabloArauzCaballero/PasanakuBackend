@@ -28,6 +28,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     public static final String SIN_ACREDITAR = "RECARGA_SIN_ACREDITAR";
     /** Los titulos son unicos por hecho: por el se reconoce este al armar el push. */
     public static final String SIN_ACREDITAR_TITULO = "Recibimos tu recarga";
+
     private static final String EXTRACTO = "/billetera/extracto";
     static final String MI_ESTADO = "/pasanaku/mi-estado";
     /** «Tus casos»: ver el expediente por mora, responder y apelar. */
@@ -142,11 +143,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Corregí tu cuenta de cobro",
                     "Hay algo que corregir. Miralo en la app.",
                     BANDEJA),
-            hecho(
-                    SIN_ACREDITAR,
-                    SIN_ACREDITAR_TITULO,
-                    "La estamos revisando: no pagues de nuevo.",
-                    EXTRACTO),
+            hecho(SIN_ACREDITAR, SIN_ACREDITAR_TITULO, "La estamos revisando: no pagues de nuevo.", EXTRACTO),
             hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
             hecho(
                     "RECARGO_ANULADO_POR_SUSPENSION",
@@ -256,7 +253,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     }
 
     /** El unico destino que nombra algo: la orden de recarga de la que habla el aviso. */
-    private static final Pattern RECARGA = Pattern.compile("/billetera/recargas/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+    private static final Pattern RECARGA =
+            Pattern.compile("/billetera/recargas/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
 
     /**
      * La pantalla a la que lleva el aviso desde la bandeja: la de su hecho, salvo la recarga sin acreditar, que abre esa orden

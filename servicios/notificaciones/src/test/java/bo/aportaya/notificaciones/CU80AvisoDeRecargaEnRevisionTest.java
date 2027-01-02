@@ -40,7 +40,8 @@ class CU80AvisoDeRecargaEnRevisionTest extends BaseDeMovimientos {
                  WHERE n.usuario_id = ? AND e.canal = 'PUSH'""",
                 persona);
         var texto = AvisoEnPantallaBloqueada.de("RECARGA_SIN_ACREDITAR").orElseThrow();
-        var hechos = new HechoDelEnvio(new Datos(dsl), java.util.Objects.requireNonNull(transaccion.getTransactionManager()));
+        var hechos = new HechoDelEnvio(
+                new Datos(dsl), java.util.Objects.requireNonNull(transaccion.getTransactionManager()));
         assertThat(hechos.ruta(envio, texto)).isEqualTo(destino);
         assertThat(hechos.ruta(UUID.randomUUID(), texto)).isEqualTo("/billetera/extracto");
     }

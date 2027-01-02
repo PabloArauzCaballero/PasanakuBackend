@@ -116,7 +116,8 @@ class AvisoEnPantallaBloqueadaTest {
     void recargaSinAcreditarAbreSuOrden() {
         String orden = "e6000000-0000-4000-8000-000000000011";
 
-        assertThat(AvisoEnPantallaBloqueada.rutaEnBandeja("RECARGA_SIN_ACREDITAR", java.util.Map.of("comprobante", orden)))
+        assertThat(AvisoEnPantallaBloqueada.rutaEnBandeja(
+                        "RECARGA_SIN_ACREDITAR", java.util.Map.of("comprobante", orden)))
                 .contains("/billetera/recargas/" + orden);
         assertThat(AvisoEnPantallaBloqueada.rutaEnBandeja(
                         "RECARGA_SIN_ACREDITAR", java.util.Map.of("comprobante", "../retirar")))
