@@ -1,6 +1,10 @@
 # Pase a TEST: qué hacer el día del pase
 
-**TERCER PASE.** TEST está con el segundo pase (`a2d579fdc6`). **Primero el segundo tiene que estar terminado** (`confirmar` y `abrir` en `SEGUIR`, con los guiones que hoy están instalados). Se prepara desde las 08:00 con TEST andando, y se cierra y despliega de 10:00 a 16:00. Hora de Bolivia. Nadie tiene que cargar variables nuevas.
+**TERCER PASE.** TEST está con el segundo pase (`a2d579fdc6`). **Primero el segundo tiene que estar terminado** (`confirmar` y `abrir` en `SEGUIR`, con los guiones que hoy están instalados). Se prepara desde las 07:00 con TEST andando, y se cierra a las 09:00 (nunca desde las 12:00). Hora de Bolivia. Nadie tiene que cargar variables nuevas.
+
+**Qué hora manda.** Los límites son los de la guía: no se cierra desde las 12:00, se decide sobre volver atrás a las 16:00, no se despliega desde las 18:00 y volver atrás termina antes de las 20:00. El plan del día es el de **esta hoja** (07:00 y 09:00, como el primer párrafo de la guía); donde la guía habla de cerrar a las 10:00, vale esta hoja.
+
+**Si `confirmar` o `abrir` del segundo pase no llegan a `SEGUIR` (por ejemplo, porque la cuenta del dueño no se activa), no se instala. No hay excepción.**
 
 
 ## Cómo se trabaja
@@ -18,7 +22,7 @@
 
 **Nunca:** pegar claves en un chat, fusionar en `test`, ni apretar «Redeploy» en Coolify si esta hoja no lo dice.
 
-**Desde las 08:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice.** Si pasa, `desplegar` dice `PARAR` y la orquestadora va a pedir que se repita `preparar` y, con `SEGUIR`, otra vez `desplegar`.
+**Desde las 07:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice.** Si pasa, `desplegar` dice `PARAR` y la orquestadora va a pedir que se repita `preparar` y, con `SEGUIR`, otra vez `desplegar`.
 
 **No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
 
@@ -26,11 +30,41 @@
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| A | `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan. **Antes de `abrir`, avisar a la orquestadora** (ver «Estado de TEST» en la guía): puede disparar un redespliegue que desde el 1/1 falla | `SEGUIR` los dos |
+| A | `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan. **`abrir` solo después del paso A-bis** | `SEGUIR` los dos |
+| A-bis | Después de `confirmar` y **antes de `abrir`**: el bloque «Antes de `abrir`», de abajo | Los dos códigos son iguales |
 | B | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
 | C | El bloque «cerrar el segundo» de la [guía](./GUIA-DEL-PASE.md#antes-del-tercer-pase--cerrar-el-segundo), entero | `SEGUIR` |
 | D | En Coolify: mirar que «Auto Deploy» siga **apagado** en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`. No se carga ninguna variable | Apagado en los cuatro |
 | E | **Recién con B, C y D hechos**, avisar a la orquestadora: ella fusiona en `test`, con un mensaje **sin `[skip ci]`**. Nada se despliega todavía | Contesta que `test` tiene el código y que la app se construyó |
+
+### Antes de `abrir` el segundo pase
+
+`abrir` prende el despliegue automático. Si lo construido no es lo que está en `test`, redespliega el código de antes, que desde el 1/1 falla. Leído en el servidor el 01/01 a las 20:41: los dos eran `5d3446ed0a242ad673eec9d4d2fc65f8d61e7a25`, así que no redespliega. Se vuelve a mirar:
+
+```bash
+cd /opt/aportaya; cat ultimo-construido; git -C repo ls-remote origin refs/heads/test | cut -f1
+```
+
+Si son iguales, seguir con `abrir`. **Si son distintos,** avisar a la orquestadora y, con su sí, antes de `abrir`, marcar ese commit como agotado para que no se intente:
+
+```bash
+cd /opt/aportaya; S=$(git -C repo ls-remote origin refs/heads/test | cut -f1); [ ${#S} = 40 ] && [ "$(cat ultimo-construido)" != "$S" ] && { echo "${S:0:7}:marca-a-mano" > ultimo-fallido; echo "${S:0:7} 9 0" > ultimo-fallido.reintento; }
+```
+
+### Administradores, en este orden
+
+1. Dar de baja las dos cuentas de operador del 31/12 (la orquestadora dice cuáles).
+2. Después del paso 1, correr la consulta:
+
+```bash
+cd /opt/aportaya; git -C repo show f1af9547a553c810948d9a7261a53e465977862f:docs/trabajo/2026-12-25-d1-pases/consultas/administradores-sin-ficha.sql | docker exec -i aportaya-postgres psql -U "$(docker exec aportaya-postgres printenv POSTGRES_USER)" -d pasanaku -X -q -tA -F'|'
+```
+
+3. Recién con `6|4`, correr `preparar`. El 01/01, sin las bajas, daba `8|4`, y así `preparar` dice `PARAR`.
+
+**Si no da `6|4`:** no correr `preparar`, no tocar la base a mano y mandar los dos números a la orquestadora. Se revisa que las dos bajas hayan quedado hechas. Si no se consigue `6|4`, no se instala.
+
+**Candados de la base** (leídos en el servidor): `max_connections` 300 y `max_locks_per_transaction` 64, o sea 19.200. En el ensayo, el cambio de base llegó a 15.908 a la vez.
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
@@ -41,7 +75,7 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 
 El paso 1 termina con: `codigo del pase: 1917a0e26 · guia: 04eaa32b886415915da0967376264c19bc171fc7` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
-## MAÑANA · desde las 08:00
+## MAÑANA · desde las 07:00
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
@@ -52,26 +86,26 @@ El paso 1 termina con: `codigo del pase: 1917a0e26 · guia: 04eaa32b886415915da0
 
 - `PARAR SOLO POR EL CI`, en el paso 5: hacer el paso 6 y avisar. Antes de cerrar hay que repetir el 5 y que diga `SEGUIR`.
 - Si la orquestadora cambia el código del paso 1, repetir los pasos 1, 5 y 6 con la hoja nueva.
-- **Si a las 10:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Desde esa hora no hay pase, y `cerrar` dice `PARAR`.
+- **Si a las 09:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Desde esa hora no hay pase, y `cerrar` dice `PARAR`.
 
 No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 
 **Nunca correr `proveedor_qr_test.sh --retirar`:** ya no se puede deshacer desde el sistema.
 
-## De 10:00 a 16:00 · El pase
+## Desde las 09:00 · El pase
 
 | Hora | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 10:00 | `bash pase/pase.sh cerrar` y, cuando lo pide, escribir `CERRAR` | `SEGUIR`. TEST quedó cerrado, con un respaldo probado |
-| 10:30 | Nada que hacer: la fusión en `test` ya se hizo en el paso E; si hiciera falta otra, la hace la orquestadora, nadie más | — |
-| 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
-| 13:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
-| 13:20 | Las personas de abajo prueban con la app nueva. En el backoffice, las tres operaciones de dos personas: una pide y **otra distinta** aprueba, con datos inventados | Todas dicen que anduvo |
-| 14:00 | Sistemas **cierra sesión en el backoffice y vuelve a entrar**. Con 15 minutos o más desde que terminó `desplegar`: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
-| 14:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md) |
+| 09:00 | `bash pase/pase.sh cerrar` y, cuando lo pide, escribir `CERRAR` | `SEGUIR`. TEST quedó cerrado, con un respaldo probado |
+| 09:30 | Nada que hacer: la fusión en `test` ya se hizo en el paso E; si hiciera falta otra, la hace la orquestadora, nadie más | — |
+| 09:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
+| 12:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
+| 12:20 | Las personas de abajo prueban con la app nueva. En el backoffice, las tres operaciones de dos personas: una pide y **otra distinta** aprueba, con datos inventados | Todas dicen que anduvo |
+| 13:00 | Sistemas **cierra sesión en el backoffice y vuelve a entrar**. Con 15 minutos o más desde que terminó `desplegar`: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
+| 13:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md) |
 | Después | Instalar el guion del reinicio: «Paso 9» de la [guía](./GUIA-DEL-PASE.md#paso-9--que-la-base-arranque-sola-después-de-un-reinicio-una-sola-vez), una sola vez | Dice `la base esta corriendo: no se hace nada`. Terminó |
 
-**Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra. Cuando la orquestadora diga que está resuelto, copiar otra vez el mismo comando de las 13:10: abre la entrada solo y vuelve a revisar.
+**Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra. Cuando la orquestadora diga que está resuelto, copiar otra vez el mismo comando de las 12:10: abre la entrada solo y vuelve a revisar.
 
 **Si `confirmar` dice `PARAR`,** avisar, esperar 15 minutos y repetirlo una vez. Si dice que hay dinero **nuevo** que no cuadra, no repetirlo hasta que la orquestadora conteste. Si nombra un servicio que se reinició, al repetir pasa solo si no volvió a reiniciarse.
 
@@ -83,7 +117,27 @@ No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 | Se preparó y al final no hay pase | La orquestadora deshace la fusión y después `bash pase/pase.sh abandonar` |
 | `mirar` dijo `CAMINO 2` y algo falla | **No hay vuelta a la versión de antes** (`volver` se niega: la base ya tiene el esquema nuevo). Se corrige y se repite la etapa que falló. Si lo que se rompió son los datos: `bash pase/pase.sh restaurar respaldos/ARCHIVO.dump` (sin archivo, los lista) y escribir `RESTAURAR`. Guarda antes lo que hay, deja los servicios detenidos y después se empieza otra vez desde `mirar`. Lo cargado después de ese respaldo deja de verse |
 | `guardadas`, en `desplegar`, dice que no hay imagen | Las imágenes de la versión anterior se borraron: no se podría volver atrás. Parar y mandarlo a la orquestadora |
-| `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 10:00.** La orquestadora deshace la fusión con un commit nuevo |
+| `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 09:00.** La orquestadora deshace la fusión con un commit nuevo |
+
+### Antes de `volver`: dejar las imágenes de antes
+
+Si `desplegar` construyó imágenes y falló después, `:test` queda con las nuevas y `volver` las levantaría sobre la base vieja. Con el sí de volver atrás, **antes** de `volver`, copiar entero:
+
+```bash
+cd /opt/aportaya && bash <<'FIN'
+. bin/imagenes.sh
+read -r _ V _ < respaldos/pase-en-curso.txt
+[[ "${V:-}" =~ ^[0-9a-f]{40}$ ]] || { echo "PARAR: respaldos/pase-en-curso.txt no tiene el commit de antes. No se toco nada"; exit 1; }
+R=$(imagenes_aportaya | grep -vx aportaya/esquema); [ -n "$R" ] || { echo "PARAR: no veo imagenes. No se toco nada"; exit 1; }
+F=; for r in $R; do docker image inspect "$r:test" >/dev/null 2>&1 || continue; docker image inspect "$r:sha-${V:0:12}" >/dev/null 2>&1 || F="$F $r"; done
+[ -z "$F" ] || { echo "PARAR: sin imagen guardada de la version de antes:$F. No se toco nada"; exit 1; }
+restaurar_test "$V"
+M=0; for r in $R; do s=$(id_de_imagen "$r:sha-${V:0:12}") || continue; [ "$(id_de_imagen "$r:test")" = "$s" ] || { echo "$r quedo sin restaurar"; M=1; }; done
+[ $M = 0 ] && echo SEGUIR || echo PARAR
+FIN
+```
+
+Con `SEGUIR`, `volver`. Se puede repetir. Con `PARAR`, no correr `volver` y avisar. La imagen `esquema` no se toca: la reconstruye `volver`.
 
 **Volver atrás tiene que terminar antes de las 20:00**: a esa hora el servidor borra imágenes que podría necesitar.
 
@@ -91,16 +145,16 @@ No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 
 | Quién | Cuántas | Cuándo |
 |---|---|---|
-| El dueño, que maneja el servidor y Coolify | 1 | De 08:00 a 16:00 |
-| Orquestadora, que fusiona | 1 | De 08:00 a 16:00 |
-| Quien decide volver atrás | 1 | De 10:00 a 20:00, por teléfono |
-| Personas de prueba, con teléfono Android | 2 distintas | De 13:10 a 14:40 |
-| Administradores, con su autenticador | 2 distintos | De 13:10 a 14:40 |
-| Cumplimiento | 2 distintas | De 13:10 a 14:40 |
-| Publicidad: una carga un negocio y otra lo aprueba | 2 distintas | De 13:10 a 14:40 |
-| Accesos, Tesorería o Finanzas: proveedor de pago, trabajos de inversiones y cambio de administrador (una pide y otra aprueba) | 2 distintas por operación | De 13:10 a 14:40 |
-| Sistemas, para ver la alarma de prueba: quien tiene el cargo «Administrador técnico de servicios». Si no hay nadie, un administrador de plataforma | 1 | De 14:00 a 14:40 |
-| Contabilidad y Tesorería | 1 y 1 | Avisadas antes de las 10:00; desde las 13:10 |
+| El dueño, que maneja el servidor y Coolify | 1 | De 07:00 a 16:00 |
+| Orquestadora, que fusiona | 1 | De 07:00 a 16:00 |
+| Quien decide volver atrás | 1 | De 09:00 a 20:00, por teléfono |
+| Personas de prueba, con teléfono Android | 2 distintas | De 12:10 a 13:40 |
+| Administradores, con su autenticador | 2 distintos | De 12:10 a 13:40 |
+| Cumplimiento | 2 distintas | De 12:10 a 13:40 |
+| Publicidad: una carga un negocio y otra lo aprueba | 2 distintas | De 12:10 a 13:40 |
+| Accesos, Tesorería o Finanzas: proveedor de pago, trabajos de inversiones y cambio de administrador (una pide y otra aprueba) | 2 distintas por operación | De 12:10 a 13:40 |
+| Sistemas, para ver la alarma de prueba: quien tiene el cargo «Administrador técnico de servicios». Si no hay nadie, un administrador de plataforma | 1 | De 13:00 a 13:40 |
+| Contabilidad y Tesorería | 1 y 1 | Avisadas antes de las 09:00; desde las 12:10 |
 
 Una persona puede cubrir dos filas, salvo donde dice «distintas». El detalle está en [PASOS-DE-LA-PERSONA.md](./PASOS-DE-LA-PERSONA.md). Las horas son estimadas: nadie lo ensayó en este servidor.
 

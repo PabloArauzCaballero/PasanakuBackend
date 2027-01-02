@@ -86,3 +86,9 @@ solo se compara el volumen. Ensayado con la base protegida desde el comienzo y e
 - **Desde el 1/1 el código de antes no aplica su esquema.** La vuelta atrás y `abandonar` exigen ahora que `test` conserve los tres archivos del arreglo. Es un cambio de control: lo confirma la orquestadora.
 - **Candados:** el cambio de base llegó a 15.908 a la vez; con `max_connections=300` caben 19.200 (dato del repositorio, no leído del servidor).
 - **No cubierto:** el servidor y sus datos; la construcción de imágenes; `ultimo-construido` real antes de `abrir` del segundo pase; la cuenta real de administradores; las pantallas nuevas; los dos trabajos de macOS del CI seguían corriendo.
+
+## Cambios de texto pedidos por la revisión (2027-01-01)
+- Solo cambió `HOJA-CORTA.md`: bloque antes de `volver`, comprobación antes de `abrir`, orden de las dos bajas, candados leídos en el servidor (300 × 64 = 19.200, dato de la revisión), horas y «sin `confirmar`/`abrir` no se instala».
+- Prueba de los dos bloques: `pruebas/probar_volver_imagenes.sh`, corrida 53225238946, 15 bien y 0 MAL (`evidencia/volver-imagenes.txt`).
+- **Horas:** manda la hoja para el plan (07:00 y 09:00); los límites (12:00, 16:00, 18:00, 20:00) son los de la guía. La guía está fijada y todavía habla de 10:00 a 16:00.
+- Lo fijado no cambió: pase `1917a0e26d`, guiones `04eaa32b88`, instalar `f1af9547a5`.

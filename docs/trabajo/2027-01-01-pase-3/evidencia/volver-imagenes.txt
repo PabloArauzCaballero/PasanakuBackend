@@ -1,0 +1,18 @@
+# Corrida 53225238946 (rama descartable), Docker de verdad, codigo 1917a0e26d
+bien antes: test tiene las nuevas
+bien normal: SEGUIR y test vuelve a las de antes
+bien esquema no se toca
+bien dos veces: SEGUIR y nada cambia
+bien falta una imagen guardada: PARAR, la nombra y no toca ninguna
+bien pase-en-curso.txt una sola columna: PARAR y no toca nada
+bien pase-en-curso.txt commit corto: PARAR y no toca nada
+bien pase-en-curso.txt vacio: PARAR y no toca nada
+bien pase-en-curso.txt separado por barra: PARAR y no toca nada
+bien una columna de mas: toma el commit igual
+bien sin pase-en-curso.txt: PARAR y no toca nada
+bien Docker no contesta: PARAR
+-- la marca de «agotado», contra reconstruir-si-cambio.sh de verdad
+bien sin la marca, intentaria desplegar
+bien con la marca, no intenta nada
+bien si son iguales, la orden no marca nada
+FIN: MAL 0
