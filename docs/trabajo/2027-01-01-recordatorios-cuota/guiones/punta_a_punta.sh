@@ -8,7 +8,7 @@ TMP="${TMPDIR:-/tmp}/ciclo_central"
 EXTRA="$TMP/secretos/recordatorios.yml"
 sql() { docker exec -i aportaya-postgres psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -tA "$@"; }
 sano() { for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "aportaya-$1")" = healthy ] && return 0; sleep 3; done; return 1; }
-persona() { echo "e2e00000-0000-4000-8000-00000000000$1"; }
+persona() { echo "d1600000-0000-4000-8000-00000000000$1"; }
 bandeja() { sql -c "SELECT count(*) FROM notificaciones.bandeja_entrada WHERE usuario_id = '$(persona "$1")'"; }
 externos() { sql -c "SELECT count(*) FROM notificaciones.envio_notificacion e JOIN notificaciones.notificacion n ON n.id = e.notificacion_id WHERE n.usuario_id = '$(persona "$1")' AND e.canal <> 'IN_APP'"; }
 esperar_aviso() { for _ in $(seq 1 45); do [ "$(bandeja "$1")" -ge 1 ] && return 0; sleep 4; done; return 1; }
@@ -52,10 +52,10 @@ sql >/dev/null <<'SQL'
 INSERT INTO aportes.obligacion_aporte (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda,
     monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia,
     dias_mora, version)
-SELECT 'e2e00000-0000-4000-8000-000000000034', grupo_id, periodo_id, 'e2e00000-0000-4000-8000-000000000024',
-       'e2e00000-0000-4000-8000-000000000014', tipo, monto_esperado, moneda, 0, 0, 0, 0, 'PENDIENTE', fecha_vencimiento,
+SELECT 'd1600000-0000-4000-8000-000000000034', grupo_id, periodo_id, 'd1600000-0000-4000-8000-000000000024',
+       'd1600000-0000-4000-8000-000000000014', tipo, monto_esperado, moneda, 0, 0, 0, 0, 'PENDIENTE', fecha_vencimiento,
        fecha_fin_gracia, 0, 0
-  FROM aportes.obligacion_aporte WHERE id = 'e2e00000-0000-4000-8000-000000000031';
+  FROM aportes.obligacion_aporte WHERE id = 'd1600000-0000-4000-8000-000000000031';
 SQL
 sleep 50
 bitacora 1
