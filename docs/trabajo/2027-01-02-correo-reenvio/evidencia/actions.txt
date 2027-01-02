@@ -1,0 +1,10 @@
+Actions 53292906027 (rama temporal, borrada)
+  correo_de_cuenta_test + correo_de_cuenta_en_vuelo_test   16 tests passed
+  h10_correo_de_cuenta_visual_test, sin actualizar          6 tests passed (las capturas no cambian)
+  flutter analyze                                           No issues found
+  dart format                                               sin diferencias
+  Quitando cada arreglo, en correo_de_cuenta_en_vuelo_test: 4 passed, 1 failed
+    sin deshabilitar el botón    «con un reenvío en camino no se puede usar otro correo»
+    sin separar los textos       «un reenvío no dice que está comprobando el código»
+    sin ignorar la respuesta     «una respuesta que ya no corresponde no cambia de paso»
+    sin atar la clave al correo  «sin respuesta, otro correo lleva otra clave de idempotencia»
