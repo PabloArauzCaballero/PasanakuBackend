@@ -1,0 +1,15 @@
+# Rama descartable: prueba los bloques a mano de la hoja corta con Docker de verdad. Nunca se conecta a TEST. No se fusiona.
+name: Prueba de los bloques a mano de la hoja
+on:
+  push:
+    branches: [claude/f1-ensayo-pase-3-20270101]
+permissions:
+  contents: read
+jobs:
+  volver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - run: bash docs/trabajo/2027-01-01-pase-3/pruebas/probar_volver_imagenes.sh
