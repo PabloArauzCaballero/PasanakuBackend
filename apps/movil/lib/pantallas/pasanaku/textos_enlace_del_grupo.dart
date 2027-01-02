@@ -78,6 +78,19 @@ class TextosEnlaceDelGrupo {
   static const aceptada = 'Aceptada: ya tiene su cupo en el grupo.';
   static const rechazada = 'Solicitud rechazada.';
 
+  // Admisión humana obligatoria: quien organiza recomienda y el equipo resuelve.
+  static const decideElEquipo =
+      'En este grupo el ingreso lo decide el equipo de Aporteo. Mandales tu recomendación.';
+  static const recomendarAceptar = 'Recomendar';
+  static const recomendarRechazar = 'No recomendar';
+  static String recomendarA(String nombre) => 'Recomendar a $nombre';
+  static String noRecomendarA(String nombre) => 'No recomendar a $nombre';
+  static const recomendacionEnviada =
+      'Listo. El equipo revisa y decide.';
+  static String yaRecomendaste({required bool aceptar}) => aceptar
+      ? 'Recomendaste aceptar. Ahora lo decide el equipo.'
+      : 'Recomendaste no aceptar. Ahora lo decide el equipo.';
+
   // Quien recibe el enlace
   static const tituloUnirse = 'Te invitaron a un pasanaku';
   static String aporte(String monto, String periodicidad) =>

@@ -97,6 +97,8 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
                     o.setFechaSolicitud(s.fecha());
                     o.setNombreVisible(s.nombreVisible());
                     o.setPorEnlace(s.porEnlace());
+                    o.setLoResuelveElEquipo(admisionHumanaObligatoria);
+                    o.setPropuestaDelOrganizador(s.propuesta());
                     return o;
                 })
                 .toList();

@@ -269,7 +269,8 @@ public class CU68AceptarIngreso {
             String estado,
             OffsetDateTime fecha,
             String nombreVisible,
-            boolean porEnlace) {}
+            boolean porEnlace,
+            String propuesta) {}
 
     /** Una fila de la bandeja del backoffice; {@code estado} ya viene con los nombres de la pantalla. */
     public record FilaDeBandeja(

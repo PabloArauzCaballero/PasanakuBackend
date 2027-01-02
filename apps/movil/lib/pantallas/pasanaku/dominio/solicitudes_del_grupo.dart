@@ -46,3 +46,32 @@ final decidirSolicitudProvider =
         }
       };
     });
+
+/// Con admisión humana obligatoria quien organiza no decide: recomienda, y el equipo resuelve.
+final recomendarSolicitudProvider =
+    Provider<
+      Future<void> Function(String solicitudId, {required bool aceptar})
+    >((ref) {
+      return (solicitudId, {required aceptar}) async {
+        final formulario = 'cu68-proponer-$solicitudId';
+        final claves = ref.read(idempotenciaProvider.notifier);
+        try {
+          await DefaultApi(ref.read(dioProvider)).proponerAdmision(
+            solicitudId: solicitudId,
+            idempotencyKey: claves.claveDe(formulario),
+            entradaDecisionIngreso: EntradaDecisionIngreso(
+              decision: aceptar
+                  ? EntradaDecisionIngresoDecisionEnum.ACEPTAR
+                  : EntradaDecisionIngresoDecisionEnum.RECHAZAR,
+              motivo: aceptar
+                  ? 'El organizador recomienda aceptar.'
+                  : 'El organizador recomienda no aceptar.',
+              revisionEsperada: 0,
+            ),
+          );
+          claves.cerrar(formulario);
+        } catch (e) {
+          throw errorDeDominio(e);
+        }
+      };
+    });
