@@ -1,9 +1,9 @@
 # Reporte — recordatorios de cuota
 
-> **AVANCE: @@AVANCE@@**
+> **AVANCE: 5 / 5 — 100 %.**
 
 - Fecha: 2027-01-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-recordatorios-cuota-20270101`
-- Peldaño: @@PELDANO@@
+- Peldaño: `VERIFIED_FUNCTIONAL_ONLY` del recordatorio contra la pila real en Actions (no hay superficie visual); el resto de la tabla, solo leído.
 
 ## Qué faltaba (no era solo una ruta)
 
@@ -53,10 +53,15 @@ Encender las consultas: hoy se están perdiendo avisos del fondo y de umbral en 
 solo después de que el dueño decida los días de la escalera.
 
 ## Completado
-@@COMPLETADO@@
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1–M2 | Las dos rutas, solo para la cuenta de servicio (401/403), con pacto y prueba contra la base | `webTest` e `integrationTest` de las clases del plan | BUILD SUCCESSFUL |
+| H1.S1.M3 | Interruptor con variable, apagado por omisión; vueltas en el día | `generar_compose.py --coolify` | compose regenerado |
+| H1.S1.M4 | Un aviso por cuota, sin repetir, respeta la preferencia, reintenta con un dueño caído | `guiones/punta_a_punta.sh` (Actions, corrida 53224958283) | PUNTA A PUNTA OK |
+| H1.S1.M5 | Tabla de avisos y qué cargar en TEST | este reporte | — |
 
 ## A medias
-@@AMEDIAS@@
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -65,7 +70,8 @@ solo después de que el dueño decida los días de la escalera.
 | Encender en TEST | TODO | quien opere TEST |
 
 ## Evidencia
-@@EVIDENCIA@@
+`evidencia/punta-a-punta.txt`: salida del ensayo. El flujo temporal de Actions que lo corrió se quitó; el guion queda
+en `guiones/` y se corre después de `despliegue/ensayos/ciclo_central_stack.sh`.
 
 ## No cubierto
 - Envío real al teléfono o por correo (el ensayo llega hasta la cola de envío; no hay proveedor real).

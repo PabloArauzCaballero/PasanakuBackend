@@ -3,8 +3,8 @@ package bo.aportaya.aportes;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesPorVencer;
-import bo.aportaya.aportes.infraestructura.ObligacionesPorVencerRepositorio;
 import bo.aportaya.aportes.dominio.ObligacionPorVencer;
+import bo.aportaya.aportes.infraestructura.ObligacionesPorVencerRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
@@ -31,20 +31,15 @@ class ObligacionesPorVencerRepositorioTest extends BaseDeAportes {
         fixtura.limpiar();
     }
 
-    private ConsultarObligacionesPorVencer.Pagina pagina(
-            Optional<ObligacionPorVencer.Cursor> despues, int limite) {
+    private ConsultarObligacionesPorVencer.Pagina pagina(Optional<ObligacionPorVencer.Cursor> despues, int limite) {
         var fuente = ComoElServicio.conRol("svc_aportes");
         var delServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        var consulta = new ConsultarObligacionesPorVencer(
-                new Datos(delServicio), new ObligacionesPorVencerRepositorio());
+        var consulta =
+                new ConsultarObligacionesPorVencer(new Datos(delServicio), new ObligacionesPorVencerRepositorio());
         LocalDate hoy = LocalDate.now(ZoneId.of("America/La_Paz"));
         return new TransactionTemplate(new DataSourceTransactionManager(fuente))
                 .execute(s -> consulta.entre(
-                        hoy.plusDays(LEJOS),
-                        hoy.plusDays(LEJOS + 2),
-                        despues,
-                        limite,
-                        contextoDe(UUID.randomUUID())));
+                        hoy.plusDays(LEJOS), hoy.plusDays(LEJOS + 2), despues, limite, contextoDe(UUID.randomUUID())));
     }
 
     @Test

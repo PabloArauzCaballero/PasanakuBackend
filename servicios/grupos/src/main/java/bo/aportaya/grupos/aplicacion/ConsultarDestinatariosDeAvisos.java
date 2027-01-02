@@ -25,7 +25,8 @@ public class ConsultarDestinatariosDeAvisos {
 
     @Transactional(readOnly = true)
     public Optional<DestinatariosDeAvisos> de(UUID grupoId, ContextoSesion ctx) {
-        var sistema = ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        var sistema =
+                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
         return datos.conContexto(sistema, dsl -> DestinatariosDeAvisosRepositorio.de(dsl, grupoId, zona));
     }
 }

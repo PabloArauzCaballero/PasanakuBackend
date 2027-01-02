@@ -19,8 +19,7 @@ final class MapeoDeObligacionesPorVencer {
                     x.setObligacionId(o.obligacionId());
                     x.setGrupoId(o.grupoId());
                     x.setParticipanteId(o.participanteId());
-                    x.setSaldoPendiente(
-                            MapeoDeAportes.dinero(Dinero.de(o.saldo(), Moneda.valueOf(o.moneda()))));
+                    x.setSaldoPendiente(MapeoDeAportes.dinero(Dinero.de(o.saldo(), Moneda.valueOf(o.moneda()))));
                     x.setFechaLimitePago(o.vence());
                     return x;
                 })
