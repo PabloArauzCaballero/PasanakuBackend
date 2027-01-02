@@ -234,8 +234,7 @@ public class CU04Autenticar {
         }
 
         if (perfil.esOperador() && factor.isEmpty()) {
-            // Una asignacion de rol sin factor deja al operador afuera, y eso es lo
-            // correcto: entrar sin segundo factor seria peor que no entrar.
+            // Un rol asignado sin factor deja al operador afuera, y es lo correcto: entrar sin el seria peor.
             return cierre.cerrar(
                     dsl,
                     intentoId,
@@ -252,8 +251,7 @@ public class CU04Autenticar {
                             CodigoError.de(4, 7), "Ese tipo de factor no se admite para tu rol."));
         }
 
-        // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse:
-        // abrir la sesion no aprueba nada.
+        // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse: la sesion no aprueba nada.
         if (!perfil.esOperador() && estadoDelFreno.pideCodigo()) {
             var rechazo =
                     persona.pasoMas(dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso, ahora);

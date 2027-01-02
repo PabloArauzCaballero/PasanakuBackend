@@ -144,9 +144,7 @@ public class CorreoDelPerfil {
         String correo = normalizar(destino);
         ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, ctx.traza());
         cambio.exigirCuentaPropia(ctx);
-        boolean suyo = transaccion.execute(
-                t -> datos.conContexto(sistema, dsl -> perfil.esDeEstaCuenta(dsl, verificacionId, ctx.usuarioId())));
-        if (!suyo) {
+        if (!esSuyo(verificacionId, ctx.usuarioId(), sistema)) {
             throw new ErrorDeNegocio(CodigoError.de(1, 9), "El codigo no existe.");
         }
         if (cambio.verificadoDe(ctx).filter(correo::equalsIgnoreCase).isPresent()) {
@@ -156,6 +154,11 @@ public class CorreoDelPerfil {
         consumo.ejecutar(verificacionId, correo, codigo, origen.ip(), origen.agente(), sistema);
         cambio.aplicar(verificacionId, correo, ctx).ifPresent(this::avisarAlAnterior);
         return TextoDeVerificacion.enmascarar(correo);
+    }
+
+    private boolean esSuyo(UUID verificacionId, UUID persona, ContextoSesion sistema) {
+        return transaccion.execute(
+                t -> datos.conContexto(sistema, dsl -> perfil.esDeEstaCuenta(dsl, verificacionId, persona)));
     }
 
     /** Despues del cambio: si el aviso no sale, el cambio queda igual y no se registra la casilla. */
