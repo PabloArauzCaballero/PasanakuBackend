@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_correo.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'pantalla_del_correo.dart';
