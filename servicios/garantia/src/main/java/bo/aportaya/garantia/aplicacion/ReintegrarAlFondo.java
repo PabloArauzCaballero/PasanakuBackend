@@ -166,6 +166,7 @@ public class ReintegrarAlFondo {
             if (moverDelPozo) {
                 proponerElReintegro(dsl, v, deuda, monto);
             }
+            new LevantamientoPorPago(outbox).despuesDeAbonar(dsl, deuda.id(), v.correlationId(), ahora);
             return Resultado.ABONADO;
         });
     }

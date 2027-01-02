@@ -142,6 +142,7 @@ public class RecuperacionDeLaDeudaConElFondo {
                                         "moneda", pago.moneda().name(),
                                         "asiento", asientos.pagoComoCarga(pagoId)),
                                 correlationId));
+                new LevantamientoPorPago(outbox).despuesDeAbonar(dsl, deuda.id(), correlationId, ahora);
                 aplicado = aplicado.mas(imputacion.aLaDeuda());
                 restante = imputacion.aLaCuota();
             }

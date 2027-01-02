@@ -6454,8 +6454,8 @@ CREATE UNIQUE INDEX uq_restriccion_usuario_vigente
 ALTER TABLE lista_restriccion_interna
   ADD CONSTRAINT ck_lista_retiro_motivado CHECK (
         retirado_en IS NULL OR (motivo_retiro IS NOT NULL
-        -- Sin persona solo lo que levanta el sistema porque el plazo sigue abierto: atribuírselo a alguien sería falso.
-        AND (retirado_por IS NOT NULL OR motivo_retiro LIKE 'R-GAR-21: %' OR motivo_retiro LIKE 'R-GAR-22: %')));
+        -- Sin persona solo lo que levanta el sistema (plazo abierto o deuda pagada): atribuírselo a alguien sería falso.
+        AND (retirado_por IS NOT NULL OR motivo_retiro LIKE 'R-GAR-21: %' OR motivo_retiro LIKE 'R-GAR-22: %' OR motivo_retiro LIKE 'CU-27: %')));
 
 -- R-GAR-06 · la devolución del fondo no inventa dinero
 ALTER TABLE devolucion_fondo
