@@ -10,6 +10,7 @@ import com.google.zxing.RGBLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import java.io.ByteArrayInputStream;
 import java.security.SecureRandom;
+import java.util.Random;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,40 @@ class DibujanteDeQrZxingTest {
     void conDireccion() throws Exception {
         assertThat(leer(new DibujanteDeQrZxing("https://sitio.example/comprobar-extracto").dibujar(CODIGO)))
                 .isEqualTo("https://sitio.example/comprobar-extracto#" + CODIGO.impreso());
+    }
+
+    /** Sinteticos, sacados con semilla 20270102: con la mascara por omision el lector no los encontraba. */
+    @Test
+    @DisplayName("los codigos que no se leian se leen, con direccion y sin ella")
+    void losQueNoSeLeian() throws Exception {
+        var solo = new CodigoDeComprobacion("39AJF7XPMTTV2EP3X53Y");
+        var conPagina = new CodigoDeComprobacion("6KJBD3D37VMDKCRBVXY2");
+
+        assertThat(leer(new DibujanteDeQrZxing("").dibujar(solo))).isEqualTo(solo.impreso());
+        assertThat(leer(new DibujanteDeQrZxing("https://sitio.example/comprobar-extracto").dibujar(conPagina)))
+                .isEqualTo("https://sitio.example/comprobar-extracto#" + conPagina.impreso());
+    }
+
+    @Test
+    @DisplayName("limite: dos mil codigos con semilla fija, todos se leen")
+    void muchos() throws Exception {
+        var azar = new Random(20270102L);
+        var sinDireccion = new DibujanteDeQrZxing("");
+        var conDireccion = new DibujanteDeQrZxing("https://sitio.example/comprobar-extracto");
+        for (int i = 0; i < 2000; i++) {
+            var codigo = sintetico(azar);
+            assertThat(leer(sinDireccion.dibujar(codigo))).isEqualTo(codigo.impreso());
+            assertThat(leer(conDireccion.dibujar(codigo)))
+                    .isEqualTo("https://sitio.example/comprobar-extracto#" + codigo.impreso());
+        }
+    }
+
+    private static CodigoDeComprobacion sintetico(Random azar) {
+        var valor = new StringBuilder(20);
+        for (int i = 0; i < 20; i++) {
+            valor.append("0123456789ABCDEFGHJKMNPQRSTVWXYZ".charAt(azar.nextInt(32)));
+        }
+        return new CodigoDeComprobacion(valor.toString());
     }
 
     @Test
