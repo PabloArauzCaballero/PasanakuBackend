@@ -66,10 +66,10 @@ public class ConsultarRecarga {
                     Datos.comoSistema(dsl, () -> sinAcreditar.deLaOrden(dsl, ordenId)),
                     orden.estado(),
                     orden.acreditado().moneda());
-            boolean yaPago = cobro.map(c -> c.estado() != CobroRecibido.Estado.NO_COBRADO).orElse(false);
-            Optional<CobroQr> qr = "PENDIENTE".equals(orden.estado()) && !yaPago
-                    ? ordenes.cobroQr(dsl, ordenId)
-                    : Optional.empty();
+            boolean yaPago = cobro.map(c -> c.estado() != CobroRecibido.Estado.NO_COBRADO)
+                    .orElse(false);
+            Optional<CobroQr> qr =
+                    "PENDIENTE".equals(orden.estado()) && !yaPago ? ordenes.cobroQr(dsl, ordenId) : Optional.empty();
             return new Vista(orden.id(), orden.estado(), orden.expiraEn(), orden.acreditado(), qr, cobro);
         });
     }

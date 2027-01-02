@@ -62,8 +62,8 @@ class CobroRecibidoTest {
         }
     }
 
-    // Antes valia la ultima resolucion: un cobro anulado DESPUES de uno acreditado decia «no se cobro» con la plata en el
-    // saldo. Lo acreditado no deja de estarlo porque se anule otro cobro, asi que gana sin mirar la fecha.
+    // Antes valia la ultima resolucion: un cobro anulado DESPUES de uno acreditado decia «no se cobro» con la plata en
+    // el saldo. Lo acreditado no deja de estarlo porque se anule otro cobro, asi que gana sin mirar la fecha.
     @Test
     @DisplayName("acreditado gana a anulado, aunque la anulacion sea posterior")
     void acreditadoGana() {
