@@ -62,6 +62,7 @@ SELECT 'd1600000-0000-4000-8000-000000000034', 'd1600000-0000-4000-8000-00000000
        'd1600000-0000-4000-8000-000000000014', tipo, monto_esperado, moneda, 0, 0, 0, 0, 'PENDIENTE', fecha_vencimiento,
        fecha_fin_gracia, 0, 0
   FROM aportes.obligacion_aporte WHERE id = 'd1600000-0000-4000-8000-000000000031';
+SQL
 sleep 50
 bitacora 1
 exigir "persona 4 con aportes caido" "$(bandeja 4)" 0
