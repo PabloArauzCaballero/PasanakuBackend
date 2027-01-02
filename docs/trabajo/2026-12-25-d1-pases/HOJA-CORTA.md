@@ -22,7 +22,7 @@
 
 **Nunca:** pegar claves en un chat, fusionar en `test`, ni apretar «Redeploy» en Coolify si esta hoja no lo dice.
 
-**Desde las 07:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice.** Si pasa, `desplegar` dice `PARAR` y la orquestadora va a pedir que se repita `preparar` y, con `SEGUIR`, otra vez `desplegar`.
+**Desde las 07:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice** (las bajas de A0 van antes). Si pasa, `desplegar` dice `PARAR` y la orquestadora va a pedir que se repita `preparar` y, con `SEGUIR`, otra vez `desplegar`.
 
 **No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
 
@@ -30,12 +30,28 @@
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| A | `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan. **`abrir` solo después del paso A-bis** | `SEGUIR` los dos |
+| A0 | **Bajas y consulta en `6\|4`**: la sección «Administradores», de abajo | Dice `6\|4` |
+| A | Con `6\|4`: `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan. **`abrir` solo después del paso A-bis** | `SEGUIR` los dos |
 | A-bis | Después de `confirmar` y **antes de `abrir`**: el bloque «Antes de `abrir`», de abajo | Los dos códigos son iguales |
 | B | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
 | C | El bloque «cerrar el segundo» de la [guía](./GUIA-DEL-PASE.md#antes-del-tercer-pase--cerrar-el-segundo), entero | `SEGUIR` |
 | D | En Coolify: mirar que «Auto Deploy» siga **apagado** en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`. No se carga ninguna variable | Apagado en los cuatro |
 | E | **Recién con B, C y D hechos**, avisar a la orquestadora: ella fusiona en `test`, con un mensaje **sin `[skip ci]`**. Nada se despliega todavía | Contesta que `test` tiene el código y que la app se construyó |
+
+### Administradores (A0), en este orden y antes de `confirmar`
+
+Con `8|4`, que es lo que daba el 01/01 sin las bajas, `abrir` del segundo pase dice `PARAR`, y `preparar` del tercero también.
+
+1. Dar de baja las dos cuentas de operador del 31/12 (la orquestadora dice cuáles).
+2. Correr la consulta (la orden trae sola el archivo):
+
+```bash
+I=f1af9547a553c810948d9a7261a53e465977862f; cd /opt/aportaya; git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/consultas/administradores-sin-ficha.sql | docker exec -i aportaya-postgres psql -U "$(docker exec aportaya-postgres printenv POSTGRES_USER)" -d pasanaku -X -q -tA -F'|'
+```
+
+3. Recién con `6|4`, seguir con el paso A.
+
+**Si no da `6|4`:** no seguir, no tocar la base a mano y mandar los dos números a la orquestadora. Se revisa que las dos bajas hayan quedado hechas. Si no se consigue `6|4`, no se instala.
 
 ### Antes de `abrir` el segundo pase
 
@@ -48,21 +64,8 @@ cd /opt/aportaya; cat ultimo-construido; git -C repo ls-remote origin refs/heads
 Si son iguales, seguir con `abrir`. **Si son distintos,** avisar a la orquestadora y, con su sí, antes de `abrir`, marcar ese commit como agotado para que no se intente:
 
 ```bash
-cd /opt/aportaya; S=$(git -C repo ls-remote origin refs/heads/test | cut -f1); [ ${#S} = 40 ] && [ "$(cat ultimo-construido)" != "$S" ] && { echo "${S:0:7}:marca-a-mano" > ultimo-fallido; echo "${S:0:7} 9 0" > ultimo-fallido.reintento; }
+cd /opt/aportaya; S=$(git -C repo ls-remote origin refs/heads/test | cut -f1); [ ${#S} = 40 ] && [ "$(cat ultimo-construido)" != "$S" ] && { echo "${S:0:7}:marca-a-mano" > ultimo-fallido; echo "${S:0:7} 9 0" > ultimo-fallido.reintento; }; cat ultimo-fallido ultimo-fallido.reintento 2>/dev/null
 ```
-
-### Administradores, en este orden
-
-1. Dar de baja las dos cuentas de operador del 31/12 (la orquestadora dice cuáles).
-2. Después del paso 1, correr la consulta:
-
-```bash
-cd /opt/aportaya; git -C repo show f1af9547a553c810948d9a7261a53e465977862f:docs/trabajo/2026-12-25-d1-pases/consultas/administradores-sin-ficha.sql | docker exec -i aportaya-postgres psql -U "$(docker exec aportaya-postgres printenv POSTGRES_USER)" -d pasanaku -X -q -tA -F'|'
-```
-
-3. Recién con `6|4`, correr `preparar`. El 01/01, sin las bajas, daba `8|4`, y así `preparar` dice `PARAR`.
-
-**Si no da `6|4`:** no correr `preparar`, no tocar la base a mano y mandar los dos números a la orquestadora. Se revisa que las dos bajas hayan quedado hechas. Si no se consigue `6|4`, no se instala.
 
 **Candados de la base** (leídos en el servidor): `max_connections` 300 y `max_locks_per_transaction` 64, o sea 19.200. En el ensayo, el cambio de base llegó a 15.908 a la vez.
 
@@ -121,7 +124,7 @@ No se corren `cuentas` ni `correo`: las cuentas y las variables ya están.
 
 ### Antes de `abandonar`: dejar las imágenes de antes
 
-`abandonar` prende el despliegue automático. Si `desplegar` llegó a construir imágenes y falló antes de tocar la base, desplegaría las nuevas. La reversión de la fusión conserva los tres archivos de particiones (guía, «Si algo sale mal: volver atrás»). **Antes** de `abandonar`, copiar entero:
+`abandonar` prende el despliegue automático. `desplegar` marca la base como tocada **antes** de construir: si llegó a construir, `abandonar` ya se niega y lo que corresponde es `volver`. Este bloque es una comprobación de más, por si `:test` hubiera quedado cambiada por otra vía. La reversión de la fusión conserva los tres archivos de particiones (guía, «Si algo sale mal: volver atrás»). **Antes** de `abandonar`, copiar entero:
 
 ```bash
 cd /opt/aportaya && bash <<'FIN2'
