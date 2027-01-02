@@ -285,7 +285,9 @@ public class CU68Postular {
     public record SalidaPostulacion(UUID solicitudId, BigDecimal puntaje, List<String> motivos) {
         /** Sin los codigos de revision: hablan de la mora del grupo y son para quien resuelve en el backoffice. */
         public List<String> motivosParaQuienPostula() {
-            return motivos.stream().filter(m -> !MotorDeRecomendacion.esDeRevision(m)).toList();
+            return motivos.stream()
+                    .filter(m -> !MotorDeRecomendacion.esDeRevision(m))
+                    .toList();
         }
     }
 
