@@ -1,4 +1,4 @@
-> **AVANCE: 17 / 17 — 100 %.** Guía ensayada en un servidor simulado; el pase no se ejecutó en TEST.
+> **AVANCE: 22 / 22 — 100 %.** Guía ensayada en un servidor simulado; el pase no se ejecutó en TEST.
 
 # Reporte — guía del tercer pase a TEST
 
@@ -18,6 +18,7 @@
 | H3.S1.M3, M5 | `bien` en un corte de `cerrar` exige `init=true` y sin «no se pudo proteger»; el corte de `volver` sin reloj | `probar_guia.sh`; corrida | cortes 15 y 0; x4: 32 y 0 |
 | H3.S1.M4 | El flujo termina en rojo con cualquier `MAL` | el paso, contra salidas con y sin `MAL` | 1 y 0; corridas 53123436931 y 53126146871 en rojo, 53131652265 en verde |
 | H1.S2.M1–M3 | Guion, unidad, prueba y «Paso 9» | `despliegue/host/pruebas/probar_ip_de_la_base.sh`; `shellcheck` | `TODO BIEN`; sin avisos |
+| H4.S1.M1–M5 | Pase movido a `1917a0e26d`; ensayo con reloj en 2027-01-02 y base cortada a la medianoche de La Paz | corrida [53220922885](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53220922885) | cortes 15/0, fallas 34/0, frenos 43/0, revisión 60/0, caso real 3/3; `evidencia/ensayo-1917a0e26d.txt` |
 
 ## A medias
 Ninguna.
@@ -79,3 +80,9 @@ solo se compara el volumen. Ensayado con la base protegida desde el comienzo y e
 - Quiénes son las dos personas de cada operación (Accesos).
 - Si entra el #1290 (orquestadora).
 - Si `QR_INTEROP` está apagado y faltan las cuentas sintéticas, cómo se vuelve a activar (dueño).
+
+## Código 1917a0e26d (2027-01-01, noche)
+- **Códigos:** pase `1917a0e26de4612e144d4c5dd93e9ac0a9e7481d`, guiones `04eaa32b886415915da0967376264c19bc171fc7`, instalar `f1af9547a553c810948d9a7261a53e465977862f`.
+- **Desde el 1/1 el código de antes no aplica su esquema.** La vuelta atrás y `abandonar` exigen ahora que `test` conserve los tres archivos del arreglo. Es un cambio de control: lo confirma la orquestadora.
+- **Candados:** el cambio de base llegó a 15.908 a la vez; con `max_connections=300` caben 19.200 (dato del repositorio, no leído del servidor).
+- **No cubierto:** el servidor y sus datos; la construcción de imágenes; `ultimo-construido` real antes de `abrir` del segundo pase; la cuenta real de administradores; las pantallas nuevas; los dos trabajos de macOS del CI seguían corriendo.

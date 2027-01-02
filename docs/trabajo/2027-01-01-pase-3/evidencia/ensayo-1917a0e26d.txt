@@ -1,0 +1,203 @@
+# Ensayo 53220922885 (rama descartable, 4cfcb98942), codigo 1917a0e26d, reloj 2027-01-02 08:00 -04
+
+== caso-real y recorrido
+fecha del ensayo: 2027-01-02 08:00 -04
+166 comandos y 62 funciones
+codigo del pase: 1917a0e26 · guia: 04eaa32b886415915da0967376264c19bc171fc7
+SEGUIR
+armar: 27 s
+   fecha de la base: 2027-01-02
+   ultimos meses: FOR VALUES FROM ('2027-12-01 04:00:00+00') TO ('2028-01-01 04:00:00+00')
+NOTICE:  database "caso_viejo" does not exist, skipping
+bien d6810d712707027fb6ecd7dba69a93f25dd2deac sobre la base como TEST: salida 3 · psql:/sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql:66: ERROR:  partition "webhook_pasarela_202801" would overlap partition "webhook_pasarela_202712"
+NOTICE:  database "caso_nuevo" does not exist, skipping
+bien 1917a0e26de4612e144d4c5dd93e9ac0a9e7481d sobre la misma base: salida 0 · meses de 2028: 36
+NOTICE:  database "caso_vuelta" does not exist, skipping
+bien el codigo de antes con los tres archivos del arreglo (la vuelta atras) sobre la misma base: salida 0
+   candados a la vez, maximo visto: 15908 · caben 19200
+== mirar: 1 s · salida 0
+[2027-01-01T10:52:00] SIN DESPLEGAR 5d3446e - esquema: FRENADO
+ultimo construido: a2d579fdc
+ultimo-fallido: a2d579f:1
+desplegados (los ultimos): a2d579fdc
+esquema Exited (3) 20 hours ago
+CAMINO 1 · la base esta sana con el esquema de antes: seguir con la hoja corta
+== cuentas: 29 s · salida 0
+SEGUIR
+== preparar: 72 s · salida 1
+PARAR · Antes de empezar · Corrida completa del CI · guia, linea 229
+PARAR · Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify · guia, linea 563
+PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 1030
+PARAR · Paso 3 · Fondos de garantía · guia, linea 1446
+PARAR: 4 sin resolver
+sim/r-preparar.log:[3/85] Antes de empezar · Qué versión corre hoy TEST ... AVISAR: el ultimo despliegue tuvo un fallo anotado
+respaldos/pase/preparar-086.txt:D-1 aplicada: 0 · Seguridad sin vencimiento: 0 · Tesoreria: 1
+3-B sobre la copia: SEGUIR
+== cerrar: 7 s · salida 0
+SEGUIR
+== desplegar: 27 s · salida 0
+SEGUIR
+== comprobar: 8 s · salida 0
+SEGUIR
+columnas 10/10 · restricciones 2/2 · disparadores 8/8 · reenvios 0 · meses de 2028 36/36 · sin hueco 3/3
+SEGUIR
+
+== cortes: bien 15, MAL 0
+bien cerrar · comando 095 (a los 0s): YA HABIA TERMINADO · estado al cortar: ninguno · al repetir: SEGUIR
+bien cerrar · comando 099 (a los 0.3s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien cerrar · comando 001 (a los 2s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+bien cerrar · comando 101 (a los 0.4s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien cerrar · comando 101 (a los 1.2s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien cerrar · comando 101 (a los 0.8s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien cerrar · comando 102 (a los 0.1s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+bien desplegar · comando 107 (a los 0.1s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien desplegar · comando 111 (a los 0s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien desplegar · comando 112 (a los 6s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+bien volver · comando 164 (a los 3s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash
+bien desplegar · comando 112 ([ "$(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_type=\$\$BASE TABLE\$\$")" -gt 610 ]): co
+bien desplegar · comando 112 ([ "$(grep -c " si$" sim/contenedores)" -ge 6 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+bien volver · comando 166 (a los 4s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash
+bien se cortaron de verdad 10 comandos
+
+== fallas: bien 34, MAL 0
+bien Gmail contesta bien                            SEGUIR
+bien Gmail rechaza la credencial                    PARAR: Gmail rechazo pedir el permiso: HTTP 400. Si es 400 o 401 al pedir el permiso, la credencial vencio
+bien sin destino                                    PARAR: falta el destino
+bien Coolify caido                                  PARAR: NOTIFICATION_EMAIL_PROVIDER no es gmail_api en Coolify
+bien falta NOTIFICATION_EMAIL_PROVIDER en Coolify   PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien falta GMAIL_REFRESH_TOKEN en Coolify           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien el guion de cuentas no llega al final          PARAR: el guion de cuentas no llego al final · Paso 1 · Las cuentas de servicio · guia, linea 452
+bien sano                                           SEGUIR
+bien sano                                           SEGUIR
+bien la base corta las consultas                    PARAR: una consulta fallo (3) · Paso 3 · Transferencias viejas a un grupo · guia, linea 1205
+bien falta una tabla                                PARAR: una consulta fallo (3) · Paso 3 · Transferencias viejas a un grupo · guia, linea 1205
+bien Coolify caido al preparar                      PARAR: no se pudieron leer de Coolify las cuentas de servicio · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 540
+bien falta un archivo instalado                     PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta
+bien preparar dijo PARAR                            PARAR: antes hay que terminar bien «preparar», con este mismo codigo (1917a0e26)
+bien Kafka con poca memoria                         PARAR: Kafka tiene menos memoria de la necesaria · Paso 3-C · Se hace en la preparación · guia, linea 1698
+bien a preparar solo le falta el CI                 PARAR SOLO POR EL CI: falta la corrida completa del codigo final; avisar a la orquestadora. Se puede seguir con «canales»; para «cerrar» hay que rep
+bien canales, con eso                               SEGUIR
+bien cerrar, con eso                                PARAR: antes hay que terminar bien «preparar», hace menos de 12 horas, con este mismo codigo (1917a0e26)
+bien cerrar sin canales                             PARAR: antes hay que terminar bien «canales», con este mismo codigo (1917a0e26)
+bien cerrar                                         SEGUIR
+bien volver, sin haber cambiado la base             PARAR: la base no se cambio, no hay nada que volver atras. Para abrir TEST como estaba: bash pase/pase.sh reabrir
+bien respaldo cortado                               PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST desp
+bien respaldo cortado casi al final                 PARAR: el respaldo no se pudo restaurar entero. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado e
+bien respaldo ausente                               PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST desp
+bien sin lugar en el disco                          PARAR: no hay lugar en el disco para restaurar: libres 1000 KB, hacen falta 106930. No se toco la base en uso · Si algo sale mal: volver atrás · Se 
+bien ya se abrio, y escribe VOLVER                  No se hizo nada.
+bien ya se abrio, con la palabra completa           SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+bien volver otra vez                                PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+bien cerrar                                         SEGUIR
+bien abandonar con TEST cerrado                     PARAR: TEST esta cerrado. Antes, «reabrir»
+bien reabrir                                        SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo. Si 
+bien volver despues de reabrir                      PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+bien abandonar con la fusion sin deshacer           PARAR: test no es lo desplegado con las particiones arregladas. La orquestadora tiene que deshacer la fusion, conservando los tres archivos (ver «vo
+bien abandonar                                      SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado
+
+== frenos: bien 43, MAL 0
+bien falta una cuenta en Coolify                          PARAR · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 540
+bien un interruptor mal cargado                           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien un interruptor que va apagado                        PARAR · Paso 1-D · Reemplazo, disolución y traspaso, sin cargar · guia, linea 748
+bien volver a enviar cargado en Coolify                   PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien el despliegue automatico sigue activo                PARAR: el despliegue automatico no quedo detenido · Paso 2 · Frenar lo automático · guia, linea 812
+bien son las 17                                           PARAR · Paso 4 · La hora · guia, linea 1715
+bien en test hay algo que la guia no conoce               PARAR · Paso 4 · La hora · guia, linea 1733
+bien la base no contesta                                  PARAR: una consulta fallo (3) · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1756
+bien sin escribir la palabra                              No se hizo nada.
+bien todo sano: cerrar                                    SEGUIR
+bien sin fusionar                                         PARAR · Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR · guia, linea 1892
+bien la app nueva no salio                                PARAR · Paso 5 · Esperar la app nueva antes de construir · guia, linea 1909
+bien un guion del servidor no es el del pase              PARAR: no son los guiones de test · Paso 6 · Antes de lanzarlo · guia, linea 1964
+bien el despliegue falla                                  PARAR: no termino en «listo en 1917a0e», sino en «[2026-12-27T09:00:00] SIN DESPLEGAR - 1 construccion fallo». No abrir la entrada · Paso 6 · 
+bien reabrir despues de eso                               PARAR: la base ya pudo cambiar, y el codigo de antes no sirve con ella. Usar «volver»
+bien hay un despliegue por detras                         PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien todo sano: desplegar                                 SEGUIR
+bien faltan canales                                       PARAR · Seis frenos, antes de avisar que TEST volvió · 1 · Ningún canal sin crear · guia, linea 2265
+bien retiros de negocios encendidos                       PARAR · Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados · guia, linea 2295
+bien una pagina no contesta                               PARAR: alguna pagina no contesta bien · Paso 7 · Comprobar · guia, linea 2169
+bien todo sano: comprobar                                 SEGUIR
+bien falta un disparador del reenvio                      PARAR · Lo que agrega este pase en la base · Lo que agrega este pase en la base · guia, linea 2210
+bien volver a enviar, encendido                           PARAR · Paso 1-D · Interruptores que tienen que seguir apagados · guia, linea 719
+bien sin la direccion de TEST                             PARAR: falta la direccion de TEST. Copiar entero el comando de la hoja corta, desde DOMINIO_DE_TEST=
+bien sin el arreglo de alarmas: comprobar                 PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien sin el arreglo de alarmas: confirmar                 PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien sin el arreglo de alarmas: abrir                     PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien sin el arreglo de alarmas: volver                    PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien el cambio de base sigue por detras                   PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien ya protegida, archivo viejo con menos datos          ya estaba protegida: SEGUIR
+bien ya protegida, archivo viejo con mas datos            ya estaba protegida: SEGUIR
+bien ya protegida, archivo viejo de otro volumen          PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+bien sin proteger, mismo volumen                          MISMA BASE: SEGUIR
+bien la base vuelve con otro volumen y los mismos datos   PARAR: no es la misma base. No seguir y avisar
+bien otra vez en su volumen                               MISMA BASE: SEGUIR
+bien ya protegida, igual que antes                        ya estaba protegida: SEGUIR
+bien ya protegida, con otro volumen                       PARAR: la base esta protegida, pero no usa el mismo volumen que antes. No seguir y avisar
+bien ya protegida, faltan datos y TEST sigue cerrado      PARAR: la base tiene menos datos que al protegerla, con TEST cerrado desde entonces. No seguir y avisar
+bien ya protegida, hay mas datos y TEST sigue cerrado     ya estaba protegida: SEGUIR
+bien TEST se abrio desde entonces: no se cuentan datos    ya estaba protegida: SEGUIR
+bien abrir                                                SEGUIR
+bien volver despues de abrir                              PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+bien ninguna llamada a la direccion publica
+
+== revision: bien 60, MAL 0
+bien cerrar a las 12                                            PARAR · Paso 4 · La hora · guia, linea 1715
+bien cerrar a las 11                                            SEGUIR
+bien repetir cerrar a las 13, con TEST ya cerrado               SEGUIR
+bien cerrar con Kafka caido                                     PARAR · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1763
+bien el comando que cuenta los apartados, solo, con Kafka caido PARAR · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1763
+bien cerrar con Kafka andando                                   SEGUIR
+bien desplegar dice la salida                                   PARAR: cambio un cargo despues de «preparar». Avisar, repetir «bash pase/pase.sh preparar» y, con SEGUIR, «bash pase/pase.sh desplegar» 
+bien preparar corre con TEST cerrado y fusionado, y para solo en lo mismo que antes (4)
+bien preparar volvio a tomar la lista de cargos
+bien desplegar no sigue: esa ultima preparar no dio SEGUIR      PARAR: antes hay que terminar bien «preparar», con este mismo codigo (1917a0e26)
+bien desplegar a las 14, despues de repetir preparar            SEGUIR
+bien y avisa por la hora
+bien preparar con la lista de cargos mal                        PARAR: no se pudo leer · Paso 3 · Personas con funciones incompatibles · guia, linea 1525
+bien y queda la lista anterior
+bien preparar avisa los reinicios viejos                        SEGUIR
+bien desplegar toma la cuenta                                   SEGUIR
+bien reinicios viejos, todo sano                                SEGUIR
+bien grupos se reinicia ahora                                   PARAR: grupos-cuorqwdenhtzmdwaqrftpare-179889267386 se reinicio 1 veces. Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y c
+bien repetir, sin reinicios nuevos                              [1/1] Entre comprobar y confirmar · Topes de cada contenedor ... AVISAR: reinicios desde «desplegar»: 1 grupos. 
+bien y queda como AVISAR
+bien grupos se reinicia otra vez                                PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: 2 grupos. No se borra repitiendo: avisar a la orquestadora · Entre com
+bien repetir: no se borra solo                                  PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: 2 grupos. No se borra repitiendo: avisar a la orquestadora · Entre com
+bien una vez antes del Redeploy y otra despues                  PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: 2 grupos. No se borra repitiendo: avisar a la orquestadora · Entre com
+bien Kafka se reinicia ahora                                    PARAR: aportaya-kafka se reinicio 1 veces. Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada conte
+bien grupos sin salud                                           PARAR: grupos-cuorqwdenhtzmdwaqrftpare-179889267386 no esta sano (unhealthy). Avisar; repetir «confirmar» en 15 minutos · Entre comproba
+bien repetir, sigue sin salud                                   PARAR: grupos-cuorqwdenhtzmdwaqrftpare-179889267386 no esta sano (unhealthy). Avisar; repetir «confirmar» en 15 minutos · Entre comproba
+bien un servicio detenido                                       PARAR: esta detenido grafana-abcdefghijklmnopqrstuvwx-111111111111 (exited, salida 137). Avisar; repetir «confirmar» en 15 minutos · Ent
+bien repetir, sigue detenido                                    PARAR: esta detenido grafana-abcdefghijklmnopqrstuvwx-111111111111 (exited, salida 137). Avisar; repetir «confirmar» en 15 minutos · Ent
+bien ya estaba detenido antes del pase                          SEGUIR
+bien detenido, con otro igual andando                           SEGUIR
+bien grafana-archivos termino con salida 0
+bien frena: grafana-archivos 1
+bien frena: grafana-archivos 0 created
+bien frena: grafana 0
+bien se reinicia otro proyecto de la maquina: avisa y sigue     [1/1] Entre comprobar y confirmar · Topes de cada contenedor ... AVISAR: otroproyecto-web-abc se reinicio 1 veces
+bien despues del Redeploy, contenedores nuevos                  SEGUIR
+bien despues del Redeploy, identidad se reinicio                PARAR: identidad-sburxmcqqmpxggzybcsdjgxs-888888888888 se reinicio 1 veces. Avisar; repetir «confirmar» en 15 minutos · Entre comprobar 
+bien comprobar con una pagina caida                             PARAR: alguna pagina no contesta bien · Paso 7 · Comprobar · guia, linea 2169
+bien comprobar no abre si se esta volviendo atras               PARAR: se esta volviendo a la version de antes. Terminar con «volver»
+bien repetir comprobar abre la entrada                          SEGUIR
+bien confirmar con Kafka caido                                  PARAR · Entre comprobar y confirmar · Otras colas que crecieron · guia, linea 2685
+bien confirmar con Kafka andando                                SEGUIR
+bien las dos en true                                            SEGUIR
+bien CRIBADO_LISTAS_SIMULADAS sin cargar                        PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien CRIBADO_LISTAS_SIMULADAS en false                          PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien CRIBADO_DOBLE_DISPONIBLE sin cargar                        PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien CRIBADO_DOBLE_DISPONIBLE en false                          PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 685
+bien sin el freno, no cargada: la prueba lo nota (SEGUIR)       SEGUIR
+bien preparar avisa lo que ya estaba                            [2/2] Paso 3 · Cuáles son, una por una ... AVISAR: ya estan asi hoy, antes del pase, y no lo frenan: 1 entrega sin su asiento; 11 cuota 
+bien el resumen no lleva identificadores
+bien cerrar anota lo viejo y sigue                              SEGUIR
+bien filas viejas: avisa y sigue                                [3/4] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR: ya estaba asi
+bien y las muestra como AVISAR
+bien un cobro nuevo sin libro                                   PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 cuota pagada sin su cobro en el libro. Avisar a la orquestadora · Entre compro
+bien una vieja reemplazada por otra nueva, misma cantidad       PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 cuota pagada sin su cobro en el libro. Avisar a la orquestadora · Entre compro
+bien sin el arreglo, comparando cantidades: la prueba lo nota   [3/4] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR: ya estaba asi
+bien sin la nueva, y una vieja resuelta                         [3/4] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR: ya estaba asi
+bien una entrega nueva sin asiento                              PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 entrega sin su asiento. Avisar a la orquestadora · Entre comprobar y confirmar
+bien sin lo anotado al cerrar                                   PARAR: no se pudieron leer las filas de dinero, o no estan las de antes de cerrar · Entre comprobar y confirmar · Cuotas pagadas con su 
+bien ninguna llamada a la direccion publica

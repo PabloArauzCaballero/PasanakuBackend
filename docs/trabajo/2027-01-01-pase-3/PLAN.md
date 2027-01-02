@@ -70,6 +70,21 @@
 |---|---|---|---|---|
 | H3.S1.M5 | El corte de `volver` no depende de un reloj | `bien` en la corrida | `cortes.txt` | HECHO |
 
+## H4 — El pase se mueve al código 1917a0e26d
+**CA:** Dada una base con los meses cortados a la medianoche de La Paz, el 2027-01-02, cuando se corre el pase con el código nuevo, entonces aplica, y la vuelta atrás también.
+**DoD:** corrida del ensayo en verde; `fijar.sh` corrido. **Estado:** HECHO
+
+### H4.S1 — Guía, ensayo y códigos
+**CA:** la guía y el ensayo hablan del código nuevo. **DoD:** `probar_guia.sh` y la corrida 53220922885.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Guía al código nuevo (D-1, reenvío apagado, columnas, particiones, estado de TEST) | `piezas` da `SEGUIR` con 1917a0e26d | `probar_guia.sh` | HECHO |
+| H4.S1.M2 | La vuelta atrás conserva los tres archivos del arreglo | El código de antes con ellos aplica sobre la base | `caso-real.sh` | HECHO |
+| H4.S1.M3 | La copia del 3-B usa los candados de la base viva | El 3-B da `SEGUIR` en el recorrido | `recorrido.sh` | HECHO |
+| H4.S1.M4 | Ensayo completo con fecha 2027-01-02 | Sin `MAL` | corrida 53220922885 | HECHO |
+| H4.S1.M5 | Fijar los códigos y subir | `fijar.sh` en `SEGUIR` | salida de `fijar.sh` | HECHO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
