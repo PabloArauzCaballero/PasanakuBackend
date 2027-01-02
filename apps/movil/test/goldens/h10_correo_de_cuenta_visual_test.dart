@@ -111,6 +111,7 @@ void main() {
       );
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.ensureVisible(find.text(TextosDelCorreo.enviar));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(TextosDelCorreo.enviar));
       await asentar(tester);
       await foto('correo-codigo-$tema');
