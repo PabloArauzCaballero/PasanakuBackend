@@ -1,4 +1,4 @@
-> **AVANCE: 2/4 — 50,0 %.**
+> **AVANCE: 3/4 — 75,0 %.**
 
 # Reporte — matriz contra la pila, admisión humana en la app y captura intermitente
 
@@ -10,6 +10,8 @@
 |---|---|---|---|
 | H1.S1.M1 | Con admisión humana obligatoria, el organizador ve «Recomendar / No recomendar» y quién decide; con la recomendación enviada no hay botones | prueba de widget y `CU68AdmisionTest` en Actions | 7/7 (53290934592) y verde (53292652403) |
 | H1.S1.M2 | Guiones de avisos, calificar, backoffice, traspaso y recarga en revisión | flujo temporal sobre la pila de `ciclo_central_stack.sh` | 21 + 15 + 8 + 6 + 6 = 56 de 56 (53288598982) |
+
+| H1.S1.M4 | PR #1314 a `dev` con la CI en verde, ya fusionado | `gh run view 53298124971` | success, SHA `69f2713a3b` |
 
 ## Defectos encontrados
 1. **La app ofrecía «Aceptar» y «Rechazar» que fallaban siempre** con admisión humana obligatoria (AP-CU68-15 para las
@@ -28,9 +30,6 @@
   que Chromium escribe por su salida de errores (`DEBUG=pw:browser` en el paso f5).
 - Dónde quedó: las cinco filas siguen A MEDIAS.
 
-### H1.S1.M4 — PR a `dev`
-- Qué anda: PR en borrador. Qué no anda y qué falta: la corrida completa termina después de este archivo. Dónde: el PR.
-
 ## Pendiente
 Ninguna.
 
@@ -43,6 +42,20 @@ en la pila). El acuerdo por Kafka pide publicar el evento a mano contra `garanti
 
 ## Evidencia
 Corridas de Actions citadas arriba. Los guiones usan cuentas y plata sintéticas de la base desechable; nunca TEST.
+
+### Corridas en rojo, y por qué
+- **53288598982 y 53290934592 figuran fallidas en conjunto.** El trabajo que se cita de cada una pasó (la matriz y la
+  captura en la primera; la app en la segunda); en la primera falló el formato y en la segunda la generación de jOOQ
+  del trabajo de pruebas, que no tenía base.
+- **53293559970 (primera corrida completa del PR):** falló el verificador de criterios por los nombres de dos pruebas
+  nuevas (corregido) y `CU04SinEnumeracionTest` (49,2 ms contra un margen de 39,1). Clase: `ENVIRONMENT`, con **causa
+  inferida**: no se tocó el ingreso y pasó en la corrida siguiente; no se reprodujo.
+
+### Propuesta para `CU04SinEnumeracionTest` (sin aplicar)
+Promedia 6 mediciones por lado: una sola atípica mueve la media. Recomiendo comparar la **mediana** de 21 pares,
+alternando quién va primero en cada par, con el mismo margen del 50 % y sin reintentos. Sigue detectando lo que
+protege (sin señuelo, el inexistente tarda casi cero en todas las mediciones) y el ruido de unas pocas no decide. Costo:
+unos segundos más. El nombre de la prueba dice «tiempo medio»: el criterio de la bóveda habría que ajustarlo igual.
 
 ## No cubierto
 - La pantalla real de la recomendación contra la pila; el backoffice resolviéndola en este recorrido.

@@ -36,11 +36,12 @@ class CU68PropuestaEnLaColaTest extends BaseDeCU68 {
         dslFixtura.execute("UPDATE grupos.participante SET es_organizador=true WHERE id=?", participante);
         organizador = sesion(fila.get("usuario_id", UUID.class));
         criterioVigente();
-        solicitud = postular(grupo, false, true, 0, 4).solicitudId();
+        solicitud = postular(grupo, false, true, 900, 0).solicitudId();
     }
 
     private static ContextoSesion sesion(UUID usuario) {
-        return ContextoSesion.de(usuario, "ORGANIZADOR", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "ORGANIZADOR", new Traza(UUID.randomUUID().toString()));
     }
 
     private CU68AceptarIngreso.Solicitud enLaCola(ContextoSesion quien) {
@@ -50,8 +51,7 @@ class CU68PropuestaEnLaColaTest extends BaseDeCU68 {
     }
 
     private void recomendar() {
-        var entrada =
-                new Entrada(solicitud, UUID.randomUUID(), "RECHAZAR", "Revisión humana documentada", 0, null);
+        var entrada = new Entrada(solicitud, UUID.randomUUID(), "RECHAZAR", "Revisión humana documentada", 0, null);
         transaccion.execute(tx -> admision.proponer(entrada, organizador));
     }
 

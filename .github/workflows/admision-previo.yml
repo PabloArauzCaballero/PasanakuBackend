@@ -43,6 +43,15 @@ jobs:
         run: |
           ./gradlew :servicios:grupos:integrationTest --tests '*CU68*' :servicios:grupos:webTest --tests '*Admision*' --tests '*Solicitudes*' --no-parallel
           ./gradlew :servicios:grupos:testBarrido --no-parallel -q
+      - name: la prueba web da rojo sin setLoResuelveElEquipo
+        run: |
+          f=servicios/grupos/src/main/java/bo/aportaya/grupos/web/RutasDeSolicitudes.java
+          sed -i '/setLoResuelveElEquipo/d' "$f"
+          if ./gradlew :servicios:grupos:webTest --tests '*Admision*' --tests '*Solicitudes*' --no-parallel > mutacion.log 2>&1; then
+            echo "::error::la prueba siguio en verde"; exit 1
+          fi
+          grep -E "FAILED|tests completed" mutacion.log
+          git checkout -- "$f"
       - name: formato
         if: always()
         run: |
@@ -88,7 +97,7 @@ jobs:
           git diff -- . > ../../formato-dart.patch
           cat ../../formato-dart.patch
           flutter analyze lib test integration_test/emulador/e07_recarga_en_revision_test.dart
-          flutter test test/pasanaku
+          flutter test test/pasanaku --dart-define=PAGOS_DE_PRUEBA=true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

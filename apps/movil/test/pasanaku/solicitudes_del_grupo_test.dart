@@ -147,25 +147,24 @@ void main() {
       _s(nombre: 'Ana', equipo: true, propuesta: 'ACEPTAR', tuya: false),
     ]);
     expect(
-      find.text(
-        'Ya hay una recomendación enviada. Ahora lo decide el equipo.',
-      ),
+      find.text('Ya hay una recomendación enviada. Ahora lo decide el equipo.'),
       findsOneWidget,
     );
     expect(find.textContaining('Recomendaste'), findsNothing);
     expect(find.text('Recomendar'), findsNothing);
   });
 
-  testWidgets('si quien organiza decide, una propuesta no le quita los botones', (
-    tester,
-  ) async {
-    await _montar(tester, [
-      _s(nombre: 'Ana', equipo: false, propuesta: 'ACEPTAR', tuya: true),
-    ]);
-    expect(find.text('Aceptar'), findsOneWidget);
-    expect(find.text('Rechazar'), findsOneWidget);
-    expect(find.textContaining('lo decide el equipo'), findsNothing);
-  });
+  testWidgets(
+    'si quien organiza decide, una propuesta no le quita los botones',
+    (tester) async {
+      await _montar(tester, [
+        _s(nombre: 'Ana', equipo: false, propuesta: 'ACEPTAR', tuya: true),
+      ]);
+      expect(find.text('Aceptar'), findsOneWidget);
+      expect(find.text('Rechazar'), findsOneWidget);
+      expect(find.textContaining('lo decide el equipo'), findsNothing);
+    },
+  );
 
   testWidgets('vacío: dice por qué y qué pasa después', (tester) async {
     await _montar(tester, []);
