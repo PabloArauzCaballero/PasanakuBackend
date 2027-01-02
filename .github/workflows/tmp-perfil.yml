@@ -1,0 +1,81 @@
+name: TMP login en profile (se quita antes de revisar)
+on:
+  push:
+    branches: [claude/f1-textos-filas-20270102]
+permissions:
+  contents: read
+jobs:
+  perfil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SOLO_SERVICIOS: identidad nucleo-financiero tarifas
+    steps:
+      - uses: actions/checkout@v4
+      - name: espacio para las imágenes y el emulador
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+      - name: permisos de KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - name: clientes generados, tokens y diseño
+        run: |
+          ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q
+          corepack enable
+          yarn install --immutable
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/simulado build
+          yarn workspace @aportaya/diseno-flutter build
+          yarn workspace @aportaya/movil build
+      - name: dependencias de los guiones
+        run: python3 -m pip install -q argon2-cffi==25.1.0 cryptography==51.0.1 'qrcode[pil]==8.3.1' pillow==13.0.0
+      - name: pila local reducida
+        run: bash despliegue/ensayos/ciclo_central_stack.sh
+      - name: dos APK en profile, sin el arreglo y con él
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"; f=integration_test/telefono/_telefono.dart
+          cd apps/movil && flutter pub get
+          armar() { flutter build apk --profile --no-pub --target-platform android-x64 -t integration_test/telefono/t05_rendimiento_test.dart \
+              --dart-define=CAPTURAS_PERMITIDAS=true --dart-define=API=http://10.0.2.2/api/v1
+            cp build/app/outputs/flutter-apk/app-profile.apk "$RUNNER_TEMP/apk/$1.apk"; }
+          grep -v 'testTextInput' $f > /tmp/sin && cp $f /tmp/con && cp /tmp/sin $f && armar sin-arreglo
+          cp /tmp/con $f && armar con-arreglo
+          (cd android && ./gradlew --stop)
+      - name: memoria y datos
+        run: |
+          sudo fallocate -l 8G /mnt/intercambio && sudo chmod 600 /mnt/intercambio
+          sudo mkswap /mnt/intercambio && sudo swapon /mnt/intercambio
+          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+          docker ps -q | xargs -r docker update --cpu-shares 256 >/dev/null
+          mkdir -p "$RUNNER_TEMP/datos" evidencia-perfil
+          python3 scripts/emulador/preparar.py datos "$RUNNER_TEMP/datos"
+      - name: t05 en profile
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 2560M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash docs/trabajo/2027-01-02-login-en-perfil/guiones/correr.sh "$RUNNER_TEMP/datos" "$RUNNER_TEMP/apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: perfil, path: evidencia-perfil/, if-no-files-found: warn }
