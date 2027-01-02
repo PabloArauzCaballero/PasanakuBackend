@@ -151,7 +151,7 @@ class GruposYAportesParaAvisosPorHttpTest {
 
     @Test
     @DisplayName(
-            "rechaza aportes fuera del pacto: saldo negativo, tres decimales, moneda que no se opera, fuera del rango, cursor a medias, mas que el limite, 404")
+            "rechaza aportes fuera del pacto: saldo negativo, tres decimales, moneda que no se opera, fuera del rango (esas cuotas se cuentan y se apartan), cursor a medias, mas que el limite, 404")
     void aportesInvalido() {
         String[][] cambios = {
             {"saldoPendiente", "{\"monto\":\"-1.00\",\"moneda\":\"BOB\"}"},
@@ -163,9 +163,9 @@ class GruposYAportesParaAvisosPorHttpTest {
             String cuerpo = Pactos.texto(Pactos.ejemplo(APORTES, "abiertas"))
                     .replaceFirst("\"" + cambio[0] + "\":(\\{[^}]*}|\"[^\"]*\")", "\"" + cambio[0] + "\":" + cambio[1]);
             dueno.responde(200, cuerpo);
-            assertThatThrownBy(() -> aportes.abiertas(DESDE, HASTA, null, 60, CORRELACION))
-                    .as(cuerpo)
-                    .isInstanceOf(RespuestaFueraDeContrato.class);
+            var pagina = aportes.abiertas(DESDE, HASTA, null, 60, CORRELACION);
+            assertThat(pagina.obligaciones()).as(cuerpo).isEmpty();
+            assertThat(pagina.ilegibles()).as(cuerpo).isEqualTo(1);
         }
         ObjectNode aMedias = Pactos.ejemplo(APORTES, "abiertas").put("proximoDespuesDe", "2026-12-05");
         dueno.responde(200, Pactos.texto(aMedias));

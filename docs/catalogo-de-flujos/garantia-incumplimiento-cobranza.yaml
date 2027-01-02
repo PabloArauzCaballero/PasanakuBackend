@@ -116,7 +116,7 @@ pasos:
     errores:
       - { codigo: AP-CU27-08, http: 422, significa: El expediente sigue en descargo o apelación, siguiente: FIN }
       - { codigo: AP-CU27-07, http: 422, significa: Hay un reclamo en curso o cumplimiento no contestó, siguiente: FIN }
-      - { codigo: AP-CU27-01, http: 422, significa: El expediente no existe, siguiente: FIN }
+      - { codigo: AP-CU27-01, http: 422, significa: El expediente no existe o su deuda ya está pagada, siguiente: FIN }
       - { codigo: AP-CU27-02, http: 422, significa: Restricción sin motivo escrito, siguiente: FIN }
 
   - id: levantar-restriccion

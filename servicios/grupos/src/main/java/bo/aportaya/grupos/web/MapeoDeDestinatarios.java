@@ -13,6 +13,7 @@ final class MapeoDeDestinatarios {
         salida.setNombre(d.nombre());
         salida.setCuposTotales(d.cuposTotales());
         salida.setFechaSorteo(d.fechaSorteo());
+        salida.setCancelado(d.cancelado());
         salida.setIntegrantes(d.integrantes().stream()
                 .map(i -> {
                     var x = new bo.aportaya.grupos.web.generado.modelo.DestinatarioDeAviso();

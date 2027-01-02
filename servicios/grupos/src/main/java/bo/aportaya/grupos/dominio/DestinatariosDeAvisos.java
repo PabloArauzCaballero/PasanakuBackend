@@ -8,9 +8,15 @@ import java.util.UUID;
  * Lo que {@code notificaciones} necesita para avisar de un hecho de un grupo (regla 90.1.8: respuesta minima).
  *
  * @param fechaSorteo {@code null} si no hay sorteo
+ * @param cancelado el grupo se cancelo: sus cuotas no se recuerdan
  */
 public record DestinatariosDeAvisos(
-        UUID grupoId, String nombre, int cuposTotales, LocalDate fechaSorteo, List<Integrante> integrantes) {
+        UUID grupoId,
+        String nombre,
+        int cuposTotales,
+        LocalDate fechaSorteo,
+        List<Integrante> integrantes,
+        boolean cancelado) {
 
     public DestinatariosDeAvisos {
         integrantes = List.copyOf(integrantes);

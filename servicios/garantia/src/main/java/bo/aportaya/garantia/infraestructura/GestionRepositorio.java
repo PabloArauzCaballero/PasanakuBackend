@@ -28,8 +28,24 @@ public class GestionRepositorio {
 
     // --------------------------------------------------------- restriccion
 
-    /** La restriccion vigente de un usuario, si tiene (R-GAR-05). */
+    /**
+     * Poner o levantar restricciones de una persona se hace en fila (R-GAR-05): hasta el fin de la transaccion, quien
+     * la restringe y el pago que salda su deuda no se cruzan.
+     */
+    public void bloquearPersona(DSLContext dsl, UUID usuarioId) {
+        dsl.fetch("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "restriccion-de-persona:" + usuarioId);
+    }
+
+    /** La primera restriccion vigente de un usuario, si tiene. */
     public Optional<Restriccion> restriccionVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime momento) {
+        return restriccionesVigentes(dsl, usuarioId, momento).stream().findFirst();
+    }
+
+    /**
+     * Todas las vigentes, la mas antigua primero. La regla es una por persona (R-GAR-05), pero la tabla no lo impide y
+     * puede haber filas anteriores: quien lee tiene que tolerarlas.
+     */
+    public List<Restriccion> restriccionesVigentes(DSLContext dsl, UUID usuarioId, OffsetDateTime momento) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("nivel_restriccion", String.class),
@@ -43,7 +59,8 @@ public class GestionRepositorio {
                                 .isNull()
                                 .or(DSL.field("vigente_hasta", OffsetDateTime.class)
                                         .gt(momento))))
-                .fetchOptional(f -> new Restriccion(
+                .orderBy(DSL.field("incluido_en"), DSL.field("id"))
+                .fetch(f -> new Restriccion(
                         f.get("id", UUID.class),
                         f.get("nivel_restriccion", String.class),
                         f.get("incluido_en", OffsetDateTime.class),

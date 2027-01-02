@@ -64,7 +64,7 @@ class CU81RecordatoriosDeAportesTest extends BaseDeAvisosConsultados {
     }
 
     private Resumen correr() {
-        return comoRolReal(() -> recordatorios.ejecutar(HOY, sistema()));
+        return comoRolReal(() -> recordatorios.ejecutar(HOY.atTime(10, 15), sistema()));
     }
 
     @Test
@@ -81,11 +81,11 @@ class CU81RecordatoriosDeAportesTest extends BaseDeAvisosConsultados {
         Resumen primera = correr();
         assertThat(primera.estado()).isEqualTo(Estado.COMPLETO);
         assertThat(primera.conAviso()).isEqualTo(3);
-        assertThat(inApp("APORTE_POR_VENCER:" + en3 + ":PREVIO:IN_APP"))
+        assertThat(inApp("APORTE_POR_VENCER:" + en3 + ":PREVIO:-3:IN_APP"))
                 .isEqualTo(
                         "El aporte de 500.00 BOB al grupo Pasanaku sintetico vence el 13/12/2026. Podés pagarlo desde la app.");
-        assertThat(inApp("APORTE_POR_VENCER:" + hoy + ":VENCIMIENTO:IN_APP")).isNotNull();
-        assertThat(inApp("APORTE_VENCIDO:" + vencida + ":GRACIA:IN_APP"))
+        assertThat(inApp("APORTE_POR_VENCER:" + hoy + ":VENCIMIENTO:0:IN_APP")).isNotNull();
+        assertThat(inApp("APORTE_VENCIDO:" + vencida + ":GRACIA:2:IN_APP"))
                 .isEqualTo(
                         "El aporte de 500.00 BOB al grupo Pasanaku sintetico venció el 08/12/2026. Regularizalo para evitar mora.");
         assertThat(enviosConPrefijo("APORTE_POR_VENCER:" + manana)).isZero();

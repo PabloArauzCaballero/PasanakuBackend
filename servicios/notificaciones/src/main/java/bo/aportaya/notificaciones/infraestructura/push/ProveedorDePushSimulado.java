@@ -14,6 +14,11 @@ public class ProveedorDePushSimulado implements ProveedorDePush {
     private static final Logger LOG = LoggerFactory.getLogger(ProveedorDePushSimulado.class);
 
     @Override
+    public boolean simulado() {
+        return true;
+    }
+
+    @Override
     public Entrega entregar(String tokenDispositivo, String claveIdempotencia, AvisoPush aviso) {
         LOG.info("push simulado aceptado");
         return Entrega.entregado("SIM-PUSH-" + claveIdempotencia);

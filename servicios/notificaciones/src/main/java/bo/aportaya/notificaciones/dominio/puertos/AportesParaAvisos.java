@@ -35,10 +35,17 @@ public interface AportesParaAvisos {
 
     record Cursor(LocalDate vencimiento, UUID id) {}
 
-    /** @param siguiente {@code null} en la última página */
-    record Pagina(List<Obligacion> obligaciones, Cursor siguiente) {
+    /**
+     * @param siguiente {@code null} en la última página
+     * @param ilegibles cuotas de la página que no cumplen el pacto: se cuentan y no se avisan; las demás siguen
+     */
+    record Pagina(List<Obligacion> obligaciones, Cursor siguiente, int ilegibles) {
         public Pagina {
             obligaciones = List.copyOf(obligaciones);
+        }
+
+        public Pagina(List<Obligacion> obligaciones, Cursor siguiente) {
+            this(obligaciones, siguiente, 0);
         }
     }
 }

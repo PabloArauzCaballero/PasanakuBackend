@@ -205,11 +205,11 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
         UUID obligacion = UUID.randomUUID();
         aportes.obligaciones.add(new Obligacion(obligacion, g, p, new BigDecimal("500.00"), "BOB", HOY));
 
-        comoRolReal(() -> recordatorios.ejecutar(HOY, sistema()));
-        comoRolReal(() -> recordatorios.ejecutar(HOY, sistema()));
+        comoRolReal(() -> recordatorios.ejecutar(HOY.atTime(10, 15), sistema()));
+        comoRolReal(() -> recordatorios.ejecutar(HOY.atTime(10, 15), sistema()));
 
         assertThat(externos(u)).containsExactly("PUSH");
-        assertThat(estadoDe("APORTE_POR_VENCER:" + obligacion + ":VENCIMIENTO:CORREO"))
+        assertThat(estadoDe("APORTE_POR_VENCER:" + obligacion + ":VENCIMIENTO:0:CORREO"))
                 .isEqualTo("CREADA");
         assertThat(filasDeBandeja(u)).isEqualTo(1);
         assertThat(canalDeLaBandeja(u)).isEqualTo("IN_APP");
