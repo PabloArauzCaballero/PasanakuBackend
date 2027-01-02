@@ -60,6 +60,23 @@ class EstadoCorreoDelPerfil {
   );
 }
 
+/// Rechazos que el contrato da a este pedido: identidad no mandó nada y la clave de idempotencia se suelta. Van acá
+/// porque la lista común no los trae (`AP-CU09-15` y `-16` significan otra cosa en la recuperación).
+const _rechazosDelPedido = {
+  'AP-CU01-07',
+  'AP-CU01-08',
+  'AP-CU09-01',
+  'AP-CU09-15',
+  'AP-CU09-16',
+  'AP-CU09-17',
+};
+
+bool _noSeHizo(DioException e) {
+  final r = respuestaDelRechazo(e);
+  return esRechazoDefinitivo(e) ||
+      (r?.estado == 422 && _rechazosDelPedido.contains(r?.codigo));
+}
+
 /// CU-09 §6 · agregar o cambiar el correo: clave actual, código al correo nuevo y listo.
 class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
   static const _formulario = 'cu09-correo-del-perfil';
@@ -86,19 +103,28 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
               claveActual: clave,
             ),
           );
+      final cuerpo = r.data;
+      // Un 2xx sin cuerpo: la clave se conserva, repetir devuelve el mismo pedido.
+      if (cuerpo == null) {
+        if (_sigueEn(enviado)) {
+          state = state.copiarCon(error: TextosDelCorreo.noSePudoPedir);
+        }
+        return;
+      }
       idempotencia.cerrar(_formulario, clave: llave);
       if (!_sigueEn(enviado)) return;
       state = EstadoCorreoDelPerfil(
         paso: PasoDelCorreo.codigo,
         correo: destino,
-        id: r.data!.verificacionId,
-        destino: r.data!.destinoEnmascarado,
+        id: cuerpo.verificacionId,
+        destino: cuerpo.destinoEnmascarado,
         reenviarDesde: DateTime.now().add(
           ref.read(esperaParaOtroCorreoProvider),
         ),
       );
     } on DioException catch (e) {
-      if (e.response != null) idempotencia.cerrar(_formulario, clave: llave);
+      // Ante la duda (5xx, sin respuesta) la clave se conserva.
+      if (_noSeHizo(e)) idempotencia.cerrar(_formulario, clave: llave);
       if (_sigueEn(enviado)) _fallo(errorDeDominio(e));
     }
   }

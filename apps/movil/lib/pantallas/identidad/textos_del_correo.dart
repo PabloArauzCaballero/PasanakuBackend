@@ -10,6 +10,7 @@ abstract final class TextosDelCorreo {
   static const consultando = 'Consultando tu correo…';
   static const noSePudoVer = 'No pudimos ver el correo de tu cuenta.';
   static const reintentar = 'Reintentar';
+  static const noSePudoPedir = 'No pudimos pedir el código. Probá de nuevo.';
 
   static const titulo = 'Correo de tu cuenta';
   static const explicacion =

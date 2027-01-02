@@ -35,8 +35,7 @@ ninguna del encargo. Fusionar el PR no lo hace este trabajo.
   → 20 por hora del alta).
 
 ## Qué queda sin cerrar (punto 6)
-- Agotar la parte del alta cuesta menos que antes: 4 redes los envíos de una hora y 3 las confirmaciones. Quien no tiene
-  correo no puede registrarse mientras dure.
+- La parte del alta se puede agotar a propósito. Quien no tiene correo no puede registrarse mientras dure.
 - La pasarela admite un código por número cada 60 s: quien pida sin parar para un número ajeno puede demorarle el ingreso.
 - El tope diario por número y red del ingreso se cuenta sobre códigos de ingreso; el total diario (140) sigue siendo común.
 - Quien conozca la clave de varias cuentas solo con celular puede gastar la parte reservada.

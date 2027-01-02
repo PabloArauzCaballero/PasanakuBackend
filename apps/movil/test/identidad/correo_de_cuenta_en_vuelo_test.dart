@@ -24,6 +24,13 @@ void main() {
       .widget<Boton>(find.widgetWithText(Boton, TextosDelCorreo.otroCorreo))
       .onPressed;
 
+  /// El texto está dentro de una región viva: el lector de pantalla lo dice solo.
+  bool seAnuncia(WidgetTester tester, String texto) => tester
+      .widgetList<Semantics>(
+        find.ancestor(of: find.text(texto), matching: find.byType(Semantics)),
+      )
+      .any((s) => s.properties.liveRegion ?? false);
+
   testWidgets('con un reenvío en camino no se puede usar otro correo', (
     tester,
   ) async {
@@ -43,6 +50,7 @@ void main() {
     await tocar(tester, TextosDelCorreo.pedirOtroCodigo);
     expect(find.text(TextosDelCorreo.comprobando), findsNothing);
     expect(find.text(TextosDelCorreo.enviando), findsOneWidget);
+    expect(seAnuncia(tester, TextosDelCorreo.enviando), isTrue);
     servidor.retener!.complete();
     await tester.pumpAndSettle();
     expect(find.text(TextosDelCorreo.enviando), findsNothing);
@@ -60,6 +68,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(TextosDelCorreo.comprobando), findsOneWidget);
     expect(find.text(TextosDelCorreo.enviando), findsNothing);
+    expect(seAnuncia(tester, TextosDelCorreo.comprobando), isTrue);
     servidor.retener!.complete();
     await tester.pumpAndSettle();
     expect(find.text(TextosDelCorreo.listo), findsOneWidget);

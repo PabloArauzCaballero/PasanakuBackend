@@ -24,6 +24,12 @@ class ServidorDelCorreo implements HttpClientAdapter {
   /// El pedido del código se corta sin respuesta: la app no sabe si llegó.
   bool sinRespuesta = false;
 
+  /// Estado con que responde [fallaAlPedir].
+  int estadoDeLaFalla = 422;
+
+  /// El pedido del código contesta 202 sin cuerpo.
+  bool sinCuerpo = false;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions o,
@@ -46,13 +52,22 @@ class ServidorDelCorreo implements HttpClientAdapter {
           reason: 'sin red',
         );
       }
+      if (sinCuerpo) {
+        return ResponseBody.fromString(
+          '',
+          202,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      }
       return fallaAlPedir == null
           ? _responder(202, {
               'verificacionId': '55555555-5555-4555-8555-555555555555',
               'destinoEnmascarado': destinoDelCorreo,
               'expiraEn': '2030-01-01T00:00:00Z',
             })
-          : _error(fallaAlPedir!, 422);
+          : _error(fallaAlPedir!, estadoDeLaFalla);
     }
     if (ruta.endsWith('/usuarios/yo/correo/confirmacion')) {
       if (fallaAlConfirmar != null) return _error(fallaAlConfirmar!, 422);
