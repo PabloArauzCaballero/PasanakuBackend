@@ -1,0 +1,28 @@
+Actions, corrida 53274905248, emulador Android API 34 x86_64, modo profile, pila local
+== sin-arreglo
+== con-arreglo
+== sin-arreglo
+PASO|login-sin-billetera|textos visibles: Hola de nuevo / Entrá a tu billetera / Celular / 71234567 / +591 / El mismo con el que abriste tu cuenta / Entrar con mi correo / Contraseña / Mínimo 8 caracteres / ¿Olvidaste tu contraseña? / Tu plata queda en una cuenta de custodia, separada del dinero de l
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|FALLA: excepción: No apareció Found 0 widgets with type "CuerpoDeSaldo": [] en 40 s
+FILA|dec3-alta-atlas/H1.S1.M8|PASO|FALLA: excepción: No apareció Found 0 widgets with type "CuerpoDeSaldo": [] en 40 s
+FILA|alta-atlas-sesion-premium/H6.S3.M8|FAIL|excepción: No apareció Found 0 widgets with type "CuerpoDeSaldo": [] en 40 s
+FILA|dec3-alta-atlas/H1.S1.M8|FAIL|excepción: No apareció Found 0 widgets with type "CuerpoDeSaldo": [] en 40 s
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|cuadros 33689 ms cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|FALLA: cuadros lentos por encima de 5 %: cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|manos 38057 ms confirmado
+FILA|rediseno-bancario/H5.S3.M1|PASO|comparte-recorrido-con 38058 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|dec3-alta-atlas/H1.S1.M8|PASO|comparte-recorrido-con 38058 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|dec6-rediseno-resto/H1.S1.M7|PASO|comparte-recorrido-con 38059 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|dec7-atlas/H1.S1.M4|PASO|comparte-recorrido-con 38059 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|alta-atlas-sesion-premium/H6.S3.M8|FAIL|cuadros lentos por encima de 5 %: cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+FILA|dec3-alta-atlas/H1.S1.M8|FAIL|cuadros lentos por encima de 5 %: cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+== con-arreglo
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|cuadros 33689 ms cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|FALLA: cuadros lentos por encima de 5 %: cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+FILA|alta-atlas-sesion-premium/H6.S3.M8|PASO|manos 38057 ms confirmado
+FILA|rediseno-bancario/H5.S3.M1|PASO|comparte-recorrido-con 38058 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|dec3-alta-atlas/H1.S1.M8|PASO|comparte-recorrido-con 38058 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|dec6-rediseno-resto/H1.S1.M7|PASO|comparte-recorrido-con 38059 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|dec7-atlas/H1.S1.M4|PASO|comparte-recorrido-con 38059 ms alta-atlas-sesion-premium/H6.S3.M8
+FILA|alta-atlas-sesion-premium/H6.S3.M8|FAIL|cuadros lentos por encima de 5 %: cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms
+FILA|dec3-alta-atlas/H1.S1.M8|FAIL|cuadros lentos por encima de 5 %: cuadros=124 lentos=124 build_p90=1.1ms build_p99=19.6ms raster_p90=280.6ms raster_p99=334.6ms

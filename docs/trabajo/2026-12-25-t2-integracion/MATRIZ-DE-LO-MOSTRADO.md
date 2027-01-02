@@ -60,7 +60,8 @@ del 2027-01-01, el emulador vale para ver pantallas y QR (no para iPhone, rendim
 **Casillas que siguen «sin probar»** (cada una con su motivo):
 - Quitar un acceso «una sola vez», reverso de compra entregada y de cuota por QR, y Operación en su límite: son del
   backoffice; este recorrido solo maneja la app móvil.
-- Recarga en revisión: la app no tiene ese estado; no hay pantalla que mostrar.
+- Recarga en revisión: desde el PR #1304 (2027-01-02) la app tiene la pantalla, con prueba de widget; contra la pila todavía
+  sin probar.
 - Que el aviso llegue por correo o teléfono y el envío de la alarma: el correo es un doble y la pila no levanta alertas.
 - Traspasar cupo con el grupo en curso y reglamento firmado, y el acuerdo aprobado por Kafka con todo apagado: no se
   montó un grupo iniciado en esta tanda.
