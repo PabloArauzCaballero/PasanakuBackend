@@ -30,9 +30,10 @@ class RecargaCobrada extends StatelessWidget {
   static Widget? enLugarDe(SalidaRecarga orden, VoidCallback otraRecarga) {
     final cobro = orden.cobroRecibido;
     if (cobro == null) return null;
-    // Acreditada por la revisión y la orden también: la pantalla de siempre ya lo dice.
-    if (cobro.estado == CobroRecibidoDeRecargaEstadoEnum.ACREDITADO &&
-        orden.estado == 'ACREDITADA') {
+    // Con la orden acreditada o reversada, lo resuelto ya lo cuenta la pantalla de siempre. Nunca
+    // se le dice «no se cobró» a quien ya tiene la plata en su saldo.
+    if (cobro.estado != CobroRecibidoDeRecargaEstadoEnum.EN_REVISION &&
+        (orden.estado == 'ACREDITADA' || orden.estado == 'REVERSADA')) {
       return null;
     }
     return SingleChildScrollView(

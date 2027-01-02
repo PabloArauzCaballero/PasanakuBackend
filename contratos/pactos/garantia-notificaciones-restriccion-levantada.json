@@ -2,7 +2,7 @@
  "productor": "garantia",
  "consumidor": "notificaciones",
  "version": 1,
- "descripcion": "CU-27 y CU-25: se levanto la restriccion por deuda. Productores: CU27RestringirDeudor y RestriccionDelExpediente.",
+ "descripcion": "CU-27 y CU-25: se levanto la restriccion por deuda. Productores: CU27RestringirDeudor, RestriccionDelExpediente y LevantamientoPorPago.",
  "topico": "aportaya.garantia.restriccion_levantada",
  "tipo": "garantia.restriccion_levantada",
  "agregado": "lista_restriccion_interna",

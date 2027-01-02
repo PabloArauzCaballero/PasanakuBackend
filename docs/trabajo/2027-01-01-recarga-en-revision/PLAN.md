@@ -27,6 +27,8 @@ desde ahí y se lee que está en revisión.
 | H1.S1.M2 | La consulta es coherente mientras entra el pago | Nunca «en revisión» con QR | prueba de 40 consultas contra un pago, en CI | HECHO |
 | H1.S1.M3 | La app muestra «en revisión», resuelta o lo de siempre | Sin QR ni botones en revisión | `recarga_en_revision_test.dart` en CI | HECHO |
 | H1.S1.M4 | El aviso abre esa recarga | Bandeja y push con la ruta de la orden | `CU80AvisoDeRecargaEnRevisionTest`, `ruta_del_aviso_test.dart` en CI | HECHO |
+| H1.S1.M5 | Lo acreditado nunca se cuenta como «no cobrado» (revisión del PR) | Los tres casos de la revisión no invitan a pagar | `CobroRecibidoTest`, `recarga_en_revision_test.dart` en la CI del PR #1304 | HECHO |
+| H1.S1.M6 | Sin QR también con lo acreditado; monedas sin sumar; la vista en revisión se actualiza sola | Con un fin | `CU174ResolucionEntreDosPersonasTest`, `recarga_en_revision_test.dart` en la CI del PR #1304 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

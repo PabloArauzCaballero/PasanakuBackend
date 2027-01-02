@@ -13,8 +13,8 @@ import java.util.UUID;
 
 /**
  * D-16 · {@code GET /grupos/{grupoId}/destinatarios-de-avisos} (pacto
- * {@code contratos/pactos/grupos-notificaciones-destinatarios-consulta.json}). ENDPOINT FALTANTE en grupos: verificado
- * contra un doble ({@code GruposParaAvisosPorHttpTest}).
+ * {@code contratos/pactos/grupos-notificaciones-destinatarios-consulta.json}). Verificado contra un
+ * doble ({@code GruposParaAvisosPorHttpTest}).
  */
 public final class GruposParaAvisosPorHttp implements GruposParaAvisos {
 
@@ -41,7 +41,8 @@ public final class GruposParaAvisosPorHttp implements GruposParaAvisos {
             String nombre,
             Integer cuposTotales,
             LocalDate fechaSorteo,
-            List<IntegranteLeido> integrantes) {
+            List<IntegranteLeido> integrantes,
+            Boolean cancelado) {
 
         Grupo aGrupo(UUID pedido) {
             if (!pedido.equals(requerido(grupoId, DESTINO, "grupoId"))) {
@@ -71,7 +72,13 @@ public final class GruposParaAvisosPorHttp implements GruposParaAvisos {
             if (leidos.size() > cupos) {
                 throw new RespuestaFueraDeContrato(DESTINO, "mas integrantes que cupos");
             }
-            return new Grupo(grupoId, requerido(nombre, DESTINO, "nombre").strip(), cupos, fechaSorteo, leidos);
+            return new Grupo(
+                    grupoId,
+                    requerido(nombre, DESTINO, "nombre").strip(),
+                    cupos,
+                    fechaSorteo,
+                    leidos,
+                    Boolean.TRUE.equals(cancelado));
         }
     }
 }

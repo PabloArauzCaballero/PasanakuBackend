@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.dominio;
 
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -22,21 +23,54 @@ public record CobroRecibido(Estado estado, Dinero monto) {
 
     private static final String PENDIENTE = "PENDIENTE";
     private static final String ACREDITADA = "ACREDITADA";
+    private static final String REVERSADA = "REVERSADA";
 
-    /** Lo que sigue pendiente manda sobre lo resuelto; si no hay nada pendiente, la ultima resolucion. */
-    public static Optional<CobroRecibido> de(List<RecargaSinAcreditar> registradas) {
-        var pendientes = registradas.stream()
-                .filter(r -> PENDIENTE.equals(r.estado()))
-                .map(RecargaSinAcreditar::monto)
-                .reduce(Dinero::mas);
-        if (pendientes.isPresent()) {
-            return Optional.of(new CobroRecibido(Estado.EN_REVISION, pendientes.get()));
+    /**
+     * Que decir, segun lo registrado y el estado de la orden:
+     *
+     * <ul>
+     *   <li>algo pendiente: en revision, cualquiera sea la orden;
+     *   <li>si no, algo acreditado: acreditado, aunque otro cobro se haya anulado despues (la plata esta en el saldo);
+     *   <li>si no, «no cobrado» solo si la orden no entro: con la orden acreditada seria mentir e invitar a pagar.
+     * </ul>
+     *
+     * Con la orden reversada lo resuelto no se cuenta: la pantalla de la orden dice lo que paso.
+     */
+    public static Optional<CobroRecibido> de(
+            List<RecargaSinAcreditar> registradas, String estadoDeLaOrden, Moneda monedaDeLaOrden) {
+        var pendientes = conEstado(registradas, PENDIENTE);
+        if (!pendientes.isEmpty()) {
+            return Optional.of(new CobroRecibido(Estado.EN_REVISION, sumar(pendientes, monedaDeLaOrden)));
         }
-        return registradas.stream()
-                .max(Comparator.comparing(
-                                (RecargaSinAcreditar r) -> r.resueltaEn().orElse(r.recibidaEn()))
-                        .thenComparing(RecargaSinAcreditar::id))
-                .map(r -> new CobroRecibido(
-                        ACREDITADA.equals(r.estado()) ? Estado.ACREDITADO : Estado.NO_COBRADO, r.monto()));
+        if (REVERSADA.equals(estadoDeLaOrden)) {
+            return Optional.empty();
+        }
+        var acreditadas = conEstado(registradas, ACREDITADA);
+        if (!acreditadas.isEmpty()) {
+            return Optional.of(new CobroRecibido(Estado.ACREDITADO, sumar(acreditadas, monedaDeLaOrden)));
+        }
+        if (registradas.isEmpty() || ACREDITADA.equals(estadoDeLaOrden)) {
+            return Optional.empty();
+        }
+        return Optional.of(new CobroRecibido(Estado.NO_COBRADO, sumar(registradas, monedaDeLaOrden)));
+    }
+
+    private static List<RecargaSinAcreditar> conEstado(List<RecargaSinAcreditar> registradas, String estado) {
+        return registradas.stream().filter(r -> estado.equals(r.estado())).toList();
+    }
+
+    /** Nunca entre monedas: la de la orden si alguno llego en ella; si no, la del cobro mas reciente. */
+    private static Dinero sumar(List<RecargaSinAcreditar> cobros, Moneda deLaOrden) {
+        var ultimo = cobros.stream()
+                .max(Comparator.comparing(RecargaSinAcreditar::recibidaEn).thenComparing(RecargaSinAcreditar::id))
+                .orElseThrow();
+        Moneda moneda = cobros.stream().anyMatch(r -> r.monto().moneda() == deLaOrden)
+                ? deLaOrden
+                : ultimo.monto().moneda();
+        return cobros.stream()
+                .map(RecargaSinAcreditar::monto)
+                .filter(m -> m.moneda() == moneda)
+                .reduce(Dinero::mas)
+                .orElseThrow();
     }
 }

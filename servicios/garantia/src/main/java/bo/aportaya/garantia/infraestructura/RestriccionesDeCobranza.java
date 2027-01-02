@@ -72,6 +72,15 @@ public class RestriccionesDeCobranza {
         return dsl.fetchExists(LISTA, ID.eq(restriccionId).and(deExpedienteDeCobranza()));
     }
 
+    /** Si una restriccion nacida de ese expediente seria de las que Cobranza lleva. */
+    public boolean esExpedienteDeCobranza(DSLContext dsl, UUID expedienteId) {
+        return dsl.fetchExists(
+                EXPEDIENTE,
+                EXPEDIENTE_ID
+                        .eq(expedienteId)
+                        .and(DSL.field(DSL.name("tipo"), String.class).in(TIPOS_DE_COBRANZA)));
+    }
+
     public long contar(DSLContext dsl, UUID quien, OffsetDateTime ahora) {
         return dsl.fetchCount(LISTA, vigentesDeOtros(quien, ahora));
     }

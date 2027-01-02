@@ -52,6 +52,11 @@ public class DeudaDeLaPersona {
     }
 
     public Resumen de(DSLContext dsl, UUID usuarioId, UUID restriccionId) {
+        return delOrigen(dsl, usuarioId, origenDe(dsl, restriccionId));
+    }
+
+    /** Lo mismo antes de que exista la restriccion: lo que debe visto desde el expediente que la originaria. */
+    public Resumen delOrigen(DSLContext dsl, UUID usuarioId, UUID origen) {
         var tabla = DSL.table(DSL.name("garantia", "deuda_participante"));
         Map<Moneda, Dinero> vivas = new TreeMap<>();
         List<Dinero> castigadas = new ArrayList<>();
@@ -76,7 +81,6 @@ public class DeudaDeLaPersona {
                     }
                 });
 
-        var origen = origenDe(dsl, restriccionId);
         boolean sinConfirmar;
         if (origen == null) {
             sinConfirmar = !dsl.fetchExists(tabla, USUARIO.eq(usuarioId));

@@ -43,8 +43,8 @@ public class ConsultarRecarga {
     }
 
     /**
-     * La orden con su QR; el QR solo mientras la orden sigue {@code PENDIENTE} y no hay un cobro suyo en revision (invitaria a
-     * pagar dos veces). {@code cobro}: lo que el banco cobro y no entro solo al saldo.
+     * La orden con su QR; el QR solo mientras la orden sigue {@code PENDIENTE} y no hay un cobro suyo en revision o ya
+     * acreditado (invitaria a pagar dos veces). {@code cobro}: lo que el banco cobro y no entro solo al saldo.
      */
     public record Vista(
             UUID ordenRecargaId,
@@ -62,10 +62,12 @@ public class ConsultarRecarga {
             if (!ctx.usuarioId().equals(cuenta.usuarioId())) {
                 throw new RecargaNoEncontrada(ordenId);
             }
-            var cobro = CobroRecibido.de(Datos.comoSistema(dsl, () -> sinAcreditar.deLaOrden(dsl, ordenId)));
-            boolean enRevision = cobro.map(c -> c.estado() == CobroRecibido.Estado.EN_REVISION)
-                    .orElse(false);
-            Optional<CobroQr> qr = "PENDIENTE".equals(orden.estado()) && !enRevision
+            var cobro = CobroRecibido.de(
+                    Datos.comoSistema(dsl, () -> sinAcreditar.deLaOrden(dsl, ordenId)),
+                    orden.estado(),
+                    orden.acreditado().moneda());
+            boolean yaPago = cobro.map(c -> c.estado() != CobroRecibido.Estado.NO_COBRADO).orElse(false);
+            Optional<CobroQr> qr = "PENDIENTE".equals(orden.estado()) && !yaPago
                     ? ordenes.cobroQr(dsl, ordenId)
                     : Optional.empty();
             return new Vista(orden.id(), orden.estado(), orden.expiraEn(), orden.acreditado(), qr, cobro);

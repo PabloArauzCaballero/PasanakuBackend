@@ -1,0 +1,64 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarDestinatariosDeAvisos",
+  "metodo": "get",
+  "ruta": "/grupos/{grupoId}/destinatarios-de-avisos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "5920826a-b214-43b4-8b34-a1de0b34a61e",
+        "nombre": "nombre",
+        "cuposTotales": 1,
+        "fechaSorteo": "2026-01-15",
+        "cancelado": true,
+        "integrantes": [
+          {
+            "participanteId": "6b6eda7d-0382-4191-88ec-9bec6ef11c0e",
+            "usuarioId": "fc2d3bd5-862b-4859-8a06-638c8258942e",
+            "turno": 1,
+            "fechaTurno": "2026-01-15"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "5920826a-b214-43b4-8b34-a1de0b34a61e",
+        "nombre": "nombre",
+        "cuposTotales": 1,
+        "fechaSorteo": "2026-01-15",
+        "cancelado": false,
+        "integrantes": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "5920826a-b214-43b4-8b34-a1de0b34a61e",
+        "nombre": "nombre",
+        "cuposTotales": 1,
+        "fechaSorteo": "2026-01-15",
+        "cancelado": true,
+        "integrantes": [
+          {
+            "participanteId": "6b6eda7d-0382-4191-88ec-9bec6ef11c0e",
+            "usuarioId": "fc2d3bd5-862b-4859-8a06-638c8258942e",
+            "turno": 1,
+            "fechaTurno": "2026-01-15"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU80-01",
+        "mensaje": "Sin plantilla aprobada",
+        "detalle": {},
+        "trazaId": "traza-consultarDestinatariosDeAvisos-rechazo"
+      }
+    }
+  }
+}

@@ -136,8 +136,8 @@ class CU27Test extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "Dado un usuario restringido que paga la totalidad de su deuda · Cuando se acredita el último pago · Entonces la lista queda con retirado_en y motivo_retiro en la misma transacción · Y sus restricciones dejan de estar vigentes")
-    void criterio3() {
+            "Dado un usuario restringido · Cuando Cobranza levanta la restricción a mano con un motivo · Entonces queda quién y por qué, y deja de estar restringido")
+    void levantamientoManual() {
         Caso c = caso("800.00", true);
         SalidaRestriccion restriccion = transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda sin regularizar", Optional.empty()),

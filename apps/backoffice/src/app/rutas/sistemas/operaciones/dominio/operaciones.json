@@ -3432,6 +3432,135 @@
     }
   },
   {
+    "id": "aportes-listarObligacionesPorVencer",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/aportes/obligaciones/abiertas-por-vencimiento",
+    "operationId": "listarObligacionesPorVencer",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Las cuotas que todavia se deben, por fecha de vencimiento, para recordarlas · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `notificaciones` para los recordatorios de aporte. Exige la identidad de servicio `SERVICIO_NOTIFICACIONES`; una persona recibe 403. Abiertas con saldo (PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO, EN_MORA), ordenadas por (vencimiento, id). Solo identificadores, importe y fecha: ningun dato de contacto. Para la pagina siguiente se mandan `proximoDespuesDe` y `proximoDespuesDeId`.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarObligacionesPorVencer`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "politica_mora",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_mora` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarObligacionesPorVencer",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeObligacionesPorVencer",
+      "campos": [
+        {
+          "nombre": "obligaciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo obligaciones de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "1",
+      "hasta": "1",
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "obligaciones": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada en el rango)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "limite fuera de 1..60, rango invertido o cursor incompleto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-listarMisObligacionesAbiertas",
     "servicio": "aportes",
     "metodo": "GET",
@@ -62652,6 +62781,127 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Se pregunto por OTRA persona sin `BILLETERA_VER_TERCEROS`: la actividad de una persona es un dato suyo (H1.S2.M3, BOLA).",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-consultarDestinatariosDeAvisos",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/destinatarios-de-avisos",
+    "operationId": "consultarDestinatariosDeAvisos",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "A quien avisar de un hecho de un grupo · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `notificaciones` para los avisos de un grupo (recordatorios de cuota y avisos del fondo). Exige la identidad de servicio `SERVICIO_NOTIFICACIONES`; una persona recibe 403. Solo identificadores, nombre del grupo y turnos: ni telefono, ni correo, ni documento, ni alias. Un integrante por participante vinculado con cupo (con varios cupos sale su primer turno), a lo sumo tantos como cupos del grupo (40). Grupo inexistente: 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarDestinatariosDeAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarDestinatariosDeAvisos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DestinatariosDeAvisos",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "cuposTotales",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo cuposTotales de la operación"
+        },
+        {
+          "nombre": "fechaSorteo",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaSorteo de la operación"
+        },
+        {
+          "nombre": "cancelado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El grupo se canceló y sus cuotas no se recuerdan."
+        },
+        {
+          "nombre": "integrantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo integrantes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "cuposTotales": 1,
+      "fechaSorteo": "2026-10-20",
+      "cancelado": true,
+      "integrantes": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los destinatarios del grupo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El grupo no existe; sin cuerpo",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

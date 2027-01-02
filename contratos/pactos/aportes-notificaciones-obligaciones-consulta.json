@@ -2,8 +2,8 @@
   "consumidor": "notificaciones",
   "productor": "aportes",
   "version": 1,
-  "estado": "PROPUESTO (endpoint faltante en aportes)",
-  "descripcion": "D-16 (decision TECNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): notificaciones no cambia los eventos de otros servicios; resuelve destinatario y datos del aviso PREGUNTANDOLE al dueño con la credencial de servicio SERVICIO_NOTIFICACIONES (ese rol tampoco esta sembrado todavia en identidad). Pacto PROPUESTO por el consumidor: el endpoint NO EXISTE del lado productor; el consumidor (adaptador real AportesParaAvisosPorHttp) esta verificado contra un servidor HTTP doble que sirve este ejemplo (GruposYAportesParaAvisosPorHttpTest). Toda respuesta fuera del pacto se rechaza (cola muerta reprocesable); red/5xx/401/403 se reintentan. Falta: que el productor publique la operacion en su OpenAPI con @Permiso(\"SERVICIO_NOTIFICACIONES\") y corra la prueba del lado productor. No hay evento 'cuota generada': el trabajo RecordatoriosDeAportes de notificaciones lee esta consulta una vez por dia.",
+  "estado": "VIGENTE",
+  "descripcion": "D-16 (decision TECNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): notificaciones no cambia los eventos de otros servicios; resuelve destinatario y datos del aviso PREGUNTANDOLE al dueño con la credencial de servicio SERVICIO_NOTIFICACIONES . El productor (aportes) publica la operacion y prueba este ejemplo; el consumidor (adaptador real AportesParaAvisosPorHttp) esta verificado contra un servidor HTTP doble que sirve este ejemplo (GruposYAportesParaAvisosPorHttpTest). Toda respuesta fuera del pacto se rechaza (cola muerta reprocesable); red/5xx/401/403 se reintentan. No hay evento 'cuota generada': el trabajo RecordatoriosDeAportes de notificaciones lee esta consulta una vez por dia.",
   "identidades": {
     "SERVICIO_NOTIFICACIONES": "idem"
   },

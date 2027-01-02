@@ -1521,7 +1521,8 @@
     ],
     "huecos": [
       "Falta el disparador que llama a restringirDeudor cuando el expediente queda FIRME (vence el plazo de descargo o de apelación sin defensa, o se rechaza la apelación): garantia/trabajos está vacío y ningún consumidor lo hace.",
-      "CU-27 criterio 3 pide que la restricción se levante al acreditarse el último pago; no hay consumidor de pagos que lo haga: el levantamiento es siempre manual (levantarRestriccion, COBRANZA_GESTIONAR) y la prueba lo llama a mano.",
+      "El levantamiento solo de CU-27 criterio 3 ocurre cuando un abono deja en cero las filas de deuda (reposición, sobrante o imputación de un pago). Un atraso que el fondo no cubrió no tiene fila: pagar la cuota tarde no cierra el expediente y el levantamiento sigue siendo de Cobranza (decisión del dueño pendiente).",
+      "Si el pago que levantó la restricción se revierte después, la deuda vuelve y la restricción no: no hay regla escrita para volver a ponerla.",
       "La cobertura automática con el fondo del grupo y la subrogación (CoberturaAutomatica, RecuperacionDeLaDeudaConElFondo) tienen código y pruebas pero dependen de aportaya.modelo-a.habilitado y nada las dispara: están descritas en objetivo-modelo-A.md, no en este recorrido."
     ],
     "hallazgos": [
@@ -1763,7 +1764,7 @@
         "de": "restringir-deudor",
         "a": "FIN",
         "tipo": "error",
-        "etiqueta": "AP-CU27-01 · El expediente no existe",
+        "etiqueta": "AP-CU27-01 · El expediente no existe o su deuda ya está pagada",
         "http": 422
       },
       {
@@ -2327,7 +2328,7 @@
       "CU-83"
     ],
     "huecos": [
-      "Los recordatorios de aporte por vencer o vencido (CU-81, TrabajoDeRecordatoriosDeAportes) también terminan en cola_envio, pero están APAGADOS por omisión porque aportes todavía no expone las obligaciones abiertas por vencimiento ni hay escalera sembrada (javadoc del trabajo). No se dibujan como entrada de este flujo.",
+      "Los recordatorios de aporte por vencer o vencido (CU-81, TrabajoDeRecordatoriosDeAportes) también terminan en cola_envio, pero están APAGADOS por omisión (NOTIFICACIONES_RECORDATORIOS_HABILITADO) y no hay escalera sembrada: los días de aviso son una decisión de negocio sin tomar. No se dibujan como entrada de este flujo.",
       "No hay prueba que recorra cobro → aplicado → despacho → respuesta sobre el mismo aviso: cada tramo tiene su prueba."
     ],
     "hallazgos": [

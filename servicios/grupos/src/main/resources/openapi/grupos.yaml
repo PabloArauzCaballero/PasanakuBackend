@@ -8,8 +8,10 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 4.0.0
+  version: 4.2.0
   description: >-
+    4.1.0 (2027-01-01, compatible) · se AGREGA consultarDestinatariosDeAvisos, solo para la cuenta de servicio de
+    notificaciones.
     4.0.0 (2026-12-31, incompatible) · SEGUNDA PERSONA (CU-68, R-GRP-27): sustituir al administrador responde con lo PEDIDO
     y no cambia nada hasta que otra persona lo aprueba. Nuevas: listar lo que espera, aprobar y rechazar, con
     GRUPO_ADMINISTRADOR_SUSTITUIR.
@@ -1572,6 +1574,27 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /grupos/{grupoId}/destinatarios-de-avisos:
+    get:
+      operationId: consultarDestinatariosDeAvisos   # CU-80 · D-16
+      summary: A quien avisar de un hecho de un grupo · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `notificaciones` para los avisos de un grupo (recordatorios de cuota y avisos del
+        fondo). Exige la identidad de servicio `SERVICIO_NOTIFICACIONES`; una persona recibe 403. Solo identificadores,
+        nombre del grupo y turnos: ni telefono, ni correo, ni documento, ni alias. Un integrante por participante vinculado
+        con cupo (con varios cupos sale su primer turno), a lo sumo tantos como cupos del grupo (40). Grupo inexistente:
+        404 sin cuerpo.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los destinatarios del grupo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinatariosDeAvisos' }
+        '404':
+          description: El grupo no existe; sin cuerpo
+
   /grupos/participantes/{participanteId}/titular:
     get:
       operationId: consultarTitularDelParticipante
@@ -2532,6 +2555,29 @@ components:
       properties:
         existe:      { type: boolean }
         usuarioId:   { type: [string, 'null'], format: uuid }
+    DestinatariosDeAvisos:
+      type: object
+      required: [grupoId, nombre, cuposTotales, integrantes]
+      properties:
+        grupoId: { type: string, format: uuid }
+        nombre: { type: string, maxLength: 120 }
+        cuposTotales: { type: integer, minimum: 1, maximum: 40 }
+        fechaSorteo: { type: string, format: date }
+        cancelado: { type: boolean, description: El grupo se canceló y sus cuotas no se recuerdan. }
+        integrantes:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/DestinatarioDeAviso' }
+
+    DestinatarioDeAviso:
+      type: object
+      required: [participanteId, usuarioId]
+      properties:
+        participanteId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        turno: { type: integer, minimum: 1, maximum: 40 }
+        fechaTurno: { type: string, format: date }
+
     TitularDelParticipante:
       type: object
       additionalProperties: false

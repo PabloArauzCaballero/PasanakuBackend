@@ -1,0 +1,63 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarObligacionesPorVencer",
+  "metodo": "get",
+  "ruta": "/aportes/obligaciones/abiertas-por-vencimiento",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "obligaciones": [
+          {
+            "obligacionId": "a5240ad2-bbee-440c-8eca-cede6112cede",
+            "grupoId": "11b236c4-d514-4dc6-84a6-8b02e6c6f48a",
+            "participanteId": "f6e4cbd1-01c9-4051-872d-6b80f8ae6c22",
+            "saldoPendiente": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "fechaLimitePago": "2026-01-15"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15",
+        "proximoDespuesDeId": "b143d6fa-163d-40c8-877e-f632c780f7c2"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "obligaciones": [],
+        "proximoDespuesDe": "2026-01-15",
+        "proximoDespuesDeId": "b143d6fa-163d-40c8-877e-f632c780f7c2"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "obligaciones": [
+          {
+            "obligacionId": "a5240ad2-bbee-440c-8eca-cede6112cede",
+            "grupoId": "11b236c4-d514-4dc6-84a6-8b02e6c6f48a",
+            "participanteId": "f6e4cbd1-01c9-4051-872d-6b80f8ae6c22",
+            "saldoPendiente": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "fechaLimitePago": "2026-01-15"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15",
+        "proximoDespuesDeId": "b143d6fa-163d-40c8-877e-f632c780f7c2"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU81-01",
+        "mensaje": "Periodo no abierto",
+        "detalle": {},
+        "trazaId": "traza-listarObligacionesPorVencer-rechazo"
+      }
+    }
+  }
+}
