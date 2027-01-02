@@ -112,7 +112,8 @@ class AvisoEnPantallaBloqueadaTest {
     }
 
     @Test
-    @DisplayName("la recarga sin acreditar abre esa orden desde la bandeja; sin comprobante valido, la pantalla de siempre")
+    @DisplayName(
+            "la recarga sin acreditar abre esa orden desde la bandeja; sin comprobante valido, la pantalla de siempre")
     void recargaSinAcreditarAbreSuOrden() {
         String orden = "e6000000-0000-4000-8000-000000000011";
 
