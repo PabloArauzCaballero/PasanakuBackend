@@ -8,22 +8,27 @@ import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos.Obligacion;
 import bo.aportaya.notificaciones.dominio.puertos.DuenoNoDisponible;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
+import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.dominio.puertos.RespuestaFueraDeContrato;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProgramacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -39,9 +44,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * el mismo día (o en dos réplicas) deja un aviso. Sin escalera cargada no sale nada: no se inventa una por omisión
  * (AP-CU81-02). Las consultas a los dueños van fuera de las transacciones. Contexto: el del sistema, con su traza.
  *
- * <p><b>Degradación declarada:</b> aportes caído o fuera de pacto ⇒ la vuelta se corta sin avisar nada más y la
- * próxima lo reintenta (lo ya avisado no se repite); grupos caído para un grupo ⇒ sus obligaciones quedan para la
- * próxima vuelta y las demás siguen.
+ * <p><b>Degradación declarada:</b> aportes caído ⇒ la vuelta se corta y la próxima lo reintenta (lo ya avisado no se
+ * repite); un grupo o una cuota que falla queda contado y las demás siguen.
  */
 @Service
 public class RecordatoriosDeAportes {
@@ -61,6 +65,8 @@ public class RecordatoriosDeAportes {
     private final CU80DespacharNotificacion cu80;
     private final AportesParaAvisos aportes;
     private final GruposParaAvisos grupos;
+    private final ProveedorDePush push;
+    private final ReglasDeLaEscalera reglas;
     private final TransactionTemplate transaccion;
 
     public RecordatoriosDeAportes(
@@ -70,7 +76,9 @@ public class RecordatoriosDeAportes {
             CU80DespacharNotificacion cu80,
             AportesParaAvisos aportes,
             GruposParaAvisos grupos,
-            PlatformTransactionManager transacciones) {
+            PlatformTransactionManager transacciones,
+            ProveedorDePush push,
+            @Value("${aportaya.notificaciones.recordatorios-de-aportes.cron}") String cron) {
         this.datos = datos;
         this.notificaciones = notificaciones;
         this.programaciones = programaciones;
@@ -78,74 +86,123 @@ public class RecordatoriosDeAportes {
         this.aportes = aportes;
         this.grupos = grupos;
         this.transaccion = new TransactionTemplate(transacciones);
+        this.push = push;
+        this.reglas = new ReglasDeLaEscalera(cron);
     }
 
-    public Resumen ejecutar(LocalDate hoy, ContextoSesion ctx) {
+    public Resumen ejecutar(LocalDateTime ahora, ContextoSesion ctx) {
+        LocalDate hoy = ahora.toLocalDate();
         UUID correlacion = UUID.fromString(ctx.traza().id());
         Optional<int[]> rango = enTransaccion(ctx, programaciones::rango);
         if (rango.isEmpty()) {
             BITACORA.info("recordatorios {}: sin escalera activa; no se avisa", hoy);
-            return new Resumen(Estado.SIN_ESCALERA, 0, 0, 0, 0);
+            return new Resumen(Estado.SIN_ESCALERA, 0, 0, 0, 0, 0);
         }
         // Un escalón de desfase d cae hoy si vencimiento + d = hoy: vencimiento en [hoy - max, hoy - min].
         LocalDate desde = hoy.minusDays(rango.get()[1]);
         LocalDate hasta = hoy.minusDays(rango.get()[0]);
-        Map<UUID, Optional<GruposParaAvisos.Grupo>> grupoDe = new HashMap<>();
-        var cuenta = new int[4]; // revisadas, avisadas, sin destinatario, grupo no disponible
+        var vuelta = new Vuelta(ahora, ctx, correlacion);
         AportesParaAvisos.Cursor cursor = null;
+        Estado estado = Estado.COMPLETO;
         try {
             do {
                 var pagina = aportes.abiertas(desde, hasta, cursor, PAGINA, correlacion);
-                for (Obligacion obligacion : pagina.obligaciones()) {
-                    cuenta[0]++;
-                    Optional<GruposParaAvisos.Grupo> grupo;
-                    try {
-                        grupo = grupoDe.computeIfAbsent(obligacion.grupoId(), g -> grupos.grupo(g, correlacion));
-                    } catch (DuenoNoDisponible caido) {
-                        cuenta[3]++;
-                        continue;
-                    }
-                    var titular = grupo.flatMap(g -> g.delParticipante(obligacion.participanteId()));
-                    if (titular.isEmpty()) {
-                        BITACORA.info("obligacion {}: grupos no da su titular; no se avisa", obligacion.obligacionId());
-                        cuenta[2]++;
-                        continue;
-                    }
-                    if (avisar(obligacion, grupo.get().nombre(), titular.get().usuarioId(), hoy, ctx)) {
-                        cuenta[1]++;
-                    }
-                }
+                vuelta.revisadas += pagina.ilegibles();
+                vuelta.fallos += pagina.ilegibles();
+                pagina.obligaciones().forEach(vuelta::revisar);
                 cursor = pagina.siguiente();
             } while (cursor != null);
         } catch (DuenoNoDisponible | RespuestaFueraDeContrato aportesNoContesto) {
             BITACORA.warn("recordatorios {}: vuelta cortada ({})", hoy, aportesNoContesto.getMessage());
-            return new Resumen(Estado.CORTADO, cuenta[0], cuenta[1], cuenta[2], cuenta[3]);
+            estado = Estado.CORTADO;
         }
-        BITACORA.info(
-                "recordatorios {}: {} revisadas, {} con aviso, {} sin titular, {} con grupos caido",
-                hoy,
-                cuenta[0],
-                cuenta[1],
-                cuenta[2],
-                cuenta[3]);
-        return new Resumen(Estado.COMPLETO, cuenta[0], cuenta[1], cuenta[2], cuenta[3]);
+        var resumen = new Resumen(
+                estado, vuelta.revisadas, vuelta.conAviso, vuelta.sinTitular, vuelta.conGruposCaido, vuelta.fallos);
+        BITACORA.info("recordatorios {}: {}", hoy, resumen);
+        return resumen;
+    }
+
+    /** Lo que se lleva contado en una vuelta. Un grupo o una cuota que falla no frena a las demas. */
+    private final class Vuelta {
+        private final LocalDateTime ahora;
+        private final ContextoSesion ctx;
+        private final UUID correlacion;
+        private final Map<UUID, Optional<GruposParaAvisos.Grupo>> grupoDe = new HashMap<>();
+        private final Set<UUID> gruposSinRespuesta = new HashSet<>();
+        private int revisadas;
+        private int conAviso;
+        private int sinTitular;
+        private int conGruposCaido;
+        private int fallos;
+
+        private Vuelta(LocalDateTime ahora, ContextoSesion ctx, UUID correlacion) {
+            this.ahora = ahora;
+            this.ctx = ctx;
+            this.correlacion = correlacion;
+        }
+
+        private void revisar(Obligacion obligacion) {
+            revisadas++;
+            UUID grupoId = obligacion.grupoId();
+            Optional<GruposParaAvisos.Grupo> grupo = Optional.empty();
+            if (!gruposSinRespuesta.contains(grupoId)) {
+                try {
+                    grupo = grupoDe.computeIfAbsent(grupoId, g -> grupos.grupo(g, correlacion));
+                } catch (RuntimeException caido) {
+                    gruposSinRespuesta.add(grupoId);
+                    BITACORA.warn(
+                            "grupo {}: no se pudo consultar ({})",
+                            grupoId,
+                            caido.getClass().getSimpleName());
+                }
+            }
+            if (gruposSinRespuesta.contains(grupoId)) {
+                conGruposCaido++;
+                return;
+            }
+            if (grupo.map(GruposParaAvisos.Grupo::cancelado).orElse(false)) {
+                return;
+            }
+            var titular = grupo.flatMap(g -> g.delParticipante(obligacion.participanteId()));
+            if (titular.isEmpty()) {
+                BITACORA.info("obligacion {}: grupos no da su titular; no se avisa", obligacion.obligacionId());
+                sinTitular++;
+                return;
+            }
+            try {
+                if (avisar(obligacion, grupo.get().nombre(), titular.get().usuarioId(), ahora, ctx)) {
+                    conAviso++;
+                }
+            } catch (RuntimeException fallo) {
+                fallos++;
+                BITACORA.error(
+                        "obligacion {}: no se pudo preparar su aviso ({}: {})",
+                        obligacion.obligacionId(),
+                        fallo.getClass().getSimpleName(),
+                        fallo instanceof ReglasDeLaEscalera.EscaleraRechazada ? fallo.getMessage() : "ver el servicio");
+            }
+        }
     }
 
     /** {@code true} si hoy le toca un escalón; los avisos los deja CU-80 (idempotente por clave). */
-    private boolean avisar(Obligacion obligacion, String grupo, UUID usuario, LocalDate hoy, ContextoSesion ctx) {
+    private boolean avisar(Obligacion obligacion, String grupo, UUID usuario, LocalDateTime ahora, ContextoSesion ctx) {
         return enTransaccion(ctx, dsl -> {
-            var desfases =
-                    CU81ProgramarRecordatorios.desfasesDe(programaciones.para(dsl, Optional.of(obligacion.grupoId())));
-            var escalon = EscaleraDeRecordatorios.escalonDeHoy(
-                    EscaleraDeRecordatorios.calcular(obligacion.fechaLimitePago(), desfases), hoy);
-            if (escalon.isEmpty()) {
+            var escalera =
+                    CU81ProgramarRecordatorios.vigentesDe(programaciones.para(dsl, Optional.of(obligacion.grupoId())));
+            escalera.forEach(reglas::exigirQueSeRespete);
+            LocalDate hoy = ahora.toLocalDate();
+            var fila = escalera.stream()
+                    .filter(e -> obligacion
+                            .fechaLimitePago()
+                            .plusDays(e.desfaseDias())
+                            .equals(hoy))
+                    .filter(e -> !ahora.toLocalTime().isBefore(e.horaEnvio()))
+                    .findFirst();
+            if (fila.isEmpty()) {
                 return false;
             }
-            String tipo =
-                    switch (escalon.get()) {
-                        case PREVIO, VENCIMIENTO -> POR_VENCER;
-                        case GRACIA, POST_GRACIA -> VENCIDO;
-                    };
+            var escalon = EscaleraDeRecordatorios.escalonDe(fila.get().desfaseDias());
+            String tipo = ReglasDeLaEscalera.tipoDe(escalon);
             UUID evento = notificaciones
                     .eventoPorTipo(dsl, tipo)
                     .orElseThrow(() -> new IllegalStateException("El catalogo no tiene el evento " + tipo + " activo"));
@@ -157,10 +214,11 @@ public class RecordatoriosDeAportes {
                     obligacion.saldoPendiente(), obligacion.moneda(), grupo, obligacion.fechaLimitePago());
             // R12-22: un aviso por canal permitido, preparado, y el hecho confirmado una vez: IN_APP (bandeja, D-15) y
             // SOLO el primer externo viable de la `cadena_respaldo`; los demas quedan de respaldo (como
-            // AvisosDelCiclo).
-            String hecho = tipo + ":" + obligacion.obligacionId() + ":" + escalon.get() + ":";
+            // AvisosDelCiclo). Un push simulado no le llega a nadie: no se prepara, para que siga el correo.
+            String hecho = tipo + ":" + obligacion.obligacionId() + ":" + escalon + ":"
+                    + fila.get().desfaseDias() + ":";
             for (Canal canal : CANALES) {
-                if (permitidos.contains(canal.name())) {
+                if (permitidos.contains(canal.name()) && !(canal == Canal.PUSH && push.simulado())) {
                     cu80.prepararEn(
                             dsl,
                             new EntradaDespacho(
@@ -189,5 +247,11 @@ public class RecordatoriosDeAportes {
         SIN_ESCALERA
     }
 
-    public record Resumen(Estado estado, int revisadas, int conAviso, int sinTitular, int conGruposCaido) {}
+    public record Resumen(Estado estado, int revisadas, int conAviso, int sinTitular, int conGruposCaido, int fallos) {
+
+        /** Recorrio todo y nada quedo sin procesar por una falla. */
+        public boolean limpia() {
+            return estado == Estado.COMPLETO && conGruposCaido == 0 && fallos == 0;
+        }
+    }
 }

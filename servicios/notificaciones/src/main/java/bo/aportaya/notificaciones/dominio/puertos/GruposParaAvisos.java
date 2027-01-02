@@ -25,10 +25,21 @@ public interface GruposParaAvisos {
      * Lo mínimo para el aviso (respuesta mínima, regla 90.1.8): ni teléfono ni correo ni documento.
      *
      * @param fechaSorteo {@code null} mientras grupos no la tenga fijada
+     * @param cancelado el grupo se cancelo: sus cuotas no se recuerdan
      */
-    record Grupo(UUID grupoId, String nombre, int cuposTotales, LocalDate fechaSorteo, List<Integrante> integrantes) {
+    record Grupo(
+            UUID grupoId,
+            String nombre,
+            int cuposTotales,
+            LocalDate fechaSorteo,
+            List<Integrante> integrantes,
+            boolean cancelado) {
         public Grupo {
             integrantes = List.copyOf(integrantes);
+        }
+
+        public Grupo(UUID grupoId, String nombre, int cupos, LocalDate fechaSorteo, List<Integrante> integrantes) {
+            this(grupoId, nombre, cupos, fechaSorteo, integrantes, false);
         }
 
         public Optional<Integrante> delParticipante(UUID participanteId) {

@@ -123,7 +123,8 @@ class DestinatariosDeAvisosWebTest {
                         e.path("nombre").asText(),
                         e.path("cuposTotales").asInt(),
                         LocalDate.parse(e.path("fechaSorteo").asText()),
-                        integrantes)));
+                        integrantes,
+                        e.path("cancelado").asBoolean())));
 
         var cuerpo = mvc.perform(get(RUTA, GRUPO).with(Sesiones.como("PARTICIPANTE", "SERVICIO_NOTIFICACIONES")))
                 .andExpect(status().isOk())

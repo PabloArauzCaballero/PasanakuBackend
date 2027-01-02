@@ -67,6 +67,16 @@ class DestinatariosDeAvisosRepositorioTest extends BaseDeCU60 {
     }
 
     @Test
+    @DisplayName("limite · un grupo cancelado lo dice; uno conformado no")
+    void cancelado() {
+        UUID grupo = fixtura.grupoConformado(3);
+        assertThat(preguntar(grupo).orElseThrow().cancelado()).isFalse();
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CANCELADO' WHERE id = ?", grupo);
+
+        assertThat(preguntar(grupo).orElseThrow().cancelado()).isTrue();
+    }
+
+    @Test
     @DisplayName("invalido · un grupo que no existe da vacio")
     void inexistente() {
         assertThat(preguntar(UUID.randomUUID())).isEmpty();

@@ -3,9 +3,14 @@ package bo.aportaya.notificaciones.trabajos;
 import bo.aportaya.notificaciones.aplicacion.RecordatoriosDeAportes;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
-import java.time.LocalDate;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,13 +32,27 @@ public class TrabajoDeRecordatoriosDeAportes {
 
     private static final Logger LOG = LoggerFactory.getLogger(TrabajoDeRecordatoriosDeAportes.class);
 
+    static final String METRICA = "aportaya.notificaciones.recordatorios";
+
     private final RecordatoriosDeAportes recordatorios;
     private final ZoneId zona;
+    /** Sin ninguna vuelta limpia todavia: NaN, que no es «hace mucho» ni «recien» (ALR-87). */
+    private final AtomicReference<Double> ultimoExito = new AtomicReference<>(Double.NaN);
+
+    private final Counter fallos;
+    private final Counter cortadas;
 
     public TrabajoDeRecordatoriosDeAportes(
-            RecordatoriosDeAportes recordatorios, @Value("${aportaya.zona-horaria}") String zona) {
+            RecordatoriosDeAportes recordatorios,
+            @Value("${aportaya.zona-horaria}") String zona,
+            MeterRegistry metricas) {
         this.recordatorios = recordatorios;
         this.zona = ZoneId.of(zona);
+        Gauge.builder(METRICA + ".ultimo_exito_epoch_segundos", ultimoExito, AtomicReference::get)
+                .strongReference(true)
+                .register(metricas);
+        this.fallos = Counter.builder(METRICA + ".fallos").register(metricas);
+        this.cortadas = Counter.builder(METRICA + ".cortadas").register(metricas);
     }
 
     @Scheduled(cron = "${aportaya.notificaciones.recordatorios-de-aportes.cron}", zone = "${aportaya.zona-horaria}")
@@ -42,9 +61,17 @@ public class TrabajoDeRecordatoriosDeAportes {
         var sistema = ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         try {
-            var resumen = recordatorios.ejecutar(LocalDate.now(zona), sistema);
+            var resumen = recordatorios.ejecutar(LocalDateTime.now(zona), sistema);
             LOG.info("recordatorios de aportes: {}", resumen);
+            fallos.increment(resumen.fallos() + resumen.conGruposCaido());
+            if (resumen.estado() == RecordatoriosDeAportes.Estado.CORTADO) {
+                cortadas.increment();
+            }
+            if (resumen.limpia()) {
+                ultimoExito.set((double) Instant.now().getEpochSecond());
+            }
         } catch (RuntimeException fallo) {
+            cortadas.increment();
             // Una vuelta caida no tumba el planificador: la proxima lo reintenta (lo ya avisado no se repite).
             LOG.error(
                     "recordatorios de aportes: la vuelta fallo ({})",

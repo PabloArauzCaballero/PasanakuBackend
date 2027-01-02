@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,16 @@ import org.springframework.stereotype.Component;
 /** Las obligaciones que todavia se deben, por fecha de vencimiento, para recordarlas. Solo identificadores e importes. */
 @Component
 public class ObligacionesPorVencerRepositorio {
+
+    /** Quien ya mando a pagar, o cuya plata llego y no se aplico todavia, no debe recibir «paga». */
+    private static final Condition SIN_PLATA_EN_CAMINO = DSL.condition( // SQL-SEGURO: texto fijo, sin ninguna entrada
+            """
+            NOT EXISTS (SELECT 1 FROM aportes.pago q WHERE q.obligacion_id = obligacion_aporte.id
+                         AND q.estado = 'EN_PROCESO'
+                         AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_pago h WHERE h.pago_id = q.id))
+            AND NOT EXISTS (SELECT 1 FROM aportes.pago_sin_aplicar s
+                             WHERE s.obligacion_id = obligacion_aporte.id AND s.estado = 'PENDIENTE')
+            """);
 
     /**
      * Abiertas con saldo cuyo vencimiento cae en {@code [desde, hasta]}, por (vencimiento, id), despues del cursor. El
@@ -26,7 +37,8 @@ public class ObligacionesPorVencerRepositorio {
         var saldo = DSL.field("saldo_pendiente", BigDecimal.class);
         var condicion = vence.between(desde, hasta)
                 .and(DSL.field("estado", String.class).in(ObligacionRepositorio.ESTADOS_ABIERTOS))
-                .and(saldo.gt(BigDecimal.ZERO));
+                .and(saldo.gt(BigDecimal.ZERO))
+                .and(SIN_PLATA_EN_CAMINO);
         if (despuesDe.isPresent()) {
             condicion = condicion.and(DSL.row(vence, id)
                     .gt(despuesDe.get().vencimiento(), despuesDe.get().id()));
