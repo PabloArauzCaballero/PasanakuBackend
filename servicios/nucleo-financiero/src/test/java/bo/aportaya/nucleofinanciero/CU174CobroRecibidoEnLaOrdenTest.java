@@ -76,12 +76,12 @@ class CU174CobroRecibidoEnLaOrdenTest extends BaseDeRecargaSinAcreditar {
         var ajena = ContextoSesion.de(
                 fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
 
-        assertThat(catchThrowable(() -> ver(orden, ajena)))
-                .isInstanceOf(ConsultarRecarga.RecargaNoEncontrada.class);
+        assertThat(catchThrowable(() -> ver(orden, ajena))).isInstanceOf(ConsultarRecarga.RecargaNoEncontrada.class);
     }
 
     @Test
-    @DisplayName("Dado un cobro que entra mientras se consulta · Entonces cada respuesta es coherente: o sin cobro o en revisión sin QR")
+    @DisplayName(
+            "Dado un cobro que entra mientras se consulta · Entonces cada respuesta es coherente: o sin cobro o en revisión sin QR")
     void concurrencia() throws Exception {
         UUID orden = conQr("200.00");
         cobrada(orden, "150.00", ahora());
