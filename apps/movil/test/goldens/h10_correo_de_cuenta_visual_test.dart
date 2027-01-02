@@ -9,6 +9,7 @@ import 'package:aportaya_movil/pantallas/identidad/pantalla_correo_de_cuenta.dar
 import 'package:aportaya_movil/pantallas/identidad/pantalla_registro.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_correo.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

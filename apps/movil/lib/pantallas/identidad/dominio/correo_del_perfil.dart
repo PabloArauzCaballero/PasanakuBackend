@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
+import 'package:aportaya_diseno/errores.dart' show ErrorPresentable;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,7 +76,7 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
       );
     } on DioException catch (e) {
       if (e.response != null) idempotencia.cerrar(_formulario);
-      _fallo(errorDeDominio(e, contexto: ContextoErrorApi.verificacionCorreo));
+      _fallo(errorDeDominio(e));
     }
   }
 
@@ -95,7 +96,7 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
       ref.invalidate(correoDeLaCuentaProvider);
       state = state.copiarCon(paso: PasoDelCorreo.listo);
     } on DioException catch (e) {
-      _fallo(errorDeDominio(e, contexto: ContextoErrorApi.verificacionCorreo));
+      _fallo(errorDeDominio(e));
     }
   }
 
