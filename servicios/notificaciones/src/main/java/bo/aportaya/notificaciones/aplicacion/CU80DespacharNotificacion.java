@@ -84,8 +84,7 @@ public class CU80DespacharNotificacion {
      * sus reintentos.
      */
     SalidaDespacho despacharACasillaEn(DSLContext dsl, EntradaDespacho entrada, String casilla, ContextoSesion ctx) {
-        return despachar(
-                dsl, entrada, ctx, Optional.of(new NotificacionRepositorio.CanalDestino(null, casilla)));
+        return despachar(dsl, entrada, ctx, Optional.of(new NotificacionRepositorio.CanalDestino(null, casilla)));
     }
 
     private SalidaDespacho despachar(

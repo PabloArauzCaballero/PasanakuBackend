@@ -66,8 +66,8 @@ public class AvisoDeCorreoCambiado {
     @Transactional
     public Resultado registrar(UUID eventoId, Cambio cambio) {
         UUID usuario = cambio.usuarioId();
-        ContextoSesion ctx = ContextoSesion.deSistema(
-                PROCESO, new Traza(cambio.correlacion().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(cambio.correlacion().toString()));
         return datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
                 return Resultado.DUPLICADO;

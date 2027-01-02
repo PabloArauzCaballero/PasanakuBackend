@@ -131,8 +131,7 @@ public class LimitesDelCodigoDeCelular {
                 throw espera(Duration.between(ahora, desde), "Espera un momento antes de pedir otro codigo.");
             }
         }
-        if (delNumero(dsl, huella, ahora.minusDays(1), deIngreso)
-                >= pol.get("max_emisiones_por_dia", Short.class)) {
+        if (delNumero(dsl, huella, ahora.minusDays(1), deIngreso) >= pol.get("max_emisiones_por_dia", Short.class)) {
             throw espera(Duration.ofDays(1), "Alcanzaste el limite diario de codigos para este numero.");
         }
         if (delNumero(dsl, huella, ahora.minusHours(1), deIngreso)

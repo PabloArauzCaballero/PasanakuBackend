@@ -88,7 +88,7 @@ class CU09CorreoDelPerfilTest extends BaseDeCelular {
         // Dos avisos en la app (agregar y cambiar); solo el segundo lleva a quien escribirle, y va cifrado.
         var cargas = dsl.fetch(
                         """
-                        SELECT carga ->> 'correoAnteriorCifrado' FROM identidad.evento_dominio
+                        SELECT payload ->> 'correoAnteriorCifrado' FROM identidad.evento_dominio
                         WHERE agregado_id = ? AND tipo = 'identidad.aviso_de_correo_cambiado' ORDER BY 1""",
                         persona)
                 .getValues(0, String.class);
@@ -234,8 +234,8 @@ class CU09CorreoDelPerfilTest extends BaseDeCelular {
     }
 
     private UUID pedirCodigo(UUID persona, String destino, String clave) {
-        var pedido = correoDelPerfil.pedirCodigo(
-                destino, clave.toCharArray(), UUID.randomUUID(), ORIGEN, como(persona));
+        var pedido =
+                correoDelPerfil.pedirCodigo(destino, clave.toCharArray(), UUID.randomUUID(), ORIGEN, como(persona));
         esperarElEnvio();
         return pedido.verificacionId();
     }

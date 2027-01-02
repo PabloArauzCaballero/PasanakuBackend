@@ -71,11 +71,14 @@ class CU04CelularSinOtroCanalTest extends BaseDeCelular {
         int antes = doble().envios.get();
         entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.4", null);
         esperarEnvios(antes + 1);
+        // El alta ya comprobo su codigo: se mira solo lo que hace el ingreso.
+        int comprobadas = doble().comprobaciones.get();
+        doble().comprobadaEnTransaccion = false;
 
         assertThat(entrar(telefono, CLAVE, "telefono-nuevo", "10.9.0.4", PasarelaEnMemoria.CODIGO)
                         .exitoso())
                 .isTrue();
-        assertThat(doble().comprobaciones.get()).isEqualTo(1);
+        assertThat(doble().comprobaciones.get()).isEqualTo(comprobadas + 1);
         assertThat(doble().comprobadaEnTransaccion).isFalse();
     }
 
@@ -94,7 +97,8 @@ class CU04CelularSinOtroCanalTest extends BaseDeCelular {
         for (int i = 0; i < 16; i++) {
             String otro = TelefonosDePrueba.unico();
             pedidos.add(otro);
-            ids.add(pedirDesde(otro, "10.6." + (i / 4) + ".1", UUID.randomUUID()).verificacionId());
+            ids.add(pedirDesde(otro, "10.6." + (i / 4) + ".1", UUID.randomUUID())
+                    .verificacionId());
         }
         assertThat(codigoDe(() -> pedirDesde(TelefonosDePrueba.unico(), "10.6.9.1", UUID.randomUUID())))
                 .isEqualTo("AP-CU01-23");

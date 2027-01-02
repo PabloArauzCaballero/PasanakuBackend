@@ -20,7 +20,8 @@ class CU80CorreoCambiadoTest extends BaseDeAvisoDeAcceso {
     private static final String LLAVE = "1:llave-de-contacto-solo-para-pruebas-01";
 
     @Test
-    @DisplayName("Dado un correo cambiado · Cuando se consume su aviso · Entonces queda en la app y en cola al anterior")
+    @DisplayName(
+            "Dado un correo cambiado · Cuando se consume su aviso · Entonces queda en la app y en cola al anterior")
     void avisaEnLaAppYAlCorreoAnterior() {
         enTransaccionQueSeDeshace(() -> {
             UUID persona = fixtura.usuario();

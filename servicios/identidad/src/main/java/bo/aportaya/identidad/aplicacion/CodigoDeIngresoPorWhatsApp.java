@@ -1,9 +1,9 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import bo.aportaya.identidad.infraestructura.VerificacionCelularRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;

@@ -51,17 +51,13 @@ public class SolicitarVerificacionCelular {
     }
 
     private Resultado mandar(
-            String telefono,
-            UUID idempotencia,
-            String ip,
-            String agente,
-            boolean deIngreso,
-            ContextoSesion ctx) {
+            String telefono, UUID idempotencia, String ip, String agente, boolean deIngreso, ContextoSesion ctx) {
         if (!pasarela.habilitado()) {
             throw noDisponible();
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        var preparada = transaccion.execute(s -> repositorio.preparar(telefono, idempotencia, ip, agente, ahora, deIngreso, ctx));
+        var preparada = transaccion.execute(
+                s -> repositorio.preparar(telefono, idempotencia, ip, agente, ahora, deIngreso, ctx));
         var expira = preparada.expiraEn();
         if (preparada.nueva()) {
             // Fuera de la transaccion: una llamada de red adentro la deja abierta esperando a la pasarela.
