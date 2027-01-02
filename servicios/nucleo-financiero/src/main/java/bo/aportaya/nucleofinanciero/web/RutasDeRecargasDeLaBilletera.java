@@ -121,7 +121,8 @@ abstract class RutasDeRecargasDeLaBilletera extends RutasDelMercadoDeLaBilletera
         });
         vista.cobro().ifPresent(c -> {
             var recibido = new CobroRecibidoDeRecarga();
-            recibido.setEstado(CobroRecibidoDeRecarga.EstadoEnum.fromValue(c.estado().name()));
+            recibido.setEstado(
+                    CobroRecibidoDeRecarga.EstadoEnum.fromValue(c.estado().name()));
             recibido.setMonto(MapeoDeBilletera.dinero(c.monto()));
             respuesta.setCobroRecibido(recibido);
         });

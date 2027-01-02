@@ -92,8 +92,8 @@ class RecargaPorIdWebTest extends BaseDeOperacionesWeb {
                         base.expiraEn(),
                         base.acreditara(),
                         base.qr(),
-                        Optional.of(new CobroRecibido(
-                                CobroRecibido.Estado.EN_REVISION, Dinero.de("150.00", Moneda.BOB)))));
+                        Optional.of(
+                                new CobroRecibido(CobroRecibido.Estado.EN_REVISION, Dinero.de("150.00", Moneda.BOB)))));
 
         mvc.perform(get("/billetera/recargas/{id}", ORDEN).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())

@@ -33,7 +33,8 @@ public record CobroRecibido(Estado estado, Dinero monto) {
             return Optional.of(new CobroRecibido(Estado.EN_REVISION, pendientes.get()));
         }
         return registradas.stream()
-                .max(Comparator.comparing((RecargaSinAcreditar r) -> r.resueltaEn().orElse(r.recibidaEn()))
+                .max(Comparator.comparing(
+                                (RecargaSinAcreditar r) -> r.resueltaEn().orElse(r.recibidaEn()))
                         .thenComparing(RecargaSinAcreditar::id))
                 .map(r -> new CobroRecibido(
                         ACREDITADA.equals(r.estado()) ? Estado.ACREDITADO : Estado.NO_COBRADO, r.monto()));
