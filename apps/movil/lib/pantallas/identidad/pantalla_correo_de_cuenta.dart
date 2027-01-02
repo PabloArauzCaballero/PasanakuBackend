@@ -128,7 +128,12 @@ class _PantallaCorreoDeCuentaState
       ejemplo: TextosDelAlta.ejemploCodigo,
       onCompleto: ref.read(correoDelPerfilProvider.notifier).confirmar,
     ),
-    if (estado.enCurso) const Text(TextosDelCorreo.comprobando),
+    if (estado.enCurso)
+      Text(
+        estado.comprobando
+            ? TextosDelCorreo.comprobando
+            : TextosDelCorreo.enviando,
+      ),
     const SizedBox(height: Espacio.s3),
     // El mismo pedido de antes: el servidor responde igual sea de quien sea el correo.
     ReenvioConEspera(
@@ -144,7 +149,9 @@ class _PantallaCorreoDeCuentaState
       texto: TextosDelCorreo.otroCorreo,
       variante: BotonVariante.fantasma,
       expandido: true,
-      onPressed: ref.read(correoDelPerfilProvider.notifier).otroCorreo,
+      onPressed: estado.enCurso
+          ? null
+          : ref.read(correoDelPerfilProvider.notifier).otroCorreo,
     ),
   ];
 

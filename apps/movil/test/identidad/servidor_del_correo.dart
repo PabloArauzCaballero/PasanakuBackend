@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -15,6 +16,13 @@ class ServidorDelCorreo implements HttpClientAdapter {
   String? fallaAlConfirmar;
   bool fallaElPerfil = false;
   final pedidos = <Map<String, dynamic>>[];
+  final claves = <Object?>[];
+
+  /// Mientras no se complete, ningún pedido ni confirmación contesta.
+  Completer<void>? retener;
+
+  /// El pedido del código se corta sin respuesta: la app no sabe si llegó.
+  bool sinRespuesta = false;
 
   @override
   Future<ResponseBody> fetch(
@@ -23,6 +31,7 @@ class ServidorDelCorreo implements HttpClientAdapter {
     Future<void>? cancelar,
   ) async {
     final ruta = o.uri.path;
+    if (!ruta.endsWith('/usuarios/yo/perfil')) await retener?.future;
     if (ruta.endsWith('/usuarios/yo/perfil')) {
       return fallaElPerfil
           ? _error('AP-CU07-00', 503)
@@ -30,6 +39,13 @@ class ServidorDelCorreo implements HttpClientAdapter {
     }
     if (ruta.endsWith('/usuarios/yo/correo/codigo')) {
       pedidos.add(_enviado(o));
+      claves.add(o.headers['Idempotency-Key']);
+      if (sinRespuesta) {
+        throw DioException.connectionError(
+          requestOptions: o,
+          reason: 'sin red',
+        );
+      }
       return fallaAlPedir == null
           ? _responder(202, {
               'verificacionId': '55555555-5555-4555-8555-555555555555',
