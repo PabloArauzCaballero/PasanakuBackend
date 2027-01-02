@@ -8,7 +8,9 @@ import bo.aportaya.identidad.dominio.puertos.CodigoPorWhatsApp;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
@@ -20,7 +22,12 @@ import org.springframework.test.context.bean.override.convention.TestBean;
  * aparte: pool chico y se cierra al terminar, para no agotar las conexiones del Postgres de las demas pruebas.
  */
 @TestPropertySource(
-        properties = {"spring.datasource.hikari.maximum-pool-size=5", "spring.datasource.hikari.minimum-idle=0"})
+        properties = {
+            "spring.datasource.hikari.maximum-pool-size=5",
+            "spring.datasource.hikari.minimum-idle=0",
+            // El cupo del piloto (AP-CU01-14) es de toda la corrida y no es lo que se prueba aca.
+            "aportaya.piloto.max-personas=1000000"
+        })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
 
@@ -36,6 +43,21 @@ abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
 
     @Autowired
     protected ConfirmarVerificacionCelular confirmarCelular;
+
+    private List<UUID> anteriores;
+
+    @BeforeEach
+    void anotarLasCuentas() {
+        anteriores = dsl.fetch("SELECT id FROM identidad.usuario").getValues(0, UUID.class);
+    }
+
+    /** Lo que se crea aca se da de baja al terminar: no le quita plaza del piloto a las demas clases. */
+    @AfterEach
+    void liberarElPiloto() {
+        dsl.execute(
+                "UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE NOT (id = ANY(?::uuid[]))",
+                (Object) anteriores.toArray(UUID[]::new));
+    }
 
     @BeforeEach
     void politicaYPasarelaLimpia() {
