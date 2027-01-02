@@ -71,6 +71,7 @@ class _CorreoDeLaCuentaState extends ConsumerState<CorreoDeLaCuenta> {
           // Con letra grande, dos renglones cortan la frase.
           lineasDeAyuda: 4,
         ),
+        const SizedBox(height: Espacio.s3),
         if (cuenta.hasError)
           Boton(
             texto: TextosDelCorreo.reintentar,

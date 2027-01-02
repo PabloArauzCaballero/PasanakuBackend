@@ -3,7 +3,7 @@ name: goldens del correo (temporal)
 on:
   push:
     branches: [claude/f1-correo-del-perfil-20270101]
-    paths: [".github/workflows/goldens-del-correo.yml", "apps/movil/test/goldens/h10_correo_de_cuenta_visual_test.dart", "apps/movil/test/identidad/servidor_del_correo.dart"]
+    paths: [".github/workflows/goldens-del-correo.yml", "apps/movil/test/goldens/h10_correo_de_cuenta_visual_test.dart", "apps/movil/test/identidad/servidor_del_correo.dart", "apps/movil/lib/pantallas/identidad/correo_de_la_cuenta.dart"]
 permissions:
   contents: read
 jobs:
