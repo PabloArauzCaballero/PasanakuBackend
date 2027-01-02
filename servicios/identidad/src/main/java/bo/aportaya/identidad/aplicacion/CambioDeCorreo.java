@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CambioDeCorreo {
 
     static final String HECHO = "identidad.persona_correo_cambiado";
+    private static final String ACCION_AL_CAMBIAR = "CORREO_CAMBIADO";
+    private static final String ACCION_AL_AGREGAR = "CORREO_AGREGADO";
 
     private final Datos datos;
     private final AccesoRepositorio accesos;
@@ -98,6 +100,7 @@ public class CambioDeCorreo {
                     verificaciones.vincularAlAlta(dsl, verificacionId, correo, persona, ahora);
                     perfil.anularCodigosDeClave(dsl, persona, ahora);
                     contacto.sincronizar(dsl, persona, ctx.traza());
+                    var accion = anterior.isPresent() ? ACCION_AL_CAMBIAR : ACCION_AL_AGREGAR;
                     outbox.emitir(
                             dsl,
                             new EventoDominio(
@@ -108,8 +111,7 @@ public class CambioDeCorreo {
                                             "version",
                                             "1",
                                             "accion",
-                                            String.valueOf(
-                                                    anterior.isPresent() ? "CORREO_CAMBIADO" : "CORREO_AGREGADO"),
+                                            String.valueOf(accion),
                                             "actorId",
                                             persona.toString(),
                                             "actorRol",

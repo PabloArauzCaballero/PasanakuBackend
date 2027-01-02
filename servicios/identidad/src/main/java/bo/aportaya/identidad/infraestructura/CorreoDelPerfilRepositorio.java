@@ -45,16 +45,16 @@ public class CorreoDelPerfilRepositorio {
 
     /** Cuando se confirmo el ultimo cambio: durante el plazo no se firman actos con plata. */
     public Optional<OffsetDateTime> ultimoCambioDesde(DSLContext dsl, UUID usuario, OffsetDateTime desde) {
-        return Optional.ofNullable(dsl.fetchOne(
-                        """
-                        SELECT max(consumido_en) AS cuando FROM identidad.token_verificacion WHERE usuario_id = ?\
-                         AND proposito = ? AND estado = 'CONSUMIDO' AND clave_idempotencia LIKE ?\
-                         AND consumido_en > ?::timestamptz""",
-                        usuario,
-                        VerificacionCorreoRepositorio.PROPOSITO,
-                        MARCA + "%",
-                        desde)
-                .get("cuando", OffsetDateTime.class));
+        var ultimo = dsl.fetchOne(
+                """
+                SELECT consumido_en AS cuando FROM identidad.token_verificacion WHERE usuario_id = ?\
+                 AND proposito = ? AND estado = 'CONSUMIDO' AND clave_idempotencia LIKE ?\
+                 AND consumido_en > ?::timestamptz ORDER BY consumido_en DESC LIMIT 1""",
+                usuario,
+                VerificacionCorreoRepositorio.PROPOSITO,
+                MARCA + "%",
+                desde);
+        return Optional.ofNullable(ultimo).map(fila -> fila.get("cuando", OffsetDateTime.class));
     }
 
     public void guardar(DSLContext dsl, UUID usuario, String correo) {
