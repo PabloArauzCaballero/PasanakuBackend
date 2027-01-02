@@ -2,6 +2,10 @@
 
 **TERCER PASE.** TEST está con el segundo pase (`a2d579fdc6`). **Primero el segundo tiene que estar terminado** (`confirmar` y `abrir` en `SEGUIR`, con los guiones que hoy están instalados). Se prepara desde las 07:00 con TEST andando, y se cierra a las 09:00 (nunca desde las 12:00). Hora de Bolivia. Nadie tiene que cargar variables nuevas.
 
+**Se instala el domingo 03/01** (el 02/01 no salió). Donde la guía dice 02/01, vale el 03/01; los códigos no cambian. **La invitación para activar la cuenta vence el lunes 04/01 a las 11:00:** sin cuenta activa no se instala, y conviene activarla apenas se pueda.
+
+Si algo del tercer pase ya se hizo antes del 03/01: `preparar` vale 12 horas, así que **se repiten los pasos 5 y 6**; B se vuelve a mirar (`abrir` del segundo prende el despliegue automático), y si la orquestadora ya fusionó en `test`, no se fusiona otra vez.
+
 **Qué hora manda.** Los límites son los de la guía: no se cierra desde las 12:00, se decide sobre volver atrás a las 16:00, no se despliega desde las 18:00 y volver atrás termina antes de las 20:00. El plan del día es el de **esta hoja** (07:00 y 09:00, como el primer párrafo de la guía); donde la guía habla de cerrar a las 10:00, vale esta hoja.
 
 **Si `confirmar` o `abrir` del segundo pase no llegan a `SEGUIR` (por ejemplo, porque la cuenta del dueño no se activa), no se instala. No hay excepción.**
@@ -55,7 +59,7 @@ I=f1af9547a553c810948d9a7261a53e465977862f; cd /opt/aportaya; git -C repo fetch 
 
 ### Antes de `abrir` el segundo pase
 
-`abrir` prende el despliegue automático. Si lo construido no es lo que está en `test`, redespliega el código de antes, que desde el 1/1 falla. Leído en el servidor el 01/01 a las 20:41: los dos eran `5d3446ed0a242ad673eec9d4d2fc65f8d61e7a25`, así que no redespliega. Se vuelve a mirar:
+`abrir` prende el despliegue automático. Si lo construido no es lo que está en `test`, redespliega el código de antes, que desde el 1/1 falla. Leído en el servidor el 01/01 a las 20:41: los dos eran `5d3446ed0a242ad673eec9d4d2fc65f8d61e7a25`. **No dar por bueno ese dato:** si desde entonces se fusionó en `test`, van a ser distintos, y corresponde la marca de abajo. Se mira justo antes de `abrir`:
 
 ```bash
 cd /opt/aportaya; cat ultimo-construido; git -C repo ls-remote origin refs/heads/test | cut -f1
@@ -78,7 +82,7 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 
 El paso 1 termina con: `codigo del pase: 1917a0e26 · guia: 04eaa32b886415915da0967376264c19bc171fc7` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
-## MAÑANA · desde las 07:00
+## El 03/01 · desde las 07:00
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
