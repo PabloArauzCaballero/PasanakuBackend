@@ -22,7 +22,7 @@ interno. **DoD:** CI del PR en verde. **Estado:** A MEDIAS: falta la CI del PR e
 | H1.S1.M1 | La tarjeta dice qué ve el organizador | Sin «motivos generales» | `pedido_enviado_motivos_test.dart` en CI | HECHO |
 | H1.S1.M2 | Los códigos de revisión no viajan a quien postula | La evidencia los conserva | `GruposPostulacionWebTest`, `CU68MotivosSinMedirTest` en CI | HECHO |
 | H1.S1.M3 | El backoffice muestra «sin medir» | Sin cambiar puntaje ni orden | `evidencia-legible.spec.ts` en CI | HECHO |
-| H1.S1.M4 | Cerrar tareas-sueltas H1.S1.M1 | El dueño decidió dejar las menciones | `testBarrido` en CI | HECHO |
+| H1.S1.M4 | Cerrar tareas-sueltas H1.S1.M1 | El dueño decidió dejar las menciones | `comun-pruebas:contractTest` en CI (decía `testBarrido`, que no mira las menciones) | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

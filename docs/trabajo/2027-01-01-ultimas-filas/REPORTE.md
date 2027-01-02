@@ -10,7 +10,7 @@
 | H1.S1.M1 | La tarjeta dice qué ve el organizador | CI 53270604969, Frontend (lint, pruebas, builds) | success |
 | H1.S1.M2 | Los códigos de revisión no viajan a quien postula | CI 53270604969, corredores 1–4 | success |
 | H1.S1.M3 | El backoffice muestra «sin medir» | CI 53270604969, Frontend | success |
-| H1.S1.M4 | tareas-sueltas H1.S1.M1 cerrada | CI 53266395280, `testBarrido` de todos los servicios | BUILD SUCCESSFUL |
+| H1.S1.M4 | tareas-sueltas H1.S1.M1 cerrada | `comun-pruebas:contractTest`, corridas 53266395280 y 53270604969 | success |
 
 ## A medias
 ### H1 — el hito

@@ -133,6 +133,8 @@ Future<void> montar(WidgetTester t, {String? inicial}) async {
 /// Entra con la cuenta SINTÉTICA que sirve el puente (en memoria; nada se imprime).
 Future<void> entrar(WidgetTester t) async {
   final cuenta = jsonDecode(await _pedir('/cuenta')) as Map<String, dynamic>;
+  // Sin el teclado simulado, `enterText` solo llega en debug: en profile Flutter descarta el texto en silencio.
+  t.testTextInput.register();
   await montar(t, inicial: '/ingreso');
   await esperar(t, find.byKey(const Key('pantalla-de-ingreso')));
   if (find.byKey(const Key('campo-correo-de-ingreso')).evaluate().isNotEmpty) {
@@ -178,6 +180,7 @@ Future<void> entrar(WidgetTester t) async {
     }
   }
   await esperar(t, inicio);
+  t.testTextInput.unregister();
   if (find.text('Dejar el tutorial').evaluate().isNotEmpty) {
     await tocar(t, find.text('Dejar el tutorial'));
   }
