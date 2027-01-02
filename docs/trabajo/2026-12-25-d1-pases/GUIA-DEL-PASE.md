@@ -1635,6 +1635,9 @@ ya_ensayado() { # el mismo codigo, hace menos de 3 horas, con TEST caido y sin n
 }
 if ya_ensayado; then sed 1d respaldos/ensayo-bueno.txt; else
 E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo archive "$PASE" sql despliegue | tar -x -C "$E"
+# La copia, con las mismas conexiones y candados que la base viva: con los de fabrica tiene un tercio y puede dar «out of shared memory» sin que la base lo vaya a dar.
+MC=$(sql -tAc 'show max_connections'); ML=$(sql -tAc 'show max_locks_per_transaction'); echo "base viva: max_connections=${MC:-?} max_locks_per_transaction=${ML:-?}"
+sed -i "s|\"\$PG\")\" >/dev/null|\"\$PG\")\" -c max_connections=${MC:-100} -c max_locks_per_transaction=${ML:-64} >/dev/null|" "$E/despliegue/host/ensayar-en-copia.sh"
 bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/ensayo-en-copia.txt
 tail -1 respaldos/ensayo-en-copia.txt | grep -qx SEGUIR && { echo "$PASE $(date +%s)"; cat respaldos/ensayo-en-copia.txt; } > respaldos/ensayo-bueno.txt
 fi
@@ -1644,6 +1647,8 @@ El 30/12 la copia falló dos veces de cuatro al pasar los datos de un contenedor
 
 Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Si se corta la luz o
 alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a correrlo dice cómo borrarla. Mirar la lista de lo que «se quita a proposito» y la de tipos ensanchados. Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
+
+**Si la línea `ERROR` dice `out of shared memory`**, el cambio de base no entra en los candados del servidor: el despliegue se detendría igual. No cerrar, y pasar la línea `base viva:` a la orquestadora.
 
 **Si la línea `ERROR` dice `R-TAR-32`** (condición 303), el despliegue se detendría en el mismo lugar. Tiene que quedar resuelto **antes del corte**:
 
@@ -2955,6 +2960,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 ## Lo que queda apagado
 
 - **Retiros de negocios** (`SOCIOS_RETIROS_HABILITADOS` en `false`, y `SOCIOS_RETIROS_DESPACHO_DESDE` sin cargar), **completar billeteras** (`COMPLETAR_BILLETERAS_HABILITADO`, paso 8-B), **pago automático** y **el proveedor del banco** (`ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO` en `false`; `RECARGA_AVISOS_PROVEEDOR` y `RECARGA_AVISOS_SECRETO` sin cargar).
+- **Volver a enviar una entrega rechazada** (#1293): `ENTREGAS_REENVIO_HABILITADO` no se carga. El servidor contesta `REENVIO_APAGADO`.
 - **Reenviar asientos atrasados:** solo con la aprobación de Contabilidad (`docs/operacion/asentar-atrasados.md`).
 - **Avisos comerciales:** hasta probar la cuenta de servicio de `notificaciones` y un envío real por Firebase y por Apple.
 - **Consumidor de facturas de `erp`:** hasta correr la consulta de su runbook y tener una alerta sobre su cola de error.

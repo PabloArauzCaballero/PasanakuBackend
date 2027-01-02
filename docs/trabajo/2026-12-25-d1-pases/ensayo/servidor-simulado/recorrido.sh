@@ -8,7 +8,8 @@ etapa() { # nombre · palabra
 etapa mirar; grep -E 'esquema|ultimo|CAMINO|overlap|SIN DESPLEGAR|caido' sim/r-mirar.log | cut -c1-200
 etapa cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env
 etapa preparar
-grep -E 'tenido? un fallo anotado|D-1 aplicada' sim/r-preparar.log respaldos/pase/preparar-*.txt 2> /dev/null | cut -c1-200 | head -4
+grep -E 'fallo anotado|D-1 aplicada' sim/r-preparar.log respaldos/pase/preparar-*.txt 2> /dev/null | cut -c1-200 | head -4
+grep -hE '^base viva|^SEGUIR$|^PARAR|out of shared' respaldos/ensayo-en-copia.txt sim/r-preparar.log 2> /dev/null | grep -E 'base viva|shared'; echo "3-B sobre la copia: $(tail -1 respaldos/ensayo-en-copia.txt)"
 bash sim/fusionar; for e in preparar canales; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done # los PARAR de preparar son del simulador
 etapa cerrar CERRAR
 etapa desplegar

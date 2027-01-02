@@ -26,7 +26,7 @@
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| A | `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan | `SEGUIR` los dos |
+| A | `bash pase/pase.sh confirmar` y `bash pase/pase.sh abrir` del **segundo** pase, si faltan. **Antes de `abrir`, avisar a la orquestadora** (ver «Estado de TEST» en la guía): puede disparar un redespliegue que desde el 1/1 falla | `SEGUIR` los dos |
 | B | `systemctl disable --now aportaya-autodespliegue.timer` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
 | C | El bloque «cerrar el segundo» de la [guía](./GUIA-DEL-PASE.md#antes-del-tercer-pase--cerrar-el-segundo), entero | `SEGUIR` |
 | D | En Coolify: mirar que «Auto Deploy» siga **apagado** en `aportaya-api`, `aportaya-backoffice`, `aportaya-web` y `aportaya-movil`. No se carga ninguna variable | Apagado en los cuatro |
