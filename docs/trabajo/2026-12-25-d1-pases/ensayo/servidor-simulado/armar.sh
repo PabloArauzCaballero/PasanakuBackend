@@ -14,7 +14,7 @@ services:
   postgres:
     image: postgres:16
     container_name: aportaya-postgres
-    command: ["-c","fsync=off"]
+    command: ["-c","fsync=off","-c","max_connections=300"] # las de TEST (despliegue/host/infra-compose.yml): de ellas salen los candados
     environment: {POSTGRES_USER: pasanaku, POSTGRES_PASSWORD: ensayo, POSTGRES_DB: pasanaku, POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"}
     volumes:
       - datos:/var/lib/postgresql/data
