@@ -122,35 +122,31 @@ class _Dato extends StatelessWidget {
   }
 }
 
-/// La restricción como aviso propio, con el monto que la levanta; sin restricción, una línea
+/// La restricción como aviso propio, con lo que se debe; sin restricción, una línea
 /// tranquila con escudo (lo bueno también se dice, pero sin gritar).
 class AvisoDeRestriccion extends StatelessWidget {
   const AvisoDeRestriccion({
     super.key,
     required this.vigente,
-    this.montoQueLaLevanta,
+    required this.detalle,
     this.accion,
   });
   final bool vigente;
 
   /// H6.S2.M1: lo que la persona puede hacer ya para levantarla (pagar la cuota abierta).
-  /// Null cuando no hay una cuota con id para pagar: no se inventa un camino.
+  /// Null cuando pagar no la levanta o no hay una cuota con id: no se inventa un camino.
   final Widget? accion;
 
-  /// Ya formateado, con espacio sin corte entre moneda y cifra; una suma por moneda.
-  /// Null cuando el backend no informa deudas vivas: no se muestra ningún monto.
-  final String? montoQueLaLevanta;
+  /// Lo que dice el aviso, ya armado con los importes formateados.
+  final String detalle;
 
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     if (vigente) {
-      final monto = montoQueLaLevanta;
       return Alerta(
         titulo: TextosPasanaku.tituloRestriccion,
-        detalle: monto == null
-            ? TextosPasanaku.restriccionSinMonto
-            : TextosPasanaku.levantaRestriccion(monto),
+        detalle: detalle,
         tono: Tono.aviso,
         accion: accion,
       );

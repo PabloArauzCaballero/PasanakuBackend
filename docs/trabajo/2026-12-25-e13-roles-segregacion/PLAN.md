@@ -29,7 +29,7 @@ superadministradores sin el sí del usuario.
 
 ## H1 — Nadie junta funciones incompatibles
 **CA:** Dado un operador, cuando se le quiere dar un rol que completa un par, entonces el servidor y la base lo rechazan, salvo excepción vigente aprobada por otra persona.
-**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** A MEDIAS
+**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** HECHO (2027-01-01): sus microtareas están hechas y la CI pasa
 
 ### H1.S1 — Catálogo
 **CA:** ningún rol de personal junta un par. **DoD:** prueba sobre la semilla. **Estado:** HECHO
@@ -59,13 +59,13 @@ superadministradores sin el sí del usuario.
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | HECHO (2026-12-30: el diálogo muestra el choque y no deja enviar; pedido y bandeja de excepciones; `aviso-de-conflicto.ts`, `visual-segregacion.e2e.ts` 12/12 y capturas miradas; [evidencia](evidencia/h1s2m5-h1s3m3.txt)) |
 
 ### H1.S3 — Puertas por permiso
-**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** A MEDIAS
+**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** HECHO (2027-01-01): ninguna ruta interna pide un código de rol
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
-| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS (2026-12-30): anda: ninguna ruta pide un cargo y una nueva hace fallar el build (`RutasPorRolContratoTest`, `testBarrido` PASS). No cumple el CA: la lista del barrido no quedó vacía, tiene 18 menciones que no abren rutas, cada una con su motivo. Falta: quitarlas de la lista o que el dueño del plan cambie el CA; [evidencia](evidencia/h1s2m5-h1s3m3.txt) |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | HECHO (2027-01-01), con el criterio cambiado por decisión del dueño («Dejarlas con su motivo», ver la nota bajo la tabla): las 16 menciones están en `rutas-por-rol.txt`, cada una con su motivo; una mención nueva (también otra aparición de un cargo ya listado en la clase), una línea sin motivo o una línea agregada al registro hacen fallar `contractTest`. Subir el techo en el mismo cambio no lo frena la prueba, lo frena la revisión del diff. Nadie gana ni pierde accesos. [prueba de que falla](../2027-01-01-cierre-decisiones/evidencia/rutas-por-rol-mutaciones.txt) |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
@@ -85,6 +85,10 @@ superadministradores sin el sí del usuario.
 | H1.S3.M20 | Una sola bandeja para lo que espera a otra persona, con rechazo y motivo | Seis clases; tres anchos y dos temas; sin permiso, la sección no aparece | `visual-segunda-persona.e2e.ts` y capturas miradas | HECHO |
 | H1.S3.M21 | Un pedido viejo de cambio de administrador no revive | Tras ir y volver, no se lista ni se aprueba, tampoco en la base | `CU68SustitucionRechazadaTest` | HECHO |
 | H1.S3.M22 | Un pedido de cambio de administrador vence a los 7 días (provisional), se avisa a quien lo pidió y cada pedido muestra su antigüedad | Vencido no se decide, tampoco en la base; un solo aviso | `CU68PedidoVencidoTest`, `CU80PedidoVencidoTest` | HECHO |
+
+**H1.S3.M3, decisión del dueño (2027-01-01): «Dejarlas con su motivo».** El CA de la tabla se conserva como estaba («La lista del barrido queda vacía»); desde esta decisión la fila exige que cada mención que quede tenga su explicación y que la lista solo pueda achicarse.
+
+**Texto anterior de H1.S3.M3, se conserva:** A MEDIAS (2026-12-30): anda: ninguna ruta pide un cargo y una nueva hace fallar el build (`RutasPorRolContratoTest`, `testBarrido` PASS). No cumple el CA: la lista del barrido no quedó vacía, tiene 18 menciones que no abren rutas, cada una con su motivo. Falta: quitarlas de la lista o que el dueño del plan cambie el CA; [evidencia](evidencia/h1s2m5-h1s3m3.txt)
 
 ### H1.S4 — Respuesta a una autoridad, con dos personas
 **CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
@@ -127,24 +131,26 @@ superadministradores sin el sí del usuario.
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.
-**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** A MEDIAS
+**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** HECHO (2027-01-01): [recorrido con el correo caído y repuesto](evidencia/h3-h4-correo-recorrido.txt) y H3.S1.M3
 
 ### H3.S1 — Correo obligatorio
-**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** A MEDIAS
+**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** HECHO (2027-01-01): sus microtareas están hechas y la CI pasa
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | HECHO (2026-12-30: identidad publica el correo confirmado y notificaciones lo registra como canal verificado; 28 avisos de acceso salieron a los dos superusuarios; [recorrido](evidencia/h3-h4-correo-recorrido.txt)) |
 | H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
-| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | A MEDIAS (2026-12-30): anda: reintentos, agotado a cola muerta, ALR-16 y el aviso que devuelve `GET /notificaciones/avisos-internos`. Falta: verlo en la pantalla del backoffice contra el servicio real, que es lo que pide el CA; solo se miró la API. [recorrido](evidencia/h3-h4-correo-recorrido.txt) |
+| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | HECHO (2027-01-01): visto en el backoffice contra los servicios reales, corrida 53172303161 ([salida](../2027-01-01-tareas-sueltas/evidencia/aviso-agotado.txt)) |
 | H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | HECHO (rama `claude/e13-aviso-superusuarios-20261225`; el evaluador es de E6) |
+
+**Texto anterior de H3.S1.M3, se conserva:** A MEDIAS (2026-12-30): anda: reintentos, agotado a cola muerta, ALR-16 y el aviso que devuelve `GET /notificaciones/avisos-internos`. Falta: verlo en la pantalla del backoffice contra el servicio real, que es lo que pide el CA; solo se miró la API. [recorrido](evidencia/h3-h4-correo-recorrido.txt)
 
 ## H4 — Accesos revisados y usuarios de arranque
 **CA:** Dada una revisión, cuando se da de baja un acceso, entonces la sesión abierta deja de servir.
-**DoD:** recorrido con sesión viva. **Estado:** A MEDIAS: falta H4.S1.M5
+**DoD:** recorrido con sesión viva. **Estado:** HECHO (2027-01-01)
 
 ### H4.S1 — Revisión y siembra
-**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** A MEDIAS: falta H4.S1.M5
+**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** HECHO (2027-01-01)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -152,7 +158,7 @@ superadministradores sin el sí del usuario.
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | HECHO (2026-12-30: 14 invitados por correo al doble de Gmail y 0 en la segunda corrida; `CU197SiembraTest` PASS; [recorrido](evidencia/h3-h4-correo-recorrido.txt). D-7 quedó decidida el 2026-12-27) |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
-| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | A MEDIAS · 2026-12-31: 33 de 37 cargos con su tarea desde la pantalla (`../2026-12-31-final-recorridos/evidencia/`; la tarea de cada uno la elegimos por sus permisos, falta que Operaciones la confirme). Sin tarea recorrida: los dos de cobranza (sin pantalla), MERCHANT_OPERATIONS (sin tarea en el catálogo) y QA_ENGINEER (tablero sin cifras en la pila) |
+| H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | HECHO (2027-01-01): de los 37 cargos, 36 hicieron su tarea desde la pantalla y MERCHANT_OPERATIONS no tiene ninguna por decisión del dueño (`../2026-12-31-final-recorridos/`, `../2027-01-01-pantalla-cobranza/evidencia/`). La tarea de cada cargo se eligió por sus permisos; falta que Operaciones confirme la tarea |
 | H4.S1.M11 | Cargar la ficha a una cuenta interna que no la tiene, entre dos personas y nadie sobre sí mismo | Queda la ficha y su rastro | `integrationTest` y prueba de pantalla | HECHO (2026-12-30: `SolicitudesDeFicha.java`, R-SEG-38 y la sección «Cuentas sin ficha» de Revisión de accesos; `CU08SolicitudDeFichaTest` y `cuentas-sin-ficha.spec.ts` PASS; [evidencia](evidencia/h4s1m11-ficha-entre-dos.txt)) |
 
 ## Riesgos y bloqueos previstos

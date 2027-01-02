@@ -1,4 +1,4 @@
-> AVANCE: 34/38
+> **AVANCE: 38 / 38 — 100 %.** Las cuatro filas que faltaban se cerraron el 2027-01-01; ver «Cierre del 2027-01-01».
 
 # Reporte — recorridos finales: tarea de cada cargo y matriz
 
@@ -64,13 +64,6 @@ de `inversiones` (archivo de la rama de e17) y 16 comparaciones de imágenes de 
 corrió la CI.
 
 ## A medias
-### H1.S6 — cuatro cargos sin tarea hecha (cierre-roles H1.S1.M11, e13 H4.S1.M5)
-- Qué anda: los cuatro entran y abren su menú.
-- Qué no anda: `COLLECTIONS_AGENT` y `COLLECTIONS_MANAGER` tienen `COBRANZA_GESTIONAR`, pero levantar una restricción no tiene pantalla.
-  `MERCHANT_OPERATIONS` solo tiene permiso de entrar. `QA_ENGINEER` abre el tablero de sistemas, que en esta pila no tiene cifras.
-- Qué falta exactamente: decidir la pantalla de cobranza y la tarea de operaciones de comercios; recorrer el tablero de sistemas donde haya telemetría.
-- Dónde quedó: sin código; anotado en las filas de origen.
-
 ### Matriz (t2 H3.S5.M10, cierre-recorridos H1.S2.M10)
 - Qué anda: «cargar rechazada» y «errores de la entrega» vistas por pantalla.
 - Qué no anda: nada visto en esas dos.
@@ -113,3 +106,7 @@ ninguna fila sin empezar.
 - La «tarea principal» de cada cargo la elegimos por sus permisos y las rutas. Falta que Operaciones la confirme.
 - ¿Levantar una restricción de cobranza necesita pantalla? Recomiendo sí: hoy dos cargos no pueden hacer su trabajo desde el backoffice.
 - ¿Qué hace `MERCHANT_OPERATIONS`? Recomiendo definirlo o dejar de ofrecer el cargo.
+
+## Cierre del 2027-01-01
+Los cuatro cargos que faltaban (H1.S6.M5 a M8) quedaron resueltos: ver [el reporte de ese trabajo](../2027-01-01-pantalla-cobranza/REPORTE.md).
+Las secciones de arriba son del cierre anterior. «Pagar por QR» sigue pidiendo un teléfono real.

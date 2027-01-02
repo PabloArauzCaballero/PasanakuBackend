@@ -178,6 +178,7 @@ aportes.EstadoDelParticipante _estadoDelParticipante({required bool alDia}) =>
 garantia.RestriccionVigente _restriccion({required bool vigente}) =>
     garantia.RestriccionVigente(
       vigente: vigente,
+      pagarLaLevanta: vigente,
       montoQueLaLevanta: vigente ? '1240.50' : '0.00',
       moneda: vigente ? garantia.RestriccionVigenteMonedaEnum.BOB : null,
       porMoneda: [

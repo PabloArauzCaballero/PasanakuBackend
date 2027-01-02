@@ -4,6 +4,7 @@
  */
 const IRREGULARES: Readonly<Record<string, string>> = {
   anulaciones: 'anulación',
+  restricciones: 'restricción',
   conciliaciones: 'conciliación',
   ejecuciones: 'ejecución',
   migraciones: 'migración',

@@ -54415,6 +54415,147 @@
     }
   },
   {
+    "id": "garantia-listarRestriccionesDeCobranza",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/cobranza/restricciones",
+    "operationId": "listarRestriccionesDeCobranza",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Las restricciones de cobranza vigentes, de la mas antigua a la mas reciente",
+    "explicacionNegocio": "Solo las nacidas de un expediente por atraso o falta de pago, y nunca la de quien pregunta. No trae nombre ni documento: la persona va por identificador y por codigo de expediente. Exige `COBRANZA_GESTIONAR` y deja rastro de lectura.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarRestriccionesDeCobranza`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "estrategia_cobranza",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `estrategia_cobranza` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "gestion_cobranza",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `gestion_cobranza` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "accion_cobranza",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `accion_cobranza` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRestriccionesDeCobranza",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeRestriccionesDeCobranza",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de restricciones vigentes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso COBRANZA_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-levantarRestriccion",
     "servicio": "garantia",
     "metodo": "POST",
@@ -56257,7 +56398,7 @@
           ],
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando son todas de una sola moneda (la de `moneda`); \"0.00\" sin deudas vivas o sin restriccion vigente; null cuando hay deudas en mas de una moneda, porque no se suman monedas distintas (regla 91.1.2). Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3)."
+          "descripcion": "DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando son todas de una sola moneda (la de `moneda`); \"0.00\" cuando consta que no debe nada o sin restriccion vigente; null cuando no hay un numero que decir: deudas en mas de una moneda (no se suman monedas distintas, regla 91.1.2), deuda dada por perdida o importe sin confirmar. Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3)."
         },
         {
           "nombre": "moneda",
@@ -56274,7 +56415,28 @@
           "tipo": "array",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Lo que la levanta, una entrada por moneda con su suma. Vacio si no hay deudas vivas o no hay restriccion vigente."
+          "descripcion": "Lo que debe hoy (deudas vigentes, en mora, en plan de pago o judicializadas), una entrada por moneda con su suma. Vacia NO significa por si sola «no debe nada»: ver `deudaCastigada` y `deudaSinConfirmar`."
+        },
+        {
+          "nombre": "deudaCastigada",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Deuda dada por perdida que sigue con saldo, una suma por moneda."
+        },
+        {
+          "nombre": "deudaSinConfirmar",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Hay, o puede haber, deuda cuyo importe no consta."
+        },
+        {
+          "nombre": "pagarLaLevanta",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo cuando es verdadero se le puede decir a la persona que la restriccion se levanta pagando `porMoneda`. Falso o ausente: no prometerlo."
         }
       ]
     },
@@ -56288,7 +56450,12 @@
       "moneda": "BOB",
       "porMoneda": [
         {}
-      ]
+      ],
+      "deudaCastigada": [
+        {}
+      ],
+      "deudaSinConfirmar": true,
+      "pagarLaLevanta": true
     },
     "decisiones": [
       {

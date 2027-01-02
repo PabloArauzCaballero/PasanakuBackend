@@ -1,6 +1,8 @@
 # Reporte — la suite de la app en verde
 
-> **AVANCE: 4 / 5 — 80,0 %.** Las 4 pruebas están en verde; la suite completa en un solo entorno Linux queda para la CI.
+> **AVANCE: 5 / 5 — 100 %.** La suite completa quedó en verde en Linux el 2027-01-01 (3532 en verde, 4 salteadas).
+
+> H1.S1.M5: ver [la evidencia](../2027-01-01-pantalla-cobranza/evidencia/suite-app.txt). Las secciones de evidencia de abajo son del cierre anterior.
 
 - Fecha: 2026-12-31 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-app-en-verde-20261231` · Peldaño: `TESTED` (dirigidas, Mac)
 
@@ -16,11 +18,7 @@ Las cuatro juntas: `115 All tests passed`.
 | H1.S1.M4 | Causa: el escáner esperaba 300 ms fijos (desde `80a447bf76`). Ahora espera la hoja o el resultado | 10 vueltas con 20 procesos ocupando CPU (carga 50) | 0 fallas; la versión anterior tampoco falló en esas vueltas |
 
 ## A medias
-### H1.S1.M5 — Suite completa
-- Qué anda: en la Mac, sin `test/goldens`, 2922 en verde y 4 salteadas.
-- Qué no anda: 17 comparaciones de imagen fuera de `test/goldens` fallan en la Mac (imágenes hechas en Linux). Esas pruebas pasaron en la suite en Linux del 2026-12-30; `apps/movil` no cambió entre esa base de `dev` y esta.
-- Qué falta exactamente: ver la CI del PR en verde.
-- Dónde quedó: en esta rama.
+ninguna
 
 ## Pendiente
 ninguna

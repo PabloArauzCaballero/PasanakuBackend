@@ -15,6 +15,7 @@ import 'aporte/dominio/obligacion_abierta.dart';
 import 'aporte/acceso_al_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'tarjeta_de_aporte.dart';
+import 'dominio/detalle_de_restriccion.dart';
 import 'dominio/estado_de_mora.dart';
 import 'expediente/acceso_a_los_expedientes.dart';
 import 'expediente/dominio/mis_expedientes.dart';
@@ -152,17 +153,11 @@ class PantallaMiEstado extends ConsumerWidget {
                         ),
                         exito: (r) => AvisoDeRestriccion(
                           vigente: r.vigente,
-                          accion: _pagarParaLevantar(context, cuotaAbierta),
-                          // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
-                          // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
-                          // deudas vivas, y la pantalla no inventa un monto ni una moneda.
-                          montoQueLaLevanta: r.porMoneda.isEmpty
-                              ? null
-                              : r.porMoneda
-                                    .map(
-                                      (d) => _importe(d.monto, d.moneda.value),
-                                    )
-                                    .join(' y '),
+                          // La acción de pagar solo se ofrece cuando pagar la levanta.
+                          accion: pagarLaLevanta(r)
+                              ? _pagarParaLevantar(context, cuotaAbierta)
+                              : null,
+                          detalle: detalleDeRestriccion(r, _importe),
                         ),
                       ),
                     const SizedBox(height: Espacio.s5),
