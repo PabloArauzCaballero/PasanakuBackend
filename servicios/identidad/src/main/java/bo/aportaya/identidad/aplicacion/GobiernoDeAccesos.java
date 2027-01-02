@@ -218,11 +218,12 @@ public class GobiernoDeAccesos {
                         0,
                         true);
             }
-            int sesiones = revocar.ejecutar(asignacionId, motivo, ctx);
+            var sesiones = revocar.revocarSiVigente(asignacionId, motivo, ctx);
             OffsetDateTime revocadaEn = gobierno.asignacion(dsl, asignacionId)
                     .flatMap(Asignacion::revocadaEn)
                     .orElseThrow();
-            return new ResultadoDeRevocacion(asignacionId, asignacion.usuarioId(), revocadaEn, sesiones, false);
+            return new ResultadoDeRevocacion(
+                    asignacionId, asignacion.usuarioId(), revocadaEn, sesiones.orElse(0), sesiones.isEmpty());
         });
     }
 

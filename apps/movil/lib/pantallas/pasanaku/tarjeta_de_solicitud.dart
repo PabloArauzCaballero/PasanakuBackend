@@ -1,7 +1,5 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/avatar.dart';
-import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -12,6 +10,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'decision_de_solicitud.dart';
 import 'dominio/solicitudes_del_grupo.dart';
 import 'textos_enlace_del_grupo.dart';
 
@@ -35,15 +34,17 @@ class _Estado extends ConsumerState<TarjetaDeSolicitud> {
   Future<void> _decidir(bool aceptar) async {
     if (_decidiendo != null) return;
     setState(() => _decidiendo = aceptar);
+    final recomienda = widget.solicitud.loResuelveElEquipo == true;
     try {
-      await ref.read(decidirSolicitudProvider)(
-        widget.solicitud.solicitudId,
-        aceptar: aceptar,
-      );
+      await ref.read(
+        recomienda ? recomendarSolicitudProvider : decidirSolicitudProvider,
+      )(widget.solicitud.solicitudId, aceptar: aceptar);
       if (!mounted) return;
       mostrarSnackbar(
         context,
-        aceptar
+        recomienda
+            ? TextosEnlaceDelGrupo.recomendacionEnviada
+            : aceptar
             ? TextosEnlaceDelGrupo.aceptada
             : TextosEnlaceDelGrupo.rechazada,
       );
@@ -122,58 +123,15 @@ class _Estado extends ConsumerState<TarjetaDeSolicitud> {
               ),
             ),
           ],
-          const SizedBox(height: Espacio.s3),
-          Row(
-            children: [
-              Expanded(
-                child: _Decision(
-                  etiqueta: TextosEnlaceDelGrupo.rechazarA(nombre),
-                  boton: Boton(
-                    texto: TextosEnlaceDelGrupo.rechazar,
-                    variante: BotonVariante.secundario,
-                    cargando: _decidiendo == false,
-                    onPressed: _decidiendo == null
-                        ? () => _decidir(false)
-                        : null,
-                  ),
-                ),
-              ),
-              const SizedBox(width: Espacio.s2),
-              Expanded(
-                child: _Decision(
-                  etiqueta: TextosEnlaceDelGrupo.aceptarA(nombre),
-                  boton: Boton(
-                    texto: TextosEnlaceDelGrupo.aceptar,
-                    variante: BotonVariante.primario,
-                    cargando: _decidiendo == true,
-                    onPressed: _decidiendo == null
-                        ? () => _decidir(true)
-                        : null,
-                  ),
-                ),
-              ),
-            ],
+          DecisionDeSolicitud(
+            nombre: nombre,
+            loResuelveElEquipo: s.loResuelveElEquipo == true,
+            propuesta: s.propuestaDelOrganizador,
+            decidiendo: _decidiendo,
+            alDecidir: _decidir,
           ),
         ],
       ),
     );
   }
-}
-
-/// Un solo botón para el lector de pantalla, con el nombre de la persona: lo que se ve sigue
-/// siendo el texto corto.
-class _Decision extends StatelessWidget {
-  const _Decision({required this.etiqueta, required this.boton});
-  final String etiqueta;
-  final Boton boton;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: etiqueta,
-    button: true,
-    enabled: boton.onPressed != null,
-    onTap: boton.onPressed,
-    excludeSemantics: true,
-    child: boton,
-  );
 }

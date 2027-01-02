@@ -25,9 +25,9 @@ Detalle: `evidencia/H3.S5.M10-pantalla-20261230.txt`.
 `evidencia/H3.S5.M10-backoffice-20261230.txt`.
 | Qué | Ideal | Límite | Errores |
 |---|---|---|---|
-| Quitar un acceso con la sesión abierta | REAL Q, pantalla: PASA | el doble clic revoca y lo confirma; que sea una sola vez, SIN PROBAR | código equivocado no revoca y conserva el motivo; la sesión quitada ve «Tu sesión venció» PASA |
+| Quitar un acceso con la sesión abierta | REAL Q, pantalla: PASA | el doble clic revoca y lo confirma; que sea una sola vez: REAL (v14, dos pedidos a la vez por HTTP) PASA, con la respuesta corregida en esta versión | código equivocado no revoca y conserva el motivo; la sesión quitada ve «Tu sesión venció» PASA |
 | Pagar a un proveedor | REAL Q, pantalla: PASA (queda sin asentar: la pila no tiene mes abierto ni cuenta de banco) | doble clic, un pago PASA | importe cero y de más PASA; cuenta recién cambiada, se explica: ver versión 11 |
-| Operación: reverso entre dos | REAL Q, pantalla: PASA | doble clic al pedir y al autorizar, uno solo PASA | motivo corto, quien pide no autoriza, ya devuelta PASA; compra entregada y cuota por QR no se reversan: SIN PROBAR (se miró, sin salida guardada) |
+| Operación: reverso entre dos | REAL Q, pantalla: PASA | doble clic al pedir y al autorizar, uno solo PASA | motivo corto, quien pide no autoriza, ya devuelta PASA; compra entregada no se reversa: REAL (v14) PASA; cuota por QR no se reversa: SIN PROBAR (se miró, sin salida guardada) |
 
 **Versión 11** (2026-12-31): recarga rechazada y entrega que falla, por pantalla, contra la pila local → `../2026-12-31-final-recorridos/evidencia/`
 (`h2-recarga-rechazada.*`, `h2-entrega-rechazada.*`). Banco y pasarela siguen siendo dobles.
@@ -57,16 +57,16 @@ del 2027-01-01, el emulador vale para ver pantallas y QR (no para iPhone, rendim
 | Cargar con QR (recorrido `t10`) | EMULADOR: Bs 50, QR de prueba, «Simular pago», acreditada; 590 → 640 PASA | — | — |
 | Tienda y ficha del negocio | EMULADOR: PASA | 0 y 4 ofertas, ficha con 1, comercio inexistente, sin compras no hay «Calificar» PASA | servicio de publicidad detenido PASA |
 
+**Versión 14** (2027-01-02): guiones contra la pila de Actions (servicios reales; banco y correo son dobles), corrida
+53288598982, 56 de 56. Están en `../2027-01-02-matriz-pila/guiones/`. En la recarga en revisión el registro pendiente se
+pone a mano en la base desechable: el proveedor de prueba no sabe cobrar sin acreditar.
+
 **Casillas que siguen «sin probar»** (cada una con su motivo):
-- Quitar un acceso «una sola vez», reverso de compra entregada y de cuota por QR, y Operación en su límite: son del
-  backoffice; este recorrido solo maneja la app móvil.
-- Recarga en revisión: desde el PR #1304 (2027-01-02) la app tiene la pantalla, con prueba de widget; contra la pila todavía
-  sin probar.
+- Recarga en revisión, la pantalla contra la pila: pide un recorrido en emulador.
 - Que el aviso llegue por correo o teléfono y el envío de la alarma: el correo es un doble y la pila no levanta alertas.
-- Traspasar cupo con el grupo en curso y reglamento firmado, y el acuerdo aprobado por Kafka con todo apagado: no se
-  montó un grupo iniciado en esta tanda.
-- Calificar en errores: pide una compra entregada, que no se montó.
-- Avisos y preferencias (límite y errores): la campana con avisos reales NO PASA según la fila; no se montó otro caso.
+- Acuerdo aprobado por Kafka con todo apagado: en `grupos` nada lo consume; solo `garantia` mira la disolución. No se
+  publicó el evento a mano.
+- Reverso de una cuota pagada por QR: la pila no enciende el pago de cuota por QR.
 - Tablero de Proveedores en Grafana: la pila no levanta Grafana.
 
 ## Novedades de la versión 8
@@ -92,14 +92,14 @@ del 2027-01-01, el emulador vale para ver pantallas y QR (no para iPhone, rendim
 |---|---|---|---|
 | Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIMULADO 429 y servicio apagado (503): `apps/movil/test/widget/dinero_con_limite_o_servicio_caido_test.dart` |
 | Cargar con QR: rechazada (ver versión 11) | REAL U: saldo igual, puede pedir otra. Pantalla: PASA (versión 11) | REAL U: respuesta del banco perdida, una sola orden | Pantalla: rechazo PASA (versión 11) |
-| Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. P (E8, `a73a719e6`): vence, el banco confirma después, se acredita una vez y al volver a entrar lo dice PASA; si la persona se queda en la pantalla no cambia sola | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión. Pantalla de la recarga en revisión: SIN PROBAR (la app no tiene un estado «en revisión»: la orden sigue PENDIENTE y la diferencia queda para operación) | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. El aviso se crea; que llegue por correo o teléfono y el envío de la alarma: SIN PROBAR. P: **una recarga sin QR NO PASA** (recuadro gris) |
+| Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. P (E8, `a73a719e6`): vence, el banco confirma después, se acredita una vez y al volver a entrar lo dice PASA; si la persona se queda en la pantalla no cambia sola | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión. REAL (v14): la orden dice `EN_REVISION` y cuánto, y no ofrece el QR otra vez. La app tiene la pantalla desde #1304 (prueba de widget); contra la pila: SIN PROBAR | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. El aviso se crea; que llegue por correo o teléfono y el envío de la alarma: SIN PROBAR. P: **una recarga sin QR NO PASA** (recuadro gris) |
 | Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIMULADO 429 y servicio apagado (503): `apps/movil/test/widget/dinero_con_limite_o_servicio_caido_test.dart` |
 | Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: ver versión 12 (emulador) |
 | Transferir | REAL U `transferir-feliz`. P: PASA | REAL U `transferir-limite`; a una misma persona se rechaza. P: **pasarse del máximo NO PASA** (dice que no sabe si salió, y no movió nada) | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. P: respuesta perdida y app cerrada PASA; **nombre inexistente NO PASA** (mensaje que no corresponde) |
 | Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro. P: **NO PASA** para hoy y días sin cierre diario (mensaje genérico) | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIMULADO la lectura que falla y se reintenta: `apps/movil/test/widget/pantalla_extracto_test.dart` |
 | Cuota | REAL E. P: el dinero bien; **la pantalla NO PASA** (queda «en proceso» aunque se pagó en 1,2 s) | REAL E: seis toques, cuota y otro gasto a la vez | REAL E. P: respuesta perdida y app cerrada PASA |
 | Cobro del turno | REAL E. P: PASA, de Programada a Entregada | Pantalla: ver versión 9 | Pantalla: ver versión 9 |
-| Traspasar mi cupo (apagado en TEST) | REAL en `4452dfc2a` por HTTP. P (E8, app y `grupos` sobre dev `f1bf21630`, lo demás en `e49283b03`): la tarjeta dice «Todavía no está disponible», tocarla no pide nada y no figura como botón PASA. Disolver y reemplazar no aparecen en la lista ni en el detalle de grupos | P (E8, `a73a719e6`): quien organiza ve lo mismo y ningún botón de disolver ni reemplazar PASA. SIN PROBAR: grupo en curso con reglamento firmado | REAL en `4452dfc2a`: el servidor lo rechaza aunque se pida por fuera de la app. SIN PROBAR un acuerdo aprobado por Kafka con todo apagado |
+| Traspasar mi cupo (apagado en TEST) | REAL en `4452dfc2a` por HTTP. P (E8, app y `grupos` sobre dev `f1bf21630`, lo demás en `e49283b03`): la tarjeta dice «Todavía no está disponible», tocarla no pide nada y no figura como botón PASA. Disolver y reemplazar no aparecen en la lista ni en el detalle de grupos | P (E8, `a73a719e6`): quien organiza ve lo mismo y ningún botón de disolver ni reemplazar PASA. REAL (v14), grupo en curso y reglamento firmado: proponer traspaso o disolución y traspasar por fuera se rechazan, sin rastro PASA | REAL en `4452dfc2a`: el servidor lo rechaza aunque se pida por fuera de la app. SIN PROBAR un acuerdo aprobado por Kafka con todo apagado |
 | Recuperar la clave | P: código malo y bueno, clave vieja y nueva PASA (código del correo: doble) | Pantalla: ver versión 9 | Pantalla: ver versión 9 |
 
 ## Tienda
@@ -108,9 +108,9 @@ del 2027-01-01, el emulador vale para ver pantallas y QR (no para iPhone, rendim
 | Tienda y producto | REAL U `e`, `corr`: publicado, se ve, se compra | Parcial REAL U: comprar desde una pantalla vieja se rechaza. EMULADOR (v13): tienda sin resultados (0) y con 4 ofertas, ficha con 1 PASA | EMULADOR (v13): tienda con el servicio apagado lo dice y deja reintentar PASA |
 | Negocio (ficha) | EMULADOR (v13): PASA | EMULADOR (v13): un comercio que no existe lo dice PASA | EMULADOR (v13): servicio apagado PASA |
 | Mis compras: comprar, recibir, deshacer | REAL U `e`. P: comprar, cancelar y entregar con el código de la pantalla PASA (sin fotos) | REAL U `compra-limite`. P: varios toques y sin saldo PASA | REAL U `r1`, `r5` a `r8`: núcleo o publicidad mueren, respuesta perdida. P: respuesta perdida y app cerrada PASA. **NO PASA** con `tarifas` apagado (arreglo de E3 sin publicar) |
-| Calificar | P: PASA, y tapa un teléfono escrito en la reseña | P: dos veces PASA (no se ofrece). EMULADOR (v13): sin haber comprado no se ofrece PASA | SIN PROBAR |
+| Calificar | P: PASA, y tapa un teléfono escrito en la reseña | P: dos veces PASA (no se ofrece). EMULADOR (v13): sin haber comprado no se ofrece PASA | REAL (v14): antes de recibir, compra ajena, 0 y 6 estrellas, texto largo y segunda vez: cada uno rechazado PASA |
 | Chat | REAL (anterior) U6 `e`, `adj`. P: la persona escribe PASA; REAL L `262`: foto y audios llegan iguales a quien los manda PASA; **al negocio NO le llegan todavía**, por lo mismo que no puede contestar; **el negocio contesta NO PASA** (404: a su bandeja no llega quiénes son sus miembros; también por HTTP en U) | REAL L: foto repetida, archivo disfrazado, audio de más de 5 MB; nadie ajeno los baja, tampoco pidiendo el enlace PASA | REAL L: servicio muerto entre la foto y el mensaje, uno solo PASA; **almacén caído NO PASA** (el primer pedido espera de 38 a 71 s, condición 283). P: respuesta perdida, un solo mensaje PASA |
-| Avisos y sus preferencias | P: **NO PASA**: seis avisos en el servidor y la campana vacía. Preferencias: SIMULADO | SIN PROBAR | SIN PROBAR |
+| Avisos y sus preferencias | P: **NO PASA**: seis avisos en el servidor y la campana vacía. Preferencias: SIMULADO | REAL (v14): límite de la página 1 y 100, marcar dos veces, apagar el visto dos veces PASA | REAL (v14): fuera de límite, cursor a medias, sin sesión, aviso o conversación ajenos PASA |
 
 ## Portal del negocio
 | Pantalla | Ideal | Límite | Errores |
@@ -126,7 +126,7 @@ del 2027-01-01, el emulador vale para ver pantallas y QR (no para iPhone, rendim
 | Alta de negocio | W: los siete pasos con dos operadoras PASA | W: NIT repetido, más de 100 % y dos toques PASA; **dos guardados a 50 ms NO PASA**, arreglo de E7 en camino | W: archivo disfrazado, sin conexión, respuesta perdida, quien carga no aprueba, Cumplimiento apagado PASA |
 | Autenticador | W: QR, activar, entrar PASA | W: respaldo usado dos veces PASA | W: código malo PASA. SIMULADO cambiar de autenticador (`apps/backoffice/src/app/rutas/perfil/pantalla-de-autenticador.spec.ts`) y el refresco de una sesión vencida, sin pantalla (`apps/backoffice/src/app/nucleo/sesion.interceptor.spec.ts`) |
 | Roles | W: asignar y revocar PASA | W: dos toques, repetido, incompatibles, quitarse el propio, y dos administradores que se quitan el rol a la vez (queda uno) PASA; **aprobar un rol incompatible NO PASA** (el servidor lo frena y la pantalla no dice nada) | W: código malo, respuesta perdida, sin permiso PASA |
-| Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. W: las pantallas abren con siete roles, sin errores; no se operó cada una. Los tickets de soporte llegan con la unión 8+9 | SIN PROBAR | W: con el núcleo apagado, aviso y reintento PASA |
+| Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. W: las pantallas abren con siete roles, sin errores; no se operó cada una. Los tickets de soporte llegan con la unión 8+9 | REAL (v14): el mismo reverso pedido y autorizado dos veces a la vez entra una; quitar un acceso dos veces a la vez, uno solo. Compra entregada: el reverso se rechaza PASA | W: con el núcleo apagado, aviso y reintento PASA |
 | Proveedores y ERP | (versión 10: el pago a proveedor por pantalla PASA) REAL: compra, pago, cobro y anulación con Kafka, un asiento cada uno (unión con `7f590752d`). W: aprobar una orden PASA; pagar NO PASABA hasta la versión 10 | REAL: evento repetido, otro importe, mes cerrado. W, con el acceso agregado a mano: dos toques y pagar de más PASA; importe cero NO PASABA hasta la versión 10 | REAL: núcleo apagado. W: respuesta perdida PASA. Falta la alarma de lo que queda en espera (condición 217) |
 | Grafana | W: tableros de E6 (`-h29`): 33 de 42 consultas con datos y ninguna con error PASA. Tablero de Proveedores: SIN PROBAR | SIN PROBAR | W: una falla provocada se ve PASA |
 

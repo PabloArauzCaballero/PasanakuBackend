@@ -16,6 +16,8 @@ SolicitudDeIngreso _s({
   String? mensaje,
   int cupos = 1,
   bool? porEnlace,
+  bool? equipo,
+  String? propuesta,
 }) => SolicitudDeIngreso(
   solicitudId: 's-${nombre ?? 'x'}',
   usuarioId: 'u',
@@ -26,15 +28,25 @@ SolicitudDeIngreso _s({
   puntaje: puntaje,
   mensaje: mensaje,
   porEnlace: porEnlace,
+  loResuelveElEquipo: equipo,
+  propuestaDelOrganizador: propuesta,
 );
 
-Future<void> _montar(WidgetTester tester, List<SolicitudDeIngreso> l) async {
+Future<void> _montar(
+  WidgetTester tester,
+  List<SolicitudDeIngreso> l, [
+  List<String>? recomendadas,
+]) async {
   tester.view.physicalSize = const Size(1080, 2280);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   final List<Override> overrides = [
     solicitudesDelGrupoProvider('g1').overrideWith((ref) async => l),
+    if (recomendadas != null)
+      recomendarSolicitudProvider.overrideWithValue(
+        (id, {required aceptar}) async => recomendadas.add('$id $aceptar'),
+      ),
   ];
   await tester.pumpWidget(
     ProviderScope(
@@ -98,6 +110,32 @@ void main() {
     expect(find.textContaining('Coincide'), findsNothing);
     expect(find.textContaining('«'), findsNothing);
     expect(find.text('1 cupo'), findsOneWidget);
+  });
+
+  testWidgets('si decide el equipo no se ofrece aceptar: se recomienda', (
+    tester,
+  ) async {
+    final enviadas = <String>[];
+    await _montar(tester, [_s(nombre: 'Ana', equipo: true)], enviadas);
+    expect(find.text('Aceptar'), findsNothing);
+    expect(find.text('Rechazar'), findsNothing);
+    expect(find.textContaining('lo decide el equipo'), findsOneWidget);
+    await tester.tap(find.text('Recomendar'));
+    await tester.pumpAndSettle();
+    expect(enviadas, ['s-Ana true']);
+    expect(find.text('Listo. El equipo revisa y decide.'), findsOneWidget);
+  });
+
+  testWidgets('con la recomendación enviada no quedan botones', (tester) async {
+    await _montar(tester, [
+      _s(nombre: 'Ana', equipo: true, propuesta: 'RECHAZAR'),
+    ]);
+    expect(
+      find.text('Recomendaste no aceptar. Ahora lo decide el equipo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Recomendar'), findsNothing);
+    expect(find.text('No recomendar'), findsNothing);
   });
 
   testWidgets('vacío: dice por qué y qué pasa después', (tester) async {

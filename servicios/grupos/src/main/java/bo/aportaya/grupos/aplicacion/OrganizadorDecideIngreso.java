@@ -39,8 +39,11 @@ final class OrganizadorDecideIngreso {
             return dsl.fetch(
                             """
                             SELECT id, usuario_id, cupos_solicitados, mensaje, puntaje_compatibilidad,
-                                   estado, fecha_solicitud, nombre_visible, enlace_grupo_id IS NOT NULL AS por_enlace
-                              FROM grupos.solicitud_ingreso
+                                   estado, fecha_solicitud, nombre_visible, enlace_grupo_id IS NOT NULL AS por_enlace,
+                                   (SELECT d.decision FROM grupos.decision_ingreso d
+                                     WHERE d.solicitud_id = s.id AND d.fase = 'PROPUESTA'
+                                     ORDER BY d.revision DESC LIMIT 1) AS propuesta
+                              FROM grupos.solicitud_ingreso s
                              WHERE grupo_id = ? AND estado = 'PENDIENTE'
                              ORDER BY fecha_solicitud, id
                              LIMIT 200
@@ -55,7 +58,8 @@ final class OrganizadorDecideIngreso {
                             r.get("estado", String.class),
                             r.get("fecha_solicitud", OffsetDateTime.class),
                             r.get("nombre_visible", String.class),
-                            Boolean.TRUE.equals(r.get("por_enlace", Boolean.class))));
+                            Boolean.TRUE.equals(r.get("por_enlace", Boolean.class)),
+                            r.get("propuesta", String.class)));
         });
     }
 

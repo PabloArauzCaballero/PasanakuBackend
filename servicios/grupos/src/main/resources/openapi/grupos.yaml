@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 4.2.0
+  version: 4.3.0
   description: >-
     4.1.0 (2027-01-01, compatible) · se AGREGA consultarDestinatariosDeAvisos, solo para la cuenta de servicio de
     notificaciones.
@@ -2248,6 +2248,8 @@ components:
         porEnlace:        { type: boolean, description: 'La pidio con el enlace del grupo' }
         estado:           { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA, EXPIRADA] }
         fechaSolicitud:   { type: string, format: date-time }
+        loResuelveElEquipo: { type: boolean, description: 'Admision humana obligatoria: quien organiza no acepta ni rechaza (AP-CU68-15), solo propone y resuelve el equipo' }
+        propuestaDelOrganizador: { type: [string, 'null'], description: 'ACEPTAR o RECHAZAR, si ya se envio la propuesta' }
     SolicitudDeAdmision:
       type: object
       additionalProperties: false

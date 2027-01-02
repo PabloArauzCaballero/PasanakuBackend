@@ -51,6 +51,15 @@ public class CU08RevocarRol {
 
     @Transactional
     public int ejecutar(UUID asignacionId, String motivo, ContextoSesion ctx) {
+        return revocarSiVigente(asignacionId, motivo, ctx).orElse(0);
+    }
+
+    /**
+     * Las sesiones cerradas, o vacio si la asignacion ya estaba revocada al escribir. Dos pedidos a la vez pueden
+     * leerla viva los dos: quien no escribio tiene que enterarse, y cero sesiones no lo dice.
+     */
+    @Transactional
+    public Optional<Integer> revocarSiVigente(UUID asignacionId, String motivo, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -63,7 +72,7 @@ public class CU08RevocarRol {
             ReglasDeGobierno.noDejaSinAdministrador(accesos, dsl, List.of(asignacionId), Optional.empty(), ahora);
 
             if (accesos.revocar(dsl, asignacionId, motivo, ahora) == 0) {
-                return 0;
+                return Optional.<Integer>empty();
             }
             int sesionesCerradas = accesos.cerrarSesionesDe(dsl, titular, motivo, ahora);
 
@@ -86,7 +95,7 @@ public class CU08RevocarRol {
                     asignacionId,
                     ctx);
 
-            return sesionesCerradas;
+            return Optional.of(sesionesCerradas);
         });
     }
 }
