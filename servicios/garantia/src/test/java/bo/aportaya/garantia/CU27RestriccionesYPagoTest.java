@@ -82,8 +82,9 @@ class CU27RestriccionesYPagoTest extends BaseDePagoDeRestringido {
         assertThat(sinLevantar(ajena)).isEqualTo(1);
         assertThat(levantamientos(ajena)).isZero();
         assertThat(loQueVe(p.usuario()).vigente()).isTrue();
-        assertThat(transaccion.execute(t -> restriccionCU.puede(p.usuario(), "CREAR_GRUPO", p.gestor())))
-                .isFalse();
+        boolean puede = Boolean.TRUE.equals(
+                transaccion.execute(t -> restriccionCU.puede(p.usuario(), "CREAR_GRUPO", p.gestor())));
+        assertThat(puede).isFalse();
     }
 
     @Test
