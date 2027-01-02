@@ -29,7 +29,7 @@ class ServidorDelCorreo implements HttpClientAdapter {
           : _responder(200, {'correo': correo});
     }
     if (ruta.endsWith('/usuarios/yo/correo/codigo')) {
-      pedidos.add(Map<String, dynamic>.from(o.data as Map));
+      pedidos.add(_enviado(o));
       return fallaAlPedir == null
           ? _responder(202, {
               'verificacionId': '55555555-5555-4555-8555-555555555555',
@@ -40,11 +40,16 @@ class ServidorDelCorreo implements HttpClientAdapter {
     }
     if (ruta.endsWith('/usuarios/yo/correo/confirmacion')) {
       if (fallaAlConfirmar != null) return _error(fallaAlConfirmar!, 422);
-      correo = (o.data as Map)['correo'] as String?;
+      correo = _enviado(o)['correo'] as String?;
       return _responder(200, {'destinoEnmascarado': destinoDelCorreo});
     }
     return _responder(404, {'codigo': 'AP-NO-ESTA', 'mensaje': 'no está'});
   }
+
+  /// El cliente generado manda el cuerpo ya serializado.
+  Map<String, dynamic> _enviado(RequestOptions o) =>
+      (o.data is String ? jsonDecode(o.data as String) : o.data)
+          as Map<String, dynamic>;
 
   ResponseBody _error(String codigo, int estado) => _responder(estado, {
     'codigo': codigo,
