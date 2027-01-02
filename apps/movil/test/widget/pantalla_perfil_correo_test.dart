@@ -1,4 +1,5 @@
 import 'package:aportaya_movil/pantallas/identidad/pantalla_perfil.dart';
+import 'package:aportaya_movil/pantallas/identidad/textos_del_correo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,8 +71,9 @@ void main() {
     expect(find.text('Cambiar contraseña'), findsOneWidget);
   });
 
-  testWidgets('límite: una cuenta sin correo deja el campo vacío, sin inventar '
-      'uno', (tester) async {
+  testWidgets('límite: una cuenta sin correo no inventa uno y ofrece agregarlo', (
+    tester,
+  ) async {
     final (:dio, :adaptador) = dioSimulado();
     adaptador.onGet(
       _ruta,
@@ -85,11 +87,13 @@ void main() {
     await tester.pumpWidget(conApp(const PantallaDePerfil(), dio: dio));
     await asentar(tester);
 
-    expect(_campoCorreo(tester), isEmpty);
+    expect(find.text('Correo'), findsNothing);
+    expect(find.text(TextosDelCorreo.ofrecer), findsOneWidget);
+    expect(find.text(TextosDelCorreo.agregar), findsOneWidget);
   });
 
   testWidgets('inválido: si la consulta falla el perfil sigue usable y el '
-      'campo queda para escribir', (tester) async {
+      'campo queda vacío', (tester) async {
     // «Cerrar sesión» queda bajo los 600 dp del lienzo por omisión (ADR-053): teléfono.
     tester.view.physicalSize = const Size(1080, 2280);
     tester.view.devicePixelRatio = 1;

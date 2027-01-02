@@ -1,0 +1,40 @@
+# TEMPORAL: regenera en Linux las referencias que cambian por el correo en el perfil. Se borra al guardarlas.
+name: goldens del correo (temporal)
+on:
+  push:
+    branches: [claude/f1-correo-del-perfil-20270101]
+    paths: [".github/workflows/goldens-del-correo.yml"]
+permissions:
+  contents: read
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.8, channel: stable, cache: true }
+      - run: ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q
+      - run: |
+          corepack enable
+          yarn install --immutable
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/diseno-flutter build
+          yarn workspace @aportaya/movil build
+      - working-directory: apps/movil
+        run: |
+          flutter test test/goldens/h6_s4_m1_perfil_nivel_test.dart test/goldens/h7_aso_laminas_test.dart \
+            test/goldens/h8_perfil_oscuro_test.dart test/goldens/h10_perfil_visual_test.dart \
+            --update-goldens --timeout 120s --dart-define=PAGOS_DE_PRUEBA=true
+          git status --porcelain test/goldens | awk '{print $2}' | grep png > /tmp/nuevas.txt || true
+          mkdir -p /tmp/refs && while read -r f; do mkdir -p "/tmp/refs/$(dirname "$f")"; cp "../../$f" "/tmp/refs/$f"; done < /tmp/nuevas.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens-del-correo
+          path: /tmp/refs
