@@ -80,10 +80,7 @@ public class AvisoDeCorreoCambiado {
             despacho.despacharEn(dsl, entrada(evento, usuario, "IN_APP", hecho), ctx);
             cambio.anterior()
                     .ifPresent(sobre -> despacho.despacharACasillaEn(
-                            dsl,
-                            entrada(evento, usuario, "CORREO", hecho),
-                            cifrado.descifrar(usuario, sobre),
-                            ctx));
+                            dsl, entrada(evento, usuario, "CORREO", hecho), cifrado.descifrar(usuario, sobre), ctx));
             return Resultado.DESPACHADO;
         });
     }

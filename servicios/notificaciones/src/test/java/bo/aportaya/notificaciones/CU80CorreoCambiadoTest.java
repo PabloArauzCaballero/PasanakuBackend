@@ -8,6 +8,7 @@ import bo.aportaya.notificaciones.aplicacion.AvisoDeCorreoCambiado.Resultado;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CifradoDeContacto;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,6 +46,9 @@ class CU80CorreoCambiadoTest extends BaseDeAvisoDeAcceso {
     @DisplayName("Dado el primer correo de una cuenta · Cuando se consume su aviso · Entonces queda solo en la app")
     void sinCorreoAnteriorQuedaEnLaApp() {
         enTransaccionQueSeDeshace(() -> {
+            // Como BANDEJA_INTERNA en la semilla real: sin proveedor activo de IN_APP el aviso no sale.
+            fixtura.proveedor(
+                    "BANDEJA_" + SufijoUnico.nuevo(), "IN_APP", 1, java.math.BigDecimal.ZERO, 100, true);
             UUID persona = fixtura.usuario();
             var cambio = new Cambio(persona, Optional.empty(), UUID.randomUUID());
 

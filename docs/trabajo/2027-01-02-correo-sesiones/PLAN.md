@@ -17,15 +17,15 @@
 ### H1.S1 — Microtareas (DoD: la prueba nombrada, en Actions)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Cerrar las demás sesiones | la otra queda revocada, la actual no | CU09CorreoDelPerfilTest | EN CURSO |
-| H1.S1.M2 | Aviso en la app y al anterior por la cola | fila en bandeja y en cola | CU80CorreoCambiadoTest, CU09 | TODO |
-| H1.S1.M3 | Envío fuera de la respuesta | responde con el envío trabado | CU09CorreoDelPerfilTest | TODO |
-| H1.S1.M4 | La espera de 24 h antes de confirmar | texto visible en los dos pasos | correo_de_cuenta_test.dart | TODO |
-| H1.S1.M5 | Topes bajo los de la pasarela | compara los dos valores | test_topes_de_whatsapp.py | TODO |
-| H1.S1.M6 | Parte reservada al ingreso | entra con el alta agotada | CU04CelularSinOtroCanalTest | TODO |
-| H1.S1.M7 | Pasarela fuera de la transacción | se consulta sin transacción | CU04CelularSinOtroCanalTest | TODO |
-| H1.S1.M8 | Sin tópico `persona_` | ningún tópico termina en `_` | test_listar_topicos.py | TODO |
-| H1.S1.M9 | Nota de `crear-topicos.sh` | está en `despliegue/TEST.md` | `grep crear-topicos despliegue/TEST.md` | TODO |
+| H1.S1.M1 | Cerrar las demás sesiones | la otra queda revocada, la actual no | CU09CorreoDelPerfilTest | HECHO |
+| H1.S1.M2 | Aviso en la app y al anterior por la cola | fila en bandeja y en cola | CU80CorreoCambiadoTest, CU09 | HECHO |
+| H1.S1.M3 | Envío fuera de la respuesta | responde con el envío trabado | CU09CorreoDelPerfilTest | HECHO |
+| H1.S1.M4 | La espera de 24 h antes de confirmar | texto visible en los dos pasos | correo_de_cuenta_test.dart | HECHO |
+| H1.S1.M5 | Topes bajo los de la pasarela | compara los dos valores | test_topes_de_whatsapp.py | HECHO |
+| H1.S1.M6 | Parte reservada al ingreso | entra con el alta agotada | CU04CelularSinOtroCanalTest | HECHO |
+| H1.S1.M7 | Pasarela fuera de la transacción | se consulta sin transacción | CU04CelularSinOtroCanalTest | HECHO |
+| H1.S1.M8 | Sin tópico `persona_` | ningún tópico termina en `_` | test_listar_topicos.py | HECHO |
+| H1.S1.M9 | Nota de `crear-topicos.sh` | está en `despliegue/TEST.md` | `grep crear-topicos despliegue/TEST.md` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |
