@@ -1,4 +1,4 @@
-> **AVANCE: 1 / 5 — 20,0 %.**
+> **AVANCE: 2 / 5 — 40,0 %.**
 
 # Reporte — Tareas sueltas del 2027-01-01
 
@@ -48,5 +48,5 @@ revision-pr1213.txt   revisión posterior del PR #1213
 - D-1 (`sql/60_semillas/10-roles-y-permisos.sql`) cuenta a una persona temporal de Seguridad y `restricciones.sql` no: puede quedar una sola persona para restablecer accesos.
 
 ## Decisiones y ambigüedades
-- Para el dueño: las preguntas de H1.S1.M1, M4 y M5.
+- El dueño contestó M4 («Probar lo que hoy existe»), M5 («Descartarla y dejar la nota») y M1 («Dejarlas con su motivo»); M1 falta cerrarla con `testBarrido` corrido.
 - e13: anotar H3.S1.M3 como HECHO en su PLAN cuando se una la rama de Cobranza, que hoy cambia esos archivos.

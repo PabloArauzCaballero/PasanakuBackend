@@ -1,4 +1,4 @@
-> **AVANCE: 1/5.**
+> **AVANCE: 2/5 — 40,0 %.**
 
 # Plan — Tareas sueltas del 2027-01-01
 
