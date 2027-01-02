@@ -2,7 +2,7 @@
 name: goldens del correo (temporal)
 on:
   push:
-    branches: [claude/f1-correo-del-perfil-20270101]
+    branches: [claude/tmp-capturas-del-correo]
     paths: [".github/workflows/goldens-del-correo.yml"]
 permissions:
   contents: read
@@ -31,8 +31,15 @@ jobs:
           flutter test test/goldens/h6_s4_m1_perfil_nivel_test.dart test/goldens/h7_aso_laminas_test.dart \
             test/goldens/h8_perfil_oscuro_test.dart test/goldens/h10_perfil_visual_test.dart \
             --update-goldens --timeout 120s --dart-define=PAGOS_DE_PRUEBA=true
-          git status --porcelain test/goldens | awk '{print $2}' | grep png > /tmp/nuevas.txt || true
-          mkdir -p /tmp/refs && while read -r f; do mkdir -p "/tmp/refs/$(dirname "$f")"; cp "../../$f" "/tmp/refs/$f"; done < /tmp/nuevas.txt
+      - if: always()
+        run: |
+          ./gradlew spotlessApply -q --no-parallel || true
+          (cd apps/movil && dart format . && flutter analyze || true)
+          mkdir -p /tmp/refs
+          git status --porcelain --untracked-files=all | awk '{print $2}' | grep -E '\.(png|dart|java)$' | grep -v failures | while read -r f; do mkdir -p "/tmp/refs/$(dirname "$f")"; cp "$f" "/tmp/refs/$f"; done
+      - if: always()
+        working-directory: apps/movil
+        run: flutter test test/widget test/identidad test/a11y --timeout 120s --dart-define=PAGOS_DE_PRUEBA=true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
