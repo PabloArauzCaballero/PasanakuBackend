@@ -37,3 +37,70 @@ jobs:
           path: evidencia-matriz/
           if-no-files-found: warn
           retention-days: 14
+
+  captura:
+    name: captura intermitente
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: clientes generados y web compilada
+        run: |
+          ./gradlew generateOpenApiClients --no-parallel -q
+          corepack enable
+          yarn install --immutable
+          yarn turbo run build --filter=@aportaya/web...
+          yarn workspace @aportaya/web playwright install --with-deps chromium
+      - name: medir
+        env:
+          DEBUG: pw:browser
+        run: |
+          yarn workspace @aportaya/simulado mock > /tmp/mock.log 2>&1 &
+          (cd apps/web && PORT=4173 APORTAYA_GATEWAY=/api/v1 APORTAYA_GATEWAY_INTERNO=http://127.0.0.1:4010 node dist/web/server/server.mjs > /tmp/web.log 2>&1 &)
+          for i in $(seq 1 90); do curl -fsS -o /dev/null http://127.0.0.1:4173/ && break; sleep 2; done
+          cp docs/trabajo/2027-01-02-matriz-pila/guiones/captura_carrera.cjs apps/web/
+          cd apps/web && node captura_carrera.cjs 2>&1 | tee /tmp/medicion.txt
+          grep MEDIDO /tmp/medicion.txt
+
+  previo:
+    name: formato y pruebas del cambio
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - name: formato java
+        run: ./gradlew spotlessCheck --no-parallel -q
+      - name: prueba de la app
+        if: always()
+        run: |
+          ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q
+          corepack enable
+          yarn install --immutable
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/simulado build
+          yarn workspace @aportaya/diseno-flutter build
+          yarn workspace @aportaya/movil build
+          cd apps/movil
+          dart format --output=none --set-exit-if-changed lib test
+          flutter test test/pasanaku/solicitudes_del_grupo_test.dart

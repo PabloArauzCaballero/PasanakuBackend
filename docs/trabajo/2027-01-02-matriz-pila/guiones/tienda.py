@@ -27,7 +27,7 @@ ver("calificar antes de recibir", c.http("POST", ruta, yo, resena, idem=True), 4
 codigo = ver("codigo de entrega", c.http("POST", f"/publicidad/compras/{cid}/codigo-de-entrega", yo), 201)
 ver("el negocio entrega", c.http("POST", f"/socios/{SOCIO}/ventas/{cid}/entrega", vende,
                                  {"codigo": codigo["codigo"]}, idem=True), 200)
-c.esperar(f"SELECT estado FROM publicidad.compra_aliado WHERE id='{cid}'", lambda v: v == "PAGADA", 60)
+c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{cid}'", lambda v: v == "PAGADA", 60)
 ver("calificar la compra de otra persona", c.http("POST", ruta, otra, resena, idem=True), 404)
 for mal in (0, 6):
     ver(f"{mal} estrellas", c.http("POST", ruta, yo, {**resena, "estrellasProducto": mal}, idem=True), 400)

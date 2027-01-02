@@ -35,5 +35,5 @@ ver("traspasar por fuera de la app", c.http("POST", f"/grupos/{gid}/cupos/{cupo}
                                              {"usuarioEntranteId": u2, "motivo": texto}, idem=True), 422, "AP-CU64-08")
 cierto("no quedo ningun traspaso", c.uno("SELECT count(*) FROM grupos.traspaso_cupo t JOIN grupos.cupo k "
                                          f"ON k.id=t.cupo_id WHERE k.grupo_id='{gid}'") == "0")
-cierto("no quedo ningun acuerdo", c.uno(f"SELECT count(*) FROM grupos.acuerdo_grupo WHERE grupo_id='{gid}'") == "0")
+cierto("no quedo ningun acuerdo", c.uno(f"SELECT count(*) FROM grupos.acuerdo WHERE grupo_id='{gid}'") == "0")
 fin()

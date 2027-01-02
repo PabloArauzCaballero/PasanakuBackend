@@ -595,6 +595,9 @@ jobs:
           grep -q 'name="robots" content="noindex' apps/backoffice/dist/backoffice/browser/index.html || { echo "El backoffice perdio el noindex"; exit 1; }
 
       - name: f5 · el catalogo de @aportaya/ui en el navegador — prerenderizado, noindex, area tactil y capturas en los dos temas
+        # H6.S1.M10: lo que Chromium escribe por su salida de errores queda en el registro si la captura vuelve a fallar.
+        env:
+          DEBUG: pw:browser
         run: |
           yarn workspace @aportaya/web playwright install --with-deps chromium
           yarn workspace @aportaya/web test:e2e
