@@ -1,4 +1,4 @@
-> **AVANCE: 1/5.**
+> **AVANCE: 3/5 — 60,0 %.**
 
 # Plan — Tareas sueltas del 2027-01-01
 
@@ -19,8 +19,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | e13 H1.S3.M3, rutas por permiso | La lista del barrido queda vacía | `testBarrido` | A MEDIAS: quedan 16 menciones; decide el dueño del plan |
+| H1.S1.M1 | e13 H1.S3.M3, rutas por permiso | La lista del barrido queda vacía | `testBarrido` | HECHO (2027-01-02): su origen, e13 H1.S3.M3, quedó HECHO con el criterio cambiado por el dueño («Dejarlas con su motivo»): las 16 menciones quedan, cada una con su motivo, y una nueva hace fallar la prueba. `testBarrido` en verde, corrida 53266395280 |
 | H1.S1.M2 | e13 H3.S1.M3, aviso agotado a la vista | El fallo agotado se ve en el backoffice contra el servicio real | recorrido en Actions con el correo caído | HECHO: `evidencia/aviso-agotado.txt` |
 | H1.S1.M3 | Intermitente de la captura en la web | Causa demostrada | medición sobre la página de invitación, con y sin espera | A MEDIAS: reproducida (1 contra 0), no concluyente |
-| H1.S1.M4 | endurecimiento H14.S1.M1 | F01–F21 con evidencia | reporte por capacidad | A MEDIAS: F10–F13 no existen en el producto |
-| H1.S1.M5 | tanda-seis H1.S2.M4 | Visto sobre el SHA antes de unir, con la CI en verde | revisión del PR #1213 | A MEDIAS: revisado después de unido; el visto previo no existió |
+| H1.S1.M4 | endurecimiento H14.S1.M1 | F01–F21 con evidencia | reporte por capacidad | HECHO (2027-01-01): su origen, endurecimiento H14.S1.M1, quedó HECHO con el criterio cambiado por el dueño («Probar lo que hoy existe»): corrida 53193355628, MAL 0 ([evidencia](../2026-10-08-endurecimiento-integral/evidencia/H14.S1.M1-admision-20270101.txt)). F10–F13 no existen en el producto y quedan fuera por esa decisión |
+| H1.S1.M5 | tanda-seis H1.S2.M4 | Visto sobre el SHA antes de unir, con la CI en verde | revisión del PR #1213 | DESCARTADO (2027-01-01): lo decidió el dueño («Descartarla y dejar la nota»). El visto previo que pide el CA ya no se puede dar: la unión ocurrió sin él. No cuenta como hecha; la revisión posterior está en [evidencia](evidencia/revision-pr1213.txt) |

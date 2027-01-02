@@ -6,6 +6,7 @@ import { ExportarListado } from '@aportaya/ui/exportar-listado/exportar-listado'
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { Icono } from '@aportaya/ui/icono/icono'
 import type { DecisionDeIngreso } from './dominio/cu68-admision'
+import { evidenciaLegible } from './dominio/evidencia-legible'
 import { textosAdmisiones } from './textos'
 
 /**
@@ -21,7 +22,7 @@ import { textosAdmisiones } from './textos'
     @if (ultima(); as u) {
       <section class="evidencia" aria-labelledby="titulo-evidencia">
         <h2 id="titulo-evidencia"><ap-icono nombre="bombilla" tamano="s5" />{{ t.evidencia }}</h2>
-        <p class="evidencia__texto">{{ u.evidenciaAlgoritmo }}</p>
+        <p class="evidencia__texto">{{ legible(u.evidenciaAlgoritmo) }}</p>
         <p class="evidencia__aviso">{{ t.evidenciaAviso }}</p>
       </section>
     }
@@ -69,6 +70,7 @@ import { textosAdmisiones } from './textos'
 })
 export class HistorialDeAdmision {
   protected readonly t = textosAdmisiones
+  protected readonly legible = evidenciaLegible
   readonly decisiones = input.required<readonly DecisionDeIngreso[]>()
   /** El expediente en archivo, como se ve: fase, resultado, motivo y cuándo. Es append-only: no hay editar ni eliminar. */
   protected readonly exportables: ColumnaExportable<DecisionDeIngreso>[] = [
@@ -76,7 +78,7 @@ export class HistorialDeAdmision {
     { clave: 'fase', titulo: 'Fase', valor: (d) => (d.fase === 'RESOLUCION' ? this.t.faseResolucion : this.t.fasePropuesta) },
     { clave: 'decision', titulo: 'Resultado', valor: (d) => (d.decision === 'ACEPTAR' ? this.t.aceptar : this.t.rechazar) },
     { clave: 'motivo', titulo: 'Motivo' },
-    { clave: 'evidenciaAlgoritmo', titulo: 'Evidencia del algoritmo' },
+    { clave: 'evidenciaAlgoritmo', titulo: 'Evidencia del algoritmo', valor: (d) => evidenciaLegible(d.evidenciaAlgoritmo) },
     { clave: 'ocurridaEn', titulo: 'Ocurrida' },
   ]
   protected readonly ultima = computed(() => this.decisiones().at(-1) ?? null)

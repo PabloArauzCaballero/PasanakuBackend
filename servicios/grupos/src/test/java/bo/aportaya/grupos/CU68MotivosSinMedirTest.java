@@ -66,4 +66,23 @@ class CU68MotivosSinMedirTest extends BaseDeCU68 {
         assertThat(salida.motivos()).isEmpty();
         assertThat(salida.puntaje()).isEqualByComparingTo(antes.puntaje());
     }
+
+    @Test
+    @DisplayName(
+            "Dado un pedido con alertas de revisión · Cuando se responde a quien postula · Entonces no viajan los códigos y la evidencia los conserva y dice que las afinidades no se midieron")
+    void quienPostulaNoVeCodigos() {
+        criterioVigente();
+
+        var salida = postular(NEUTRO, true, true);
+
+        assertThat(salida.motivos()).anyMatch(m -> m.startsWith("SIN_DATOS_"));
+        assertThat(salida.motivosParaQuienPostula()).isEmpty();
+        String evidencia = String.valueOf(dsl.fetchValue(
+                "SELECT payload::text FROM grupos.evento_dominio WHERE agregado_id=? AND tipo='grupos.ingreso_solicitado'",
+                salida.solicitudId()));
+        assertThat(evidencia)
+                .contains("SIN_DATOS_REPUTACION")
+                .contains("\"afinidadesSinMedir\": \"true\"")
+                .contains("\"afinidadMonto\": \"0.50\"");
+    }
 }

@@ -1,4 +1,4 @@
-> **AVANCE: 1 / 2 — 50,0 %.** (microtareas de este plan). En el plan de origen `2026-10-08-endurecimiento-integral` **ninguna** de las 15 filas abiertas cambió de estado (sigue 102/118); `A MEDIAS` cuenta como no hecha.
+> **AVANCE: 2 / 2 — 100,0 %.** (microtareas de este plan, 2027-01-01).
 
 - Fecha: 2026-12-09 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/dec4-endurecimiento-20261209`
 - Peldaño de evidencia: stack local `RUNS` (15 servicios + Kong `healthy`). Ninguna fila de origen llegó a `TESTED`/`VERIFIED`.
@@ -9,11 +9,9 @@
 | H1.S1.M1 | Stack local completo: 15 servicios + gateway Kong `healthy`, tras corregir dos defectos de los guiones de ensayo | `bash despliegue/ensayos/ciclo_central_stack.sh` + `docker ps` | PASS · `evidencia/H1.S1.M1-docker-ps.txt`, `H1.S1.M1-hallazgos.md` |
 
 ## A medias
-### H1.S1.M2 — filas que el stack destraba
-- Qué anda: el stack levanta; el arnés H14 conecta, siembra y llega a la base.
-- Qué no anda: `recorridos.py h14m1` falla con `relation "garantia.capacidad_respaldo" does not exist`: el arnés usa las tablas de respaldo empresarial que H2.S1.M3 / ADR-056 retiró. Ninguna fila de origen (H3.S1.M4, H12.S1.M2/M4, H14.S1.M1/M4/M5, H16.S1.M2) se cerró.
-- Qué falta exactamente: (1) reescribir `despliegue/ensayos/integracion/{mundo,acciones,h14,recorridos}.py` al modelo de cobertura vigente; (2) instalar Flutter 3.44.8 (no está en el contenedor) para los recorridos de móvil; (3) navegador + lector de pantalla para H12.S1.M4; (4) correr los recorridos de cliente contra el gateway en `http://127.0.0.1`.
-- Dónde quedó: guiones corregidos y subidos; el stack se bajó al cerrar.
+ninguna
+
+**2027-01-01:** H1.S1.M2 quedó HECHO al cerrar su última fila de origen, H14.S1.M1, con el criterio cambiado por el dueño ([evidencia](../2026-10-08-endurecimiento-integral/evidencia/H14.S1.M1-admision-20270101.txt)). El texto anterior, del 2026-12-09, está en el historial de git.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

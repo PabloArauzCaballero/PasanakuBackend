@@ -1,6 +1,6 @@
 # Reporte — recarga cobrada y en revisión
 
-> **AVANCE: 6 / 6 — 100 %.** El estado de las filas M5 y M6 vale solo con la CI del PR #1304 en verde sobre este commit.
+> **AVANCE: 6 / 6 — 100 %.** CI del PR #1304 en verde sobre `94fb87322b`; fusionado a dev.
 
 - Fecha: 2027-01-02 · Plan: [PLAN.md](./PLAN.md) · Rama: claude/f1-recarga-en-revision-20270101 · PR #1304
 - Peldaño: TESTED (hasta `866e3192f5`, corrida 53247208633; lo posterior, en la CI de este commit). Lo visual queda verificado solo funcionalmente: no hay capturas.
@@ -12,8 +12,8 @@
 | H1.S1.M2 | 40 consultas contra un pago: nunca «en revisión» con QR | CI, corredores 1–4 | success |
 | H1.S1.M3 | La app muestra «en revisión», resuelta o lo de siempre | CI, Frontend (lint, pruebas, builds) y goldens | success |
 | H1.S1.M4 | El aviso abre esa recarga desde la bandeja y el push | CI, corredores y Frontend | success |
-| H1.S1.M5 | Acreditado gana a anulado; con la orden acreditada o reversada no se dice «no se cobró» | CI del PR #1304 | la del commit de este reporte |
-| H1.S1.M6 | Sin QR con lo acreditado; no se suma entre monedas; en revisión se pregunta cada 30 s, 20 veces | CI del PR #1304 | la del commit de este reporte |
+| H1.S1.M5 | Acreditado gana a anulado; con la orden acreditada o reversada no se dice «no se cobró» | CI del PR #1304 | success, corrida 53255472592 |
+| H1.S1.M6 | Sin QR con lo acreditado; no se suma entre monedas; en revisión se pregunta cada 30 s, 20 veces | CI del PR #1304 | success, corrida 53255472592 |
 
 ## Orden y cobros: qué ve la persona
 
@@ -42,6 +42,10 @@ ninguna
 ## Evidencia
 ```text
 https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53247208633  CI: completed / success
+https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/53255472592  sobre 94fb87322b: success al 2.º intento
+
+Rojo intermitente ajeno a este PR en el 1.er intento (trabajo 164922519821): DibujanteDeQrZxingTest «sin direccion
+lleva el codigo solo» con NotFoundException, 1 de 334. Se relanzaron los fallidos una sola vez. Causa y arreglo: PR #1310.
 ```
 
 ## No cubierto

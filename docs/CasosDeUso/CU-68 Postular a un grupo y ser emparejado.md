@@ -279,6 +279,10 @@ Entonces resolucion de backoffice: el evento dice a quien avisar
 Dado una solicitud resuelta sin expediente, con la admisión humana apagada
 Cuando se publica el resultado
 Entonces camino directo: aceptar y rechazar dicen a quien avisar
+
+Dado un pedido con alertas de revisión
+Cuando se responde a quien postula
+Entonces no viajan los códigos y la evidencia los conserva y dice que las afinidades no se midieron
 ```
 
 ## Ver también

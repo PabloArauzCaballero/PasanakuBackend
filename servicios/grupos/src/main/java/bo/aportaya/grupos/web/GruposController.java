@@ -292,7 +292,7 @@ public class GruposController extends RutasAOtrosServicios {
         var respuesta = new SalidaPostulacion();
         respuesta.setSolicitudId(salida.solicitudId());
         respuesta.setPuntaje(salida.puntaje().toPlainString());
-        respuesta.setMotivos(salida.motivos());
+        respuesta.setMotivos(salida.motivosParaQuienPostula());
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 }

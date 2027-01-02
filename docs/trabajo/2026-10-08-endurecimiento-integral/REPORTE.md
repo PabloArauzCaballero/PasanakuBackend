@@ -1,6 +1,6 @@
 # Reporte — Endurecimiento integral (cierre tras el corte por falta de RAM)
 
-> **AVANCE: 109 / 123 — 88,6 %.** 2027-01-01: `python3 .claude/hooks/plan_status.py --path PLAN.md`. Sin cerrar: H14.S1.M6–M10, H15.S1.M1–M5, H16.S1.M3–M4 y H17.S7.M3.
+> **AVANCE: 111 / 123 — 90,2 %.** 2027-01-01: `python3 .claude/hooks/plan_status.py --path PLAN.md`. Sin cerrar: H14.S1.M6–M8, H15.S1.M1–M5, H16.S1.M3–M4 y H17.S7.M3.
 
 - Fecha: 2026-10-08 · Plan: [PLAN.md](./PLAN.md) · Notas: [NOTAS.md](./NOTAS.md) · Repos: PasanakuBackend (principal), PasanakuFrontend (carril E). Integrado sobre `origin/test` en la rama `justin/feature/cierre-endurecimiento-2026-10-08` (ver «Integración sobre test»).
 - Peldaño de evidencia alcanzado: **TESTED por servicio** (regla 30, peldaño 4), contra PostgreSQL real vía Testcontainers. **No** se alcanzó `REGRESSION_VERIFIED` global: falta integración real entre servicios y E2E de punta a punta.
@@ -23,8 +23,8 @@ ninguna
 | H14.S1.M6 | BLOQUEADO | El dueño decide si habrá compraventa de turno (F10–F13) |
 | H14.S1.M7 | BLOQUEADO | El dueño y Contabilidad deciden encender la inversión (F16, F17) |
 | H14.S1.M8 | BLOQUEADO | Base legal (F20, F21) |
-| H14.S1.M9 | TODO | Decidir y construir el aviso del resultado de la admisión |
-| H14.S1.M10 | TODO | Corregir los motivos que afirman lo que no se mide |
+| H14.S1.M9 | HECHO (2027-01-01, #1300; corrida 53209891792) | Decidir y construir el aviso del resultado de la admisión |
+| H14.S1.M10 | HECHO (2027-01-01, #1300; corrida 53209891792) | Corregir los motivos que afirman lo que no se mide |
 
 ### No cubierto
 - F01, F02, F04, F05, F09, F14, F15, F18 y F19 no se volvieron a correr hoy: valen las corridas citadas en el PLAN.
