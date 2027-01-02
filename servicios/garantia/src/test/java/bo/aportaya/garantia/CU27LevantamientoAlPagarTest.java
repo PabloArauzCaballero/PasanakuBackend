@@ -153,8 +153,7 @@ class CU27LevantamientoAlPagarTest extends BaseDeCobranza {
             var dos = vuelta(cuotas.get(1), UUID.randomUUID(), "250.00");
 
             CompletableFuture.allOf(
-                            CompletableFuture.runAsync(() -> pagar(uno)),
-                            CompletableFuture.runAsync(() -> pagar(dos)))
+                            CompletableFuture.runAsync(() -> pagar(uno)), CompletableFuture.runAsync(() -> pagar(dos)))
                     .join();
 
             assertThat(sinLevantar(p.restriccionId())).isZero();
