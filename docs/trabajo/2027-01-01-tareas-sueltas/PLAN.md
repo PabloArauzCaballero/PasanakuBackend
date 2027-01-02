@@ -19,7 +19,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | e13 H1.S3.M3, rutas por permiso | La lista del barrido queda vacía | `testBarrido` | HECHO (2027-01-02): su origen, e13 H1.S3.M3, quedó HECHO con el criterio cambiado por el dueño («Dejarlas con su motivo»): las 16 menciones quedan, cada una con su motivo, y una nueva hace fallar la prueba. `testBarrido` en verde, corrida 53266395280 |
+| H1.S1.M1 | e13 H1.S3.M3, rutas por permiso | La lista del barrido queda vacía | `contractTest` (decía `testBarrido`, que solo corre `*BarridoTest`) | HECHO (2027-01-02): su origen, e13 H1.S3.M3, quedó HECHO con el criterio cambiado por el dueño («Dejarlas con su motivo»): las 16 menciones quedan, cada una con su motivo, y una nueva hace fallar la prueba. `comun-pruebas:contractTest` (`RutasPorRolContratoTest`) en verde: corrida 53266395280, trabajo 164957127526, y corrida 53270604969, trabajo 164970518383 |
 | H1.S1.M2 | e13 H3.S1.M3, aviso agotado a la vista | El fallo agotado se ve en el backoffice contra el servicio real | recorrido en Actions con el correo caído | HECHO: `evidencia/aviso-agotado.txt` |
 | H1.S1.M3 | Intermitente de la captura en la web | Causa demostrada | medición sobre la página de invitación, con y sin espera | A MEDIAS: reproducida (1 contra 0), no concluyente |
 | H1.S1.M4 | endurecimiento H14.S1.M1 | F01–F21 con evidencia | reporte por capacidad | HECHO (2027-01-01): su origen, endurecimiento H14.S1.M1, quedó HECHO con el criterio cambiado por el dueño («Probar lo que hoy existe»): corrida 53193355628, MAL 0 ([evidencia](../2026-10-08-endurecimiento-integral/evidencia/H14.S1.M1-admision-20270101.txt)). F10–F13 no existen en el producto y quedan fuera por esa decisión |

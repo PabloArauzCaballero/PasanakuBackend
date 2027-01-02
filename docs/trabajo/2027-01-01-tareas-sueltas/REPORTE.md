@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M2 (e13 H3.S1.M3) | Con el correo caído, los 9 envíos terminan `FALLIDO · AGOTADOS_LOS_REINTENTOS` y en cola muerta, ALR-16 se dispara y `SYSTEMS_ADMIN` la ve en la campana del backoffice (3 anchos, claro y oscuro) y abre Sistemas › Proveedores. Antes de la falla no estaba, y quien no es de Sistemas no la recibe | corrida 53172303161 (`guiones/aviso_agotado.cjs`) | PASS: `evidencia/aviso-agotado.txt`; capturas miradas, en el artefacto `alarma` de esa corrida |
-| H1.S1.M1 (e13 H1.S3.M3) | Las 16 menciones quedan, cada una con su motivo, por decisión del dueño | `testBarrido`, corrida 53266395280 | PASS |
+| H1.S1.M1 (e13 H1.S3.M3) | Las 16 menciones quedan, cada una con su motivo, por decisión del dueño | `comun-pruebas:contractTest`, corridas 53266395280 y 53270604969 (trabajos 164957127526 y 164970518383) | success |
 
 **2027-01-01, plan de últimas filas:** H1.S1.M4 pasó a HECHO porque su origen (endurecimiento H14.S1.M1) quedó HECHO con el criterio cambiado por el dueño ([evidencia](../2026-10-08-endurecimiento-integral/evidencia/H14.S1.M1-admision-20270101.txt)). H1.S1.M5 pasó a DESCARTADO: el dueño decidió «Descartarla y dejar la nota».
 
@@ -43,5 +43,5 @@ revision-pr1213.txt   revisión posterior del PR #1213
 - D-1 (`sql/60_semillas/10-roles-y-permisos.sql`) cuenta a una persona temporal de Seguridad y `restricciones.sql` no: puede quedar una sola persona para restablecer accesos.
 
 ## Decisiones y ambigüedades
-- El dueño contestó M4 («Probar lo que hoy existe»), M5 («Descartarla y dejar la nota») y M1 («Dejarlas con su motivo»); M1 falta cerrarla con `testBarrido` corrido.
+- El dueño contestó M4 («Probar lo que hoy existe»), M5 («Descartarla y dejar la nota») y M1 («Dejarlas con su motivo»). M1 quedó cerrada con `comun-pruebas:contractTest`, corridas 53266395280 y 53270604969.
 - e13: anotar H3.S1.M3 como HECHO en su PLAN cuando se una la rama de Cobranza, que hoy cambia esos archivos.
