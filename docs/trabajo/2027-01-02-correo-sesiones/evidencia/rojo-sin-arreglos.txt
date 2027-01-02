@@ -15,3 +15,10 @@ Actions 53265368050
   test_listar_topicos.py: FALLA · aportaya.identidad.persona_: es un prefijo, no un topico (y cuenta_servicio_, usuario_interno_)
   test_topes_de_whatsapp.py: 200 not less than or equal to 150 (application.yml)
   correo_de_cuenta_test.dart: Found 0 widgets with text "Al confirmar, durante 24 horas no vas a …" (8 passed, 1 failed)
+
+Actions 53271103806 (rama temporal)
+  La prueba del primer correo declara ahora el proveedor de la bandeja; sin él fallaba aun con el arreglo, así que su rojo
+  anterior no valía. Con el arreglo: pruebas de notificaciones en verde (BUILD SUCCESSFUL). Quitando solo el aviso en la app:
+  CU80CorreoCambiadoTest · Dado el primer correo … queda solo en la app FAILED (expected: 1 but was: 0)
+
+Actions 53267481304: identidad y auditoria (unidad, web, integración, contrato) en verde.

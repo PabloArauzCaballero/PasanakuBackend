@@ -47,8 +47,7 @@ class CU80CorreoCambiadoTest extends BaseDeAvisoDeAcceso {
     void sinCorreoAnteriorQuedaEnLaApp() {
         enTransaccionQueSeDeshace(() -> {
             // Como BANDEJA_INTERNA en la semilla real: sin proveedor activo de IN_APP el aviso no sale.
-            fixtura.proveedor(
-                    "BANDEJA_" + SufijoUnico.nuevo(), "IN_APP", 1, java.math.BigDecimal.ZERO, 100, true);
+            fixtura.proveedor("BANDEJA_" + SufijoUnico.nuevo(), "IN_APP", 1, java.math.BigDecimal.ZERO, 100, true);
             UUID persona = fixtura.usuario();
             var cambio = new Cambio(persona, Optional.empty(), UUID.randomUUID());
 
