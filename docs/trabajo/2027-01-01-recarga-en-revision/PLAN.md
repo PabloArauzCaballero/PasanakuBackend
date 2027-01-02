@@ -16,17 +16,17 @@
 ## H1 — La orden cobrada no se puede pagar dos veces
 **CA:** Dado un pago recibido sin acreditar, cuando el titular abre la orden, entonces no hay forma de volver a pagarla
 desde ahí y se lee que está en revisión.
-**DoD:** CI del PR en verde. **Estado:** EN CURSO
+**DoD:** CI del PR en verde. **Estado:** HECHO
 
 ### H1.S1 — Servidor y app
-**CA:** el de H1. **DoD:** el de H1. **Estado:** EN CURSO
+**CA:** el de H1. **DoD:** el de H1. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El servidor informa el cobro y no manda QR en revisión | Solo el titular lo ve | `CU174CobroRecibidoEnLaOrdenTest`, `CobroRecibidoTest`, `RecargaPorIdWebTest` en CI | A MEDIAS |
-| H1.S1.M2 | La consulta es coherente mientras entra el pago | Nunca «en revisión» con QR | prueba de 40 consultas contra un pago, en CI | A MEDIAS |
-| H1.S1.M3 | La app muestra «en revisión», resuelta o lo de siempre | Sin QR ni botones en revisión | `recarga_en_revision_test.dart` en CI | A MEDIAS |
-| H1.S1.M4 | El aviso abre esa recarga | Bandeja y push con la ruta de la orden | `CU80AvisoDeRecargaEnRevisionTest`, `ruta_del_aviso_test.dart` en CI | A MEDIAS |
+| H1.S1.M1 | El servidor informa el cobro y no manda QR en revisión | Solo el titular lo ve | `CU174CobroRecibidoEnLaOrdenTest`, `CobroRecibidoTest`, `RecargaPorIdWebTest` en CI | HECHO |
+| H1.S1.M2 | La consulta es coherente mientras entra el pago | Nunca «en revisión» con QR | prueba de 40 consultas contra un pago, en CI | HECHO |
+| H1.S1.M3 | La app muestra «en revisión», resuelta o lo de siempre | Sin QR ni botones en revisión | `recarga_en_revision_test.dart` en CI | HECHO |
+| H1.S1.M4 | El aviso abre esa recarga | Bandeja y push con la ruta de la orden | `CU80AvisoDeRecargaEnRevisionTest`, `ruta_del_aviso_test.dart` en CI | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
