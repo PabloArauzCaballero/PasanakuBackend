@@ -29,4 +29,13 @@ abstract final class TextosDeRecarga {
       'Puede que sea de otra persona o que ya no exista. Podés empezar una recarga nueva.';
   static const hacerOtraRecarga = 'Recargar mi billetera';
   static const cargandoLaRecarga = 'Buscando tu recarga';
+  static const pagoEnRevision = 'Recibimos tu pago, lo estamos revisando.';
+  static const pagoEnRevisionDetalle = 'No pagues de nuevo.';
+  static const pagoAcreditado = 'Revisamos tu pago y ya está en tu saldo.';
+  static const pagoAcreditadoDetalle = 'Lo ves en tus movimientos.';
+  static const pagoNoCobrado = 'Revisamos tu pago: el banco no lo cobró.';
+  static const pagoNoCobradoDetalle =
+      'No se sumó nada a tu saldo. Si ves el cobro en tu banco, escribinos desde Ayuda.';
+  static const montoRecibido = 'Lo que recibimos';
+  static String comprobante(String numero) => 'Comprobante $numero';
 }

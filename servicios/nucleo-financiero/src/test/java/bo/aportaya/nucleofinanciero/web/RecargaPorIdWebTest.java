@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
+import bo.aportaya.nucleofinanciero.dominio.CobroRecibido;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.CobroQr;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -40,7 +41,8 @@ class RecargaPorIdWebTest extends BaseDeOperacionesWeb {
                 estado,
                 OffsetDateTime.of(2026, 12, 8, 12, 0, 0, 0, ZoneOffset.UTC),
                 Dinero.de("495.00", Moneda.BOB),
-                qr);
+                qr,
+                Optional.empty());
     }
 
     @Test
@@ -76,6 +78,27 @@ class RecargaPorIdWebTest extends BaseDeOperacionesWeb {
         mvc.perform(get("/billetera/recargas/{id}", ORDEN).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("EXPIRADA"))
+                .andExpect(jsonPath("$.cobroQr").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("200 con un cobro en revision: viaja cobroRecibido con su importe y no viaja el QR")
+    void enRevision() throws Exception {
+        var base = vista("PENDIENTE", Optional.empty());
+        when(consultarRecargaPorId.ver(eq(ORDEN), any()))
+                .thenReturn(new ConsultarRecarga.Vista(
+                        base.ordenRecargaId(),
+                        base.estado(),
+                        base.expiraEn(),
+                        base.acreditara(),
+                        base.qr(),
+                        Optional.of(
+                                new CobroRecibido(CobroRecibido.Estado.EN_REVISION, Dinero.de("150.00", Moneda.BOB)))));
+
+        mvc.perform(get("/billetera/recargas/{id}", ORDEN).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cobroRecibido.estado").value("EN_REVISION"))
+                .andExpect(jsonPath("$.cobroRecibido.monto.monto").value("150.00"))
                 .andExpect(jsonPath("$.cobroQr").doesNotExist());
     }
 

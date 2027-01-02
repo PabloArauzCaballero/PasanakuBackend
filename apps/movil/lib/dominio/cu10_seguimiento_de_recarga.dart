@@ -9,6 +9,10 @@ import '../proveedores/sesion.dart';
 /// Estados de una orden de recarga que ya no cambian: dejar de preguntar.
 bool recargaEnEstadoFinal(String estado) => estado != 'PENDIENTE';
 
+/// Con un cobro en revisión la orden todavía puede contar algo nuevo, cualquiera sea su estado.
+bool _enRevision(SalidaRecarga orden) =>
+    orden.cobroRecibido?.estado == CobroRecibidoDeRecargaEstadoEnum.EN_REVISION;
+
 /// Las esperas entre una consulta y la siguiente: 2, 5 y 10 s, y 10 s de ahí en más (H5.S1.M4).
 /// Se inyecta para que la prueba no espere de verdad.
 final esperasDeSeguimientoProvider = Provider<List<Duration>>(
@@ -17,6 +21,12 @@ final esperasDeSeguimientoProvider = Provider<List<Duration>>(
     Duration(seconds: 5),
     Duration(seconds: 10),
   ],
+);
+
+/// Con un cobro en revisión decide una persona: se pregunta cada tanto y solo un rato; después,
+/// al volver a la app o a la pantalla.
+final ritmoEnRevisionProvider = Provider<({Duration pausa, int veces})>(
+  (ref) => (pausa: const Duration(seconds: 30), veces: 20),
 );
 
 /// El reloj, inyectable.
@@ -36,6 +46,7 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
 
   Timer? _timer;
   int _intento = 0;
+  int _preguntasEnRevision = 0;
 
   @override
   Future<SalidaRecarga> build() async {
@@ -58,6 +69,13 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
 
   void _programarSiguiente(SalidaRecarga orden) {
     _timer?.cancel();
+    if (_enRevision(orden)) {
+      final ritmo = ref.read(ritmoEnRevisionProvider);
+      if (_preguntasEnRevision++ < ritmo.veces) {
+        _timer = Timer(ritmo.pausa, _sondear);
+      }
+      return;
+    }
     if (recargaEnEstadoFinal(orden.estado)) return;
     final limite = orden.expiraEn.add(graciaTrasElVencimiento);
     if (!ref.read(ahoraProvider)().isBefore(limite)) return;
@@ -81,7 +99,9 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
     } catch (e) {
       if (!ref.mounted) return;
       // Un fallo de red no borra lo que se sabía: se conserva la orden y se reintenta.
-      if (previo != null) {
+      if (previo != null && _enRevision(previo)) {
+        _programarSiguiente(previo);
+      } else if (previo != null) {
         _timer?.cancel();
         _timer = Timer(_espera(), _sondear);
       } else {
@@ -93,9 +113,14 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
   /// Volver a la app: pregunta ya y retoma el ritmo desde el principio.
   Future<void> reanudar() async {
     final actual = state.value;
-    if (actual != null && recargaEnEstadoFinal(actual.estado)) return;
+    if (actual != null &&
+        recargaEnEstadoFinal(actual.estado) &&
+        !_enRevision(actual)) {
+      return;
+    }
     _timer?.cancel();
     _intento = 0;
+    _preguntasEnRevision = 0;
     await _sondear();
   }
 }

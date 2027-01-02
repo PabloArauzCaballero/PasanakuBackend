@@ -50,6 +50,13 @@ public class RecargaSinAcreditarRepositorio {
                 .fetchOptional(RecargaSinAcreditarRepositorio::leer);
     }
 
+    /** Lo registrado para esa orden. Quien llama ya comprobo de quien es: la politica de fila solo lo deja leer al sistema. */
+    public List<RecargaSinAcreditar> deLaOrden(DSLContext dsl, UUID ordenId) {
+        return dsl.selectFrom(TABLA)
+                .where(DSL.field("orden_recarga_id", UUID.class).eq(ordenId))
+                .fetch(RecargaSinAcreditarRepositorio::leer);
+    }
+
     /** Con candado: dos personas no la resuelven a la vez. */
     public Optional<RecargaSinAcreditar> bloquear(DSLContext dsl, UUID id) {
         return dsl.selectFrom(TABLA)

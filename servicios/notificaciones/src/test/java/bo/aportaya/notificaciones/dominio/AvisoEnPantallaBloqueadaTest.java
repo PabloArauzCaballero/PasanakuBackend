@@ -110,4 +110,22 @@ class AvisoEnPantallaBloqueadaTest {
         assertThatThrownBy(() -> new AvisoEnPantallaBloqueada(" ", "b", "/pasanaku"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @DisplayName(
+            "la recarga sin acreditar abre esa orden desde la bandeja; sin comprobante valido, la pantalla de siempre")
+    void recargaSinAcreditarAbreSuOrden() {
+        String orden = "e6000000-0000-4000-8000-000000000011";
+
+        assertThat(AvisoEnPantallaBloqueada.rutaEnBandeja(
+                        "RECARGA_SIN_ACREDITAR", java.util.Map.of("comprobante", orden)))
+                .contains("/billetera/recargas/" + orden);
+        assertThat(AvisoEnPantallaBloqueada.rutaEnBandeja(
+                        "RECARGA_SIN_ACREDITAR", java.util.Map.of("comprobante", "../retirar")))
+                .contains("/billetera/extracto");
+        assertThat(AvisoEnPantallaBloqueada.rutaEnBandeja("RECARGA_ACREDITADA", java.util.Map.of("comprobante", orden)))
+                .contains("/billetera/extracto");
+        assertThat(AvisoEnPantallaBloqueada.esRecarga("/billetera/recargas/" + orden + "/pagar"))
+                .isFalse();
+    }
 }

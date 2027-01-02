@@ -98714,6 +98714,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "El QR dinamico que paga ESTA orden, tal como lo emitio el proveedor. Ausente si el proveedor no emite QR. `origen` PRUEBA es un QR de ambiente de prueba que ningun banco puede pagar: la app lo muestra con un sello y ofrece «Simular pago»."
+        },
+        {
+          "nombre": "cobroRecibido",
+          "tipo": "CobroRecibidoDeRecarga",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-174. Presente solo al consultar la orden propia, cuando el banco cobro y la plata no entro sola al saldo. `EN_REVISION`: no hay que pagar de nuevo (viaja sin `cobroQr`). `ACREDITADO`: se reviso y ya esta en el saldo. `NO_COBRADO`: se reviso y el banco no la habia cobrado. No cambia `estado`."
         }
       ]
     },
@@ -98742,6 +98749,10 @@
       "cobroQr": {
         "contenido": {},
         "origen": {}
+      },
+      "cobroRecibido": {
+        "estado": {},
+        "monto": {}
       }
     },
     "decisiones": [
@@ -98864,6 +98875,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "El QR dinamico que paga ESTA orden, tal como lo emitio el proveedor. Ausente si el proveedor no emite QR. `origen` PRUEBA es un QR de ambiente de prueba que ningun banco puede pagar: la app lo muestra con un sello y ofrece «Simular pago»."
+        },
+        {
+          "nombre": "cobroRecibido",
+          "tipo": "CobroRecibidoDeRecarga",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-174. Presente solo al consultar la orden propia, cuando el banco cobro y la plata no entro sola al saldo. `EN_REVISION`: no hay que pagar de nuevo (viaja sin `cobroQr`). `ACREDITADO`: se reviso y ya esta en el saldo. `NO_COBRADO`: se reviso y el banco no la habia cobrado. No cambia `estado`."
         }
       ]
     },
@@ -98881,6 +98899,10 @@
       "cobroQr": {
         "contenido": {},
         "origen": {}
+      },
+      "cobroRecibido": {
+        "estado": {},
+        "monto": {}
       }
     },
     "decisiones": [
