@@ -129,12 +129,24 @@ class _PantallaCorreoDeCuentaState
       onCompleto: ref.read(correoDelPerfilProvider.notifier).confirmar,
     ),
     if (estado.enCurso)
-      Text(
-        estado.comprobando
-            ? TextosDelCorreo.comprobando
-            : TextosDelCorreo.enviando,
+      Semantics(
+        liveRegion: true,
+        child: Text(
+          estado.comprobando
+              ? TextosDelCorreo.comprobando
+              : TextosDelCorreo.enviando,
+        ),
       ),
     const SizedBox(height: Espacio.s3),
+    // El reenvío vuelve a pedir la contraseña: si no coincide, se escribe de nuevo acá.
+    if (estado.errorDeClave != null) ...[
+      CampoContrasena(
+        etiqueta: TextosDelCorreo.clave,
+        controlador: _clave,
+        error: estado.errorDeClave,
+      ),
+      const SizedBox(height: Espacio.s3),
+    ],
     // El mismo pedido de antes: el servidor responde igual sea de quien sea el correo.
     ReenvioConEspera(
       texto: TextosDelCorreo.pedirOtroCodigo,

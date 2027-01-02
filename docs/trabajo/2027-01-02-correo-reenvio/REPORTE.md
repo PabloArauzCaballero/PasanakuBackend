@@ -18,11 +18,10 @@
 (`CorreoDelPerfil.java:113`) y responde `AP-CU01-07` (`VerificacionCorreoRepositorio.java:88-89`). La app sí podía
 reutilizar la clave: la conservaba al quedarse sin respuesta y no la ataba al correo.
 
-**M5, tope de 5 pedidos por día** (`CorreoDelPerfil.java:114`): solo cuentan los pedidos con la contraseña correcta (`:95`).
-Opción propuesta: contar desde el último cambio de contraseña (`credencial_acceso.cambiada_en`) dentro de las 24 h, así
-quien la cambia recupera su cupo y quien tenía la anterior ya no puede gastarlo. Costo: una lectura y su prueba, sin
-cambio de esquema. Quien conozca la contraseña vigente podría renovar su cupo cambiándola; le quedan los topes por correo
-de destino y por red.
+**M5, tope diario de pedidos de código** (`CorreoDelPerfil.java:114`): solo cuentan los pedidos con la contraseña
+correcta (`:95`). Opción a decidir: reiniciar el cupo propio al cambiar la contraseña, con un techo diario que no se
+reinicie. El techo hace falta porque los demás topes no cubren ese reinicio: los códigos del perfil comparten el cupo
+del alta (`VerificacionCorreoRepositorio.java:114`). No se cambió el código.
 
 ## A medias
 ninguna.
@@ -30,7 +29,7 @@ ninguna.
 ## Pendiente
 | Qué | Estado |
 |---|---|
-| Aplicar la opción del tope diario | sin decidir |
+| Decidir el reinicio del tope diario, con su techo | sin decidir |
 
 ## Evidencia
 [evidencia/actions.txt](./evidencia/actions.txt)
