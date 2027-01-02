@@ -26,6 +26,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
 
     public static final String BANDEJA = "/notificaciones/bandeja";
     public static final String SIN_ACREDITAR = "RECARGA_SIN_ACREDITAR";
+    /** Los titulos son unicos por hecho: por el se reconoce este al armar el push. */
+    public static final String SIN_ACREDITAR_TITULO = "Recibimos tu recarga";
     private static final String EXTRACTO = "/billetera/extracto";
     static final String MI_ESTADO = "/pasanaku/mi-estado";
     /** «Tus casos»: ver el expediente por mora, responder y apelar. */
@@ -142,7 +144,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     BANDEJA),
             hecho(
                     SIN_ACREDITAR,
-                    "Recibimos tu recarga",
+                    SIN_ACREDITAR_TITULO,
                     "La estamos revisando: no pagues de nuevo.",
                     EXTRACTO),
             hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
