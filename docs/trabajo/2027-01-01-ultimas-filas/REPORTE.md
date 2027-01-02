@@ -18,7 +18,7 @@ ninguno todavía
 ninguno
 
 ## Evidencia
-ninguna todavía
+ninguna todavía de este PR. Del QR del extracto (PR #1310): CI 53266395280 en verde sobre 0af37bbd9f.
 
 ## No cubierto
 Teléfono real.
