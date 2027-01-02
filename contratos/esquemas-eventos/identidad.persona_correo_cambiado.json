@@ -18,7 +18,9 @@
       "type": "string"
     },
     "ocurridoEn": {},
-    "origen": {},
+    "origen": {
+      "type": "string"
+    },
     "version": {
       "type": "string"
     }

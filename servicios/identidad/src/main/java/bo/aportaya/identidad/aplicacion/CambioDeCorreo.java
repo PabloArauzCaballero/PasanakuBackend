@@ -108,7 +108,8 @@ public class CambioDeCorreo {
                                             "version",
                                             "1",
                                             "accion",
-                                            anterior.isPresent() ? "CORREO_CAMBIADO" : "CORREO_AGREGADO",
+                                            String.valueOf(
+                                                    anterior.isPresent() ? "CORREO_CAMBIADO" : "CORREO_AGREGADO"),
                                             "actorId",
                                             persona.toString(),
                                             "actorRol",
