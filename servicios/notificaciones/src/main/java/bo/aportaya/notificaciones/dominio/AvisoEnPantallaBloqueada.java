@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones.dominio;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -24,6 +25,7 @@ import java.util.stream.Stream;
 public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta) {
 
     public static final String BANDEJA = "/notificaciones/bandeja";
+    public static final String SIN_ACREDITAR = "RECARGA_SIN_ACREDITAR";
     private static final String EXTRACTO = "/billetera/extracto";
     static final String MI_ESTADO = "/pasanaku/mi-estado";
     /** «Tus casos»: ver el expediente por mora, responder y apelar. */
@@ -139,7 +141,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Hay algo que corregir. Miralo en la app.",
                     BANDEJA),
             hecho(
-                    "RECARGA_SIN_ACREDITAR",
+                    SIN_ACREDITAR,
                     "Recibimos tu recarga",
                     "La estamos revisando: no pagues de nuevo.",
                     EXTRACTO),
@@ -241,7 +243,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
         if (titulo == null || titulo.isBlank() || cuerpo == null || cuerpo.isBlank()) {
             throw new IllegalArgumentException("Un aviso push necesita titulo y cuerpo");
         }
-        if (!DESTINOS.contains(ruta)) {
+        if (!DESTINOS.contains(ruta) && !esRecarga(ruta)) {
             throw new IllegalArgumentException("Un aviso push solo abre un destino de la app: " + ruta);
         }
     }
@@ -249,6 +251,29 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     /** El texto y el destino de ese hecho, o vacio si el catalogo sumo un hecho que todavia no tiene texto seguro. */
     public static Optional<AvisoEnPantallaBloqueada> de(String tipoDeEvento) {
         return Optional.ofNullable(tipoDeEvento).map(POR_HECHO::get);
+    }
+
+    /** El unico destino que nombra algo: la orden de recarga de la que habla el aviso. */
+    private static final Pattern RECARGA = Pattern.compile("/billetera/recargas/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+
+    /**
+     * La pantalla a la que lleva el aviso desde la bandeja: la de su hecho, salvo la recarga sin acreditar, que abre esa orden
+     * (su comprobante). La bandeja no se enlaza a si misma.
+     */
+    public static Optional<String> rutaEnBandeja(String tipo, Map<String, String> variables) {
+        if (SIN_ACREDITAR.equals(tipo)) {
+            var deLaOrden = Optional.ofNullable(variables.get("comprobante"))
+                    .map(orden -> "/billetera/recargas/" + orden)
+                    .filter(AvisoEnPantallaBloqueada::esRecarga);
+            if (deLaOrden.isPresent()) {
+                return deLaOrden;
+            }
+        }
+        return de(tipo).map(AvisoEnPantallaBloqueada::ruta).filter(ruta -> !BANDEJA.equals(ruta));
+    }
+
+    public static boolean esRecarga(String ruta) {
+        return ruta != null && RECARGA.matcher(ruta).matches();
     }
 
     static Map.Entry<String, AvisoEnPantallaBloqueada> hecho(String tipo, String titulo, String cuerpo, String ruta) {

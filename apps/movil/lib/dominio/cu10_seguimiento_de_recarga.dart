@@ -9,6 +9,11 @@ import '../proveedores/sesion.dart';
 /// Estados de una orden de recarga que ya no cambian: dejar de preguntar.
 bool recargaEnEstadoFinal(String estado) => estado != 'PENDIENTE';
 
+/// Con un cobro en revisión la orden todavía puede contar algo nuevo, cualquiera sea su estado.
+bool _sinNovedadesPosibles(SalidaRecarga orden) =>
+    recargaEnEstadoFinal(orden.estado) &&
+    orden.cobroRecibido?.estado != CobroRecibidoDeRecargaEstadoEnum.EN_REVISION;
+
 /// Las esperas entre una consulta y la siguiente: 2, 5 y 10 s, y 10 s de ahí en más (H5.S1.M4).
 /// Se inyecta para que la prueba no espere de verdad.
 final esperasDeSeguimientoProvider = Provider<List<Duration>>(
@@ -93,7 +98,7 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
   /// Volver a la app: pregunta ya y retoma el ritmo desde el principio.
   Future<void> reanudar() async {
     final actual = state.value;
-    if (actual != null && recargaEnEstadoFinal(actual.estado)) return;
+    if (actual != null && _sinNovedadesPosibles(actual)) return;
     _timer?.cancel();
     _intento = 0;
     await _sondear();

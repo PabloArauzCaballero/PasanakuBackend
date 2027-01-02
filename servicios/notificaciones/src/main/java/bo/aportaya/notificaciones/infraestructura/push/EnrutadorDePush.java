@@ -68,11 +68,25 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
     }
 
     private AvisoPush avisoDe(UUID envioId) {
-        var texto = hechoDe(envioId)
-                .flatMap(AvisoEnPantallaBloqueada::de)
+        var hecho = hechoDe(envioId);
+        var texto = hecho.flatMap(AvisoEnPantallaBloqueada::de)
                 .orElseGet(() -> new AvisoEnPantallaBloqueada(titulo, cuerpo, AvisoEnPantallaBloqueada.BANDEJA));
-        return new AvisoPush(
-                texto.titulo(), texto.cuerpo(), Map.of("envioId", envioId.toString(), "ruta", texto.ruta()));
+        String ruta = hecho.filter(AvisoEnPantallaBloqueada.SIN_ACREDITAR::equals)
+                .flatMap(tipo -> rutaDeLaRecarga(envioId))
+                .orElse(texto.ruta());
+        return new AvisoPush(texto.titulo(), texto.cuerpo(), Map.of("envioId", envioId.toString(), "ruta", ruta));
+    }
+
+    private Optional<String> rutaDeLaRecarga(UUID envioId) {
+        try {
+            return hechos.rutaDeLaBandeja(envioId).filter(AvisoEnPantallaBloqueada::esRecarga);
+        } catch (RuntimeException sinLectura) {
+            LOG.warn(
+                    "push {}: no se pudo leer la recarga ({}); abre la pantalla de siempre",
+                    envioId,
+                    sinLectura.getClass().getSimpleName());
+            return Optional.empty();
+        }
     }
 
     private Optional<String> hechoDe(UUID envioId) {

@@ -27,6 +27,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_por_revisar.d
 export 'package:aportaya_cliente_nucleofinanciero/src/model/clase_de_operacion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_por_reclamar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_recibido_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/comparacion_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_compra.dart';

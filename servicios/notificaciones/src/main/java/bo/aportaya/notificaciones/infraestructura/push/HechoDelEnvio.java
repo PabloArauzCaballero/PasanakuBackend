@@ -28,6 +28,31 @@ public class HechoDelEnvio {
         this.transaccion.setReadOnly(true);
     }
 
+    /**
+     * La ruta que guardo la bandeja para el hecho de este envio. La fila puede ser la de otro canal del mismo hecho (una sola
+     * por hecho, D-15): se busca por el prefijo de la clave.
+     */
+    public Optional<String> rutaDeLaBandeja(UUID envioId) {
+        ContextoSesion sistema =
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        return transaccion.execute(estado -> datos.conContexto(sistema, dsl -> dsl.fetchOptional(
+                        """
+                        SELECT b.url_accion
+                          FROM notificaciones.envio_notificacion e
+                          JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                          JOIN notificaciones.notificacion h
+                            ON h.usuario_id = n.usuario_id
+                           AND (h.id = n.id
+                                OR (right(n.clave_deduplicacion, 4) = 'PUSH'
+                                    AND starts_with(h.clave_deduplicacion, left(n.clave_deduplicacion, -4))))
+                          JOIN notificaciones.bandeja_entrada b ON b.notificacion_id = h.id
+                         WHERE e.id = ? AND b.url_accion IS NOT NULL
+                         LIMIT 1
+                        """,
+                        envioId)
+                .map(fila -> fila.get(0, String.class))));
+    }
+
     /** El {@code evento_notificable.tipo} del envio, o vacio si el envio no existe. */
     public Optional<String> tipoDe(UUID envioId) {
         ContextoSesion sistema =

@@ -70,8 +70,11 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.11.0
+  version: 4.12.0
   description: >-
+    4.12.0 (2027-01-01, compatible) · CU-174: `verRecarga` agrega `cobroRecibido`, opcional. Con un cobro en revision no
+    devuelve `cobroQr`.
+
     4.11.0 (2026-12-31, compatible) · se AGREGA simularRechazoDeRecargaAjena: el proveedor de PRUEBA rechaza una recarga.
     Solo existe en local/test; en cualquier otro ambiente responde 404.
 
@@ -4762,6 +4765,20 @@ components:
           $ref: '#/components/schemas/Dinero'
         cobroQr:
           $ref: '#/components/schemas/CobroQrRecarga'
+        cobroRecibido:
+          $ref: '#/components/schemas/CobroRecibidoDeRecarga'
+    CobroRecibidoDeRecarga:
+      type: object
+      additionalProperties: false
+      description: >-
+        CU-174. Presente solo al consultar la orden propia, cuando el banco cobro y la plata no entro sola al saldo.
+        `EN_REVISION`: no hay que pagar de nuevo (viaja sin `cobroQr`). `ACREDITADO`: se reviso y ya esta en el saldo.
+        `NO_COBRADO`: se reviso y el banco no la habia cobrado. No cambia `estado`.
+      required: [estado, monto]
+      properties:
+        estado: { type: string, enum: [EN_REVISION, ACREDITADO, NO_COBRADO] }
+        monto:
+          $ref: '#/components/schemas/Dinero'
     ItemRecarga:
       type: object
       additionalProperties: false
