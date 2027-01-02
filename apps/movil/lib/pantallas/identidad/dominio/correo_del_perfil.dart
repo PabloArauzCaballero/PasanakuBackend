@@ -114,9 +114,10 @@ class CorreoDelPerfilNotifier extends Notifier<EstadoCorreoDelPerfil> {
         'AP-CU09-15' => TextosDelCorreo.noSePuede,
         'AP-CU09-16' => TextosDelCorreo.muchosPedidos,
         'AP-CU09-17' => TextosDelCorreo.yaEsTuCorreo,
-        _ => error is ErrorPresentable
-            ? error.mensaje
-            : TextosDelCorreo.noSePudoVer,
+        _ =>
+          error is ErrorPresentable
+              ? error.mensaje
+              : TextosDelCorreo.noSePudoVer,
       },
     );
   }

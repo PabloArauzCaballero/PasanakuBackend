@@ -95,9 +95,7 @@ class _PantallaCorreoDeCuentaState
     ),
     const SizedBox(height: Espacio.s5),
     Boton(
-      texto: estado.enCurso
-          ? TextosDelCorreo.enviando
-          : TextosDelCorreo.enviar,
+      texto: estado.enCurso ? TextosDelCorreo.enviando : TextosDelCorreo.enviar,
       variante: BotonVariante.primario,
       expandido: true,
       cargando: estado.enCurso,

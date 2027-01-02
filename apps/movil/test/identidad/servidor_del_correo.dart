@@ -51,11 +51,8 @@ class ServidorDelCorreo implements HttpClientAdapter {
       (o.data is String ? jsonDecode(o.data as String) : o.data)
           as Map<String, dynamic>;
 
-  ResponseBody _error(String codigo, int estado) => _responder(estado, {
-    'codigo': codigo,
-    'mensaje': 'x',
-    'trazaId': 't-1',
-  });
+  ResponseBody _error(String codigo, int estado) =>
+      _responder(estado, {'codigo': codigo, 'mensaje': 'x', 'trazaId': 't-1'});
 
   ResponseBody _responder(int estado, Object cuerpo) => ResponseBody.fromString(
     jsonEncode(cuerpo),
