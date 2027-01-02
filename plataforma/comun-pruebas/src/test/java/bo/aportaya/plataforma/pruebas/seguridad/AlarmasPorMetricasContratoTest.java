@@ -55,7 +55,8 @@ class AlarmasPorMetricasContratoTest {
             // kyc: documentos sin huella o con la huella de otra clave (ALR-78).
             "aportaya_kyc_huella_sin_comparar_total",
             // notificaciones: la ultima vuelta limpia de los recordatorios de cuota (ALR-87).
-            "aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos");
+            "aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos",
+            "aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos");
 
     private static final Pattern METRICA =
             Pattern.compile("\\b(?:http|aportaya|entregas|identidad|process|jvm|hikaricp)_[a-z_]+\\b");

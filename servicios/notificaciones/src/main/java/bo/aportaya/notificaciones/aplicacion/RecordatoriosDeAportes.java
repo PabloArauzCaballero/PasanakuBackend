@@ -96,11 +96,12 @@ public class RecordatoriosDeAportes {
         Optional<int[]> rango = enTransaccion(ctx, programaciones::rango);
         if (rango.isEmpty()) {
             BITACORA.info("recordatorios {}: sin escalera activa; no se avisa", hoy);
-            return new Resumen(Estado.SIN_ESCALERA, 0, 0, 0, 0, 0);
+            return new Resumen(Estado.SIN_ESCALERA, 0, 0, 0, 0, 0, 0);
         }
         // Un escalón de desfase d cae hoy si vencimiento + d = hoy: vencimiento en [hoy - max, hoy - min].
         LocalDate desde = hoy.minusDays(rango.get()[1]);
         LocalDate hasta = hoy.minusDays(rango.get()[0]);
+        int rechazadas = reglas.anotarRechazadas(enTransaccion(ctx, programaciones::activas));
         var vuelta = new Vuelta(ahora, ctx, correlacion);
         AportesParaAvisos.Cursor cursor = null;
         Estado estado = Estado.COMPLETO;
@@ -117,7 +118,20 @@ public class RecordatoriosDeAportes {
             estado = Estado.CORTADO;
         }
         var resumen = new Resumen(
-                estado, vuelta.revisadas, vuelta.conAviso, vuelta.sinTitular, vuelta.conGruposCaido, vuelta.fallos);
+                estado,
+                vuelta.revisadas,
+                vuelta.conAviso,
+                vuelta.sinTitular,
+                vuelta.conGruposCaido,
+                vuelta.fallos,
+                rechazadas);
+        if (resumen.faltanTitulares()) {
+            BITACORA.warn(
+                    "recordatorios {}: grupos no dio el titular de {} de {} cuotas",
+                    hoy,
+                    resumen.sinTitular(),
+                    resumen.revisadas());
+        }
         BITACORA.info("recordatorios {}: {}", hoy, resumen);
         return resumen;
     }
@@ -189,15 +203,14 @@ public class RecordatoriosDeAportes {
         return enTransaccion(ctx, dsl -> {
             var escalera =
                     CU81ProgramarRecordatorios.vigentesDe(programaciones.para(dsl, Optional.of(obligacion.grupoId())));
-            escalera.forEach(reglas::exigirQueSeRespete);
             LocalDate hoy = ahora.toLocalDate();
-            var fila = escalera.stream()
+            var deHoy = escalera.stream()
                     .filter(e -> obligacion
                             .fechaLimitePago()
                             .plusDays(e.desfaseDias())
                             .equals(hoy))
-                    .filter(e -> !ahora.toLocalTime().isBefore(e.horaEnvio()))
-                    .findFirst();
+                    .toList();
+            var fila = reglas.filaQueToca(deHoy, ahora.toLocalTime());
             if (fila.isEmpty()) {
                 return false;
             }
@@ -247,11 +260,30 @@ public class RecordatoriosDeAportes {
         SIN_ESCALERA
     }
 
-    public record Resumen(Estado estado, int revisadas, int conAviso, int sinTitular, int conGruposCaido, int fallos) {
+    public record Resumen(
+            Estado estado,
+            int revisadas,
+            int conAviso,
+            int sinTitular,
+            int conGruposCaido,
+            int fallos,
+            int filasRechazadas) {
 
-        /** Recorrio todo y nada quedo sin procesar por una falla. */
+        /** Recorrio todo, nada quedo sin procesar por una falla y la escalera se puede cumplir entera. */
         public boolean limpia() {
-            return estado == Estado.COMPLETO && conGruposCaido == 0 && fallos == 0;
+            return estado == Estado.COMPLETO
+                    && conGruposCaido == 0
+                    && fallos == 0
+                    && filasRechazadas == 0
+                    && !faltanTitulares();
+        }
+
+        /**
+         * Alguna cuota suelta sin titular puede ser un dato; la mitad o mas es que grupos dejo de darlos. Umbral
+         * provisorio.
+         */
+        public boolean faltanTitulares() {
+            return sinTitular > 0 && sinTitular * 2 >= revisadas;
         }
     }
 }

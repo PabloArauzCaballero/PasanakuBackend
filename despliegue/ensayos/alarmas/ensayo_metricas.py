@@ -29,6 +29,7 @@ SIN_MARCAR = "aportaya_chat_accesos_sin_marcar_total"
 MUERTOS = 'aportaya_kafka_cola_muerta_pendientes{topico="t"}'
 SIN_CONFIRMAR = 'aportaya_publicidad_correcciones_sin_confirmar'
 RECORDATORIOS = "aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos"
+RECHAZO = "aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos"
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
 
@@ -113,6 +114,10 @@ CASOS = [
      {RECORDATORIOS: f"NaNx{DIA * 3}"}, {1200: CALLA, 1700: SUENA}),
     ("ALR-87", "dejaron de terminar bien", "5m", {RECORDATORIOS: f"3600x{DIA * 4}"}, {1500: CALLA, 1700: SUENA, 5000: SUENA}),
     ("ALR-87", "se apagan despues de fallar: se calla", "5m", {RECORDATORIOS: f"3600x{DIA * 2} stale"}, {1700: SUENA, 3500: CALLA}),
+    ("ALR-87", "una fila que no se cumple: suena sin esperar el dia", "5m",
+     {RECORDATORIOS: f"NaNx{DIA}", RECHAZO: f"NaNx12 3600x{DIA}"}, {30: CALLA, 90: SUENA}),
+    ("ALR-87", "se corrige la fila y la vuelta siguiente termina bien", "5m",
+     {RECORDATORIOS: f"NaNx24 7200x{DIA}", RECHAZO: f"3600x{DIA}"}, {90: SUENA, 200: CALLA}),
 ]
 
 

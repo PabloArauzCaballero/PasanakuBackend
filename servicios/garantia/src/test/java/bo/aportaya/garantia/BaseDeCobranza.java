@@ -136,6 +136,10 @@ abstract class BaseDeCobranza extends BaseDeGarantia {
 
     /** Otro expediente de la misma persona, abierto y sin cobertura: no queda fila de deuda. */
     void otroExpedienteAbierto(Puesta p) {
+        otroExpedienteAbierto(p, "APORTE_IMPAGO");
+    }
+
+    void otroExpedienteAbierto(Puesta p, String tipo) {
         var escenario = fixtura.escenario(p.usuario());
         transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
@@ -146,7 +150,7 @@ abstract class BaseDeCobranza extends BaseDeGarantia {
                         escenario.periodoId(),
                         escenario.cupoId(),
                         escenario.obligacionId(),
-                        "APORTE_IMPAGO",
+                        tipo,
                         "GRAVE",
                         "AUTOMATICO_VENCIMIENTO",
                         Dinero.de("250.00", Moneda.BOB),

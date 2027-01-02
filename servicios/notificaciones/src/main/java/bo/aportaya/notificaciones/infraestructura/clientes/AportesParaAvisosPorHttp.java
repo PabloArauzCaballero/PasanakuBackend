@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * D-16 · {@code GET /aportes/obligaciones/abiertas-por-vencimiento?desde=&hasta=&limite=[&despuesDe=&despuesDeId=]}
@@ -18,6 +20,7 @@ import java.util.UUID;
  */
 public final class AportesParaAvisosPorHttp implements AportesParaAvisos {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(AportesParaAvisosPorHttp.class);
     static final String RUTA = "/aportes/obligaciones/abiertas-por-vencimiento";
     private static final String DESTINO = "aportes";
 
@@ -74,6 +77,11 @@ public final class AportesParaAvisosPorHttp implements AportesParaAvisos {
                 try {
                     lista.add(aObligacion(o, desde, hasta));
                 } catch (RespuestaFueraDeContrato mala) {
+                    // Solo el identificador y que campo no cumple: ni importes ni personas.
+                    BITACORA.warn(
+                            "recordatorios: cuota {} ilegible ({})",
+                            o == null ? null : o.obligacionId(),
+                            mala.getMessage());
                     ilegibles++;
                 }
             }

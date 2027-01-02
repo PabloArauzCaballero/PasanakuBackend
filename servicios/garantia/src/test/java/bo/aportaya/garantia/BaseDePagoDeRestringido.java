@@ -82,7 +82,11 @@ abstract class BaseDePagoDeRestringido extends BaseDeCobranza {
 
     /** Otro expediente firme de la misma persona, con su deuda de Bs 250 con el fondo; devuelve el expediente. */
     UUID segundaDeuda(Puesta p) {
-        otroExpedienteAbierto(p);
+        return segundaDeuda(p, "APORTE_IMPAGO");
+    }
+
+    UUID segundaDeuda(Puesta p, String tipo) {
+        otroExpedienteAbierto(p, tipo);
         UUID otro = dslFixtura
                 .fetchOne(
                         "SELECT id FROM garantia.registro_incumplimiento WHERE usuario_id = ? AND monto_involucrado = 250",
@@ -94,5 +98,44 @@ abstract class BaseDePagoDeRestringido extends BaseDeCobranza {
         fixtura.fondo(grupo, "50000.00");
         fixturaDeDeudor.cubiertoPorElFondo(otro, "250.00", p.gestor().usuarioId(), true);
         return otro;
+    }
+
+    /** Una segunda fila vigente, como las que la tabla admite; con {@code conOrigen} en falso no es de cobranza. */
+    UUID otraFila(Puesta p, boolean conOrigen) {
+        UUID id = dslFixtura
+                .fetchOne(
+                        """
+                        INSERT INTO garantia.lista_restriccion_interna
+                            (usuario_id, registro_origen_id, motivo, nivel_restriccion, monto_adeudado, incluido_en)
+                        SELECT usuario_id, registro_origen_id, motivo, 'VETADO', monto_adeudado, incluido_en
+                          FROM garantia.lista_restriccion_interna WHERE id = ?
+                        RETURNING id
+                        """,
+                        p.restriccionId())
+                .get(0, UUID.class);
+        if (!conOrigen) {
+            dslFixtura.execute(
+                    "UPDATE garantia.lista_restriccion_interna SET registro_origen_id = NULL WHERE id = ?", id);
+        }
+        return id;
+    }
+
+    Resultado pagarTodo(UUID usuario) {
+        return pagar(vuelta(cuotas(usuario).getFirst(), UUID.randomUUID(), "800.00"));
+    }
+
+    int vigentesDe(UUID usuario) {
+        return contar(
+                "SELECT count(*)::int FROM garantia.lista_restriccion_interna WHERE usuario_id = ? AND retirado_en IS NULL",
+                usuario);
+    }
+
+    int levantamientos(UUID restriccionId) {
+        return contar(
+                """
+                SELECT count(*)::int FROM garantia.evento_dominio
+                 WHERE tipo = 'garantia.restriccion_levantada' AND agregado_id = ?
+                """,
+                restriccionId);
     }
 }

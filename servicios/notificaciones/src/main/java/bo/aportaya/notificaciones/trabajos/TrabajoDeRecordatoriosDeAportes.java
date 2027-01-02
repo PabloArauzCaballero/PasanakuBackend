@@ -39,6 +39,8 @@ public class TrabajoDeRecordatoriosDeAportes {
     /** Sin ninguna vuelta limpia todavia: NaN, que no es «hace mucho» ni «recien» (ALR-87). */
     private final AtomicReference<Double> ultimoExito = new AtomicReference<>(Double.NaN);
 
+    private final AtomicReference<Double> ultimoRechazo = new AtomicReference<>(Double.NaN);
+    private final Counter sinTitular;
     private final Counter fallos;
     private final Counter cortadas;
 
@@ -51,6 +53,10 @@ public class TrabajoDeRecordatoriosDeAportes {
         Gauge.builder(METRICA + ".ultimo_exito_epoch_segundos", ultimoExito, AtomicReference::get)
                 .strongReference(true)
                 .register(metricas);
+        Gauge.builder(METRICA + ".ultimo_rechazo_epoch_segundos", ultimoRechazo, AtomicReference::get)
+                .strongReference(true)
+                .register(metricas);
+        this.sinTitular = Counter.builder(METRICA + ".sin_titular").register(metricas);
         this.fallos = Counter.builder(METRICA + ".fallos").register(metricas);
         this.cortadas = Counter.builder(METRICA + ".cortadas").register(metricas);
     }
@@ -64,6 +70,10 @@ public class TrabajoDeRecordatoriosDeAportes {
             var resumen = recordatorios.ejecutar(LocalDateTime.now(zona), sistema);
             LOG.info("recordatorios de aportes: {}", resumen);
             fallos.increment(resumen.fallos() + resumen.conGruposCaido());
+            sinTitular.increment(resumen.sinTitular());
+            if (resumen.filasRechazadas() > 0) {
+                ultimoRechazo.set((double) Instant.now().getEpochSecond());
+            }
             if (resumen.estado() == RecordatoriosDeAportes.Estado.CORTADO) {
                 cortadas.increment();
             }

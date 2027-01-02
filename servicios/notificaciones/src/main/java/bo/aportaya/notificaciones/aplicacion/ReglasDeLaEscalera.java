@@ -4,6 +4,10 @@ import bo.aportaya.notificaciones.dominio.EscaleraDeRecordatorios;
 import bo.aportaya.notificaciones.infraestructura.ProgramacionRepositorio;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.support.CronExpression;
 
 /**
@@ -11,6 +15,8 @@ import org.springframework.scheduling.support.CronExpression;
  * avisar distinto de lo pedido.
  */
 final class ReglasDeLaEscalera {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(RecordatoriosDeAportes.class);
 
     /** La ultima hora del dia en que corre el trabajo: un escalon pedido mas tarde no saldria nunca. */
     private final LocalTime ultimaVuelta;
@@ -34,7 +40,8 @@ final class ReglasDeLaEscalera {
         };
     }
 
-    void exigirQueSeRespete(ProgramacionRepositorio.Escalon fila) {
+    /** Por que el trabajo no puede cumplir la fila; vacio si la cumple. */
+    Optional<String> motivoDeRechazo(ProgramacionRepositorio.Escalon fila) {
         String motivo = null;
         if (fila.repetirCada() != null || fila.maxRepeticiones() != 1) {
             motivo = "las repeticiones no estan implementadas (max_repeticiones 1 y sin repetir_cada)";
@@ -46,9 +53,36 @@ final class ReglasDeLaEscalera {
                 .equals(fila.tipoDeEvento())) {
             motivo = "el evento de la fila no es el que corresponde a su desfase";
         }
-        if (motivo != null) {
-            throw new EscaleraRechazada("programacion_recordatorio " + fila.id() + ": " + motivo);
+        return Optional.ofNullable(motivo).map(m -> "programacion_recordatorio " + fila.id() + ": " + m);
+    }
+
+    /** Las filas activas que no se pueden cumplir se anotan en cada vuelta, sin esperar al dia que les toca. */
+    int anotarRechazadas(List<ProgramacionRepositorio.Escalon> activas) {
+        var motivos =
+                activas.stream().flatMap(fila -> motivoDeRechazo(fila).stream()).toList();
+        motivos.forEach(motivo -> BITACORA.warn("recordatorios: {}", motivo));
+        return motivos.size();
+    }
+
+    /**
+     * La fila de hoy a la que ya le llego la hora. Una que no se puede cumplir deja sin aviso solo a su escalon: si hoy
+     * no hay otra, se lanza.
+     */
+    Optional<ProgramacionRepositorio.Escalon> filaQueToca(List<ProgramacionRepositorio.Escalon> deHoy, LocalTime hora) {
+        var cumplibles =
+                deHoy.stream().filter(fila -> motivoDeRechazo(fila).isEmpty()).toList();
+        if (cumplibles.isEmpty() && !deHoy.isEmpty()) {
+            exigirQueSeRespete(deHoy.getFirst());
         }
+        return cumplibles.stream()
+                .filter(fila -> !hora.isBefore(fila.horaEnvio()))
+                .findFirst();
+    }
+
+    void exigirQueSeRespete(ProgramacionRepositorio.Escalon fila) {
+        motivoDeRechazo(fila).ifPresent(motivo -> {
+            throw new EscaleraRechazada(motivo);
+        });
     }
 
     static final class EscaleraRechazada extends IllegalStateException {

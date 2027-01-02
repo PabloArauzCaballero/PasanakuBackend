@@ -29,7 +29,7 @@ public class GestionRepositorio {
     // --------------------------------------------------------- restriccion
 
     /**
-     * Poner o levantar restricciones de una persona se hace en fila (R-GAR-05): hasta el fin de la transaccion, quien
+     * Restringir a una persona y levantar por pago se hacen en fila (R-GAR-05): hasta el fin de la transaccion, quien
      * la restringe y el pago que salda su deuda no se cruzan.
      */
     public void bloquearPersona(DSLContext dsl, UUID usuarioId) {

@@ -1376,11 +1376,13 @@ reglas:
 
   - id: ALR-87
     nombre: recordatorios_de_cuota_detenidos
-    aviso: "Los recordatorios de cuota no terminan bien hace más de un día: puede haber personas sin su aviso de vencimiento."
+    aviso: "Los recordatorios de cuota no están saliendo bien: puede haber personas sin su aviso de vencimiento."
     enlace: /sistemas/servicios
     descripcion: >-
       Con los recordatorios encendidos, pasaron mas de 26 horas sin una vuelta que recorriera todo sin fallas. Una vuelta
-      cortada, con un grupo o una cuota sin procesar, o sin escalera cargada no cuenta. Apagados no hay medida y no suena.
+      cortada, con un grupo o una cuota sin procesar, con la mitad o mas de las cuotas sin titular, o sin escalera cargada no
+      cuenta. Si una fila activa de la escalera no se puede cumplir, suena en la vuelta que la ve, sin esperar las 26 horas.
+      Apagados no hay medida y no suena.
     severidad: ALTA
     reservada: false
     responsable_rol: SYSTEMS_ADMIN
@@ -1394,6 +1396,8 @@ reglas:
         group(present_over_time(aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos[6d] offset 26h))
         unless (max(max_over_time(aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600))
       and count(present_over_time(aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos[15m]))
+      or count(max(max_over_time(aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos[15m]) > 0)
+        > (max(max_over_time(aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos[26h]) > 0) or vector(0)))
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

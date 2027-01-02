@@ -4,6 +4,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
@@ -19,12 +20,19 @@ import org.springframework.stereotype.Component;
 public class ProgramacionRepositorio {
 
     public List<Escalon> para(DSLContext dsl, Optional<UUID> grupoId) {
-        var condicion = DSL.field("activa", Boolean.class).isTrue();
         var deGrupo = grupoId.map(g -> DSL.field("grupo_id", UUID.class)
                         .eq(g)
                         .or(DSL.field("grupo_id").isNull()))
                 .orElse(DSL.field("grupo_id").isNull());
+        return activasQue(dsl, deGrupo);
+    }
 
+    /** Todas las filas activas, de cualquier grupo: para revisarlas antes de que llegue su dia. */
+    public List<Escalon> activas(DSLContext dsl) {
+        return activasQue(dsl, DSL.noCondition());
+    }
+
+    private List<Escalon> activasQue(DSLContext dsl, Condition alcance) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("evento_id", UUID.class),
@@ -40,8 +48,8 @@ public class ProgramacionRepositorio {
                                         String.class)
                                 .as("tipo"))
                 .from(DSL.table(DSL.name("notificaciones", "programacion_recordatorio")))
-                .where(condicion)
-                .and(deGrupo)
+                .where(DSL.field("activa", Boolean.class).isTrue())
+                .and(alcance)
                 // El escalon propio del grupo gana sobre el heredado: se ordena para
                 // que el especifico venga primero.
                 .orderBy(

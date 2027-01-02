@@ -134,6 +134,7 @@ class CU81AjustesDeRecordatoriosTest extends BaseDeAvisosConsultados {
             Resumen r = correr(HOY.atTime(19, 15));
 
             assertThat(r.fallos()).as(mala.toString()).isEqualTo(1);
+            assertThat(r.filasRechazadas()).as(mala.toString()).isEqualTo(1);
             assertThat(r.conAviso()).as(mala.toString()).isZero();
         }
         assertThat(avisosDe(o)).isZero();
@@ -190,6 +191,46 @@ class CU81AjustesDeRecordatoriosTest extends BaseDeAvisosConsultados {
         assertThat(r.conAviso()).isZero();
         assertThat(r.limpia()).isTrue();
         assertThat(avisosDe(o)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una fila general que no se puede cumplir · Cuando corre el trabajo un día que no es el suyo · Entonces los demás escalones avisan y la fila queda señalada")
+    void laFilaMalaNoApagaLaEscalera() {
+        escalon(null, new Fila(0, "APORTE_POR_VENCER", "09:00", null, 3, "SIEMPRE"));
+        escalon(null, Fila.de(-1));
+        var o = cuota(fixtura.usuario(), HOY.plusDays(1), false);
+
+        Resumen r = correr(HOY.atTime(10, 15));
+
+        assertThat(r.conAviso()).isEqualTo(1);
+        assertThat(r.fallos()).isZero();
+        assertThat(r.filasRechazadas()).isEqualTo(1);
+        assertThat(r.limpia()).isFalse();
+        assertThat(avisosDe(o)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado cuotas para las que grupos no da titular · Cuando son una de tres o la mitad · Entonces solo la segunda vuelta deja de contar como buena")
+    void muchasSinTitularSeNotan() {
+        escalon(null, Fila.de(0));
+        cuota(fixtura.usuario(), HOY, false);
+        cuota(fixtura.usuario(), HOY, false);
+        var primera = cuota(fixtura.usuario(), HOY, false);
+        sinTitular(primera);
+
+        assertThat(correr(HOY.atTime(10, 15)).limpia()).isTrue();
+
+        sinTitular(cuota(fixtura.usuario(), HOY, false));
+        Resumen r = correr(HOY.atTime(11, 15));
+
+        assertThat(r.sinTitular()).isEqualTo(2);
+        assertThat(r.limpia()).isFalse();
+    }
+
+    private void sinTitular(Obligacion o) {
+        grupos.grupos.put(o.grupoId(), new Grupo(o.grupoId(), "Pasanaku sintetico", 2, null, List.of(), false));
     }
 
     private List<String> canalesExternos(Obligacion o) {

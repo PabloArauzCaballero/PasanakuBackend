@@ -13,45 +13,6 @@ import org.junit.jupiter.api.Test;
 /** CU-27 · restringir y pagar a la vez, y personas con mas de una restriccion. Datos sinteticos. */
 class CU27RestriccionesYPagoTest extends BaseDePagoDeRestringido {
 
-    /** Una segunda fila vigente, como las que la tabla admite; con {@code conOrigen} en falso no es de cobranza. */
-    private UUID otraFila(Puesta p, boolean conOrigen) {
-        UUID id = dslFixtura
-                .fetchOne(
-                        """
-                        INSERT INTO garantia.lista_restriccion_interna
-                            (usuario_id, registro_origen_id, motivo, nivel_restriccion, monto_adeudado, incluido_en)
-                        SELECT usuario_id, registro_origen_id, motivo, 'VETADO', monto_adeudado, incluido_en
-                          FROM garantia.lista_restriccion_interna WHERE id = ?
-                        RETURNING id
-                        """,
-                        p.restriccionId())
-                .get(0, UUID.class);
-        if (!conOrigen) {
-            dslFixtura.execute(
-                    "UPDATE garantia.lista_restriccion_interna SET registro_origen_id = NULL WHERE id = ?", id);
-        }
-        return id;
-    }
-
-    private Resultado pagarTodo(UUID usuario) {
-        return pagar(vuelta(cuotas(usuario).getFirst(), UUID.randomUUID(), "800.00"));
-    }
-
-    private int vigentesDe(UUID usuario) {
-        return contar(
-                "SELECT count(*)::int FROM garantia.lista_restriccion_interna WHERE usuario_id = ? AND retirado_en IS NULL",
-                usuario);
-    }
-
-    private int levantamientos(UUID restriccionId) {
-        return contar(
-                """
-                SELECT count(*)::int FROM garantia.evento_dominio
-                 WHERE tipo = 'garantia.restriccion_levantada' AND agregado_id = ?
-                """,
-                restriccionId);
-    }
-
     @Test
     @DisplayName(
             "Dado un restringido con dos restricciones vigentes por deuda · Cuando paga todo · Entonces el pago entra y se levantan las dos")
