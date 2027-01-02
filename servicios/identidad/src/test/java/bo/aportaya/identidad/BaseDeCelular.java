@@ -54,9 +54,8 @@ abstract class BaseDeCelular extends BaseDeCorreoDelAlta {
     /** Lo que se crea aca se da de baja al terminar: no le quita plaza del piloto a las demas clases. */
     @AfterEach
     void liberarElPiloto() {
-        dsl.execute(
-                "UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE NOT (id = ANY(?::uuid[]))",
-                (Object) anteriores.toArray(UUID[]::new));
+        dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE NOT (id = ANY(?::uuid[]))", (Object)
+                anteriores.toArray(UUID[]::new));
     }
 
     @BeforeEach
