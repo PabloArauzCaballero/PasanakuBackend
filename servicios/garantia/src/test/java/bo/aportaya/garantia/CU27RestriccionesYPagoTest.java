@@ -20,7 +20,7 @@ class CU27RestriccionesYPagoTest extends BaseDePagoDeRestringido {
                         """
                         INSERT INTO garantia.lista_restriccion_interna
                             (usuario_id, registro_origen_id, motivo, nivel_restriccion, monto_adeudado, incluido_en)
-                        SELECT usuario_id, registro_origen_id, motivo, 'VETADO', monto_adeudado, now()
+                        SELECT usuario_id, registro_origen_id, motivo, 'VETADO', monto_adeudado, incluido_en
                           FROM garantia.lista_restriccion_interna WHERE id = ?
                         RETURNING id
                         """,
