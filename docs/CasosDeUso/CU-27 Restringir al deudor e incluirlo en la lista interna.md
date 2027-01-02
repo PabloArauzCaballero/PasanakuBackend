@@ -77,6 +77,12 @@ El abono que salda la deuda levanta la restricción en la misma transacción: `r
 del expediente y `garantia.restriccion_levantada` con `levantadaPor = SISTEMA`. Vale para la reposición, el sobrante
 y la imputación de un pago; dos pagos a la vez se ordenan por persona y un evento repetido no abona ni avisa.
 
+Una restriccion se pone y se levanta en fila por persona, no por expediente: dos expedientes no restringen a la vez y
+restringir mientras se acredita el ultimo pago no deja restringido a quien ya no debe (un expediente de cobranza con su
+deuda pagada y sin nada mas pendiente se rechaza con `AP-CU27-01`). La tabla no impide dos filas vigentes: el pago las
+tolera, levanta las de cobranza y deja las demas; la consulta dice el nivel mas severo y solo promete que pagando se
+levanta si todas son de cobranza.
+
 **No** se levanta: si la restricción no es de cobranza; con deuda viva, dada por perdida o sin confirmar; con otro
 expediente abierto sin deuda registrada; ni con un pago que ya estaba revertido.
 
@@ -313,6 +319,38 @@ Entonces antes no levanta, y después la deuda vuelve sin restricción nueva
 Dado un usuario restringido
 Cuando Cobranza levanta la restricción a mano con un motivo
 Entonces queda quién y por qué, y deja de estar restringido
+
+Dado un restringido con dos restricciones vigentes por deuda
+Cuando paga todo
+Entonces el pago entra y se levantan las dos
+
+Dado un restringido que además tiene una restricción de otro origen
+Cuando paga todo
+Entonces el pago entra, se levanta solo la de su deuda y la otra sigue
+
+Dado un restringido con una deuda castigada
+Cuando paga la otra
+Entonces sigue restringido
+
+Dado un restringido con un importe sin confirmar
+Cuando paga la deuda registrada
+Entonces sigue restringido
+
+Dada una deuda ya pagada
+Cuando se intenta restringir
+Entonces se rechaza y no queda restricción
+
+Dado un deudor sin restricción
+Cuando se lo restringe mientras se acredita su último pago
+Entonces no queda restringido
+
+Dado un deudor con dos expedientes firmes
+Cuando se lo restringe por los dos a la vez
+Entonces queda una sola restricción vigente
+
+Dado un restringido
+Cuando se lo levanta a mano mientras se acredita su último pago
+Entonces el pago entra y se levanta una sola vez
 ```
 
 ## Ver también

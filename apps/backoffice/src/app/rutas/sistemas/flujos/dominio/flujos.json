@@ -1764,7 +1764,7 @@
         "de": "restringir-deudor",
         "a": "FIN",
         "tipo": "error",
-        "etiqueta": "AP-CU27-01 · El expediente no existe",
+        "etiqueta": "AP-CU27-01 · El expediente no existe o su deuda ya está pagada",
         "http": 422
       },
       {
