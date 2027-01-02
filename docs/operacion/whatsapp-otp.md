@@ -7,6 +7,17 @@ Todo esto lo hace **el dueño**. Nadie más escribe estas contraseñas ni vincul
 > no es oficial: WhatsApp puede **bloquear ese número** sin aviso. Su propio autor recomienda la API oficial de Meta para
 > producción.
 
+## Antes de encender
+
+Las dos cosas las hace el dueño, **antes** de poner `IDENTIDAD_WHATSAPP_HABILITADO=true`:
+
+1. **Aceptar por escrito, o pedir que se endurezca, el agotamiento del alta.** Con los topes de hoy, unas 4 direcciones IP
+   gastan los envíos del alta de una hora, unas 6 los de un día y unas 3 sus confirmaciones. Mientras dura, quien no tiene
+   correo no puede registrarse. La alarma ALR-88 avisa, no lo impide.
+2. **Revisar en Coolify las variables de identidad.** `IDENTIDAD_WHATSAPP_TOTAL_POR_DIA` no puede haber quedado en `200`
+   (el valor anterior, por encima de los 150 de la pasarela): borrarla o dejarla en `140`. La prueba automática compara
+   solo los valores del repositorio, no los de Coolify. `IDENTIDAD_WHATSAPP_TOTAL_POR_CUARTO` ya no existe: borrarla.
+
 ## 1. Poner la pasarela en el host
 
 1. En GitHub → Actions → «Pasarela WhatsApp», abrí la última corrida **en verde** y bajá `whatsapp-imagen-<sha>`.

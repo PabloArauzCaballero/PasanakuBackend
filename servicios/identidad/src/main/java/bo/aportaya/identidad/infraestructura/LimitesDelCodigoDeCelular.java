@@ -2,6 +2,7 @@ package bo.aportaya.identidad.infraestructura;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -24,6 +25,8 @@ public class LimitesDelCodigoDeCelular {
     static final CodigoError HAY_QUE_ESPERAR = CodigoError.de(1, 25);
     /** Prefijo de la clave de idempotencia de un codigo de ingreso. */
     static final String DE_INGRESO = "ingreso:";
+    /** Lo mira la alarma ALR-88: un codigo que no salio, o no se comprobo, porque el total ya estaba gastado. */
+    static final String METRICA_TOPES_AGOTADOS = "aportaya.identidad.whatsapp.topes_agotados";
 
     private final int porRedPorHora;
     private final int porRedPorDia;
@@ -35,6 +38,7 @@ public class LimitesDelCodigoDeCelular {
     private final int reservaPorHora;
     private final int reservaPorDia;
     private final int reservaDeConfirmaciones;
+    private final MeterRegistry metricas;
 
     public LimitesDelCodigoDeCelular(
             @Value("${aportaya.identidad.whatsapp.por-red-por-hora:5}") int porRedPorHora,
@@ -46,7 +50,8 @@ public class LimitesDelCodigoDeCelular {
             @Value("${aportaya.identidad.whatsapp.confirmaciones-en-total:50}") int confirmacionesEnTotal,
             @Value("${aportaya.identidad.whatsapp.reserva-ingreso-por-hora:8}") int reservaPorHora,
             @Value("${aportaya.identidad.whatsapp.reserva-ingreso-por-dia:30}") int reservaPorDia,
-            @Value("${aportaya.identidad.whatsapp.reserva-ingreso-confirmaciones:15}") int reservaDeConfirmaciones) {
+            @Value("${aportaya.identidad.whatsapp.reserva-ingreso-confirmaciones:15}") int reservaDeConfirmaciones,
+            MeterRegistry metricas) {
         // La pasarela admite 60 comprobaciones por cuarto de hora y para ella todo identidad es una sola direccion.
         int confirmacionesDelAlta = confirmacionesEnTotal - reservaDeConfirmaciones;
         if (confirmacionesEnTotal >= 60
@@ -69,6 +74,12 @@ public class LimitesDelCodigoDeCelular {
         this.reservaPorHora = reservaPorHora;
         this.reservaPorDia = reservaPorDia;
         this.reservaDeConfirmaciones = reservaDeConfirmaciones;
+        this.metricas = metricas;
+    }
+
+    private void contarAgotado(boolean deIngreso) {
+        metricas.counter(METRICA_TOPES_AGOTADOS, "parte", deIngreso ? "ingreso" : "alta")
+                .increment();
     }
 
     /**
@@ -107,8 +118,12 @@ public class LimitesDelCodigoDeCelular {
                 DE_INGRESO,
                 proposito,
                 ahora.minusMinutes(15));
-        if (hechas.get("total", Long.class) >= confirmacionesEnTotal
-                || (!deIngreso && hechas.get("alta", Long.class) >= confirmacionesEnTotal - reservaDeConfirmaciones)
+        boolean agotado = hechas.get("total", Long.class) >= confirmacionesEnTotal
+                || (!deIngreso && hechas.get("alta", Long.class) >= confirmacionesEnTotal - reservaDeConfirmaciones);
+        if (agotado) {
+            contarAgotado(deIngreso);
+        }
+        if (agotado
                 || hechas.get("numero", Long.class) >= confirmacionesPorNumero
                 || hechas.get("red", Long.class) >= confirmacionesPorRed) {
             throw espera(Duration.ofMinutes(15), "Hubo demasiados intentos. Proba mas tarde o usa tu correo.");
@@ -173,6 +188,7 @@ public class LimitesDelCodigoDeCelular {
                 || (!deIngreso
                         && (salidos.get("alta_hora", Long.class) >= totalPorHora - reservaPorHora
                                 || salidos.get("alta_dia", Long.class) >= totalPorDia - reservaPorDia))) {
+            contarAgotado(deIngreso);
             throw new ErrorDeNegocio(
                     CodigoError.de(1, 23), "Ahora no podemos mandar codigos por WhatsApp. Usa tu correo.");
         }

@@ -1399,6 +1399,24 @@ reglas:
       or count(max(max_over_time(aportaya_notificaciones_recordatorios_ultimo_rechazo_epoch_segundos[15m]) > 0)
         > (max(max_over_time(aportaya_notificaciones_recordatorios_ultimo_exito_epoch_segundos[26h]) > 0) or vector(0)))
 
+  - id: ALR-88
+    nombre: codigos_por_whatsapp_agotados
+    aviso: "Se agotó el cupo de códigos por WhatsApp y hay personas que no pueden registrarse o entrar. Puede ser alguien abusando."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      En la ultima hora identidad no pudo mandar o comprobar un codigo porque el total ya estaba gastado: la parte del alta o
+      la reservada para el ingreso. Con el canal apagado no hay medida y no suena.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CODIGOS_POR_WHATSAPP_AGOTADOS
+    runbook: docs/operacion/alarmas/ALR-88-codigos-por-whatsapp-agotados.md
+    fuente: prometheus
+    # Restas con `offset`, como en ALR-17: el contador nace con el primer caso y vuelve a cero al reiniciar.
+    detector: |
+      count(sum by (parte) ((aportaya_identidad_whatsapp_topes_agotados_total - aportaya_identidad_whatsapp_topes_agotados_total offset 1h) >= 0 or aportaya_identidad_whatsapp_topes_agotados_total) > 0)
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
