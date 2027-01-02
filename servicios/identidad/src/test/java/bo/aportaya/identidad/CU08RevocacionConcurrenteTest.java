@@ -19,7 +19,7 @@ class CU08RevocacionConcurrenteTest extends BaseDeGobiernoCU08 {
 
     @Test
     @DisplayName(
-            "Dados dos pedidos a la vez sobre la misma asignación · Cuando el segundo escribe después · Entonces responde que ya estaba revocada y no hay otro evento")
+            "concurrencia: al quitar dos veces a la vez la misma asignación, la segunda responde que ya estaba revocada y hay un solo evento")
     void laSegundaSeEntera() throws Exception {
         UUID administrador = operador();
         UUID destinatario = operador();

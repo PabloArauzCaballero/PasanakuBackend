@@ -87,7 +87,6 @@ class CU68AdmisionTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("la lista del organizador dice si ya mando su propuesta")
     void laListaDelOrganizadorDiceLaPropuesta() {
         var antes = transaccion.execute(tx -> admision.pendientes(grupo, administrador, "10.0.0.8"));
         assertThat(antes).extracting(CU68AceptarIngreso.Solicitud::propuesta).containsExactly((String) null);
