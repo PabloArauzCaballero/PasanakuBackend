@@ -37,7 +37,8 @@ evidencia/experimento.txt   semilla 20270102, 50.000 códigos por 2 formas, con 
 Lectura con un teléfono real. Los QR que dibuja la app con `qr_flutter` no se midieron.
 
 ## Desvíos del plan
-El experimento corrió en un flujo temporal de Actions que ya se quitó.
+El experimento corrió en un flujo temporal de Actions que ya se quitó. La prueba de muchos códigos usa códigos
+derivados de un resumen (el control de seguridad no admite `Random`) y va de a cien, dentro del plazo de cada prueba.
 
 ## Riesgos residuales
 Los extractos ya descargados conservan el QR viejo; el código escrito sirve igual.
