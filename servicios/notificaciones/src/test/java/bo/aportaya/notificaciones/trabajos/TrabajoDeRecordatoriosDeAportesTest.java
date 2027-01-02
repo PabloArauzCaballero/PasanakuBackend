@@ -27,7 +27,7 @@ class TrabajoDeRecordatoriosDeAportesTest {
     }
 
     private void vuelta(Estado estado, int conGruposCaido, int fallos) {
-        when(recordatorios.ejecutar(any(), any())).thenReturn(new Resumen(estado, 1, 0, 0, conGruposCaido, fallos));
+        when(recordatorios.ejecutar(any(), any())).thenReturn(new Resumen(estado, 1, 0, 0, conGruposCaido, fallos, 0));
         trabajo.recordar();
     }
 
@@ -51,5 +51,17 @@ class TrabajoDeRecordatoriosDeAportesTest {
         vuelta(Estado.COMPLETO, 0, 0);
 
         assertThat(medida("ultimo_exito_epoch_segundos")).isPositive();
+    }
+
+    @Test
+    @DisplayName("una fila de la escalera rechazada y los titulares que faltan se ven, y la vuelta no cuenta como buena")
+    void loQueSeNota() {
+        when(recordatorios.ejecutar(any(), any())).thenReturn(new Resumen(Estado.COMPLETO, 4, 0, 3, 0, 0, 1));
+
+        trabajo.recordar();
+
+        assertThat(medida("ultimo_exito_epoch_segundos")).isNaN();
+        assertThat(medida("ultimo_rechazo_epoch_segundos")).isPositive();
+        assertThat(medida("sin_titular")).isEqualTo(3);
     }
 }

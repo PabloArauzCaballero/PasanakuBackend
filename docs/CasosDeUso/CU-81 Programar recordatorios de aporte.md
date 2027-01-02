@@ -178,6 +178,14 @@ Entonces el aviso de vencido sale por correo y no queda como enviado al teléfon
 Dado un grupo cancelado con una cuota abierta
 Cuando corre el trabajo
 Entonces no sale ningún aviso
+
+Dado una fila general que no se puede cumplir
+Cuando corre el trabajo un día que no es el suyo
+Entonces los demás escalones avisan y la fila queda señalada
+
+Dado cuotas para las que grupos no da titular
+Cuando son una de tres o la mitad
+Entonces solo la segunda vuelta deja de contar como buena
 ```
 
 ## Ver también
